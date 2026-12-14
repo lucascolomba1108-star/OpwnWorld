@@ -93,6 +93,9 @@ namespace OpwnWorld.Sim
             UpdateKind(r, npc);
         }
 
+        /// <summary>Affinity change caused by something said in a conversation; optionally leaves a shared memory.</summary>
+        public void Converse(CharacterState npc, float delta, string memory = null) => Change(npc, delta, memory);
+
         void UpdateKind(Relationship r, CharacterState npc)
         {
             if (IsFamily(r.kind) || r.kind == RelationKind.Partner || r.kind == RelationKind.Spouse || r.kind == RelationKind.Boss) return;
@@ -260,14 +263,19 @@ namespace OpwnWorld.Sim
             int pa = sim.PlayerAge, na = npc.AgeYears(sim.Today);
             bool family = IsFamily(r.kind);
 
-            into.Add(Social("talk", "Conversar", "15 min", "Conversando", 15, () =>
+            // Talking is a real conversation (DialogueSystem). The one-line chat below is only the safety net for when no dialogue content fits.
+            var talk = sim.dialogue.TalkOption(npc);
+            var converse = talk.execute;
+            var quick = Social("talk", "Conversar", "15 min", "Conversando", 15, () =>
             {
                 float gain = 1.5f + p.attr.communication * 0.03f + npc.personality.kindness * 2f + sim.Rng.Noise(1.2f);
                 Change(npc, gain, "conversaram");
                 p.attr.Add("communication", 0.15f);
                 p.needs.Add("happiness", 2);
                 return npc.firstName + ": " + Smalltalk(npc);
-            }));
+            });
+            talk.execute = () => converse() ?? quick.execute();
+            into.Add(talk);
 
             if (pa < 13 && na < 13)
                 into.Add(Social("play", "Brincar juntos", "1 h", "Brincando", 60, () =>

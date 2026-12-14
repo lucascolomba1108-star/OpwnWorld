@@ -14,7 +14,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world" };
+        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -34,6 +34,7 @@ namespace OpwnWorld.Sim
         public PopulationDef population = new PopulationDef();
         public EconomyConfig economy = new EconomyConfig();
         public WorldLayoutDef world = new WorldLayoutDef();
+        public DialogueFile dialogues = new DialogueFile();
 
         /// <param name="loader">Returns the JSON text for a content file name (without extension).</param>
         public static ContentDatabase Load(Func<string, string> loader)
@@ -53,6 +54,7 @@ namespace OpwnWorld.Sim
             db.population = Json.Deserialize<PopulationDef>(loader("population"));
             db.economy = Json.Deserialize<EconomyConfig>(loader("economy"));
             db.world = Json.Deserialize<WorldLayoutDef>(loader("world"));
+            db.dialogues = Json.Deserialize<DialogueFile>(loader("dialogues"));
             db.Validate();
             return db;
         }
@@ -90,6 +92,7 @@ namespace OpwnWorld.Sim
                     if (m.workplace != "" && !places.ContainsKey(m.workplace)) throw new FormatException("Member '" + m.first + "' has unknown workplace '" + m.workplace + "'");
                 }
             }
+            DialogueValidator.Validate(this);
         }
     }
 }

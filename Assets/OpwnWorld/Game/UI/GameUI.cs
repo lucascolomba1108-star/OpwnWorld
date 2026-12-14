@@ -20,6 +20,7 @@ namespace OpwnWorld.Game
         PageView pages;
         ActionOverlay action;
         EventDialog eventDialog;
+        DialogueOverlay dialogue;
         StartScreen start;
         GameOverScreen gameOver;
         PhoneScreen phone;
@@ -37,7 +38,7 @@ namespace OpwnWorld.Game
 
         /// <summary>True while anything that should pause the exploration clock and block world taps is on screen.</summary>
         public bool ModalOpen =>
-            sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || start.IsOpen || gameOver.IsOpen
+            sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen
             || phone.IsOpen || agenda.IsOpen || map.IsOpen || skip.IsOpen;
 
         public static GameUI Create(GameController game)
@@ -63,6 +64,7 @@ namespace OpwnWorld.Game
             pages = PageView.Create(safe);
             pages.footerBuilder = BuildPageFooter;
             pages.Closed += () => { characterPageOpen = false; RefreshHud(); };
+            dialogue = DialogueOverlay.Create(safe, game, this);
             action = ActionOverlay.Create(safe);
             eventDialog = EventDialog.Create(safe, game, this);
             gameOver = GameOverScreen.Create(safe, game, this);
@@ -91,6 +93,7 @@ namespace OpwnWorld.Game
             sheet.Hide();
             if (pages.IsOpen) pages.Close();
             eventDialog.Hide();
+            dialogue.Hide();
             gameOver.Hide();
             phone.Hide();
             agenda.Hide();
@@ -150,6 +153,8 @@ namespace OpwnWorld.Game
             pickingOption = true;
             sheet.Hide();
             pickingOption = false;
+            // A conversation opens its own overlay; when it cannot (nothing to say, far away) the option runs as a quick action.
+            if (option.dialogueNpcId != "" && dialogue.Open(option.dialogueNpcId)) return;
             game.RunAction(option);
         }
 
@@ -165,7 +170,7 @@ namespace OpwnWorld.Game
 
         public void ShowEventIfPending()
         {
-            if (Sim == null || eventDialog.IsOpen || start.IsOpen || skip.IsOpen || !Sim.events.HasPending) return;
+            if (Sim == null || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || skip.IsOpen || !Sim.events.HasPending) return;
             var view = Sim.events.GetPending();
             if (view == null) return;
             sheet.Hide();

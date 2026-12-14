@@ -436,6 +436,7 @@ namespace OpwnWorld.Sim
         {
             foreach (var o in options)
             {
+                o.dialogueNpcId = "";   // far away there is no face-to-face overlay: the talk runs as a quick action with the fare
                 if (o.children != null)
                 {
                     var inner = o.children;

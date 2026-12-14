@@ -643,13 +643,13 @@
   // ------------------------------------------------------------------ luz (IsoCameraRig + GameController.ApplyDaylight)
   const day = clamp01(invLerp(5, 8, state.hour)) * clamp01(invLerp(20.5, 17.5, state.hour));
   // Valores do jogo por padrão; ?sun= e ?amb= permitem testar outros sem recompilar nada.
-  const SUN_DAY = num('sun', 1.15), SUN_NIGHT = 0.32, AMB = num('amb', 1);
+  const SUN_DAY = num('sun', 0.8), SUN_NIGHT = 0.25, AMB = num('amb', 1);
   const sunColor = mix([0.62, 0.70, 1], [1, 0.96, 0.88], day);
   const tint = mix([0.40, 0.46, 0.68], [1, 1, 1], day);
   const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
   // three divide a luz difusa por π; o Unity não. Multiplicar por π iguala a exposição.
   const sun = new THREE.DirectionalLight(col(sunColor), lerp(SUN_NIGHT, SUN_DAY, day) * Math.PI);
-  const hemi = new THREE.HemisphereLight(col(mul([0.80, 0.86, 0.95], tint)), col(mul([0.56, 0.53, 0.48], tint)), Math.PI * AMB);
+  const hemi = new THREE.HemisphereLight(col(mul([0.64, 0.69, 0.76], tint)), col(mul([0.45, 0.43, 0.39], tint)), Math.PI * AMB);
   scene.add(hemi); scene.add(sun); scene.add(sun.target);
   scene.background = col(mix([0.10, 0.13, 0.22], [0.74, 0.87, 0.93], day));
   // Direção em que a luz viaja no Unity: Euler(52, 22, 0) * forward.

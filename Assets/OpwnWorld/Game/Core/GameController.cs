@@ -207,14 +207,14 @@ namespace OpwnWorld.Game
             var sun = Rig.Sun;
             if (sun != null)
             {
-                sun.intensity = Mathf.Lerp(0.32f, 1.15f, day);
+                sun.intensity = Mathf.Lerp(0.25f, 0.8f, day);
                 sun.color = Color.Lerp(new Color(0.62f, 0.70f, 1f), new Color(1f, 0.96f, 0.88f), day);
             }
             // The rig sets a three-colour ambient; at night it is dimmed and pushed towards blue.
             Color tint = Color.Lerp(new Color(0.40f, 0.46f, 0.68f), Color.white, day);
-            RenderSettings.ambientSkyColor = new Color(0.80f, 0.86f, 0.95f) * tint;
-            RenderSettings.ambientEquatorColor = new Color(0.72f, 0.73f, 0.74f) * tint;
-            RenderSettings.ambientGroundColor = new Color(0.56f, 0.53f, 0.48f) * tint;
+            RenderSettings.ambientSkyColor = new Color(0.64f, 0.69f, 0.76f) * tint;
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.59f, 0.60f) * tint;
+            RenderSettings.ambientGroundColor = new Color(0.45f, 0.43f, 0.39f) * tint;
             if (Rig.Cam != null) Rig.Cam.backgroundColor = Color.Lerp(new Color(0.10f, 0.13f, 0.22f), new Color(0.74f, 0.87f, 0.93f), day);
         }
 

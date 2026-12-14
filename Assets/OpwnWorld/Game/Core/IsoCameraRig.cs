@@ -82,7 +82,7 @@ namespace OpwnWorld.Game
             sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1f, 0.96f, 0.88f, 1f);
-            sun.intensity = 1.1f;
+            sun.intensity = 0.8f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.5f;
             sun.shadowBias = 0.05f;
@@ -90,9 +90,11 @@ namespace OpwnWorld.Game
 
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.80f, 0.86f, 0.95f, 1f);
-            RenderSettings.ambientEquatorColor = new Color(0.72f, 0.73f, 0.74f, 1f);
-            RenderSettings.ambientGroundColor = new Color(0.56f, 0.53f, 0.48f, 1f);
+            // Sun + ambient add up to about 1.0 on surfaces facing up, so the palette colours show as authored
+            // (with the earlier, brighter values grass and sidewalks washed out to near white).
+            RenderSettings.ambientSkyColor = new Color(0.64f, 0.69f, 0.76f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.59f, 0.60f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.45f, 0.43f, 0.39f, 1f);
             RenderSettings.fog = false;
             if (QualitySettings.shadowDistance < 60f) QualitySettings.shadowDistance = 60f;
 

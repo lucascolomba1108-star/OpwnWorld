@@ -1,0 +1,13 @@
+{
+  "name": "opwnworld-preview3d",
+  "private": true,
+  "description": "Prévia aproximada do bairro fora do Unity (three.js). Não é o render do jogo.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "shots": "node build.mjs && node shots.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

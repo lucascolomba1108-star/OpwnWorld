@@ -65,6 +65,11 @@ namespace OpwnWorld.Sim
             page.Row("Mora em", sim.content.PlaceName(npc.homePlaceId));
             if (npc.alive) page.Row("Agora", sim.npcs.ActivityAt(npc, sim.Now), sim.content.PlaceName(sim.npcs.PlaceAt(npc, sim.Now)));
             if (npc.goal != "") page.Row("Sonho", npc.goal);
+            if (npc.alive && npc.mind != null)
+            {
+                page.Row("Humor", sim.npcs.MoodLabel(npc));
+                if (sim.npcs.GoalLabel(npc) != "") page.Row("Objetivo", sim.npcs.GoalLabel(npc));
+            }
             if (r.history.Count > 0)
             {
                 page.Header("Lembranças");

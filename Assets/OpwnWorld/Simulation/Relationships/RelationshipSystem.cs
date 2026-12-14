@@ -90,6 +90,7 @@ namespace OpwnWorld.Sim
                 r.history.Add(GameCalendar.FormatDay(sim.Today) + ": " + memory);
                 if (r.history.Count > 8) r.history.RemoveAt(0);
             }
+            sim.npcs.OnPlayerInteraction(npc, delta, memory);
             UpdateKind(r, npc);
         }
 
@@ -170,6 +171,7 @@ namespace OpwnWorld.Sim
                     case "boss": ok = p.job != null && p.job.businessId != "" && c.job != null && c.job.businessId == p.job.businessId && (sim.career.IsManager(c) || c.job.level > p.job.level); break;
                     case "neighbor": ok = c.householdId != p.householdId && age >= 18 && sim.content.places.TryGetValue(c.homePlaceId ?? "", out var h) && !h.offMap; break;
                     case "partner": ok = c.id == p.partnerId; break;
+                    default: ok = sim.npcs.MatchesRole(role, c, r); break;   // roles driven by the NPCs' inner state
                 }
                 if (ok) list.Add(c);
             }

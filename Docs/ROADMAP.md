@@ -25,6 +25,7 @@ execução em linha de comando ou uma tela jogável.
 - [x] Celular com aplicativos liberados por idade e condição
 - [x] Compra e administração de estabelecimentos
 - [x] Salvar e carregar
+- [x] Velhice: aposentadoria do jogador, herança e chegada de novas famílias quando o bairro esvazia
 
 ## Etapa 2 — Mundo jogável em 3D (código escrito; falta validar no editor)
 

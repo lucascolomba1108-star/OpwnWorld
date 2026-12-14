@@ -174,21 +174,44 @@ namespace OpwnWorld.Sim
             if (p.job != null)
             {
                 var prof = sim.career.Prof(p);
+                bool shiftJob = sim.career.HasShiftJob(p);
+                bool freelance = CareerSystem.IsFreelance(prof);
                 page.Header("Seu trabalho");
                 var biz = sim.GetBusiness(p.job.businessId);
-                page.Row(sim.career.Title(p), prof.selfEmployed ? "" : GameCalendar.Money(sim.career.MonthlyGross(p)) + "/mês", biz != null ? biz.name : "Por conta própria");
-                if (!prof.selfEmployed)
+                page.Row(sim.career.Title(p), shiftJob ? (freelance ? "~" : "") + GameCalendar.Money(sim.career.MonthlyGross(p)) + "/mês" : "", biz != null ? biz.name : "Por conta própria");
+                if (shiftJob)
                 {
                     page.Stat("Desempenho", p.job.performance / 100f, p.job.performance.ToString("0"));
-                    page.Row("Presença no mês", p.job.monthWorked + "/" + p.job.monthWorkdays + " dias", p.job.partTime ? "Meio período (13h–17h)" : "Período integral (8h–17h)");
-                    if (p.job.level < prof.levels.Count - 1 && !p.job.apprentice)
+                    page.Row("Presença no mês", p.job.monthWorked + "/" + p.job.monthWorkdays + " dias", sim.career.ShiftLabel(p));
+                    if (!p.job.apprentice)
                     {
-                        var next = prof.levels[p.job.level + 1];
-                        float exp = p.experience.TryGetValue(prof.id, out var e) ? e : 0;
-                        page.Row("Próximo cargo", next.title, "Exige " + next.minExperience.ToString("0") + " meses de experiência (você: " + exp.ToString("0") + "), "
-                            + sim.content.SkillName(prof.mainSkill) + " " + next.minSkill.ToString("0") + " (você: " + p.Skill(prof.mainSkill).ToString("0") + ") e desempenho 60+");
+                        // One next role is just information; at a fork the player picks the track to follow.
+                        var next = sim.career.NextLevels(prof, p.job.level);
+                        int target = sim.career.PromotionTarget(p);
+                        float exp = sim.career.EffectiveExperience(p, prof);
+                        foreach (int i in next)
+                        {
+                            var level = prof.levels[i];
+                            string needs = "Exige " + level.minExperience.ToString("0") + " meses de experiência (você: " + exp.ToString("0") + "), "
+                                + sim.content.SkillName(prof.mainSkill) + " " + level.minSkill.ToString("0") + " (você: " + p.Skill(prof.mainSkill).ToString("0") + ") e desempenho 60+";
+                            if (next.Count == 1) { page.Row("Próximo cargo", level.title, needs); continue; }
+                            string track = level.track;
+                            page.Button((i == target ? "Plano de carreira: " : "Mudar o plano para: ") + level.title, needs, () => { sim.career.SetPath(p, track); return null; }, i != target);
+                        }
                     }
-                    page.Button("Pedir demissão", "Você deixa o cargo imediatamente", () => { sim.career.Quit(p); return null; });
+                    var shifts = sim.career.ShiftOptions(p);
+                    if (shifts.Count > 1)
+                    {
+                        string current = p.job.partTime ? "" : p.job.shift;
+                        string following = shifts[(Math.Max(0, shifts.IndexOf(current)) + 1) % shifts.Count];
+                        page.Button("Trocar de horário", "Próxima opção: " + sim.career.ShiftOptionLabel(p, following), () => { sim.career.SetShift(p, following); return null; });
+                    }
+                    if (freelance)
+                    {
+                        bool can = sim.career.CanWorkNow(out string why);
+                        page.Button("Trabalhar agora", can ? "Atender os clientes de hoje (" + sim.career.ShiftHours(p) + ")" : why, () => { var r = sim.career.WorkNow(); sim.Notify(r.message); return null; }, can);
+                    }
+                    page.Button(freelance ? "Parar de trabalhar por conta própria" : "Pedir demissão", "Você deixa o cargo imediatamente", () => { sim.career.Quit(p); return null; });
                 }
             }
             string pension = GameCalendar.Money(sim.economy.Wage(sim.content.economy.pension));
@@ -202,19 +225,102 @@ namespace OpwnWorld.Sim
                 page.Header("Aposentadoria");
                 page.Button("Pedir aposentadoria", "Você para de trabalhar e passa a receber " + pension + " por mês", () => { sim.career.Retire(p); return null; });
             }
-            page.Header("Vagas abertas");
+
+            // With dozens of professions the full list is unreadable: the best matches come first, the rest by area.
             var openings = sim.career.GetOpenings(p);
+            var mine = RelevantOpenings(openings);
+            page.Header("Vagas para você");
             if (openings.Count == 0) page.Text("Nenhuma vaga no momento. O mercado muda a cada mês.");
-            foreach (var o in openings)
+            else if (mine.Count == 0) page.Text("Nenhuma vaga para o seu perfil agora. Veja nas áreas abaixo o que cada vaga exige.");
+            for (int i = 0; i < mine.Count && i < JobsShortList; i++) AddOpening(page, mine[i]);
+            if (mine.Count > JobsShortList)
+                page.Button("Ver todas as " + mine.Count + " vagas para você", "Em ordem de salário", () => JobsList(null));
+
+            if (openings.Count > 0) page.Header("Vagas por área");
+            foreach (var area in JobAreas(openings))
             {
-                var opening = o;
-                string where = o.placeName + (sim.world.IsOnMap(sim.GetBusiness(o.businessId).placeId) ? "" : " (Centro)");
-                page.Button(o.title + " — " + GameCalendar.Money(o.salary) + "/mês", o.eligible ? where + " · " + (o.partTime ? "meio período" : "integral") + " · candidatar-se (1 h)" : where + " · " + o.reason, () =>
+                string id = area;
+                int total = 0, eligible = 0;
+                foreach (var o in openings)
+                {
+                    if (o.area != id || o.shiftId != "") continue;
+                    total++;
+                    if (o.eligible) eligible++;
+                }
+                page.Button(sim.content.AreaName(id), (total == 1 ? "1 vaga" : total + " vagas") + " · " + (eligible == 0 ? "nenhuma para o seu perfil" : eligible + " para o seu perfil"), () => JobsList(id));
+            }
+            return page;
+        }
+
+        const int JobsShortList = 6;
+
+        /// <summary>Openings the player can take right now, best paid first. Experience in the field (own or related) counts in favour.</summary>
+        List<JobOpening> RelevantOpenings(List<JobOpening> openings, string area = null, bool variants = false)
+        {
+            var p = sim.Player;
+            var list = openings.FindAll(o => o.eligible && (variants || o.shiftId == "") && (area == null || o.area == area));
+            var score = new Dictionary<JobOpening, double>();
+            foreach (var o in list)
+            {
+                var prof = sim.content.professions[o.professionId];
+                score[o] = o.salary * (1.0 + Math.Min(1f, sim.career.EffectiveExperience(p, prof) / 24f) * 0.5);
+            }
+            // Stable order: by relevance, ties keep the listing order of the establishments.
+            var order = new List<JobOpening>(list);
+            order.Sort((a, b) => { int c = score[b].CompareTo(score[a]); return c != 0 ? c : list.IndexOf(a).CompareTo(list.IndexOf(b)); });
+            return order;
+        }
+
+        /// <summary>Areas that have openings, in the catalogue order (unknown areas last).</summary>
+        List<string> JobAreas(List<JobOpening> openings)
+        {
+            var areas = new List<string>();
+            foreach (var id in sim.content.areaList) if (openings.Exists(o => o.area == id)) areas.Add(id);
+            foreach (var o in openings) if (!areas.Contains(o.area)) areas.Add(o.area);
+            return areas;
+        }
+
+        string OpeningPlace(JobOpening o)
+        {
+            var biz = sim.GetBusiness(o.businessId);
+            return o.placeName + (biz == null || sim.world.IsOnMap(biz.placeId) ? "" : " (Centro)");
+        }
+
+        void AddOpening(UiPage page, JobOpening o)
+        {
+            var opening = o;
+            string contract = o.shiftName.ToLowerInvariant() + ", " + o.hours;
+            page.Button(o.title + " — " + GameCalendar.Money(o.salary) + "/mês",
+                OpeningPlace(o) + " · " + (o.eligible ? contract + (o.freelance ? " · começar (1 h)" : " · candidatar-se (1 h)") : o.reason), () =>
                 {
                     var r = sim.career.Apply(opening);
                     sim.Notify(r.message);
                     return null;
                 }, o.eligible);
+        }
+
+        /// <summary>Sub-page of the Jobs app: every opening of one area (or, with no area, everything the player qualifies for).</summary>
+        UiPage JobsList(string area)
+        {
+            var page = new UiPage { title = area == null ? "Vagas para você" : sim.content.AreaName(area), subtitle = "Empregos" };
+            page.rebuild = () => JobsList(area);
+            var openings = sim.career.GetOpenings(sim.Player);
+            var mine = RelevantOpenings(openings, area, true);
+            if (area != null) page.Header("Para o seu perfil");
+            if (mine.Count == 0) page.Text("Nenhuma vaga desta área combina com o seu perfil agora.");
+            foreach (var o in mine) AddOpening(page, o);
+            if (area == null) return page;
+
+            // Out-of-reach openings are summarized per profession, with what is missing.
+            var seen = new List<string>();
+            foreach (var o in openings)
+            {
+                if (o.area != area || o.eligible || seen.Contains(o.professionId)) continue;
+                if (seen.Count == 0) page.Header("Fora do seu perfil");
+                seen.Add(o.professionId);
+                int places = 0;
+                foreach (var other in openings) if (other.professionId == o.professionId && !other.eligible) places++;
+                page.Row(o.title, GameCalendar.Money(o.salary) + "/mês", o.reason + " · " + OpeningPlace(o) + (places > 1 ? " e mais " + (places - 1) : ""));
             }
             return page;
         }

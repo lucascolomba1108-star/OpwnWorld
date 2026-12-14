@@ -78,6 +78,17 @@ namespace OpwnWorld.Sim
         public float minExperience;            // months in the profession
         public float minSkill;
         public bool managerial;
+        public string track = "";              // "" = main ladder; other values name an alternative ladder of the same profession
+        public List<string> branches = new List<string>();   // tracks that can also be entered from this level (career fork)
+    }
+
+    /// <summary>Alternative working hours of a profession (night shift, half day, weekends). A shift never crosses midnight.</summary>
+    public class ShiftDef
+    {
+        public string id, name;
+        public int start = 8, end = 17;        // hours of the day (6..24)
+        public float pay = 1f;                 // multiplier on the level salary (night premium, reduced hours)
+        public List<int> days = new List<int>();   // weekdays, 0 = Monday; empty = Monday to Friday
     }
 
     public class ProfessionDef
@@ -93,6 +104,14 @@ namespace OpwnWorld.Sim
         public bool selfEmployed;
         public float difficulty = 40;          // interview threshold
         public List<LevelDef> levels = new List<LevelDef>();
+        public string area = "";               // professional family, used to group openings (names in professions.json "areas")
+        public List<string> altCourses = new List<string>();   // courses accepted instead of requiredCourse
+        public Dictionary<string, float> related = new Dictionary<string, float>(); // profession id -> share of that experience that counts here
+        public int workStart = 8, workEnd = 17; // standard hours (lunch from 12 to 13 when the shift spans it)
+        public List<ShiftDef> shifts = new List<ShiftDef>();   // optional variants the worker may choose
+        /// <summary>Who pays: "" employer salary | "clients" freelance paid by the city | "followers" audience | "owner" business profits.</summary>
+        public string incomeModel = "";
+        public float requiredExperience;       // months in this or related professions needed to be hired (senior entry roles)
 
         public EducationLevel RequiredLevel => (EducationLevel)Enum.Parse(typeof(EducationLevel), requiredEducation, true);
     }

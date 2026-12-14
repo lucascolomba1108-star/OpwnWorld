@@ -66,18 +66,13 @@ namespace OpwnWorld.Sim
         public Obligation GetObligation(long day, DayPeriod period)
         {
             var p = sim.Player;
-            bool weekday = GameCalendar.Weekday(day) < 5;
             if (period == DayPeriod.Morning && p.education.InBasicSchool && sim.education.IsSchoolDay(day))
                 return new Obligation { kind = "school", label = "Escola", startMin = EducationSystem.ClassStart, endMin = EducationSystem.ClassEnd };
             if (period == DayPeriod.Evening && p.education.InCourse && sim.education.IsSchoolDay(day))
                 return new Obligation { kind = "course", label = "Curso", startMin = EducationSystem.CourseStart, endMin = EducationSystem.CourseEnd };
-            if (weekday && sim.career.HasShiftJob(p))
-            {
-                if (period == DayPeriod.Morning && !p.job.partTime)
-                    return new Obligation { kind = "work", label = "Trabalho", startMin = CareerSystem.FullStart, endMin = 12 * 60 };
-                if (period == DayPeriod.Afternoon)
-                    return new Obligation { kind = "work", label = "Trabalho", startMin = 13 * 60, endMin = CareerSystem.ShiftEnd };
-            }
+            // Working hours come from the job (standard day, half day or a shift variant such as nights or weekends).
+            if (sim.career.HasShiftJob(p) && sim.career.IsWorkday(p, day) && sim.career.ShiftBlock(p, period, out int workStart, out int workEnd))
+                return new Obligation { kind = "work", label = "Trabalho", startMin = workStart, endMin = workEnd };
             return null;
         }
 
@@ -108,7 +103,9 @@ namespace OpwnWorld.Sim
 
             if (period != DayPeriod.Night) Maintenance(blockEnd);
 
-            var ob = period == DayPeriod.Night ? null : GetObligation(day, period);
+            var ob = GetObligation(day, period);
+            // Only a late shift reaches into the night, and only until midnight: after that the night follows the agenda.
+            if (period == DayPeriod.Night && ob != null && (ob.kind != "work" || dayStart + ob.startMin >= blockEnd || sim.Now >= dayStart + ob.endMin)) ob = null;
             bool unfit = p.needs.energy < 8 || p.needs.health < 20;
             if (ob != null && !unfit)
             {
@@ -127,8 +124,13 @@ namespace OpwnWorld.Sim
                         sim.career.WorkBlock(minutes);
                     }
                 }
-                if (sim.Now < blockEnd && !sim.state.meta.gameOver) sim.time.Advance((int)(blockEnd - sim.Now), rest);
-                return;
+                if (period != DayPeriod.Night)
+                {
+                    if (sim.Now < blockEnd && !sim.state.meta.gameOver) sim.time.Advance((int)(blockEnd - sim.Now), rest);
+                    return;
+                }
+                if (sim.state.meta.gameOver) return;
+                day = sim.Today;   // the shift ended at midnight: what is left of the night is slept as usual
             }
 
             int remaining = (int)(blockEnd - sim.Now);

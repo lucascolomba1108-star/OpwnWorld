@@ -30,9 +30,9 @@ namespace OpwnWorld.Sim
             }
 
             page.Header("Vida");
-            page.Button("Relacionamentos", p.relationships.Count + " pessoas", () => Relationships(sim));
+            page.Button("Relacionamentos", p.relationships.Count == 1 ? "1 pessoa" : p.relationships.Count + " pessoas", () => Relationships(sim));
             page.Button("Bens", Possessions(sim).items.Count > 0 ? "Itens e melhorias da casa" : "", () => Possessions(sim));
-            page.Button("Histórico", p.history.Count + " acontecimentos", () => History(sim));
+            page.Button("Histórico", p.history.Count == 1 ? "1 acontecimento" : p.history.Count + " acontecimentos", () => History(sim));
             return page;
         }
 

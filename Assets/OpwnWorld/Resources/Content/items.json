@@ -1,0 +1,197 @@
+{
+ "items": [
+  {
+   "id": "lanche",
+   "name": "Lanche",
+   "desc": "Mata a fome rapidinho.",
+   "price": 6,
+   "category": "comida",
+   "consumable": true,
+   "minutes": 10,
+   "needs": {
+    "satiety": 30
+   }
+  },
+  {
+   "id": "doce",
+   "name": "Doce",
+   "desc": "Um agrado para adoçar o dia.",
+   "price": 3,
+   "category": "comida",
+   "consumable": true,
+   "minutes": 5,
+   "needs": {
+    "satiety": 8,
+    "happiness": 4
+   }
+  },
+  {
+   "id": "pf",
+   "name": "Prato feito",
+   "desc": "Arroz, feijão, carne e salada.",
+   "price": 18,
+   "category": "refeicao",
+   "consumable": true,
+   "minutes": 30,
+   "needs": {
+    "satiety": 60,
+    "happiness": 3
+   }
+  },
+  {
+   "id": "suco",
+   "name": "Suco natural",
+   "desc": "Geladinho, feito na hora.",
+   "price": 7,
+   "category": "refeicao",
+   "consumable": true,
+   "minutes": 10,
+   "needs": {
+    "satiety": 12,
+    "happiness": 3,
+    "energy": 2
+   }
+  },
+  {
+   "id": "cesta",
+   "name": "Cesta básica",
+   "desc": "60 refeições para a despensa de casa.",
+   "price": 180,
+   "category": "mercado",
+   "minutes": 20,
+   "meals": 60
+  },
+  {
+   "id": "feira",
+   "name": "Compras da semana",
+   "desc": "20 refeições para a despensa de casa.",
+   "price": 60,
+   "category": "mercado",
+   "minutes": 15,
+   "meals": 20
+  },
+  {
+   "id": "livros",
+   "name": "Livros e cadernos",
+   "desc": "Estudar rende 12% a mais.",
+   "price": 40,
+   "category": "papelaria"
+  },
+  {
+   "id": "bola",
+   "name": "Bola de futebol",
+   "desc": "Brincar fica mais divertido.",
+   "price": 35,
+   "category": "brinquedos",
+   "needs": {
+    "happiness": 5
+   }
+  },
+  {
+   "id": "bicicleta",
+   "name": "Bicicleta",
+   "desc": "Liberdade sobre duas rodas.",
+   "price": 450,
+   "category": "brinquedos",
+   "minAge": 6,
+   "needs": {
+    "happiness": 8
+   },
+   "gains": {
+    "fitness": 1
+   }
+  },
+  {
+   "id": "smartphone",
+   "name": "Smartphone",
+   "desc": "Libera mensagens, redes sociais e criação de conteúdo.",
+   "price": 900,
+   "category": "eletronicos",
+   "minAge": 10,
+   "needs": {
+    "happiness": 8
+   }
+  },
+  {
+   "id": "computador",
+   "name": "Computador",
+   "desc": "Necessário para praticar programação.",
+   "price": 2200,
+   "category": "eletronicos",
+   "minAge": 10,
+   "needs": {
+    "happiness": 6
+   }
+  },
+  {
+   "id": "roupas",
+   "name": "Roupas novas",
+   "desc": "Boa aparência abre portas.",
+   "price": 120,
+   "category": "roupas",
+   "consumable": true,
+   "minutes": 20,
+   "needs": {
+    "happiness": 5
+   },
+   "gains": {
+    "charisma": 1.5
+   }
+  },
+  {
+   "id": "presente",
+   "name": "Presente",
+   "desc": "Para dar a alguém especial.",
+   "price": 50,
+   "category": "presentes"
+  },
+  {
+   "id": "cama",
+   "name": "Cama nova",
+   "desc": "Sono mais reparador para quem mora na casa.",
+   "price": 700,
+   "category": "casa",
+   "homeUpgrade": true,
+   "minutes": 30,
+   "gains": {
+    "comfort": 0.15
+   }
+  },
+  {
+   "id": "geladeira",
+   "name": "Geladeira nova",
+   "desc": "Menos desperdício: as compras do mês ficam 10% mais baratas.",
+   "price": 1500,
+   "category": "casa",
+   "homeUpgrade": true,
+   "minutes": 30,
+   "gains": {
+    "comfort": 0.05
+   }
+  },
+  {
+   "id": "sofa_tv",
+   "name": "Sofá e TV",
+   "desc": "Mais conforto e bem-estar em casa.",
+   "price": 1200,
+   "category": "casa",
+   "homeUpgrade": true,
+   "minutes": 30,
+   "gains": {
+    "comfort": 0.15
+   }
+  },
+  {
+   "id": "reforma",
+   "name": "Reforma da casa",
+   "desc": "Pintura, piso e telhado novos.",
+   "price": 5000,
+   "category": "casa",
+   "homeUpgrade": true,
+   "minutes": 60,
+   "gains": {
+    "comfort": 0.3
+   }
+  }
+ ]
+}

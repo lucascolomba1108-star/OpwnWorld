@@ -1,0 +1,216 @@
+using System.Collections.Generic;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Visual presence of NPCs. The simulation says where each person is (a pure function of time); this manager shows
+    /// avatars only for people in the visible region, hides those under a closed roof, and never simulates anyone off-map.
+    /// </summary>
+    public class NpcVisualManager : MonoBehaviour
+    {
+        class Avatar
+        {
+            public CharacterState npc;
+            public GameObject go;
+            public CharacterModel model;
+            public PathMover mover;
+            public string placeId = "";
+            public long spotSeed = -1;
+            public int age = -1;
+            public bool leaving;
+        }
+
+        const float SyncInterval = 0.75f;
+        const int WanderSlotMinutes = 25;
+
+        GameController game;
+        readonly Dictionary<string, Avatar> avatars = new Dictionary<string, Avatar>();
+        readonly List<string> toRemove = new List<string>();
+        float timer;
+        string playerBuilding = "";
+        string engagedNpc = "";
+
+        public void Init(GameController controller)
+        {
+            game = controller;
+            Resync(true);
+        }
+
+        public Transform AvatarOf(string npcId) => avatars.TryGetValue(npcId, out var a) ? a.go.transform : null;
+
+        /// <summary>The NPC the player is talking to stops wandering and faces the player.</summary>
+        public void Engage(string npcId)
+        {
+            engagedNpc = npcId ?? "";
+            if (avatars.TryGetValue(engagedNpc, out var a))
+            {
+                a.mover.Stop();
+                Vector3 dir = game.Player.transform.position - a.go.transform.position;
+                dir.y = 0f;
+                if (dir.sqrMagnitude > 0.01f) a.model.Face(dir.normalized);
+            }
+        }
+
+        public void OnPlayerBuildingChanged(string placeId)
+        {
+            playerBuilding = placeId ?? "";
+            UpdateVisibility();
+        }
+
+        void Update()
+        {
+            if (game == null || game.Sim == null) return;
+            timer += Time.deltaTime;
+            if (timer < SyncInterval) return;
+            timer = 0f;
+            Resync(false);
+        }
+
+        /// <summary>Aligns avatars with the simulation. <paramref name="instant"/> teleports (after time jumps) instead of walking.</summary>
+        public void Resync(bool instant)
+        {
+            var sim = game.Sim;
+            var map = sim.world;
+            long now = sim.Now;
+            long slot = now / WanderSlotMinutes;
+            int hour = GameCalendar.MinuteOfDay(now) / 60;
+            bool night = hour < 6 || hour >= 22;
+
+            foreach (var c in sim.state.characters)
+            {
+                if (c == sim.Player) continue;
+                string place = c.alive ? sim.npcs.PlaceAt(c, now) : null;
+                bool onMap = place != null && map.IsOnMap(place);
+                avatars.TryGetValue(c.id, out var a);
+                if (!onMap)
+                {
+                    if (a == null || a.leaving) continue;
+                    if (instant || !a.go.activeSelf) { Remove(a); avatars.Remove(c.id); }
+                    else
+                    {
+                        // Walks to the bus stop and leaves the region.
+                        a.leaving = true;
+                        var exit = map.Entry("bus_stop");
+                        var gone = a;
+                        if (!a.mover.MoveTo(map, exit.x, exit.z, () => { Remove(gone); avatars.Remove(gone.npc.id); })) { Remove(a); avatars.Remove(c.id); }
+                    }
+                    continue;
+                }
+                if (a == null)
+                {
+                    a = Create(c);
+                    avatars[c.id] = a;
+                    var start = instant ? Spot(c, place, slot, night) : map.Outside(place);
+                    a.mover.Teleport(start.x, start.z);
+                    a.placeId = instant ? place : "";
+                    a.spotSeed = instant ? slot : -1;
+                }
+                a.leaving = false;
+                int age = c.AgeYears(sim.Today);
+                if (age != a.age) { a.model.SetAge(age); a.age = age; }
+                if (c.id == engagedNpc) continue;
+
+                bool placeChanged = a.placeId != place;
+                bool stationary = night || IsStationed(c, place);
+                if (placeChanged || (!stationary && a.spotSeed != slot && !a.mover.IsMoving))
+                {
+                    var spot = Spot(c, place, slot, night);
+                    a.placeId = place;
+                    a.spotSeed = slot;
+                    if (instant) a.mover.Teleport(spot.x, spot.z);
+                    else if (!a.mover.MoveTo(map, spot.x, spot.z)) a.mover.Teleport(spot.x, spot.z);
+                }
+            }
+            UpdateVisibility();
+        }
+
+        /// <summary>Workers stay at their stations and students at their desks; everyone else strolls around the place.</summary>
+        bool IsStationed(CharacterState c, string place)
+        {
+            var sim = game.Sim;
+            var biz = c.job != null ? sim.GetBusiness(c.job.businessId) : null;
+            if (biz != null && biz.placeId == place) return true;
+            return place == "school_public" && c.AgeYears(sim.Today) < 18;
+        }
+
+        NavPoint Spot(CharacterState c, string place, long slot, bool night)
+        {
+            var sim = game.Sim;
+            var map = sim.world;
+            long id = Rng.StableHash(c.id);
+            var biz = c.job != null ? sim.GetBusiness(c.job.businessId) : null;
+            if (biz != null && biz.placeId == place)
+            {
+                var stations = new List<PlacedObject>();
+                foreach (var o in map.ObjectsIn(place)) if (o.work) stations.Add(o);
+                if (stations.Count > 0)
+                {
+                    int index = biz.employeeIds.IndexOf(c.id);
+                    var st = stations[(index < 0 ? 0 : index) % stations.Count];
+                    // Several employees may share a station: fan them out along it.
+                    if (index < stations.Count) return new NavPoint(st.standX, st.standZ);
+                    return map.RandomSpot(place, id);
+                }
+                return map.RandomSpot(place, id);
+            }
+            if (place == "school_public" && c.AgeYears(sim.Today) < 18)
+            {
+                var desks = new List<PlacedObject>();
+                foreach (var o in map.ObjectsIn(place)) if (o.type == "desk") desks.Add(o);
+                if (desks.Count > 0)
+                {
+                    var d = desks[(int)((id & 0x7fffffff) % desks.Count)];
+                    return new NavPoint(d.standX, d.standZ);
+                }
+            }
+            if (night && place == c.homePlaceId)
+            {
+                var bed = map.FindObject(place, "bed");
+                if (bed != null) return map.RandomSpot(place, id);
+            }
+            return map.RandomSpot(place, id * 31 + slot);
+        }
+
+        Avatar Create(CharacterState c)
+        {
+            var sim = game.Sim;
+            var go = new GameObject("NPC " + c.firstName);
+            go.transform.SetParent(transform, false);
+            var a = new Avatar { npc = c, go = go };
+            a.age = c.AgeYears(sim.Today);
+            a.model = CharacterModel.Create(go.transform, c.appearance, c.gender, a.age);
+            a.mover = go.AddComponent<PathMover>();
+            a.mover.model = a.model;
+            a.mover.speed = (a.age < 12 ? 2.2f : a.age < 60 ? 2.6f : 2.0f) * (0.9f + Rng.Hash01(Rng.StableHash(c.id), 7) * 0.25f);
+            a.model.SetMood(0.5f + c.personality.kindness * 0.4f);
+            var tag = go.AddComponent<Interactable>();
+            tag.kind = InteractableKind.Npc;
+            tag.npcId = c.id;
+            return a;
+        }
+
+        void Remove(Avatar a)
+        {
+            if (a.go != null) Destroy(a.go);
+        }
+
+        void UpdateVisibility()
+        {
+            var map = game.Sim.world;
+            toRemove.Clear();
+            foreach (var kv in avatars)
+            {
+                var a = kv.Value;
+                if (a.go == null) { toRemove.Add(kv.Key); continue; }
+                var pos = a.go.transform.position;
+                string at = map.PlaceAt(pos.x, pos.z);
+                // Anyone inside a building whose roof is closed cannot be seen: skip rendering and animation entirely.
+                bool hidden = at != null && map.Building(at) != null && at != playerBuilding && !a.mover.IsMoving;
+                if (a.go.activeSelf == hidden) a.go.SetActive(!hidden);
+            }
+            foreach (var id in toRemove) avatars.Remove(id);
+        }
+    }
+}

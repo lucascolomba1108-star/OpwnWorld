@@ -1,0 +1,782 @@
+{
+ "households": [
+  {
+   "name": "Família Silva",
+   "home": "home_player",
+   "balance": 380,
+   "foodStock": 45,
+   "members": [
+    {
+     "role": "player",
+     "first": "Alex",
+     "last": "Silva",
+     "gender": "Male",
+     "age": 6,
+     "birthMonth": 5,
+     "birthDay": 12
+    },
+    {
+     "role": "mother",
+     "first": "Rosana",
+     "last": "Silva",
+     "gender": "Female",
+     "age": 31,
+     "birthMonth": 9,
+     "birthDay": 3,
+     "profession": "caixa",
+     "level": 0,
+     "workplace": "supermarket",
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.5,
+      "kindness": 0.9,
+      "diligence": 0.85
+     },
+     "goal": "ver meu filho se formar e ter uma vida melhor que a minha"
+    },
+    {
+     "role": "father",
+     "first": "Jorge",
+     "last": "Silva",
+     "gender": "Male",
+     "age": 34,
+     "birthMonth": 3,
+     "birthDay": 20,
+     "oddJobs": 650,
+     "personality": {
+      "extroversion": 0.7,
+      "ambition": 0.4,
+      "kindness": 0.75,
+      "diligence": 0.55
+     },
+     "goal": "conseguir um emprego fixo com carteira assinada"
+    }
+   ]
+  },
+  {
+   "name": "Família Oliveira",
+   "home": "home_2",
+   "balance": 900,
+   "foodStock": 50,
+   "members": [
+    {
+     "role": "father",
+     "first": "Marcos",
+     "last": "Oliveira",
+     "gender": "Male",
+     "age": 36,
+     "birthMonth": 7,
+     "birthDay": 8,
+     "profession": "motorista",
+     "level": 1,
+     "workplace": "transportadora",
+     "personality": {
+      "extroversion": 0.5,
+      "ambition": 0.6,
+      "kindness": 0.6,
+      "diligence": 0.8
+     },
+     "goal": "comprar meu próprio caminhão"
+    },
+    {
+     "role": "mother",
+     "first": "Luciana",
+     "last": "Oliveira",
+     "gender": "Female",
+     "age": 33,
+     "birthMonth": 11,
+     "birthDay": 15,
+     "profession": "vendedor",
+     "level": 0,
+     "workplace": "bazar",
+     "personality": {
+      "extroversion": 0.85,
+      "ambition": 0.55,
+      "kindness": 0.8,
+      "diligence": 0.7
+     },
+     "goal": "abrir uma lojinha de roupas"
+    },
+    {
+     "role": "child",
+     "first": "Pedro",
+     "last": "Oliveira",
+     "gender": "Male",
+     "age": 6,
+     "birthMonth": 8,
+     "birthDay": 22,
+     "personality": {
+      "extroversion": 0.9,
+      "ambition": 0.5,
+      "kindness": 0.7,
+      "diligence": 0.4
+     },
+     "goal": "ser jogador de futebol"
+    }
+   ]
+  },
+  {
+   "name": "Família Santos",
+   "home": "home_3",
+   "balance": 1200,
+   "foodStock": 60,
+   "members": [
+    {
+     "role": "mother",
+     "first": "Helena",
+     "last": "Santos",
+     "gender": "Female",
+     "age": 38,
+     "birthMonth": 4,
+     "birthDay": 5,
+     "profession": "professor",
+     "level": 1,
+     "workplace": "school_public",
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.6,
+      "kindness": 0.9,
+      "diligence": 0.9
+     },
+     "goal": "ver todos os meus alunos lendo e escrevendo bem"
+    },
+    {
+     "role": "child",
+     "first": "Beatriz",
+     "last": "Santos",
+     "gender": "Female",
+     "age": 7,
+     "birthMonth": 2,
+     "birthDay": 17,
+     "personality": {
+      "extroversion": 0.45,
+      "ambition": 0.8,
+      "kindness": 0.75,
+      "diligence": 0.9
+     },
+     "goal": "ser médica"
+    },
+    {
+     "role": "child",
+     "first": "Lucas",
+     "last": "Santos",
+     "gender": "Male",
+     "age": 9,
+     "birthMonth": 10,
+     "birthDay": 9,
+     "personality": {
+      "extroversion": 0.7,
+      "ambition": 0.6,
+      "kindness": 0.5,
+      "diligence": 0.5
+     },
+     "goal": "criar jogos de videogame"
+    },
+    {
+     "role": "adult",
+     "first": "Lourdes",
+     "last": "Santos",
+     "gender": "Female",
+     "age": 67,
+     "birthMonth": 6,
+     "birthDay": 25,
+     "personality": {
+      "extroversion": 0.7,
+      "ambition": 0.2,
+      "kindness": 0.95,
+      "diligence": 0.6
+     },
+     "goal": "ver meus netos crescerem com saúde"
+    }
+   ]
+  },
+  {
+   "name": "Família Costa",
+   "home": "offmap_residencial",
+   "balance": 2600,
+   "members": [
+    {
+     "role": "adult",
+     "first": "Sandra",
+     "last": "Costa",
+     "gender": "Female",
+     "age": 45,
+     "birthMonth": 1,
+     "birthDay": 14,
+     "profession": "professor",
+     "level": 3,
+     "workplace": "school_public",
+     "personality": {
+      "extroversion": 0.55,
+      "ambition": 0.8,
+      "kindness": 0.6,
+      "diligence": 0.95
+     },
+     "goal": "me tornar diretora da escola"
+    }
+   ]
+  },
+  {
+   "name": "Família Mendes",
+   "home": "offmap_residencial",
+   "balance": 900,
+   "members": [
+    {
+     "role": "adult",
+     "first": "Paulo",
+     "last": "Mendes",
+     "gender": "Male",
+     "age": 29,
+     "birthMonth": 12,
+     "birthDay": 2,
+     "profession": "professor",
+     "level": 0,
+     "workplace": "school_public",
+     "personality": {
+      "extroversion": 0.8,
+      "ambition": 0.6,
+      "kindness": 0.85,
+      "diligence": 0.7
+     },
+     "goal": "escrever um livro infantil"
+    }
+   ]
+  },
+  {
+   "name": "Família Almeida",
+   "home": "offmap_residencial",
+   "balance": 6500,
+   "members": [
+    {
+     "role": "father",
+     "first": "Roberto",
+     "last": "Almeida",
+     "gender": "Male",
+     "age": 48,
+     "birthMonth": 2,
+     "birthDay": 6,
+     "profession": "caixa",
+     "level": 4,
+     "workplace": "supermarket",
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.85,
+      "kindness": 0.5,
+      "diligence": 0.9
+     },
+     "goal": "abrir meu próprio supermercado"
+    },
+    {
+     "role": "mother",
+     "first": "Cláudia",
+     "last": "Almeida",
+     "gender": "Female",
+     "age": 44,
+     "birthMonth": 8,
+     "birthDay": 11,
+     "profession": "analista_financeiro",
+     "level": 1,
+     "workplace": "banco",
+     "personality": {
+      "extroversion": 0.4,
+      "ambition": 0.8,
+      "kindness": 0.6,
+      "diligence": 0.9
+     },
+     "goal": "me aposentar cedo e viajar"
+    },
+    {
+     "role": "child",
+     "first": "Júlia",
+     "last": "Almeida",
+     "gender": "Female",
+     "age": 8,
+     "birthMonth": 6,
+     "birthDay": 3,
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.7,
+      "kindness": 0.6,
+      "diligence": 0.8
+     },
+     "goal": "ser veterinária"
+    }
+   ]
+  },
+  {
+   "name": "Família Pereira",
+   "home": "offmap_residencial",
+   "balance": 1100,
+   "members": [
+    {
+     "role": "mother",
+     "first": "Neusa",
+     "last": "Pereira",
+     "gender": "Female",
+     "age": 66,
+     "birthMonth": 5,
+     "birthDay": 27,
+     "personality": {
+      "extroversion": 0.5,
+      "ambition": 0.2,
+      "kindness": 0.9,
+      "diligence": 0.6
+     },
+     "goal": "ver minha filha encaminhada na vida"
+    },
+    {
+     "role": "child",
+     "first": "Tatiane",
+     "last": "Pereira",
+     "gender": "Female",
+     "age": 24,
+     "birthMonth": 10,
+     "birthDay": 19,
+     "profession": "caixa",
+     "level": 1,
+     "workplace": "supermarket",
+     "personality": {
+      "extroversion": 0.75,
+      "ambition": 0.7,
+      "kindness": 0.7,
+      "diligence": 0.75
+     },
+     "goal": "fazer faculdade de administração"
+    }
+   ]
+  },
+  {
+   "name": "Família Souza",
+   "home": "offmap_residencial",
+   "balance": 1300,
+   "members": [
+    {
+     "role": "child",
+     "first": "Wesley",
+     "last": "Souza",
+     "gender": "Male",
+     "age": 35,
+     "birthMonth": 3,
+     "birthDay": 9,
+     "profession": "repositor",
+     "level": 2,
+     "workplace": "supermarket",
+     "personality": {
+      "extroversion": 0.4,
+      "ambition": 0.5,
+      "kindness": 0.6,
+      "diligence": 0.9
+     },
+     "goal": "comprar uma casa para a minha mãe"
+    },
+    {
+     "role": "child",
+     "first": "Anderson",
+     "last": "Souza",
+     "gender": "Male",
+     "age": 27,
+     "birthMonth": 9,
+     "birthDay": 24,
+     "profession": "repositor",
+     "level": 0,
+     "workplace": "supermarket",
+     "personality": {
+      "extroversion": 0.8,
+      "ambition": 0.45,
+      "kindness": 0.7,
+      "diligence": 0.5
+     },
+     "goal": "tocar com a minha banda em um grande festival"
+    }
+   ]
+  },
+  {
+   "name": "Família Nakamura",
+   "home": "offmap_residencial",
+   "balance": 9000,
+   "members": [
+    {
+     "role": "father",
+     "first": "Kenji",
+     "last": "Nakamura",
+     "gender": "Male",
+     "age": 58,
+     "birthMonth": 4,
+     "birthDay": 18,
+     "profession": "empresario",
+     "level": 0,
+     "workplace": "bazar",
+     "personality": {
+      "extroversion": 0.5,
+      "ambition": 0.7,
+      "kindness": 0.8,
+      "diligence": 0.95
+     },
+     "goal": "passar o bazar para alguém de confiança"
+    },
+    {
+     "role": "mother",
+     "first": "Marta",
+     "last": "Nakamura",
+     "gender": "Female",
+     "age": 55,
+     "birthMonth": 11,
+     "birthDay": 7,
+     "oddJobs": 400,
+     "personality": {
+      "extroversion": 0.7,
+      "ambition": 0.3,
+      "kindness": 0.9,
+      "diligence": 0.7
+     },
+     "goal": "conhecer o Japão"
+    }
+   ]
+  },
+  {
+   "name": "Família Ferreira",
+   "home": "offmap_residencial",
+   "balance": 5200,
+   "members": [
+    {
+     "role": "father",
+     "first": "José",
+     "last": "Ferreira",
+     "gender": "Male",
+     "age": 52,
+     "birthMonth": 7,
+     "birthDay": 1,
+     "profession": "empresario",
+     "level": 0,
+     "workplace": "lanchonete",
+     "personality": {
+      "extroversion": 0.95,
+      "ambition": 0.6,
+      "kindness": 0.85,
+      "diligence": 0.8
+     },
+     "goal": "transformar a lanchonete em um restaurante de verdade"
+    },
+    {
+     "role": "mother",
+     "first": "Dalva",
+     "last": "Ferreira",
+     "gender": "Female",
+     "age": 50,
+     "birthMonth": 1,
+     "birthDay": 23,
+     "profession": "cozinheiro",
+     "level": 1,
+     "workplace": "lanchonete",
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.5,
+      "kindness": 0.85,
+      "diligence": 0.9
+     },
+     "goal": "publicar meu caderno de receitas"
+    },
+    {
+     "role": "child",
+     "first": "Diego",
+     "last": "Ferreira",
+     "gender": "Male",
+     "age": 19,
+     "birthMonth": 5,
+     "birthDay": 4,
+     "profession": "garcom",
+     "level": 0,
+     "workplace": "lanchonete",
+     "personality": {
+      "extroversion": 0.8,
+      "ambition": 0.75,
+      "kindness": 0.6,
+      "diligence": 0.5
+     },
+     "goal": "ser programador"
+    }
+   ]
+  },
+  {
+   "name": "Família Lima",
+   "home": "offmap_residencial",
+   "balance": 700,
+   "members": [
+    {
+     "role": "mother",
+     "first": "Patrícia",
+     "last": "Lima",
+     "gender": "Female",
+     "age": 30,
+     "birthMonth": 2,
+     "birthDay": 26,
+     "profession": "garcom",
+     "level": 1,
+     "workplace": "restaurante_centro",
+     "personality": {
+      "extroversion": 0.7,
+      "ambition": 0.6,
+      "kindness": 0.8,
+      "diligence": 0.8
+     },
+     "goal": "dar uma boa educação para a minha filha"
+    },
+    {
+     "role": "child",
+     "first": "Sofia",
+     "last": "Lima",
+     "gender": "Female",
+     "age": 6,
+     "birthMonth": 12,
+     "birthDay": 13,
+     "personality": {
+      "extroversion": 0.3,
+      "ambition": 0.6,
+      "kindness": 0.9,
+      "diligence": 0.8
+     },
+     "goal": "ser professora"
+    }
+   ]
+  },
+  {
+   "name": "Família Rocha",
+   "home": "offmap_residencial",
+   "balance": 1000,
+   "members": [
+    {
+     "role": "father",
+     "first": "Fábio",
+     "last": "Rocha",
+     "gender": "Male",
+     "age": 39,
+     "birthMonth": 6,
+     "birthDay": 16,
+     "profession": "motorista",
+     "level": 0,
+     "workplace": "transportadora",
+     "personality": {
+      "extroversion": 0.5,
+      "ambition": 0.4,
+      "kindness": 0.65,
+      "diligence": 0.75
+     },
+     "goal": "tirar umas férias na praia com as crianças"
+    },
+    {
+     "role": "child",
+     "first": "Miguel",
+     "last": "Rocha",
+     "gender": "Male",
+     "age": 8,
+     "birthMonth": 9,
+     "birthDay": 10,
+     "personality": {
+      "extroversion": 0.6,
+      "ambition": 0.5,
+      "kindness": 0.35,
+      "diligence": 0.4
+     },
+     "goal": "ser piloto de corrida"
+    },
+    {
+     "role": "child",
+     "first": "Larissa",
+     "last": "Rocha",
+     "gender": "Female",
+     "age": 5,
+     "birthMonth": 3,
+     "birthDay": 2,
+     "personality": {
+      "extroversion": 0.8,
+      "ambition": 0.5,
+      "kindness": 0.8,
+      "diligence": 0.5
+     },
+     "goal": "ter um cachorrinho"
+    }
+   ]
+  },
+  {
+   "name": "Família Barbosa",
+   "home": "offmap_residencial",
+   "balance": 1500,
+   "members": [
+    {
+     "role": "mother",
+     "first": "Camila",
+     "last": "Barbosa",
+     "gender": "Female",
+     "age": 35,
+     "birthMonth": 10,
+     "birthDay": 5,
+     "profession": "vendedor",
+     "level": 1,
+     "workplace": "loja_centro",
+     "personality": {
+      "extroversion": 0.85,
+      "ambition": 0.75,
+      "kindness": 0.6,
+      "diligence": 0.7
+     },
+     "goal": "virar gerente da loja"
+    },
+    {
+     "role": "child",
+     "first": "Enzo",
+     "last": "Barbosa",
+     "gender": "Male",
+     "age": 7,
+     "birthMonth": 1,
+     "birthDay": 20,
+     "personality": {
+      "extroversion": 0.75,
+      "ambition": 0.7,
+      "kindness": 0.55,
+      "diligence": 0.6
+     },
+     "goal": "ser astronauta"
+    }
+   ]
+  },
+  {
+   "name": "Família Moraes",
+   "home": "offmap_residencial",
+   "balance": 14000,
+   "members": [
+    {
+     "role": "mother",
+     "first": "Renata",
+     "last": "Moraes",
+     "gender": "Female",
+     "age": 41,
+     "birthMonth": 8,
+     "birthDay": 28,
+     "profession": "medico",
+     "level": 1,
+     "workplace": "hospital",
+     "personality": {
+      "extroversion": 0.5,
+      "ambition": 0.85,
+      "kindness": 0.8,
+      "diligence": 0.95
+     },
+     "goal": "abrir um posto de saúde no bairro"
+    },
+    {
+     "role": "father",
+     "first": "Felipe",
+     "last": "Moraes",
+     "gender": "Male",
+     "age": 43,
+     "birthMonth": 12,
+     "birthDay": 21,
+     "profession": "programador",
+     "level": 2,
+     "workplace": "tech_company",
+     "personality": {
+      "extroversion": 0.35,
+      "ambition": 0.7,
+      "kindness": 0.6,
+      "diligence": 0.85
+     },
+     "goal": "criar minha própria startup"
+    },
+    {
+     "role": "child",
+     "first": "Clara",
+     "last": "Moraes",
+     "gender": "Female",
+     "age": 9,
+     "birthMonth": 4,
+     "birthDay": 12,
+     "personality": {
+      "extroversion": 0.55,
+      "ambition": 0.85,
+      "kindness": 0.7,
+      "diligence": 0.9
+     },
+     "goal": "ser cientista"
+    }
+   ]
+  }
+ ],
+ "femaleNames": [
+  "Ana",
+  "Maria",
+  "Júlia",
+  "Beatriz",
+  "Larissa",
+  "Camila",
+  "Fernanda",
+  "Gabriela",
+  "Isabela",
+  "Letícia",
+  "Mariana",
+  "Natália",
+  "Rafaela",
+  "Sofia",
+  "Valentina",
+  "Yasmin",
+  "Lívia",
+  "Helena",
+  "Alice",
+  "Laura",
+  "Manuela",
+  "Cecília",
+  "Bianca",
+  "Vitória"
+ ],
+ "maleNames": [
+  "João",
+  "Pedro",
+  "Lucas",
+  "Gabriel",
+  "Mateus",
+  "Rafael",
+  "Gustavo",
+  "Felipe",
+  "Bruno",
+  "Thiago",
+  "Daniel",
+  "Vinícius",
+  "Leonardo",
+  "Caio",
+  "Enzo",
+  "Miguel",
+  "Arthur",
+  "Davi",
+  "Heitor",
+  "Samuel",
+  "André",
+  "Rodrigo",
+  "Diego",
+  "Murilo"
+ ],
+ "lastNames": [
+  "Silva",
+  "Santos",
+  "Oliveira",
+  "Souza",
+  "Pereira",
+  "Costa",
+  "Rodrigues",
+  "Almeida",
+  "Nascimento",
+  "Lima",
+  "Araújo",
+  "Fernandes",
+  "Carvalho",
+  "Gomes",
+  "Martins",
+  "Rocha",
+  "Ribeiro",
+  "Alves",
+  "Monteiro",
+  "Mendes",
+  "Barros",
+  "Freitas",
+  "Barbosa",
+  "Cardoso"
+ ]
+}

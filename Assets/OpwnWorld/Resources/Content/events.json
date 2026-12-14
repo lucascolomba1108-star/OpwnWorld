@@ -1,0 +1,2852 @@
+{
+ "events": [
+  {
+   "id": "bullying",
+   "title": "Provocação na escola",
+   "text": "{npc} começou a zombar de você na frente da turma, imitando seu jeito de falar. Todo mundo está olhando.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Enfrentar {npc}",
+     "result": "Você encarou {npc} e disse para parar. O clima ficou tenso, mas a turma respeitou sua coragem.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Contar para a professora",
+     "result": "A professora chamou {npc} para conversar. As provocações pararam, por enquanto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Ignorar e seguir em frente",
+     "result": "Você fingiu que não ouviu. Doeu por dentro, mas você aguentou firme.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.charisma",
+   "weightInvert": true,
+   "npcRole": "classmate"
+  },
+  {
+   "id": "prova_surpresa",
+   "title": "Prova surpresa",
+   "text": "A professora entrou na sala e anunciou: \"Guardem o material, hoje tem prova surpresa!\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Respirar fundo e dar o seu melhor",
+     "result": "Você fez a prova com calma e lembrou de mais coisas do que imaginava.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Espiar a prova do colega",
+     "result": "Você copiou algumas respostas. A nota vai ser boa, mas a consciência pesou.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "value": 3.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ]
+    },
+    {
+     "label": "Entregar de qualquer jeito",
+     "result": "Você respondeu correndo para acabar logo.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "value": -1.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dinheiro_achado",
+   "title": "Dinheiro na calçada",
+   "text": "Voltando para casa, você viu uma nota de R$ 20 caída na calçada. Não há ninguém por perto.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 200,
+   "choices": [
+    {
+     "label": "Guardar no bolso",
+     "result": "Achado não é roubado, certo? Você ficou com o dinheiro.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 20
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      }
+     ]
+    },
+    {
+     "label": "Procurar o dono",
+     "result": "Você perguntou pela vizinhança até achar uma senhora aflita. Ela agradeceu muito e contou para todo mundo.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Entregar para os seus pais",
+     "result": "Seus pais ficaram orgulhosos e usaram o dinheiro nas compras de casa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 20
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": -20
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "dependent",
+       "key": "",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "festa_aniversario",
+   "title": "Convite de aniversário",
+   "text": "{npc} te entregou um convite colorido: a festa de aniversário é no sábado, com bolo e brincadeiras.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 14
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Ir à festa",
+     "result": "Teve bolo, brigadeiro e muita correria. Você voltou exausto e feliz.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Ir e levar um presente",
+     "result": "{npc} adorou o presente e não saiu do seu lado a festa inteira.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 14
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa estudando",
+     "result": "Você aproveitou o sábado para pôr a matéria em dia. {npc} ficou um pouco chateado.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "value": 1.5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      }
+     ]
+    }
+   ],
+   "npcRole": "classmate"
+  },
+  {
+   "id": "gripe",
+   "title": "Gripe forte",
+   "text": "Você acordou com febre, dor no corpo e o nariz entupido.",
+   "context": "life",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Ficar de repouso",
+     "result": "Um dia de cama, chá e sopa. Você perdeu o dia, mas melhorou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Seguir a rotina mesmo assim",
+     "result": "Você se arrastou o dia inteiro. A gripe piorou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -14
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Comprar remédio na farmácia",
+     "result": "O remédio ajudou bastante e você nem precisou parar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": -2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 25
+      }
+     ]
+    }
+   ],
+   "weightKey": "need.health",
+   "weightInvert": true
+  },
+  {
+   "id": "mae_pede_ajuda",
+   "title": "Uma mãozinha em casa",
+   "text": "{npc} está atolado(a) de tarefas e pediu sua ajuda para arrumar a casa justo na hora em que você ia descansar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "dependent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 45,
+   "choices": [
+    {
+     "label": "Ajudar sem reclamar",
+     "result": "A casa ficou um brinco e {npc} te deu um abraço apertado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Fingir que não ouviu",
+     "result": "Você continuou onde estava. {npc} fez tudo sozinho(a), de cara fechada.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Negociar uma recompensa",
+     "result": "Depois de muita conversa, você ajudou e ainda saiu com uns trocados.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 30
+      }
+     ]
+    }
+   ],
+   "npcRole": "parent"
+  },
+  {
+   "id": "vizinho_bico",
+   "title": "Bico para o vizinho",
+   "text": "{npc} te chamou no portão: precisa de alguém para varrer o quintal e carregar umas caixas. Paga R$ 25.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 10
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Aceitar o serviço",
+     "result": "Deu trabalho, mas {npc} pagou direitinho e elogiou seu capricho.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 25
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Pedir um valor melhor",
+     "result": "Você argumentou que o serviço era pesado. {npc} resmungou, mas pagou R$ 40.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 40
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 40
+      }
+     ]
+    },
+    {
+     "label": "Recusar com educação",
+     "result": "Você agradeceu e disse que hoje não dava.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "elogio_professora",
+   "title": "Elogio na frente da turma",
+   "text": "A professora mostrou seu caderno para a turma inteira como exemplo de dedicação.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 150,
+   "choices": [
+    {
+     "label": "Que orgulho!",
+     "result": "Você voltou para casa com um sorriso de orelha a orelha.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.intelligence"
+  },
+  {
+   "id": "briga_amigo",
+   "title": "Briga com um amigo",
+   "text": "Uma brincadeira passou do ponto e você e {npc} acabaram discutindo feio.",
+   "context": "life",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Pedir desculpas",
+     "result": "Vocês conversaram e fizeram as pazes. A amizade saiu mais forte.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Esperar a poeira baixar",
+     "result": "Vocês ficaram uns dias sem se falar.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Devolver na mesma moeda",
+     "result": "Você disse coisas de que vai se arrepender. {npc} foi embora magoado.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "contas_atrasadas",
+   "title": "Contas atrasadas em casa",
+   "text": "Você ouviu seus pais conversando baixinho na cozinha: o dinheiro não deu e as contas estão atrasadas.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "familyArrears",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "dependent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 3,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Dar R$ 50 das suas economias",
+     "result": "Seus pais se emocionaram. \"Você não precisava, filho… mas ajuda muito.\"",
+     "effects": [
+      {
+       "type": "money",
+       "key": "family",
+       "value": -50
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Quebrar o cofrinho (R$ 15)",
+     "result": "Não era muito, mas foi de coração. Seus pais te abraçaram forte.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "family",
+       "value": -15
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "label": "Fazer bicos para ajudar",
+     "result": "Você passou o dia fazendo pequenos serviços e entregou tudo em casa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 30
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "ageMin",
+       "key": "",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "label": "Consolar seus pais",
+     "result": "Você não podia ajudar com dinheiro, mas ficou por perto. Às vezes é o que basta.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jovem_aprendiz",
+   "title": "Vaga de Jovem Aprendiz",
+   "text": "O Supermercado Bom Preço abriu uma vaga de Jovem Aprendiz no caixa, meio período, para quem está estudando. Sua mãe comentou que você tem o perfil.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "employed",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 200,
+   "choices": [
+    {
+     "label": "Aceitar a vaga",
+     "result": "Você assinou o contrato. Agora as tardes são no supermercado: seu primeiro emprego!",
+     "effects": [
+      {
+       "type": "job",
+       "key": "caixa",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Recusar e focar nos estudos",
+     "result": "Você preferiu se dedicar à escola por enquanto.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "show_talentos",
+   "title": "Show de talentos",
+   "text": "A escola vai fazer um show de talentos e a turma quer saber se você vai participar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Subir no palco",
+     "result": "Suas pernas tremeram, mas a plateia aplaudiu de pé.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 1.2
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Ajudar nos bastidores",
+     "result": "Você cuidou do som e da cortina. A turma agradeceu o esforço.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "rel",
+       "key": "classmates",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Só assistir",
+     "result": "Você assistiu a tudo da plateia e deu boas risadas.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cachorro_rua",
+   "title": "Cachorro de rua",
+   "text": "Um vira-lata magrinho começou a te seguir pela rua, abanando o rabo.",
+   "context": "life",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Dar um pouco de comida de casa",
+     "result": "Ele devorou tudo e lambeu sua mão. Agora te espera na esquina todo dia.",
+     "effects": [
+      {
+       "type": "food",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Fazer carinho e seguir",
+     "result": "Você fez um carinho rápido e ele foi embora contente.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Espantar o bicho",
+     "result": "Você bateu o pé e ele saiu correndo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "colar_licao",
+   "title": "\"Me deixa copiar?\"",
+   "text": "{npc} não fez a lição de casa e pediu para copiar a sua antes da aula começar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Deixar copiar",
+     "result": "{npc} copiou tudo correndo e ficou te devendo uma.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.4
+      }
+     ]
+    },
+    {
+     "label": "Explicar a matéria",
+     "result": "Você explicou os exercícios e os dois aprenderam mais.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "knowledge",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não",
+     "result": "{npc} torceu o nariz, mas cada um com a sua lição.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "npcRole": "classmate"
+  },
+  {
+   "id": "assalto",
+   "title": "Assalto",
+   "text": "Na volta para casa, um sujeito encapuzado te abordou: \"Passa tudo, rápido!\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    }
+   ],
+   "weight": 0.5,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Entregar o que tem",
+     "result": "Ele levou seu dinheiro e sumiu. Você ficou tremendo, mas inteiro.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -40
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 15
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -10
+      }
+     ]
+    },
+    {
+     "label": "Sair correndo",
+     "result": "Você disparou pela rua e ele desistiu de te seguir.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "fitness",
+       "value": 45
+      }
+     ]
+    },
+    {
+     "label": "Reagir",
+     "result": "Foi uma péssima ideia. Você se machucou e ainda perdeu o dinheiro.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -20
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 20
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": -40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "concurso_redacao",
+   "title": "Concurso de redação",
+   "text": "A prefeitura abriu um concurso de redação para estudantes com o tema \"O bairro que eu sonho\". O prêmio é de R$ 120.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 9
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Caprichar no texto",
+     "result": "Sua redação ficou entre as melhores da cidade e você levou o prêmio!",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 120
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "creativity",
+       "value": 35
+      }
+     ]
+    },
+    {
+     "label": "Participar por diversão",
+     "result": "Você não ganhou, mas gostou de escrever.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Deixar pra lá",
+     "result": "Você preferiu aproveitar o tempo livre.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.creativity"
+  },
+  {
+   "id": "pai_irritado",
+   "title": "Dia difícil em casa",
+   "text": "{npc} chegou estressado(a) e descontou em você por causa de uma bobagem.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "dependent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 0.8,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Ficar quieto",
+     "result": "Você engoliu seco e foi para o seu canto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Conversar com calma",
+     "result": "Você perguntou o que tinha acontecido. {npc} respirou fundo e pediu desculpas.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Responder gritando",
+     "result": "A discussão esquentou e a casa inteira ficou de mau humor.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 10
+      }
+     ]
+    }
+   ],
+   "npcRole": "parent"
+  },
+  {
+   "id": "primeira_paixao",
+   "title": "Frio na barriga",
+   "text": "Você percebeu que fica nervoso toda vez que {npc} chega perto. Será que é isso que chamam de paixão?",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 12
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "hasPartner",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Escrever um bilhete",
+     "result": "Você deixou um bilhete na mochila de {npc}. No dia seguinte, recebeu um sorriso tímido de volta.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Guardar segredo",
+     "result": "Você escreveu tudo no caderno e não contou para ninguém.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Contar para um amigo",
+     "result": "Seu amigo riu, mas prometeu guardar segredo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "hasFriend",
+       "key": "",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "classmate"
+  },
+  {
+   "id": "conserto_urgente",
+   "title": "Conserto urgente",
+   "text": "O chuveiro queimou e um cano começou a vazar na sua casa.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "dependent",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 150,
+   "choices": [
+    {
+     "label": "Chamar um encanador",
+     "result": "O profissional resolveu tudo em uma hora.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -180
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 180
+      }
+     ]
+    },
+    {
+     "label": "Tentar consertar sozinho",
+     "result": "Depois de muito suor e fita isolante, deu para o gasto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -15
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amigo_pede_emprestado",
+   "title": "Um amigo em apuros",
+   "text": "{npc} está passando por um aperto e pediu R$ 100 emprestados.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 200,
+   "choices": [
+    {
+     "label": "Emprestar os R$ 100",
+     "result": "{npc} agradeceu emocionado. Amigo é para essas coisas.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 10
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Emprestar metade",
+     "result": "Não era tudo, mas ajudou.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -50
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não pode",
+     "result": "{npc} entendeu, mas ficou um clima estranho.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "convite_festa",
+   "title": "Festa no fim de semana",
+   "text": "{npc} te chamou para uma festa. Vai ter música, gente nova e termina tarde.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Ir e aproveitar",
+     "result": "Você dançou, riu e conheceu gente nova. Chegou em casa de madrugada.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Dar uma passada rápida",
+     "result": "Você ficou uma horinha e voltou cedo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa descansando",
+     "result": "Você colocou o sono em dia.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 10
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "precos_altos",
+   "title": "Tudo mais caro",
+   "text": "Com a recessão, os preços dispararam. Até o pãozinho ficou mais caro.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "recession",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 200,
+   "choices": [
+    {
+     "label": "Apertar o cinto",
+     "result": "Tempos difíceis pedem cuidado com cada centavo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dor_de_dente",
+   "title": "Dor de dente",
+   "text": "Uma dor de dente daquelas não te deixou dormir direito.",
+   "context": "life",
+   "conditions": [],
+   "weight": 0.6,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Ir ao dentista particular",
+     "result": "O dentista resolveu o problema na hora.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Enfrentar a fila do posto",
+     "result": "Você perdeu a manhã na fila, mas foi atendido.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Aguentar a dor",
+     "result": "Você tomou um chá e torceu para passar. Não passou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oficina_comunitaria",
+   "title": "Oficinas gratuitas",
+   "text": "A associação de moradores abriu oficinas gratuitas neste sábado. Só dá para fazer uma.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 12
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 300,
+   "choices": [
+    {
+     "label": "Oficina de informática",
+     "result": "Você aprendeu os primeiros comandos e saiu querendo mais.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "programacao",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      }
+     ]
+    },
+    {
+     "label": "Oficina de culinária",
+     "result": "Você aprendeu uma receita nova e ainda comeu o resultado.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "culinaria",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 15
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Oficina de teatro",
+     "result": "Você perdeu a vergonha de falar em público.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chuva_forte",
+   "title": "Temporal",
+   "text": "Uma chuva forte alagou a rua e você chegou em casa ensopado.",
+   "context": "life",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 250,
+   "choices": [
+    {
+     "label": "Que dia…",
+     "result": "Nada que um banho quente não resolva.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_cliente_grosso",
+   "title": "Cliente difícil",
+   "text": "Um cliente começou a gritar com você por causa de um problema que nem era culpa sua.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 40,
+   "choices": [
+    {
+     "label": "Manter a calma e resolver",
+     "result": "Você ouviu, pediu desculpas pelo transtorno e resolveu. O cliente saiu mais tranquilo.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "skill",
+       "key": "atendimento",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Chamar o supervisor",
+     "result": "O supervisor assumiu a situação.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      },
+      {
+       "type": "perf",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Responder à altura",
+     "result": "Você perdeu a paciência. O cliente fez uma reclamação formal.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_diferenca_caixa",
+   "title": "Diferença no fechamento",
+   "text": "Na conferência do fim do turno, as contas não bateram: estão faltando R$ 30.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Avisar o chefe na hora",
+     "result": "O chefe anotou a ocorrência, mas valorizou a honestidade.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Cobrir do próprio bolso",
+     "result": "Você completou o valor e ninguém ficou sabendo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "employer",
+       "value": -30
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Não falar nada",
+     "result": "Você foi embora torcendo para ninguém perceber. Perceberam.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_cobrir_colega",
+   "title": "\"Cobre pra mim?\"",
+   "text": "{npc} precisa resolver um problema pessoal e pediu para você cobrir parte do turno.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 50,
+   "choices": [
+    {
+     "label": "Cobrir o turno",
+     "result": "Você ficou até mais tarde e recebeu pelas horas extras. {npc} ficou muito grato.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 40
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Cobrir em troca de um favor",
+     "result": "Combinado: hoje por você, amanhã por mim.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 40
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não pode",
+     "result": "{npc} teve que se virar de outro jeito.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "w_hora_extra",
+   "title": "Hora extra",
+   "text": "{npc} avisou que o movimento está acima do normal e perguntou se você pode ficar mais duas horas.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 45,
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Você ficou, deu conta do recado e recebeu a mais por isso.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 60
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -18
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Negociar uma folga em troca",
+     "result": "Vocês combinaram: você fica hoje e sai mais cedo na sexta.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -18
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      },
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 45
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você explicou que tinha compromisso. {npc} não gostou muito.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "npcRole": "boss"
+  },
+  {
+   "id": "w_erro",
+   "title": "Você errou",
+   "text": "Você percebeu que cometeu um erro que vai dar trabalho para consertar. Ninguém notou ainda.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Assumir o erro",
+     "result": "Você procurou o chefe e contou tudo. Levou uma bronca leve, mas ganhou confiança.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Corrigir sem contar a ninguém",
+     "result": "Você ficou até mais tarde e arrumou tudo sozinho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Pôr a culpa no sistema",
+     "result": "A desculpa colou, mas alguns colegas desconfiaram.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_treinamento",
+   "title": "Treinamento interno",
+   "text": "A empresa ofereceu um treinamento opcional depois do expediente.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Participar",
+     "result": "Você saiu cansado, mas aprendeu coisas que vão ajudar na carreira.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "skill",
+       "key": "atendimento",
+       "value": 1
+      },
+      {
+       "type": "skill",
+       "key": "organizacao",
+       "value": 1
+      },
+      {
+       "type": "skill",
+       "key": "gestao",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Deixar para a próxima",
+     "result": "Você foi para casa descansar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_elogio",
+   "title": "Elogio de cliente",
+   "text": "Um cliente fez questão de procurar seu chefe para elogiar o seu atendimento.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Dia ganho!",
+     "result": "Seu chefe comentou o elogio na frente da equipe.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.charisma"
+  },
+  {
+   "id": "w_ideia",
+   "title": "Uma boa ideia",
+   "text": "Você pensou em um jeito mais rápido de fazer uma tarefa do dia a dia.",
+   "context": "work",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Apresentar ao chefe",
+     "result": "O chefe gostou e mandou a equipe inteira adotar.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "creativity",
+       "value": 40
+      }
+     ]
+    },
+    {
+     "label": "Comentar com os colegas",
+     "result": "Os colegas acharam a ideia ótima e passaram a fazer igual.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Guardar para você",
+     "result": "Você passou a terminar suas tarefas mais cedo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_custos",
+   "title": "Pressão por resultados",
+   "text": "O faturamento do mês veio abaixo do esperado. Como responsável, a decisão é sua.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Cortar custos agora",
+     "result": "Os números do mês melhoraram, mas os clientes notaram a queda na qualidade e a equipe ficou insatisfeita.",
+     "effects": [
+      {
+       "type": "quality",
+       "value": -0.06
+      },
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Manter o padrão",
+     "result": "Você segurou a qualidade, mesmo com o resultado apertado.",
+     "effects": [
+      {
+       "type": "quality",
+       "value": 0.02
+      },
+      {
+       "type": "perf",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Investir em qualidade",
+     "result": "Você gastou agora para colher depois: os clientes começaram a voltar.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": -2000
+      },
+      {
+       "type": "quality",
+       "value": 0.08
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_marketing",
+   "title": "Divulgação",
+   "text": "Um vendedor de anúncios ofereceu pacotes de divulgação para atrair mais clientes.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Campanha grande",
+     "result": "Outdoor, rádio e redes sociais: o movimento cresceu de verdade.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": -4000
+      },
+      {
+       "type": "quality",
+       "value": 0.1
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Panfletos no bairro",
+     "result": "Barato e direto: alguns vizinhos novos apareceram.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": -600
+      },
+      {
+       "type": "quality",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "label": "Apostar no boca a boca",
+     "result": "Você conversou com os clientes fiéis e pediu indicações.",
+     "effects": [
+      {
+       "type": "quality",
+       "value": 0.01
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_conflito",
+   "title": "Conflito na equipe",
+   "text": "{npc} e outro funcionário discutiram na frente dos clientes.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 80,
+   "choices": [
+    {
+     "label": "Mediar uma conversa",
+     "result": "Você ouviu os dois lados e chegaram a um acordo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 3
+      },
+      {
+       "type": "skill",
+       "key": "gestao",
+       "value": 1.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Advertir os dois",
+     "result": "A disciplina voltou, mas o clima ficou pesado.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -4
+      },
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "quality",
+       "value": 0.01
+      }
+     ]
+    },
+    {
+     "label": "Deixar que se resolvam",
+     "result": "O clima ruim continuou e os clientes perceberam.",
+     "effects": [
+      {
+       "type": "quality",
+       "value": -0.04
+      },
+      {
+       "type": "perf",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "m_fornecedor",
+   "title": "Negociação com fornecedor",
+   "text": "O principal fornecedor avisou que vai reajustar os preços.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Negociar com firmeza",
+     "result": "Você conseguiu manter os preços e ainda um desconto por volume.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": 1500
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 1.5
+      },
+      {
+       "type": "perf",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Trocar por um mais barato",
+     "result": "A economia foi boa, mas os produtos não são os mesmos.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": 2500
+      },
+      {
+       "type": "quality",
+       "value": -0.03
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Aceitar e manter a parceria",
+     "result": "Custou mais caro, mas a qualidade e a confiança continuam.",
+     "effects": [
+      {
+       "type": "quality",
+       "value": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_destaque",
+   "title": "Funcionário destaque",
+   "text": "{npc} vem fazendo um trabalho excelente e a equipe inteira percebeu.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Dar um bônus",
+     "result": "{npc} ficou radiante e a equipe viu que esforço é recompensado.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": -800
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 10
+      },
+      {
+       "type": "quality",
+       "value": 0.03
+      }
+     ]
+    },
+    {
+     "label": "Elogiar em público",
+     "result": "{npc} ficou orgulhoso com o reconhecimento.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Não fazer nada",
+     "result": "{npc} ficou esperando um reconhecimento que não veio.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "m_horario",
+   "title": "Abrir aos domingos?",
+   "text": "Clientes têm pedido para o estabelecimento abrir também aos domingos.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 200,
+   "choices": [
+    {
+     "label": "Abrir aos domingos",
+     "result": "As vendas subiram, mas a equipe está cansada e você também.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "value": 2500
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -3
+      },
+      {
+       "type": "quality",
+       "value": -0.01
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Manter o horário atual",
+     "result": "Você preferiu preservar o descanso de todos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

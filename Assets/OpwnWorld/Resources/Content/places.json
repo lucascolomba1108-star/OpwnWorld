@@ -1,0 +1,397 @@
+{
+ "types": [
+  {
+   "id": "home",
+   "name": "Residência",
+   "jobs": [],
+   "sells": []
+  },
+  {
+   "id": "residential",
+   "name": "Bairro residencial",
+   "jobs": [],
+   "sells": []
+  },
+  {
+   "id": "plaza",
+   "name": "Praça",
+   "jobs": [],
+   "sells": []
+  },
+  {
+   "id": "bus_stop",
+   "name": "Ponto de ônibus",
+   "jobs": [],
+   "sells": []
+  },
+  {
+   "id": "school",
+   "name": "Escola pública",
+   "jobs": [
+    {
+     "profession": "professor",
+     "slots": 4
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 18,
+   "externalRevenue": 2000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 30000
+  },
+  {
+   "id": "supermarket",
+   "name": "Supermercado",
+   "jobs": [
+    {
+     "profession": "caixa",
+     "slots": 4
+    },
+    {
+     "profession": "repositor",
+     "slots": 3
+    }
+   ],
+   "sells": [
+    "comida",
+    "mercado",
+    "papelaria"
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "externalRevenue": 40000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 60000
+  },
+  {
+   "id": "shop",
+   "name": "Loja",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "presentes",
+    "casa",
+    "eletronicos",
+    "roupas",
+    "brinquedos",
+    "papelaria"
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 14000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurante",
+   "jobs": [
+    {
+     "profession": "garcom",
+     "slots": 2
+    },
+    {
+     "profession": "cozinheiro",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "refeicao",
+    "comida"
+   ],
+   "openFrom": 10,
+   "openTo": 23,
+   "externalRevenue": 17000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "bank",
+   "name": "Banco",
+   "jobs": [
+    {
+     "profession": "analista_financeiro",
+     "slots": 3
+    }
+   ],
+   "sells": [],
+   "openFrom": 10,
+   "openTo": 16,
+   "externalRevenue": 30000,
+   "supplyRatio": 0.2,
+   "startCash": 200000
+  },
+  {
+   "id": "hospital",
+   "name": "Hospital",
+   "jobs": [
+    {
+     "profession": "medico",
+     "slots": 3
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 5000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 100000
+  },
+  {
+   "id": "college",
+   "name": "Faculdade",
+   "jobs": [
+    {
+     "profession": "professor",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 23,
+   "externalRevenue": 14000,
+   "supplyRatio": 0.3,
+   "startCash": 50000
+  },
+  {
+   "id": "office_law",
+   "name": "Escritório de advocacia",
+   "jobs": [
+    {
+     "profession": "advogado",
+     "slots": 3
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 18,
+   "externalRevenue": 30000,
+   "supplyRatio": 0.2,
+   "startCash": 40000
+  },
+  {
+   "id": "tech",
+   "name": "Empresa de tecnologia",
+   "jobs": [
+    {
+     "profession": "programador",
+     "slots": 4
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 18,
+   "externalRevenue": 40000,
+   "supplyRatio": 0.15,
+   "startCash": 80000
+  },
+  {
+   "id": "transport",
+   "name": "Transportadora",
+   "jobs": [
+    {
+     "profession": "motorista",
+     "slots": 3
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 20,
+   "externalRevenue": 15000,
+   "supplyRatio": 0.4,
+   "startCash": 30000
+  },
+  {
+   "id": "realestate",
+   "name": "Imobiliária",
+   "jobs": [
+    {
+     "profession": "corretor",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 18,
+   "externalRevenue": 8000,
+   "supplyRatio": 0.1,
+   "startCash": 30000
+  },
+  {
+   "id": "clinic",
+   "name": "Clínica odontológica",
+   "jobs": [
+    {
+     "profession": "dentista",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 23000,
+   "supplyRatio": 0.3,
+   "startCash": 40000
+  }
+ ],
+ "places": [
+  {
+   "id": "home_player",
+   "name": "Casa da família",
+   "type": "home",
+   "district": "pobre",
+   "rent": 550,
+   "comfort": 0.1
+  },
+  {
+   "id": "home_2",
+   "name": "Casa dos Oliveira",
+   "type": "home",
+   "district": "pobre",
+   "rent": 600,
+   "comfort": 0.2
+  },
+  {
+   "id": "home_3",
+   "name": "Casa dos Santos",
+   "type": "home",
+   "district": "pobre",
+   "rent": 600,
+   "comfort": 0.2
+  },
+  {
+   "id": "kitnet",
+   "name": "Kitnet da Rua de Cima",
+   "type": "home",
+   "district": "pobre",
+   "rent": 650,
+   "comfort": 0.25,
+   "rentable": true
+  },
+  {
+   "id": "school_public",
+   "name": "Escola Municipal Esperança",
+   "type": "school",
+   "district": "pobre"
+  },
+  {
+   "id": "supermarket",
+   "name": "Supermercado Bom Preço",
+   "type": "supermarket",
+   "district": "pobre"
+  },
+  {
+   "id": "plaza",
+   "name": "Praça da Amizade",
+   "type": "plaza",
+   "district": "pobre"
+  },
+  {
+   "id": "bazar",
+   "name": "Bazar do Bairro",
+   "type": "shop",
+   "district": "pobre"
+  },
+  {
+   "id": "lanchonete",
+   "name": "Lanchonete do Zé",
+   "type": "restaurant",
+   "district": "pobre"
+  },
+  {
+   "id": "bus_stop",
+   "name": "Ponto de ônibus",
+   "type": "bus_stop",
+   "district": "pobre"
+  },
+  {
+   "id": "banco",
+   "name": "Banco Popular",
+   "type": "bank",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "hospital",
+   "name": "Hospital Municipal",
+   "type": "hospital",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "faculdade",
+   "name": "Faculdade Horizonte",
+   "type": "college",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "escritorio_adv",
+   "name": "Moraes & Associados Advocacia",
+   "type": "office_law",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "tech_company",
+   "name": "Nuvem Tecnologia",
+   "type": "tech",
+   "district": "nobre",
+   "offMap": true
+  },
+  {
+   "id": "transportadora",
+   "name": "Transportadora Rota Certa",
+   "type": "transport",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "imobiliaria",
+   "name": "Imobiliária Novo Lar",
+   "type": "realestate",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "clinica_odonto",
+   "name": "Clínica Sorriso",
+   "type": "clinic",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "loja_centro",
+   "name": "Magazine Central",
+   "type": "shop",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "restaurante_centro",
+   "name": "Restaurante Sabor da Praça",
+   "type": "restaurant",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "offmap_residencial",
+   "name": "Outros bairros",
+   "type": "residential",
+   "district": "comercial",
+   "offMap": true,
+   "rent": 700,
+   "comfort": 0.2
+  }
+ ]
+}

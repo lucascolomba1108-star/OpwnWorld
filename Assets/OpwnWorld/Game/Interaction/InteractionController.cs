@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Turns a tap into "walk there, then show what can be done": automatic navigation to the door, object or person,
+    /// followed by the contextual panel built from the simulation's interaction providers.
+    /// </summary>
+    public class InteractionController
+    {
+        readonly GameController game;
+        GameObject marker;
+        float markerUntil;
+
+        public InteractionController(GameController game) { this.game = game; }
+
+        Simulation Sim => game.Sim;
+
+        public void TapGround(Vector3 point)
+        {
+            game.UI.HideInteraction();
+            game.Npcs.Engage(null);
+            int x = Mathf.FloorToInt(point.x), z = Mathf.FloorToInt(point.z);
+            float tx = point.x, tz = point.z;
+            if (!Sim.world.grid.Walkable(x, z))
+            {
+                if (!Sim.world.grid.NearestWalkable(ref x, ref z, 4)) return;
+                tx = x + 0.5f; tz = z + 0.5f;
+            }
+            else { tx = x + 0.5f; tz = z + 0.5f; }
+            if (game.Player.MoveTo(tx, tz)) ShowMarker(tx, tz);
+        }
+
+        public void TapInteractable(Interactable it, Vector3 hitPoint)
+        {
+            game.UI.HideInteraction();
+            switch (it.kind)
+            {
+                case InteractableKind.Npc: GoToNpc(it); break;
+                case InteractableKind.Object: GoToObject(it, hitPoint); break;
+                default: GoToPlace(it.placeId); break;
+            }
+        }
+
+        /// <summary>Also used by the map: walk to a place and open its panel on arrival.</summary>
+        public void GoToPlace(string placeId)
+        {
+            game.Npcs.Engage(null);
+            var target = InteractionTarget.Place(placeId);
+            if (game.Player.CurrentPlaceId == placeId && Sim.world.Building(placeId) != null) { Open(target); return; }
+            var entry = Sim.world.Entry(placeId);
+            if (Sim.world.Building(placeId) == null)
+            {
+                // Open areas (plaza, bus stop): head for their main object when there is one.
+                var objs = Sim.world.ObjectsIn(placeId);
+                if (objs.Count > 0) entry = new NavPoint(objs[0].standX, objs[0].standZ);
+            }
+            if (!game.Player.MoveTo(entry.x, entry.z, () => Open(target))) game.UI.Toast("Não há caminho até lá.");
+            else ShowMarker(entry.x, entry.z);
+        }
+
+        void GoToObject(Interactable it, Vector3 hitPoint)
+        {
+            game.Npcs.Engage(null);
+            PlacedObject best = null;
+            float bestDist = float.MaxValue;
+            Vector3 reference = it.transform.position;
+            foreach (var o in Sim.world.objects)
+            {
+                if (o.placeId != it.placeId || o.type != it.objectType) continue;
+                if (!string.IsNullOrEmpty(it.objectId) && o.id == it.objectId) { best = o; break; }
+                float dx = o.CenterX - reference.x, dz = o.CenterZ - reference.z;
+                float d = dx * dx + dz * dz;
+                if (d < bestDist) { bestDist = d; best = o; }
+            }
+            if (best == null) { GoToPlace(it.placeId); return; }
+            var target = InteractionTarget.Object(best.placeId, best.type, best.owner);
+            var obj = best;
+            if (!game.Player.MoveTo(best.standX, best.standZ, () =>
+                {
+                    var dir = new Vector3(obj.CenterX - game.Player.transform.position.x, 0f, obj.CenterZ - game.Player.transform.position.z);
+                    if (dir.sqrMagnitude > 0.01f) game.Player.Model.Face(dir.normalized);
+                    Open(target);
+                }))
+                game.UI.Toast("Não há caminho até lá.");
+            else ShowMarker(best.standX, best.standZ);
+        }
+
+        void GoToNpc(Interactable it)
+        {
+            var avatar = game.Npcs.AvatarOf(it.npcId);
+            if (avatar == null) return;
+            game.Npcs.Engage(it.npcId);
+            Vector3 npcPos = avatar.position;
+            Vector3 toPlayer = game.Player.transform.position - npcPos;
+            toPlayer.y = 0f;
+            Vector3 stand = npcPos + (toPlayer.sqrMagnitude > 0.01f ? toPlayer.normalized : Vector3.back) * 1.0f;
+            int x = Mathf.FloorToInt(stand.x), z = Mathf.FloorToInt(stand.z);
+            if (!Sim.world.grid.NearestWalkable(ref x, ref z, 2)) { x = Mathf.FloorToInt(npcPos.x); z = Mathf.FloorToInt(npcPos.z); }
+            string npcId = it.npcId;
+            string placeId = Sim.world.PlaceAt(npcPos.x, npcPos.z) ?? "";
+            void Arrived()
+            {
+                var a = game.Npcs.AvatarOf(npcId);
+                if (a != null)
+                {
+                    Vector3 dir = a.position - game.Player.transform.position;
+                    dir.y = 0f;
+                    if (dir.sqrMagnitude > 0.01f) game.Player.Model.Face(dir.normalized);
+                    game.Npcs.Engage(npcId);
+                }
+                Open(InteractionTarget.Npc(npcId, placeId));
+            }
+            if ((game.Player.transform.position - npcPos).sqrMagnitude < 2.6f) { Arrived(); return; }
+            if (!game.Player.MoveTo(x + 0.5f, z + 0.5f, Arrived)) { game.Npcs.Engage(null); game.UI.Toast("Não há caminho até lá."); }
+        }
+
+        void Open(InteractionTarget target)
+        {
+            var options = Sim.interactions.GetOptions(target);
+            // An object with nothing specific to offer falls back to its place.
+            if (options.Count == 0 && target.kind == TargetKind.Object)
+            {
+                target = InteractionTarget.Place(target.placeId);
+                options = Sim.interactions.GetOptions(target);
+            }
+            if (options.Count == 0) { game.UI.Toast("Nada para fazer aqui agora."); return; }
+            game.UI.ShowInteraction(target, options);
+        }
+
+        void ShowMarker(float x, float z)
+        {
+            if (marker == null)
+            {
+                marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                marker.name = "TapMarker";
+                Object.Destroy(marker.GetComponent<Collider>());
+                marker.transform.localScale = new Vector3(0.5f, 0.01f, 0.5f);
+                var r = marker.GetComponent<Renderer>();
+                r.sharedMaterial = MaterialCache.Get(new Color(1f, 1f, 1f, 1f));
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            marker.transform.position = new Vector3(x, 0.03f, z);
+            marker.SetActive(true);
+            markerUntil = Time.time + 1.2f;
+        }
+
+        /// <summary>Called every frame by the controller: fades the destination marker.</summary>
+        public void Tick()
+        {
+            if (marker == null || !marker.activeSelf) return;
+            float left = markerUntil - Time.time;
+            if (left <= 0f || !game.Player.IsMoving) { marker.SetActive(false); return; }
+            float s = 0.35f + 0.2f * Mathf.PingPong(Time.time * 1.5f, 1f);
+            marker.transform.localScale = new Vector3(s, 0.01f, s);
+        }
+    }
+}

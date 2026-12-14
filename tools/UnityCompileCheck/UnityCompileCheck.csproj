@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Verificação de sintaxe/API do código C# fora do Unity (ver README.md).
+    Uso:
+      dotnet build tools/UnityCompileCheck                          (Simulation + Game)
+      dotnet build tools/UnityCompileCheck -p:IncludeEditor=true    (+ Editor, contra UnityEditor.dll)
+      dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <AssemblyName>OpwnWorld.CompileCheck</AssemblyName>
+    <RootNamespace>OpwnWorld</RootNamespace>
+    <UnityRefs Condition="'$(UnityRefs)' == ''">/tmp/claude-0/s/333300284945/scratchpad/unityrefs</UnityRefs>
+    <IncludeEditor Condition="'$(IncludeEditor)' == ''">false</IncludeEditor>
+    <DefineConstants>$(DefineConstants);UNITY_2021_3_OR_NEWER;UNITY_COMPILE_CHECK</DefineConstants>
+    <DefineConstants Condition="'$(IncludeEditor)' == 'true'">$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <!-- Avisos esperados ao compilar contra DLLs de referência de outra versão/perfil. -->
+    <NoWarn>$(NoWarn);CS1701;CS1702;CS0649;CS0169;CS0414;CS1591;NU1701;MSB3277;MSB3243</NoWarn>
+    <!-- Saídas separadas para as duas variantes não se sobrescreverem. -->
+    <IntermediateOutputPath Condition="'$(IncludeEditor)' == 'true'">obj/editor/</IntermediateOutputPath>
+    <OutputPath Condition="'$(IncludeEditor)' == 'true'">bin/editor/</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/OpwnWorld/Simulation/**/*.cs" LinkBase="Simulation" />
+    <Compile Include="../../Assets/OpwnWorld/Game/**/*.cs" LinkBase="Game" />
+    <Compile Include="../../Assets/OpwnWorld/Editor/**/*.cs" LinkBase="Editor" Condition="'$(IncludeEditor)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Módulos do UnityEngine 2021.3 (pacote NuGet unityengine.modules). -->
+    <Reference Include="$(UnityRefs)/unityengine.modules/lib/net45/*.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(UnityRefs)/unity3d.unityengine.ui/lib/UnityEngine.UI.dll">
+      <Private>false</Private>
+    </Reference>
+    <!-- Somente o UnityEditor.dll do pacote unity3d.sdk: o UnityEngine.dll monolítico dele conflita com os módulos. -->
+    <Reference Include="$(UnityRefs)/unity3d.sdk/lib/UnityEditor.dll" Condition="'$(IncludeEditor)' == 'true'">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckUnityRefs" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(UnityRefs)/unityengine.modules/lib/net45/UnityEngine.CoreModule.dll')"
+           Text="DLLs de referência do Unity não encontradas em '$(UnityRefs)'. Veja tools/UnityCompileCheck/README.md." />
+  </Target>
+</Project>

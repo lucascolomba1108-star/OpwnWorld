@@ -1,0 +1,5 @@
+<linker>
+  <!-- O SaveSystem e o carregamento de conteúdo usam reflexão sobre campos públicos.
+       O stripping do IL2CPP não pode remover tipos, campos nem construtores da simulação. -->
+  <assembly fullname="OpwnWorld.Simulation" preserve="all"/>
+</linker>

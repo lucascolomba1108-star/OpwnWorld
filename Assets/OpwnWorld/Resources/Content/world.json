@@ -1,0 +1,1426 @@
+{
+ "width": 56,
+ "depth": 44,
+ "zones": [
+  {
+   "kind": "yard",
+   "x": 1,
+   "z": 9,
+   "w": 24,
+   "d": 11
+  },
+  {
+   "kind": "yard",
+   "x": 1,
+   "z": 28,
+   "w": 24,
+   "d": 15
+  },
+  {
+   "kind": "yard",
+   "x": 33,
+   "z": 28,
+   "w": 23,
+   "d": 16
+  },
+  {
+   "kind": "plaza",
+   "x": 33,
+   "z": 9,
+   "w": 15,
+   "d": 11
+  },
+  {
+   "kind": "sidewalk",
+   "x": 48,
+   "z": 9,
+   "w": 1,
+   "d": 11
+  },
+  {
+   "kind": "yard",
+   "x": 49,
+   "z": 9,
+   "w": 7,
+   "d": 11
+  },
+  {
+   "kind": "parking",
+   "x": 35,
+   "z": 28,
+   "w": 16,
+   "d": 2
+  },
+  {
+   "kind": "sidewalk",
+   "x": 0,
+   "z": 2,
+   "w": 56,
+   "d": 1
+  },
+  {
+   "kind": "sidewalk",
+   "x": 0,
+   "z": 7,
+   "w": 56,
+   "d": 2
+  },
+  {
+   "kind": "sidewalk",
+   "x": 0,
+   "z": 20,
+   "w": 56,
+   "d": 2
+  },
+  {
+   "kind": "sidewalk",
+   "x": 0,
+   "z": 26,
+   "w": 56,
+   "d": 2
+  },
+  {
+   "kind": "sidewalk",
+   "x": 25,
+   "z": 2,
+   "w": 2,
+   "d": 42
+  },
+  {
+   "kind": "sidewalk",
+   "x": 31,
+   "z": 2,
+   "w": 2,
+   "d": 42
+  },
+  {
+   "kind": "dirt",
+   "x": 5,
+   "z": 9,
+   "w": 1,
+   "d": 2
+  },
+  {
+   "kind": "dirt",
+   "x": 14,
+   "z": 9,
+   "w": 1,
+   "d": 3
+  },
+  {
+   "kind": "dirt",
+   "x": 21,
+   "z": 9,
+   "w": 1,
+   "d": 3
+  },
+  {
+   "kind": "dirt",
+   "x": 10,
+   "z": 9,
+   "w": 2,
+   "d": 11
+  },
+  {
+   "kind": "sidewalk",
+   "x": 10,
+   "z": 28,
+   "w": 2,
+   "d": 2
+  },
+  {
+   "kind": "dirt",
+   "x": 22,
+   "z": 28,
+   "w": 1,
+   "d": 2
+  },
+  {
+   "kind": "road",
+   "x": 0,
+   "z": 3,
+   "w": 56,
+   "d": 4
+  },
+  {
+   "kind": "road",
+   "x": 0,
+   "z": 22,
+   "w": 56,
+   "d": 4
+  },
+  {
+   "kind": "road",
+   "x": 27,
+   "z": 3,
+   "w": 4,
+   "d": 41
+  },
+  {
+   "kind": "crosswalk",
+   "x": 25,
+   "z": 22,
+   "w": 2,
+   "d": 4
+  },
+  {
+   "kind": "crosswalk",
+   "x": 31,
+   "z": 22,
+   "w": 2,
+   "d": 4
+  },
+  {
+   "kind": "crosswalk",
+   "x": 27,
+   "z": 20,
+   "w": 4,
+   "d": 2
+  },
+  {
+   "kind": "crosswalk",
+   "x": 27,
+   "z": 26,
+   "w": 4,
+   "d": 2
+  },
+  {
+   "kind": "crosswalk",
+   "x": 27,
+   "z": 7,
+   "w": 4,
+   "d": 2
+  },
+  {
+   "kind": "crosswalk",
+   "x": 10,
+   "z": 22,
+   "w": 2,
+   "d": 4
+  },
+  {
+   "kind": "crosswalk",
+   "x": 42,
+   "z": 22,
+   "w": 2,
+   "d": 4
+  },
+  {
+   "kind": "crosswalk",
+   "x": 25,
+   "z": 3,
+   "w": 2,
+   "d": 4
+  },
+  {
+   "kind": "crosswalk",
+   "x": 31,
+   "z": 3,
+   "w": 2,
+   "d": 4
+  }
+ ],
+ "buildings": [
+  {
+   "placeId": "home_player",
+   "x": 2,
+   "z": 11,
+   "w": 8,
+   "d": 7,
+   "door": {
+    "side": "S",
+    "offset": 3,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "desk",
+     "x": 1,
+     "z": 1,
+     "w": 1,
+     "d": 1,
+     "id": "desk_home"
+    },
+    {
+     "type": "sofa",
+     "x": 1,
+     "z": 2,
+     "w": 1,
+     "d": 2,
+     "id": "sofa_home"
+    },
+    {
+     "type": "bed",
+     "x": 1,
+     "z": 4,
+     "w": 1,
+     "d": 2,
+     "id": "bed_player",
+     "owner": "player"
+    },
+    {
+     "type": "shower",
+     "x": 3,
+     "z": 5,
+     "w": 1,
+     "d": 1,
+     "id": "shower_home"
+    },
+    {
+     "type": "bed",
+     "x": 5,
+     "z": 4,
+     "w": 2,
+     "d": 2,
+     "id": "bed_parents",
+     "owner": "parents"
+    },
+    {
+     "type": "table",
+     "x": 4,
+     "z": 2,
+     "w": 1,
+     "d": 1,
+     "id": "table_home"
+    },
+    {
+     "type": "fridge",
+     "x": 6,
+     "z": 1,
+     "w": 1,
+     "d": 1,
+     "id": "fridge_home"
+    },
+    {
+     "type": "stove",
+     "x": 6,
+     "z": 2,
+     "w": 1,
+     "d": 1,
+     "id": "stove_home"
+    }
+   ],
+   "height": 2.8,
+   "wall": "#F2D9B8",
+   "roof": "#C96A4A",
+   "floor": "#D8B894",
+   "trim": "#FFF6E8",
+   "roofType": "gable"
+  },
+  {
+   "placeId": "home_2",
+   "x": 12,
+   "z": 12,
+   "w": 6,
+   "d": 6,
+   "door": {
+    "side": "S",
+    "offset": 2,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "table",
+     "x": 1,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "sofa",
+     "x": 1,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "fridge",
+     "x": 4,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "bed",
+     "x": 1,
+     "z": 4,
+     "w": 2,
+     "d": 1
+    },
+    {
+     "type": "bed",
+     "x": 4,
+     "z": 3,
+     "w": 1,
+     "d": 2
+    }
+   ],
+   "height": 2.8,
+   "wall": "#BFD8E6",
+   "roof": "#5E7F99",
+   "floor": "#D9C7A8",
+   "trim": "#FFFFFF",
+   "roofType": "gable"
+  },
+  {
+   "placeId": "home_3",
+   "x": 19,
+   "z": 12,
+   "w": 6,
+   "d": 6,
+   "door": {
+    "side": "S",
+    "offset": 2,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "fridge",
+     "x": 1,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "table",
+     "x": 4,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "sofa",
+     "x": 4,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "bed",
+     "x": 1,
+     "z": 3,
+     "w": 1,
+     "d": 2
+    },
+    {
+     "type": "bed",
+     "x": 3,
+     "z": 4,
+     "w": 2,
+     "d": 1
+    }
+   ],
+   "height": 2.8,
+   "wall": "#F4C9C4",
+   "roof": "#A05A5A",
+   "floor": "#DCC3A1",
+   "trim": "#FFFFFF",
+   "roofType": "gable"
+  },
+  {
+   "placeId": "bazar",
+   "x": 49,
+   "z": 15,
+   "w": 7,
+   "d": 5,
+   "door": {
+    "side": "W",
+    "offset": 2,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "counter",
+     "x": 4,
+     "z": 1,
+     "w": 1,
+     "d": 2,
+     "id": "counter_bazar",
+     "work": true
+    },
+    {
+     "type": "shelf",
+     "x": 1,
+     "z": 3,
+     "w": 2,
+     "d": 1
+    },
+    {
+     "type": "shelf",
+     "x": 2,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    }
+   ],
+   "height": 3.0,
+   "wall": "#E3D0F2",
+   "roof": "#8667A8",
+   "floor": "#D9CDE3",
+   "trim": "#FFFFFF",
+   "roofType": "flat",
+   "sign": "Bazar"
+  },
+  {
+   "placeId": "lanchonete",
+   "x": 49,
+   "z": 9,
+   "w": 7,
+   "d": 5,
+   "door": {
+    "side": "W",
+    "offset": 2,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "counter",
+     "x": 4,
+     "z": 1,
+     "w": 1,
+     "d": 2,
+     "id": "counter_lanchonete",
+     "work": true
+    },
+    {
+     "type": "table",
+     "x": 2,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "table",
+     "x": 2,
+     "z": 3,
+     "w": 1,
+     "d": 1
+    }
+   ],
+   "height": 3.0,
+   "wall": "#FFD1A6",
+   "roof": "#D9534F",
+   "floor": "#E8D2B8",
+   "trim": "#FFFFFF",
+   "roofType": "flat",
+   "sign": "Lanchonete"
+  },
+  {
+   "placeId": "school_public",
+   "x": 4,
+   "z": 30,
+   "w": 14,
+   "d": 11,
+   "door": {
+    "side": "S",
+    "offset": 6,
+    "width": 2
+   },
+   "objects": [
+    {
+     "type": "board",
+     "x": 5,
+     "z": 9,
+     "w": 4,
+     "d": 1,
+     "id": "board_school",
+     "work": true
+    },
+    {
+     "type": "table",
+     "x": 9,
+     "z": 8,
+     "w": 2,
+     "d": 1,
+     "id": "teacher_table",
+     "work": true
+    },
+    {
+     "type": "bookshelf",
+     "x": 1,
+     "z": 7,
+     "w": 1,
+     "d": 3,
+     "id": "library"
+    },
+    {
+     "type": "desk",
+     "x": 2,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 4,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 9,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 11,
+     "z": 2,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 2,
+     "z": 4,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 4,
+     "z": 4,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 9,
+     "z": 4,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 11,
+     "z": 4,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 2,
+     "z": 6,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 4,
+     "z": 6,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 9,
+     "z": 6,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "desk",
+     "x": 11,
+     "z": 6,
+     "w": 1,
+     "d": 1
+    }
+   ],
+   "height": 3.6,
+   "wall": "#FCE7A2",
+   "roof": "#E08E45",
+   "floor": "#E6D9B8",
+   "trim": "#FFFFFF",
+   "roofType": "flat",
+   "sign": "Escola"
+  },
+  {
+   "placeId": "kitnet",
+   "x": 20,
+   "z": 30,
+   "w": 5,
+   "d": 5,
+   "door": {
+    "side": "S",
+    "offset": 2,
+    "width": 1
+   },
+   "objects": [
+    {
+     "type": "table",
+     "x": 1,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "fridge",
+     "x": 3,
+     "z": 1,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "type": "bed",
+     "x": 1,
+     "z": 3,
+     "w": 2,
+     "d": 1,
+     "id": "bed_kitnet",
+     "owner": "player"
+    },
+    {
+     "type": "shower",
+     "x": 3,
+     "z": 3,
+     "w": 1,
+     "d": 1
+    }
+   ],
+   "height": 2.8,
+   "wall": "#D8E6C3",
+   "roof": "#6E8F5E",
+   "floor": "#D6CDB5",
+   "trim": "#FFFFFF",
+   "roofType": "flat",
+   "sign": "Kitnet"
+  },
+  {
+   "placeId": "supermarket",
+   "x": 35,
+   "z": 30,
+   "w": 16,
+   "d": 10,
+   "door": {
+    "side": "S",
+    "offset": 7,
+    "width": 2
+   },
+   "objects": [
+    {
+     "type": "checkout",
+     "x": 5,
+     "z": 2,
+     "w": 1,
+     "d": 2,
+     "id": "checkout_1",
+     "work": true
+    },
+    {
+     "type": "checkout",
+     "x": 10,
+     "z": 2,
+     "w": 1,
+     "d": 2,
+     "id": "checkout_2",
+     "work": true
+    },
+    {
+     "type": "shelf",
+     "x": 2,
+     "z": 4,
+     "w": 4,
+     "d": 1
+    },
+    {
+     "type": "shelf",
+     "x": 9,
+     "z": 4,
+     "w": 4,
+     "d": 1
+    },
+    {
+     "type": "shelf",
+     "x": 2,
+     "z": 6,
+     "w": 4,
+     "d": 1,
+     "work": true
+    },
+    {
+     "type": "shelf",
+     "x": 9,
+     "z": 6,
+     "w": 4,
+     "d": 1,
+     "work": true
+    },
+    {
+     "type": "shelf",
+     "x": 2,
+     "z": 8,
+     "w": 4,
+     "d": 1
+    },
+    {
+     "type": "shelf",
+     "x": 9,
+     "z": 8,
+     "w": 4,
+     "d": 1
+    }
+   ],
+   "height": 3.8,
+   "wall": "#F7F3EA",
+   "roof": "#3FA7A0",
+   "floor": "#E4E7E2",
+   "trim": "#3FA7A0",
+   "roofType": "flat",
+   "sign": "Mercado"
+  }
+ ],
+ "areas": [
+  {
+   "placeId": "plaza",
+   "x": 33,
+   "z": 9,
+   "w": 15,
+   "d": 11
+  },
+  {
+   "placeId": "bus_stop",
+   "x": 50,
+   "z": 26,
+   "w": 3,
+   "d": 2
+  }
+ ],
+ "props": [
+  {
+   "type": "busstop",
+   "x": 51.5,
+   "z": 27.5,
+   "rot": 180,
+   "solid": true,
+   "id": "busstop",
+   "placeId": "bus_stop"
+  },
+  {
+   "type": "fountain",
+   "x": 40.5,
+   "z": 14.5,
+   "rot": 0,
+   "solid": true,
+   "id": "fountain",
+   "placeId": "plaza"
+  },
+  {
+   "type": "playground",
+   "x": 36.5,
+   "z": 16.5,
+   "rot": 0,
+   "solid": true,
+   "id": "playground",
+   "placeId": "plaza"
+  },
+  {
+   "type": "bench",
+   "x": 38.5,
+   "z": 11.5,
+   "rot": 0,
+   "solid": true,
+   "id": "bench_1",
+   "placeId": "plaza"
+  },
+  {
+   "type": "bench",
+   "x": 43.5,
+   "z": 11.5,
+   "rot": 0,
+   "solid": true,
+   "id": "bench_2",
+   "placeId": "plaza"
+  },
+  {
+   "type": "bench",
+   "x": 44.5,
+   "z": 17.5,
+   "rot": 180,
+   "solid": true,
+   "id": "bench_3",
+   "placeId": "plaza"
+  },
+  {
+   "type": "bench",
+   "x": 40.5,
+   "z": 18.5,
+   "rot": 180,
+   "solid": true,
+   "id": "bench_4",
+   "placeId": "plaza"
+  },
+  {
+   "type": "bench",
+   "x": 34.5,
+   "z": 12.5,
+   "rot": 90,
+   "solid": true,
+   "id": "bench_5",
+   "placeId": "plaza"
+  },
+  {
+   "type": "tree",
+   "x": 33.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 47.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 33.5,
+   "z": 19.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 47.5,
+   "z": 19.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 37.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 43.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 46.5,
+   "z": 14.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 34.5,
+   "z": 15.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "lamp",
+   "x": 36.5,
+   "z": 13.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 44.5,
+   "z": 13.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 40.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "flower",
+   "x": 39.5,
+   "z": 16.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "flower",
+   "x": 41.5,
+   "z": 16.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "flower",
+   "x": 39.5,
+   "z": 12.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "flower",
+   "x": 41.5,
+   "z": 12.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "tree",
+   "x": 1.5,
+   "z": 18.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 13.5,
+   "z": 18.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 18.5,
+   "z": 18.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 23.5,
+   "z": 18.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 1.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 8.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 17.5,
+   "z": 9.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 24.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 3.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 7.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 12.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 16.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 19.5,
+   "z": 10.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 23.5,
+   "z": 11.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 2.5,
+   "z": 29.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 2.5,
+   "z": 35.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 2.5,
+   "z": 41.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 19.5,
+   "z": 38.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 22.5,
+   "z": 38.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 19.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 8.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 14.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 23.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 6.5,
+   "z": 28.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 15.5,
+   "z": 28.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 20.5,
+   "z": 28.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 24.5,
+   "z": 28.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 33.5,
+   "z": 34.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 33.5,
+   "z": 40.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 53.5,
+   "z": 30.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 53.5,
+   "z": 36.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 53.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 38.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 46.5,
+   "z": 42.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "car",
+   "x": 37.5,
+   "z": 28.5,
+   "rot": 90,
+   "solid": true
+  },
+  {
+   "type": "car",
+   "x": 47.5,
+   "z": 28.5,
+   "rot": 90,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 3.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 9.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 16.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 22.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 35.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 41.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 47.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "tree",
+   "x": 53.5,
+   "z": 0.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "bush",
+   "x": 6.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "bush",
+   "x": 13.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "bush",
+   "x": 19.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "bush",
+   "x": 38.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "bush",
+   "x": 44.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "bush",
+   "x": 50.5,
+   "z": 1.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 4.5,
+   "z": 8.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 16.5,
+   "z": 8.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 36.5,
+   "z": 8.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 46.5,
+   "z": 8.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 6.5,
+   "z": 20.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 18.5,
+   "z": 20.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 36.5,
+   "z": 20.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 48.5,
+   "z": 20.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 6.5,
+   "z": 27.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 18.5,
+   "z": 27.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 34.5,
+   "z": 27.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "lamp",
+   "x": 46.5,
+   "z": 27.5,
+   "rot": 0,
+   "solid": false
+  },
+  {
+   "type": "car",
+   "x": 18.5,
+   "z": 6.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "car",
+   "x": 45.5,
+   "z": 3.5,
+   "rot": 0,
+   "solid": true
+  },
+  {
+   "type": "car",
+   "x": 16.5,
+   "z": 25.5,
+   "rot": 0,
+   "solid": true
+  }
+ ],
+ "spawnX": 5.5,
+ "spawnZ": 10.5
+}

@@ -1,0 +1,422 @@
+{
+ "activities": [
+  {
+   "id": "sleep",
+   "name": "Dormir",
+   "verb": "Dormindo",
+   "minutes": 480,
+   "places": [
+    "bed"
+   ],
+   "routine": true,
+   "restful": true,
+   "special": "sleep",
+   "needs": {
+    "energy": 12,
+    "stress": -3
+   }
+  },
+  {
+   "id": "nap",
+   "name": "Cochilar",
+   "verb": "Cochilando",
+   "minutes": 60,
+   "places": [
+    "bed",
+    "sofa"
+   ],
+   "restful": true,
+   "special": "sleep",
+   "needs": {
+    "energy": 10,
+    "stress": -2
+   }
+  },
+  {
+   "id": "eat_home",
+   "name": "Fazer uma refeição",
+   "verb": "Comendo",
+   "minutes": 30,
+   "places": [
+    "fridge",
+    "table"
+   ],
+   "restful": true,
+   "special": "meal"
+  },
+  {
+   "id": "shower",
+   "name": "Tomar banho",
+   "verb": "Tomando banho",
+   "minutes": 15,
+   "places": [
+    "shower"
+   ],
+   "restful": true,
+   "special": "shower",
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 75
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -3
+    }
+   ]
+  },
+  {
+   "id": "rest",
+   "name": "Descansar",
+   "verb": "Descansando",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "bench"
+   ],
+   "routine": true,
+   "restful": true,
+   "needs": {
+    "energy": 2.5,
+    "stress": -5,
+    "happiness": 0.8
+   }
+  },
+  {
+   "id": "study_home",
+   "name": "Estudar",
+   "verb": "Estudando",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "routine": true,
+   "special": "study",
+   "needs": {
+    "stress": 2.2,
+    "energy": -0.8,
+    "happiness": -0.8
+   },
+   "gains": {
+    "intelligence": 0.07,
+    "discipline": 0.05
+   }
+  },
+  {
+   "id": "study_library",
+   "name": "Estudar na biblioteca",
+   "verb": "Estudando",
+   "minutes": 120,
+   "places": [
+    "bookshelf"
+   ],
+   "special": "study",
+   "openFrom": 7,
+   "openTo": 18,
+   "needs": {
+    "stress": 1.8,
+    "energy": -0.6
+   },
+   "gains": {
+    "intelligence": 0.09,
+    "discipline": 0.05
+   }
+  },
+  {
+   "id": "read",
+   "name": "Ler um livro",
+   "verb": "Lendo",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "bookshelf",
+    "bench"
+   ],
+   "routine": true,
+   "needs": {
+    "stress": -3,
+    "happiness": 1
+   },
+   "gains": {
+    "intelligence": 0.04,
+    "creativity": 0.07
+   }
+  },
+  {
+   "id": "play_plaza",
+   "name": "Brincar",
+   "verb": "Brincando",
+   "minutes": 60,
+   "places": [
+    "playground"
+   ],
+   "maxAge": 12,
+   "routine": true,
+   "special": "play",
+   "needs": {
+    "happiness": 7,
+    "stress": -7,
+    "energy": -3.5,
+    "hygiene": -2
+   },
+   "gains": {
+    "fitness": 0.1,
+    "charisma": 0.09,
+    "creativity": 0.05
+   }
+  },
+  {
+   "id": "hangout",
+   "name": "Sair com amigos",
+   "verb": "Passando um tempo com amigos",
+   "minutes": 120,
+   "places": [
+    "bench",
+    "fountain"
+   ],
+   "minAge": 13,
+   "routine": true,
+   "special": "social",
+   "needs": {
+    "happiness": 5.5,
+    "stress": -6
+   },
+   "gains": {
+    "charisma": 0.1,
+    "communication": 0.09
+   }
+  },
+  {
+   "id": "exercise",
+   "name": "Exercitar-se",
+   "verb": "Se exercitando",
+   "minutes": 60,
+   "places": [
+    "plaza"
+   ],
+   "minAge": 8,
+   "routine": true,
+   "needs": {
+    "energy": -6,
+    "hygiene": -6,
+    "stress": -4,
+    "happiness": 1.5
+   },
+   "gains": {
+    "fitness": 0.3,
+    "discipline": 0.04
+   }
+  },
+  {
+   "id": "draw",
+   "name": "Desenhar e criar",
+   "verb": "Criando",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "routine": true,
+   "needs": {
+    "stress": -2.5,
+    "happiness": 1.5
+   },
+   "gains": {
+    "creativity": 0.2
+   }
+  },
+  {
+   "id": "help_home",
+   "name": "Ajudar em casa",
+   "verb": "Ajudando em casa",
+   "minutes": 60,
+   "places": [
+    "home"
+   ],
+   "routine": true,
+   "special": "family",
+   "needs": {
+    "energy": -1.5
+   },
+   "gains": {
+    "discipline": 0.12
+   }
+  },
+  {
+   "id": "odd_job",
+   "name": "Fazer bicos",
+   "verb": "Fazendo bicos",
+   "minutes": 120,
+   "places": [
+    "plaza",
+    "bus_stop"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "energy": -3,
+    "stress": 1.5
+   },
+   "gains": {
+    "discipline": 0.06,
+    "communication": 0.05
+   },
+   "effects": [
+    {
+     "type": "money",
+     "key": "",
+     "value": 14
+    }
+   ]
+  },
+  {
+   "id": "practice_code",
+   "name": "Praticar programação",
+   "verb": "Programando",
+   "minutes": 60,
+   "places": [
+    "desk"
+   ],
+   "minAge": 10,
+   "requiresItem": "computador",
+   "routine": true,
+   "needs": {
+    "stress": 1
+   },
+   "gains": {
+    "programacao": 0.35,
+    "intelligence": 0.05
+   }
+  },
+  {
+   "id": "cook",
+   "name": "Praticar culinária",
+   "verb": "Cozinhando",
+   "minutes": 60,
+   "places": [
+    "stove"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "stress": -1
+   },
+   "gains": {
+    "culinaria": 0.3,
+    "creativity": 0.04
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "id": "create_content",
+   "name": "Criar conteúdo",
+   "verb": "Gravando conteúdo",
+   "minutes": 60,
+   "places": [
+    "home",
+    "plaza"
+   ],
+   "minAge": 13,
+   "requiresItem": "smartphone",
+   "routine": true,
+   "special": "content",
+   "needs": {
+    "stress": 1
+   },
+   "gains": {
+    "midia": 0.3,
+    "creativity": 0.08
+   }
+  },
+  {
+   "id": "socialize",
+   "name": "Socializar",
+   "verb": "Conversando",
+   "minutes": 15,
+   "places": []
+  },
+  {
+   "id": "attend_class",
+   "name": "Assistir aula",
+   "verb": "Assistindo aula",
+   "minutes": 300,
+   "places": [],
+   "special": "class",
+   "needs": {
+    "stress": 1.2,
+    "happiness": -0.3
+   }
+  },
+  {
+   "id": "work_shift",
+   "name": "Trabalhar",
+   "verb": "Trabalhando",
+   "minutes": 480,
+   "places": [],
+   "special": "work",
+   "needs": {
+    "energy": -1.5,
+    "stress": 2,
+    "happiness": -0.6
+   }
+  },
+  {
+   "id": "consulta",
+   "name": "Consulta médica particular",
+   "verb": "Em consulta",
+   "minutes": 60,
+   "places": [
+    "hospital"
+   ],
+   "cost": 120,
+   "restful": true,
+   "openFrom": 8,
+   "openTo": 18,
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 25
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -4
+    }
+   ]
+  },
+  {
+   "id": "consulta_publica",
+   "name": "Atendimento no posto de saúde",
+   "verb": "Aguardando atendimento",
+   "minutes": 180,
+   "places": [
+    "hospital"
+   ],
+   "restful": true,
+   "openFrom": 8,
+   "openTo": 18,
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 15
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 3
+    }
+   ]
+  }
+ ]
+}

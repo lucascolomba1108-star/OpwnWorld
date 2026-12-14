@@ -1,0 +1,33 @@
+{
+ "mealCost": 2.6,
+ "utilitiesPerPerson": 65,
+ "leisureShare": 0.06,
+ "incomeTaxRate": 0.08,
+ "taxFreeLimit": 2200,
+ "businessTaxRate": 0.15,
+ "pension": 1500,
+ "busFare": 5,
+ "savingsSpread": 0.7,
+ "worldStart": 5000000,
+ "treasuryStart": 500000,
+ "allowanceByAge": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  10,
+  12,
+  14,
+  16,
+  20,
+  24,
+  28,
+  32,
+  38,
+  45,
+  52,
+  60
+ ]
+}

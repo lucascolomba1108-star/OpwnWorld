@@ -1,0 +1,108 @@
+{
+ "apps": [
+  {
+   "id": "agenda",
+   "name": "Agenda",
+   "minAge": 0,
+   "color": "#E8734A",
+   "glyph": "A"
+  },
+  {
+   "id": "educacao",
+   "name": "Educação",
+   "minAge": 0,
+   "color": "#4C7BD9",
+   "glyph": "E"
+  },
+  {
+   "id": "saude",
+   "name": "Saúde",
+   "minAge": 0,
+   "color": "#E0566B",
+   "glyph": "S"
+  },
+  {
+   "id": "noticias",
+   "name": "Notícias",
+   "minAge": 10,
+   "color": "#5B6470",
+   "glyph": "N"
+  },
+  {
+   "id": "mensagens",
+   "name": "Mensagens",
+   "minAge": 10,
+   "requiresItem": "smartphone",
+   "color": "#3BB273",
+   "glyph": "M"
+  },
+  {
+   "id": "banco",
+   "name": "Banco",
+   "minAge": 12,
+   "color": "#7A4FD0",
+   "glyph": "B"
+  },
+  {
+   "id": "empregos",
+   "name": "Empregos",
+   "minAge": 14,
+   "color": "#2F9DB5",
+   "glyph": "V"
+  },
+  {
+   "id": "social",
+   "name": "Pixy",
+   "minAge": 13,
+   "requiresItem": "smartphone",
+   "color": "#F25C9A",
+   "glyph": "P"
+  },
+  {
+   "id": "imoveis",
+   "name": "Imóveis",
+   "minAge": 18,
+   "color": "#C98B2B",
+   "glyph": "I"
+  },
+  {
+   "id": "empresas",
+   "name": "Empresas",
+   "minAge": 18,
+   "color": "#34495E",
+   "glyph": "$"
+  },
+  {
+   "id": "investimentos",
+   "name": "Investimentos",
+   "minAge": 18,
+   "color": "#1F9E89",
+   "glyph": "%",
+   "soon": true
+  },
+  {
+   "id": "marketplace",
+   "name": "Marketplace",
+   "minAge": 16,
+   "color": "#F2A93B",
+   "glyph": "K",
+   "soon": true
+  },
+  {
+   "id": "relacionamentos",
+   "name": "Encontros",
+   "minAge": 18,
+   "color": "#D9455F",
+   "glyph": "♥",
+   "soon": true
+  },
+  {
+   "id": "transporte",
+   "name": "Transporte",
+   "minAge": 16,
+   "color": "#6C8AE4",
+   "glyph": "T",
+   "soon": true
+  }
+ ]
+}

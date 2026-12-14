@@ -1,0 +1,17 @@
+{
+  "name": "OpwnWorld.Game",
+  "rootNamespace": "OpwnWorld.Game",
+  "references": [
+    "OpwnWorld.Simulation",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

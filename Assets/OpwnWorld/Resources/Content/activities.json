@@ -242,7 +242,8 @@
     "energy": -1.5
    },
    "gains": {
-    "discipline": 0.036
+    "discipline": 0.036,
+    "organizacao": 0.04
    }
   },
   {
@@ -262,7 +263,9 @@
    },
    "gains": {
     "discipline": 0.018,
-    "communication": 0.015
+    "communication": 0.015,
+    "vendas": 0.03,
+    "atendimento": 0.03
    },
    "effects": [
     {
@@ -417,6 +420,102 @@
      "value": 3
     }
    ]
+  },
+  {
+   "id": "practice_music",
+   "name": "Praticar música",
+   "verb": "Tocando",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "bench"
+   ],
+   "minAge": 8,
+   "routine": true,
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "musica": 0.07,
+    "creativity": 0.02
+   }
+  },
+  {
+   "id": "sew",
+   "name": "Costurar",
+   "verb": "Costurando",
+   "minutes": 60,
+   "places": [
+    "table"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "stress": -1
+   },
+   "gains": {
+    "costura": 0.06,
+    "creativity": 0.012
+   }
+  },
+  {
+   "id": "write",
+   "name": "Escrever",
+   "verb": "Escrevendo",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "stress": -1
+   },
+   "gains": {
+    "redacao": 0.06,
+    "communication": 0.015
+   }
+  },
+  {
+   "id": "practice_design",
+   "name": "Praticar design",
+   "verb": "Desenhando no computador",
+   "minutes": 60,
+   "places": [
+    "desk"
+   ],
+   "minAge": 10,
+   "requiresItem": "computador",
+   "routine": true,
+   "needs": {
+    "stress": 1
+   },
+   "gains": {
+    "design": 0.07,
+    "creativity": 0.02
+   }
+  },
+  {
+   "id": "home_repairs",
+   "name": "Fazer reparos em casa",
+   "verb": "Consertando",
+   "minutes": 60,
+   "places": [
+    "home"
+   ],
+   "minAge": 12,
+   "routine": true,
+   "needs": {
+    "energy": -2.5,
+    "hygiene": -2
+   },
+   "gains": {
+    "construcao": 0.05,
+    "eletrica": 0.02,
+    "fitness": 0.01
+   }
   }
  ]
 }

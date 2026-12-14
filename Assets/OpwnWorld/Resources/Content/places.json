@@ -31,6 +31,14 @@
     {
      "profession": "professor",
      "slots": 4
+    },
+    {
+     "profession": "auxiliar_classe",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -52,6 +60,10 @@
     {
      "profession": "repositor",
      "slots": 3
+    },
+    {
+     "profession": "padeiro",
+     "slots": 1
     }
    ],
    "sells": [
@@ -61,7 +73,7 @@
    ],
    "openFrom": 7,
    "openTo": 22,
-   "externalRevenue": 52000,
+   "externalRevenue": 61000,
    "supplyRatio": 0.6,
    "canBuy": true,
    "startCash": 60000
@@ -101,6 +113,10 @@
     {
      "profession": "cozinheiro",
      "slots": 2
+    },
+    {
+     "profession": "entregador",
+     "slots": 1
     }
    ],
    "sells": [
@@ -109,7 +125,7 @@
    ],
    "openFrom": 10,
    "openTo": 23,
-   "externalRevenue": 17000,
+   "externalRevenue": 23000,
    "supplyRatio": 0.45,
    "canBuy": true,
    "startCash": 15000
@@ -121,12 +137,24 @@
     {
      "profession": "analista_financeiro",
      "slots": 3
+    },
+    {
+     "profession": "bancario",
+     "slots": 3
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 10,
    "openTo": 16,
-   "externalRevenue": 30000,
+   "externalRevenue": 90000,
    "supplyRatio": 0.2,
    "startCash": 200000
   },
@@ -137,6 +165,38 @@
     {
      "profession": "medico",
      "slots": 3
+    },
+    {
+     "profession": "enfermeiro",
+     "slots": 3
+    },
+    {
+     "profession": "tecnico_enfermagem",
+     "slots": 4
+    },
+    {
+     "profession": "farmaceutico",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 2
+    },
+    {
+     "profession": "porteiro",
+     "slots": 1
+    },
+    {
+     "profession": "eletricista",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -152,14 +212,30 @@
    "name": "Faculdade",
    "jobs": [
     {
-     "profession": "professor",
-     "slots": 2
+     "profession": "professor_universitario",
+     "slots": 3
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    },
+    {
+     "profession": "porteiro",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 7,
    "openTo": 23,
-   "externalRevenue": 14000,
+   "externalRevenue": 113000,
    "supplyRatio": 0.3,
    "startCash": 50000
   },
@@ -170,12 +246,20 @@
     {
      "profession": "advogado",
      "slots": 3
+    },
+    {
+     "profession": "assistente_juridico",
+     "slots": 2
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 9,
    "openTo": 18,
-   "externalRevenue": 30000,
+   "externalRevenue": 47000,
    "supplyRatio": 0.2,
    "startCash": 40000
   },
@@ -186,12 +270,28 @@
     {
      "profession": "programador",
      "slots": 4
+    },
+    {
+     "profession": "analista_sistemas",
+     "slots": 2
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 2
+    },
+    {
+     "profession": "designer",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 9,
    "openTo": 18,
-   "externalRevenue": 40000,
+   "externalRevenue": 124000,
    "supplyRatio": 0.15,
    "startCash": 80000
   },
@@ -202,12 +302,20 @@
     {
      "profession": "motorista",
      "slots": 3
+    },
+    {
+     "profession": "mecanico",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 6,
    "openTo": 20,
-   "externalRevenue": 15000,
+   "externalRevenue": 41000,
    "supplyRatio": 0.4,
    "startCash": 30000
   },
@@ -234,14 +342,448 @@
     {
      "profession": "dentista",
      "slots": 2
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 29000,
+   "supplyRatio": 0.3,
+   "startCash": 40000
+  },
+  {
+   "id": "pharmacy",
+   "name": "Farmácia",
+   "jobs": [
+    {
+     "profession": "farmaceutico",
+     "slots": 1
+    },
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "entregador",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 22,
+   "externalRevenue": 50000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "bakery",
+   "name": "Padaria",
+   "jobs": [
+    {
+     "profession": "padeiro",
+     "slots": 2
+    },
+    {
+     "profession": "atendente",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 20,
+   "externalRevenue": 26000,
+   "supplyRatio": 0.5,
+   "canBuy": true,
+   "startCash": 20000
+  },
+  {
+   "id": "salon",
+   "name": "Salão de beleza",
+   "jobs": [
+    {
+     "profession": "cabeleireiro",
+     "slots": 3
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 22000,
+   "supplyRatio": 0.25,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "garage",
+   "name": "Oficina mecânica",
+   "jobs": [
+    {
+     "profession": "mecanico",
+     "slots": 3
     }
    ],
    "sells": [],
    "openFrom": 8,
    "openTo": 18,
    "externalRevenue": 23000,
-   "supplyRatio": 0.3,
+   "supplyRatio": 0.4,
+   "canBuy": true,
+   "startCash": 20000
+  },
+  {
+   "id": "construction",
+   "name": "Construtora",
+   "jobs": [
+    {
+     "profession": "pedreiro",
+     "slots": 4
+    },
+    {
+     "profession": "eletricista",
+     "slots": 2
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 17,
+   "externalRevenue": 78000,
+   "supplyRatio": 0.45,
+   "startCash": 60000
+  },
+  {
+   "id": "garment",
+   "name": "Confecção",
+   "jobs": [
+    {
+     "profession": "costureira",
+     "slots": 4
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 37000,
+   "supplyRatio": 0.4,
+   "startCash": 30000
+  },
+  {
+   "id": "delivery",
+   "name": "Central de entregas",
+   "jobs": [
+    {
+     "profession": "entregador",
+     "slots": 4
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 24,
+   "externalRevenue": 27000,
+   "supplyRatio": 0.25,
+   "startCash": 30000
+  },
+  {
+   "id": "condominium",
+   "name": "Condomínio residencial",
+   "jobs": [
+    {
+     "profession": "porteiro",
+     "slots": 3
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 27000,
+   "supplyRatio": 0.2,
+   "startCash": 30000
+  },
+  {
+   "id": "security",
+   "name": "Empresa de segurança",
+   "jobs": [
+    {
+     "profession": "seguranca",
+     "slots": 4
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 35000,
+   "supplyRatio": 0.15,
    "startCash": 40000
+  },
+  {
+   "id": "accounting",
+   "name": "Escritório de contabilidade",
+   "jobs": [
+    {
+     "profession": "contador",
+     "slots": 3
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 18,
+   "externalRevenue": 66000,
+   "supplyRatio": 0.15,
+   "startCash": 70000
+  },
+  {
+   "id": "callcenter",
+   "name": "Central de atendimento",
+   "jobs": [
+    {
+     "profession": "operador_telemarketing",
+     "slots": 5
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 24,
+   "externalRevenue": 34000,
+   "supplyRatio": 0.2,
+   "startCash": 40000
+  },
+  {
+   "id": "agency",
+   "name": "Agência de publicidade",
+   "jobs": [
+    {
+     "profession": "designer",
+     "slots": 3
+    },
+    {
+     "profession": "fotografo",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 54000,
+   "supplyRatio": 0.2,
+   "startCash": 60000
+  },
+  {
+   "id": "newsroom",
+   "name": "Redação de jornal",
+   "jobs": [
+    {
+     "profession": "jornalista",
+     "slots": 4
+    },
+    {
+     "profession": "fotografo",
+     "slots": 1
+    },
+    {
+     "profession": "designer",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 23,
+   "externalRevenue": 91000,
+   "supplyRatio": 0.25,
+   "startCash": 90000
+  },
+  {
+   "id": "venue",
+   "name": "Casa de shows",
+   "jobs": [
+    {
+     "profession": "musico",
+     "slots": 4
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 17,
+   "openTo": 24,
+   "externalRevenue": 64000,
+   "supplyRatio": 0.35,
+   "startCash": 50000
+  },
+  {
+   "id": "health_post",
+   "name": "Posto de saúde",
+   "jobs": [
+    {
+     "profession": "enfermeiro",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_enfermagem",
+     "slots": 2
+    },
+    {
+     "profession": "agente_saude",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 19,
+   "externalRevenue": 3000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 40000
+  },
+  {
+   "id": "daycare",
+   "name": "Creche",
+   "jobs": [
+    {
+     "profession": "professor_infantil",
+     "slots": 3
+    },
+    {
+     "profession": "auxiliar_classe",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 18,
+   "externalRevenue": 1500,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 30000
+  },
+  {
+   "id": "city_hall",
+   "name": "Prefeitura",
+   "jobs": [
+    {
+     "profession": "funcionario_publico",
+     "slots": 2
+    },
+    {
+     "profession": "gari",
+     "slots": 2
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 17,
+   "externalRevenue": 4000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 40000
+  },
+  {
+   "id": "police",
+   "name": "Batalhão de polícia",
+   "jobs": [
+    {
+     "profession": "policial",
+     "slots": 4
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 3000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 50000
+  },
+  {
+   "id": "fire_station",
+   "name": "Quartel dos bombeiros",
+   "jobs": [
+    {
+     "profession": "bombeiro",
+     "slots": 3
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 3000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 30000
+  },
+  {
+   "id": "courthouse",
+   "name": "Fórum",
+   "jobs": [
+    {
+     "profession": "juiz",
+     "slots": 2
+    },
+    {
+     "profession": "assistente_juridico",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 18,
+   "externalRevenue": 3000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 120000
   }
  ],
  "places": [
@@ -404,6 +946,146 @@
    "offMap": true,
    "rent": 700,
    "comfort": 0.2
+  },
+  {
+   "id": "farmacia",
+   "name": "Drogaria Vida",
+   "type": "pharmacy",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "padaria",
+   "name": "Padaria Pão Quente",
+   "type": "bakery",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "salao",
+   "name": "Salão Bela Vida",
+   "type": "salon",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "oficina",
+   "name": "Auto Mecânica Dois Irmãos",
+   "type": "garage",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "construtora",
+   "name": "Construtora Alicerce",
+   "type": "construction",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "confeccao",
+   "name": "Confecção Linha Fina",
+   "type": "garment",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "entregas",
+   "name": "Vai Rápido Entregas",
+   "type": "delivery",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "condominio",
+   "name": "Condomínio Jardim das Acácias",
+   "type": "condominium",
+   "district": "nobre",
+   "offMap": true
+  },
+  {
+   "id": "seguranca_patrimonial",
+   "name": "Guardiã Segurança Patrimonial",
+   "type": "security",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "contabilidade",
+   "name": "Contábil Exata",
+   "type": "accounting",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "central_atendimento",
+   "name": "Alô Central de Atendimento",
+   "type": "callcenter",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "agencia",
+   "name": "Agência Lume Publicidade",
+   "type": "agency",
+   "district": "nobre",
+   "offMap": true
+  },
+  {
+   "id": "jornal",
+   "name": "Jornal Folha da Cidade",
+   "type": "newsroom",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "casa_shows",
+   "name": "Casa de Shows Lua Cheia",
+   "type": "venue",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "posto_saude",
+   "name": "Posto de Saúde Vila Esperança",
+   "type": "health_post",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "creche",
+   "name": "Creche Municipal Pequenos Passos",
+   "type": "daycare",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "prefeitura",
+   "name": "Prefeitura Municipal",
+   "type": "city_hall",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "batalhao",
+   "name": "Batalhão da Polícia Militar",
+   "type": "police",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "bombeiros",
+   "name": "Quartel do Corpo de Bombeiros",
+   "type": "fire_station",
+   "district": "comercial",
+   "offMap": true
+  },
+  {
+   "id": "forum",
+   "name": "Fórum da Comarca",
+   "type": "courthouse",
+   "district": "comercial",
+   "offMap": true
   }
  ]
 }

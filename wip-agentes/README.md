@@ -7,7 +7,6 @@ patch do git, tirado no meio do trabalho: pode não compilar e não passou pelos
 |---|---|---|
 | `dialogos.patch` | sistema de diálogos, `dialogues.json`, tela de conversa | `76895be` |
 | `ia-npcs.patch` | rotinas, humor, memória e vida social dos NPCs | `76895be` |
-| `profissoes.patch` | novas profissões, cursos e carreiras | `76895be` |
 | `construcoes-texturas-desempenho.patch` | fachadas, chão, texturas por código, junção de malhas | `76895be` |
 | `personagens.patch` | personagens detalhados (malhas de corpo, rosto, cabelo) | `cc5512a` |
 | `moveis-interiores.patch` | móveis detalhados e decoração interna | `cc5512a` |

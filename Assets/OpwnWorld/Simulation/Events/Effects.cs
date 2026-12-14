@@ -34,6 +34,8 @@ namespace OpwnWorld.Sim
                 case "moneyBelow": return sim.PlayerMoney < sim.economy.Price(c.value);
                 case "statAbove": return sim.state.meta.Stat(c.key) >= c.value;
                 case "profession": return p.job != null && p.job.professionId == c.key;
+                case "area": { var prof = sim.career.Prof(p); return prof != null && prof.area == c.key; }
+                case "shift": return p.job != null && p.job.shift == c.key;
                 case "managerial": return sim.career.IsManager(p) == (c.value != 0);
                 case "dependent": return sim.PlayerIsDependent == (c.value != 0);
                 case "familyArrears": { var h = sim.HouseholdOf(p); return h != null && h.monthsInArrears >= c.value; }
@@ -60,6 +62,7 @@ namespace OpwnWorld.Sim
                     case "need": p.needs.Add(e.key, v); break;
                     case "attr": p.attr.Add(e.key, v); break;
                     case "skill": p.AddSkill(e.key, v); break;
+                    case "jobskill": { var prof = sim.career.Prof(p); if (prof != null) p.AddSkill(prof.mainSkill, v); break; }
                     case "perf": if (p.job != null) p.job.performance = MathUtil.Clamp100(p.job.performance + v); break;
                     case "knowledge": if (p.education.InBasicSchool) p.education.knowledge += v; break;
                     case "stat": sim.state.meta.AddStat(e.key, v); break;

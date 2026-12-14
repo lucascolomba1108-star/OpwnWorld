@@ -5,7 +5,7 @@ namespace OpwnWorld.Sim
 {
     class ActivityFile { public List<ActivityDef> activities = new List<ActivityDef>(); }
     class PlaceFile { public List<PlaceTypeDef> types = new List<PlaceTypeDef>(); public List<PlaceDef> places = new List<PlaceDef>(); }
-    class ProfessionFile { public List<ProfessionDef> professions = new List<ProfessionDef>(); public Dictionary<string, string> skills = new Dictionary<string, string>(); }
+    class ProfessionFile { public List<ProfessionDef> professions = new List<ProfessionDef>(); public Dictionary<string, string> skills = new Dictionary<string, string>(); public Dictionary<string, string> areas = new Dictionary<string, string>(); }
     class CourseFile { public List<CourseDef> courses = new List<CourseDef>(); }
     class ItemFile { public List<ItemDef> items = new List<ItemDef>(); }
     class EventFile { public List<EventDef> events = new List<EventDef>(); }
@@ -24,6 +24,8 @@ namespace OpwnWorld.Sim
         public readonly Dictionary<string, ProfessionDef> professions = new Dictionary<string, ProfessionDef>();
         public readonly List<ProfessionDef> professionList = new List<ProfessionDef>();
         public readonly Dictionary<string, string> skillNames = new Dictionary<string, string>();
+        public readonly Dictionary<string, string> areaNames = new Dictionary<string, string>();
+        public readonly List<string> areaList = new List<string>();   // professional families, in display order
         public readonly Dictionary<string, CourseDef> courses = new Dictionary<string, CourseDef>();
         public readonly List<CourseDef> courseList = new List<CourseDef>();
         public readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
@@ -46,6 +48,7 @@ namespace OpwnWorld.Sim
             var prof = Json.Deserialize<ProfessionFile>(loader("professions"));
             foreach (var p in prof.professions) { db.professions[p.id] = p; db.professionList.Add(p); }
             foreach (var kv in prof.skills) db.skillNames[kv.Key] = kv.Value;
+            foreach (var kv in prof.areas) { db.areaNames[kv.Key] = kv.Value; db.areaList.Add(kv.Key); }
             foreach (var c in Json.Deserialize<CourseFile>(loader("courses")).courses) { db.courses[c.id] = c; db.courseList.Add(c); }
             foreach (var i in Json.Deserialize<ItemFile>(loader("items")).items) { db.items[i.id] = i; db.itemList.Add(i); }
             foreach (var e in Json.Deserialize<EventFile>(loader("events")).events) { db.events[e.id] = e; db.eventList.Add(e); }
@@ -62,6 +65,8 @@ namespace OpwnWorld.Sim
 
         public string SkillName(string id) => skillNames.TryGetValue(id, out var n) ? n : id;
 
+        public string AreaName(string id) => areaNames.TryGetValue(id ?? "", out var n) ? n : "Outras áreas";
+
         public string PlaceName(string placeId) => placeId != null && places.TryGetValue(placeId, out var p) ? p.name : "";
 
         /// <summary>Fails fast on broken cross references so content mistakes surface at load time, not mid-game.</summary>
@@ -76,6 +81,17 @@ namespace OpwnWorld.Sim
             {
                 if (p.levels.Count == 0) throw new FormatException("Profession '" + p.id + "' has no levels");
                 if (p.requiredCourse != "" && !courses.ContainsKey(p.requiredCourse)) throw new FormatException("Profession '" + p.id + "' requires unknown course '" + p.requiredCourse + "'");
+                foreach (var alt in p.altCourses)
+                    if (!courses.ContainsKey(alt)) throw new FormatException("Profession '" + p.id + "' accepts unknown course '" + alt + "'");
+                foreach (var rel in p.related.Keys)
+                    if (!professions.ContainsKey(rel)) throw new FormatException("Profession '" + p.id + "' is related to unknown profession '" + rel + "'");
+                if (p.levels[0].track != "") throw new FormatException("Profession '" + p.id + "' must start on the main ladder");
+                foreach (var l in p.levels)
+                    foreach (var b in l.branches)
+                        if (!p.levels.Exists(o => o.track == b)) throw new FormatException("Profession '" + p.id + "' branches to unknown track '" + b + "'");
+                if (p.workStart < 6 || p.workEnd > 24 || p.workEnd - p.workStart < 2) throw new FormatException("Profession '" + p.id + "' has invalid working hours");
+                foreach (var s in p.shifts)
+                    if (string.IsNullOrEmpty(s.id) || s.start < 6 || s.end > 24 || s.end - s.start < 2) throw new FormatException("Profession '" + p.id + "' has an invalid shift '" + s.id + "'");
             }
             if (world.districts.Count == 0) throw new FormatException("World has no districts");
             if (world.District(world.startDistrict) == null) throw new FormatException("World starts in unknown district '" + world.startDistrict + "'");

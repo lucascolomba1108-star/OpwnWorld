@@ -2847,6 +2847,1868 @@
      ]
     }
    ]
+  },
+  {
+   "id": "wp_saude_lotado",
+   "title": "Pronto-atendimento lotado",
+   "text": "A sala de espera está cheia, a equipe está desfalcada e todo mundo olha para você.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "saude",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Organizar a fila pelos casos mais graves",
+     "result": "Você separou as urgências e o atendimento voltou a andar. Ninguém grave ficou esperando.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Atender por ordem de chegada",
+     "result": "A fila andou devagar, mas sem confusão.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Pedir reforço à chefia",
+     "result": "A chefia remanejou gente de outro setor para ajudar.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_saude_dose",
+   "title": "Dose estranha no prontuário",
+   "text": "Conferindo um prontuário, você notou que a dose anotada parece alta demais para aquele paciente.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "saude",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Confirmar com o responsável antes de seguir",
+     "result": "Era mesmo um erro de digitação. O responsável agradeceu a atenção.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "jobskill",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Corrigir por conta própria",
+     "result": "Você ajustou e seguiu em frente. Deu certo, mas ninguém ficou sabendo do risco.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Seguir o que está escrito",
+     "result": "O paciente passou mal e a equipe precisou intervir. O caso foi parar na coordenação.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -7
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_saude_gratidao",
+   "title": "Paciente agradecido",
+   "text": "Um paciente que você acompanhou por semanas voltou só para agradecer, com um bolo caseiro nas mãos.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "saude",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 110,
+   "choices": [
+    {
+     "label": "Que dia bom!",
+     "result": "A equipe dividiu o bolo no intervalo e o cansaço pareceu menor.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.communication"
+  },
+  {
+   "id": "wp_educ_aluno",
+   "title": "Aluno ficando para trás",
+   "text": "Um aluno não acompanha a turma e começou a faltar.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "educacao",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Oferecer reforço depois da aula",
+     "result": "Com atenção individual, ele voltou a participar. Você saiu mais tarde, mas valeu.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Chamar a família para conversar",
+     "result": "A conversa revelou problemas em casa. Vocês combinaram um plano juntos.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Seguir com o conteúdo",
+     "result": "O conteúdo andou, mas ele ficou ainda mais distante.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_educ_briga",
+   "title": "Confusão na sala",
+   "text": "Dois alunos se estranharam no meio da atividade e a turma inteira parou para assistir.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "educacao",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Separar e conversar com os dois",
+     "result": "Você ouviu cada lado e a aula recomeçou em paz.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Mandar os dois para a coordenação",
+     "result": "A coordenação assumiu o caso.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Fingir que não viu",
+     "result": "A confusão cresceu e outros pais ficaram sabendo.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_com_meta",
+   "title": "Meta do mês",
+   "text": "Faltam poucos dias para fechar o mês e a meta da equipe está por um fio.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "comercio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Caprichar no atendimento até o último dia",
+     "result": "Venda a venda, a meta foi batida. A comissão veio junto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 80
+      },
+      {
+       "type": "jobskill",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Empurrar o que o cliente não precisa",
+     "result": "Os números fecharam, mas alguns clientes voltaram para reclamar.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 120
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1
+      },
+      {
+       "type": "quality",
+       "value": -0.02
+      }
+     ]
+    },
+    {
+     "label": "Fazer o de sempre",
+     "result": "A meta não foi batida desta vez.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_com_vencido",
+   "title": "Produto vencido",
+   "text": "Arrumando a prateleira, você encontrou vários produtos com a validade vencida.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "comercio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Retirar tudo e avisar o gerente",
+     "result": "O gerente agradeceu: uma multa da vigilância sairia bem mais caro.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "quality",
+       "value": 0.02
+      }
+     ]
+    },
+    {
+     "label": "Avisar no fim do turno",
+     "result": "Você avisou na saída e outro colega resolveu.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Deixar como está",
+     "result": "Um cliente levou um deles para casa e voltou furioso.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -4
+      },
+      {
+       "type": "quality",
+       "value": -0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_serv_gorjeta",
+   "title": "Gorjeta generosa",
+   "text": "Depois de um atendimento caprichado, um cliente deixou uma gorjeta bem acima do normal.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "servicos",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Guardar para você",
+     "result": "Um dinheiro extra que veio em boa hora.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 60
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Dividir com a equipe",
+     "result": "Todo mundo ganhou um pouco e o clima do turno melhorou.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 25
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.charisma"
+  },
+  {
+   "id": "wp_serv_imprevisto",
+   "title": "Imprevisto no expediente",
+   "text": "No meio do expediente, algo saiu do roteiro e sobrou para você resolver.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "servicos",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Resolver na hora, com calma",
+     "result": "Você contornou a situação e ninguém saiu prejudicado.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "jobskill",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Pedir ajuda a um colega",
+     "result": "A dois, o problema foi resolvido mais rápido.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Deixar para o próximo turno",
+     "result": "O problema ficou maior e voltou com o seu nome.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_ofic_material",
+   "title": "Material de segunda",
+   "text": "O material que chegou para o serviço é pior do que o combinado.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "oficios",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Recusar e exigir a troca",
+     "result": "Deu discussão, mas o material certo chegou e o serviço ficou bom.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "quality",
+       "value": 0.02
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Fazer o melhor possível com o que tem",
+     "result": "Com capricho e uns truques do ofício, o resultado ficou aceitável.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Usar assim mesmo, sem avisar",
+     "result": "O defeito apareceu semanas depois, e o cliente lembrou de quem fez.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -3
+      },
+      {
+       "type": "quality",
+       "value": -0.04
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_ofic_por_fora",
+   "title": "Serviço por fora",
+   "text": "Um cliente gostou do seu trabalho e ofereceu um serviço particular para o fim de semana.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "oficios",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Você trabalhou o sábado inteiro, mas o pagamento compensou.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 180
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -20
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "jobskill",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Recusar e descansar",
+     "result": "Você preferiu guardar o fim de semana para você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_ofic_atalho",
+   "title": "Atalho perigoso",
+   "text": "Para terminar mais cedo, {npc} sugeriu pular uma etapa de segurança.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "oficios",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Fazer do jeito certo",
+     "result": "Demorou mais, mas ninguém se arriscou. {npc} resmungou um pouco.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Ir pelo atalho",
+     "result": "Deu certo por pouco. Você terminou o dia com um corte na mão e o coração acelerado.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "wp_esc_prazo",
+   "title": "Prazo impossível",
+   "text": "Caiu na sua mesa um relatório para amanhã cedo que normalmente levaria três dias.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "escritorio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Ficar até terminar",
+     "result": "Você entregou de madrugada. O chefe notou o esforço.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -25
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 10
+      },
+      {
+       "type": "perf",
+       "value": 5
+      },
+      {
+       "type": "jobskill",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Negociar um prazo realista",
+     "result": "Você explicou o que dava para entregar bem feito. O prazo foi ajustado.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 45
+      }
+     ]
+    },
+    {
+     "label": "Entregar pela metade",
+     "result": "O relatório voltou cheio de anotações em vermelho.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_esc_planilha",
+   "title": "Erro antigo na planilha",
+   "text": "Conferindo os números, você achou um erro antigo que ninguém tinha visto, e que não é seu.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "escritorio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Corrigir e documentar",
+     "result": "Você deixou tudo registrado. A correção evitou um problema maior no fechamento.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Avisar o autor em particular",
+     "result": "O colega agradeceu por você não ter exposto o erro.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Não é problema seu",
+     "result": "O erro seguiu adiante. Um dia alguém vai achar.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_tec_fora_do_ar",
+   "title": "Sistema fora do ar",
+   "text": "Sexta-feira, fim de tarde: o sistema principal caiu e os clientes não param de ligar.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "tecnologia",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Investigar a causa com calma",
+     "result": "Você achou a origem do problema e ele não deve voltar.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "jobskill",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "label": "Aplicar um remendo rápido",
+     "result": "Voltou a funcionar. Por enquanto.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "quality",
+       "value": -0.02
+      }
+     ]
+    },
+    {
+     "label": "Abrir um chamado e ir embora",
+     "result": "Na segunda-feira, a conversa com o chefe não foi agradável.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_tec_mudou",
+   "title": "O cliente mudou de ideia",
+   "text": "Na véspera da entrega, o cliente pediu para mudar quase tudo.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "tecnologia",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Refazer o que der e combinar o resto",
+     "result": "A entrega saiu no prazo, com parte das mudanças.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Mostrar o impacto no prazo e no custo",
+     "result": "O cliente entendeu e pagou pelo trabalho extra.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "bizcash",
+       "value": 800
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Entregar como estava combinado",
+     "result": "O contrato foi cumprido, mas o cliente saiu insatisfeito.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -2
+      },
+      {
+       "type": "quality",
+       "value": -0.02
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_dir_prazo",
+   "title": "Prazo fatal",
+   "text": "Você percebeu que o prazo de um processo vence hoje e a peça ainda não está pronta.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "direito",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Largar tudo e protocolar a tempo",
+     "result": "Faltavam quatro minutos quando o protocolo saiu.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 9
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "perf",
+       "value": 5
+      },
+      {
+       "type": "jobskill",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Dividir o trabalho com um colega",
+     "result": "A quatro mãos, a peça ficou pronta com folga.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 1
+      },
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Pedir mais prazo",
+     "result": "O pedido foi aceito, mas a outra parte usou o atraso contra vocês.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_dir_tese",
+   "title": "A verdade inconveniente",
+   "text": "Uma das partes insiste em uma tese que você sabe que não se sustenta.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "direito",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Dizer a verdade com tato",
+     "result": "Não foi o que ela queria ouvir, mas a confiança em você aumentou.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Seguir a tese até o fim",
+     "result": "O resultado foi o esperado: derrota, e a culpa sobrou para você.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Propor um acordo",
+     "result": "Ninguém saiu totalmente satisfeito, o que costuma ser sinal de bom acordo.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_pub_jeitinho",
+   "title": "Um jeitinho",
+   "text": "Um conhecido pediu para você \"dar um jeitinho\" e passar o caso dele na frente dos outros.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "publico",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 100,
+   "choices": [
+    {
+     "label": "Recusar: a regra vale para todos",
+     "result": "Ele ficou contrariado, mas quem estava por perto reparou na sua postura.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Orientar sobre o caminho correto",
+     "result": "Você explicou o que ele precisava fazer. Saiu mais rápido do que ele esperava.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Dar o jeitinho",
+     "result": "A história se espalhou. Não foi bom para o seu nome.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_pub_temporal",
+   "title": "Dia de caos na cidade",
+   "text": "Um temporal parou a cidade e todo o pessoal foi chamado para ajudar.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "publico",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 120,
+   "choices": [
+    {
+     "label": "Ficar até a situação se resolver",
+     "result": "Foram horas debaixo de chuva. A população agradeceu e as horas extras foram pagas.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -20
+      },
+      {
+       "type": "perf",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 80
+      },
+      {
+       "type": "jobskill",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Cumprir só o seu horário",
+     "result": "Você fez a sua parte e foi para casa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_pub_ocorrencia",
+   "title": "Ânimos exaltados",
+   "text": "Durante o serviço, uma discussão entre moradores ficou tensa e sobrou para você intervir.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "publico",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Acalmar os ânimos conversando",
+     "result": "Com paciência, cada um seguiu o seu caminho.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "label": "Seguir o procedimento à risca",
+     "result": "Tudo foi registrado como manda a norma.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Agir no impulso",
+     "result": "A situação piorou e rendeu uma reclamação formal contra você.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_art_branco",
+   "title": "Branco criativo",
+   "text": "O prazo está chegando e nenhuma ideia parece boa o bastante.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "artes",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Insistir até sair algo",
+     "result": "Depois de muitas tentativas ruins, apareceu uma boa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 7
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "jobskill",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Dar uma volta para arejar",
+     "result": "A ideia veio no caminho de volta, do nada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.5
+      },
+      {
+       "type": "perf",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Reaproveitar um trabalho antigo",
+     "result": "Passou, mas quem acompanha o seu trabalho percebeu a repetição.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_art_repercussao",
+   "title": "Trabalho comentado",
+   "text": "Um trabalho seu repercutiu muito além do esperado.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "artes",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 150,
+   "choices": [
+    {
+     "label": "Aproveitar o momento",
+     "result": "Elogios, mensagens e alguns contatos novos. Dia para guardar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 7
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1.2
+      },
+      {
+       "type": "perf",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.creativity"
+  },
+  {
+   "id": "wp_aut_calote",
+   "title": "Cliente enrolado",
+   "text": "Você terminou o serviço e o cliente disse que só pode pagar \"semana que vem\".",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "autonomo",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Cobrar com firmeza e educação",
+     "result": "Ele pagou uma parte na hora e combinou o resto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 40
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "attrAbove",
+       "key": "communication",
+       "value": 40
+      }
+     ]
+    },
+    {
+     "label": "Aceitar e anotar a dívida",
+     "result": "Você anotou no caderno. Vai saber quando recebe.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Fazer um escândalo",
+     "result": "Recebeu na hora, mas os vizinhos todos ouviram.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 40
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_aut_indicacao",
+   "title": "Indicação de cliente",
+   "text": "Um cliente satisfeito passou o seu contato para os vizinhos e o telefone não para.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "autonomo",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 90,
+   "choices": [
+    {
+     "label": "Pegar todos os serviços",
+     "result": "A semana foi puxada, mas rendeu bem.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 150
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -18
+      },
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Pegar só o que dá para fazer bem",
+     "result": "Menos dinheiro agora, clientes fiéis depois.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 70
+      },
+      {
+       "type": "perf",
+       "value": 2
+      },
+      {
+       "type": "jobskill",
+       "value": 0.5
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.reputation"
+  },
+  {
+   "id": "wp_aut_parado",
+   "title": "Dia parado",
+   "text": "Choveu o dia inteiro e quase nenhum cliente apareceu.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "autonomo",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Aproveitar para se organizar",
+     "result": "Você pôs as contas e o material em ordem.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Encerrar mais cedo",
+     "result": "Um dia perdido, mas pelo menos deu para descansar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_noite_sono",
+   "title": "O peso da madrugada",
+   "text": "O turno da noite cobra o seu preço: o sono bateu forte no meio do expediente.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "shift",
+     "key": "noite",
+     "value": 1
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Tomar um café e seguir firme",
+     "result": "O café segurou você até o fim do turno.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "perf",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Cochilar dez minutos escondido",
+     "result": "Você acordou assustado, com alguém chamando o seu nome.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 8
+      },
+      {
+       "type": "perf",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Revezar com um colega",
+     "result": "Cada um descansou um pouco e ninguém deixou o posto vazio.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 4
+      },
+      {
+       "type": "perf",
+       "value": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wp_noite_calma",
+   "title": "Noite tranquila",
+   "text": "A noite está parada. Sobra tempo.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "shift",
+     "key": "noite",
+     "value": 1
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 60,
+   "choices": [
+    {
+     "label": "Adiantar o serviço de amanhã",
+     "result": "O turno seguinte encontrou tudo encaminhado.",
+     "effects": [
+      {
+       "type": "perf",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Estudar um pouco",
+     "result": "Você aproveitou o silêncio para aprender mais sobre o ofício.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.4
+      },
+      {
+       "type": "jobskill",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Só esperar o tempo passar",
+     "result": "As horas se arrastaram, mas o turno acabou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    }
+   ]
   }
  ]
 }

@@ -5,21 +5,43 @@ using UnityEngine.Rendering;
 namespace OpwnWorld.Game
 {
     /// <summary>
-    /// Shared materials keyed by color. Everything in the world is flat-colored low poly, so a few dozen
-    /// materials cover the whole scene (cheap for the SRP batcher / static batching on mobile).
+    /// What a surface is made of. Every kind except <see cref="Flat"/> gets a small procedural texture painted
+    /// around the requested color (see <see cref="ProcTextures"/>), so the average color of the surface is unchanged.
+    /// </summary>
+    public enum SurfaceKind
+    {
+        Flat = 0,
+        Grass, Asphalt, Paving, PlazaTiles, Dirt, Concrete, Stone,
+        Plaster, Brick, Siding, RoofTile, Wood, Planks, FloorTiles, Glass
+    }
+
+    /// <summary>
+    /// Shared materials keyed by color (and optionally by surface kind). All of them are plain URP/Lit clones of
+    /// Resources/Materials/OpwnLit, so they share one shader variant and are cheap for the SRP batcher.
     /// Works in URP and in the built-in pipeline.
     /// </summary>
     public static class MaterialCache
     {
+        struct Info
+        {
+            public Color color;
+            public SurfaceKind kind;
+        }
+
         static readonly Dictionary<int, Material> Lit = new Dictionary<int, Material>();
+        static readonly Dictionary<long, Material> Textured = new Dictionary<long, Material>();
         static readonly Dictionary<int, Material> Transparent = new Dictionary<int, Material>();
+        static readonly Dictionary<Material, Info> Infos = new Dictionary<Material, Info>();
+        static readonly List<Texture2D> Textures = new List<Texture2D>();
         static Material baseMaterial;
         static Shader baseShader;
-        static Material blobShadow;
-        static Texture2D softDisc;
+        static Material blobShadow, contactShadow;
+        static Texture2D softDisc, softEdge;
 
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
         static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
         static readonly int MetallicId = Shader.PropertyToID("_Metallic");
@@ -53,10 +75,24 @@ namespace OpwnWorld.Game
             return -1;
         }
 
-        static int Key(Color color)
+        /// <summary>Color as a stable 32-bit key (RGBA, 8 bits each).</summary>
+        public static int Key(Color color)
         {
             Color32 c = color;
             return (c.r << 24) | (c.g << 16) | (c.b << 8) | c.a;
+        }
+
+        static string HexName(Color color)
+        {
+            Color32 c = color;
+            return c.r.ToString("X2") + c.g.ToString("X2") + c.b.ToString("X2");
+        }
+
+        /// <summary>True when a scriptable render pipeline (URP) is active. Isolated: not available in every runtime.</summary>
+        static bool UsingRenderPipeline()
+        {
+            try { return GraphicsSettings.currentRenderPipeline != null; }
+            catch { return false; }
         }
 
         static void EnsureBase()
@@ -64,10 +100,33 @@ namespace OpwnWorld.Game
             if (baseMaterial != null || baseShader != null) return;
             baseMaterial = Resources.Load<Material>("Materials/OpwnLit");
             if (baseMaterial != null) return;
-            if (GraphicsSettings.currentRenderPipeline != null) baseShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (UsingRenderPipeline()) baseShader = Shader.Find("Universal Render Pipeline/Lit");
             if (baseShader == null) baseShader = Shader.Find("Standard");
             if (baseShader == null) baseShader = Shader.Find("Diffuse");
             if (baseShader == null) baseShader = Shader.Find("Sprites/Default");
+        }
+
+        /// <summary>
+        /// New, uncached lit material (the caller owns and destroys it). The texture is optional; tiling comes from
+        /// the mesh UVs, never from the material.
+        /// </summary>
+        public static Material NewLit(string name, Color color, Texture texture = null)
+        {
+            EnsureBase();
+            var m = baseMaterial != null ? new Material(baseMaterial) : new Material(baseShader);
+            m.name = name;
+            if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, color);
+            if (m.HasProperty(ColorId)) m.SetColor(ColorId, color);
+            if (m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId, 0.08f);
+            if (m.HasProperty(GlossinessId)) m.SetFloat(GlossinessId, 0.08f);
+            if (m.HasProperty(MetallicId)) m.SetFloat(MetallicId, 0f);
+            if (texture != null)
+            {
+                // URP/Lit samples _BaseMap, the built-in shaders _MainTex: set whichever exists.
+                if (m.HasProperty(BaseMapId)) m.SetTexture(BaseMapId, texture);
+                if (m.HasProperty(MainTexId)) m.SetTexture(MainTexId, texture);
+            }
+            return m;
         }
 
         /// <summary>Opaque lit material for a color (shared instance: do not modify).</summary>
@@ -75,20 +134,50 @@ namespace OpwnWorld.Game
         {
             int key = Key(color);
             if (Lit.TryGetValue(key, out var m) && m != null) return m;
-            EnsureBase();
-            m = baseMaterial != null ? new Material(baseMaterial) : new Material(baseShader);
-            m.name = "Opwn_" + ColorUtility.ToHtmlStringRGB(color);
-            if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, color);
-            if (m.HasProperty(ColorId)) m.SetColor(ColorId, color);
-            if (m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId, 0.08f);
-            if (m.HasProperty(GlossinessId)) m.SetFloat(GlossinessId, 0.08f);
-            if (m.HasProperty(MetallicId)) m.SetFloat(MetallicId, 0f);
-            m.enableInstancing = true;
+            m = NewLit("Opwn_" + HexName(color), color);
+            m.enableInstancing = true;   // only matters where the SRP batcher is off (unit meshes repeat a lot)
             Lit[key] = m;
+            Infos[m] = new Info { color = color, kind = SurfaceKind.Flat };
             return m;
         }
 
         public static Material Get(string hex) => Get(Hex(hex));
+
+        /// <summary>
+        /// Opaque lit material of a surface kind painted around <paramref name="color"/> (shared instance: do not modify).
+        /// The texture repeats every <see cref="ProcTextures.TileMeters"/> meters once the object is baked by
+        /// <see cref="MeshCombiner"/> (which rewrites the UVs in world meters); on an unbaked unit mesh it shows once per face.
+        /// Falls back to the flat color if the texture cannot be created.
+        /// </summary>
+        public static Material Get(Color color, SurfaceKind kind)
+        {
+            if (kind == SurfaceKind.Flat) return Get(color);
+            long key = ((long)kind << 32) | (uint)Key(color);
+            if (Textured.TryGetValue(key, out var m) && m != null) return m;
+            Texture2D texture = null;
+            try { texture = ProcTextures.Create(kind, color); }
+            catch (System.Exception e) { Debug.LogWarning("[OpwnWorld] Textura procedural indisponível (" + kind + "): " + e.Message); }
+            if (texture == null) return Get(color);
+            Textures.Add(texture);
+            m = NewLit("Opwn_" + kind + "_" + HexName(color), Color.white, texture);
+            Textured[key] = m;
+            Infos[m] = new Info { color = color, kind = kind };
+            return m;
+        }
+
+        /// <summary>Color and surface kind of a material created by this cache (false for any other material).</summary>
+        public static bool TryGetInfo(Material material, out Color color, out SurfaceKind kind)
+        {
+            if (material != null && Infos.TryGetValue(material, out var info))
+            {
+                color = info.color;
+                kind = info.kind;
+                return true;
+            }
+            color = Color.white;
+            kind = SurfaceKind.Flat;
+            return false;
+        }
 
         /// <summary>Unlit alpha-blended material (uses the always-included "Sprites/Default" shader). Falls back to opaque.</summary>
         public static Material GetTransparent(Color color)
@@ -97,7 +186,7 @@ namespace OpwnWorld.Game
             if (Transparent.TryGetValue(key, out var m) && m != null) return m;
             var shader = Shader.Find("Sprites/Default");
             if (shader == null) return Get(new Color(color.r, color.g, color.b, 1f));
-            m = new Material(shader) { name = "OpwnT_" + ColorUtility.ToHtmlStringRGBA(color), color = color };
+            m = new Material(shader) { name = "OpwnT_" + HexName(color), color = color };
             Transparent[key] = m;
             return m;
         }
@@ -113,6 +202,35 @@ namespace OpwnWorld.Game
                 blobShadow = new Material(shader) { name = "OpwnBlobShadow", color = new Color(0f, 0f, 0f, 0.28f), mainTexture = SoftDisc };
                 return blobShadow;
             }
+        }
+
+        /// <summary>
+        /// Soft dark strip for the ground next to walls (a cheap stand-in for ambient occlusion): opaque-ish along
+        /// v = 0 of the quad and fading to nothing at v = 1. Null when the unlit shader is missing (then skip the strip).
+        /// </summary>
+        public static Material ContactShadow
+        {
+            get
+            {
+                if (contactShadow != null) return contactShadow;
+                var shader = Shader.Find("Sprites/Default");
+                if (shader == null) return null;
+                contactShadow = new Material(shader) { name = "OpwnContactShadow", color = new Color(0f, 0f, 0f, 0.30f), mainTexture = SoftEdge };
+                return contactShadow;
+            }
+        }
+
+        /// <summary>
+        /// New unlit, alpha-blended material for "lights on" overlays; the caller owns it (one per world, its alpha
+        /// follows the time of day). Null when the unlit shader is missing: then there simply is no night glow.
+        /// </summary>
+        public static Material NewGlow(Color color, Texture texture)
+        {
+            var shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
+            var m = new Material(shader) { name = texture != null ? "OpwnGlowSoft" : "OpwnGlow", color = new Color(color.r, color.g, color.b, 0f) };
+            if (texture != null) m.mainTexture = texture;
+            return m;
         }
 
         /// <summary>White radial-falloff texture (alpha 1 in the center, 0 at the edge).</summary>
@@ -139,19 +257,50 @@ namespace OpwnWorld.Game
             }
         }
 
+        /// <summary>White texture whose alpha falls smoothly from 1 (v = 0) to 0 (v = 1).</summary>
+        static Texture2D SoftEdge
+        {
+            get
+            {
+                if (softEdge != null) return softEdge;
+                const int w = 4, h = 32;
+                softEdge = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "OpwnSoftEdge", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var px = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float a = 1f - y / (float)(h - 1);
+                    a = a * a * (3f - 2f * a);
+                    for (int x = 0; x < w; x++) px[y * w + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+                softEdge.SetPixels32(px);
+                softEdge.Apply(false, true);
+                return softEdge;
+            }
+        }
+
         public static Color Shade(Color c, float factor) => new Color(Mathf.Clamp01(c.r * factor), Mathf.Clamp01(c.g * factor), Mathf.Clamp01(c.b * factor), c.a);
 
-        public static int Count => Lit.Count + Transparent.Count;
+        public static int Count => Lit.Count + Textured.Count + Transparent.Count;
 
-        /// <summary>Destroys cached materials (call when tearing the world down, e.g. before rebuilding it).</summary>
+        /// <summary>Number of generated surface textures currently alive.</summary>
+        public static int TextureCount => Textures.Count;
+
+        /// <summary>Destroys cached materials and textures (call when tearing everything down; nothing may still use them).</summary>
         public static void Clear()
         {
             foreach (var m in Lit.Values) if (m != null) Object.Destroy(m);
+            foreach (var m in Textured.Values) if (m != null) Object.Destroy(m);
             foreach (var m in Transparent.Values) if (m != null) Object.Destroy(m);
+            foreach (var t in Textures) if (t != null) Object.Destroy(t);
             Lit.Clear();
+            Textured.Clear();
             Transparent.Clear();
+            Infos.Clear();
+            Textures.Clear();
             if (blobShadow != null) Object.Destroy(blobShadow);
+            if (contactShadow != null) Object.Destroy(contactShadow);
             blobShadow = null;
+            contactShadow = null;
             baseMaterial = null;
             baseShader = null;
         }

@@ -14,8 +14,8 @@ namespace OpwnWorld.EditorTools
     /// One-time project configuration, run automatically the first time the project is opened and available
     /// at any time in the menu "OpwnWorld/Configurar projeto":
     ///  - creates Assets/Scenes/Main.unity (empty: the game builds itself at runtime) and adds it to the build;
-    ///  - sets player settings (names, portrait orientation, bundle id);
-    ///  - creates and assigns a URP pipeline asset;
+    ///  - sets player settings (names, portrait orientation, bundle id, linear color space);
+    ///  - creates and assigns a URP pipeline asset tuned for phones, and trims the quality levels;
     ///  - creates the base material used by the procedural world (so its shader is included in builds).
     /// URP is configured exclusively through reflection: this file has no compile-time dependency on the URP
     /// package, so an API change there can never stop the project from compiling. Every step is idempotent
@@ -33,7 +33,7 @@ namespace OpwnWorld.EditorTools
         const string BundleId = "com.opwnworld.game";
         const string Tag = "[OpwnWorld] ";
 
-        static string PrefKey => "OpwnWorld.ProjectSetup.v1." + Application.dataPath.GetHashCode();
+        static string PrefKey => "OpwnWorld.ProjectSetup.v2." + Application.dataPath.GetHashCode();
 
         static ProjectSetup()
         {
@@ -184,6 +184,15 @@ namespace OpwnWorld.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = false;
             PlayerSettings.allowedAutorotateToLandscapeRight = false;
 
+            // The lighting and the procedural textures are tuned for linear color space.
+            try
+            {
+                if (PlayerSettings.colorSpace != ColorSpace.Linear) PlayerSettings.colorSpace = ColorSpace.Linear;
+            }
+            catch (Exception e) { Debug.LogWarning(Tag + "Não foi possível definir o espaço de cor Linear: " + e.Message); }
+            // The game never reads the accelerometer: polling it costs battery on phones.
+            try { PlayerSettings.accelerometerFrequency = 0; } catch { }
+
             SetBundleId(BuildTargetGroup.Android, "Android");
             SetBundleId(BuildTargetGroup.iOS, "iOS");
         }
@@ -256,6 +265,14 @@ namespace OpwnWorld.EditorTools
             var current = GetDefaultPipeline();
             if (current != null)
             {
+                // Our own asset is re-tuned on every run (settings may have been added since it was created);
+                // a pipeline asset chosen by someone else is left alone.
+                if (AssetDatabase.GetAssetPath(current) == PipelinePath)
+                {
+                    TuneForMobile(current);
+                    EditorUtility.SetDirty(current);
+                    TuneQualityLevels(null);
+                }
                 Debug.Log(Tag + "Render pipeline já configurado: " + current.name);
                 return;
             }
@@ -310,15 +327,33 @@ namespace OpwnWorld.EditorTools
                 Debug.LogWarning(Tag + "Não foi possível atribuir o URP em Graphics Settings. Atribua manualmente o asset " + PipelinePath + ".");
                 return;
             }
+            TuneQualityLevels(pipeline);
+            Debug.Log(Tag + "URP configurado: " + PipelinePath);
+        }
+
+        /// <summary>
+        /// Same lean settings on every quality level (phones use whichever is the default for their platform):
+        /// no vSync wait (the game paces itself with Application.targetFrameRate), per-texture anisotropy only,
+        /// no realtime reflection probes or soft particles. Assigns the pipeline too when one is given.
+        /// </summary>
+        static void TuneQualityLevels(RenderPipelineAsset pipeline)
+        {
             int level = QualitySettings.GetQualityLevel();
             int count = QualitySettings.names.Length;
             for (int i = 0; i < count; i++)
             {
                 QualitySettings.SetQualityLevel(i, false);
-                QualitySettings.renderPipeline = pipeline;
+                if (pipeline != null) QualitySettings.renderPipeline = pipeline;
+                try
+                {
+                    QualitySettings.vSyncCount = 0;
+                    QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+                    QualitySettings.realtimeReflectionProbes = false;
+                    QualitySettings.softParticles = false;
+                }
+                catch { }
             }
             QualitySettings.SetQualityLevel(level, false);
-            Debug.Log(Tag + "URP configurado: " + PipelinePath);
         }
 
         /// <summary>Older URP versions keep shader references inside the renderer data; fill them like the package's own menu does.</summary>
@@ -342,15 +377,52 @@ namespace OpwnWorld.EditorTools
             catch { }
         }
 
-        /// <summary>Mobile-friendly defaults; each property is optional and set only if it exists in this URP version.</summary>
+        /// <summary>
+        /// Mobile-friendly defaults. Every value is optional: public properties are set by reflection when they
+        /// exist in this URP version, the ones that only exist as serialized fields through SerializedObject.
+        /// One directional light with one soft shadow cascade, no HDR, no depth/opaque copies, SRP Batcher on
+        /// (the world is a few big combined meshes sharing one shader variant). Post-processing is not enabled.
+        /// </summary>
         static void TuneForMobile(RenderPipelineAsset pipeline)
         {
             TrySet(pipeline, "supportsHDR", false);
             TrySet(pipeline, "msaaSampleCount", 2);
+            TrySet(pipeline, "renderScale", 1f);
             TrySet(pipeline, "shadowDistance", 60f);
             TrySet(pipeline, "shadowCascadeCount", 1);
             TrySet(pipeline, "supportsSoftShadows", true);
+            TrySet(pipeline, "supportsCameraDepthTexture", false);
+            TrySet(pipeline, "supportsCameraOpaqueTexture", false);
             TrySet(pipeline, "useSRPBatcher", true);
+            TrySet(pipeline, "supportsDynamicBatching", false);
+            TrySet(pipeline, "maxAdditionalLightsCount", 4);
+            TrySet(pipeline, "colorGradingLutSize", 16);
+            try
+            {
+                var so = new SerializedObject(pipeline);
+                SetInt(so, "m_MainLightShadowmapResolution", 2048);
+                SetInt(so, "m_AdditionalLightsRenderingMode", 2);        // per vertex: free while the scene has only the sun
+                SetBool(so, "m_AdditionalLightShadowsSupported", false);
+                SetBool(so, "m_SoftShadowsSupported", true);
+                SetInt(so, "m_SoftShadowQuality", 1);                    // low (URP 14+)
+                SetBool(so, "m_SupportsLightCookies", false);
+                SetBool(so, "m_ReflectionProbeBlending", false);
+                SetBool(so, "m_ReflectionProbeBoxProjection", false);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            catch { }
+        }
+
+        static void SetInt(SerializedObject so, string name, int value)
+        {
+            var p = so.FindProperty(name);
+            if (p != null && (p.propertyType == SerializedPropertyType.Integer || p.propertyType == SerializedPropertyType.Enum)) p.intValue = value;
+        }
+
+        static void SetBool(SerializedObject so, string name, bool value)
+        {
+            var p = so.FindProperty(name);
+            if (p != null && p.propertyType == SerializedPropertyType.Boolean) p.boolValue = value;
         }
 
         static void TrySet(object target, string property, object value)

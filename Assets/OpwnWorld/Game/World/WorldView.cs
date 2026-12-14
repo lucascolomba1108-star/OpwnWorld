@@ -7,7 +7,7 @@ namespace OpwnWorld.Game
     public class WorldView
     {
         public Transform root;
-        /// <summary>Geometry that never moves (merged into static batches).</summary>
+        /// <summary>Geometry that never moves (baked into combined meshes) plus the collider-only objects of furniture and props.</summary>
         public Transform staticRoot;
         /// <summary>Geometry that animates (cutaway walls, roofs) and building roots with their colliders.</summary>
         public Transform dynamicRoot;
@@ -22,6 +22,65 @@ namespace OpwnWorld.Game
         /// <summary>Playable map bounds: x in [0,width], z in [0,depth].</summary>
         public Bounds bounds;
         public Collider groundCollider;
+        /// <summary>What the build created (renderers, triangles...), for the debug overlay and for budgeting.</summary>
+        public readonly BuildStats stats = new BuildStats();
+
+        Material glowMaterial, glowSoftMaterial;
+        readonly List<GameObject> glowRoots = new List<GameObject>();
+        float night = -1f;
+
+        /// <summary>Unlit material shared by this world's night overlays (null when unavailable).</summary>
+        public Material GlowMaterial => glowMaterial;
+        /// <summary>Same with a soft round falloff, for pools of light on the ground (null when unavailable).</summary>
+        public Material GlowSoftMaterial => glowSoftMaterial;
+        public void SetGlow(Material material, Material soft) { glowMaterial = material; glowSoftMaterial = soft; }
+        public void AddGlow(GameObject root)
+        {
+            if (root == null) return;
+            glowRoots.Add(root);
+            root.SetActive(night > 0.02f);
+        }
+
+        /// <summary>Current night amount (0 = day, 1 = full night).</summary>
+        public float Night => Mathf.Max(0f, night);
+
+        /// <summary>
+        /// Turns the lights on: 0 = day (window and lamp overlays hidden, nothing drawn), 1 = full night (overlays
+        /// fully visible). Cheap to call every frame: it only acts when the value changed noticeably.
+        /// </summary>
+        public void SetNight(float amount01)
+        {
+            amount01 = Mathf.Clamp01(amount01);
+            if (Mathf.Abs(amount01 - night) < 0.01f && (amount01 > 0f) == (night > 0f)) return;
+            night = amount01;
+            if (glowMaterial != null) glowMaterial.color = new Color(glowMaterial.color.r, glowMaterial.color.g, glowMaterial.color.b, amount01 * 0.92f);
+            if (glowSoftMaterial != null) glowSoftMaterial.color = new Color(glowSoftMaterial.color.r, glowSoftMaterial.color.g, glowSoftMaterial.color.b, amount01 * 0.42f);
+            bool on = amount01 > 0.02f && glowMaterial != null;
+            for (int i = 0; i < glowRoots.Count; i++)
+                if (glowRoots[i] != null && glowRoots[i].activeSelf != on) glowRoots[i].SetActive(on);
+        }
+
+        int groundWidth, groundDepth;
+        float[] groundTops;
+
+        /// <summary>Stores the height of the ground surface of every map cell (set by the builder).</summary>
+        public void SetGround(int width, int depth, float[] tops)
+        {
+            groundWidth = width;
+            groundDepth = depth;
+            groundTops = tops;
+        }
+
+        /// <summary>
+        /// Height of the walkable surface at a point: 0.02 on roads, 0.03 on yards and dirt, 0.07 on the plaza,
+        /// 0.08 on sidewalks, 0 on plain grass. Feet can be placed on it instead of using a fixed offset.
+        /// </summary>
+        public float GroundHeight(float x, float z)
+        {
+            int cx = Mathf.FloorToInt(x), cz = Mathf.FloorToInt(z);
+            if (groundTops == null || cx < 0 || cz < 0 || cx >= groundWidth || cz >= groundDepth) return 0f;
+            return groundTops[cz * groundWidth + cx];
+        }
 
         /// <summary>Building whose interior contains the point, or null. Inset 0.5 = inside the wall lines.</summary>
         public BuildingView BuildingAt(Vector3 worldPos, float inset = 0.5f)

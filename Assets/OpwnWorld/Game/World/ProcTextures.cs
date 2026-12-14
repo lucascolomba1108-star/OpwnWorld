@@ -1,0 +1,325 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Small tileable surface textures generated in code (no image assets). Each <see cref="SurfaceKind"/> has one
+    /// brightness pattern whose mean is exactly 1 plus a slight warm/cool pattern whose mean is 0; a texture is that
+    /// pattern multiplied by a base color, so a surface keeps its flat color on average and far away (mip maps),
+    /// and only gains detail up close.
+    /// </summary>
+    public static class ProcTextures
+    {
+        class Pattern
+        {
+            public int size;
+            public float[] lum;   // multiplier around 1 (mean 1)
+            public float[] hue;   // -1 (cooler) .. +1 (warmer), mean 0
+        }
+
+        static readonly Dictionary<SurfaceKind, Pattern> Patterns = new Dictionary<SurfaceKind, Pattern>();
+        static byte[] gammaLut;
+
+        /// <summary>World size in meters of one texture repeat; 0 = the texture is stretched once over each face (mesh UVs kept).</summary>
+        public static float TileMeters(SurfaceKind kind)
+        {
+            switch (kind)
+            {
+                case SurfaceKind.Grass: return 4f;
+                case SurfaceKind.Asphalt: return 4f;
+                case SurfaceKind.Paving: return 2f;
+                case SurfaceKind.PlazaTiles: return 2f;
+                case SurfaceKind.Dirt: return 3f;
+                case SurfaceKind.Concrete: return 2f;
+                case SurfaceKind.Stone: return 1f;
+                case SurfaceKind.Plaster: return 3f;
+                case SurfaceKind.Brick: return 1f;
+                case SurfaceKind.Siding: return 1f;
+                case SurfaceKind.RoofTile: return 1f;
+                case SurfaceKind.Wood: return 1f;
+                case SurfaceKind.Planks: return 2f;
+                case SurfaceKind.FloorTiles: return 1f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>True when lighting is computed in linear space (the project default). Isolated: engine setting.</summary>
+        static bool LinearColorSpace()
+        {
+            try { return QualitySettings.activeColorSpace == ColorSpace.Linear; }
+            catch { return true; }
+        }
+
+        static float ToLinear(float c) => c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
+        static float ToGamma(float c) => c <= 0.0031308f ? c * 12.92f : 1.055f * Mathf.Pow(c, 1f / 2.4f) - 0.055f;
+
+        /// <summary>Creates the texture of a surface kind tinted with a color (sRGB, mip-mapped, repeating). The caller owns it.</summary>
+        public static Texture2D Create(SurfaceKind kind, Color baseColor)
+        {
+            var p = GetPattern(kind);
+            int n = p.size;
+            bool linear = LinearColorSpace();
+            float r = baseColor.r, g = baseColor.g, b = baseColor.b;
+            if (linear) { r = ToLinear(r); g = ToLinear(g); b = ToLinear(b); }
+            if (gammaLut == null)
+            {
+                gammaLut = new byte[4096];
+                for (int i = 0; i < gammaLut.Length; i++) gammaLut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(ToGamma(i / 4095f) * 255f), 0, 255);
+            }
+            var px = new Color32[n * n];
+            for (int i = 0; i < px.Length; i++)
+            {
+                float l = p.lum[i], h = p.hue[i] * 0.05f;
+                px[i] = new Color32(Encode(r * l * (1f + h), linear), Encode(g * l * (1f + h * 0.2f), linear), Encode(b * l * (1f - h), linear), 255);
+            }
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            {
+                name = "Opwn_" + kind,
+                wrapMode = TileMeters(kind) > 0f ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4
+            };
+            tex.SetPixels32(px);
+            tex.Apply(true, true);   // build mip maps and release the CPU copy
+            return tex;
+        }
+
+        static byte Encode(float value, bool linear)
+        {
+            value = Mathf.Clamp01(value);
+            return linear ? gammaLut[(int)(value * 4095f + 0.5f)] : (byte)(value * 255f + 0.5f);
+        }
+
+        static Pattern GetPattern(SurfaceKind kind)
+        {
+            if (Patterns.TryGetValue(kind, out var p)) return p;
+            int n = kind == SurfaceKind.Glass ? 64 : 128;
+            p = new Pattern { size = n, lum = new float[n * n], hue = new float[n * n] };
+            double sumL = 0, sumH = 0;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float hue;
+                    float l = Sample(kind, x, y, n, out hue);
+                    p.lum[y * n + x] = l;
+                    p.hue[y * n + x] = hue;
+                    sumL += l;
+                    sumH += hue;
+                }
+            float meanL = (float)(sumL / (n * n)), meanH = (float)(sumH / (n * n));
+            for (int i = 0; i < p.lum.Length; i++)
+            {
+                p.lum[i] /= meanL;
+                p.hue[i] -= meanH;
+            }
+            Patterns[kind] = p;
+            return p;
+        }
+
+        // ------------------------------------------------------------------ noise helpers
+
+        /// <summary>Stable hash in [0,1).</summary>
+        static float H(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393) ^ (uint)(y * 668265263) ^ (uint)(seed * 1274126177);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / 16777216f;
+            }
+        }
+
+        /// <summary>Tileable value noise in [-1,1]: x in [0,px), y in [0,py) wraps around.</summary>
+        static float VN(float x, float y, int px, int py, int seed)
+        {
+            int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+            float fx = x - x0, fy = y - y0;
+            fx = fx * fx * (3f - 2f * fx);
+            fy = fy * fy * (3f - 2f * fy);
+            x0 = ((x0 % px) + px) % px;
+            y0 = ((y0 % py) + py) % py;
+            int x1 = (x0 + 1) % px, y1 = (y0 + 1) % py;
+            float a = Mathf.Lerp(H(x0, y0, seed), H(x1, y0, seed), fx);
+            float b = Mathf.Lerp(H(x0, y1, seed), H(x1, y1, seed), fx);
+            return Mathf.Lerp(a, b, fy) * 2f - 1f;
+        }
+
+        /// <summary>Soft bump: 0 outside [a,b], 1 in the middle.</summary>
+        static float Band(float d, float a, float b)
+        {
+            float t = (d - a) / (b - a);
+            return t <= 0f || t >= 1f ? 0f : Mathf.Sin(t * Mathf.PI);
+        }
+
+        // ------------------------------------------------------------------ patterns
+
+        /// <summary>Brightness multiplier (around 1) and warm/cool shift (-1..1) of one pixel. Texture row 0 is v = 0.</summary>
+        static float Sample(SurfaceKind kind, int x, int y, int n, out float hue)
+        {
+            float u = x / (float)n, v = y / (float)n;
+            float l = 1f;
+            hue = 0f;
+            switch (kind)
+            {
+                case SurfaceKind.Grass:
+                {
+                    // Soft mottling plus scattered dark/light blades.
+                    l += 0.07f * VN(u * 4f, v * 4f, 4, 4, 1) + 0.05f * VN(u * 16f, v * 16f, 16, 16, 2);
+                    float s = H(x, y, 3);
+                    if (s < 0.10f) l -= 0.10f; else if (s > 0.90f) l += 0.09f;
+                    if (H(x, y / 3, 4) > 0.86f) l += 0.05f;
+                    hue = 0.7f * VN(u * 6f, v * 6f, 6, 6, 5);
+                    break;
+                }
+                case SurfaceKind.Asphalt:
+                {
+                    // Worn patches, aggregate grain, a few bright stones and dark pits.
+                    l += 0.06f * VN(u * 4f, v * 4f, 4, 4, 11) + 0.04f * VN(u * 13f, v * 13f, 13, 13, 12) + (H(x, y, 13) - 0.5f) * 0.14f;
+                    if (H(x, y, 14) > 0.984f) l += 0.22f;
+                    if (H(x, y, 15) < 0.010f) l -= 0.18f;
+                    break;
+                }
+                case SurfaceKind.Paving:
+                {
+                    // Concrete slabs of 0.5 m with recessed joints.
+                    int cx = x / 32, cy = y / 32, lx = x % 32, ly = y % 32;
+                    if (lx < 2 || ly < 2) { l = 0.78f; break; }
+                    l += (H(cx, cy, 21) - 0.5f) * 0.10f + (H(x, y, 22) - 0.5f) * 0.05f;
+                    if (lx == 2 || ly == 2) l += 0.05f;
+                    if (lx == 31 || ly == 31) l -= 0.04f;
+                    hue = (H(cx, cy, 23) - 0.5f) * 0.8f;
+                    break;
+                }
+                case SurfaceKind.PlazaTiles:
+                {
+                    // Basket weave: 0.5 m cells holding two 0.25 x 0.5 m pavers, alternately laid across and along.
+                    int cx = x / 32, cy = y / 32, lx = x % 32, ly = y % 32;
+                    bool across = ((cx + cy) & 1) == 0;
+                    int bi = across ? ly / 16 : lx / 16;
+                    int bx = across ? lx : lx % 16, by = across ? ly % 16 : ly;
+                    if (bx == 0 || by == 0) { l = 0.80f; break; }
+                    l += (H(cx * 2 + bi, cy * 3 + (across ? 0 : 7), 31) - 0.5f) * 0.14f + (H(x, y, 32) - 0.5f) * 0.04f;
+                    if (bx == 1 || by == 1) l += 0.04f;
+                    hue = (H(cx, cy * 5 + bi, 33) - 0.5f) * 1.2f;
+                    break;
+                }
+                case SurfaceKind.Dirt:
+                {
+                    l += 0.09f * VN(u * 4f, v * 4f, 4, 4, 41) + 0.06f * VN(u * 11f, v * 11f, 11, 11, 42) + (H(x, y, 43) - 0.5f) * 0.05f;
+                    float s = H(x, y, 44);
+                    if (s < 0.03f) l -= 0.16f; else if (s > 0.975f) l += 0.12f;
+                    hue = 0.5f * VN(u * 5f, v * 5f, 5, 5, 45);
+                    break;
+                }
+                case SurfaceKind.Concrete:
+                {
+                    l += 0.05f * VN(u * 5f, v * 5f, 5, 5, 51) + 0.03f * VN(u * 17f, v * 17f, 17, 17, 52) + (H(x, y, 53) - 0.5f) * 0.06f;
+                    if (H(x, y, 54) < 0.02f) l -= 0.12f;
+                    break;
+                }
+                case SurfaceKind.Stone:
+                {
+                    // Coursed stone blocks: 0.25 m courses, 0.5 m blocks, shifted from course to course.
+                    int row = y / 32, ly = y % 32;
+                    int xo = (x + (row & 1) * 32 + row * 11) % n;
+                    int bx = xo % 64, block = xo / 64;
+                    if (ly < 2 || bx < 2) { l = 0.76f; break; }
+                    l += (H(block, row, 61) - 0.5f) * 0.16f + (H(x, y, 62) - 0.5f) * 0.07f + 0.03f * VN(u * 8f, v * 8f, 8, 8, 63);
+                    if (ly == 2) l += 0.05f;
+                    hue = (H(block, row, 64) - 0.5f) * 0.8f;
+                    break;
+                }
+                case SurfaceKind.Plaster:
+                {
+                    // Trowelled render: broad soft clouds, fine grain and faint horizontal strokes.
+                    l += 0.05f * VN(u * 4f, v * 4f, 4, 4, 71) + 0.035f * VN(u * 12f, v * 12f, 12, 12, 72) + (H(x, y, 73) - 0.5f) * 0.035f
+                        + 0.02f * VN(u * 2f, v * 24f, 2, 24, 74);
+                    hue = 0.3f * VN(u * 3f, v * 3f, 3, 3, 75);
+                    break;
+                }
+                case SurfaceKind.Brick:
+                {
+                    // Running bond: 0.125 m courses, 0.25 m bricks, lighter mortar.
+                    int row = y / 16, ly = y % 16;
+                    int xo = (x + (row & 1) * 16) % n;
+                    int bx = xo % 32, bi = xo / 32;
+                    if (ly < 2 || bx < 2) { l = 1.12f; break; }
+                    l += (H(bi, row, 81) - 0.5f) * 0.16f + (H(x, y, 82) - 0.5f) * 0.05f;
+                    if (ly == 2) l -= 0.06f;        // shaded underside of the brick (v grows upwards)
+                    if (ly == 15) l += 0.04f;
+                    hue = (H(bi, row, 83) - 0.5f) * 1.2f;
+                    break;
+                }
+                case SurfaceKind.Siding:
+                {
+                    // Horizontal lap boards of 0.25 m: a shadow under each lap, a lit lower lip, grain along the board.
+                    int board = y / 32, ly = y % 32;
+                    l += (H(board, 0, 91) - 0.5f) * 0.06f + 0.03f * VN(u * 3f, v * 64f, 3, 64, 92) + (ly / 31f - 0.5f) * 0.05f;
+                    if (ly >= 29) l -= 0.18f;
+                    if (ly <= 1) l += 0.07f;
+                    hue = (H(board, 5, 93) - 0.5f) * 0.4f;
+                    break;
+                }
+                case SurfaceKind.RoofTile:
+                {
+                    // Barrel tiles in 0.25 m columns and 0.25 m courses (symmetric, so both slopes read the same).
+                    int col = x / 32, row = y / 32, lx = x % 32, ly = y % 32;
+                    l += 0.16f * Mathf.Sin(Mathf.PI * (lx + 0.5f) / 32f) - 0.10f;
+                    if (lx < 2) l -= 0.12f;
+                    if (ly < 3) l -= 0.22f;
+                    l += 0.05f * Mathf.Sin(Mathf.PI * ly / 32f) + (H(col, row, 101) - 0.5f) * 0.14f + (H(x, y, 102) - 0.5f) * 0.03f;
+                    hue = (H(col, row, 103) - 0.5f) * 1.4f;
+                    break;
+                }
+                case SurfaceKind.Wood:
+                {
+                    // Grain running along u.
+                    l += 0.09f * VN(u * 2f, v * 20f, 2, 20, 111) + 0.05f * VN(u * 4f, v * 56f, 4, 56, 112);
+                    if (VN(u, v * 36f, 1, 36, 113) > 0.45f) l -= 0.07f;
+                    hue = 0.4f * VN(u * 2f, v * 8f, 2, 8, 114);
+                    break;
+                }
+                case SurfaceKind.Planks:
+                {
+                    // Floor boards of 0.25 m along u, 1 m long, with staggered end joints.
+                    int row = y / 16, ly = y % 16;
+                    int xo = (x + (int)(H(row, 0, 121) * 64f)) % n;
+                    int seg = xo / 64, lx = xo % 64;
+                    if (ly == 0 || lx == 0) { l = 0.78f; break; }
+                    l += (H(row, seg, 122) - 0.5f) * 0.16f + 0.05f * VN(u * 4f, v * 64f, 4, 64, 123);
+                    if (ly == 1) l += 0.04f;
+                    hue = (H(row, seg, 124) - 0.5f) * 0.9f;
+                    break;
+                }
+                case SurfaceKind.FloorTiles:
+                {
+                    // 0.5 m tiles in a soft checker with grout lines.
+                    int cx = x / 64, cy = y / 64, lx = x % 64, ly = y % 64;
+                    if (lx < 2 || ly < 2) { l = 0.80f; break; }
+                    bool even = ((cx + cy) & 1) == 0;
+                    l += (even ? 0.035f : -0.035f) + (H(x, y, 131) - 0.5f) * 0.025f + 0.03f * ((lx + ly) / 126f - 0.5f);
+                    if (lx == 2 || ly == 2) l += 0.04f;
+                    hue = even ? 0.25f : -0.25f;
+                    break;
+                }
+                case SurfaceKind.Glass:
+                {
+                    // Sky gradient (lighter and cooler towards the top) with two diagonal reflections and a shaded rim.
+                    float uu = (x + 0.5f) / n, vv = (y + 0.5f) / n;
+                    l = 0.84f + 0.26f * vv;
+                    float d = uu + vv * 0.8f;
+                    l += 0.30f * Band(d, 0.78f, 0.98f) + 0.18f * Band(d, 1.08f, 1.14f);
+                    if (uu < 0.06f || uu > 0.94f || vv < 0.06f || vv > 0.94f) l -= 0.10f;
+                    hue = -0.8f * (vv - 0.5f);
+                    break;
+                }
+            }
+            return l;
+        }
+
+        /// <summary>Drops the cached patterns (they are rebuilt on demand).</summary>
+        public static void ClearPatterns() => Patterns.Clear();
+    }
+}

@@ -23,6 +23,10 @@ namespace OpwnWorld.Game
         public Transform[] westParts = new Transform[0];
         /// <summary>Windows, lintels, awnings and signs: hidden while the walls are down.</summary>
         public GameObject[] details = new GameObject[0];
+        /// <summary>Merged furniture meshes (not their colliders): only shown while the building is open, the roof hides them otherwise.</summary>
+        public GameObject interior;
+        /// <summary>Set to false to keep interiors rendered under closed roofs (debugging).</summary>
+        public static bool CullInterior = true;
         public BoxCollider footprintCollider;
         public Interactable interactable;
         public Vector3 doorOutside, doorInside;
@@ -82,6 +86,11 @@ namespace OpwnWorld.Game
             float wallScale = Mathf.Lerp(1f, CutawayWallHeight / Mathf.Max(0.5f, wallHeight), e);
             for (int i = 0; i < southParts.Length; i++) SetY(southParts[i], wallScale);
             for (int i = 0; i < westParts.Length; i++) SetY(westParts[i], wallScale);
+            if (interior != null)
+            {
+                bool showInterior = !CullInterior || t > 0.001f;
+                if (interior.activeSelf != showInterior) interior.SetActive(showInterior);
+            }
             bool showDetails = t < 0.35f;
             for (int i = 0; i < details.Length; i++)
                 if (details[i] != null && details[i].activeSelf != showDetails) details[i].SetActive(showDetails);

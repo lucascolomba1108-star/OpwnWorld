@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless playthrough of a simulated life. Usage: dotnet run (project tools/SimRunner), optional args: seed untilAge. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SimLib/OpwnWorld.Simulation.csproj" />
+  </ItemGroup>
+</Project>

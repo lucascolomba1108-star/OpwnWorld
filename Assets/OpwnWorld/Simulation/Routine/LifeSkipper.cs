@@ -102,6 +102,14 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>Simulates up to <paramref name="maxDays"/> more days. Returns true when the skip is over.</summary>
+        /// <summary>Stops a skip that cannot continue (the UI calls it if a step throws), so the game is not left "skipping".</summary>
+        public void Abort()
+        {
+            if (!Running) return;
+            Running = false;
+            if (Summary != null) { Summary.endMinute = sim.Now; Summary.endAge = sim.PlayerAge; Summary.interrupted = true; }
+        }
+
         public bool Step(int maxDays = 7)
         {
             if (!Running) return true;

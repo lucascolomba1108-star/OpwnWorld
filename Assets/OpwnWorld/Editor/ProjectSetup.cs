@@ -45,14 +45,14 @@ namespace OpwnWorld.EditorTools
             try
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
-                if (EditorPrefs.GetBool(PrefKey, false)) return;
+                if (EditorPrefs.GetBool(PrefKey, false) && Complete()) return;
                 if (EditorApplication.isCompiling || EditorApplication.isUpdating)
                 {
                     EditorApplication.delayCall += AutoRun;   // try again once the editor is idle
                     return;
                 }
                 Run(true);
-                EditorPrefs.SetBool(PrefKey, true);
+                if (Complete()) EditorPrefs.SetBool(PrefKey, true);   // otherwise it tries again on the next reload
             }
             catch (Exception e)
             {
@@ -67,10 +67,27 @@ namespace OpwnWorld.EditorTools
             try { EditorPrefs.SetBool(PrefKey, true); } catch { }
         }
 
+        /// <summary>The generated assets are not in git: the automatic setup is only "done" while they exist.</summary>
+        static bool Complete() => File.Exists(ScenePath) && File.Exists(PipelinePath) && File.Exists(MaterialPath);
+
+        /// <summary>The game reads touches with UnityEngine.Input: make sure the legacy Input Manager is active.</summary>
+        static void EnsureLegacyInput()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0 || assets[0] == null) return;
+            var so = new SerializedObject(assets[0]);
+            var prop = so.FindProperty("activeInputHandler");
+            if (prop == null || prop.intValue == 0 || prop.intValue == 2) return;   // 0 = Input Manager, 2 = both
+            prop.intValue = 0;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.LogWarning(Tag + "'Active Input Handling' foi trocado para Input Manager (o jogo usa UnityEngine.Input). Reinicie o editor para a troca valer.");
+        }
+
         static void Run(bool automatic)
         {
             Step("cena principal", () => EnsureScene(automatic));
             Step("configurações do player", EnsurePlayerSettings);
+            Step("entrada por toque", EnsureLegacyInput);
             Step("URP", EnsureUrp);
             Step("material base", EnsureMaterial);
             Step("salvar", () => AssetDatabase.SaveAssets());

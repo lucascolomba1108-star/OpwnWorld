@@ -15,6 +15,8 @@ namespace OpwnWorld.Game
     {
         RectTransform root;
         Text verbLabel, clockLabel, resultLabel;
+        RectTransform stack;
+        const float CardHeight = 300f, CardMaxHeight = 720f, CardBottom = 200f;
         Image card;
 
         public static ActionOverlay Create(RectTransform safe)
@@ -28,9 +30,10 @@ namespace OpwnWorld.Game
             block.color = Theme.Clear;
 
             view.card = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.97f), Theme.RadiusLarge, "Card");
-            Ui.AnchorBottom(view.card.rectTransform, 300f, 48f, 48f, 200f);
+            Ui.AnchorBottom(view.card.rectTransform, CardHeight, 48f, 48f, CardBottom);
             var stack = Ui.VStack(view.card.transform, 8f, Theme.Pad, Theme.Pad, TextAnchor.MiddleCenter);
             Ui.Stretch(stack);
+            view.stack = stack;
             view.verbLabel = Ui.Label(stack, "", Theme.FontHeading, Theme.Ink, TextAnchor.MiddleCenter, true);
             view.clockLabel = Ui.Label(stack, "", Theme.FontBody, Theme.Accent, TextAnchor.MiddleCenter, true);
             view.resultLabel = Ui.Label(stack, "", Theme.FontSmall, Theme.InkSoft, TextAnchor.MiddleCenter);
@@ -48,6 +51,16 @@ namespace OpwnWorld.Game
             verbLabel.color = Theme.Ink;
             clockLabel.text = Clock(clock);
             resultLabel.text = "";
+            FitCard();
+        }
+
+        /// <summary>The card grows upwards when the result text needs more than the usual height.</summary>
+        void FitCard()
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
+            float height = Mathf.Clamp(LayoutUtility.GetPreferredHeight(stack), CardHeight, CardMaxHeight);
+            var rt = card.rectTransform;
+            rt.offsetMax = new Vector2(rt.offsetMax.x, CardBottom + height);
         }
 
         public IEnumerator Play(long before, long after, ActionResult result)
@@ -74,6 +87,7 @@ namespace OpwnWorld.Game
             verbLabel.text = result.success ? "Pronto" : "Não deu certo";
             verbLabel.color = result.success ? Theme.Good : Theme.Danger;
             resultLabel.text = string.Join("\n", lines.ToArray());
+            FitCard();
             float hold = Mathf.Clamp(1.2f + resultLabel.text.Length * 0.02f, 1.4f, 4f);
             for (float t = 0f; t < hold; t += Time.unscaledDeltaTime)
             {
@@ -231,12 +245,8 @@ namespace OpwnWorld.Game
                 Ui.Label(content, saveSummary, Theme.FontSmall, Theme.InkSoft, TextAnchor.MiddleCenter);
                 Ui.Button(content, "Continuar", () =>
                 {
-                    if (!game.ContinueGame())
-                    {
-                        saveSummary = null;
-                        ui.Toast("Não foi possível abrir o jogo salvo.");
-                        Render();
-                    }
+                    // The save stays where it is: starting a new life still asks before overwriting it.
+                    if (!game.ContinueGame()) ui.Toast("Não foi possível abrir o jogo salvo.");
                 }, true, 116f);
                 Ui.Spacer(content, 0f, 28f);
                 Ui.Line(content);

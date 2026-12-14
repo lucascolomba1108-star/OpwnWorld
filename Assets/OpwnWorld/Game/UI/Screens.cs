@@ -53,7 +53,7 @@ namespace OpwnWorld.Game
         void Tile(RectTransform row, PhoneAppView app)
         {
             var cell = Ui.VStack(row, 10f, 0, 8, TextAnchor.UpperCenter);
-            Ui.Size(cell, -1f, -1f, 1f);
+            Ui.Size(cell, -1f, -1f, 1f).preferredWidth = 0f;   // equal columns whatever the label length
             var hit = cell.gameObject.AddComponent<Image>();
             hit.color = Theme.Clear;
             var button = cell.gameObject.AddComponent<Button>();
@@ -155,7 +155,7 @@ namespace OpwnWorld.Game
             foreach (var period in Periods)
             {
                 var h = Ui.Label(head, GameCalendar.PeriodName(period), Theme.FontTiny, Theme.InkMuted, TextAnchor.MiddleCenter, true);
-                Ui.Size(h, -1f, 40f, 1f);
+                Ui.Size(h, -1f, 40f, 1f).preferredWidth = 0f;   // same basis as the slots below
             }
 
             int todayWeekday = GameCalendar.Weekday(sim.Today);
@@ -178,7 +178,7 @@ namespace OpwnWorld.Game
             var obligation = sim.routine.GetObligation(day, period);
             bool locked = obligation != null;
             var card = Ui.Panel(row, locked ? Theme.AccentSoft : Theme.White, Theme.RadiusSmall, "Slot");
-            Ui.Size(card, -1f, 112f, 1f);
+            Ui.Size(card, -1f, 112f, 1f).preferredWidth = 0f;
             if (!locked) Ui.Outline(card.transform, Theme.Line, Theme.RadiusSmall);
             var label = Ui.Label(card.transform, sim.routine.Describe(day, period), Theme.FontTiny, Theme.Ink, TextAnchor.MiddleCenter);
             Ui.Stretch(label.rectTransform, 8f, 4f, 8f, 4f);
@@ -480,6 +480,7 @@ namespace OpwnWorld.Game
                 catch (Exception e)
                 {
                     Debug.LogException(e);
+                    sim.skipper.Abort();
                     done = true;
                 }
                 dateLabel.text = GameCalendar.FormatDate(sim.Now);
@@ -510,11 +511,17 @@ namespace OpwnWorld.Game
             if (s.interrupted || sim.events.HasPending)
             {
                 var note = Ui.Panel(list, Theme.AccentSoft, Theme.Radius, "Note");
-                var noteStack = Ui.VStack(note.transform, 4f, Theme.PadSmall, Theme.PadSmall);
-                Ui.Stretch(noteStack);
-                note.gameObject.AddComponent<LayoutElement>().minHeight = 92f;
+                // The panel itself is the layout group, so it grows with the text instead of clipping it.
+                var noteGroup = note.gameObject.AddComponent<VerticalLayoutGroup>();
+                noteGroup.padding = new RectOffset(Theme.PadSmall, Theme.PadSmall, Theme.PadSmall, Theme.PadSmall);
+                noteGroup.childAlignment = TextAnchor.MiddleLeft;
+                noteGroup.childControlWidth = true;
+                noteGroup.childControlHeight = true;
+                noteGroup.childForceExpandWidth = true;
+                noteGroup.childForceExpandHeight = false;
+                Ui.Size(note).minHeight = 92f;
                 string reason = !string.IsNullOrEmpty(s.interruptReason) ? s.interruptReason : "Algo precisa da sua decisão.";
-                Ui.Label(noteStack, "O tempo parou: " + reason, Theme.FontSmall, Theme.Ink, TextAnchor.MiddleLeft, true);
+                Ui.Label(note.transform, "O tempo parou: " + reason, Theme.FontSmall, Theme.Ink, TextAnchor.MiddleLeft, true);
             }
 
             if (s.endAge != s.startAge) Row("Idade", s.startAge + " → " + s.endAge + " anos");

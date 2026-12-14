@@ -56,7 +56,7 @@ namespace OpwnWorld.Game
         public void OnPlayerBuildingChanged(string placeId)
         {
             playerBuilding = placeId ?? "";
-            UpdateVisibility();
+            if (game != null) UpdateVisibility();   // before Init (loading a save indoors) Resync applies it
         }
 
         void Update()
@@ -198,6 +198,7 @@ namespace OpwnWorld.Game
 
         void UpdateVisibility()
         {
+            if (game == null || game.Sim == null) return;
             var map = game.Sim.world;
             toRemove.Clear();
             foreach (var kv in avatars)

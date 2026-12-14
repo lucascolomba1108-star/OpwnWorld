@@ -147,7 +147,10 @@ namespace OpwnWorld.Game
                 var f = DefaultFont;
                 if (f == null) return null;
                 worldTextMaterial = new Material(f.material) { name = "OpwnWorldText" };
-                worldTextMaterial.SetInt("unity_GUIZTestMode", (int)CompareFunction.LessEqual);
+                // Unity's font shader ignores depth; ours (Resources/Shaders/OpwnText3D) tests it. If it is missing or
+                // unsupported on the device the signs still show, just drawn on top of everything.
+                var depthTested = Resources.Load<Shader>("Shaders/OpwnText3D");
+                if (depthTested != null && depthTested.isSupported) worldTextMaterial.shader = depthTested;
                 return worldTextMaterial;
             }
         }

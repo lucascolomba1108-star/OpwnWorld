@@ -13,7 +13,7 @@
    "special": "sleep",
    "needs": {
     "energy": 12,
-    "stress": -3
+    "stress": -1.2
    }
   },
   {
@@ -29,7 +29,7 @@
    "special": "sleep",
    "needs": {
     "energy": 10,
-    "stress": -2
+    "stress": -1
    }
   },
   {
@@ -96,13 +96,13 @@
    "routine": true,
    "special": "study",
    "needs": {
-    "stress": 2.2,
+    "stress": 2.8,
     "energy": -0.8,
     "happiness": -0.8
    },
    "gains": {
-    "intelligence": 0.07,
-    "discipline": 0.05
+    "intelligence": 0.021,
+    "discipline": 0.015
    }
   },
   {
@@ -121,8 +121,8 @@
     "energy": -0.6
    },
    "gains": {
-    "intelligence": 0.09,
-    "discipline": 0.05
+    "intelligence": 0.027,
+    "discipline": 0.015
    }
   },
   {
@@ -141,8 +141,8 @@
     "happiness": 1
    },
    "gains": {
-    "intelligence": 0.04,
-    "creativity": 0.07
+    "intelligence": 0.012,
+    "creativity": 0.021
    }
   },
   {
@@ -157,15 +157,15 @@
    "routine": true,
    "special": "play",
    "needs": {
-    "happiness": 7,
-    "stress": -7,
+    "happiness": 4,
+    "stress": -4,
     "energy": -3.5,
     "hygiene": -2
    },
    "gains": {
-    "fitness": 0.1,
-    "charisma": 0.09,
-    "creativity": 0.05
+    "fitness": 0.03,
+    "charisma": 0.027,
+    "creativity": 0.015
    }
   },
   {
@@ -181,12 +181,12 @@
    "routine": true,
    "special": "social",
    "needs": {
-    "happiness": 5.5,
-    "stress": -6
+    "happiness": 4,
+    "stress": -5
    },
    "gains": {
-    "charisma": 0.1,
-    "communication": 0.09
+    "charisma": 0.03,
+    "communication": 0.027
    }
   },
   {
@@ -206,8 +206,8 @@
     "happiness": 1.5
    },
    "gains": {
-    "fitness": 0.3,
-    "discipline": 0.04
+    "fitness": 0.09,
+    "discipline": 0.012
    }
   },
   {
@@ -225,7 +225,7 @@
     "happiness": 1.5
    },
    "gains": {
-    "creativity": 0.2
+    "creativity": 0.06
    }
   },
   {
@@ -242,7 +242,7 @@
     "energy": -1.5
    },
    "gains": {
-    "discipline": 0.12
+    "discipline": 0.036
    }
   },
   {
@@ -261,8 +261,8 @@
     "stress": 1.5
    },
    "gains": {
-    "discipline": 0.06,
-    "communication": 0.05
+    "discipline": 0.018,
+    "communication": 0.015
    },
    "effects": [
     {
@@ -287,8 +287,8 @@
     "stress": 1
    },
    "gains": {
-    "programacao": 0.35,
-    "intelligence": 0.05
+    "programacao": 0.07,
+    "intelligence": 0.015
    }
   },
   {
@@ -305,8 +305,8 @@
     "stress": -1
    },
    "gains": {
-    "culinaria": 0.3,
-    "creativity": 0.04
+    "culinaria": 0.06,
+    "creativity": 0.012
    },
    "effects": [
     {
@@ -333,8 +333,8 @@
     "stress": 1
    },
    "gains": {
-    "midia": 0.3,
-    "creativity": 0.08
+    "midia": 0.06,
+    "creativity": 0.024
    }
   },
   {
@@ -352,7 +352,7 @@
    "places": [],
    "special": "class",
    "needs": {
-    "stress": 1.2,
+    "stress": 1.5,
     "happiness": -0.3
    }
   },
@@ -365,7 +365,7 @@
    "special": "work",
    "needs": {
     "energy": -1.5,
-    "stress": 2,
+    "stress": 2.4,
     "happiness": -0.6
    }
   },

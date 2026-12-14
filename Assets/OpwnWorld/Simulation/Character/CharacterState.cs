@@ -97,7 +97,7 @@ namespace OpwnWorld.Sim
         public void Add(string key, float delta)
         {
             float cur = Get(key);
-            if (delta > 0) delta *= Math.Max(0.1f, 1f - cur / 115f);
+            if (delta > 0) { float room = 1f - cur / 100f; delta *= Math.Max(0.02f, room * room); }
             Set(key, cur + delta);
         }
 

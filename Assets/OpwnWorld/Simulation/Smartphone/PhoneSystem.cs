@@ -103,6 +103,25 @@ namespace OpwnWorld.Sim
             }
             page.Button("Guardar tudo", "", () => { sim.economy.Deposit(Math.Floor(acc.balance)); return null; }, acc.balance >= 1);
             page.Button("Resgatar tudo", "", () => { sim.economy.Withdraw(acc.savings); return null; }, acc.savings > 0);
+            page.Header("Orçamento mensal");
+            var meta = sim.state.meta;
+            page.Text("Todo mês, parte do que você ganha sai sozinha para o seu dia a dia. Um padrão de vida apertado economiza, mas pesa no bem-estar.");
+            page.Button("Padrão de vida: " + EconomySystem.LifestyleNames[Math.Max(0, Math.Min(2, meta.lifestyle))],
+                Math.Round(sim.economy.LifestyleShare(meta.lifestyle) * 100) + "% da renda em gastos pessoais. Toque para mudar.",
+                () => { meta.lifestyle = (meta.lifestyle + 1) % 3; return null; });
+            if (sim.PlayerIsDependent && sim.PlayerAge >= 14)
+            {
+                page.Button("Ajuda em casa: " + Math.Round(meta.homeShare * 100) + "% da renda",
+                    "Sua família conta com você. Toque para mudar.",
+                    () =>
+                    {
+                        var opts = EconomySystem.HomeShareOptions;
+                        int i = 0;
+                        for (int k = 0; k < opts.Length; k++) if (Math.Abs(opts[k] - meta.homeShare) < 0.01f) i = k;
+                        meta.homeShare = opts[(i + 1) % opts.Length];
+                        return null;
+                    });
+            }
             page.Header("Extrato");
             if (acc.statement.Count == 0) page.Text("Nenhuma movimentação ainda.");
             for (int i = acc.statement.Count - 1; i >= 0 && i >= acc.statement.Count - 15; i--)

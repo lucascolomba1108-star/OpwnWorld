@@ -125,6 +125,9 @@ namespace OpwnWorld.Sim
         public string locationPlaceId = "";
         public float posX, posZ;
         public bool hasPos;
+        public int lifestyle = 1;              // 0 frugal, 1 normal, 2 comfortable: share of income spent on oneself
+        public float homeShare = 0.3f;         // share of income handed to the family while living with them
+        public double earnedThisMonth;         // wages, allowance, pension... (not windfalls or asset sales)
 
         public float Stat(string key) => stats.TryGetValue(key, out var v) ? v : 0f;
         public void AddStat(string key, float d) => stats[key] = Stat(key) + d;

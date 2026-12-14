@@ -191,7 +191,10 @@ namespace OpwnWorld.Sim
             {
                 var npc = sim.Rng.Pick(list);
                 float compat = 0.6f + npc.personality.kindness * 0.5f + sim.Player.attr.charisma / 200f;
-                Change(npc, amount * compat);
+                var rel = sim.Player.GetRelationship(npc.id);
+                float aff = rel != null ? rel.affinity : 0;
+                if (aff >= 70) continue; // closer than this takes real, direct interaction
+                Change(npc, amount * compat * (1f - aff / 90f));
             }
         }
 

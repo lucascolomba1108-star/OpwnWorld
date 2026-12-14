@@ -51,6 +51,7 @@ namespace OpwnWorld.Sim
             sim.career.MonthlyPayroll(newDay);
             sim.economy.PublicTransfers(newDay);
             sim.economy.HouseholdBills(newDay);
+            sim.economy.PlayerBudget(newDay);
             sim.business.Settle(newDay);
             sim.economy.SavingsInterest(newDay);
             sim.education.MonthTick(newDay);

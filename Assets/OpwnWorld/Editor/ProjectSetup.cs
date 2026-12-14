@@ -1,0 +1,389 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace OpwnWorld.EditorTools
+{
+    /// <summary>
+    /// One-time project configuration, run automatically the first time the project is opened and available
+    /// at any time in the menu "OpwnWorld/Configurar projeto":
+    ///  - creates Assets/Scenes/Main.unity (empty: the game builds itself at runtime) and adds it to the build;
+    ///  - sets player settings (names, portrait orientation, bundle id);
+    ///  - creates and assigns a URP pipeline asset;
+    ///  - creates the base material used by the procedural world (so its shader is included in builds).
+    /// URP is configured exclusively through reflection: this file has no compile-time dependency on the URP
+    /// package, so an API change there can never stop the project from compiling. Every step is idempotent
+    /// and wrapped in try/catch.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ProjectSetup
+    {
+        const string ScenePath = "Assets/Scenes/Main.unity";
+        const string SettingsFolder = "Assets/Settings";
+        const string PipelinePath = SettingsFolder + "/OpwnWorld_URP.asset";
+        const string RendererPath = SettingsFolder + "/OpwnWorld_URP_Renderer.asset";
+        const string MaterialFolder = "Assets/OpwnWorld/Resources/Materials";
+        const string MaterialPath = MaterialFolder + "/OpwnLit.mat";
+        const string BundleId = "com.opwnworld.game";
+        const string Tag = "[OpwnWorld] ";
+
+        static string PrefKey => "OpwnWorld.ProjectSetup.v1." + Application.dataPath.GetHashCode();
+
+        static ProjectSetup()
+        {
+            EditorApplication.delayCall += AutoRun;
+        }
+
+        static void AutoRun()
+        {
+            try
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
+                if (EditorPrefs.GetBool(PrefKey, false)) return;
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                {
+                    EditorApplication.delayCall += AutoRun;   // try again once the editor is idle
+                    return;
+                }
+                Run(true);
+                EditorPrefs.SetBool(PrefKey, true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Tag + "Configuração automática falhou: " + e.Message + ". Use o menu OpwnWorld > Configurar projeto.");
+            }
+        }
+
+        [MenuItem("OpwnWorld/Configurar projeto")]
+        public static void RunFromMenu()
+        {
+            Run(false);
+            try { EditorPrefs.SetBool(PrefKey, true); } catch { }
+        }
+
+        static void Run(bool automatic)
+        {
+            Step("cena principal", () => EnsureScene(automatic));
+            Step("configurações do player", EnsurePlayerSettings);
+            Step("URP", EnsureUrp);
+            Step("material base", EnsureMaterial);
+            Step("salvar", () => AssetDatabase.SaveAssets());
+            Debug.Log(Tag + "Projeto configurado. Abra a cena " + ScenePath + " e aperte Play.");
+        }
+
+        static void Step(string name, Action action)
+        {
+            try { action(); }
+            catch (Exception e) { Debug.LogWarning(Tag + "Etapa '" + name + "' falhou: " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        // ------------------------------------------------------------------ helpers
+
+        static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path).Replace('\\', '/');
+            string leaf = Path.GetFileName(path);
+            if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, leaf);
+        }
+
+        static Type FindType(string fullName)
+        {
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type t = null;
+                try { t = asm.GetType(fullName, false); } catch { }
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------------ scene
+
+        static void EnsureScene(bool automatic)
+        {
+            bool created = false;
+            if (!File.Exists(ScenePath))
+            {
+                EnsureFolder("Assets/Scenes");
+                var active = SceneManager.GetActiveScene();
+                bool untitled = string.IsNullOrEmpty(active.path);
+                if (untitled && active.isDirty && automatic)
+                {
+                    Debug.LogWarning(Tag + "A cena atual tem alterações não salvas; a cena principal não foi criada. Salve e use OpwnWorld > Configurar projeto.");
+                }
+                else if (untitled)
+                {
+                    // Additive creation is not allowed while an untitled scene is open: replace it.
+                    var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    EditorSceneManager.SaveScene(scene, ScenePath);
+                    created = true;
+                }
+                else
+                {
+                    var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                    EditorSceneManager.SaveScene(scene, ScenePath);
+                    EditorSceneManager.CloseScene(scene, true);
+                    created = true;
+                }
+                if (created) Debug.Log(Tag + "Cena criada: " + ScenePath);
+            }
+
+            if (File.Exists(ScenePath))
+            {
+                var list = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
+                bool alreadyFirst = EditorBuildSettings.scenes.Length > 0 && EditorBuildSettings.scenes[0].path == ScenePath && EditorBuildSettings.scenes[0].enabled;
+                foreach (var s in EditorBuildSettings.scenes)
+                    if (s.path != ScenePath) list.Add(s);
+                if (!alreadyFirst) EditorBuildSettings.scenes = list.ToArray();
+
+                // First setup: leave the main scene open so pressing Play just works.
+                var active = SceneManager.GetActiveScene();
+                if (automatic && active.path != ScenePath && string.IsNullOrEmpty(active.path) && !active.isDirty)
+                    EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            }
+        }
+
+        // ------------------------------------------------------------------ player settings
+
+        static void EnsurePlayerSettings()
+        {
+            string folderName = new DirectoryInfo(Path.GetDirectoryName(Application.dataPath)).Name;
+            if (string.IsNullOrEmpty(PlayerSettings.companyName) || PlayerSettings.companyName == "DefaultCompany")
+                PlayerSettings.companyName = "OpwnWorld";
+            if (string.IsNullOrEmpty(PlayerSettings.productName) || PlayerSettings.productName == folderName || PlayerSettings.productName.StartsWith("New Unity Project"))
+                PlayerSettings.productName = "OpwnWorld";
+
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+
+            SetBundleId(BuildTargetGroup.Android, "Android");
+            SetBundleId(BuildTargetGroup.iOS, "iOS");
+        }
+
+        /// <summary>Uses the NamedBuildTarget API when it exists (Unity 2021.2+), otherwise the BuildTargetGroup one. All by reflection.</summary>
+        static void SetBundleId(BuildTargetGroup group, string namedTargetField)
+        {
+            try
+            {
+                var ps = typeof(PlayerSettings);
+                var namedType = FindType("UnityEditor.Build.NamedBuildTarget");
+                object named = null;
+                if (namedType != null)
+                {
+                    var prop = namedType.GetProperty(namedTargetField, BindingFlags.Public | BindingFlags.Static);
+                    var field = namedType.GetField(namedTargetField, BindingFlags.Public | BindingFlags.Static);
+                    named = prop != null ? prop.GetValue(null, null) : field != null ? field.GetValue(null) : null;
+                }
+                MethodInfo get = null, set = null;
+                object key = group;
+                if (named != null)
+                {
+                    get = ps.GetMethod("GetApplicationIdentifier", new[] { namedType });
+                    set = ps.GetMethod("SetApplicationIdentifier", new[] { namedType, typeof(string) });
+                    if (get != null && set != null) key = named;
+                }
+                if (get == null || set == null)
+                {
+                    get = ps.GetMethod("GetApplicationIdentifier", new[] { typeof(BuildTargetGroup) });
+                    set = ps.GetMethod("SetApplicationIdentifier", new[] { typeof(BuildTargetGroup), typeof(string) });
+                    key = group;
+                }
+                if (get == null || set == null) return;
+                string current = get.Invoke(null, new[] { key }) as string;
+                bool isDefault = string.IsNullOrEmpty(current) || current.StartsWith("com.DefaultCompany") || current.StartsWith("com.Company.") || current.StartsWith("com.unity3d.player");
+                if (isDefault) set.Invoke(null, new[] { key, (object)BundleId });
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Tag + "Não foi possível definir o identificador do app (" + namedTargetField + "): " + e.Message);
+            }
+        }
+
+        // ------------------------------------------------------------------ URP (reflection only)
+
+        static RenderPipelineAsset GetDefaultPipeline()
+        {
+            var gs = typeof(GraphicsSettings);
+            var p = gs.GetProperty("defaultRenderPipeline", BindingFlags.Public | BindingFlags.Static) ?? gs.GetProperty("renderPipelineAsset", BindingFlags.Public | BindingFlags.Static);
+            return p != null ? p.GetValue(null, null) as RenderPipelineAsset : null;
+        }
+
+        static bool SetDefaultPipeline(RenderPipelineAsset asset)
+        {
+            var gs = typeof(GraphicsSettings);
+            var p = gs.GetProperty("defaultRenderPipeline", BindingFlags.Public | BindingFlags.Static) ?? gs.GetProperty("renderPipelineAsset", BindingFlags.Public | BindingFlags.Static);
+            if (p == null || !p.CanWrite) return false;
+            p.SetValue(null, asset, null);
+            return true;
+        }
+
+        static void EnsureUrp()
+        {
+            var assetType = FindType("UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset");
+            if (assetType == null)
+            {
+                Debug.LogWarning(Tag + "Pacote URP não encontrado (com.unity.render-pipelines.universal). O jogo funciona no pipeline embutido, mas o alvo do projeto é URP: confira o Package Manager.");
+                return;
+            }
+            var current = GetDefaultPipeline();
+            if (current != null)
+            {
+                Debug.Log(Tag + "Render pipeline já configurado: " + current.name);
+                return;
+            }
+
+            var pipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(PipelinePath);
+            if (pipeline == null)
+            {
+                var rendererType = FindType("UnityEngine.Rendering.Universal.UniversalRendererData") ?? FindType("UnityEngine.Rendering.Universal.ForwardRendererData");
+                var rendererBase = FindType("UnityEngine.Rendering.Universal.ScriptableRendererData");
+                if (rendererType == null || rendererBase == null)
+                {
+                    Debug.LogWarning(Tag + "Tipos do renderer URP não encontrados. Crie o asset manualmente: Assets > Create > Rendering > URP Asset (with Universal Renderer) e atribua em Project Settings > Graphics.");
+                    return;
+                }
+                EnsureFolder(SettingsFolder);
+
+                var rendererData = AssetDatabase.LoadAssetAtPath<ScriptableObject>(RendererPath);
+                if (rendererData == null)
+                {
+                    rendererData = ScriptableObject.CreateInstance(rendererType);
+                    AssetDatabase.CreateAsset(rendererData, RendererPath);
+                    TryFillRendererResources(rendererData, rendererType);
+                    EditorUtility.SetDirty(rendererData);
+                }
+
+                MethodInfo create = null;
+                foreach (var m in assetType.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+                {
+                    if (m.Name != "Create") continue;
+                    var ps = m.GetParameters();
+                    if (ps.Length == 1 && ps[0].ParameterType.IsAssignableFrom(rendererType)) { create = m; break; }
+                }
+                if (create == null)
+                {
+                    Debug.LogWarning(Tag + "UniversalRenderPipelineAsset.Create não encontrado nesta versão do URP. Crie o asset manualmente (Assets > Create > Rendering > URP Asset) e atribua em Project Settings > Graphics.");
+                    return;
+                }
+                pipeline = create.Invoke(null, new object[] { rendererData }) as RenderPipelineAsset;
+                if (pipeline == null)
+                {
+                    Debug.LogWarning(Tag + "Não foi possível criar o asset do URP.");
+                    return;
+                }
+                AssetDatabase.CreateAsset(pipeline, PipelinePath);
+                TuneForMobile(pipeline);
+                EditorUtility.SetDirty(pipeline);
+                AssetDatabase.SaveAssets();
+            }
+
+            if (!SetDefaultPipeline(pipeline))
+            {
+                Debug.LogWarning(Tag + "Não foi possível atribuir o URP em Graphics Settings. Atribua manualmente o asset " + PipelinePath + ".");
+                return;
+            }
+            int level = QualitySettings.GetQualityLevel();
+            int count = QualitySettings.names.Length;
+            for (int i = 0; i < count; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = pipeline;
+            }
+            QualitySettings.SetQualityLevel(level, false);
+            Debug.Log(Tag + "URP configurado: " + PipelinePath);
+        }
+
+        /// <summary>Older URP versions keep shader references inside the renderer data; fill them like the package's own menu does.</summary>
+        static void TryFillRendererResources(ScriptableObject rendererData, Type rendererType)
+        {
+            try
+            {
+                var reloader = FindType("UnityEngine.Rendering.ResourceReloader");
+                var reload = reloader != null ? reloader.GetMethod("ReloadAllNullIn", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(object), typeof(string) }, null) : null;
+                if (reload != null) reload.Invoke(null, new object[] { rendererData, "Packages/com.unity.render-pipelines.universal" });
+            }
+            catch { }
+            try
+            {
+                var ppType = FindType("UnityEngine.Rendering.Universal.PostProcessData");
+                var field = rendererType.GetField("postProcessData", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                var getDefault = ppType != null ? ppType.GetMethod("GetDefaultPostProcessData", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static) : null;
+                if (field != null && getDefault != null && field.GetValue(rendererData) == null)
+                    field.SetValue(rendererData, getDefault.Invoke(null, null));
+            }
+            catch { }
+        }
+
+        /// <summary>Mobile-friendly defaults; each property is optional and set only if it exists in this URP version.</summary>
+        static void TuneForMobile(RenderPipelineAsset pipeline)
+        {
+            TrySet(pipeline, "supportsHDR", false);
+            TrySet(pipeline, "msaaSampleCount", 2);
+            TrySet(pipeline, "shadowDistance", 60f);
+            TrySet(pipeline, "shadowCascadeCount", 1);
+            TrySet(pipeline, "supportsSoftShadows", true);
+            TrySet(pipeline, "useSRPBatcher", true);
+        }
+
+        static void TrySet(object target, string property, object value)
+        {
+            try
+            {
+                var p = target.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance);
+                if (p != null && p.CanWrite && p.PropertyType.IsInstanceOfType(value)) p.SetValue(target, value, null);
+            }
+            catch { }
+        }
+
+        // ------------------------------------------------------------------ base material
+
+        static void EnsureMaterial()
+        {
+            bool urp = GetDefaultPipeline() != null || GraphicsSettings.currentRenderPipeline != null;
+            Shader shader = urp ? Shader.Find("Universal Render Pipeline/Lit") : null;
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null)
+            {
+                Debug.LogWarning(Tag + "Nenhum shader Lit encontrado para o material base.");
+                return;
+            }
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if (mat == null)
+            {
+                EnsureFolder(MaterialFolder);
+                mat = new Material(shader) { name = "OpwnLit" };
+                Configure(mat);
+                AssetDatabase.CreateAsset(mat, MaterialPath);
+                Debug.Log(Tag + "Material base criado: " + MaterialPath + " (" + shader.name + ")");
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+                Configure(mat);
+                EditorUtility.SetDirty(mat);
+                Debug.Log(Tag + "Material base atualizado para o shader " + shader.name);
+            }
+        }
+
+        static void Configure(Material mat)
+        {
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.08f);
+            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.08f);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0f);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", Color.white);
+            mat.enableInstancing = true;
+        }
+    }
+}

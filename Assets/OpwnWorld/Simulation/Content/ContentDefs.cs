@@ -205,6 +205,7 @@ namespace OpwnWorld.Sim
         public float worldStart = 5000000;
         public float treasuryStart = 500000;
         public List<float> allowanceByAge = new List<float>();
+        public List<float> lifestyleShare = new List<float> { 0.25f, 0.40f, 0.55f };
     }
 
     // ------------------------------------------------------------------ world layout

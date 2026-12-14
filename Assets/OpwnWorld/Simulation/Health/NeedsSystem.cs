@@ -18,7 +18,7 @@ namespace OpwnWorld.Sim
             n.Add("satiety", -(sleeping ? 1.1f : 3.2f) * h);
             if (activity == null || !activity.restful) n.Add("energy", -4.0f * h);
             n.Add("hygiene", -(sleeping ? 0.6f : 2.0f) * h);
-            n.Add("stress", -0.4f * h);
+            n.Add("stress", -0.15f * h);
 
             if (activity != null)
             {
@@ -40,7 +40,7 @@ namespace OpwnWorld.Sim
             if (n.energy < 6) dh -= 0.8f * h;
             if (n.hygiene < 8) dh -= 0.15f * h;
             if (n.stress > 88) dh -= 0.25f * h;
-            if (dh == 0 && n.satiety > 35 && n.energy > 20) dh = (0.10f + c.attr.fitness / 900f) * h;
+            if (dh == 0 && n.satiety > 35 && n.energy > 20) dh = (0.03f + c.attr.fitness / 2500f) * h;
             float cap = HealthCap(c);
             n.health = MathUtil.Clamp(n.health + dh, 0, cap);
 

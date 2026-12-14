@@ -1,7 +1,7 @@
 {
- "mealCost": 2.6,
- "utilitiesPerPerson": 65,
- "leisureShare": 0.06,
+ "mealCost": 3.4,
+ "utilitiesPerPerson": 110,
+ "leisureShare": 0.5,
  "incomeTaxRate": 0.08,
  "taxFreeLimit": 2200,
  "businessTaxRate": 0.15,
@@ -29,5 +29,10 @@
   45,
   52,
   60
+ ],
+ "lifestyleShare": [
+  0.25,
+  0.4,
+  0.55
  ]
 }

@@ -263,8 +263,8 @@ namespace OpwnWorld.Sim
             var act = sim.content.activities["work_shift"];
             sim.time.Advance(minutes, act);
             float h = minutes / 60f;
-            p.AddSkill(prof.mainSkill, (manual ? 0.16f : 0.11f) * h);
-            p.attr.Add("discipline", 0.02f * h);
+            p.AddSkill(prof.mainSkill, (manual ? 0.02f : 0.013f) * h);
+            p.attr.Add("discipline", 0.004f * h);
             if (p.job == null) return; // could have changed during time advance (month rollover)
             p.job.monthMinutesToday += minutes;
             if (p.job.monthMinutesToday >= ShiftMinutes(p) * 0.6f) p.job.workedToday = true;
@@ -382,8 +382,11 @@ namespace OpwnWorld.Sim
                     }
                 }
                 c.job.lastPay = paid;
-                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + ratio;
-                c.job.monthsInLevel += ratio;
+                if (isPlayer) sim.economy.NoteEarned(paid);
+                // Experience is counted in full-time months: a part-time or apprentice month is worth half.
+                float months = ratio * (c.job.partTime ? 0.5f : 1f);
+                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + months;
+                c.job.monthsInLevel += months;
                 if (isPlayer)
                 {
                     if (paid > 0) sim.Log(LogKind.Money, "Salário recebido: " + GameCalendar.Money(paid) + " (" + Title(c) + ").");
@@ -441,8 +444,10 @@ namespace OpwnWorld.Sim
             if (job.apprentice || job.partTime || job.level >= prof.levels.Count - 1) return;
             var next = prof.levels[job.level + 1];
             float exp = c.experience.TryGetValue(prof.id, out var e) ? e : 0;
-            if (exp < next.minExperience || c.Skill(prof.mainSkill) < next.minSkill || job.performance < 60 || job.monthsInLevel < 6) return;
-            float chance = 0.22f + (job.performance - 60) / 100f;
+            if (exp < next.minExperience || c.Skill(prof.mainSkill) < next.minSkill || job.performance < 60) return;
+            // Leadership seats are scarce: they take longer to open up than technical steps.
+            if (job.monthsInLevel < (next.managerial ? 24 : 12)) return;
+            float chance = (next.managerial ? 0.05f : 0.10f) + (job.performance - 60) / 200f;
             CharacterState incumbent = null;
             if (next.managerial && biz != null)
             {
@@ -475,13 +480,26 @@ namespace OpwnWorld.Sim
             {
                 var next = prof.levels[job.level + 1];
                 float exp = c.experience.TryGetValue(prof.id, out var e) ? e : 0;
-                if (exp >= next.minExperience && job.monthsInLevel >= 12 && job.performance > 55 && sim.Rng.Chance(0.03f + c.personality.ambition * 0.04f))
+                bool seatFree = !next.managerial || !SeatTaken(sim.GetBusiness(job.businessId), prof.id, job.level + 1, c);
+                if (seatFree && exp >= next.minExperience && job.monthsInLevel >= (next.managerial ? 24 : 12) && job.performance > 55 && sim.Rng.Chance(0.03f + c.personality.ambition * 0.04f))
                 {
                     job.level++;
                     job.monthsInLevel = 0;
                     sim.npcs.Notable(c, "foi promovido(a) a " + next.title);
                 }
             }
+        }
+
+        /// <summary>True when someone else at the business already holds that level (or a higher one) of the profession.</summary>
+        bool SeatTaken(BusinessState biz, string professionId, int level, CharacterState except)
+        {
+            if (biz == null) return false;
+            foreach (var id in biz.employeeIds)
+            {
+                var o = sim.GetCharacter(id);
+                if (o != null && o != except && o.job != null && o.job.professionId == professionId && o.job.level >= level) return true;
+            }
+            return false;
         }
 
         void SelfEmployedMonth(CharacterState c, ProfessionDef prof)
@@ -495,7 +513,10 @@ namespace OpwnWorld.Sim
                 c.job.level = level;
                 double income = Math.Round(followers * 0.03 * sim.state.economy.priceIndex);
                 if (income > 0 && sim.economy.Transfer(sim.state.economy.worldAccountId, c.accountId, income, "Publicidade"))
+                {
+                    sim.economy.NoteEarned(income);
                     sim.Log(LogKind.Money, "Receita de publicidade nas redes: " + GameCalendar.Money(income) + ".");
+                }
                 c.job.lastPay = income;
                 c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + 1;
             }

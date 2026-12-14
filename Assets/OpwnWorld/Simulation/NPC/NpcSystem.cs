@@ -93,6 +93,18 @@ namespace OpwnWorld.Sim
                 if (age == 18 && c.education.level < EducationLevel.Medio && GameCalendar.MonthOf(day) == 12)
                     c.education.level = c.personality.diligence > 0.3f ? EducationLevel.Medio : EducationLevel.Fundamental;
 
+                // Abstract schooling for neighbours: some take a short course at 19, the most dedicated graduate at 22.
+                if (GameCalendar.MonthOf(day) == 12 && c.education.level >= EducationLevel.Medio)
+                {
+                    if (age == 19 && rng.Chance(0.35f)) GrantCourse(c, "curso");
+                    else if (age == 22 && c.education.level < EducationLevel.Superior && c.personality.ambition + c.personality.diligence > 1.05f)
+                    {
+                        c.education.level = EducationLevel.Superior;
+                        string course = GrantCourse(c, "superior");
+                        if (course != null) Notable(c, "se formou em " + course);
+                    }
+                }
+
                 if (age >= 18 && age < 65 && c.job == null && !c.retired)
                 {
                     float chance = (1f - eco.unemployment * 3f) * 0.16f * (0.5f + c.personality.diligence);
@@ -112,8 +124,21 @@ namespace OpwnWorld.Sim
             }
         }
 
+        string GrantCourse(CharacterState c, string kind)
+        {
+            var options = new List<CourseDef>();
+            foreach (var course in sim.content.courses.Values)
+                if (course.kind == kind && !c.education.completedCourses.Contains(course.id)) options.Add(course);
+            if (options.Count == 0) return null;
+            var pick = sim.Rng.Pick(options);
+            c.education.completedCourses.Add(pick.id);
+            return pick.name;
+        }
+
+        /// <summary>Qualified people look for the best-paid opening first.</summary>
         void SeekJob(CharacterState c)
         {
+            BusinessState bestBiz = null; ProfessionDef bestProf = null;
             foreach (var b in sim.state.businesses)
             {
                 var type = sim.content.TypeOf(b.placeId);
@@ -125,11 +150,12 @@ namespace OpwnWorld.Sim
                     int filled = 0;
                     foreach (var id in b.employeeIds) { var e = sim.GetCharacter(id); if (e?.job != null && e.job.professionId == prof.id) filled++; }
                     if (filled >= slot.slots) continue;
-                    sim.career.Hire(c, b, prof, 0, false, false);
-                    Notable(c, "conseguiu emprego como " + prof.levels[0].title + " em " + b.name);
-                    return;
+                    if (bestProf == null || prof.levels[0].salary > bestProf.levels[0].salary) { bestBiz = b; bestProf = prof; }
                 }
             }
+            if (bestProf == null) return;
+            sim.career.Hire(c, bestBiz, bestProf, 0, false, false);
+            Notable(c, "conseguiu emprego como " + bestProf.levels[0].title + " em " + bestBiz.name);
         }
 
         void Romance(CharacterState c, int age, long day)

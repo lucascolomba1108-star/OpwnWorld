@@ -50,7 +50,8 @@ namespace OpwnWorld.Sim
                     b.monthRevenue += budget;
                     continue;
                 }
-                double rev = type.externalRevenue * Eco.priceIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
+                // Outside customers spend out of their income, so sales follow nominal wages rather than prices alone.
+                double rev = type.externalRevenue * Eco.wageIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
                 rev = Math.Round(rev);
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.monthRevenue += rev;

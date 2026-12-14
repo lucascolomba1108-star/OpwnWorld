@@ -1,0 +1,198 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Orthographic isometric camera (pitch 50, yaw 45) that follows a target smoothly, with pinch-style zoom
+    /// and a closer framing indoors. Also owns the scene lighting: one soft directional light plus ambient.
+    /// </summary>
+    public class IsoCameraRig : MonoBehaviour
+    {
+        public const float Pitch = 50f;
+        public const float Yaw = 45f;
+        public const float MinZoom = 4.5f;
+        public const float MaxZoom = 16f;
+        public const float DefaultZoom = 9f;
+        /// <summary>Distance from the focus point to the camera; kept short so shadows stay within the default shadow range.</summary>
+        public const float CameraDistance = 30f;
+
+        public Transform target;
+        public float followSmoothTime = 0.16f;
+        public float zoomSmoothTime = 0.22f;
+        public float indoorZoom = 6f;
+        /// <summary>Screen-space vertical bias in world meters (positive moves the target lower on screen).</summary>
+        public float verticalBias = 0f;
+
+        Camera cam;
+        Light sun;
+        float zoom = DefaultZoom;
+        float currentSize = DefaultZoom;
+        float sizeVelocity;
+        Vector3 focus, focusVelocity;
+        bool indoor;
+        bool hasBounds;
+        Bounds bounds;
+        bool snapped;
+
+        public Camera Cam => cam;
+        public Light Sun => sun;
+        public bool Indoor => indoor;
+        /// <summary>Ground point the camera is currently centered on.</summary>
+        public Vector3 FocusPoint => focus;
+
+        /// <summary>Desired outdoor orthographic size (half of the vertical view, in meters).</summary>
+        public float Zoom
+        {
+            get => zoom;
+            set => zoom = Mathf.Clamp(value, MinZoom, MaxZoom);
+        }
+
+        public static IsoCameraRig Create(Transform parent)
+        {
+            var go = new GameObject("IsoCameraRig");
+            go.transform.SetParent(parent, false);
+            var rig = go.AddComponent<IsoCameraRig>();
+            rig.Build();
+            return rig;
+        }
+
+        void Build()
+        {
+            var camGo = new GameObject("IsoCamera");
+            camGo.transform.SetParent(transform, false);
+            try { camGo.tag = "MainCamera"; } catch { /* tag missing: Camera.main simply stays null */ }
+            cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = currentSize;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 140f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.84f, 0.92f, 0.94f, 1f);
+            cam.allowHDR = false;
+            cam.allowMSAA = true;
+            cam.useOcclusionCulling = false;
+            camGo.transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+            camGo.AddComponent<AudioListener>();
+
+            var sunGo = new GameObject("Sun");
+            sunGo.transform.SetParent(transform, false);
+            // Light travels towards +z with a little +x: south faces are bright, west faces a tone darker, shadows fall away from the camera.
+            sunGo.transform.rotation = Quaternion.Euler(52f, 22f, 0f);
+            sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.96f, 0.88f, 1f);
+            sun.intensity = 1.1f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.5f;
+            sun.shadowBias = 0.05f;
+            sun.shadowNormalBias = 0.4f;
+
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.80f, 0.86f, 0.95f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.72f, 0.73f, 0.74f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.56f, 0.53f, 0.48f, 1f);
+            RenderSettings.fog = false;
+            if (QualitySettings.shadowDistance < 60f) QualitySettings.shadowDistance = 60f;
+
+            PlaceCamera();
+        }
+
+        /// <summary>Turns off cameras and directional lights that already existed in the scene (e.g. the default ones).</summary>
+        public void AdoptScene(Camera[] existingCameras, Light[] existingLights)
+        {
+            if (existingCameras != null)
+                foreach (var c in existingCameras)
+                {
+                    if (c == null || c == cam) continue;
+                    var listener = c.GetComponent<AudioListener>();
+                    if (listener != null) listener.enabled = false;
+                    c.enabled = false;
+                    if (c.gameObject.CompareTag("MainCamera")) c.gameObject.SetActive(false);
+                }
+            if (existingLights != null)
+                foreach (var l in existingLights)
+                {
+                    if (l == null || l == sun) continue;
+                    if (l.type == LightType.Directional) l.enabled = false;
+                }
+        }
+
+        /// <summary>Limits the focus point to the playable area.</summary>
+        public void SetBounds(Bounds worldBounds)
+        {
+            bounds = worldBounds;
+            hasBounds = true;
+        }
+
+        public void ClearBounds() => hasBounds = false;
+
+        /// <summary>Zooms in (negative delta) or out (positive delta), in orthographic-size units.</summary>
+        public void ZoomBy(float delta) => Zoom = zoom + delta;
+
+        /// <summary>Eases to a closer framing while the player is inside a building, and back when leaving.</summary>
+        public void SetIndoor(bool isIndoor) => indoor = isIndoor;
+
+        /// <summary>Jumps to the target immediately (use after teleports or on startup).</summary>
+        public void Snap()
+        {
+            focus = DesiredFocus();
+            focusVelocity = Vector3.zero;
+            currentSize = TargetSize();
+            sizeVelocity = 0f;
+            snapped = true;
+            PlaceCamera();
+        }
+
+        float TargetSize() => indoor ? Mathf.Min(zoom, indoorZoom) : zoom;
+
+        Vector3 DesiredFocus()
+        {
+            Vector3 p = target != null ? target.position : focus;
+            p.y = 0f;
+            if (verticalBias != 0f)
+            {
+                // Shift along the camera's ground-projected up direction.
+                float rad = Yaw * Mathf.Deg2Rad;
+                p += new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad)) * verticalBias;
+            }
+            if (hasBounds)
+            {
+                p.x = Mathf.Clamp(p.x, bounds.min.x, bounds.max.x);
+                p.z = Mathf.Clamp(p.z, bounds.min.z, bounds.max.z);
+            }
+            return p;
+        }
+
+        void LateUpdate()
+        {
+            if (cam == null) return;
+            if (!snapped && target != null) { Snap(); return; }
+            float dt = Time.deltaTime;
+            focus = Vector3.SmoothDamp(focus, DesiredFocus(), ref focusVelocity, followSmoothTime, Mathf.Infinity, dt);
+            currentSize = Mathf.SmoothDamp(currentSize, TargetSize(), ref sizeVelocity, zoomSmoothTime, Mathf.Infinity, dt);
+            PlaceCamera();
+        }
+
+        void PlaceCamera()
+        {
+            var t = cam.transform;
+            t.position = focus - t.forward * CameraDistance;
+            cam.orthographicSize = currentSize;
+        }
+
+        /// <summary>World point on the ground plane (y = 0) under a screen position.</summary>
+        public bool ScreenToGround(Vector2 screenPosition, out Vector3 worldPoint)
+        {
+            worldPoint = Vector3.zero;
+            if (cam == null) return false;
+            Ray ray = cam.ScreenPointToRay(screenPosition);
+            if (Mathf.Abs(ray.direction.y) < 0.0001f) return false;
+            float d = -ray.origin.y / ray.direction.y;
+            if (d < 0f) return false;
+            worldPoint = ray.origin + ray.direction * d;
+            return true;
+        }
+    }
+}

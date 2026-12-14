@@ -25,7 +25,7 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         public EventSystem(Simulation sim) { this.sim = sim; }
 
-        public const float DailyChance = 0.085f;
+        public const float DailyChance = 0.05f;
 
         public bool HasPending => sim.state.events.pending != null;
 

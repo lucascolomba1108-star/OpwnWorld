@@ -125,6 +125,56 @@ namespace OpwnWorld.Sim
             return true;
         }
 
+        /// <summary>Registers recurring income of the player (wages, allowance, pension, profit) for the monthly personal budget.</summary>
+        public void NoteEarned(double amount) { if (amount > 0) sim.state.meta.earnedThisMonth += amount; }
+
+        public static readonly string[] LifestyleNames = { "Econômico", "Normal", "Confortável" };
+        public static readonly float[] HomeShareOptions = { 0f, 0.15f, 0.3f, 0.5f };
+
+        public float LifestyleShare(int level)
+        {
+            var l = Cfg.lifestyleShare;
+            return l.Count == 0 ? 0f : l[Math.Max(0, Math.Min(l.Count - 1, level))];
+        }
+
+        /// <summary>
+        /// Once a month the player's own cost of living leaves the account automatically: personal spending in local
+        /// businesses (according to the chosen lifestyle) and, while living with the family, a share for the house.
+        /// </summary>
+        public void PlayerBudget(long day)
+        {
+            var p = sim.Player;
+            var meta = sim.state.meta;
+            double earned = meta.earnedThisMonth;
+            meta.earnedThisMonth = 0;
+            if (p == null || !p.alive || earned <= 0) return;
+            int age = p.AgeYears(day);
+            var h = sim.HouseholdOf(p);
+            bool withFamily = h != null && h.accountId != p.accountId;
+
+            if (withFamily && age >= 14 && p.job != null && meta.homeShare > 0)
+            {
+                double help = TransferUpTo(p.accountId, h.accountId, Math.Round(earned * meta.homeShare), "Ajuda em casa");
+                if (help > 0)
+                {
+                    sim.relationships.FamilyReaction(meta.homeShare >= 0.5f ? 1.5f : 0.8f);
+                    sim.Log(LogKind.Money, "Você ajudou em casa com " + GameCalendar.Money(help) + ".");
+                }
+            }
+            else if (withFamily && age >= 18 && p.job != null) sim.relationships.FamilyReaction(-1.5f);
+
+            double personal = Math.Round(earned * LifestyleShare(meta.lifestyle));
+            if (personal >= 1)
+            {
+                string[] spots = { "bazar", "lanchonete", "loja_centro", "restaurante_centro" };
+                var spot = sim.BusinessAt(spots[(int)((day / GameCalendar.DaysPerMonth) & 3)]);
+                double paid = TransferUpTo(p.accountId, spot != null ? spot.accountId : Eco.worldAccountId, personal, age < 14 ? "Doces e passeios" : "Gastos pessoais");
+                if (spot != null) spot.monthRevenue += paid;
+            }
+            if (meta.lifestyle == 0) p.needs.Add("happiness", -3);
+            else if (meta.lifestyle >= 2) { p.needs.Add("happiness", 4); p.needs.Add("stress", -4); }
+        }
+
         public float SavingsYearlyYield => Eco.interestRate * Cfg.savingsSpread;
 
         // ------------------------------------------------------------------ monthly
@@ -178,7 +228,7 @@ namespace OpwnWorld.Sim
             foreach (var c in sim.state.characters)
             {
                 if (!c.alive) continue;
-                if (c.retired) Transfer(Eco.treasuryAccountId, c.accountId, Wage(Cfg.pension), "Aposentadoria");
+                if (c.retired && Transfer(Eco.treasuryAccountId, c.accountId, Wage(Cfg.pension), "Aposentadoria") && c == sim.Player) NoteEarned(Wage(Cfg.pension));
                 if (c.informalIncome > 0 && c.job == null && !c.retired)
                 {
                     float factor = (Eco.phase == 2 ? 0.7f : 1f) * sim.Rng.Range(0.6f, 1.25f);
@@ -253,7 +303,10 @@ namespace OpwnWorld.Sim
                     var list = Cfg.allowanceByAge;
                     if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(250) && h.debt <= 0)
                         if (Transfer(h.accountId, player.accountId, Price(list[age]), "Mesada"))
+                        {
+                            NoteEarned(Price(list[age]));
                             sim.Log(LogKind.Money, "Você recebeu a mesada: " + GameCalendar.Money(Price(list[age])) + ".");
+                        }
                 }
             }
         }

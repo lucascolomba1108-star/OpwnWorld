@@ -23,7 +23,7 @@
     }
    ],
    "weight": 1.2,
-   "cooldownDays": 90,
+   "cooldownDays": 200,
    "choices": [
     {
      "label": "Enfrentar {npc}",
@@ -116,7 +116,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 60,
+   "cooldownDays": 130,
    "choices": [
     {
      "label": "Respirar fundo e dar o seu melhor",
@@ -193,7 +193,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 200,
+   "cooldownDays": 600,
    "choices": [
     {
      "label": "Guardar no bolso",
@@ -280,7 +280,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 100,
+   "cooldownDays": 200,
    "choices": [
     {
      "label": "Ir à festa",
@@ -376,7 +376,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 120,
+   "cooldownDays": 260,
    "choices": [
     {
      "label": "Ficar de repouso",
@@ -470,7 +470,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 45,
+   "cooldownDays": 110,
    "choices": [
     {
      "label": "Ajudar sem reclamar",
@@ -558,7 +558,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 60,
+   "cooldownDays": 170,
    "choices": [
     {
      "label": "Aceitar o serviço",
@@ -651,7 +651,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 150,
+   "cooldownDays": 300,
    "choices": [
     {
      "label": "Que orgulho!",
@@ -684,7 +684,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 120,
+   "cooldownDays": 330,
    "choices": [
     {
      "label": "Pedir desculpas",
@@ -970,7 +970,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 400,
    "choices": [
     {
      "label": "Subir no palco",
@@ -1039,7 +1039,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 4000,
    "choices": [
     {
      "label": "Dar um pouco de comida de casa",
@@ -1103,7 +1103,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 90,
+   "cooldownDays": 220,
    "choices": [
     {
      "label": "Deixar copiar",
@@ -1177,8 +1177,8 @@
      "value": 14
     }
    ],
-   "weight": 0.5,
-   "cooldownDays": 300,
+   "weight": 0.3,
+   "cooldownDays": 1000,
    "choices": [
     {
      "label": "Entregar o que tem",
@@ -1270,7 +1270,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 400,
    "choices": [
     {
      "label": "Caprichar no texto",
@@ -1353,7 +1353,7 @@
     }
    ],
    "weight": 0.8,
-   "cooldownDays": 120,
+   "cooldownDays": 260,
    "choices": [
     {
      "label": "Ficar quieto",
@@ -1434,7 +1434,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 500,
    "choices": [
     {
      "label": "Escrever um bilhete",
@@ -1522,7 +1522,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 150,
+   "cooldownDays": 300,
    "choices": [
     {
      "label": "Chamar um encanador",
@@ -1588,7 +1588,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 200,
+   "cooldownDays": 450,
    "choices": [
     {
      "label": "Emprestar os R$ 100",
@@ -1668,7 +1668,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 90,
+   "cooldownDays": 170,
    "choices": [
     {
      "label": "Ir e aproveitar",
@@ -1766,7 +1766,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 200,
+   "cooldownDays": 330,
    "choices": [
     {
      "label": "Apertar o cinto",
@@ -1788,7 +1788,7 @@
    "context": "life",
    "conditions": [],
    "weight": 0.6,
-   "cooldownDays": 300,
+   "cooldownDays": 800,
    "choices": [
     {
      "label": "Ir ao dentista particular",
@@ -1870,7 +1870,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 2500,
    "choices": [
     {
      "label": "Oficina de informática",
@@ -1939,7 +1939,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 250,
+   "cooldownDays": 450,
    "choices": [
     {
      "label": "Que dia…",

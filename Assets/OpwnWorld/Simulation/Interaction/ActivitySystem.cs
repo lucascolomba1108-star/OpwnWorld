@@ -12,6 +12,12 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         public ActivitySystem(Simulation sim) { this.sim = sim; }
 
+        /// <summary>A person who gives an activity full attention (manual action) learns more than on autopilot.</summary>
+        public const float ManualFocus = 1.5f;
+
+        /// <summary>The first hour of practice teaches the most: a six-hour block is worth about three focused hours.</summary>
+        public static float LearningHours(int minutes) => (float)Math.Pow(Math.Max(0, minutes) / 60.0, 0.6);
+
         public ActivityDef Get(string id) => sim.content.activities.TryGetValue(id, out var a) ? a : null;
 
         public bool CanPerform(ActivityDef a, out string reason, string placeId = null)
@@ -57,20 +63,21 @@ namespace OpwnWorld.Sim
             if (!CanPerform(a, out string reason, placeId)) return ActionResult.Fail(reason);
             var snap = Snapshot.Take(sim);
             int minutes = ManualMinutes(a);
-            if (!Perform(a, minutes, placeId)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
+            if (!Perform(a, minutes, placeId, true)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
             var r = ActionResult.Ok(a.name + " — " + GameCalendar.FormatDuration(minutes));
             r.deltas = snap.Diff(sim);
             return r;
         }
 
         /// <summary>Core execution shared by manual interactions and the automated routine.</summary>
-        public bool Perform(ActivityDef a, int minutes, string placeId = null)
+        public bool Perform(ActivityDef a, int minutes, string placeId = null, bool manual = false)
         {
             if (minutes <= 0) return true;
             var p = sim.Player;
             if (a.special == "meal") return Meal(p, false);
             float scale = minutes / (float)Math.Max(1, a.minutes);
             float h = minutes / 60f;
+            float learn = LearningHours(minutes) * (manual ? ManualFocus : 1f);
             if (a.cost > 0 && !sim.economy.PlayerPay(sim.economy.Price(a.cost * scale), placeId, a.name)) return false;
 
             sim.time.Advance(minutes, a);
@@ -78,8 +85,8 @@ namespace OpwnWorld.Sim
 
             foreach (var kv in a.gains)
             {
-                if (Array.IndexOf(Attributes.Keys, kv.Key) >= 0) p.attr.Add(kv.Key, kv.Value * h);
-                else p.AddSkill(kv.Key, kv.Value * h);
+                if (Array.IndexOf(Attributes.Keys, kv.Key) >= 0) p.attr.Add(kv.Key, kv.Value * learn);
+                else p.AddSkill(kv.Key, kv.Value * learn);
             }
             if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
 
@@ -87,11 +94,11 @@ namespace OpwnWorld.Sim
             {
                 case "study": sim.education.OnStudy(p, minutes); break;
                 case "play":
-                    sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.5f * h);
+                    sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.15f * learn);
                     if (p.HasItem("bola")) p.needs.Add("happiness", 1.5f * h);
                     break;
-                case "social": sim.relationships.PassiveContact("friend", 0.8f * h); break;
-                case "family": sim.relationships.FamilyReaction(0.6f * h); break;
+                case "social": sim.relationships.PassiveContact("friend", 0.3f * learn); break;
+                case "family": sim.relationships.FamilyReaction(0.25f * learn); break;
                 case "content":
                 {
                     float followers = sim.state.meta.Stat("followers");

@@ -38,6 +38,9 @@ const shots = [
   ['11_dentro_mercado', phone, 'scene=dentro_supermarket&hour=14'],
   ['12_dentro_escola', phone, 'scene=dentro_school_public&hour=9'],
   ['13_rosto', { width: 1200, height: 700 }, 'scene=elenco&view=wide&hour=10&zoom=1.25&fy=1.25&fx=0.7'],
+  ['14_elenco_frente', { width: 1600, height: 700 }, 'scene=elenco&view=wide&hour=10&zoom=2.6&fy=1&yaw=0&pitch=12'],
+  ['15_moveis', { width: 1600, height: 1200 }, 'scene=moveis&view=wide&hour=10&zoom=9'],
+  ['16_objetos', { width: 1600, height: 1200 }, 'scene=objetos&view=wide&hour=10&zoom=16'],
 ];
 const extra = process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

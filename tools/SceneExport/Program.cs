@@ -39,6 +39,7 @@ namespace OpwnWorld.SceneExport
             {
                 var layout = content.world;
                 var view = BuildWorld(layout, content);
+                Optional.StreetDress(layout, view);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
                 PlacePeopleOutdoors(sim, layout, people);
                 Settle();
@@ -52,6 +53,7 @@ namespace OpwnWorld.SceneExport
                 var layout = content.world;
                 var view = BuildWorld(layout, content);
                 if (!view.buildings.TryGetValue(id, out var building)) { Console.Error.WriteLine("no building '" + id + "' in this layout, skipped"); continue; }
+                Optional.StreetDress(layout, view);
                 building.SetCutaway(true, true);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
                 PlacePeopleInside(sim, building.def, people);
@@ -77,6 +79,19 @@ namespace OpwnWorld.SceneExport
                 Settle();
                 var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 26, ["depth"] = 12 };
                 index.Add(Report("elenco", exporter.Export("elenco", new[] { root.gameObject }, extra)));
+            }
+
+            // ---- showcases of builders that may not be wired into WorldBuilder yet
+            foreach (var show in new[] { "moveis", "objetos" })
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null, "Showcase", Vector3.zero).transform;
+                var size = show == "moveis" ? Optional.FurnitureShowcase(root) : Optional.PropShowcase(root);
+                if (size.x <= 0f) continue;
+                Prims.Cube(root, "Floor", new Vector3(size.x * 0.5f, -0.05f, size.y * 0.5f), new Vector3(size.x + 4f, 0.1f, size.y + 4f), MaterialCache.Hex(show == "moveis" ? "#D9C3A5" : "#B4DBA2"));
+                Settle();
+                var extra = new Dictionary<string, object> { ["focus"] = new[] { size.x * 0.5f, 0f, size.y * 0.5f }, ["zoom"] = 7f, ["width"] = size.x, ["depth"] = size.y };
+                index.Add(Report(show, exporter.Export(show, new[] { root.gameObject }, extra)));
             }
 
             File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));

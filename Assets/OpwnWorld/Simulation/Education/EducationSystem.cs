@@ -73,6 +73,7 @@ namespace OpwnWorld.Sim
         public ActionResult AttendNow()
         {
             if (!CanAttendNow(out string reason)) return ActionResult.Fail(reason);
+            if (sim.Player.needs.energy < 6) return ActionResult.Fail("Você está exausto demais para ir à aula.");
             long dayStart = sim.Today * GameCalendar.MinutesPerDay;
             if (sim.Now < dayStart + ClassStart) sim.time.Advance((int)(dayStart + ClassStart - sim.Now), sim.content.activities["rest"]);
             float before = sim.Player.education.knowledge;

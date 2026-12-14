@@ -134,7 +134,9 @@ namespace OpwnWorld.Sim
             int remaining = (int)(blockEnd - sim.Now);
             if (remaining <= 0) return;
             var act = sim.activities.Get(GetSlot(GameCalendar.Weekday(day), period)) ?? rest;
-            if (unfit || (p.needs.energy < 14 && !act.restful)) act = period == DayPeriod.Night ? sim.activities.Get("sleep") : rest;
+            // The body collects its debts: whatever the agenda says, a tired person sleeps at night.
+            if (period == DayPeriod.Night && p.needs.energy < 40) act = sim.activities.Get("sleep") ?? rest;
+            else if (unfit || (p.needs.energy < 14 && !act.restful)) act = period == DayPeriod.Night ? sim.activities.Get("sleep") : rest;
             else if (!Allowed(act)) act = rest;
             if (!sim.activities.Perform(act, remaining) && sim.Now < blockEnd) sim.time.Advance((int)(blockEnd - sim.Now), rest);
         }
@@ -157,10 +159,18 @@ namespace OpwnWorld.Sim
                 if (!sim.activities.Meal(p, true))
                 {
                     var cd = sim.state.meta.cooldowns;
+                    // Last resort once a day: a plate at the community kitchen. Nobody starves, but it is no life.
+                    if (p.needs.satiety < 30 && (!cd.TryGetValue("soup", out long soup) || soup != sim.Today))
+                    {
+                        cd["soup"] = sim.Today;
+                        sim.time.Advance(30, sim.activities.Get("eat_home"));
+                        p.needs.Add("satiety", 40);
+                        p.needs.Add("happiness", -2);
+                    }
                     if (!cd.TryGetValue("nofood", out long last) || sim.Today - last >= 7)
                     {
                         cd["nofood"] = sim.Today;
-                        sim.Log(LogKind.Health, "Não há comida em casa nem dinheiro para comer fora. Você está passando fome.", true);
+                        sim.Log(LogKind.Health, "Não há comida em casa nem dinheiro para comer fora. Você tem se virado com um prato por dia no restaurante popular.", true);
                     }
                 }
             }

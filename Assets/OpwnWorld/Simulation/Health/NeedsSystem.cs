@@ -36,15 +36,35 @@ namespace OpwnWorld.Sim
             n.happiness = MathUtil.Clamp100(n.happiness + (target - n.happiness) * Math.Min(1f, 0.025f * h));
 
             float dh = 0;
-            if (n.satiety < 12) dh -= 1.2f * h;
-            if (n.energy < 6) dh -= 0.8f * h;
-            if (n.hygiene < 8) dh -= 0.15f * h;
-            if (n.stress > 88) dh -= 0.25f * h;
-            if (dh == 0 && n.satiety > 35 && n.energy > 20) dh = (0.03f + c.attr.fitness / 2500f) * h;
+            // Neglect wears health down over weeks, not hours: there is time to notice and react.
+            if (n.satiety < 12) dh -= 0.25f * h;
+            if (n.energy < 6) dh -= 0.15f * h;
+            if (n.hygiene < 8) dh -= 0.04f * h;
+            if (n.stress > 88) dh -= 0.06f * h;
+            if (dh == 0 && n.satiety > 35 && n.energy > 20) dh = (0.06f + c.attr.fitness / 2000f) * h;
             float cap = HealthCap(c);
             n.health = MathUtil.Clamp(n.health + dh, 0, cap);
 
-            if (n.health <= 0 && c == sim.Player) sim.EndGame("A saúde chegou ao limite.");
+            if (n.health <= 0 && c == sim.Player)
+            {
+                // Before old age a collapse ends in the public hospital, not in the cemetery.
+                if (c.AgeYears(sim.Today) < 65) Hospitalize(c);
+                else sim.EndGame("A saúde chegou ao limite.");
+            }
+        }
+
+        void Hospitalize(CharacterState c)
+        {
+            var n = c.needs;
+            n.health = 35;
+            n.energy = Math.Max(n.energy, 60);
+            n.satiety = Math.Max(n.satiety, 70);
+            n.hygiene = Math.Max(n.hygiene, 60);
+            n.stress = MathUtil.Clamp100(n.stress + 10);
+            n.happiness = MathUtil.Clamp100(n.happiness - 15);
+            sim.state.meta.AddStat("hospitalizations", 1);
+            sim.relationships.FamilyReaction(1);
+            sim.Log(LogKind.Health, "Você passou mal e foi internado no hospital público. Recebeu alta fraco, mas vivo: cuide do sono e da alimentação.", true);
         }
 
         /// <summary>Maximum health declines slowly with old age.</summary>

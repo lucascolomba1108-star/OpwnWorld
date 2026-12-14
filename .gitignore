@@ -1,0 +1,39 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.pdb
+*.mdb
+*.apk
+*.aab
+*.ipa
+.vs/
+.idea/
+.vscode/
+.gradle/
+sysinfo.txt
+crashlytics-build.properties
+# Keep .meta files under version control (Unity needs them).
+
+# Ferramentas .NET fora do Unity (os .csproj delas são versionados)
+!tools/**/*.csproj
+tools/**/bin/
+tools/**/obj/
+
+# SO
+.DS_Store
+Thumbs.db

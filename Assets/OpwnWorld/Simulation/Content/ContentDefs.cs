@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    // Static content definitions. Loaded from JSON (Resources/Content/*.json) and never mutated during play.
+    // New professions, activities, items, events, courses and places are added by editing data, not code.
+
+    public class EffectDef
+    {
+        /// <summary>need | attr | skill | money | rel | perf | knowledge | stat | food | item | job | log</summary>
+        public string type;
+        public string key = "";
+        public float value;
+        public string text = "";
+    }
+
+    public class ConditionDef
+    {
+        /// <summary>ageMin | ageMax | employed | student | inTerm | hasItem | needBelow | needAbove | attrBelow | attrAbove |
+        /// moneyAbove | moneyBelow | statAbove | profession | familyPoor | managerial | hasFriend | hasPartner | atHomeWithParents</summary>
+        public string type;
+        public string key = "";
+        public float value;
+    }
+
+    public class ActivityDef
+    {
+        public string id, name;
+        public string verb = "";               // shown while the action plays, e.g. "Dormindo"
+        public int minutes = 60;
+        public List<string> places = new List<string>();   // place types and/or object types offering it
+        public int minAge = 0, maxAge = 200;
+        public float cost;                     // per execution, at price index 1
+        public string requiresItem = "";
+        public bool routine;                   // can be scheduled in the weekly routine
+        public bool restful;                   // suppresses the base energy drain
+        public string special = "";            // sleep | meal | shower | study | play | social | oddjob | content | class | work
+        public Dictionary<string, float> needs = new Dictionary<string, float>();   // per hour
+        public Dictionary<string, float> gains = new Dictionary<string, float>();   // per hour: attribute key or skill id
+        public List<EffectDef> effects = new List<EffectDef>();                     // once, on completion
+        public int openFrom = -1, openTo = -1; // hours; -1 = any time
+    }
+
+    public class JobSlotDef
+    {
+        public string profession;
+        public int slots = 1;
+    }
+
+    public class PlaceTypeDef
+    {
+        public string id, name;
+        public List<JobSlotDef> jobs = new List<JobSlotDef>();
+        public List<string> sells = new List<string>();    // item categories
+        public int openFrom = 0, openTo = 24;
+        public float externalRevenue;          // monthly revenue from the rest of the city, at price index 1
+        public float supplyRatio = 0.5f;       // share of revenue spent on suppliers
+        public bool publicFunded;
+        public bool canBuy;
+        public float startCash = 20000;
+    }
+
+    public class PlaceDef
+    {
+        public string id, name, type;
+        public string district = "pobre";
+        public bool offMap;
+        public float rent;                     // homes: monthly rent at price index 1
+        public bool rentable;
+        public float comfort;                  // homes: 0..1
+    }
+
+    public class LevelDef
+    {
+        public string title;
+        public float salary;                   // monthly, full time, at wage index 1
+        public float minExperience;            // months in the profession
+        public float minSkill;
+        public bool managerial;
+    }
+
+    public class ProfessionDef
+    {
+        public string id, name;
+        public string employerType = "";       // place type that hires this profession
+        public string requiredEducation = "None";
+        public string requiredCourse = "";
+        public int minAge = 16;
+        public int apprenticeAge = 0;          // >0: can be hired part time as apprentice from this age
+        public string mainSkill = "";
+        public Dictionary<string, float> weights = new Dictionary<string, float>(); // attribute weights for performance
+        public bool selfEmployed;
+        public float difficulty = 40;          // interview threshold
+        public List<LevelDef> levels = new List<LevelDef>();
+
+        public EducationLevel RequiredLevel => (EducationLevel)Enum.Parse(typeof(EducationLevel), requiredEducation, true);
+    }
+
+    public class CourseDef
+    {
+        public string id, name;
+        public string kind = "curso";          // "superior" | "curso"
+        public int months = 6;
+        public float tuition;                  // monthly at price index 1 (private)
+        public float cutoff = -1;              // public entrance exam cutoff (0..10); -1 = no public option
+        public int minAge = 14;
+        public string requiredEducation = "None";
+        public string skill = "";
+        public float skillGain = 30;
+        public string grants = "";             // education level granted on completion ("Fundamental", "Medio", "Superior")
+        public EducationLevel RequiredLevel => (EducationLevel)Enum.Parse(typeof(EducationLevel), requiredEducation, true);
+    }
+
+    public class ItemDef
+    {
+        public string id, name;
+        public string desc = "";
+        public float price;
+        public string category = "";
+        public bool consumable;                // applied immediately when bought
+        public bool homeUpgrade;               // installed in the household instead of the inventory
+        public int minutes;                    // time spent consuming
+        public int meals;                      // groceries: meals added to the household stock
+        public int minAge;
+        public Dictionary<string, float> needs = new Dictionary<string, float>();
+        public Dictionary<string, float> gains = new Dictionary<string, float>();
+    }
+
+    public class ChoiceDef
+    {
+        public string label;
+        public string result = "";
+        public List<ConditionDef> conditions = new List<ConditionDef>();
+        public List<EffectDef> effects = new List<EffectDef>();
+    }
+
+    public class EventDef
+    {
+        public string id, title, text;
+        public string context = "life";        // life | work | manager
+        public List<ConditionDef> conditions = new List<ConditionDef>();
+        public float weight = 1;
+        public string weightKey = "";          // e.g. "need.health" or "attr.charisma": scales the weight
+        public bool weightInvert;
+        public int cooldownDays = 60;
+        public string npcRole = "";            // classmate | friend | parent | coworker | boss | neighbor
+        public List<ChoiceDef> choices = new List<ChoiceDef>();
+    }
+
+    public class PhoneAppDef
+    {
+        public string id, name;
+        public int minAge;
+        public string requiresItem = "";
+        public string color = "#4C7BD9";
+        public string glyph = "";
+        public bool soon;                      // listed but not available yet
+    }
+
+    public class MemberDef
+    {
+        public string role = "adult";          // player | mother | father | child | adult
+        public string first, last;
+        public string gender = "Female";
+        public int age;
+        public int birthMonth = 1, birthDay = 1;
+        public string profession = "";
+        public int level;
+        public string workplace = "";          // place id
+        public float oddJobs;                  // informal monthly income at index 1
+        public Dictionary<string, float> attr = new Dictionary<string, float>();
+        public Personality personality = new Personality();
+        public string goal = "";
+    }
+
+    public class HouseholdDef
+    {
+        public string name;
+        public string home;
+        public float balance;
+        public float foodStock = 40;
+        public List<MemberDef> members = new List<MemberDef>();
+    }
+
+    public class PopulationDef
+    {
+        public List<HouseholdDef> households = new List<HouseholdDef>();
+        public List<string> femaleNames = new List<string>();
+        public List<string> maleNames = new List<string>();
+        public List<string> lastNames = new List<string>();
+    }
+
+    public class EconomyConfig
+    {
+        public float mealCost = 2.6f;          // groceries per home meal, per person
+        public float utilitiesPerPerson = 65;
+        public float leisureShare = 0.06f;     // share of household balance spent on local leisure/shops
+        public float incomeTaxRate = 0.08f;
+        public float taxFreeLimit = 2200;
+        public float businessTaxRate = 0.15f;
+        public float pension = 1500;
+        public float busFare = 5;
+        public float savingsSpread = 0.7f;     // savings yield = interest rate * spread
+        public float worldStart = 5000000;
+        public float treasuryStart = 500000;
+        public List<float> allowanceByAge = new List<float>();
+    }
+
+    // ------------------------------------------------------------------ world layout
+
+    public class ZoneDef
+    {
+        public string kind;                    // road | sidewalk | plaza | yard | dirt | crosswalk | parking
+        public int x, z, w, d;
+    }
+
+    public class DoorDef
+    {
+        public string side = "S";              // S | W | N | E
+        public int offset = 1;                 // cells from the building's min corner along that side
+        public int width = 1;
+    }
+
+    public class ObjectDef
+    {
+        public string type;                    // bed | fridge | table | shower | sofa | desk | shelf | checkout | counter | board | bookshelf | stove
+        public string id = "";
+        public int x, z, w = 1, d = 1;         // cell rect relative to the building origin
+        public string owner = "";              // e.g. "player" for the player's bed
+        public bool work;                      // NPC employees stand next to it
+    }
+
+    public class BuildingDef
+    {
+        public string placeId;
+        public int x, z, w, d;
+        public float height = 2.8f;
+        public string wall = "#F2E3C6", roof = "#C8553D", floor = "#D9C3A5", trim = "#FFFFFF";
+        public string roofType = "gable";      // gable | flat
+        public string sign = "";
+        public DoorDef door = new DoorDef();
+        public List<ObjectDef> objects = new List<ObjectDef>();
+    }
+
+    public class PropDef
+    {
+        public string type;                    // tree | bench | lamp | playground | fountain | busstop | bush | car | flower
+        public string id = "";
+        public string placeId = "";
+        public float x, z;
+        public float rot;
+        public bool solid = true;
+    }
+
+    public class AreaDef
+    {
+        public string placeId;
+        public int x, z, w, d;
+    }
+
+    public class WorldLayoutDef
+    {
+        public int width = 56, depth = 44;
+        public List<ZoneDef> zones = new List<ZoneDef>();
+        public List<BuildingDef> buildings = new List<BuildingDef>();
+        public List<AreaDef> areas = new List<AreaDef>();
+        public List<PropDef> props = new List<PropDef>();
+        public float spawnX, spawnZ;
+    }
+}

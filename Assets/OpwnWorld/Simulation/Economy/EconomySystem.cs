@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    /// <summary>
+    /// Closed-loop money: every payment is a transfer between two accounts (people, households, businesses,
+    /// the treasury and the "world" account that stands for the rest of the city). Nothing is created or destroyed.
+    /// Also owns the macro cycle (prices, wages, unemployment, interest) that the other systems read.
+    /// </summary>
+    public class EconomySystem
+    {
+        readonly Simulation sim;
+        public EconomySystem(Simulation sim) { this.sim = sim; }
+
+        EconomyState Eco => sim.state.economy;
+        EconomyConfig Cfg => sim.content.economy;
+
+        /// <summary>Session counters for the time-skip summary (not saved).</summary>
+        public double playerIncome, playerExpense;
+
+        public AccountState CreateAccount(string ownerKind, string ownerId, string name, double balance)
+        {
+            var a = new AccountState { id = sim.NewId("acc"), ownerKind = ownerKind, ownerId = ownerId, name = name, balance = balance };
+            sim.Register(a);
+            return a;
+        }
+
+        public AccountState Treasury => sim.GetAccount(Eco.treasuryAccountId);
+        public AccountState World => sim.GetAccount(Eco.worldAccountId);
+
+        public double Price(double basePrice)
+        {
+            double v = basePrice * Eco.priceIndex;
+            return v >= 20 ? Math.Round(v) : MathUtil.Round2(v);
+        }
+
+        public double Wage(double baseWage) => Math.Round(baseWage * Eco.wageIndex);
+
+        /// <summary>Moves money between accounts. Returns false (and moves nothing) if the payer cannot afford it.</summary>
+        public bool Transfer(string fromId, string toId, double amount, string memo)
+        {
+            amount = MathUtil.Round2(amount);
+            if (amount <= 0) return true;
+            var from = sim.GetAccount(fromId);
+            var to = sim.GetAccount(toId);
+            if (from == null || to == null || from == to) return false;
+            bool unlimited = from.ownerKind == "treasury" || from.ownerKind == "world";
+            if (!unlimited && from.balance + 1e-6 < amount) return false;
+            from.balance = MathUtil.Round2(from.balance - amount);
+            to.balance = MathUtil.Round2(to.balance + amount);
+            Record(from, -amount, memo);
+            Record(to, amount, memo);
+            return true;
+        }
+
+        /// <summary>Pays as much as the payer can afford. Returns the amount actually paid.</summary>
+        public double TransferUpTo(string fromId, string toId, double amount, string memo)
+        {
+            var from = sim.GetAccount(fromId);
+            if (from == null) return 0;
+            bool unlimited = from.ownerKind == "treasury" || from.ownerKind == "world";
+            double pay = unlimited ? amount : Math.Min(amount, Math.Max(0, from.balance));
+            pay = Math.Floor(pay * 100) / 100.0;
+            return pay > 0 && Transfer(fromId, toId, pay, memo) ? pay : 0;
+        }
+
+        void Record(AccountState a, double amount, string memo)
+        {
+            bool isPlayer = sim.Player != null && a.id == sim.Player.accountId;
+            if (isPlayer)
+            {
+                if (amount > 0) playerIncome += amount; else playerExpense -= amount;
+            }
+            if (a.ownerKind != "character" && a.ownerKind != "household") return;
+            a.statement.Add(new Txn { day = sim.Today, amount = amount, memo = memo });
+            if (a.statement.Count > 40) a.statement.RemoveAt(0);
+        }
+
+        public double TotalMoney()
+        {
+            double t = 0;
+            foreach (var a in sim.state.accounts) t += a.balance + a.savings;
+            return t;
+        }
+
+        /// <summary>Player pays a business (or the world when there is no business) for a purchase.</summary>
+        public bool PlayerPay(double amount, string placeId, string memo)
+        {
+            var biz = sim.BusinessAt(placeId);
+            string to = biz != null ? biz.accountId : Eco.worldAccountId;
+            if (!Transfer(sim.Player.accountId, to, amount, memo)) return false;
+            if (biz != null) biz.monthRevenue += amount;
+            return true;
+        }
+
+        public double NetWorth(CharacterState c)
+        {
+            var a = sim.AccountOf(c);
+            double v = a != null ? a.balance + a.savings : 0;
+            foreach (var kv in c.items)
+                if (sim.content.items.TryGetValue(kv.Key, out var item)) v += item.price * Eco.priceIndex * 0.5 * kv.Value;
+            foreach (var b in sim.state.businesses)
+                if (b.ownerId == c.id) v += sim.business.Valuation(b);
+            return v;
+        }
+
+        public bool Deposit(double amount)
+        {
+            var a = sim.AccountOf(sim.Player);
+            amount = Math.Floor(amount);
+            if (amount <= 0 || a.balance < amount) return false;
+            a.balance = MathUtil.Round2(a.balance - amount);
+            a.savings = MathUtil.Round2(a.savings + amount);
+            return true;
+        }
+
+        public bool Withdraw(double amount)
+        {
+            var a = sim.AccountOf(sim.Player);
+            amount = Math.Min(Math.Floor(amount), Math.Floor(a.savings));
+            if (amount <= 0) { amount = a.savings; if (amount <= 0) return false; }
+            a.savings = MathUtil.Round2(a.savings - amount);
+            a.balance = MathUtil.Round2(a.balance + amount);
+            return true;
+        }
+
+        public float SavingsYearlyYield => Eco.interestRate * Cfg.savingsSpread;
+
+        // ------------------------------------------------------------------ monthly
+
+        public static string PhaseName(int phase) => phase == 0 ? "Expansão" : phase == 2 ? "Recessão" : "Estabilidade";
+
+        public void MacroTick(long day)
+        {
+            var e = Eco;
+            var rng = sim.Rng;
+            e.phaseMonthsLeft--;
+            if (e.phaseMonthsLeft <= 0)
+            {
+                int old = e.phase;
+                float r = rng.Value();
+                if (e.phase == 1) e.phase = r < 0.45f ? 0 : (r < 0.72f ? 2 : 1);
+                else if (e.phase == 0) e.phase = r < 0.68f ? 1 : 2;
+                else e.phase = r < 0.75f ? 1 : 0;
+                e.phaseMonthsLeft = e.phase == 2 ? rng.Range(5, 12) : rng.Range(8, 20);
+                if (e.phase != old)
+                {
+                    string title = e.phase == 0 ? "Economia aquece" : e.phase == 2 ? "País entra em recessão" : "Economia se estabiliza";
+                    string body = e.phase == 0 ? "Empresas voltam a contratar e os salários tendem a subir acima da inflação."
+                        : e.phase == 2 ? "Vendas caem, demissões aumentam e as vagas ficam mais disputadas."
+                        : "Indicadores voltam ao normal após período de turbulência.";
+                    sim.phone.AddNews(title, body);
+                    sim.Log(LogKind.Economy, title + ". " + body, e.phase == 2);
+                }
+            }
+            float tGrowth = e.phase == 0 ? 0.045f : e.phase == 2 ? -0.03f : 0.02f;
+            float tInfl = e.phase == 0 ? 0.062f : e.phase == 2 ? 0.035f : 0.042f;
+            float tUnemp = e.phase == 0 ? 0.06f : e.phase == 2 ? 0.14f : 0.09f;
+            e.growth = MathUtil.Lerp(e.growth, tGrowth, 0.25f) + rng.Noise(0.004f);
+            e.inflation = MathUtil.Clamp(MathUtil.Lerp(e.inflation, tInfl, 0.2f) + rng.Noise(0.004f), 0.01f, 0.18f);
+            e.unemployment = MathUtil.Clamp(MathUtil.Lerp(e.unemployment, tUnemp, 0.15f) + rng.Noise(0.003f), 0.03f, 0.25f);
+            float tRate = MathUtil.Clamp(e.inflation + 0.045f + (e.phase == 0 ? 0.01f : e.phase == 2 ? -0.01f : 0f), 0.02f, 0.25f);
+            e.interestRate = MathUtil.Lerp(e.interestRate, tRate, 0.2f);
+            e.priceIndex *= 1.0 + e.inflation / 12.0;
+            // Nominal wages follow inflation plus half of real growth: in recessions real wages fall.
+            e.wageIndex *= 1.0 + (e.inflation + e.growth * 0.5) / 12.0;
+
+            if (GameCalendar.MonthOf(day) == 1)
+                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".");
+        }
+
+        public static string Pct(float v) => (v * 100f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + "%";
+
+        /// <summary>Pensions and informal income (odd jobs paid by the rest of the city).</summary>
+        public void PublicTransfers(long day)
+        {
+            foreach (var c in sim.state.characters)
+            {
+                if (!c.alive) continue;
+                if (c.retired) Transfer(Eco.treasuryAccountId, c.accountId, Wage(Cfg.pension), "Aposentadoria");
+                if (c.informalIncome > 0 && c.job == null && !c.retired)
+                {
+                    float factor = (Eco.phase == 2 ? 0.7f : 1f) * sim.Rng.Range(0.6f, 1.25f);
+                    Transfer(Eco.worldAccountId, c.accountId, Wage(c.informalIncome * factor), "Bicos");
+                }
+            }
+        }
+
+        public void HouseholdBills(long day)
+        {
+            var player = sim.Player;
+            foreach (var h in sim.state.households)
+            {
+                int members = 0;
+                foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) members++; }
+                if (members == 0) continue;
+                bool isPlayers = h.accountId == player.accountId;
+                double unpaid = 0;
+
+                // 1. Rent
+                if (h.rent > 0)
+                {
+                    double rent = Price(h.rent);
+                    var landlord = sim.BusinessAt("imobiliaria");
+                    double paid = TransferUpTo(h.accountId, landlord != null ? landlord.accountId : Eco.worldAccountId, rent, "Aluguel");
+                    if (landlord != null) landlord.monthRevenue += paid;
+                    unpaid += rent - paid;
+                }
+                // 2. Groceries: restock the pantry up to one month of meals.
+                float target = members * 3 * GameCalendar.DaysPerMonth;
+                float missing = Math.Max(0, target - h.foodStock);
+                if (missing > 0)
+                {
+                    double mealPrice = Cfg.mealCost * Eco.priceIndex * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
+                    var market = sim.BusinessAt("supermarket");
+                    double paid = TransferUpTo(h.accountId, market != null ? market.accountId : Eco.worldAccountId, missing * mealPrice, "Compras do mês");
+                    if (market != null) market.monthRevenue += paid;
+                    h.foodStock += (float)(paid / mealPrice);
+                }
+                // 3. Utilities
+                double util = Price(Cfg.utilitiesPerPerson * members);
+                double utilPaid = TransferUpTo(h.accountId, Eco.treasuryAccountId, util, "Água e luz");
+                unpaid += util - utilPaid;
+                // 4. Old debt, then local leisure with what is left over a small reserve.
+                if (h.debt > 0)
+                {
+                    double pd = TransferUpTo(h.accountId, Eco.treasuryAccountId, h.debt, "Contas atrasadas");
+                    h.debt = MathUtil.Round2(h.debt - pd);
+                }
+                var acc = sim.GetAccount(h.accountId);
+                if (!isPlayers && acc != null && acc.balance > Price(400))
+                {
+                    double leisure = (acc.balance - Price(400)) * Cfg.leisureShare;
+                    string[] spots = { "bazar", "lanchonete", "loja_centro", "restaurante_centro" };
+                    var spot = sim.BusinessAt(spots[(int)((day / GameCalendar.DaysPerMonth + Rng.StableHash(h.id)) & 3)]);
+                    if (spot != null && Transfer(h.accountId, spot.accountId, leisure, "Lazer")) spot.monthRevenue += leisure;
+                }
+
+                if (unpaid > 0.5)
+                {
+                    h.debt = MathUtil.Round2(h.debt + unpaid);
+                    h.monthsInArrears++;
+                    if (h.id == player.householdId)
+                        sim.Log(LogKind.Money, "Faltou dinheiro em casa: " + GameCalendar.Money(unpaid) + " em contas ficaram atrasadas.", true);
+                }
+                else if (h.debt <= 0) h.monthsInArrears = 0;
+
+                // 5. Allowance for the player while a dependent child.
+                if (h.id == player.householdId && !isPlayers && player.alive)
+                {
+                    int age = player.AgeYears(day);
+                    var list = Cfg.allowanceByAge;
+                    if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(250) && h.debt <= 0)
+                        if (Transfer(h.accountId, player.accountId, Price(list[age]), "Mesada"))
+                            sim.Log(LogKind.Money, "Você recebeu a mesada: " + GameCalendar.Money(Price(list[age])) + ".");
+                }
+            }
+        }
+
+        /// <summary>The bank pays interest on savings out of its own account.</summary>
+        public void SavingsInterest(long day)
+        {
+            var bank = sim.BusinessAt("banco");
+            double monthly = SavingsYearlyYield / 12.0;
+            foreach (var a in sim.state.accounts)
+            {
+                if (a.savings <= 0) continue;
+                double interest = MathUtil.Round2(a.savings * monthly);
+                if (interest <= 0) continue;
+                var payer = bank != null ? sim.GetAccount(bank.accountId) : World;
+                if (payer.balance < interest) payer = World;
+                payer.balance = MathUtil.Round2(payer.balance - interest);
+                a.savings = MathUtil.Round2(a.savings + interest);
+                if (bank != null && payer.id == bank.accountId) bank.monthCosts += interest;
+                if (a.id == sim.Player.accountId)
+                {
+                    playerIncome += interest;
+                    sim.Log(LogKind.Money, "Sua poupança rendeu " + GameCalendar.Money(interest) + ".");
+                }
+            }
+        }
+    }
+}

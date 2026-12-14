@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    /// <summary>
+    /// Executes data-defined activities (sleep, eat, study, play, exercise...). An activity consumes simulated time,
+    /// not real time: eight hours of sleep are a short animation followed by a clock jump.
+    /// </summary>
+    public class ActivitySystem
+    {
+        readonly Simulation sim;
+        public ActivitySystem(Simulation sim) { this.sim = sim; }
+
+        public ActivityDef Get(string id) => sim.content.activities.TryGetValue(id, out var a) ? a : null;
+
+        public bool CanPerform(ActivityDef a, out string reason, string placeId = null)
+        {
+            reason = "";
+            var p = sim.Player;
+            int age = sim.PlayerAge;
+            if (age < a.minAge) { reason = "A partir de " + a.minAge + " anos"; return false; }
+            if (age > a.maxAge) { reason = "Você já passou dessa fase"; return false; }
+            if (a.requiresItem != "" && !p.HasItem(a.requiresItem))
+            {
+                reason = "Precisa de: " + (sim.content.items.TryGetValue(a.requiresItem, out var it) ? it.name : a.requiresItem);
+                return false;
+            }
+            int hour = GameCalendar.MinuteOfDay(sim.Now) / 60;
+            if (a.openFrom >= 0 && (hour < a.openFrom || hour >= a.openTo)) { reason = "Disponível das " + a.openFrom + "h às " + a.openTo + "h"; return false; }
+            if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost)) { reason = "Custa " + GameCalendar.Money(sim.economy.Price(a.cost)); return false; }
+            if (a.special == "meal")
+            {
+                var h = sim.HouseholdOf(p);
+                if (h == null || h.foodStock < 1) { reason = "Não há comida em casa"; return false; }
+                if (p.needs.satiety > 92) { reason = "Você está sem fome"; return false; }
+            }
+            if (a.special == "sleep" && a.minutes >= 240 && p.needs.energy > 85) { reason = "Você está sem sono"; return false; }
+            if (!a.restful && a.special != "meal" && a.special != "shower" && p.needs.energy < 6) { reason = "Você está exausto"; return false; }
+            return true;
+        }
+
+        public int ManualMinutes(ActivityDef a)
+        {
+            if (a.special == "sleep" && a.minutes >= 240)
+            {
+                int mod = GameCalendar.MinuteOfDay(sim.Now);
+                // At night you sleep until 06:00; during the day, a full sleep.
+                if (mod >= 19 * 60) return Math.Max(180, GameCalendar.MinutesPerDay - mod + 6 * 60);
+                if (mod < 5 * 60) return Math.Max(120, 6 * 60 - mod);
+            }
+            return a.minutes;
+        }
+
+        public ActionResult PerformManual(ActivityDef a, string placeId = null)
+        {
+            if (!CanPerform(a, out string reason, placeId)) return ActionResult.Fail(reason);
+            var snap = Snapshot.Take(sim);
+            int minutes = ManualMinutes(a);
+            if (!Perform(a, minutes, placeId)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
+            var r = ActionResult.Ok(a.name + " — " + GameCalendar.FormatDuration(minutes));
+            r.deltas = snap.Diff(sim);
+            return r;
+        }
+
+        /// <summary>Core execution shared by manual interactions and the automated routine.</summary>
+        public bool Perform(ActivityDef a, int minutes, string placeId = null)
+        {
+            if (minutes <= 0) return true;
+            var p = sim.Player;
+            if (a.special == "meal") return Meal(p, false);
+            float scale = minutes / (float)Math.Max(1, a.minutes);
+            float h = minutes / 60f;
+            if (a.cost > 0 && !sim.economy.PlayerPay(sim.economy.Price(a.cost * scale), placeId, a.name)) return false;
+
+            sim.time.Advance(minutes, a);
+            if (!p.alive) return true;
+
+            foreach (var kv in a.gains)
+            {
+                if (Array.IndexOf(Attributes.Keys, kv.Key) >= 0) p.attr.Add(kv.Key, kv.Value * h);
+                else p.AddSkill(kv.Key, kv.Value * h);
+            }
+            if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
+
+            switch (a.special)
+            {
+                case "study": sim.education.OnStudy(p, minutes); break;
+                case "play":
+                    sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.5f * h);
+                    if (p.HasItem("bola")) p.needs.Add("happiness", 1.5f * h);
+                    break;
+                case "social": sim.relationships.PassiveContact("friend", 0.8f * h); break;
+                case "family": sim.relationships.FamilyReaction(0.6f * h); break;
+                case "content":
+                {
+                    float followers = sim.state.meta.Stat("followers");
+                    float gain = (2f + p.attr.creativity * 0.15f + p.attr.charisma * 0.1f + p.Skill("midia") * 0.3f)
+                                 * (float)Math.Sqrt(1f + followers / 4000f) * sim.Rng.Range(0.6f, 1.5f) * h;
+                    sim.state.meta.AddStat("followers", (float)Math.Round(gain));
+                    sim.state.meta.stats["postedThisMonth"] = 1;
+                    sim.career.UpdateInfluencer();
+                    break;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Eats a meal: from the pantry at home when available, otherwise buys a snack.</summary>
+        public bool Meal(CharacterState p, bool allowSnack)
+        {
+            var h = sim.HouseholdOf(p);
+            if (h != null && h.foodStock >= 1)
+            {
+                h.foodStock -= 1;
+                sim.time.Advance(30, Get("eat_home"));
+                p.needs.Add("satiety", 45);
+                p.needs.Add("happiness", 1);
+                return true;
+            }
+            if (allowSnack && sim.content.items.TryGetValue("lanche", out var snack))
+            {
+                double price = sim.economy.Price(snack.price);
+                if (sim.economy.PlayerPay(price, "supermarket", snack.name))
+                {
+                    sim.time.Advance(15, Get("eat_home"));
+                    foreach (var kv in snack.needs) p.needs.Add(kv.Key, kv.Value);
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+}

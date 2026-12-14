@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    public enum LogKind { Info, Money, Education, Career, Social, Health, Economy, Life }
+
+    public class LogEntry
+    {
+        public long minute;
+        public LogKind kind;
+        public string text;
+        public bool important;
+    }
+
+    public class Txn
+    {
+        public long day;
+        public double amount;
+        public string memo;
+    }
+
+    public class AccountState
+    {
+        public string id;
+        /// <summary>"character", "household", "business", "treasury", "world".</summary>
+        public string ownerKind;
+        public string ownerId;
+        public string name;
+        public double balance;
+        public double savings;
+        public List<Txn> statement = new List<Txn>();
+    }
+
+    public class HouseholdState
+    {
+        public string id;
+        public string name;
+        public List<string> memberIds = new List<string>();
+        public string accountId;
+        public string homePlaceId;
+        public double rent;
+        public float foodStock;           // meals available at home
+        public List<string> upgrades = new List<string>();
+        public double debt;               // unpaid bills
+        public int monthsInArrears;
+    }
+
+    public class BusinessState
+    {
+        public string id;
+        public string placeId;
+        public string name;
+        public string accountId;
+        /// <summary>Character id, "gov" (public institution) or "corp" (anonymous shareholders).</summary>
+        public string ownerId = "corp";
+        public List<string> employeeIds = new List<string>();
+        public double monthRevenue, monthCosts;
+        public double lastRevenue, lastCosts, lastProfit;
+        public double trailingProfit;     // smoothed monthly profit, used for valuation
+        public float quality = 1f;        // affected by managerial decisions
+    }
+
+    public class EconomyState
+    {
+        public double priceIndex = 1.0;
+        public double wageIndex = 1.0;
+        public float unemployment = 0.09f;
+        public float interestRate = 0.10f;   // yearly
+        public float inflation = 0.045f;     // yearly, current pace
+        public float growth = 0.02f;         // yearly
+        /// <summary>0 = expansion, 1 = stable, 2 = recession.</summary>
+        public int phase = 1;
+        public int phaseMonthsLeft = 10;
+        public string treasuryAccountId;
+        public string worldAccountId;
+    }
+
+    public class RoutineState
+    {
+        /// <summary>7 days x 4 periods (index = weekday * 4 + period). Activity ids.</summary>
+        public List<string> slots = new List<string>();
+    }
+
+    public class PendingEvent
+    {
+        public string eventId;
+        public string npcId;
+        public long day;
+    }
+
+    public class EventsState
+    {
+        public PendingEvent pending;
+        public Dictionary<string, long> lastFired = new Dictionary<string, long>();
+    }
+
+    public class PhoneMessage
+    {
+        public long day;
+        public string fromId;
+        public string from;
+        public string text;
+        public bool read;
+    }
+
+    public class NewsItem
+    {
+        public long day;
+        public string title;
+        public string body;
+    }
+
+    public class PhoneState
+    {
+        public List<PhoneMessage> messages = new List<PhoneMessage>();
+        public List<NewsItem> news = new List<NewsItem>();
+    }
+
+    public class PlayerMeta
+    {
+        public Dictionary<string, float> stats = new Dictionary<string, float>();
+        public Dictionary<string, long> cooldowns = new Dictionary<string, long>();
+        public bool gameOver;
+        public string causeOfDeath = "";
+        public string locationPlaceId = "";
+        public float posX, posZ;
+        public bool hasPos;
+
+        public float Stat(string key) => stats.TryGetValue(key, out var v) ? v : 0f;
+        public void AddStat(string key, float d) => stats[key] = Stat(key) + d;
+    }
+
+    /// <summary>Root of all mutable state of a playthrough. Everything here is serialized by the SaveSystem.</summary>
+    public class GameState
+    {
+        public int version = 1;
+        public long clock;
+        public Rng rng = new Rng();
+        public int nextId = 1;
+        public string playerId;
+        public List<CharacterState> characters = new List<CharacterState>();
+        public List<HouseholdState> households = new List<HouseholdState>();
+        public List<BusinessState> businesses = new List<BusinessState>();
+        public List<AccountState> accounts = new List<AccountState>();
+        public EconomyState economy = new EconomyState();
+        public RoutineState routine = new RoutineState();
+        public EventsState events = new EventsState();
+        public PhoneState phone = new PhoneState();
+        public PlayerMeta meta = new PlayerMeta();
+        public List<LogEntry> log = new List<LogEntry>();
+    }
+}

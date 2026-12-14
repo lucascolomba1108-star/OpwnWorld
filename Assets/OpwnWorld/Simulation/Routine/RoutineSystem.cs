@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    public class Obligation
+    {
+        public string kind;        // school | course | work
+        public string label;
+        public int startMin, endMin;
+    }
+
+    /// <summary>
+    /// Weekly routine: 7 days x 4 periods. Obligations (school, work, course) take precedence in their periods; the rest
+    /// follows what the player scheduled. The same executor runs a single afternoon or ten years of life,
+    /// always respecting money, opening hours and physical needs.
+    /// </summary>
+    public class RoutineSystem
+    {
+        readonly Simulation sim;
+        public RoutineSystem(Simulation sim) { this.sim = sim; }
+
+        List<string> Slots => sim.state.routine.slots;
+
+        public void ApplyDefaults()
+        {
+            int age = sim.PlayerAge;
+            string fun = age < 13 ? "play_plaza" : "hangout";
+            Slots.Clear();
+            for (int d = 0; d < 7; d++)
+            {
+                bool weekend = d >= 5;
+                Slots.Add(weekend ? (age < 13 ? fun : "rest") : "rest");                 // morning
+                Slots.Add(weekend ? fun : (age < 18 ? fun : "rest"));                     // afternoon
+                Slots.Add(!weekend && age >= 13 && age < 18 ? "study_home" : "rest");     // evening
+                Slots.Add("sleep");                                                       // night
+            }
+        }
+
+        /// <summary>Swaps activities the player has outgrown for the closest equivalent.</summary>
+        public void OnBirthday(int age)
+        {
+            for (int i = 0; i < Slots.Count; i++)
+            {
+                var a = sim.activities.Get(Slots[i]);
+                if (a == null || age > a.maxAge || age < a.minAge) Slots[i] = a != null && a.special == "play" ? "hangout" : "rest";
+            }
+        }
+
+        public string GetSlot(int weekday, DayPeriod period) => Slots[weekday * 4 + (int)period];
+
+        public void SetSlot(int weekday, DayPeriod period, string activityId)
+        {
+            if (sim.activities.Get(activityId) != null) Slots[weekday * 4 + (int)period] = activityId;
+        }
+
+        public List<ActivityDef> Options()
+        {
+            var list = new List<ActivityDef>();
+            int age = sim.PlayerAge;
+            foreach (var a in sim.content.activityList)
+                if (a.routine && age >= a.minAge && age <= a.maxAge) list.Add(a);
+            return list;
+        }
+
+        public Obligation GetObligation(long day, DayPeriod period)
+        {
+            var p = sim.Player;
+            bool weekday = GameCalendar.Weekday(day) < 5;
+            if (period == DayPeriod.Morning && p.education.InBasicSchool && sim.education.IsSchoolDay(day))
+                return new Obligation { kind = "school", label = "Escola", startMin = EducationSystem.ClassStart, endMin = EducationSystem.ClassEnd };
+            if (period == DayPeriod.Evening && p.education.InCourse && sim.education.IsSchoolDay(day))
+                return new Obligation { kind = "course", label = "Curso", startMin = EducationSystem.CourseStart, endMin = EducationSystem.CourseEnd };
+            if (weekday && sim.career.HasShiftJob(p))
+            {
+                if (period == DayPeriod.Morning && !p.job.partTime)
+                    return new Obligation { kind = "work", label = "Trabalho", startMin = CareerSystem.FullStart, endMin = 12 * 60 };
+                if (period == DayPeriod.Afternoon)
+                    return new Obligation { kind = "work", label = "Trabalho", startMin = 13 * 60, endMin = CareerSystem.ShiftEnd };
+            }
+            return null;
+        }
+
+        /// <summary>Label of what will happen in a period (obligation or scheduled activity).</summary>
+        public string Describe(long day, DayPeriod period)
+        {
+            var ob = GetObligation(day, period);
+            if (ob != null) return ob.label;
+            var a = sim.activities.Get(GetSlot(GameCalendar.Weekday(day), period));
+            return a != null ? a.name : "—";
+        }
+
+        /// <summary>Lives the routine automatically until the target minute, a pending decision or the end of the game.</summary>
+        public void RunUntil(long target)
+        {
+            int guard = 0;
+            while (sim.Now < target && !sim.state.meta.gameOver && !sim.events.HasPending && guard++ < 200000)
+                RunBlock(Math.Min(GameCalendar.PeriodEnd(sim.Now), target));
+        }
+
+        void RunBlock(long blockEnd)
+        {
+            var p = sim.Player;
+            long day = sim.Today;
+            long dayStart = day * GameCalendar.MinutesPerDay;
+            var period = GameCalendar.PeriodOf(GameCalendar.MinuteOfDay(sim.Now));
+            var rest = sim.activities.Get("rest");
+
+            if (period != DayPeriod.Night) Maintenance(blockEnd);
+
+            var ob = period == DayPeriod.Night ? null : GetObligation(day, period);
+            bool unfit = p.needs.energy < 8 || p.needs.health < 20;
+            if (ob != null && !unfit)
+            {
+                long start = dayStart + ob.startMin, end = Math.Min(dayStart + ob.endMin, blockEnd);
+                if (sim.Now < start && start < blockEnd) sim.time.Advance((int)(start - sim.Now), rest);
+                if (sim.Now >= start && sim.Now < end)
+                {
+                    int minutes = (int)(end - sim.Now);
+                    if (ob.kind == "school") sim.education.ClassBlock(minutes);
+                    else if (ob.kind == "course") { if (PayFare()) sim.education.CourseBlock(minutes); }
+                    else if (ob.kind == "work")
+                    {
+                        // Commuting to another district costs the bus fare once a day (if broke, the worker walks).
+                        var biz = sim.GetBusiness(p.job.businessId);
+                        if (biz != null && p.job.monthMinutesToday == 0 && sim.content.places.TryGetValue(biz.placeId, out var wp) && wp.offMap) PayFare();
+                        sim.career.WorkBlock(minutes);
+                    }
+                }
+                if (sim.Now < blockEnd && !sim.state.meta.gameOver) sim.time.Advance((int)(blockEnd - sim.Now), rest);
+                return;
+            }
+
+            int remaining = (int)(blockEnd - sim.Now);
+            if (remaining <= 0) return;
+            var act = sim.activities.Get(GetSlot(GameCalendar.Weekday(day), period)) ?? rest;
+            if (unfit || (p.needs.energy < 14 && !act.restful)) act = period == DayPeriod.Night ? sim.activities.Get("sleep") : rest;
+            else if (!Allowed(act)) act = rest;
+            if (!sim.activities.Perform(act, remaining) && sim.Now < blockEnd) sim.time.Advance((int)(blockEnd - sim.Now), rest);
+        }
+
+        /// <summary>Routine version of the requirement check: ignores opening hours, keeps age, items and money.</summary>
+        bool Allowed(ActivityDef a)
+        {
+            int age = sim.PlayerAge;
+            if (age < a.minAge || age > a.maxAge) return false;
+            if (a.requiresItem != "" && !sim.Player.HasItem(a.requiresItem)) return false;
+            if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost) * 4) return false;
+            return true;
+        }
+
+        void Maintenance(long blockEnd)
+        {
+            var p = sim.Player;
+            if (p.needs.satiety < 70 && blockEnd - sim.Now >= 40)
+            {
+                if (!sim.activities.Meal(p, true))
+                {
+                    var cd = sim.state.meta.cooldowns;
+                    if (!cd.TryGetValue("nofood", out long last) || sim.Today - last >= 7)
+                    {
+                        cd["nofood"] = sim.Today;
+                        sim.Log(LogKind.Health, "Não há comida em casa nem dinheiro para comer fora. Você está passando fome.", true);
+                    }
+                }
+            }
+            if (p.needs.hygiene < 45 && blockEnd - sim.Now >= 20) sim.activities.Perform(sim.activities.Get("shower"), 15);
+        }
+
+        bool PayFare()
+        {
+            double fare = sim.economy.Price(sim.content.economy.busFare * 2);
+            return sim.economy.Transfer(sim.Player.accountId, sim.state.economy.treasuryAccountId, fare, "Ônibus");
+        }
+    }
+}

@@ -1,0 +1,222 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    public class PlacedObject
+    {
+        public string placeId, type, id, owner;
+        public bool work;
+        public int x, z, w, d;          // absolute cell rect
+        public float standX, standZ;    // walkable spot next to it
+        public float CenterX => x + w * 0.5f;
+        public float CenterZ => z + d * 0.5f;
+    }
+
+    /// <summary>
+    /// Spatial queries over the static layout: navigation grid, doors, interaction spots and which place a position belongs to.
+    /// Built from data; shared by the simulation (travel, schedules) and the visual layer (movement).
+    /// </summary>
+    public class WorldMap
+    {
+        public const int CostSidewalk = 8, CostDefault = 10, CostGrass = 12, CostRoad = 24;
+
+        public readonly WorldLayoutDef layout;
+        public readonly NavGrid grid;
+        public readonly List<PlacedObject> objects = new List<PlacedObject>();
+        readonly Dictionary<string, BuildingDef> buildings = new Dictionary<string, BuildingDef>();
+        readonly Dictionary<string, AreaDef> areas = new Dictionary<string, AreaDef>();
+        readonly string[] placeAt;
+
+        public WorldMap(WorldLayoutDef layout)
+        {
+            this.layout = layout;
+            grid = new NavGrid(layout.width, layout.depth);
+            placeAt = new string[layout.width * layout.depth];
+            grid.Fill(0, 0, layout.width, layout.depth, CostGrass);
+            foreach (var z in layout.zones)
+            {
+                int c = z.kind == "road" || z.kind == "parking" ? CostRoad : z.kind == "sidewalk" || z.kind == "plaza" || z.kind == "crosswalk" ? CostSidewalk : CostDefault;
+                grid.Fill(z.x, z.z, z.w, z.d, c);
+            }
+            foreach (var a in layout.areas)
+            {
+                areas[a.placeId] = a;
+                Mark(a.x, a.z, a.w, a.d, a.placeId);
+            }
+            foreach (var b in layout.buildings)
+            {
+                buildings[b.placeId] = b;
+                grid.Fill(b.x, b.z, b.w, b.d, 0);
+                grid.Fill(b.x + 1, b.z + 1, b.w - 2, b.d - 2, CostDefault);
+                foreach (var cell in DoorCells(b)) grid.SetCost(cell.Key, cell.Value, CostSidewalk);
+                Mark(b.x, b.z, b.w, b.d, b.placeId);
+            }
+            foreach (var p in layout.props)
+                if (p.solid) grid.SetCost((int)Math.Floor(p.x), (int)Math.Floor(p.z), 0);
+            foreach (var b in layout.buildings)
+                foreach (var o in b.objects)
+                {
+                    grid.Fill(b.x + o.x, b.z + o.z, o.w, o.d, 0);
+                    objects.Add(new PlacedObject { placeId = b.placeId, type = o.type, id = o.id, owner = o.owner, work = o.work, x = b.x + o.x, z = b.z + o.z, w = o.w, d = o.d });
+                }
+            foreach (var p in layout.props)
+                if (p.placeId != "")
+                    objects.Add(new PlacedObject { placeId = p.placeId, type = p.type, id = p.id, owner = "", x = (int)Math.Floor(p.x), z = (int)Math.Floor(p.z), w = 1, d = 1 });
+            foreach (var o in objects) ComputeStand(o);
+        }
+
+        void Mark(int x, int z, int w, int d, string placeId)
+        {
+            for (int j = z; j < z + d; j++)
+                for (int i = x; i < x + w; i++)
+                    if (grid.InBounds(i, j)) placeAt[j * layout.width + i] = placeId;
+        }
+
+        static List<KeyValuePair<int, int>> DoorCells(BuildingDef b)
+        {
+            var list = new List<KeyValuePair<int, int>>();
+            for (int k = 0; k < Math.Max(1, b.door.width); k++)
+            {
+                switch (b.door.side)
+                {
+                    case "W": list.Add(new KeyValuePair<int, int>(b.x, b.z + b.door.offset + k)); break;
+                    case "N": list.Add(new KeyValuePair<int, int>(b.x + b.door.offset + k, b.z + b.d - 1)); break;
+                    case "E": list.Add(new KeyValuePair<int, int>(b.x + b.w - 1, b.z + b.door.offset + k)); break;
+                    default: list.Add(new KeyValuePair<int, int>(b.x + b.door.offset + k, b.z)); break;
+                }
+            }
+            return list;
+        }
+
+        void ComputeStand(PlacedObject o)
+        {
+            // Prefer the free neighbour cell closest to the object's centre, inside the same place when possible.
+            float best = float.MaxValue;
+            o.standX = o.CenterX; o.standZ = o.CenterZ;
+            for (int j = o.z - 1; j <= o.z + o.d; j++)
+                for (int i = o.x - 1; i <= o.x + o.w; i++)
+                {
+                    bool inside = i >= o.x && i < o.x + o.w && j >= o.z && j < o.z + o.d;
+                    bool corner = (i < o.x || i >= o.x + o.w) && (j < o.z || j >= o.z + o.d);
+                    if (inside || corner || !grid.Walkable(i, j)) continue;
+                    float dx = i + 0.5f - o.CenterX, dz = j + 0.5f - o.CenterZ;
+                    float score = dx * dx + dz * dz + (PlaceAt(i + 0.5f, j + 0.5f) == o.placeId ? 0 : 4)
+                                  + (j < o.z ? -0.2f : 0);   // slight preference for standing on the camera side
+                    if (score < best) { best = score; o.standX = i + 0.5f; o.standZ = j + 0.5f; }
+                }
+        }
+
+        public bool IsOnMap(string placeId) => placeId != null && (buildings.ContainsKey(placeId) || areas.ContainsKey(placeId));
+        public BuildingDef Building(string placeId) => placeId != null && buildings.TryGetValue(placeId, out var b) ? b : null;
+        public AreaDef Area(string placeId) => placeId != null && areas.TryGetValue(placeId, out var a) ? a : null;
+
+        /// <summary>Place whose footprint contains the position (building interior or open area), or null.</summary>
+        public string PlaceAt(float x, float z)
+        {
+            int i = (int)Math.Floor(x), j = (int)Math.Floor(z);
+            return grid.InBounds(i, j) ? placeAt[j * layout.width + i] : null;
+        }
+
+        /// <summary>True when the position is inside a building (not an open area).</summary>
+        public bool IsIndoors(float x, float z)
+        {
+            string p = PlaceAt(x, z);
+            return p != null && buildings.ContainsKey(p);
+        }
+
+        /// <summary>Spot just inside the door of a building, or the centre of an open area.</summary>
+        public NavPoint Entry(string placeId)
+        {
+            var b = Building(placeId);
+            if (b != null)
+            {
+                var door = DoorCells(b)[0];
+                int x = door.Key, z = door.Value;
+                switch (b.door.side)
+                {
+                    case "W": x++; break;
+                    case "N": z--; break;
+                    case "E": x--; break;
+                    default: z++; break;
+                }
+                grid.NearestWalkable(ref x, ref z, 3);
+                return new NavPoint(x + 0.5f, z + 0.5f);
+            }
+            var a = Area(placeId);
+            if (a != null)
+            {
+                int x = a.x + a.w / 2, z = a.z + a.d / 2;
+                grid.NearestWalkable(ref x, ref z, 4);
+                return new NavPoint(x + 0.5f, z + 0.5f);
+            }
+            return new NavPoint(layout.spawnX, layout.spawnZ);
+        }
+
+        /// <summary>Spot just outside the door.</summary>
+        public NavPoint Outside(string placeId)
+        {
+            var b = Building(placeId);
+            if (b == null) return Entry(placeId);
+            var door = DoorCells(b)[0];
+            int x = door.Key, z = door.Value;
+            switch (b.door.side)
+            {
+                case "W": x--; break;
+                case "N": z++; break;
+                case "E": x++; break;
+                default: z--; break;
+            }
+            grid.NearestWalkable(ref x, ref z, 3);
+            return new NavPoint(x + 0.5f, z + 0.5f);
+        }
+
+        public List<PlacedObject> ObjectsIn(string placeId)
+        {
+            var list = new List<PlacedObject>();
+            foreach (var o in objects) if (o.placeId == placeId) list.Add(o);
+            return list;
+        }
+
+        public PlacedObject FindObject(string placeId, string type, string owner = null)
+        {
+            PlacedObject fallback = null;
+            foreach (var o in objects)
+            {
+                if (o.placeId != placeId || o.type != type) continue;
+                if (owner == null || o.owner == owner) return o;
+                if (fallback == null) fallback = o;
+            }
+            return fallback;
+        }
+
+        public bool HasObjectType(string placeId, string type)
+        {
+            foreach (var o in objects) if (o.placeId == placeId && o.type == type) return true;
+            return false;
+        }
+
+        /// <summary>A walkable cell inside a place, stable for a given seed (used to scatter NPCs).</summary>
+        public NavPoint RandomSpot(string placeId, long seed)
+        {
+            int x0, z0, w, d;
+            var b = Building(placeId);
+            if (b != null) { x0 = b.x + 1; z0 = b.z + 1; w = b.w - 2; d = b.d - 2; }
+            else
+            {
+                var a = Area(placeId);
+                if (a == null) return Entry(placeId);
+                x0 = a.x; z0 = a.z; w = a.w; d = a.d;
+            }
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                int x = x0 + (int)(Rng.Hash01(seed, attempt * 2) * w);
+                int z = z0 + (int)(Rng.Hash01(seed, attempt * 2 + 1) * d);
+                if (grid.Walkable(x, z)) return new NavPoint(x + 0.5f, z + 0.5f);
+            }
+            return Entry(placeId);
+        }
+
+        public List<NavPoint> FindPath(float sx, float sz, float tx, float tz) => grid.FindPath(sx, sz, tx, tz);
+    }
+}

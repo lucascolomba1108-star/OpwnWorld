@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    /// <summary>
+    /// Establishments as economic agents: revenue from customers, costs with staff and suppliers, taxes and profit.
+    /// A business can be owned by a character (including the player), by the government or by anonymous shareholders.
+    /// </summary>
+    public class BusinessSystem
+    {
+        readonly Simulation sim;
+        public BusinessSystem(Simulation sim) { this.sim = sim; }
+
+        EconomyState Eco => sim.state.economy;
+
+        public BusinessState Create(PlaceDef place, PlaceTypeDef type)
+        {
+            var b = new BusinessState { id = "biz_" + place.id, placeId = place.id, name = place.name, ownerId = type.publicFunded ? "gov" : "corp" };
+            sim.Register(b);
+            // Opening cash is capital injected by the owners (treasury for public institutions, the world for private ones).
+            var acc = sim.economy.CreateAccount("business", b.id, place.name, 0);
+            b.accountId = acc.id;
+            sim.economy.Transfer(type.publicFunded ? Eco.treasuryAccountId : Eco.worldAccountId, acc.id, type.startCash, "Capital inicial");
+            return b;
+        }
+
+        public double WageBill(BusinessState b)
+        {
+            double total = 0;
+            foreach (var id in b.employeeIds)
+            {
+                var c = sim.GetCharacter(id);
+                if (c?.job != null) total += sim.career.MonthlyGross(c);
+            }
+            return total;
+        }
+
+        /// <summary>Customers from the rest of the city (the world account) and public funding.</summary>
+        public void CollectRevenue(long day)
+        {
+            foreach (var b in sim.state.businesses)
+            {
+                var type = sim.content.TypeOf(b.placeId);
+                if (type == null) continue;
+                if (type.publicFunded)
+                {
+                    double budget = Math.Round(WageBill(b) * 1.12 + sim.economy.Price(type.externalRevenue));
+                    sim.economy.Transfer(Eco.treasuryAccountId, b.accountId, budget, "Orçamento público");
+                    b.monthRevenue += budget;
+                    continue;
+                }
+                double rev = type.externalRevenue * Eco.priceIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
+                rev = Math.Round(rev);
+                sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
+                b.monthRevenue += rev;
+            }
+        }
+
+        /// <summary>After payroll: suppliers, taxes, profit distribution and month rollover.</summary>
+        public void Settle(long day)
+        {
+            foreach (var b in sim.state.businesses)
+            {
+                var type = sim.content.TypeOf(b.placeId);
+                if (type == null) continue;
+                var acc = sim.GetAccount(b.accountId);
+                double supplies = type.publicFunded ? 0 : Math.Round(b.monthRevenue * type.supplyRatio);
+                supplies = sim.economy.TransferUpTo(b.accountId, Eco.worldAccountId, supplies, "Fornecedores");
+                b.monthCosts += supplies;
+                double profit = b.monthRevenue - b.monthCosts;
+                if (!type.publicFunded && profit > 0)
+                {
+                    double tax = sim.economy.TransferUpTo(b.accountId, Eco.treasuryAccountId, profit * sim.content.economy.businessTaxRate, "Impostos");
+                    profit -= tax;
+                    b.monthCosts += tax;
+                }
+                var owner = sim.GetCharacter(b.ownerId);
+                if (owner != null && owner.alive && profit > 0)
+                {
+                    double payout = sim.economy.TransferUpTo(b.accountId, owner.accountId, profit * 0.7, "Lucro: " + b.name);
+                    if (owner == sim.Player && payout > 0)
+                        sim.Log(LogKind.Money, b.name + " distribuiu " + GameCalendar.Money(payout) + " de lucro para você.");
+                }
+                else
+                {
+                    // Retained earnings above a working-capital cushion leave as dividends (or return to the treasury).
+                    double cushion = type.startCash + b.monthCosts * 2;
+                    if (acc.balance > cushion)
+                        sim.economy.Transfer(b.accountId, type.publicFunded ? Eco.treasuryAccountId : Eco.worldAccountId, acc.balance - cushion, "Dividendos");
+                }
+                b.lastRevenue = b.monthRevenue;
+                b.lastCosts = b.monthCosts;
+                b.lastProfit = profit;
+                b.trailingProfit = b.trailingProfit == 0 ? profit : b.trailingProfit * 0.8 + profit * 0.2;
+                b.monthRevenue = 0;
+                b.monthCosts = 0;
+                b.quality = MathUtil.Lerp(b.quality, 1f, 0.05f);
+            }
+        }
+
+        public double Valuation(BusinessState b)
+        {
+            var type = sim.content.TypeOf(b.placeId);
+            double baseValue = type != null ? type.startCash * 2.0 * Eco.priceIndex : 0;
+            var acc = sim.GetAccount(b.accountId);
+            return Math.Round(Math.Max(baseValue, b.trailingProfit * 40) + Math.Max(0, acc != null ? acc.balance : 0));
+        }
+
+        public bool CanBuy(BusinessState b, out string reason)
+        {
+            reason = "";
+            var type = sim.content.TypeOf(b.placeId);
+            if (type == null || !type.canBuy) { reason = "Não está à venda"; return false; }
+            if (b.ownerId == sim.Player.id) { reason = "Você já é o dono"; return false; }
+            if (sim.PlayerAge < 18) { reason = "Apenas maiores de 18 anos"; return false; }
+            double price = Valuation(b);
+            if (sim.PlayerMoney < price) { reason = "Precisa de " + GameCalendar.MoneyShort(price); return false; }
+            return true;
+        }
+
+        public bool Buy(BusinessState b)
+        {
+            if (!CanBuy(b, out _)) return false;
+            double price = Valuation(b);
+            var previous = sim.GetCharacter(b.ownerId);
+            string to = previous != null ? previous.accountId : Eco.worldAccountId;
+            if (!sim.economy.Transfer(sim.Player.accountId, to, price, "Compra: " + b.name)) return false;
+            b.ownerId = sim.Player.id;
+            sim.Log(LogKind.Career, "Você comprou " + b.name + " por " + GameCalendar.Money(price) + " e agora é o proprietário.", true);
+            sim.Player.attr.Add("reputation", 6);
+            sim.career.BecomeOwner(b);
+            return true;
+        }
+
+        public List<BusinessState> OwnedBy(string characterId)
+        {
+            var list = new List<BusinessState>();
+            foreach (var b in sim.state.businesses) if (b.ownerId == characterId) list.Add(b);
+            return list;
+        }
+    }
+}

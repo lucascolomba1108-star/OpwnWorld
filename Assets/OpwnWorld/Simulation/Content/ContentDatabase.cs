@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    class ActivityFile { public List<ActivityDef> activities = new List<ActivityDef>(); }
+    class PlaceFile { public List<PlaceTypeDef> types = new List<PlaceTypeDef>(); public List<PlaceDef> places = new List<PlaceDef>(); }
+    class ProfessionFile { public List<ProfessionDef> professions = new List<ProfessionDef>(); public Dictionary<string, string> skills = new Dictionary<string, string>(); }
+    class CourseFile { public List<CourseDef> courses = new List<CourseDef>(); }
+    class ItemFile { public List<ItemDef> items = new List<ItemDef>(); }
+    class EventFile { public List<EventDef> events = new List<EventDef>(); }
+    class AppFile { public List<PhoneAppDef> apps = new List<PhoneAppDef>(); }
+
+    /// <summary>All static content of the game, indexed by persistent ids.</summary>
+    public class ContentDatabase
+    {
+        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world" };
+
+        public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
+        public readonly List<ActivityDef> activityList = new List<ActivityDef>();
+        public readonly Dictionary<string, PlaceTypeDef> placeTypes = new Dictionary<string, PlaceTypeDef>();
+        public readonly Dictionary<string, PlaceDef> places = new Dictionary<string, PlaceDef>();
+        public readonly List<PlaceDef> placeList = new List<PlaceDef>();
+        public readonly Dictionary<string, ProfessionDef> professions = new Dictionary<string, ProfessionDef>();
+        public readonly List<ProfessionDef> professionList = new List<ProfessionDef>();
+        public readonly Dictionary<string, string> skillNames = new Dictionary<string, string>();
+        public readonly Dictionary<string, CourseDef> courses = new Dictionary<string, CourseDef>();
+        public readonly List<CourseDef> courseList = new List<CourseDef>();
+        public readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
+        public readonly List<ItemDef> itemList = new List<ItemDef>();
+        public readonly Dictionary<string, EventDef> events = new Dictionary<string, EventDef>();
+        public readonly List<EventDef> eventList = new List<EventDef>();
+        public readonly List<PhoneAppDef> apps = new List<PhoneAppDef>();
+        public PopulationDef population = new PopulationDef();
+        public EconomyConfig economy = new EconomyConfig();
+        public WorldLayoutDef world = new WorldLayoutDef();
+
+        /// <param name="loader">Returns the JSON text for a content file name (without extension).</param>
+        public static ContentDatabase Load(Func<string, string> loader)
+        {
+            var db = new ContentDatabase();
+            foreach (var a in Json.Deserialize<ActivityFile>(loader("activities")).activities) { db.activities[a.id] = a; db.activityList.Add(a); }
+            var pf = Json.Deserialize<PlaceFile>(loader("places"));
+            foreach (var t in pf.types) db.placeTypes[t.id] = t;
+            foreach (var p in pf.places) { db.places[p.id] = p; db.placeList.Add(p); }
+            var prof = Json.Deserialize<ProfessionFile>(loader("professions"));
+            foreach (var p in prof.professions) { db.professions[p.id] = p; db.professionList.Add(p); }
+            foreach (var kv in prof.skills) db.skillNames[kv.Key] = kv.Value;
+            foreach (var c in Json.Deserialize<CourseFile>(loader("courses")).courses) { db.courses[c.id] = c; db.courseList.Add(c); }
+            foreach (var i in Json.Deserialize<ItemFile>(loader("items")).items) { db.items[i.id] = i; db.itemList.Add(i); }
+            foreach (var e in Json.Deserialize<EventFile>(loader("events")).events) { db.events[e.id] = e; db.eventList.Add(e); }
+            db.apps.AddRange(Json.Deserialize<AppFile>(loader("apps")).apps);
+            db.population = Json.Deserialize<PopulationDef>(loader("population"));
+            db.economy = Json.Deserialize<EconomyConfig>(loader("economy"));
+            db.world = Json.Deserialize<WorldLayoutDef>(loader("world"));
+            db.Validate();
+            return db;
+        }
+
+        public PlaceTypeDef TypeOf(string placeId) =>
+            placeId != null && places.TryGetValue(placeId, out var p) && placeTypes.TryGetValue(p.type, out var t) ? t : null;
+
+        public string SkillName(string id) => skillNames.TryGetValue(id, out var n) ? n : id;
+
+        public string PlaceName(string placeId) => placeId != null && places.TryGetValue(placeId, out var p) ? p.name : "";
+
+        /// <summary>Fails fast on broken cross references so content mistakes surface at load time, not mid-game.</summary>
+        void Validate()
+        {
+            foreach (var p in placeList)
+                if (!placeTypes.ContainsKey(p.type)) throw new FormatException("Place '" + p.id + "' has unknown type '" + p.type + "'");
+            foreach (var t in placeTypes.Values)
+                foreach (var j in t.jobs)
+                    if (!professions.ContainsKey(j.profession)) throw new FormatException("Place type '" + t.id + "' hires unknown profession '" + j.profession + "'");
+            foreach (var p in professionList)
+            {
+                if (p.levels.Count == 0) throw new FormatException("Profession '" + p.id + "' has no levels");
+                if (p.requiredCourse != "" && !courses.ContainsKey(p.requiredCourse)) throw new FormatException("Profession '" + p.id + "' requires unknown course '" + p.requiredCourse + "'");
+            }
+            foreach (var b in world.buildings)
+                if (!places.ContainsKey(b.placeId)) throw new FormatException("Building references unknown place '" + b.placeId + "'");
+            foreach (var a in world.areas)
+                if (!places.ContainsKey(a.placeId)) throw new FormatException("Area references unknown place '" + a.placeId + "'");
+            foreach (var h in population.households)
+            {
+                if (!places.ContainsKey(h.home)) throw new FormatException("Household '" + h.name + "' has unknown home '" + h.home + "'");
+                foreach (var m in h.members)
+                {
+                    if (m.profession != "" && !professions.ContainsKey(m.profession)) throw new FormatException("Member '" + m.first + "' has unknown profession '" + m.profession + "'");
+                    if (m.workplace != "" && !places.ContainsKey(m.workplace)) throw new FormatException("Member '" + m.first + "' has unknown workplace '" + m.workplace + "'");
+                }
+            }
+        }
+    }
+}

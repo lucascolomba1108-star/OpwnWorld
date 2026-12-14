@@ -1,0 +1,77 @@
+using System;
+
+namespace OpwnWorld.Sim
+{
+    /// <summary>
+    /// The only place where the simulation clock moves. Time is a number of minutes that jumps forward;
+    /// it never depends on frame rate, animation speed or Time.timeScale.
+    /// Day/month boundaries trigger the periodic systems in a fixed, documented order.
+    /// </summary>
+    public class TimeSystem
+    {
+        readonly Simulation sim;
+        public TimeSystem(Simulation sim) { this.sim = sim; }
+
+        public GameDate Date => GameCalendar.FromMinutes(sim.state.clock);
+
+        /// <summary>Advances the clock, applying the passage of time to the player under the given activity (null = idle/exploring).</summary>
+        public void Advance(int minutes, ActivityDef activity = null)
+        {
+            var st = sim.state;
+            while (minutes > 0 && !st.meta.gameOver)
+            {
+                long day = GameCalendar.DayIndex(st.clock);
+                long dayEnd = (day + 1) * GameCalendar.MinutesPerDay;
+                int step = (int)Math.Min(minutes, dayEnd - st.clock);
+                sim.needs.ApplyTime(sim.Player, step, activity);
+                st.clock += step;
+                minutes -= step;
+                if (st.clock == dayEnd) DayEnded(day);
+            }
+        }
+
+        void DayEnded(long endedDay)
+        {
+            long newDay = endedDay + 1;
+            sim.education.DayEnd(endedDay);
+            sim.career.DayEnd(endedDay);
+            if (GameCalendar.DayOfMonth(newDay) == 1) MonthStarted(newDay);
+            if (GameCalendar.Weekday(newDay) == 0) sim.relationships.WeekTick(newDay);
+            sim.npcs.DayStart(newDay);
+            CheckBirthday(newDay);
+            sim.needs.DayStart(newDay);
+            sim.events.DailyRoll(newDay);
+        }
+
+        /// <summary>Monthly settlement. Order matters: revenue enters businesses before payroll, wages reach households before bills.</summary>
+        void MonthStarted(long newDay)
+        {
+            sim.economy.MacroTick(newDay);
+            sim.business.CollectRevenue(newDay);
+            sim.career.MonthlyPayroll(newDay);
+            sim.economy.PublicTransfers(newDay);
+            sim.economy.HouseholdBills(newDay);
+            sim.business.Settle(newDay);
+            sim.economy.SavingsInterest(newDay);
+            sim.education.MonthTick(newDay);
+            sim.npcs.MonthTick(newDay);
+            sim.phone.MonthTick(newDay);
+        }
+
+        void CheckBirthday(long day)
+        {
+            var p = sim.Player;
+            if (p == null || !p.alive) return;
+            long since = day - p.birthDay;
+            if (since <= 0 || since % GameCalendar.DaysPerYear != 0) return;
+            int age = p.AgeYears(day);
+            var before = CharacterState.StageForAge(age - 1);
+            var now = CharacterState.StageForAge(age);
+            string msg = "Aniversário! " + p.firstName + " completou " + age + " anos.";
+            if (before != now) msg += " Nova fase da vida: " + CharacterState.StageLabel(now) + ".";
+            sim.Log(LogKind.Life, msg, true);
+            p.needs.Add("happiness", 8);
+            sim.routine.OnBirthday(age);
+        }
+    }
+}

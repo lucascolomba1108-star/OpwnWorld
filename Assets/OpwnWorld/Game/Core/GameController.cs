@@ -33,6 +33,7 @@ namespace OpwnWorld.Game
 
         float clockAccumulator;
         float appliedDaylight = -1f;
+        bool lampsLit, lampsApplied;
         long lastSavedDay = -1;
         InputRouter input;
         Transform worldRoot;
@@ -100,6 +101,8 @@ namespace OpwnWorld.Game
                 Destroy(World.root.gameObject);
                 StartCoroutine(ReleaseOldWorld());
             }
+            PropBuilder.ClearRuntime();
+            lampsApplied = false;
             World = WorldBuilder.Build(layout, Content, worldRoot);
             PathMover.Ground = (x, z) => World != null ? World.GroundHeight(x, z) : 0f;
             builtDistrict = layout.id;
@@ -264,6 +267,8 @@ namespace OpwnWorld.Game
             // 0 = night, 1 = full day, with soft dawn (5h-8h) and dusk (17h30-20h30).
             float day = Mathf.Clamp01(Mathf.InverseLerp(5f, 8f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 17.5f, hour));
             if (World != null) World.SetNight(1f - day);   // window glow and lamp lights; cheap, only acts on change
+            bool lampsOn = day < 0.4f;
+            if (lampsOn != lampsLit || !lampsApplied) { lampsLit = lampsOn; lampsApplied = true; PropBuilder.SetLampsLit(lampsOn); }
             if (Mathf.Abs(day - appliedDaylight) < 0.004f) return;
             appliedDaylight = day;
             var sun = Rig.Sun;

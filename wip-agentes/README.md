@@ -6,7 +6,6 @@ patch do git, tirado no meio do trabalho: pode não compilar e não passou pelos
 | Patch | Conteúdo | Commit base |
 |---|---|---|
 | `moveis-interiores.patch` | móveis detalhados e decoração interna | `cc5512a` |
-| `rua-arvores-veiculos.patch` | árvores, veículos, mobiliário urbano | `cc5512a` |
 
 Para aplicar um deles sobre o commit base:
 

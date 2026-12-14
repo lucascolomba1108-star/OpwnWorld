@@ -25,6 +25,8 @@ namespace OpwnWorld.Game
         public const float RoadTop = 0.02f, SoftTop = 0.03f, PlazaTop = 0.07f, SidewalkTop = 0.08f;
         /// <summary>Bake static geometry into combined meshes after building. Turn off only to inspect the authored hierarchy.</summary>
         public static bool CombineStatic = true;
+        /// <summary>Use the detailed props of PropBuilder instead of the simple built-in ones.</summary>
+        public static bool DetailedProps = true;
 
         static readonly Color Grass = MaterialCache.Hex("#B4DBA2");
         static readonly Color GrassOuter = MaterialCache.Hex("#A5CF98");
@@ -90,6 +92,8 @@ namespace OpwnWorld.Game
 
             var props = Prims.Empty(view.staticRoot, "Props", Vector3.zero).transform;
             foreach (var p in layout.props) BuildProp(view, p, props);
+            // Parts that sway (canopies, water) leave the static tree before it is baked.
+            if (DetailedProps) PropBuilder.ExtractDynamic(props, Prims.Empty(view.dynamicRoot, "Props", Vector3.zero).transform);
             if (combiner != null)
             {
                 combiner.Collect(props);
@@ -1409,7 +1413,13 @@ namespace OpwnWorld.Game
             float h = Prims.Hash(p.x, p.z, 1), h2 = Prims.Hash(p.x, p.z, 2);
             Vector3 colCenter = new Vector3(0f, 0.75f, 0f), colSize = new Vector3(1.2f, 1.5f, 1.2f);
 
-            switch (p.type)
+            if (DetailedProps && PropBuilder.IsKnown(p.type))
+            {
+                // Detailed trees, vehicles and street furniture (PropBuilder); the switch below is the simple fallback.
+                PropBuilder.Build(t, p.type, p.x, p.z, p.rot);
+                PropBuilder.TapBounds(p.type, p.x, p.z, out colCenter, out colSize);
+            }
+            else switch (p.type)
             {
                 case "tree":
                 {

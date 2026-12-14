@@ -138,6 +138,17 @@ namespace OpwnWorld.Sim
             if (period == DayPeriod.Night && p.needs.energy < 40) act = sim.activities.Get("sleep") ?? rest;
             else if (unfit || (p.needs.energy < 14 && !act.restful)) act = period == DayPeriod.Night ? sim.activities.Get("sleep") : rest;
             else if (!Allowed(act)) act = rest;
+            else if (p.needs.stress > 85 && !act.restful && act.special != "play" && act.special != "social")
+            {
+                // On the edge of burnout the plan gives way to rest (and the player is told to review the agenda).
+                act = rest;
+                var cd = sim.state.meta.cooldowns;
+                if (!cd.TryGetValue("burnout", out long last) || sim.Today - last >= 14)
+                {
+                    cd["burnout"] = sim.Today;
+                    sim.Log(LogKind.Health, "Esgotado, você largou o que tinha planejado e foi descansar. Vale rever a agenda: falta tempo livre.", true);
+                }
+            }
             if (!sim.activities.Perform(act, remaining) && sim.Now < blockEnd) sim.time.Advance((int)(blockEnd - sim.Now), rest);
         }
 

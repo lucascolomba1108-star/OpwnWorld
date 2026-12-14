@@ -14,7 +14,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 25 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 30 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 

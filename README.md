@@ -14,7 +14,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 33 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 86 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -63,6 +63,24 @@ dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
 
 Dentro do Unity os mesmos testes aparecem em *Window → General → Test Runner → EditMode*.
 
+Prévia 3D sem Unity (roda os construtores reais do jogo contra um `UnityEngine` falso, exporta a cena e tira
+capturas com three.js; requer também Node.js e `npm install` em `tools/Preview3D`):
+
+```bash
+dotnet run --project tools/SceneExport -- tools/Preview3D/out
+```
+
+```bash
+node tools/Preview3D/build.mjs
+```
+
+```bash
+node tools/Preview3D/shots.mjs tools/Preview3D/out/shots
+```
+
+A prévia mostra a geometria, as cores e as texturas geradas pelo código do jogo, mas a iluminação é a do
+three.js, não a do URP. Serve para revisar formas e proporções, não o resultado final de render.
+
 ## Dependências
 
 | Dependência | Versão | Para quê |
@@ -101,6 +119,12 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
+- Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, faculdade e comércio) e voltar
+- 55 profissões com ramos de carreira, turnos e bicos; 22 cursos
+- Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
+- Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si
+- Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;
+  personagens com rosto, cabelo e roupa; janelas e postes acendem à noite
 - Bairro que se renova: quando moradores morrem, novas famílias se mudam (com economias vindas de fora, sem criar dinheiro)
 
 ## Limitações conhecidas
@@ -114,8 +138,15 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
 - Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
-- Só o bairro pobre existe em 3D. Banco, hospital, faculdade e empresas do centro são acessados pelo ponto de
-  ônibus e pelo celular, sem mapa próprio.
+- Existem dois bairros em 3D (o bairro inicial e o Centro). A troca de bairro, a tela de diálogo e as luzes
+  noturnas nunca foram vistas rodando no Unity, só na prévia fora dele.
+- Os moradores só caminham pelas ruas do bairro inicial; no Centro a maioria dos estabelecimentos novos
+  ainda não tem funcionários.
+- A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;
+  o salvamento do novo estado dos moradores não foi testado.
+- O chão do Centro tem alguns triângulos degenerados em duas malhas (não aparecem, mas estão lá).
+- Os móveis dentro das construções ainda são caixas simples.
+- Poses, roupas por profissão e nível de detalhe dos personagens existem no código, mas nada os aciona ainda.
 - Não há som, nem animação de esqueleto (os bonecos deslizam e balançam).
 - O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.
 - Um único slot de save.

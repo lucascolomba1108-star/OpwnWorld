@@ -21,6 +21,7 @@ namespace OpwnWorld.Game
 
         static readonly Dictionary<int, Sprite> RoundedCache = new Dictionary<int, Sprite>();
         static readonly Dictionary<int, Sprite> ShadowCache = new Dictionary<int, Sprite>();
+        static readonly Dictionary<int, Sprite> OutlineCache = new Dictionary<int, Sprite>();
         static readonly Sprite[] IconCache = new Sprite[System.Enum.GetValues(typeof(IconId)).Length];
         static Sprite circle;
 
@@ -43,6 +44,28 @@ namespace OpwnWorld.Game
             int b = radius + 1;
             var s = Make(px, size, false, new Vector4(b, b, b, b), "Rounded" + radius);
             RoundedCache[radius] = s;
+            return s;
+        }
+
+        /// <summary>Thin rounded outline (same slicing as <see cref="Rounded"/>), for hairline card borders.</summary>
+        public static Sprite RoundedOutline(int radius, int thickness = 2)
+        {
+            radius = Mathf.Clamp(radius, 2, 96);
+            thickness = Mathf.Clamp(thickness, 1, 8);
+            int key = radius * 10 + thickness;
+            if (OutlineCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            int size = radius * 2 + 4;
+            var px = new Color32[size * size];
+            float half = size * 0.5f, ht = thickness * 0.5f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Abs(Box(x + 0.5f, y + 0.5f, half, half, half, half, radius) + ht) - ht;
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(0.5f - d) * 255f));
+                }
+            int b = radius + 1;
+            var s = Make(px, size, false, new Vector4(b, b, b, b), "Outline" + key);
+            OutlineCache[key] = s;
             return s;
         }
 

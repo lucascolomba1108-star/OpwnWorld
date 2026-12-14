@@ -31,14 +31,21 @@ namespace OpwnWorld.Game
 
         static Font font;
 
-        /// <summary>Built-in legacy font (Unity 2022.2+/6: LegacyRuntime.ttf), falling back to an OS font.</summary>
+        /// <summary>Built-in legacy font, falling back to an OS font.</summary>
         public static Font Font
         {
             get
             {
                 if (font != null) return font;
+                // Unity 2022.2+ ships LegacyRuntime.ttf; older versions ship Arial.ttf. Asking for the wrong one throws
+                // or returns null depending on the version, so each attempt is guarded.
                 try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
                 catch (System.Exception) { font = null; }
+                if (font == null)
+                {
+                    try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); }
+                    catch (System.Exception) { font = null; }
+                }
                 if (font == null) font = Font.CreateDynamicFontFromOSFont("Arial", 16);
                 return font;
             }

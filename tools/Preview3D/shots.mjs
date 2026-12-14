@@ -39,6 +39,8 @@ const shots = [
   ['12_dentro_escola', phone, 'scene=dentro_school_public&hour=9'],
   ['13_rosto', { width: 1200, height: 700 }, 'scene=elenco&view=wide&hour=10&zoom=1.25&fy=1.25&fx=0.7'],
   ['14_elenco_frente', { width: 1600, height: 700 }, 'scene=elenco&view=wide&hour=10&zoom=2.6&fy=1&yaw=0&pitch=12'],
+  ['17_centro', phone, 'scene=bairro_comercial&hour=11'],
+  ['18_centro_inteiro', wide, 'scene=bairro_comercial&view=wide&hour=10&fx=32&fz=24&zoom=30'],
   ['15_moveis', { width: 1600, height: 1200 }, 'scene=moveis&view=wide&hour=10&zoom=9'],
   ['16_objetos', { width: 1600, height: 1200 }, 'scene=objetos&view=wide&hour=10&zoom=16'],
 ];

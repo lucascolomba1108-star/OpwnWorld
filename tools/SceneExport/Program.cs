@@ -35,24 +35,37 @@ namespace OpwnWorld.SceneExport
             var exporter = new Exporter(outDir);
             var index = new List<object>();
 
-            // ---- district with people outdoors
+            var layouts = Layouts(content);
+
+            // ---- each district with people outdoors (the first one keeps the name "bairro")
+            for (int i = 0; i < layouts.Count; i++)
             {
-                var layout = content.world;
+                if (i > 0) Shim.Reset();
+                var layout = layouts[i];
+                string name = i == 0 ? "bairro" : "bairro_" + LayoutId(layout, i);
                 var view = BuildWorld(layout, content);
                 Optional.StreetDress(layout, view);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
-                PlacePeopleOutdoors(sim, layout, people);
+                PlacePeopleOutdoors(sim, layout, people, i == 0);
                 Settle();
-                index.Add(Report("bairro", exporter.Export("bairro", Roots(view, people), Meta(layout, null))));
+                index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
             }
 
             // ---- interiors (walls facing the camera lowered, roof hidden)
-            foreach (string id in new[] { "home_player", "supermarket", "school_public", "lanchonete" })
+            var interiors = new List<string> { "home_player", "supermarket", "school_public", "lanchonete" };
+            for (int i = 1; i < layouts.Count; i++)
             {
+                int added = 0;
+                foreach (var b in layouts[i].buildings) { if (b.objects.Count >= 4 && added++ < 3) interiors.Add(b.placeId); }
+            }
+            foreach (string id in interiors)
+            {
+                WorldLayoutDef layout = null;
+                foreach (var l in layouts) foreach (var b in l.buildings) if (b.placeId == id) layout = l;
+                if (layout == null) { Console.Error.WriteLine("no building '" + id + "' in any district, skipped"); continue; }
                 Shim.Reset();
-                var layout = content.world;
                 var view = BuildWorld(layout, content);
-                if (!view.buildings.TryGetValue(id, out var building)) { Console.Error.WriteLine("no building '" + id + "' in this layout, skipped"); continue; }
+                var building = view.buildings[id];
                 Optional.StreetDress(layout, view);
                 building.SetCutaway(true, true);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
@@ -99,6 +112,20 @@ namespace OpwnWorld.SceneExport
             if (Shim.Warnings.Count > 0) Console.WriteLine("shim warnings: " + Shim.Warnings.Count);
             return 0;
         }
+
+        /// <summary>District layouts, whether the content has one layout (old schema) or a list of districts.</summary>
+        static List<WorldLayoutDef> Layouts(ContentDatabase content)
+        {
+            object world = typeof(ContentDatabase).GetField("world").GetValue(content);
+            if (world is WorldLayoutDef single) return new List<WorldLayoutDef> { single };
+            var list = new List<WorldLayoutDef>((IEnumerable<WorldLayoutDef>)world.GetType().GetField("districts").GetValue(world));
+            string start = world.GetType().GetField("startDistrict")?.GetValue(world) as string;
+            list.Sort((x, y) => (LayoutId(x, 1) == start ? 0 : 1).CompareTo(LayoutId(y, 1) == start ? 0 : 1));
+            return list;
+        }
+
+        static string LayoutId(WorldLayoutDef layout, int fallback)
+            => typeof(WorldLayoutDef).GetField("id")?.GetValue(layout) as string ?? fallback.ToString();
 
         static WorldView BuildWorld(WorldLayoutDef layout, ContentDatabase content)
         {
@@ -162,7 +189,7 @@ namespace OpwnWorld.SceneExport
         }
 
         /// <summary>The player at the spawn point and neighbours spread over sidewalks and plazas (deterministic).</summary>
-        static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent)
+        static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent, bool withPlayer)
         {
             var spots = new List<Vector3>();
             foreach (var z in layout.zones)
@@ -175,7 +202,7 @@ namespace OpwnWorld.SceneExport
             int n = 0;
             foreach (var c in Living(sim))
             {
-                if (c == sim.Player) { Spawn(sim, c, parent, new Vector3(layout.spawnX, 0f, layout.spawnZ), 1); continue; }
+                if (c == sim.Player) { if (withPlayer) Spawn(sim, c, parent, new Vector3(layout.spawnX, 0f, layout.spawnZ), 1); continue; }
                 if (n >= spots.Count || n >= 26) break;
                 Spawn(sim, c, parent, spots[n], n);
                 n++;

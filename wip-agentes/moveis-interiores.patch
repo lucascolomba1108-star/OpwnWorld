@@ -1,0 +1,2214 @@
+diff --git a/Assets/OpwnWorld/Game/World/DetailMeshes.cs b/Assets/OpwnWorld/Game/World/DetailMeshes.cs
+new file mode 100644
+index 0000000..6180288
+--- /dev/null
++++ b/Assets/OpwnWorld/Game/World/DetailMeshes.cs
+@@ -0,0 +1,1040 @@
++using System.Collections.Generic;
++using System.Text;
++using UnityEngine;
++
++namespace OpwnWorld.Game
++{
++    /// <summary>
++    /// CPU-side mesh data (positions, normals, UVs, triangles). Generators fill one of these once, it is cached,
++    /// and it can either be turned into a shared <see cref="Mesh"/> or appended (transformed) into a <see cref="MeshBatch"/>.
++    /// </summary>
++    public sealed class Geo
++    {
++        public readonly List<Vector3> v = new List<Vector3>();
++        public readonly List<Vector3> n = new List<Vector3>();
++        public readonly List<Vector2> uv = new List<Vector2>();
++        public readonly List<int> t = new List<int>();
++        public readonly string name;
++        Mesh mesh;
++
++        public Geo(string name) { this.name = name; }
++
++        public int TriangleCount => t.Count / 3;
++        public int VertexCount => v.Count;
++
++        /// <summary>Shared mesh built lazily from this data (do not modify it).</summary>
++        public Mesh Mesh
++        {
++            get
++            {
++                if (mesh != null) return mesh;
++                mesh = new Mesh { name = name };
++                mesh.SetVertices(v);
++                mesh.SetNormals(n);
++                mesh.SetUVs(0, uv);
++                mesh.SetTriangles(t, 0);
++                mesh.RecalculateBounds();
++                return mesh;
++            }
++        }
++
++        public int Vert(Vector3 position, Vector3 normal, Vector2 uv0)
++        {
++            v.Add(position); n.Add(normal); uv.Add(uv0);
++            return v.Count - 1;
++        }
++
++        /// <summary>
++        /// Adds a triangle, winding it so that its front face (Unity: clockwise, geometric normal = cross(b-a, c-a))
++        /// agrees with the vertex normals. Degenerate triangles are dropped.
++        /// </summary>
++        public void Tri(int a, int b, int c)
++        {
++            Vector3 pa = v[a], pb = v[b], pc = v[c];
++            Vector3 g = Vector3.Cross(pb - pa, pc - pa);
++            if (g.sqrMagnitude < 1e-14f) return;
++            if (Vector3.Dot(g, n[a] + n[b] + n[c]) < 0f) { int s = b; b = c; c = s; }
++            t.Add(a); t.Add(b); t.Add(c);
++        }
++
++        public void Quad(int a, int b, int c, int d) { Tri(a, b, c); Tri(a, c, d); }
++
++        /// <summary>Flat-shaded quad with an explicit normal (corners in loop order, either direction).</summary>
++        public void FlatQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
++        {
++            int i = Vert(a, normal, new Vector2(0, 0));
++            Vert(b, normal, new Vector2(0, 1)); Vert(c, normal, new Vector2(1, 1)); Vert(d, normal, new Vector2(1, 0));
++            Quad(i, i + 1, i + 2, i + 3);
++        }
++    }
++
++    /// <summary>
++    /// Smooth procedural meshes for detailed furniture and props: rounded boxes, slabs with rounded corners, capsules,
++    /// tapered cylinders, tubes, rings, lathed profiles, extruded polygons, cushions, cloth and leaves.
++    /// Every generator is cached by its (quantised) parameters. "…Geo" returns the raw data, "…Mesh" the shared mesh,
++    /// and the spawners create a GameObject in the same style as <see cref="Prims"/> (positions local to the parent).
++    /// Origins: boxes, cushions, spheres and rings are centred; slabs, cylinders, capsules, lathes and extrusions stand
++    /// on their base (y = 0 at the bottom).
++    /// </summary>
++    public static class DetailMeshes
++    {
++        static readonly Dictionary<string, Geo> Cache = new Dictionary<string, Geo>();
++        static readonly StringBuilder KeyBuilder = new StringBuilder(96);
++        static readonly Vector3[] Axes = { Vector3.right, Vector3.up, Vector3.forward };
++
++        public static int CachedCount => Cache.Count;
++
++        /// <summary>Drops the cache and destroys the shared meshes built from it (call when tearing the world down for good).</summary>
++        public static void ClearCache()
++        {
++            foreach (var g in BuiltMeshes) Object.Destroy(g.Mesh);
++            BuiltMeshes.Clear();
++            Cache.Clear();
++        }
++
++        static readonly HashSet<Geo> BuiltMeshes = new HashSet<Geo>();
++
++        static Mesh MeshOf(Geo g)
++        {
++            BuiltMeshes.Add(g);
++            return g.Mesh;
++        }
++
++        // ------------------------------------------------------------------ cache keys
++
++        static int Q(float f) => Mathf.RoundToInt(f * 2000f);
++
++        static StringBuilder Key(string kind)
++        {
++            KeyBuilder.Length = 0;
++            KeyBuilder.Append(kind);
++            return KeyBuilder;
++        }
++
++        static StringBuilder F(this StringBuilder sb, float f) { sb.Append('|').Append(Q(f)); return sb; }
++        static StringBuilder I(this StringBuilder sb, int i) { sb.Append('#').Append(i); return sb; }
++        static StringBuilder B(this StringBuilder sb, bool b) { sb.Append(b ? '+' : '-'); return sb; }
++        static StringBuilder A(this StringBuilder sb, Vector2[] a)
++        {
++            sb.Append('[');
++            if (a != null) for (int i = 0; i < a.Length; i++) sb.Append(Q(a[i].x)).Append(',').Append(Q(a[i].y)).Append(';');
++            return sb.Append(']');
++        }
++        static StringBuilder A(this StringBuilder sb, Vector3[] a)
++        {
++            sb.Append('[');
++            if (a != null) for (int i = 0; i < a.Length; i++) sb.Append(Q(a[i].x)).Append(',').Append(Q(a[i].y)).Append(',').Append(Q(a[i].z)).Append(';');
++            return sb.Append(']');
++        }
++
++        static bool TryGet(StringBuilder key, out string k, out Geo g)
++        {
++            k = key.ToString();
++            return Cache.TryGetValue(k, out g);
++        }
++
++        static Geo Store(string k, Geo g) { Cache[k] = g; return g; }
++
++        static float Comp(Vector3 p, int axis) => axis == 0 ? p.x : axis == 1 ? p.y : p.z;
++
++        // ------------------------------------------------------------------ unit primitives
++
++        /// <summary>Unit cube centred on the origin, hard edges (12 triangles).</summary>
++        public static Geo BoxGeo()
++        {
++            if (TryGet(Key("box"), out var k, out var g)) return g;
++            g = new Geo("OpwnBox");
++            AddBoxFaces(g, true, true);
++            return Store(k, g);
++        }
++
++        /// <summary>Unit cube without its bottom (-Y) and back (+Z) faces (8 triangles): books, products on shelves.</summary>
++        public static Geo OpenBoxGeo()
++        {
++            if (TryGet(Key("obox"), out var k, out var g)) return g;
++            g = new Geo("OpwnOpenBox");
++            AddBoxFaces(g, false, false);
++            return Store(k, g);
++        }
++
++        static void AddBoxFaces(Geo g, bool bottom, bool back)
++        {
++            const float h = 0.5f;
++            Vector3 p000 = new Vector3(-h, -h, -h), p100 = new Vector3(h, -h, -h), p010 = new Vector3(-h, h, -h), p110 = new Vector3(h, h, -h);
++            Vector3 p001 = new Vector3(-h, -h, h), p101 = new Vector3(h, -h, h), p011 = new Vector3(-h, h, h), p111 = new Vector3(h, h, h);
++            g.FlatQuad(p000, p010, p110, p100, Vector3.back);
++            if (back) g.FlatQuad(p101, p111, p011, p001, Vector3.forward);
++            g.FlatQuad(p001, p011, p010, p000, Vector3.left);
++            g.FlatQuad(p100, p110, p111, p101, Vector3.right);
++            g.FlatQuad(p010, p011, p111, p110, Vector3.up);
++            if (bottom) g.FlatQuad(p001, p000, p100, p101, Vector3.down);
++        }
++
++        /// <summary>Inside of an open-topped unit box (4 inner walls and the floor, facing inwards); top rim at y = 0.5.</summary>
++        public static Geo BasinGeo()
++        {
++            if (TryGet(Key("basin"), out var k, out var g)) return g;
++            g = new Geo("OpwnBasin");
++            const float h = 0.5f;
++            Vector3 p000 = new Vector3(-h, -h, -h), p100 = new Vector3(h, -h, -h), p010 = new Vector3(-h, h, -h), p110 = new Vector3(h, h, -h);
++            Vector3 p001 = new Vector3(-h, -h, h), p101 = new Vector3(h, -h, h), p011 = new Vector3(-h, h, h), p111 = new Vector3(h, h, h);
++            g.FlatQuad(p000, p010, p110, p100, Vector3.forward);
++            g.FlatQuad(p101, p111, p011, p001, Vector3.back);
++            g.FlatQuad(p001, p011, p010, p000, Vector3.right);
++            g.FlatQuad(p100, p110, p111, p101, Vector3.left);
++            g.FlatQuad(p001, p000, p100, p101, Vector3.up);
++            return Store(k, g);
++        }
++
++        /// <summary>
++        /// Outer walls and top rim of an open-topped box standing on y = 0 (no top face, no bottom). Pair it with
++        /// <see cref="BasinGeo"/> for the inside: crates, trays, planters, drawers.
++        /// </summary>
++        public static Geo ShellGeo(float sizeX, float height, float sizeZ, float wall)
++        {
++            if (TryGet(Key("shell").F(sizeX).F(height).F(sizeZ).F(wall), out var k, out var g)) return g;
++            g = new Geo("OpwnShell");
++            float hx = sizeX * 0.5f, hz = sizeZ * 0.5f, ix = Mathf.Max(0f, hx - wall), iz = Mathf.Max(0f, hz - wall), y = height;
++            g.FlatQuad(new Vector3(-hx, 0, -hz), new Vector3(-hx, y, -hz), new Vector3(hx, y, -hz), new Vector3(hx, 0, -hz), Vector3.back);
++            g.FlatQuad(new Vector3(hx, 0, hz), new Vector3(hx, y, hz), new Vector3(-hx, y, hz), new Vector3(-hx, 0, hz), Vector3.forward);
++            g.FlatQuad(new Vector3(-hx, 0, hz), new Vector3(-hx, y, hz), new Vector3(-hx, y, -hz), new Vector3(-hx, 0, -hz), Vector3.left);
++            g.FlatQuad(new Vector3(hx, 0, -hz), new Vector3(hx, y, -hz), new Vector3(hx, y, hz), new Vector3(hx, 0, hz), Vector3.right);
++            g.FlatQuad(new Vector3(-hx, y, -hz), new Vector3(-ix, y, -iz), new Vector3(ix, y, -iz), new Vector3(hx, y, -hz), Vector3.up);
++            g.FlatQuad(new Vector3(hx, y, hz), new Vector3(ix, y, iz), new Vector3(-ix, y, iz), new Vector3(-hx, y, hz), Vector3.up);
++            g.FlatQuad(new Vector3(-hx, y, hz), new Vector3(-ix, y, iz), new Vector3(-ix, y, -iz), new Vector3(-hx, y, -hz), Vector3.up);
++            g.FlatQuad(new Vector3(hx, y, -hz), new Vector3(ix, y, -iz), new Vector3(ix, y, iz), new Vector3(hx, y, hz), Vector3.up);
++            return Store(k, g);
++        }
++
++        /// <summary>Smooth unit sphere (diameter 1) centred on the origin.</summary>
++        public static Geo SphereGeo(int lon = 14, int lat = 9)
++        {
++            lon = Mathf.Clamp(lon, 4, 48); lat = Mathf.Clamp(lat, 3, 32);
++            if (TryGet(Key("sph").I(lon).I(lat), out var k, out var g)) return g;
++            g = new Geo("OpwnSphere" + lon + "x" + lat);
++            for (int y = 0; y <= lat; y++)
++            {
++                float phi = Mathf.PI * y / lat;
++                float sy = Mathf.Cos(phi), sr = Mathf.Sin(phi);
++                for (int x = 0; x <= lon; x++)
++                {
++                    float th = Mathf.PI * 2f * x / lon;
++                    var p = new Vector3(Mathf.Cos(th) * sr, sy, Mathf.Sin(th) * sr);
++                    g.Vert(p * 0.5f, p, new Vector2(x / (float)lon, 1f - y / (float)lat));
++                }
++            }
++            int row = lon + 1;
++            for (int y = 0; y < lat; y++)
++                for (int x = 0; x < lon; x++)
++                {
++                    int a = y * row + x;
++                    g.Quad(a, a + 1, a + row + 1, a + row);
++                }
++            return Store(k, g);
++        }
++
++        // ------------------------------------------------------------------ rounded box
++
++        /// <summary>
++        /// Box centred on the origin with every edge and corner rounded. <paramref name="segments"/> is the number of
++        /// steps per half quarter-arc (1 = soft chamfer with smooth normals, 2-3 = properly round).
++        /// </summary>
++        public static Geo RoundedBoxGeo(float sizeX, float sizeY, float sizeZ, float radius, int segments = 1)
++        {
++            segments = Mathf.Clamp(segments, 1, 6);
++            radius = Mathf.Clamp(radius, 0f, Mathf.Min(sizeX, Mathf.Min(sizeY, sizeZ)) * 0.5f);
++            if (TryGet(Key("rbox").F(sizeX).F(sizeY).F(sizeZ).F(radius).I(segments), out var k, out var g)) return g;
++            g = new Geo("OpwnRoundedBox");
++            var h = new Vector3(sizeX, sizeY, sizeZ) * 0.5f;
++            if (radius < 1e-4f)
++            {
++                var unit = BoxGeo();
++                for (int i = 0; i < unit.v.Count; i++) g.Vert(Vector3.Scale(unit.v[i], h * 2f), unit.n[i], unit.uv[i]);
++                g.t.AddRange(unit.t);
++                return Store(k, g);
++            }
++            var inner = h - new Vector3(radius, radius, radius);
++            for (int axis = 0; axis < 3; axis++)
++                for (int s = -1; s <= 1; s += 2)
++                {
++                    int ua = (axis + 1) % 3, va = (axis + 2) % 3;
++                    var us = Stops(Comp(h, ua), radius, segments);
++                    var vs = Stops(Comp(h, va), radius, segments);
++                    int nu = us.Count, nv = vs.Count, first = g.v.Count;
++                    for (int j = 0; j < nv; j++)
++                        for (int i = 0; i < nu; i++)
++                        {
++                            Vector3 p = Axes[axis] * (s * Comp(h, axis)) + Axes[ua] * us[i] + Axes[va] * vs[j];
++                            var c = new Vector3(Mathf.Clamp(p.x, -inner.x, inner.x), Mathf.Clamp(p.y, -inner.y, inner.y), Mathf.Clamp(p.z, -inner.z, inner.z));
++                            Vector3 dir = (p - c).normalized;
++                            Vector3 pos = c + dir * radius;
++                            g.Vert(pos, dir, new Vector2(Comp(pos, ua) / (Comp(h, ua) * 2f) + 0.5f, Comp(pos, va) / (Comp(h, va) * 2f) + 0.5f));
++                        }
++                    for (int j = 0; j < nv - 1; j++)
++                        for (int i = 0; i < nu - 1; i++)
++                        {
++                            int a = first + j * nu + i;
++                            g.Quad(a, a + 1, a + nu + 1, a + nu);
++                        }
++                }
++            return Store(k, g);
++        }
++
++        /// <summary>Grid stops across one face: tangent-spaced over the rounded borders, one span over the flat middle.</summary>
++        static List<float> Stops(float half, float r, int k)
++        {
++            var list = new List<float>(k * 2 + 2);
++            float inner = half - r;
++            for (int i = 0; i <= k; i++) list.Add(-inner - r * Mathf.Tan((1f - i / (float)k) * Mathf.PI * 0.25f));
++            for (int i = inner > 1e-4f ? 0 : 1; i <= k; i++) list.Add(inner + r * Mathf.Tan(i / (float)k * Mathf.PI * 0.25f));
++            return list;
++        }
++
++        // ------------------------------------------------------------------ extrusions
++
++        /// <summary>Outline of a rectangle with rounded corners in the XZ plane (x, z), with exact outward normals.</summary>
++        public static void RoundRectOutline(float sizeX, float sizeZ, float cornerRadius, int cornerSegments, List<Vector2> points, List<Vector2> normals)
++        {
++            points.Clear(); normals.Clear();
++            float hx = sizeX * 0.5f, hz = sizeZ * 0.5f;
++            float r = Mathf.Clamp(cornerRadius, 0f, Mathf.Min(hx, hz));
++            int cs = Mathf.Clamp(cornerSegments, 1, 16);
++            for (int c = 0; c < 4; c++)
++            {
++                float cx = (c == 0 || c == 3 ? 1f : -1f) * (hx - r), cz = (c < 2 ? 1f : -1f) * (hz - r);
++                for (int i = 0; i <= cs; i++)
++                {
++                    float a = (c + i / (float)cs) * Mathf.PI * 0.5f;
++                    var nrm = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
++                    points.Add(new Vector2(cx + nrm.x * r, cz + nrm.y * r));
++                    normals.Add(nrm);
++                }
++            }
++        }
++
++        /// <summary>
++        /// Plate with rounded corners standing on y = 0: plan <paramref name="sizeX"/> x <paramref name="sizeZ"/>, extruded
++        /// <paramref name="height"/> upwards, with an optional soft bevel on the top (and bottom) edge. The cheap
++        /// workhorse for table tops, appliance bodies, doors and panels.
++        /// </summary>
++        public static Geo SlabGeo(float sizeX, float height, float sizeZ, float cornerRadius, float bevel = 0f, int cornerSegments = 3,
++            int bevelSegments = 1, bool capBottom = false, bool bevelBottom = false)
++        {
++            float maxR = Mathf.Min(sizeX, sizeZ) * 0.5f;
++            cornerRadius = Mathf.Clamp(cornerRadius, 0f, maxR);
++            bevel = Mathf.Clamp(bevel, 0f, Mathf.Min(height * (bevelBottom ? 0.5f : 1f), maxR));
++            if (TryGet(Key("slab").F(sizeX).F(height).F(sizeZ).F(cornerRadius).F(bevel).I(cornerSegments).I(bevelSegments).B(capBottom).B(bevelBottom), out var k, out var g)) return g;
++            if (cornerRadius < 1e-4f)
++            {
++                float hx = sizeX * 0.5f, hz = sizeZ * 0.5f;
++                var rect = new[] { new Vector2(hx, hz), new Vector2(-hx, hz), new Vector2(-hx, -hz), new Vector2(hx, -hz) };
++                g = BuildExtrusion("OpwnSlab", rect, null, height, bevel, bevelSegments, capBottom, bevelBottom, 40f);
++            }
++            else
++            {
++                var pts = new List<Vector2>(); var nrm = new List<Vector2>();
++                RoundRectOutline(sizeX, sizeZ, cornerRadius, cornerSegments, pts, nrm);
++                g = BuildExtrusion("OpwnSlab", pts.ToArray(), nrm.ToArray(), height, Mathf.Min(bevel, cornerRadius), bevelSegments, capBottom, bevelBottom, 40f);
++            }
++            return Store(k, g);
++        }
++
++        /// <summary>
++        /// Polygon in the XZ plane (x, z), any winding, convex or concave, extruded from y = 0 to <paramref name="height"/>.
++        /// Corners sharper than <paramref name="creaseDegrees"/> stay hard, gentler ones are smoothed.
++        /// </summary>
++        public static Geo ExtrudeGeo(Vector2[] outline, float height, float bevel = 0f, int bevelSegments = 1, bool capBottom = true,
++            bool bevelBottom = false, float creaseDegrees = 40f)
++        {
++            if (TryGet(Key("ext").A(outline).F(height).F(bevel).I(bevelSegments).B(capBottom).B(bevelBottom).F(creaseDegrees), out var k, out var g)) return g;
++            return Store(k, BuildExtrusion("OpwnExtrusion", outline, null, height, bevel, bevelSegments, capBottom, bevelBottom, creaseDegrees));
++        }
++
++        static float SignedArea(IList<Vector2> p)
++        {
++            float a = 0f;
++            for (int i = 0; i < p.Count; i++) { var q = p[(i + 1) % p.Count]; a += p[i].x * q.y - q.x * p[i].y; }
++            return a * 0.5f;
++        }
++
++        static Geo BuildExtrusion(string name, Vector2[] outline, Vector2[] normals, float height, float bevel, int bevelSegments,
++            bool capBottom, bool bevelBottom, float creaseDegrees)
++        {
++            var g = new Geo(name);
++            int count = outline.Length;
++            if (count < 3) return g;
++            var pts = new Vector2[count];
++            Vector2[] nrm = normals != null ? new Vector2[count] : null;
++            bool flip = SignedArea(outline) < 0f;
++            for (int i = 0; i < count; i++)
++            {
++                int src = flip ? count - 1 - i : i;
++                pts[i] = outline[src];
++                if (nrm != null) nrm[i] = normals[src];
++            }
++
++            // Columns: one per smooth outline point, two (same position, different normals) per hard corner.
++            var colPoint = new List<Vector2>(); var colNormal = new List<Vector2>(); var colMiter = new List<Vector2>(); var colU = new List<float>();
++            var firstCol = new int[count]; var lastCol = new int[count];
++            float cosCrease = Mathf.Cos(creaseDegrees * Mathf.Deg2Rad), perimeter = 0f;
++            for (int i = 0; i < count; i++) perimeter += (pts[(i + 1) % count] - pts[i]).magnitude;
++            float run = 0f;
++            for (int i = 0; i < count; i++)
++            {
++                Vector2 prev = pts[(i + count - 1) % count], cur = pts[i], next = pts[(i + 1) % count];
++                Vector2 nIn = EdgeNormal(prev, cur), nOut = EdgeNormal(cur, next);
++                float u = perimeter > 0f ? run / perimeter : 0f;
++                run += (next - cur).magnitude;
++                firstCol[i] = colPoint.Count;
++                if (nrm != null)
++                {
++                    colPoint.Add(cur); colNormal.Add(nrm[i]); colMiter.Add(nrm[i]); colU.Add(u);
++                }
++                else
++                {
++                    float dot = Vector2.Dot(nIn, nOut);
++                    Vector2 miter = (nIn + nOut) / Mathf.Max(0.35f, 1f + dot);
++                    if (dot >= cosCrease)
++                    {
++                        colPoint.Add(cur); colNormal.Add((nIn + nOut).normalized); colMiter.Add(miter); colU.Add(u);
++                    }
++                    else
++                    {
++                        colPoint.Add(cur); colNormal.Add(nIn); colMiter.Add(miter); colU.Add(u);
++                        colPoint.Add(cur); colNormal.Add(nOut); colMiter.Add(miter); colU.Add(u);
++                    }
++                }
++                lastCol[i] = colPoint.Count - 1;
++            }
++
++            // Rings from bottom to top: (y, inset, tilt of the normal towards +Y in radians).
++            var ringY = new List<float>(); var ringInset = new List<float>(); var ringTilt = new List<float>();
++            int bs = Mathf.Clamp(bevelSegments, 1, 8);
++            bevel = Mathf.Clamp(bevel, 0f, height * (bevelBottom ? 0.5f : 1f));
++            bool hasBevel = bevel > 1e-5f;
++            if (hasBevel && bevelBottom)
++                for (int j = 0; j <= bs; j++)
++                {
++                    float phi = (-1f + j / (float)bs) * Mathf.PI * 0.5f;
++                    ringY.Add(bevel + bevel * Mathf.Sin(phi)); ringInset.Add(bevel * (1f - Mathf.Cos(phi))); ringTilt.Add(phi);
++                }
++            else { ringY.Add(0f); ringInset.Add(0f); ringTilt.Add(0f); }
++            if (hasBevel)
++                for (int j = 0; j <= bs; j++)
++                {
++                    float phi = j / (float)bs * Mathf.PI * 0.5f;
++                    ringY.Add(height - bevel + bevel * Mathf.Sin(phi)); ringInset.Add(bevel * (1f - Mathf.Cos(phi))); ringTilt.Add(phi);
++                }
++            else { ringY.Add(height); ringInset.Add(0f); ringTilt.Add(0f); }
++
++            int cols = colPoint.Count, rings = ringY.Count;
++            for (int r = 0; r < rings; r++)
++            {
++                float cs = Mathf.Cos(ringTilt[r]), sn = Mathf.Sin(ringTilt[r]);
++                for (int c = 0; c < cols; c++)
++                {
++                    Vector2 p = colPoint[c] - colMiter[c] * ringInset[r];
++                    g.Vert(new Vector3(p.x, ringY[r], p.y), new Vector3(colNormal[c].x * cs, sn, colNormal[c].y * cs),
++                        new Vector2(colU[c], height > 0f ? ringY[r] / height : 0f));
++                }
++            }
++            for (int r = 0; r < rings - 1; r++)
++                for (int i = 0; i < count; i++)
++                {
++                    int a = lastCol[i], b = firstCol[(i + 1) % count];
++                    g.Quad(r * cols + a, r * cols + b, (r + 1) * cols + b, (r + 1) * cols + a);
++                }
++
++            // Caps.
++            var tris = Triangulate(pts);
++            Vector2 min = pts[0], max = pts[0];
++            for (int i = 1; i < count; i++)
++            {
++                min = new Vector2(Mathf.Min(min.x, pts[i].x), Mathf.Min(min.y, pts[i].y));
++                max = new Vector2(Mathf.Max(max.x, pts[i].x), Mathf.Max(max.y, pts[i].y));
++            }
++            Vector2 span = new Vector2(Mathf.Max(1e-5f, max.x - min.x), Mathf.Max(1e-5f, max.y - min.y));
++            for (int cap = 0; cap < 2; cap++)
++            {
++                if (cap == 0 && !capBottom) continue;
++                int ring = cap == 0 ? 0 : rings - 1;
++                Vector3 normal = cap == 0 ? Vector3.down : Vector3.up;
++                int first = g.v.Count;
++                for (int i = 0; i < count; i++)
++                {
++                    Vector2 p = pts[i] - colMiter[firstCol[i]] * ringInset[ring];
++                    g.Vert(new Vector3(p.x, ringY[ring], p.y), normal, new Vector2((p.x - min.x) / span.x, (p.y - min.y) / span.y));
++                }
++                for (int i = 0; i < tris.Count; i += 3) g.Tri(first + tris[i], first + tris[i + 1], first + tris[i + 2]);
++            }
++            return g;
++        }
++
++        /// <summary>Outward normal of an edge of a counter-clockwise (positive area) outline.</summary>
++        static Vector2 EdgeNormal(Vector2 a, Vector2 b)
++        {
++            Vector2 d = b - a;
++            float len = d.magnitude;
++            return len < 1e-7f ? Vector2.zero : new Vector2(d.y / len, -d.x / len);
++        }
++
++        /// <summary>Ear clipping for a simple counter-clockwise polygon (falls back to a fan if it gets stuck).</summary>
++        static List<int> Triangulate(Vector2[] p)
++        {
++            var result = new List<int>();
++            var idx = new List<int>(p.Length);
++            for (int i = 0; i < p.Length; i++) idx.Add(i);
++            int guard = p.Length * p.Length + 8;
++            while (idx.Count > 3 && guard-- > 0)
++            {
++                bool clipped = false;
++                for (int i = 0; i < idx.Count; i++)
++                {
++                    int ia = idx[(i + idx.Count - 1) % idx.Count], ib = idx[i], ic = idx[(i + 1) % idx.Count];
++                    Vector2 a = p[ia], b = p[ib], c = p[ic];
++                    if (Cross(b - a, c - b) <= 1e-10f) continue;   // reflex or flat corner
++                    bool empty = true;
++                    for (int j = 0; j < idx.Count && empty; j++)
++                    {
++                        int q = idx[j];
++                        if (q == ia || q == ib || q == ic) continue;
++                        if (PointInTriangle(p[q], a, b, c)) empty = false;
++                    }
++                    if (!empty) continue;
++                    result.Add(ia); result.Add(ib); result.Add(ic);
++                    idx.RemoveAt(i);
++                    clipped = true;
++                    break;
++                }
++                if (!clipped) break;
++            }
++            for (int i = 1; i + 1 < idx.Count; i++) { result.Add(idx[0]); result.Add(idx[i]); result.Add(idx[i + 1]); }
++            return result;
++        }
++
++        static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
++
++        static bool PointInTriangle(Vector2 q, Vector2 a, Vector2 b, Vector2 c)
++        {
++            float d1 = Cross(b - a, q - a), d2 = Cross(c - b, q - b), d3 = Cross(a - c, q - c);
++            return d1 > 1e-9f && d2 > 1e-9f && d3 > 1e-9f;
++        }
++
++        // ------------------------------------------------------------------ surfaces of revolution
++
++        /// <summary>
++        /// Surface of revolution around +Y. The profile is a list of (radius, y) points ordered so that the outside is on
++        /// the right: start at the bottom (on the axis for a closed base), go outwards and up, and come back to the axis
++        /// (or down the inside, for bowls and shades). Joints sharper than <paramref name="creaseDegrees"/> stay hard.
++        /// </summary>
++        public static Geo LatheGeo(Vector2[] profile, int sides = 12, float creaseDegrees = 35f)
++        {
++            sides = Mathf.Clamp(sides, 3, 48);
++            if (TryGet(Key("lathe").A(profile).I(sides).F(creaseDegrees), out var k, out var g)) return g;
++            g = new Geo("OpwnLathe");
++            int count = profile.Length;
++            if (count < 2) return Store(k, g);
++            float cosCrease = Mathf.Cos(creaseDegrees * Mathf.Deg2Rad), total = 0f;
++            for (int i = 0; i + 1 < count; i++) total += (profile[i + 1] - profile[i]).magnitude;
++            var ringPoint = new List<Vector2>(); var ringNormal = new List<Vector2>(); var ringV = new List<float>();
++            var firstRing = new int[count]; var lastRing = new int[count];
++            float run = 0f;
++            for (int i = 0; i < count; i++)
++            {
++                // Segment normal: (dy, -dr) points away from the axis while the profile climbs.
++                Vector2 nIn = i > 0 ? SegNormal(profile[i - 1], profile[i]) : Vector2.zero;
++                Vector2 nOut = i + 1 < count ? SegNormal(profile[i], profile[i + 1]) : Vector2.zero;
++                if (i == 0) nIn = nOut;
++                if (i == count - 1) nOut = nIn;
++                if (nIn == Vector2.zero) nIn = nOut;
++                if (nOut == Vector2.zero) nOut = nIn;
++                float vv = total > 0f ? run / total : 0f;
++                if (i + 1 < count) run += (profile[i + 1] - profile[i]).magnitude;
++                firstRing[i] = ringPoint.Count;
++                if (Vector2.Dot(nIn, nOut) >= cosCrease)
++                {
++                    ringPoint.Add(profile[i]); ringNormal.Add((nIn + nOut).normalized); ringV.Add(vv);
++                }
++                else
++                {
++                    ringPoint.Add(profile[i]); ringNormal.Add(nIn); ringV.Add(vv);
++                    ringPoint.Add(profile[i]); ringNormal.Add(nOut); ringV.Add(vv);
++                }
++                lastRing[i] = ringPoint.Count - 1;
++            }
++            int row = sides + 1;
++            for (int r = 0; r < ringPoint.Count; r++)
++                for (int s = 0; s <= sides; s++)
++                {
++                    float a = s * Mathf.PI * 2f / sides;
++                    float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
++                    g.Vert(new Vector3(ca * ringPoint[r].x, ringPoint[r].y, sa * ringPoint[r].x),
++                        new Vector3(ca * ringNormal[r].x, ringNormal[r].y, sa * ringNormal[r].x), new Vector2(s / (float)sides, ringV[r]));
++                }
++            for (int i = 0; i + 1 < count; i++)
++            {
++                int a = lastRing[i] * row, b = firstRing[i + 1] * row;
++                for (int s = 0; s < sides; s++) g.Quad(a + s, a + s + 1, b + s + 1, b + s);
++            }
++            return Store(k, g);
++        }
++
++        static Vector2 SegNormal(Vector2 a, Vector2 b)
++        {
++            Vector2 d = b - a;
++            float len = d.magnitude;
++            return len < 1e-7f ? Vector2.zero : new Vector2(d.y / len, -d.x / len);
++        }
++
++        /// <summary>Upright cylinder or cone frustum standing on y = 0, smooth around, hard caps.</summary>
++        public static Geo TaperedCylinderGeo(float radiusBottom, float radiusTop, float height, int sides = 12, bool capBottom = false, bool capTop = true)
++        {
++            if (TryGet(Key("tcyl").F(radiusBottom).F(radiusTop).F(height).I(sides).B(capBottom).B(capTop), out var k, out var g)) return g;
++            var profile = new List<Vector2>(4);
++            if (capBottom && radiusBottom > 1e-5f) profile.Add(new Vector2(0f, 0f));
++            profile.Add(new Vector2(radiusBottom, 0f));
++            profile.Add(new Vector2(radiusTop, height));
++            if (capTop && radiusTop > 1e-5f) profile.Add(new Vector2(0f, height));
++            return Store(k, LatheGeo(profile.ToArray(), sides, 30f));
++        }
++
++        /// <summary>Capsule standing on y = 0 with total <paramref name="height"/> (clamped to at least the diameter).</summary>
++        public static Geo CapsuleGeo(float radius, float height, int sides = 10, int capRings = 3)
++        {
++            height = Mathf.Max(height, radius * 2f);
++            capRings = Mathf.Clamp(capRings, 1, 8);
++            if (TryGet(Key("caps").F(radius).F(height).I(sides).I(capRings), out var k, out var g)) return g;
++            var profile = new List<Vector2>();
++            for (int j = 0; j <= capRings; j++)
++            {
++                float phi = (-1f + j / (float)capRings) * Mathf.PI * 0.5f;
++                profile.Add(new Vector2(j == 0 ? 0f : radius * Mathf.Cos(phi), radius + radius * Mathf.Sin(phi)));
++            }
++            for (int j = height - radius * 2f > 1e-4f ? 0 : 1; j <= capRings; j++)
++            {
++                float phi = j / (float)capRings * Mathf.PI * 0.5f;
++                profile.Add(new Vector2(j == capRings ? 0f : radius * Mathf.Cos(phi), height - radius + radius * Mathf.Sin(phi)));
++            }
++            return Store(k, LatheGeo(profile.ToArray(), sides, 179f));
++        }
++
++        /// <summary>Hollow cylinder (ring with a rectangular section) standing on y = 0.</summary>
++        public static Geo PipeGeo(float outerRadius, float innerRadius, float height, int sides = 14)
++        {
++            if (TryGet(Key("pipe").F(outerRadius).F(innerRadius).F(height).I(sides), out var k, out var g)) return g;
++            var profile = new[] { new Vector2(innerRadius, 0f), new Vector2(outerRadius, 0f), new Vector2(outerRadius, height), new Vector2(innerRadius, height), new Vector2(innerRadius, 0f) };
++            return Store(k, LatheGeo(profile, sides, 30f));
++        }
++
++        /// <summary>Torus (or an arc of one, with flat ends) around +Y, centred on the origin.</summary>
++        public static Geo TorusGeo(float ringRadius, float tubeRadius, int ringSegments = 16, int tubeSegments = 8, float arcDegrees = 360f)
++        {
++            ringSegments = Mathf.Clamp(ringSegments, 3, 64); tubeSegments = Mathf.Clamp(tubeSegments, 3, 24);
++            arcDegrees = Mathf.Clamp(arcDegrees, 1f, 360f);
++            if (TryGet(Key("torus").F(ringRadius).F(tubeRadius).I(ringSegments).I(tubeSegments).F(arcDegrees), out var k, out var g)) return g;
++            g = new Geo("OpwnTorus");
++            float arc = arcDegrees * Mathf.Deg2Rad;
++            int row = tubeSegments + 1;
++            for (int i = 0; i <= ringSegments; i++)
++            {
++                float a = arc * i / ringSegments;
++                float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
++                for (int j = 0; j <= tubeSegments; j++)
++                {
++                    float b = Mathf.PI * 2f * j / tubeSegments;
++                    var nrm = new Vector3(ca * Mathf.Cos(b), Mathf.Sin(b), sa * Mathf.Cos(b));
++                    g.Vert(new Vector3(ca * ringRadius, 0f, sa * ringRadius) + nrm * tubeRadius, nrm, new Vector2(i / (float)ringSegments, j / (float)tubeSegments));
++                }
++            }
++            for (int i = 0; i < ringSegments; i++)
++                for (int j = 0; j < tubeSegments; j++)
++                {
++                    int a = i * row + j;
++                    g.Quad(a, a + 1, a + row + 1, a + row);
++                }
++            if (arcDegrees < 359.5f)
++                for (int end = 0; end < 2; end++)
++                {
++                    float a = end == 0 ? 0f : arc;
++                    Vector3 centre = new Vector3(Mathf.Cos(a) * ringRadius, 0f, Mathf.Sin(a) * ringRadius);
++                    Vector3 tangent = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a)) * (end == 0 ? -1f : 1f);
++                    int c = g.Vert(centre, tangent, new Vector2(0.5f, 0.5f));
++                    int first = g.v.Count;
++                    for (int j = 0; j <= tubeSegments; j++)
++                    {
++                        float b = Mathf.PI * 2f * j / tubeSegments;
++                        var radial = new Vector3(Mathf.Cos(a) * Mathf.Cos(b), Mathf.Sin(b), Mathf.Sin(a) * Mathf.Cos(b));
++                        g.Vert(centre + radial * tubeRadius, tangent, new Vector2(0.5f + Mathf.Cos(b) * 0.5f, 0.5f + Mathf.Sin(b) * 0.5f));
++                    }
++                    for (int j = 0; j < tubeSegments; j++) g.Tri(c, first + j, first + j + 1);
++                }
++            return Store(k, g);
++        }
++
++        // ------------------------------------------------------------------ tubes along a path
++
++        /// <summary>Replaces every corner of a polyline by a small arc (quadratic fillet) so a tube can follow it smoothly.</summary>
++        public static Vector3[] RoundPath(Vector3[] points, float radius, int segments = 4)
++        {
++            if (points == null || points.Length < 3 || radius <= 0f) return points;
++            var result = new List<Vector3> { points[0] };
++            for (int i = 1; i + 1 < points.Length; i++)
++            {
++                Vector3 a = points[i - 1], b = points[i], c = points[i + 1];
++                float d = Mathf.Min(radius, Mathf.Min((b - a).magnitude, (c - b).magnitude) * 0.5f);
++                Vector3 p0 = b + (a - b).normalized * d, p1 = b + (c - b).normalized * d;
++                for (int s = 0; s <= segments; s++)
++                {
++                    float t = s / (float)segments, u = 1f - t;
++                    result.Add(p0 * (u * u) + b * (2f * u * t) + p1 * (t * t));
++                }
++            }
++            result.Add(points[points.Length - 1]);
++            return result.ToArray();
++        }
++
++        /// <summary>Round tube swept along a path (use <see cref="RoundPath"/> first for bent pipes).</summary>
++        public static Geo TubeGeo(Vector3[] path, float radius, int sides = 6, bool caps = true)
++        {
++            sides = Mathf.Clamp(sides, 3, 24);
++            if (TryGet(Key("tube").A(path).F(radius).I(sides).B(caps), out var k, out var g)) return g;
++            g = new Geo("OpwnTube");
++            int count = path.Length;
++            if (count < 2) return Store(k, g);
++            int row = sides + 1;
++            Vector3 side = Vector3.zero;
++            float total = 0f, run = 0f;
++            for (int i = 0; i + 1 < count; i++) total += (path[i + 1] - path[i]).magnitude;
++            Vector3 firstTangent = Vector3.up, lastTangent = Vector3.up;
++            for (int i = 0; i < count; i++)
++            {
++                Vector3 tangent = ((i + 1 < count ? path[i + 1] : path[i]) - (i > 0 ? path[i - 1] : path[i])).normalized;
++                if (i == 0)
++                {
++                    firstTangent = tangent;
++                    side = Vector3.Cross(tangent, Mathf.Abs(tangent.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
++                }
++                else side = (side - tangent * Vector3.Dot(side, tangent)).normalized;
++                lastTangent = tangent;
++                Vector3 other = Vector3.Cross(tangent, side);
++                if (i > 0) run += (path[i] - path[i - 1]).magnitude;
++                for (int s = 0; s <= sides; s++)
++                {
++                    float a = s * Mathf.PI * 2f / sides;
++                    Vector3 nrm = side * Mathf.Cos(a) + other * Mathf.Sin(a);
++                    g.Vert(path[i] + nrm * radius, nrm, new Vector2(s / (float)sides, total > 0f ? run / total : 0f));
++                }
++            }
++            for (int i = 0; i + 1 < count; i++)
++                for (int s = 0; s < sides; s++)
++                {
++                    int a = i * row + s;
++                    g.Quad(a, a + 1, a + row + 1, a + row);
++                }
++            if (caps)
++                for (int end = 0; end < 2; end++)
++                {
++                    int ring = end == 0 ? 0 : (count - 1) * row;
++                    Vector3 normal = end == 0 ? -firstTangent : lastTangent;
++                    int c = g.Vert(path[end == 0 ? 0 : count - 1], normal, new Vector2(0.5f, 0.5f));
++                    int first = g.v.Count;
++                    for (int s = 0; s <= sides; s++) g.Vert(g.v[ring + s], normal, new Vector2(0.5f, 0.5f));
++                    for (int s = 0; s < sides; s++) g.Tri(c, first + s, first + s + 1);
++                }
++            return Store(k, g);
++        }
++
++        // ------------------------------------------------------------------ soft things
++
++        static float SignedPow(float value, float exponent) => Mathf.Sign(value) * Mathf.Pow(Mathf.Abs(value), exponent);
++
++        /// <summary>
++        /// Pillowy rounded box (superquadric) centred on the origin. <paramref name="profile"/> shapes the vertical section
++        /// (1 = round like a pillow, 0.3 = boxy seat cushion) and <paramref name="plan"/> the outline seen from above
++        /// (1 = ellipse, 0.2 = nearly rectangular).
++        /// </summary>
++        public static Geo CushionGeo(float sizeX, float sizeY, float sizeZ, float profile = 0.5f, float plan = 0.3f, int lon = 16, int lat = 8)
++        {
++            profile = Mathf.Clamp(profile, 0.1f, 1.6f); plan = Mathf.Clamp(plan, 0.1f, 1.6f);
++            lon = Mathf.Clamp(lon, 8, 48) / 4 * 4; lat = Mathf.Clamp(lat, 4, 24) / 2 * 2;
++            if (TryGet(Key("cush").F(sizeX).F(sizeY).F(sizeZ).F(profile).F(plan).I(lon).I(lat), out var k, out var g)) return g;
++            g = new Geo("OpwnCushion");
++            float a = sizeX * 0.5f, b = sizeY * 0.5f, c = sizeZ * 0.5f;
++            for (int y = 0; y <= lat; y++)
++            {
++                float eta = (-0.5f + y / (float)lat) * Mathf.PI;
++                float ce = Mathf.Cos(eta), se = Mathf.Sin(eta);
++                if (y == 0 || y == lat) ce = 0f;
++                for (int x = 0; x <= lon; x++)
++                {
++                    float om = x * Mathf.PI * 2f / lon;
++                    float co = Mathf.Cos(om), so = Mathf.Sin(om);
++                    // Snap the axis crossings so the mesh is exactly symmetric.
++                    if (x % (lon / 4) == 0) { if (x / (lon / 4) % 2 == 0) so = 0f; else co = 0f; }
++                    var p = new Vector3(a * SignedPow(ce, profile) * SignedPow(co, plan), b * SignedPow(se, profile), c * SignedPow(ce, profile) * SignedPow(so, plan));
++                    var nrm = new Vector3(SignedPow(ce, 2f - profile) * SignedPow(co, 2f - plan) / a, SignedPow(se, 2f - profile) / b, SignedPow(ce, 2f - profile) * SignedPow(so, 2f - plan) / c);
++                    if (nrm.sqrMagnitude < 1e-12f) nrm = new Vector3(0f, se, 0f);
++                    g.Vert(p, nrm.normalized, new Vector2(x / (float)lon, y / (float)lat));
++                }
++            }
++            int row = lon + 1;
++            for (int y = 0; y < lat; y++)
++                for (int x = 0; x < lon; x++)
++                {
++                    int i = y * row + x;
++                    g.Quad(i, i + 1, i + row + 1, i + row);
++                }
++            return Store(k, g);
++        }
++
++        /// <summary>
++        /// Cloth lying on a flat top and hanging over its edges (tablecloth, quilt, towel over a rail). The top is at y = 0,
++        /// centred; the skirt hangs <paramref name="drop"/> down with <paramref name="ripples"/> soft folds around it.
++        /// Single-sided (seen from outside).
++        /// </summary>
++        public static Geo DrapeGeo(float sizeX, float sizeZ, float drop, float cornerRadius = 0.05f, int ripples = 10, float rippleDepth = 0.02f,
++            float flare = 0.01f, float spacing = 0.09f, int rows = 2)
++        {
++            rows = Mathf.Clamp(rows, 1, 6);
++            if (TryGet(Key("drape").F(sizeX).F(sizeZ).F(drop).F(cornerRadius).I(ripples).F(rippleDepth).F(flare).F(spacing).I(rows), out var k, out var g)) return g;
++            g = new Geo("OpwnDrape");
++            float edge = Mathf.Min(0.03f, Mathf.Min(sizeX, sizeZ) * 0.2f);
++            float cr = Mathf.Clamp(cornerRadius, edge, Mathf.Min(sizeX, sizeZ) * 0.5f);
++            var op = new List<Vector2>(); var on = new List<Vector2>();
++            RoundRectOutline(sizeX, sizeZ, cr, 5, op, on);
++            float perimeter = 0f;
++            for (int i = 0; i < op.Count; i++) perimeter += (op[(i + 1) % op.Count] - op[i]).magnitude;
++            int m = Mathf.Clamp(Mathf.RoundToInt(perimeter / Mathf.Max(0.02f, spacing)), 12, 96);
++            var pts = new Vector2[m]; var nrm = new Vector2[m];
++            int seg = 0; float segStart = 0f;
++            for (int i = 0; i < m; i++)
++            {
++                float target = perimeter * i / m;
++                float len = (op[(seg + 1) % op.Count] - op[seg]).magnitude;
++                while (segStart + len < target && seg < op.Count - 1) { segStart += len; seg++; len = (op[(seg + 1) % op.Count] - op[seg]).magnitude; }
++                float f = len > 1e-6f ? Mathf.Clamp01((target - segStart) / len) : 0f;
++                pts[i] = Vector2.Lerp(op[seg], op[(seg + 1) % op.Count], f);
++                nrm[i] = Vector2.Lerp(on[seg], on[(seg + 1) % on.Count], f).normalized;
++            }
++
++            // Top: centre fan to an inset ring (flat), then a soft rolled edge down to the skirt.
++            int centre = g.Vert(Vector3.zero, Vector3.up, new Vector2(0.5f, 0.5f));
++            int innerRing = g.v.Count;
++            for (int i = 0; i < m; i++)
++            {
++                Vector2 p = pts[i] - nrm[i] * edge;
++                g.Vert(new Vector3(p.x, 0f, p.y), Vector3.up, new Vector2(p.x / sizeX + 0.5f, p.y / sizeZ + 0.5f));
++            }
++            for (int i = 0; i < m; i++) g.Tri(centre, innerRing + i, innerRing + (i + 1) % m);
++
++            var grid = new Vector3[rows + 1, m];
++            for (int r = 0; r <= rows; r++)
++                for (int i = 0; i < m; i++)
++                {
++                    float d = r / (float)rows;
++                    float wave = 0.5f + 0.5f * Mathf.Sin(Mathf.PI * 2f * ripples * i / m + 0.7f);
++                    float hem = 1f + 0.05f * Mathf.Sin(Mathf.PI * 2f * (ripples + 3) * i / m + 1.9f);
++                    Vector2 p = pts[i] + nrm[i] * (d * flare + d * rippleDepth * wave);
++                    grid[r, i] = new Vector3(p.x, -edge * 0.4f - (drop - edge * 0.4f) * d * hem, p.y);
++                }
++            int skirt = g.v.Count;
++            for (int r = 0; r <= rows; r++)
++                for (int i = 0; i < m; i++)
++                {
++                    Vector3 outward = new Vector3(nrm[i].x, 0f, nrm[i].y);
++                    Vector3 nn;
++                    if (r == 0) nn = (outward + Vector3.up).normalized;
++                    else
++                    {
++                        Vector3 along = grid[r, (i + 1) % m] - grid[r, (i + m - 1) % m];
++                        Vector3 down = grid[Mathf.Min(rows, r + 1), i] - grid[r - 1, i];
++                        nn = Vector3.Cross(along, down).normalized;
++                        if (Vector3.Dot(nn, outward) < 0f) nn = -nn;
++                    }
++                    g.Vert(grid[r, i], nn, new Vector2(i / (float)m, 1f - r / (float)rows));
++                }
++            for (int i = 0; i < m; i++)
++            {
++                int j = (i + 1) % m;
++                g.Quad(innerRing + i, innerRing + j, skirt + j, skirt + i);
++                for (int r = 0; r < rows; r++) g.Quad(skirt + r * m + i, skirt + r * m + j, skirt + (r + 1) * m + j, skirt + (r + 1) * m + i);
++            }
++            return Store(k, g);
++        }
++
++        /// <summary>
++        /// Hanging cloth with vertical folds (curtain, towel, garment): spans x in [-width/2, width/2], hangs from y = 0 down
++        /// to -height, folds move along z. <paramref name="gather"/> (0..1) narrows the bottom like a tied curtain. Double-sided.
++        /// </summary>
++        public static Geo ClothGeo(float width, float height, int folds = 4, float foldDepth = 0.03f, float gather = 0f, int rows = 3)
++        {
++            folds = Mathf.Clamp(folds, 1, 16); rows = Mathf.Clamp(rows, 1, 8);
++            if (TryGet(Key("cloth").F(width).F(height).I(folds).F(foldDepth).F(gather).I(rows), out var k, out var g)) return g;
++            g = new Geo("OpwnCloth");
++            int cols = folds * 4;
++            var grid = new Vector3[rows + 1, cols + 1];
++            for (int r = 0; r <= rows; r++)
++                for (int c = 0; c <= cols; c++)
++                {
++                    float u = c / (float)cols, d = r / (float)rows;
++                    float narrow = 1f - gather * Mathf.Sin(d * Mathf.PI * 0.5f) * 0.6f;
++                    float amp = foldDepth * (0.55f + 0.45f * d);
++                    grid[r, c] = new Vector3((u - 0.5f) * width * narrow, -height * d, amp * Mathf.Sin(u * folds * Mathf.PI * 2f));
++                }
++            for (int side = 0; side < 2; side++)
++            {
++                int first = g.v.Count;
++                for (int r = 0; r <= rows; r++)
++                    for (int c = 0; c <= cols; c++)
++                    {
++                        Vector3 along = grid[r, Mathf.Min(cols, c + 1)] - grid[r, Mathf.Max(0, c - 1)];
++                        Vector3 down = grid[Mathf.Min(rows, r + 1), c] - grid[Mathf.Max(0, r - 1), c];
++                        Vector3 nn = Vector3.Cross(along, down).normalized;
++                        if (nn.z > 0f) nn = -nn;            // side 0 faces -z (the front)
++                        if (side == 1) nn = -nn;
++                        g.Vert(grid[r, c], nn, new Vector2(c / (float)cols, 1f - r / (float)rows));
++                    }
++                int row = cols + 1;
++                for (int r = 0; r < rows; r++)
++                    for (int c = 0; c < cols; c++)
++                    {
++                        int a = first + r * row + c;
++                        g.Quad(a, a + 1, a + row + 1, a + row);
++                    }
++            }
++            return Store(k, g);
++        }
++
++        /// <summary>
++        /// Leaf growing from the origin along +Z: pointed tip, folded along the midrib and arching
++        /// (<paramref name="arch"/> = rise then droop, as a fraction of the length). Double-sided.
++        /// </summary>
++        public static Geo LeafGeo(float length, float width, float arch = 0.25f, float fold = 0.25f, int segments = 4)
++        {
++            segments = Mathf.Clamp(segments, 2, 10);
++            if (TryGet(Key("leaf").F(length).F(width).F(arch).F(fold).I(segments), out var k, out var g)) return g;
++            g = new Geo("OpwnLeaf");
++            var grid = new Vector3[segments + 1, 3];
++            for (int i = 0; i <= segments; i++)
++            {
++                float t = i / (float)segments;
++                float half = width * 0.5f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.75f)), 0.8f) + (i == 0 ? width * 0.06f : 0f);
++                if (i == segments) half = 0f;
++                float y = length * arch * (1.6f * t - 2.2f * t * t);
++                float z = length * t * (1f - 0.12f * arch * t);
++                grid[i, 0] = new Vector3(-half, y + half * fold, z);
++                grid[i, 1] = new Vector3(0f, y, z);
++                grid[i, 2] = new Vector3(half, y + half * fold, z);
++            }
++            for (int side = 0; side < 2; side++)
++            {
++                int first = g.v.Count;
++                for (int i = 0; i <= segments; i++)
++                    for (int c = 0; c < 3; c++)
++                    {
++                        Vector3 along = grid[Mathf.Min(segments, i + 1), c] - grid[Mathf.Max(0, i - 1), c];
++                        Vector3 across = grid[i, Mathf.Min(2, c + 1)] - grid[i, Mathf.Max(0, c - 1)];
++                        if (across.sqrMagnitude < 1e-10f) across = Vector3.right;
++                        Vector3 nn = Vector3.Cross(along, across).normalized;
++                        if (nn.y < 0f) nn = -nn;
++                        if (side == 1) nn = -nn;
++                        g.Vert(grid[i, c], nn, new Vector2(c * 0.5f, i / (float)segments));
++                    }
++                for (int i = 0; i < segments; i++)
++                    for (int c = 0; c < 2; c++)
++                    {
++                        int a = first + i * 3 + c;
++                        g.Quad(a, a + 1, a + 4, a + 3);
++                    }
++            }
++            return Store(k, g);
++        }
++
++        // ------------------------------------------------------------------ shared meshes
++
++        public static Mesh BoxMesh => MeshOf(BoxGeo());
++        public static Mesh SphereMesh(int lon = 14, int lat = 9) => MeshOf(SphereGeo(lon, lat));
++        public static Mesh RoundedBoxMesh(Vector3 size, float radius, int segments = 1) => MeshOf(RoundedBoxGeo(size.x, size.y, size.z, radius, segments));
++        public static Mesh SlabMesh(Vector3 size, float cornerRadius, float bevel = 0f, int cornerSegments = 3) => MeshOf(SlabGeo(size.x, size.y, size.z, cornerRadius, bevel, cornerSegments, 1, true));
++        public static Mesh ExtrudedPolygonMesh(Vector2[] outline, float height, float bevel = 0f) => MeshOf(ExtrudeGeo(outline, height, bevel));
++        public static Mesh LatheMesh(Vector2[] profile, int sides = 12, float creaseDegrees = 35f) => MeshOf(LatheGeo(profile, sides, creaseDegrees));
++        public static Mesh TaperedCylinderMesh(float radiusBottom, float radiusTop, float height, int sides = 12) => MeshOf(TaperedCylinderGeo(radiusBottom, radiusTop, height, sides, true, true));
++        public static Mesh CapsuleMesh(float radius, float height, int sides = 10) => MeshOf(CapsuleGeo(radius, height, sides));
++        public static Mesh PipeMesh(float outerRadius, float innerRadius, float height, int sides = 14) => MeshOf(PipeGeo(outerRadius, innerRadius, height, sides));
++        public static Mesh TorusMesh(float ringRadius, float tubeRadius, int ringSegments = 16, int tubeSegments = 8, float arcDegrees = 360f) => MeshOf(TorusGeo(ringRadius, tubeRadius, ringSegments, tubeSegments, arcDegrees));
++        public static Mesh TubeMesh(Vector3[] path, float radius, int sides = 6) => MeshOf(TubeGeo(path, radius, sides));
++        public static Mesh CushionMesh(Vector3 size, float profile = 0.5f, float plan = 0.3f) => MeshOf(CushionGeo(size.x, size.y, size.z, profile, plan));
++        public static Mesh DrapeMesh(float sizeX, float sizeZ, float drop, float cornerRadius = 0.05f, int ripples = 10, float rippleDepth = 0.02f) => MeshOf(DrapeGeo(sizeX, sizeZ, drop, cornerRadius, ripples, rippleDepth));
++        public static Mesh ClothMesh(float width, float height, int folds = 4, float foldDepth = 0.03f, float gather = 0f) => MeshOf(ClothGeo(width, height, folds, foldDepth, gather));
++        public static Mesh LeafMesh(float length, float width, float arch = 0.25f, float fold = 0.25f) => MeshOf(LeafGeo(length, width, arch, fold));
++
++        // ------------------------------------------------------------------ spawners (same style as Prims)
++
++        static GameObject Spawn(Transform parent, string name, Mesh mesh, Color color, Vector3 localPosition)
++        {
++            var go = new GameObject(name);
++            var t = go.transform;
++            t.SetParent(parent, false);
++            t.localPosition = localPosition;
++            go.AddComponent<MeshFilter>().sharedMesh = mesh;
++            go.AddComponent<MeshRenderer>().sharedMaterial = MaterialCache.Get(color);
++            return go;
++        }
++
++        /// <summary>Box with rounded edges, centred on <paramref name="localCenter"/>.</summary>
++        public static GameObject RoundedBox(Transform parent, string name, Vector3 localCenter, Vector3 size, float radius, Color color, int segments = 1)
++            => Spawn(parent, name, RoundedBoxMesh(size, radius, segments), color, localCenter);
++
++        /// <summary>Plate with rounded corners and a soft top edge, standing on <paramref name="localBase"/>.</summary>
++        public static GameObject Slab(Transform parent, string name, Vector3 localBase, Vector3 size, float cornerRadius, float bevel, Color color)
++            => Spawn(parent, name, SlabMesh(size, cornerRadius, bevel), color, localBase);
++
++        /// <summary>Capsule standing on <paramref name="localBase"/>.</summary>
++        public static GameObject Capsule(Transform parent, string name, Vector3 localBase, float radius, float height, Color color, int sides = 10)
++            => Spawn(parent, name, CapsuleMesh(radius, height, sides), color, localBase);
++
++        /// <summary>Smooth cylinder / cone frustum standing on <paramref name="localBase"/>.</summary>
++        public static GameObject TaperedCylinder(Transform parent, string name, Vector3 localBase, float radiusBottom, float radiusTop, float height, Color color, int sides = 12)
++            => Spawn(parent, name, TaperedCylinderMesh(radiusBottom, radiusTop, height, sides), color, localBase);
++
++        /// <summary>Hollow cylinder standing on <paramref name="localBase"/>.</summary>
++        public static GameObject Pipe(Transform parent, string name, Vector3 localBase, float outerRadius, float innerRadius, float height, Color color, int sides = 14)
++            => Spawn(parent, name, PipeMesh(outerRadius, innerRadius, height, sides), color, localBase);
++
++        /// <summary>Ring lying flat (axis +Y), centred on <paramref name="localCenter"/>.</summary>
++        public static GameObject Ring(Transform parent, string name, Vector3 localCenter, float ringRadius, float tubeRadius, Color color, float arcDegrees = 360f)
++            => Spawn(parent, name, TorusMesh(ringRadius, tubeRadius, 16, 8, arcDegrees), color, localCenter);
++
++        /// <summary>Tube following a path given in the parent's local space.</summary>
++        public static GameObject Tube(Transform parent, string name, Vector3[] localPath, float radius, Color color, int sides = 6)
++            => Spawn(parent, name, TubeMesh(localPath, radius, sides), color, Vector3.zero);
++
++        /// <summary>Surface of revolution (see <see cref="LatheGeo"/> for the profile convention) standing on <paramref name="localBase"/>.</summary>
++        public static GameObject Lathe(Transform parent, string name, Vector3 localBase, Vector2[] profile, Color color, int sides = 12)
++            => Spawn(parent, name, LatheMesh(profile, sides), color, localBase);
++
++        /// <summary>Polygon in XZ extruded upwards from <paramref name="localBase"/>.</summary>
++        public static GameObject ExtrudedPolygon(Transform parent, string name, Vector3 localBase, Vector2[] outline, float height, float bevel, Color color)
++            => Spawn(parent, name, ExtrudedPolygonMesh(outline, height, bevel), color, localBase);
++
++        /// <summary>Pillowy rounded box centred on <paramref name="localCenter"/>.</summary>
++        public static GameObject Cushion(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color, float profile = 0.5f, float plan = 0.3f)
++            => Spawn(parent, name, CushionMesh(size, profile, plan), color, localCenter);
++
++        /// <summary>Cloth lying on a top (at <paramref name="localTopCenter"/>) and hanging over its edges.</summary>
++        public static GameObject Drape(Transform parent, string name, Vector3 localTopCenter, float sizeX, float sizeZ, float drop, Color color, float cornerRadius = 0.05f, int ripples = 10)
++            => Spawn(parent, name, DrapeMesh(sizeX, sizeZ, drop, cornerRadius, ripples), color, localTopCenter);
++
++        /// <summary>Hanging cloth with vertical folds; <paramref name="localTopCenter"/> is the middle of its top edge.</summary>
++        public static GameObject Cloth(Transform parent, string name, Vector3 localTopCenter, float width, float height, Color color, int folds = 4, float foldDepth = 0.03f, float gather = 0f)
++            => Spawn(parent, name, ClothMesh(width, height, folds, foldDepth, gather), color, localTopCenter);
++
++        /// <summary>Smooth ellipsoid centred on <paramref name="localCenter"/>; <paramref name="size"/> are the diameters.</summary>
++        public static GameObject Sphere(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color)
++        {
++            var go = Spawn(parent, name, SphereMesh(), color, localCenter);
++            go.transform.localScale = size;
++            return go;
++        }
++    }
++}
+diff --git a/Assets/OpwnWorld/Game/World/Furniture/FurnitureKit.cs b/Assets/OpwnWorld/Game/World/Furniture/FurnitureKit.cs
+new file mode 100644
+index 0000000..6a60e9e
+--- /dev/null
++++ b/Assets/OpwnWorld/Game/World/Furniture/FurnitureKit.cs
+@@ -0,0 +1,314 @@
++using System;
++using UnityEngine;
++
++namespace OpwnWorld.Game
++{
++    /// <summary>
++    /// The only place where furniture and decoration ask for materials: one function per kind of surface. Today they
++    /// are all flat colours from <see cref="MaterialCache"/>; to give a kind a texture, change its function here.
++    /// </summary>
++    internal static class Surfaces
++    {
++        public static Material Wood(Color c) => MaterialCache.Get(c);
++        public static Material Fabric(Color c) => MaterialCache.Get(c);
++        public static Material Metal(Color c) => MaterialCache.Get(c);
++        public static Material Plastic(Color c) => MaterialCache.Get(c);
++        public static Material Ceramic(Color c) => MaterialCache.Get(c);
++        public static Material Paper(Color c) => MaterialCache.Get(c);
++        public static Material Leaf(Color c) => MaterialCache.Get(c);
++        public static Material Food(Color c) => MaterialCache.Get(c);
++        /// <summary>Screens, lamps and other things that should read as lit.</summary>
++        public static Material Glow(Color c) => MaterialCache.Get(c);
++        /// <summary>See-through glass (alpha-blended, unlit).</summary>
++        public static Material Glass(Color c, float alpha = 0.3f) => MaterialCache.GetTransparent(new Color(c.r, c.g, c.b, alpha));
++        /// <summary>Opaque glass (mirrors, dark screens, oven windows).</summary>
++        public static Material SolidGlass(Color c) => MaterialCache.Get(c);
++    }
++
++    /// <summary>Shared colours for furniture and decoration.</summary>
++    internal static class Pal
++    {
++        static Color H(string hex) => MaterialCache.Hex(hex);
++
++        public static readonly Color Oak = H("#C99B6B"), Pine = H("#DDB98F"), Walnut = H("#9C6F4A"), Dark = H("#7A5236"), Honey = H("#D9A55C"), Ash = H("#B9A894");
++        public static readonly Color[] Woods = { Oak, Pine, Walnut, Honey, Ash };
++        public static readonly Color White = H("#F5F2EA"), Cream = H("#EDE7DA"), Appliance = H("#EEF2F4"), Linen = H("#F8F5EE"), Paper = H("#FBF8F0");
++        public static readonly Color Steel = H("#B8C0CA"), Chrome = H("#D5DBE2"), Iron = H("#6B7280"), Black = H("#3D4148"), Brass = H("#D9B45A"), Rubber = H("#2E3033");
++        public static readonly Color Screen = H("#2B3440"), ScreenGlow = H("#8FD3F0"), Warm = H("#FFE9A8"), GlassBlue = H("#BFE4F0"), Mirror = H("#CFE6EE");
++        public static readonly Color Red = H("#EF6F6C"), Orange = H("#F2A65A"), Yellow = H("#F7D460"), Green = H("#7CC68D"), Teal = H("#5BB5C5"), Blue = H("#5C8DD6"), Purple = H("#9B7EDE"), Pink = H("#F29BC1");
++        public static readonly Color[] Accents = { Red, Orange, Yellow, Green, Teal, Blue, Purple, Pink };
++        public static readonly Color[] Fabrics =
++        {
++            H("#86B6B0"), H("#E8B4A0"), H("#A9B8D6"), H("#D8C7A0"), H("#B7A7D6"), H("#E3A8B8"), H("#9FC49A"), H("#E6C36A"), H("#7F94B8"), H("#C98B7A")
++        };
++        public static readonly Color[] Books =
++        {
++            H("#C8553D"), H("#3E6FA8"), H("#E0B24A"), H("#5E9E6B"), H("#8A5FA8"), H("#D9784A"), H("#3F7F86"), H("#B8496B"), H("#EDE7DA"), H("#56607A"), H("#7CC68D"), H("#F29BC1")
++        };
++        public static readonly Color[] Leaves = { H("#6FB07C"), H("#8CCB8A"), H("#5E9E6B"), H("#A3D59A"), H("#4F8F62") };
++        public static readonly Color[] Pots = { H("#C9785A"), H("#F5F2EA"), H("#5C8DD6"), H("#E6C36A"), H("#86B6B0"), H("#3D4148") };
++        public static readonly Color Soil = H("#6B4E3A"), Terracotta = H("#C9785A"), Board = H("#3F6B58"), Cardboard = H("#C9A77C"), Tile = H("#BFE0EA"), TileLight = H("#DDEEF2");
++        public static readonly Color[] Fruits = { H("#F2913D"), H("#E2483F"), H("#9CCB4A"), H("#F7D460"), H("#8E5BB5"), H("#F4B6A0") };
++
++        public static Color Shade(Color c, float f) => MaterialCache.Shade(c, f);
++        public static Color Mix(Color a, Color b, float t) => new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1f);
++    }
++
++    /// <summary>
++    /// Builder context for one piece of furniture or one decorated room: a current frame (position + rotation), a seeded
++    /// random source, and terse "add a part" calls that go into a <see cref="MeshBatch"/>.
++    /// Conventions: +Y up; the front of a piece is -Z (it faces the camera), its back +Z. Unless noted, the position
++    /// of a part is the centre of its base (it stands on that point), and an optional rotation pivots around that point.
++    /// </summary>
++    internal sealed class Kit
++    {
++        public readonly MeshBatch batch;
++        readonly float seedX, seedZ;
++        Vector3 fp = Vector3.zero;
++        Quaternion fr = Quaternion.identity;
++        /// <summary>When false, parts are added to renderers that do not cast shadows (flat things on the floor).</summary>
++        public bool shadows = true;
++
++        public Kit(MeshBatch batch, float seedX, float seedZ)
++        {
++            this.batch = batch; this.seedX = seedX; this.seedZ = seedZ;
++        }
++
++        // ------------------------------------------------------------------ seeded variety
++
++        public float Rnd(int salt) => Prims.Hash(seedX, seedZ, salt);
++        public float Range(int salt, float a, float b) => a + (b - a) * Rnd(salt);
++        public int Int(int salt, int n) => n <= 1 ? 0 : Mathf.Min(n - 1, (int)(Rnd(salt) * n));
++        public bool Chance(int salt, float p) => Rnd(salt) < p;
++        public Color Pick(Color[] list, int salt) => list[Int(salt, list.Length)];
++
++        // ------------------------------------------------------------------ frames
++
++        public struct Scope : IDisposable
++        {
++            readonly Kit kit; readonly Vector3 p; readonly Quaternion r;
++            public Scope(Kit kit) { this.kit = kit; p = kit.fp; r = kit.fr; }
++            public void Dispose() { kit.fp = p; kit.fr = r; }
++        }
++
++        /// <summary>Enters a child frame at <paramref name="position"/>, turned <paramref name="yaw"/> degrees around +Y. Dispose to leave.</summary>
++        public Scope At(Vector3 position, float yaw = 0f) => At(position, Quaternion.Euler(0f, yaw, 0f));
++
++        public Scope At(Vector3 position, Quaternion rotation)
++        {
++            var s = new Scope(this);
++            fp = fp + fr * position;
++            fr = fr * rotation;
++            return s;
++        }
++
++        // ------------------------------------------------------------------ helpers
++
++        public static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
++        public static Quaternion Yaw(float degrees) => Quaternion.Euler(0f, degrees, 0f);
++        public static Quaternion Pitch(float degrees) => Quaternion.Euler(degrees, 0f, 0f);
++        public static Quaternion Roll(float degrees) => Quaternion.Euler(0f, 0f, degrees);
++        public static Quaternion Rot(float x, float y, float z) => Quaternion.Euler(x, y, z);
++        /// <summary>Rotation that lays an upright part on its back so its top points to the front (-Z).</summary>
++        public static readonly Quaternion ToFront = Quaternion.Euler(-90f, 0f, 0f);
++        /// <summary>Rotation that stands a flat ring (axis +Y) up so its axis points to the front/back (it lies in the XY plane).</summary>
++        public static readonly Quaternion Upright = Quaternion.Euler(90f, 0f, 0f);
++
++        /// <summary>Lathe profile from (radius, y) pairs.</summary>
++        public static Vector2[] Prof(params float[] ry)
++        {
++            var p = new Vector2[ry.Length / 2];
++            for (int i = 0; i < p.Length; i++) p[i] = new Vector2(ry[i * 2], ry[i * 2 + 1]);
++            return p;
++        }
++
++        static Quaternion Fix(Quaternion q) => q.x == 0f && q.y == 0f && q.z == 0f && q.w == 0f ? Quaternion.identity : q;
++
++        /// <summary>Rotation taking +Y to <paramref name="dir"/>.</summary>
++        public static Quaternion FromUp(Vector3 dir)
++        {
++            float len = dir.magnitude;
++            if (len < 1e-6f) return Quaternion.identity;
++            dir /= len;
++            if (dir.y > 0.99999f) return Quaternion.identity;
++            if (dir.y < -0.99999f) return Quaternion.AngleAxis(180f, Vector3.right);
++            Vector3 axis = Vector3.Cross(Vector3.up, dir).normalized;
++            return Quaternion.AngleAxis(Mathf.Acos(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg, axis);
++        }
++
++        void Put(Geo geo, Material m, Vector3 position, Quaternion rotation, Vector3 scale)
++        {
++            batch.Add(geo, m, fp + fr * position, fr * rotation, scale, shadows);
++        }
++
++        // ------------------------------------------------------------------ parts
++
++        /// <summary>Sharp box standing on <paramref name="b"/>.</summary>
++        public void Box(Vector3 b, float sx, float h, float sz, Material m, Quaternion rot = default)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.BoxGeo(), m, b + rot * new Vector3(0f, h * 0.5f, 0f), rot, new Vector3(sx, h, sz));
++        }
++
++        /// <summary>Sharp box without bottom and back faces (books, products).</summary>
++        public void OBox(Vector3 b, float sx, float h, float sz, Material m, Quaternion rot = default)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.OpenBoxGeo(), m, b + rot * new Vector3(0f, h * 0.5f, 0f), rot, new Vector3(sx, h, sz));
++        }
++
++        /// <summary>Box with all edges rounded by <paramref name="r"/>.</summary>
++        public void RBox(Vector3 b, float sx, float h, float sz, float r, Material m, int k = 1, Quaternion rot = default)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.RoundedBoxGeo(sx, h, sz, r, k), m, b + rot * new Vector3(0f, h * 0.5f, 0f), rot, Vector3.one);
++        }
++
++        /// <summary>Sharp box centred on <paramref name="c"/>.</summary>
++        public void BoxAt(Vector3 c, float sx, float sy, float sz, Material m, Quaternion rot = default)
++        {
++            Put(DetailMeshes.BoxGeo(), m, c, Fix(rot), new Vector3(sx, sy, sz));
++        }
++
++        /// <summary>Rounded box centred on <paramref name="c"/>.</summary>
++        public void RBoxAt(Vector3 c, float sx, float sy, float sz, float r, Material m, int k = 1, Quaternion rot = default)
++        {
++            Put(DetailMeshes.RoundedBoxGeo(sx, sy, sz, r, k), m, c, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Cushion centred on <paramref name="c"/> (rotate it to stand it up).</summary>
++        public void CushionAt(Vector3 c, float sx, float sy, float sz, Material m, float profile = 0.5f, float plan = 0.3f, Quaternion rot = default, int lon = 12, int lat = 6)
++        {
++            Put(DetailMeshes.CushionGeo(sx, sy, sz, profile, plan, lon, lat), m, c, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Plate with rounded plan corners (<paramref name="cr"/>) and a soft top edge (<paramref name="bevel"/>).</summary>
++        public void Slab(Vector3 b, float sx, float h, float sz, float cr, float bevel, Material m, Quaternion rot = default, int cs = 3, bool bottom = false)
++        {
++            Put(DetailMeshes.SlabGeo(sx, h, sz, cr, bevel, cs, 1, bottom, bottom), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>
++        /// Rounded panel on a vertical surface facing the front: centred on (c.x, c.y), its back at z = c.z and
++        /// <paramref name="thick"/> sticking out towards -Z, with a soft front edge.
++        /// </summary>
++        public void Panel(Vector3 c, float sx, float sy, float thick, float cr, float bevel, Material m, int cs = 3)
++        {
++            Put(DetailMeshes.SlabGeo(sx, thick, sy, cr, bevel, cs), m, c, ToFront, Vector3.one);
++        }
++
++        /// <summary>Upright smooth cylinder (or cone frustum when <paramref name="rTop"/> is given).</summary>
++        public void Cyl(Vector3 b, float r, float h, Material m, int sides = 10, float rTop = -1f, Quaternion rot = default, bool bottom = false)
++        {
++            Put(DetailMeshes.TaperedCylinderGeo(r, rTop < 0f ? r : rTop, h, sides, bottom, true), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Straight round bar from <paramref name="a"/> to <paramref name="b"/> (radius r at a, rEnd at b).</summary>
++        public void Rod(Vector3 a, Vector3 b, float r, Material m, int sides = 6, float rEnd = -1f, bool capA = true, bool capB = true)
++        {
++            float len = (b - a).magnitude;
++            if (len < 1e-5f) return;
++            Put(DetailMeshes.TaperedCylinderGeo(r, rEnd < 0f ? r : rEnd, len, sides, capA, capB), m, a, FromUp(b - a), Vector3.one);
++        }
++
++        public void Capsule(Vector3 b, float r, float h, Material m, int sides = 8, Quaternion rot = default)
++        {
++            Put(DetailMeshes.CapsuleGeo(r, h, sides, 2), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Round bar with round ends between two points.</summary>
++        public void Pill(Vector3 a, Vector3 b, float r, Material m, int sides = 8)
++        {
++            Vector3 d = b - a;
++            float len = d.magnitude;
++            if (len < 1e-5f) return;
++            d /= len;
++            Put(DetailMeshes.CapsuleGeo(r, len + r * 2f, sides, 2), m, a - d * r, FromUp(d), Vector3.one);
++        }
++
++        public void Lathe(Vector3 b, Vector2[] profile, Material m, int sides = 12, Quaternion rot = default, float crease = 35f)
++        {
++            Put(DetailMeshes.LatheGeo(profile, sides, crease), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Lathed shape squashed/stretched per axis (oval bowls, toilet seats).</summary>
++        public void LatheScaled(Vector3 b, Vector2[] profile, Vector3 scale, Material m, int sides = 12, Quaternion rot = default)
++        {
++            Put(DetailMeshes.LatheGeo(profile, sides, 35f), m, b, Fix(rot), scale);
++        }
++
++        /// <summary>Ellipsoid centred on <paramref name="c"/> (diameters).</summary>
++        public void Ball(Vector3 c, float dx, float dy, float dz, Material m, int lon = 10, int lat = 6, Quaternion rot = default)
++        {
++            Put(DetailMeshes.SphereGeo(lon, lat), m, c, Fix(rot), new Vector3(dx, dy, dz));
++        }
++
++        public void Ball(Vector3 c, float d, Material m, int lon = 10, int lat = 6) => Ball(c, d, d, d, m, lon, lat);
++
++        /// <summary>Soft cushion standing on <paramref name="b"/>.</summary>
++        public void Cushion(Vector3 b, float sx, float h, float sz, Material m, float profile = 0.5f, float plan = 0.3f, Quaternion rot = default, int lon = 12, int lat = 6)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.CushionGeo(sx, h, sz, profile, plan, lon, lat), m, b + rot * new Vector3(0f, h * 0.5f, 0f), rot, Vector3.one);
++        }
++
++        /// <summary>Ring around +Y (rotate it to stand up), centred on <paramref name="c"/>.</summary>
++        public void Torus(Vector3 c, float ring, float tube, Material m, Quaternion rot = default, float arc = 360f, int ringSegs = 14, int tubeSegs = 6)
++        {
++            Put(DetailMeshes.TorusGeo(ring, tube, ringSegs, tubeSegs, arc), m, c, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Hollow cylinder standing on <paramref name="b"/>.</summary>
++        public void Pipe(Vector3 b, float outer, float inner, float h, Material m, int sides = 12, Quaternion rot = default)
++        {
++            Put(DetailMeshes.PipeGeo(outer, inner, h, sides), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Round tube through the given points (frame space); corners are filleted by <paramref name="bend"/>.</summary>
++        public void Tube(float r, Material m, float bend, params Vector3[] path)
++        {
++            var pts = bend > 0f ? DetailMeshes.RoundPath(path, bend, 3) : path;
++            Put(DetailMeshes.TubeGeo(pts, r, 6, true), m, Vector3.zero, Quaternion.identity, Vector3.one);
++        }
++
++        /// <summary>Cloth lying on a top at <paramref name="top"/> and hanging <paramref name="drop"/> over its edges.</summary>
++        public void Drape(Vector3 top, float sx, float sz, float drop, Material m, float cr = 0.05f, int ripples = 10, float depth = 0.02f, float flare = 0.01f, Quaternion rot = default, float spacing = 0.09f)
++        {
++            Put(DetailMeshes.DrapeGeo(sx, sz, drop, cr, ripples, depth, flare, spacing, 2), m, top, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Hanging cloth; <paramref name="top"/> is the middle of its top edge, it spans X and hangs down.</summary>
++        public void Cloth(Vector3 top, float width, float height, Material m, int folds = 4, float depth = 0.03f, float gather = 0f, Quaternion rot = default)
++        {
++            Put(DetailMeshes.ClothGeo(width, height, folds, depth, gather, 3), m, top, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Leaf growing from <paramref name="b"/> towards local +Z of <paramref name="rot"/>.</summary>
++        public void Leaf(Vector3 b, float length, float width, Material m, Quaternion rot, float arch = 0.25f, float fold = 0.25f)
++        {
++            Put(DetailMeshes.LeafGeo(length, width, arch, fold, 3), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Inside of an open box (inner walls + floor); <paramref name="top"/> is the centre of its opening.</summary>
++        public void Basin(Vector3 top, float sx, float depth, float sz, Material m, Quaternion rot = default)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.BasinGeo(), m, top - rot * new Vector3(0f, depth * 0.5f, 0f), rot, new Vector3(sx, depth, sz));
++        }
++
++        /// <summary>Extruded polygon (outline in XZ) standing on <paramref name="b"/>.</summary>
++        public void Poly(Vector3 b, Vector2[] outline, float h, float bevel, Material m, Quaternion rot = default, bool bottom = true)
++        {
++            Put(DetailMeshes.ExtrudeGeo(outline, h, bevel, 1, bottom, false, 40f), m, b, Fix(rot), Vector3.one);
++        }
++
++        /// <summary>Open-topped container: outer shell, rim and inside. <paramref name="b"/> is the centre of its base.</summary>
++        public void Crate(Vector3 b, float sx, float h, float sz, float wall, Material m, Material inside, Quaternion rot = default)
++        {
++            rot = Fix(rot);
++            Put(DetailMeshes.ShellGeo(sx, h, sz, wall), m, b, rot, Vector3.one);
++            float depth = Mathf.Max(0.005f, h - wall);
++            Put(DetailMeshes.BasinGeo(), inside, b + rot * new Vector3(0f, h - depth * 0.5f, 0f), rot, new Vector3(sx - wall * 2f, depth, sz - wall * 2f));
++        }
++    }
++}
+diff --git a/Assets/OpwnWorld/Game/World/Furniture/Props.cs b/Assets/OpwnWorld/Game/World/Furniture/Props.cs
+new file mode 100644
+index 0000000..1b9db9d
+--- /dev/null
++++ b/Assets/OpwnWorld/Game/World/Furniture/Props.cs
+@@ -0,0 +1,552 @@
++using UnityEngine;
++using static OpwnWorld.Game.Kit;
++using static OpwnWorld.Game.Surfaces;
++
++namespace OpwnWorld.Game
++{
++    /// <summary>
++    /// Small reusable pieces shared by the furniture and by the room decoration: chairs, books, plants, tableware,
++    /// screens, lamps, handles, products. Everything is added to the current frame of the given <see cref="Kit"/>;
++    /// a piece that has a front faces -Z before its yaw is applied.
++    /// </summary>
++    internal static class Props
++    {
++        // ------------------------------------------------------------------ seating
++
++        /// <summary>Dining chair standing on <paramref name="pos"/>. Style: 0 curved back, 1 slats, 2 ladder back.</summary>
++        public static void Chair(Kit k, Vector3 pos, float yaw, Material wood, Material pad, int style, float scale = 1f)
++        {
++            using (k.At(pos, yaw))
++            {
++                float s = scale, sh = 0.43f * s, half = 0.155f * s;
++                for (int sx = -1; sx <= 1; sx += 2)
++                {
++                    k.Rod(V(sx * half, sh, -half), V(sx * (half + 0.012f), 0f, -half - 0.012f), 0.019f * s, wood, 6, 0.013f * s, false, false);
++                    k.Rod(V(sx * half, sh, half), V(sx * (half + 0.012f), 0f, half + 0.02f), 0.019f * s, wood, 6, 0.013f * s, false, false);
++                    k.Rod(V(sx * half, sh, half), V(sx * half, 0.86f * s, half + 0.05f * s), 0.017f * s, wood, 6, 0.014f * s, false, true);
++                }
++                k.Slab(V(0f, sh - 0.015f, 0f), 0.37f * s, 0.035f, 0.37f * s, 0.05f * s, 0.012f, wood, default, 2);
++                if (pad != null) k.Cushion(V(0f, sh + 0.018f, -0.005f), 0.32f * s, 0.04f, 0.31f * s, pad, 0.7f, 0.3f, default, 12, 4);
++                var lean = Pitch(7f);
++                if (style == 0)
++                    k.RBoxAt(V(0f, 0.73f * s, half + 0.037f * s), 0.34f * s, 0.2f * s, 0.028f, 0.012f, wood, 1, lean);
++                else if (style == 1)
++                {
++                    k.RBoxAt(V(0f, 0.82f * s, half + 0.046f * s), 0.34f * s, 0.05f, 0.03f, 0.012f, wood, 1, lean);
++                    for (int i = -1; i <= 1; i++) k.BoxAt(V(i * 0.085f * s, 0.63f * s, half + 0.026f * s), 0.045f * s, 0.34f * s, 0.014f, wood, lean);
++                }
++                else
++                {
++                    k.RBoxAt(V(0f, 0.81f * s, half + 0.045f * s), 0.33f * s, 0.06f, 0.026f, 0.011f, wood, 1, lean);
++                    k.RBoxAt(V(0f, 0.66f * s, half + 0.028f * s), 0.32f * s, 0.05f, 0.022f, 0.01f, wood, 1, lean);
++                }
++            }
++        }
++
++        /// <summary>Round stool with splayed legs and a foot ring.</summary>
++        public static void Stool(Kit k, Vector3 pos, Material seat, Material legs, float height = 0.45f, float radius = 0.135f)
++        {
++            using (k.At(pos))
++            {
++                float h = height, r = radius;
++                k.Lathe(V(0f, h - 0.045f, 0f), Prof(0f, 0f, r * 0.9f, 0f, r, 0.014f, r * 0.96f, 0.038f, r * 0.7f, 0.045f, 0f, 0.045f), seat, 12, default, 50f);
++                for (int i = 0; i < 4; i++)
++                {
++                    float a = (i * 90f + 45f) * Mathf.Deg2Rad;
++                    Vector3 dir = V(Mathf.Cos(a), 0f, Mathf.Sin(a));
++                    k.Rod(dir * (r * 0.6f) + V(0f, h - 0.04f, 0f), dir * (r * 0.98f), 0.014f, legs, 6, 0.011f, false, false);
++                }
++                k.Torus(V(0f, h * 0.36f, 0f), r * 0.83f, 0.007f, legs, default, 360f, 12, 4);
++            }
++        }
++
++        /// <summary>Swivel office chair on a five-star base.</summary>
++        public static void OfficeChair(Kit k, Vector3 pos, float yaw, Material fabric, Material frame)
++        {
++            using (k.At(pos, yaw))
++            {
++                for (int i = 0; i < 5; i++)
++                {
++                    float a = (i * 72f + 18f) * Mathf.Deg2Rad;
++                    Vector3 dir = V(Mathf.Cos(a), 0f, Mathf.Sin(a));
++                    k.Rod(V(0f, 0.085f, 0f), dir * 0.25f + V(0f, 0.05f, 0f), 0.02f, frame, 5, 0.013f, false, true);
++                    k.Ball(dir * 0.25f + V(0f, 0.025f, 0f), 0.05f, Plastic(Pal.Rubber), 6, 4);
++                }
++                k.Cyl(V(0f, 0.07f, 0f), 0.03f, 0.05f, frame, 8);
++                k.Cyl(V(0f, 0.1f, 0f), 0.018f, 0.3f, Metal(Pal.Chrome), 8);
++                k.Box(V(0f, 0.39f, 0f), 0.2f, 0.025f, 0.2f, frame);
++                k.Cushion(V(0f, 0.41f, 0f), 0.44f, 0.085f, 0.42f, fabric, 0.5f, 0.32f);
++                k.Rod(V(0f, 0.41f, 0.17f), V(0f, 0.66f, 0.235f), 0.016f, frame, 6);
++                k.CushionAt(V(0f, 0.74f, 0.235f), 0.4f, 0.07f, 0.44f, fabric, 0.55f, 0.36f, Pitch(-82f));
++                for (int sx = -1; sx <= 1; sx += 2)
++                {
++                    k.Tube(0.011f, frame, 0.04f, V(sx * 0.2f, 0.43f, 0.08f), V(sx * 0.245f, 0.5f, 0.08f), V(sx * 0.245f, 0.6f, 0.06f));
++                    k.Slab(V(sx * 0.245f, 0.6f, -0.01f), 0.05f, 0.022f, 0.2f, 0.02f, 0.008f, frame, default, 2);
++                }
++            }
++        }
++
++        // ------------------------------------------------------------------ books and boxes
++
++        /// <summary>
++        /// Row of upright books standing on y, from x0 to x1, spines towards -Z with their fronts on
++        /// <paramref name="zFront"/>. Sizes and colours vary; some lean, some lie in a stack.
++        /// </summary>
++        public static void BookRow(Kit k, float x0, float x1, float y, float zFront, float maxHeight, float depth, int salt, float fill = 1f)
++        {
++            float x = x0;
++            int i = 0;
++            float end = x0 + (x1 - x0) * Mathf.Clamp01(fill);
++            while (x < end - 0.03f && i < 200)
++            {
++                int s = salt * 131 + i * 17;
++                float t = k.Range(s, 0.022f, 0.052f), h = maxHeight * k.Range(s + 1, 0.62f, 1f), d = depth * k.Range(s + 2, 0.78f, 1f);
++                var mat = Paper(k.Pick(Pal.Books, s + 3));
++                float roll = k.Rnd(s + 4);
++                if (roll < 0.07f && x + 0.16f < end)
++                {
++                    // Small lying stack.
++                    int n = 2 + k.Int(s + 5, 3);
++                    float yy = y;
++                    for (int j = 0; j < n; j++)
++                    {
++                        float th = k.Range(s + 6 + j, 0.022f, 0.04f), len = k.Range(s + 9 + j, 0.11f, 0.15f);
++                        k.OBox(V(x + 0.08f, yy, zFront + d * 0.5f), len, th, d * k.Range(s + 12 + j, 0.85f, 1f), Paper(k.Pick(Pal.Books, s + 20 + j)), Yaw(k.Range(s + 15 + j, -6f, 6f)));
++                        yy += th;
++                    }
++                    x += 0.17f;
++                }
++                else if (roll < 0.16f && x + t + h * 0.26f < end)
++                {
++                    // Leaning book.
++                    float lean = 15f;
++                    k.OBox(V(x + h * Mathf.Sin(lean * Mathf.Deg2Rad) + t * 0.5f, y, zFront + d * 0.5f), t, h, d, mat, Roll(lean));
++                    x += t + h * 0.27f;
++                }
++                else
++                {
++                    if (x + t > end) break;
++                    k.OBox(V(x + t * 0.5f, y, zFront + d * 0.5f), t - 0.003f, h, d, mat);
++                    x += t;
++                }
++                i++;
++            }
++        }
++
++        /// <summary>Stack of two to four lying books.</summary>
++        public static void BookStack(Kit k, Vector3 pos, int salt, float yaw = 0f)
++        {
++            int n = 2 + k.Int(salt, 3);
++            float y = 0f;
++            for (int i = 0; i < n; i++)
++            {
++                float th = k.Range(salt + 3 + i, 0.022f, 0.038f);
++                k.Box(pos + V(0f, y, 0f), k.Range(salt + 7 + i, 0.15f, 0.2f), th, k.Range(salt + 11 + i, 0.11f, 0.14f), Paper(k.Pick(Pal.Books, salt + 15 + i)), Yaw(yaw + k.Range(salt + 19 + i, -12f, 12f)));
++                y += th;
++            }
++        }
++
++        /// <summary>Cardboard or storage box with a lid line and a label.</summary>
++        public static void StorageBox(Kit k, Vector3 pos, float sx, float h, float sz, Color color, float yaw = 0f)
++        {
++            using (k.At(pos, yaw))
++            {
++                k.RBox(V(0f, 0f, 0f), sx, h, sz, 0.012f, Paper(color));
++                k.RBox(V(0f, h * 0.72f, 0f), sx + 0.012f, h * 0.3f, sz + 0.012f, 0.012f, Paper(Pal.Shade(color, 0.9f)));
++                k.BoxAt(V(0f, h * 0.38f, -sz * 0.5f - 0.002f), sx * 0.4f, h * 0.24f, 0.004f, Paper(Pal.Paper));
++            }
++        }
++
++        // ------------------------------------------------------------------ plants
++
++        static Vector2[] PotProfile(float r, float h, int style)
++        {
++            if (style == 1) return Prof(0f, 0f, r * 0.55f, 0f, r * 0.98f, h * 0.3f, r, h * 0.7f, r * 0.86f, h, r * 0.76f, h, r * 0.74f, h - 0.012f, 0f, h - 0.012f);
++            if (style == 2) return Prof(0f, 0f, r * 0.9f, 0f, r * 0.9f, h, r * 0.8f, h, r * 0.78f, h - 0.012f, 0f, h - 0.012f);
++            return Prof(0f, 0f, r * 0.7f, 0f, r * 0.96f, h * 0.84f, r * 1.06f, h * 0.86f, r * 1.06f, h, r * 0.92f, h, r * 0.9f, h - 0.012f, 0f, h - 0.012f);
++        }
++
++        /// <summary>
++        /// Potted plant standing on <paramref name="pos"/>. <paramref name="height"/> is the total height.
++        /// Style: 0 leafy rosette, 1 snake plant, 2 little tree, 3 cactus, 4 big round leaves, -1 picks from the seed.
++        /// </summary>
++        public static void Plant(Kit k, Vector3 pos, float height, int style, int salt, float potScale = 1f)
++        {
++            if (style < 0) style = k.Int(salt + 1, 5);
++            using (k.At(pos, k.Range(salt + 2, 0f, 360f)))
++            {
++                float potH = Mathf.Clamp(height * 0.28f, 0.07f, 0.34f) * potScale, potR = Mathf.Clamp(height * 0.17f, 0.045f, 0.2f) * potScale;
++                int potStyle = k.Int(salt + 3, 3);
++                Color potColor = k.Pick(Pal.Pots, salt + 4);
++                var pot = Ceramic(potColor);
++                int sides = height > 0.5f ? 12 : 9;
++                if (height > 0.45f) k.Cyl(V(0f, 0f, 0f), potR * 0.95f, 0.012f, Ceramic(Pal.Shade(potColor, 0.88f)), sides);
++                k.Lathe(V(0f, height > 0.45f ? 0.012f : 0f, 0f), PotProfile(potR, potH, potStyle), pot, sides, default, 40f);
++                float top = potH + (height > 0.45f ? 0.012f : 0f);
++                k.Cyl(V(0f, top - 0.02f, 0f), potR * (potStyle == 0 ? 0.9f : 0.76f), 0.01f, Ceramic(Pal.Soil), sides);
++                Color g1 = k.Pick(Pal.Leaves, salt + 5), g2 = k.Pick(Pal.Leaves, salt + 6);
++                Material l1 = Leaf(g1), l2 = Leaf(g2);
++                float grow = height - top;
++                var basePos = V(0f, top - 0.012f, 0f);
++                if (style == 0)
++                {
++                    int n = height > 0.5f ? 11 : 8;
++                    for (int i = 0; i < n; i++)
++                    {
++                        float a = i * 137.5f, up = Mathf.Lerp(78f, 28f, i / (float)(n - 1));
++                        float len = grow * Mathf.Lerp(0.95f, 0.7f, i / (float)(n - 1)) / Mathf.Max(0.45f, Mathf.Sin(up * Mathf.Deg2Rad));
++                        len = Mathf.Min(len, grow * 1.15f);
++                        k.Leaf(basePos, len, len * 0.3f, i % 2 == 0 ? l1 : l2, Rot(-up, a, 0f), 0.22f, 0.3f);
++                    }
++                }
++                else if (style == 1)
++                {
++                    int n = 7;
++                    for (int i = 0; i < n; i++)
++                    {
++                        float a = i * 137.5f, len = grow * k.Range(salt + 20 + i, 0.6f, 1f);
++                        Vector3 off = V(Mathf.Cos(a * Mathf.Deg2Rad), 0f, Mathf.Sin(a * Mathf.Deg2Rad)) * potR * 0.3f;
++                        k.Leaf(basePos + off, len, Mathf.Max(0.035f, potR * 0.55f), i % 2 == 0 ? l1 : l2, Rot(-k.Range(salt + 30 + i, 74f, 88f), a, 0f), 0.04f, 0.18f);
++                    }
++                }
++                else if (style == 2)
++                {
++                    float trunk = grow * 0.5f;
++                    k.Rod(basePos, basePos + V(0.01f, trunk, 0f), potR * 0.14f, Wood(Pal.Dark), 6, potR * 0.1f, false, false);
++                    float cr = grow * 0.34f;
++                    Vector3 c = basePos + V(0f, trunk + cr * 0.55f, 0f);
++                    k.Ball(c, cr * 2f, cr * 1.7f, cr * 2f, l1, 10, 6);
++                    k.Ball(c + V(cr * 0.55f, cr * 0.45f, cr * 0.2f), cr * 1.25f, cr * 1.1f, cr * 1.25f, l2, 8, 5);
++                    k.Ball(c + V(-cr * 0.5f, cr * 0.3f, -cr * 0.35f), cr * 1.2f, cr * 1.05f, cr * 1.2f, l2, 8, 5);
++                    k.Ball(c + V(-cr * 0.1f, cr * 0.75f, cr * 0.3f), cr * 1.1f, cr, cr * 1.1f, l1, 8, 5);
++                }
++                else if (style == 3)
++                {
++                    float br = Mathf.Min(potR * 0.5f, grow * 0.22f);
++                    k.Capsule(basePos, br, grow, l1, 10);
++                    Vector3 e1 = basePos + V(br * 2.2f, grow * 0.42f, 0f), e2 = basePos + V(-br * 2f, grow * 0.3f, 0f);
++                    k.Pill(basePos + V(0f, grow * 0.38f, 0f), e1, br * 0.62f, l1);
++                    k.Pill(e1, e1 + V(0f, grow * 0.3f, 0f), br * 0.62f, l1);
++                    k.Pill(basePos + V(0f, grow * 0.26f, 0f), e2, br * 0.55f, l2);
++                    k.Pill(e2, e2 + V(0f, grow * 0.22f, 0f), br * 0.55f, l2);
++                    k.Ball(basePos + V(0f, grow + br * 0.2f, 0f), br * 0.9f, Leaf(Pal.Pink), 6, 4);
++                }
++                else
++                {
++                    int n = 6;
++                    for (int i = 0; i < n; i++)
++                    {
++                        float a = (i * 137.5f + 20f) * Mathf.Deg2Rad, reach = potR * k.Range(salt + 40 + i, 1.1f, 1.9f), hh = grow * k.Range(salt + 50 + i, 0.45f, 0.82f);
++                        Vector3 tip = basePos + V(Mathf.Cos(a) * reach, hh, Mathf.Sin(a) * reach);
++                        k.Rod(basePos, tip, 0.008f, l2, 5, 0.006f, false, false);
++                        float len = grow * 0.42f;
++                        float yawDeg = 90f - a * Mathf.Rad2Deg;
++                        k.Leaf(tip - V(Mathf.Cos(a), 0f, Mathf.Sin(a)) * len * 0.25f, len, len * 0.85f, i % 2 == 0 ? l1 : l2, Rot(-18f, yawDeg, 0f), 0.12f, 0.18f);
++                    }
++                }
++            }
++        }
++
++        /// <summary>Vase with a few flowers.</summary>
++        public static void Vase(Kit k, Vector3 pos, float height, int salt)
++        {
++            using (k.At(pos))
++            {
++                float h = height * 0.5f, r = height * 0.13f;
++                var vase = Ceramic(k.Pick(Pal.Pots, salt));
++                k.Lathe(V(0f, 0f, 0f), Prof(0f, 0f, r * 0.7f, 0f, r, h * 0.35f, r * 0.5f, h * 0.8f, r * 0.62f, h, r * 0.45f, h, 0f, h - 0.01f), vase, 10);
++                Color petal = k.Pick(Pal.Accents, salt + 1);
++                for (int i = 0; i < 3; i++)
++                {
++                    float a = (i * 120f + k.Range(salt + 2, 0f, 90f)) * Mathf.Deg2Rad;
++                    Vector3 tip = V(Mathf.Cos(a) * height * 0.16f, height * k.Range(salt + 3 + i, 0.82f, 1f), Mathf.Sin(a) * height * 0.16f);
++                    k.Rod(V(0f, h - 0.01f, 0f), tip, 0.004f, Leaf(Pal.Leaves[2]), 4, -1f, false, false);
++                    k.Ball(tip, height * 0.16f, height * 0.12f, height * 0.16f, Leaf(i == 1 ? Pal.Yellow : petal), 8, 5);
++                    k.Ball(tip + V(0f, height * 0.03f, 0f), height * 0.06f, Leaf(Pal.Honey), 6, 4);
++                }
++            }
++        }
++
++        // ------------------------------------------------------------------ tableware and food
++
++        public static void Plate(Kit k, Vector3 pos, float r, Material m)
++        {
++            k.Lathe(pos, Prof(0f, 0f, r * 0.55f, 0f, r, 0.013f, r, 0.019f, r * 0.6f, 0.008f, 0f, 0.008f), m, 10, default, 50f);
++        }
++
++        public static void Bowl(Kit k, Vector3 pos, float r, Material m)
++        {
++            k.Lathe(pos, Prof(0f, 0f, r * 0.42f, 0f, r * 0.85f, r * 0.3f, r, r * 0.6f, r * 0.92f, r * 0.6f, r * 0.74f, r * 0.28f, r * 0.34f, 0.014f, 0f, 0.014f), m, 12, default, 50f);
++        }
++
++        /// <summary>Bowl heaped with fruit.</summary>
++        public static void FruitBowl(Kit k, Vector3 pos, float r, int salt)
++        {
++            Bowl(k, pos, r, Ceramic(k.Pick(Pal.Pots, salt)));
++            float fr = r * 0.62f;
++            for (int i = 0; i < 4; i++)
++            {
++                float a = (i * 90f + 30f) * Mathf.Deg2Rad;
++                Vector3 p = pos + (i == 3 ? V(0f, r * 0.62f, 0f) : V(Mathf.Cos(a) * r * 0.42f, r * 0.42f, Mathf.Sin(a) * r * 0.42f));
++                k.Ball(p, fr, fr * 0.94f, fr, Food(Pal.Fruits[(salt + i) % 4]), 8, 5);
++            }
++        }
++
++        /// <summary>Mug with a handle (towards +X before yaw).</summary>
++        public static void Mug(Kit k, Vector3 pos, Material m, float yaw = 0f, float scale = 1f)
++        {
++            using (k.At(pos, yaw))
++            {
++                float r = 0.036f * scale, h = 0.085f * scale;
++                k.Lathe(V(0f, 0f, 0f), Prof(0f, 0f, r * 0.9f, 0f, r, h, r * 0.86f, h, r * 0.8f, 0.012f, 0f, 0.012f), m, 8, default, 50f);
++                k.Torus(V(r, h * 0.52f, 0f), h * 0.27f, 0.006f * scale, m, Quaternion.Euler(0f, 0f, -90f) * ToFront, 180f, 5, 4);
++            }
++        }
++
++        /// <summary>Place setting: plate, cutlery and a glass. The diner sits towards -Z of the yaw.</summary>
++        public static void PlaceSetting(Kit k, Vector3 pos, float yaw, Material plate, Material glass)
++        {
++            using (k.At(pos, yaw))
++            {
++                Plate(k, V(0f, 0f, 0f), 0.1f, plate);
++                var steel = Metal(Pal.Chrome);
++                k.Box(V(-0.125f, 0f, 0f), 0.012f, 0.004f, 0.13f, steel);
++                k.Box(V(0.125f, 0f, 0f), 0.012f, 0.004f, 0.13f, steel);
++                k.Cyl(V(0.1f, 0f, 0.11f), 0.024f, 0.07f, glass, 8, 0.028f);
++            }
++        }
++
++        public static void Bottle(Kit k, Vector3 pos, float r, float h, Material body, Material cap, int sides = 8)
++        {
++            k.Lathe(pos, Prof(0f, 0f, r, 0f, r, h * 0.56f, r * 0.4f, h * 0.78f, r * 0.4f, h * 0.92f), body, sides, default, 30f);
++            k.Cyl(pos + V(0f, h * 0.92f, 0f), r * 0.46f, h * 0.08f, cap, sides);
++        }
++
++        public static void Can(Kit k, Vector3 pos, float r, float h, Material body, Material lid, int sides = 8)
++        {
++            k.Cyl(pos, r, h - 0.006f, body, sides);
++            k.Cyl(pos + V(0f, h - 0.006f, 0f), r * 0.9f, 0.006f, lid, sides);
++        }
++
++        public static void Jar(Kit k, Vector3 pos, float r, float h, Material body, Material lid, int sides = 10)
++        {
++            k.Lathe(pos, Prof(0f, 0f, r * 0.9f, 0f, r, h * 0.12f, r, h * 0.7f, r * 0.74f, h * 0.84f, r * 0.74f, h * 0.88f), body, sides, default, 40f);
++            k.Cyl(pos + V(0f, h * 0.86f, 0f), r * 0.8f, h * 0.1f, lid, sides);
++            k.Ball(pos + V(0f, h * 0.99f, 0f), r * 0.42f, lid, 6, 4);
++        }
++
++        /// <summary>Soft pack standing up (chips, flour, rice).</summary>
++        public static void Bag(Kit k, Vector3 pos, float w, float h, float d, Material m, Material band)
++        {
++            k.CushionAt(pos + V(0f, h * 0.5f, 0f), w, d, h, m, 0.8f, 0.35f, ToFront, 8, 4);
++            if (band != null) k.BoxAt(pos + V(0f, h * 0.55f, -d * 0.5f + 0.004f), w * 0.6f, h * 0.22f, 0.006f, band);
++        }
++
++        /// <summary>Cooking pot with two handles and a lid.</summary>
++        public static void Pot(Kit k, Vector3 pos, float r, float h, Material body, Material knob, bool lid = true)
++        {
++            k.Lathe(pos, Prof(0f, 0f, r * 0.92f, 0f, r, 0.012f, r, h, r * 0.92f, h, r * 0.9f, h * 0.5f, 0f, h * 0.5f), body, 12, default, 40f);
++            for (int sx = -1; sx <= 1; sx += 2)
++                k.Torus(pos + V(sx * r, h * 0.78f, 0f), r * 0.24f, 0.007f, knob, Yaw(sx > 0 ? 90f : -90f), 180f, 5, 4);
++            if (!lid) return;
++            k.Lathe(pos + V(0f, h, 0f), Prof(r * 1.02f, 0f, r * 0.9f, r * 0.12f, r * 0.45f, r * 0.24f, 0f, r * 0.27f), body, 12, default, 60f);
++            k.Ball(pos + V(0f, h + r * 0.32f, 0f), r * 0.3f, r * 0.24f, r * 0.3f, knob, 6, 4);
++        }
++
++        // ------------------------------------------------------------------ electronics and lights
++
++        /// <summary>Flat monitor on a foot, screen towards the front.</summary>
++        public static void Monitor(Kit k, Vector3 pos, float yaw, float width, Material shell, int salt)
++        {
++            using (k.At(pos, yaw))
++            {
++                float w = width, h = width * 0.58f, y0 = 0.11f;
++                k.Slab(V(0f, 0f, 0.03f), w * 0.42f, 0.012f, 0.14f, 0.03f, 0.005f, shell, default, 2);
++                k.Box(V(0f, 0.012f, 0.05f), 0.045f, y0 + h * 0.4f, 0.022f, shell);
++                k.Panel(V(0f, y0 + h * 0.5f, 0.045f), w, h, 0.024f, 0.014f, 0.006f, shell, 2);
++                k.BoxAt(V(0f, y0 + h * 0.5f, 0.02f), w - 0.03f, h - 0.03f, 0.002f, Glow(Pal.Screen));
++                Color ui = k.Pick(new[] { Pal.ScreenGlow, Pal.Green, Pal.Orange, Pal.Paper }, salt);
++                k.BoxAt(V(-w * 0.14f, y0 + h * 0.56f, 0.0185f), w * 0.5f, h * 0.5f, 0.002f, Glow(ui));
++                k.BoxAt(V(w * 0.28f, y0 + h * 0.62f, 0.0185f), w * 0.22f, h * 0.36f, 0.002f, Glow(Pal.Paper));
++                k.BoxAt(V(0f, y0 + h * 0.16f, 0.0185f), w * 0.8f, h * 0.06f, 0.002f, Glow(Pal.Iron));
++            }
++        }
++
++        /// <summary>Open laptop, screen towards the front (the user sits at -Z).</summary>
++        public static void Laptop(Kit k, Vector3 pos, float yaw, Material shell, int salt)
++        {
++            using (k.At(pos, yaw))
++            {
++                k.Slab(V(0f, 0f, 0f), 0.31f, 0.014f, 0.21f, 0.018f, 0.004f, shell, default, 2);
++                k.Box(V(0f, 0.014f, 0.015f), 0.26f, 0.002f, 0.1f, Plastic(Pal.Black));
++                k.Box(V(0f, 0.014f, -0.065f), 0.09f, 0.002f, 0.05f, Plastic(Pal.Steel));
++                using (k.At(V(0f, 0.014f, 0.105f), Pitch(-72f)))
++                {
++                    k.Slab(V(0f, 0f, 0.105f), 0.31f, 0.009f, 0.21f, 0.018f, 0.003f, shell, default, 2);
++                    k.Box(V(0f, 0.009f, 0.105f), 0.28f, 0.001f, 0.18f, Glow(Pal.Screen));
++                    k.Box(V(-0.03f, 0.01f, 0.11f), 0.17f, 0.001f, 0.12f, Glow(k.Pick(new[] { Pal.ScreenGlow, Pal.Green, Pal.Pink }, salt)));
++                }
++            }
++        }
++
++        public static void Keyboard(Kit k, Vector3 pos, float yaw, Material shell)
++        {
++            using (k.At(pos, yaw))
++            {
++                k.Slab(V(0f, 0f, 0f), 0.3f, 0.014f, 0.1f, 0.012f, 0.004f, shell, default, 2);
++                k.Box(V(0f, 0.014f, 0f), 0.27f, 0.003f, 0.075f, Plastic(Pal.Black));
++            }
++        }
++
++        /// <summary>Desk lamp with a bent arm; the shade points to -Z of the yaw.</summary>
++        public static void DeskLamp(Kit k, Vector3 pos, float yaw, Material color)
++        {
++            using (k.At(pos, yaw))
++            {
++                k.Lathe(V(0f, 0f, 0f), Prof(0f, 0f, 0.06f, 0f, 0.06f, 0.008f, 0.045f, 0.016f, 0f, 0.016f), color, 10, default, 50f);
++                k.Tube(0.007f, Metal(Pal.Chrome), 0.05f, V(0f, 0.014f, 0f), V(0f, 0.24f, 0.03f), V(0f, 0.33f, -0.09f));
++                using (k.At(V(0f, 0.33f, -0.09f), Pitch(-38f)))
++                {
++                    k.Lathe(V(0f, -0.075f, 0f), Prof(0.068f, 0f, 0.022f, 0.075f, 0f, 0.075f), color, 10, default, 40f);
++                    k.Lathe(V(0f, -0.075f, 0f), Prof(0f, 0.07f, 0.018f, 0.07f, 0.064f, 0f), Glow(Pal.Warm), 10, default, 40f);
++                    k.Ball(V(0f, -0.05f, 0f), 0.04f, Glow(Pal.Warm), 6, 4);
++                }
++            }
++        }
++
++        // ------------------------------------------------------------------ hardware
++
++        /// <summary>Bar handle standing <paramref name="off"/> out of a front face, between two points on that face.</summary>
++        public static void Handle(Kit k, Vector3 a, Vector3 b, float off, Material m, float r = 0.009f)
++        {
++            Vector3 o = V(0f, 0f, -off);
++            k.Pill(a + o, b + o, r, m, 6);
++            k.Rod(Vector3.Lerp(a, b, 0.15f), Vector3.Lerp(a, b, 0.15f) + o, r * 0.8f, m, 5, -1f, false, false);
++            k.Rod(Vector3.Lerp(a, b, 0.85f), Vector3.Lerp(a, b, 0.85f) + o, r * 0.8f, m, 5, -1f, false, false);
++        }
++
++        /// <summary>Round knob on a front face.</summary>
++        public static void Knob(Kit k, Vector3 pos, float r, Material m)
++        {
++            k.Cyl(pos, r * 0.5f, r * 0.7f, m, 6, -1f, ToFront);
++            k.Ball(pos + V(0f, 0f, -r), r * 2f, r * 2f, r * 1.3f, m, 8, 4);
++        }
++
++        /// <summary>Drawer or door front with a soft edge and a handle, on a vertical face looking to the front.</summary>
++        public static void Front(Kit k, Vector3 c, float sx, float sy, Material m, Material handle, int handleStyle = 0, float thick = 0.018f)
++        {
++            k.Panel(c, sx, sy, thick, 0.012f, 0.006f, m, 2);
++            Vector3 f = c + V(0f, 0f, -thick);
++            if (handleStyle == 0) Handle(k, f + V(-sx * 0.18f, sy * 0.28f, 0f), f + V(sx * 0.18f, sy * 0.28f, 0f), 0.022f, handle, 0.007f);
++            else if (handleStyle == 1) Knob(k, f + V(0f, sy * 0.2f, 0f), 0.012f, handle);
++            else if (handleStyle == 2) Handle(k, f + V(sx * 0.36f, -sy * 0.18f, 0f), f + V(sx * 0.36f, sy * 0.18f, 0f), 0.022f, handle, 0.007f);
++            else if (handleStyle == 3) Handle(k, f + V(-sx * 0.36f, -sy * 0.18f, 0f), f + V(-sx * 0.36f, sy * 0.18f, 0f), 0.022f, handle, 0.007f);
++        }
++
++        /// <summary>Four short legs under a piece of the given plan size.</summary>
++        public static void Feet(Kit k, float sx, float sz, float h, Material m, float r = 0.022f, float inset = 0.06f, float zOff = 0f)
++        {
++            for (int ix = -1; ix <= 1; ix += 2)
++                for (int iz = -1; iz <= 1; iz += 2)
++                    k.Cyl(V(ix * (sx * 0.5f - inset), 0f, zOff + iz * (sz * 0.5f - inset)), r * 0.7f, h, m, 6, r);
++        }
++
++        /// <summary>Cash register: body, sloped keys, little screen and a paper roll. Operator at +Z.</summary>
++        public static void Register(Kit k, Vector3 pos, float yaw, int salt)
++        {
++            using (k.At(pos, yaw))
++            {
++                var body = Plastic(k.Pick(new[] { Pal.Iron, Pal.Black, Pal.Cream, Pal.Red }, salt));
++                k.RBox(V(0f, 0f, 0f), 0.3f, 0.09f, 0.3f, 0.015f, body);
++                k.BoxAt(V(0f, 0.045f, -0.151f), 0.24f, 0.05f, 0.004f, Plastic(Pal.Steel));
++                k.RBoxAt(V(0f, 0.125f, 0.05f), 0.28f, 0.03f, 0.2f, 0.012f, body, 1, Pitch(18f));
++                k.BoxAt(V(0f, 0.146f, 0.05f), 0.22f, 0.006f, 0.14f, Plastic(Pal.Paper), Pitch(18f));
++                k.Box(V(0f, 0.09f, -0.09f), 0.26f, 0.1f, 0.09f, body);
++                k.BoxAt(V(0f, 0.15f, -0.136f), 0.18f, 0.055f, 0.004f, Glow(Pal.Screen));
++                k.BoxAt(V(-0.02f, 0.152f, -0.139f), 0.09f, 0.022f, 0.003f, Glow(Pal.Green));
++                k.Cyl(V(0.09f, 0.19f, -0.09f), 0.03f, 0.04f, Paper(Pal.Paper), 8, -1f, Roll(90f));
++            }
++        }
++
++        // ------------------------------------------------------------------ toys
++
++        public static void Teddy(Kit k, Vector3 pos, float yaw, float size, Color fur)
++        {
++            using (k.At(pos, yaw))
++            {
++                float s = size;
++                Material m = Fabric(fur), light = Fabric(Pal.Mix(fur, Pal.Cream, 0.55f));
++                k.Ball(V(0f, s * 0.3f, 0f), s * 0.5f, s * 0.56f, s * 0.44f, m, 10, 6);
++                k.Ball(V(0f, s * 0.31f, -s * 0.17f), s * 0.3f, s * 0.34f, s * 0.14f, light, 8, 5);
++                k.Ball(V(0f, s * 0.72f, 0f), s * 0.44f, s * 0.4f, s * 0.4f, m, 10, 6);
++                k.Ball(V(0f, s * 0.67f, -s * 0.17f), s * 0.2f, s * 0.15f, s * 0.14f, light, 8, 5);
++                k.Ball(V(0f, s * 0.7f, -s * 0.24f), s * 0.06f, Plastic(Pal.Black), 6, 4);
++                for (int sx = -1; sx <= 1; sx += 2)
++                {
++                    k.Ball(V(sx * s * 0.17f, s * 0.92f, 0f), s * 0.17f, s * 0.17f, s * 0.1f, m, 8, 5);
++                    k.Ball(V(sx * s * 0.08f, s * 0.78f, -s * 0.18f), s * 0.045f, Plastic(Pal.Black), 6, 4);
++                    k.Ball(V(sx * s * 0.27f, s * 0.4f, -s * 0.06f), s * 0.18f, s * 0.3f, s * 0.18f, m, 8, 5, Roll(sx * 28f));
++                    k.Ball(V(sx * s * 0.16f, s * 0.08f, -s * 0.16f), s * 0.2f, s * 0.17f, s * 0.3f, m, 8, 5);
++                }
++            }
++        }
++
++        // ------------------------------------------------------------------ wall pieces (also used by the room decoration)
++
++        /// <summary>Round wall clock; <paramref name="c"/> is its centre on the wall plane, it faces the front.</summary>
++        public static void Clock(Kit k, Vector3 c, float r, Color rim, int salt)
++        {
++            k.Cyl(c, r, 0.03f, Plastic(rim), 16, -1f, ToFront);
++            k.Cyl(c + V(0f, 0f, -0.026f), r * 0.86f, 0.008f, Paper(Pal.Paper), 16, -1f, ToFront);
++            var dark = Plastic(Pal.Black);
++            for (int i = 0; i < 12; i += 3)
++            {
++                float a = i * 30f * Mathf.Deg2Rad;
++                k.BoxAt(c + V(Mathf.Sin(a) * r * 0.7f, Mathf.Cos(a) * r * 0.7f, -0.036f), r * 0.07f, r * 0.16f, 0.003f, dark, Roll(-i * 30f));
++            }
++            float hour = k.Range(salt, 0f, 360f), minute = k.Range(salt + 1, 0f, 360f);
++            k.BoxAt(c + Roll(-hour) * V(0f, r * 0.2f, 0f) + V(0f, 0f, -0.037f), r * 0.08f, r * 0.44f, 0.003f, dark, Roll(-hour));
++            k.BoxAt(c + Roll(-minute) * V(0f, r * 0.3f, 0f) + V(0f, 0f, -0.039f), r * 0.05f, r * 0.62f, 0.003f, Plastic(Pal.Red), Roll(-minute));
++            k.Cyl(c + V(0f, 0f, -0.036f), r * 0.07f, 0.006f, dark, 8, -1f, ToFront);
++        }
++
++        /// <summary>Framed picture on a wall (centre on the wall plane, facing the front). The art is picked from the seed.</summary>
++        public static void Picture(Kit k, Vector3 c, float w, float h, Color frame, int salt)
++        {
++            k.Panel(c, w, h, 0.024f, 0.008f, 0.007f, Wood(frame), 2);
++            float iw = w - 0.07f, ih = h - 0.07f, z = c.z - 0.0245f;
++            k.BoxAt(V(c.x, c.y, z), iw, ih, 0.002f, Paper(Pal.Paper));
++            int art = k.Int(salt, 4);
++            float aw = iw - 0.04f, ah = ih - 0.04f;
++            Color a1 = k.Pick(Pal.Accents, salt + 1), a2 = k.Pick(Pal.Accents, salt + 2), a3 = k.Pick(Pal.Fabrics, salt + 3);
++            if (art == 0)
++            {
++                // Landscape: sky, sun, two hills.
++                k.BoxAt(V(c.x, c.y, z - 0.002f), aw, ah, 0.002f, Paper(MaterialCache.Hex("#CFE8F2")));
++                k.Cyl(V(c.x + aw * 0.2f, c.y + ah * 0.18f, z - 0.003f), Mathf.Min(aw, ah) * 0.13f, 0.002f, Paper(Pal.Yellow), 10, -1f, ToFront);
++                k.BoxAt(V(c.x - aw * 0.15f, c.y - ah * 0.3f, z - 0.004f), aw * 0.7f, ah * 0.4f, 0.002f, Paper(Pal.Leaves[1]));
++                k.BoxAt(V(c.x + aw * 0.2f, c.y - ah * 0.36f, z - 0.005f), aw * 0.6f, ah * 0.28f, 0.002f, Paper(Pal.Leaves[2]));
++            }
++            else if (art == 1)
++            {
++                // Abstract colour blocks.
++                k.BoxAt(V(c.x - aw * 0.2f, c.y + ah * 0.1f, z - 0.002f), aw * 0.55f, ah * 0.75f, 0.002f, Paper(a1));
++                k.BoxAt(V(c.x + aw * 0.22f, c.y - ah * 0.15f, z - 0.003f), aw * 0.45f, ah * 0.6f, 0.002f, Paper(a2));
++                k.Cyl(V(c.x + aw * 0.1f, c.y + ah * 0.2f, z - 0.004f), Mathf.Min(aw, ah) * 0.2f, 0.002f, Paper(a3), 12, -1f, ToFront);
++            }
++            else if (art == 2)
++            {
++                // Portrait.
++                k.BoxAt(V(c.x, c.y, z - 0.002f), aw, ah, 0.002f, Paper(a3));
++                k.Cyl(V(c.x, c.y + ah * 0.12f, z - 0.003f), Mathf.Min(aw, ah) * 0.2f, 0.002f, Paper(MaterialCache.Hex("#F0C8A8")), 12, -1f, ToFront);
++                k.RBoxAt(V(c.x, c.y - ah * 0.34f, z - 0.004f), aw * 0.6f, ah * 0.36f, 0.003f, 0.0014f, Paper(a1));
++            }
++            else
++            {
++                // Stripes.
++                for (int i = 0; i < 4; i++)
++                    k.BoxAt(V(c.x, c.y + ah * (0.375f - i * 0.25f), z - 0.002f), aw, ah * 0.2f, 0.002f, Paper(i % 2 == 0 ? a1 : a2));
++            }
++        }
++    }
++}
+diff --git a/Assets/OpwnWorld/Game/World/FurnitureBuilder.cs b/Assets/OpwnWorld/Game/World/FurnitureBuilder.cs
+new file mode 100644
+index 0000000..6e43eac
+--- /dev/null
++++ b/Assets/OpwnWorld/Game/World/FurnitureBuilder.cs
+@@ -0,0 +1,164 @@
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace OpwnWorld.Game
++{
++    /// <summary>
++    /// Detailed procedural furniture. One entry point, <see cref="Build"/>, creates the visuals of an object inside its
++    /// footprint (no colliders, no Interactable: WorldBuilder adds those). Each piece is assembled from smooth cached
++    /// meshes (<see cref="DetailMeshes"/>) and merged into one renderer per material (<see cref="MeshBatch"/>).
++    /// The pieces themselves live in the partial files under Furniture/.
++    /// </summary>
++    public static partial class FurnitureBuilder
++    {
++        /// <summary>
++        /// Optional hint: type of the place being furnished ("home", "school", "restaurant"...). Set it before building a
++        /// building's objects; it picks context-dependent styles (a "desk" is a pupil's desk in a school, a "table" has
++        /// place settings in a restaurant). Leave empty for neutral styles.
++        /// </summary>
++        public static string PlaceType = "";
++
++        /// <summary>Margin kept free between the geometry and the edge of the footprint.</summary>
++        public const float Margin = 0.04f;
++
++        sealed class Info
++        {
++            public string name;
++            public float w, d, height;
++            public System.Action<Kit, Ctx> build;
++        }
++
++        /// <summary>What a piece builder gets: footprint, owner, accent colour and place type.</summary>
++        sealed class Ctx
++        {
++            public float w, d;
++            public string owner, place;
++            public Color accent;
++            /// <summary>Longer and shorter side of the footprint.</summary>
++            public float L => Mathf.Max(w, d);
++            public float S => Mathf.Min(w, d);
++            public bool School => place == "school" || place == "college";
++            public bool Eatery => place == "restaurant";
++            public bool Market => place == "supermarket";
++            public bool Medical => place == "hospital" || place == "clinic";
++            public bool Office => place == "office_law" || place == "tech" || place == "transport" || place == "realestate" || place == "bank";
++        }
++
++        static readonly Dictionary<string, Info> Table = new Dictionary<string, Info>();
++        static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>();
++        static readonly List<string> TypeList = new List<string>();
++
++        /// <summary>Every furniture type implemented (canonical names; see <see cref="IsKnown"/> for accepted aliases).</summary>
++        public static readonly string[] Types;
++
++        static void Def(string name, float w, float d, float height, System.Action<Kit, Ctx> build, params string[] aliases)
++        {
++            Table[name] = new Info { name = name, w = w, d = d, height = height, build = build };
++            TypeList.Add(name);
++            Aliases[Squash(name)] = name;
++            foreach (var a in aliases) Aliases[Squash(a)] = name;
++        }
++
++        static FurnitureBuilder()
++        {
++            // The twelve original types.
++            Def("bed", 1, 2, 0.95f, Bed);
++            Def("fridge", 1, 1, 1.85f, Fridge, "refrigerator");
++            Def("table", 1, 1, 0.85f, Table_, "dining_table");
++            Def("shower", 1, 1, 2.05f, Shower);
++            Def("sofa", 2, 1, 0.9f, Sofa, "couch");
++            Def("desk", 1, 1, 1.1f, Desk, "school_desk", "student_desk");
++            Def("stove", 1, 1, 1.95f, Stove, "cooker", "oven");
++            Def("shelf", 2, 1, 1.6f, Gondola, "gondola", "market_shelf");
++            Def("checkout", 1, 2, 1.3f, Checkout, "cashier");
++            Def("counter", 1, 2, 1.3f, Counter, "shop_counter");
++            Def("board", 3, 1, 2.15f, Board, "blackboard", "chalkboard");
++            Def("bookshelf", 1, 2, 1.9f, Bookshelf, "bookcase", "library");
++            // New types.
++            Def("wardrobe", 1, 1, 2.0f, Wardrobe, "closet");
++            Def("tv", 2, 1, 1.15f, Tv, "television", "tv_stand");
++            Def("sink", 1, 1, 1.45f, Sink, "kitchen_counter", "kitchen_sink", "kitchen");
++            Def("toilet", 1, 1, 0.85f, Toilet, "wc");
++            Def("washer", 1, 1, 1.15f, Washer, "washing_machine", "laundry");
++            Def("chair", 1, 1, 0.9f, DiningChair, "dining_chair");
++            Def("armchair", 1, 1, 0.95f, Armchair);
++            Def("rug", 2, 2, 0.1f, Rug, "carpet");
++            Def("plant", 1, 1, 1.4f, PlantPot, "potted_plant");
++            Def("lamp", 1, 1, 1.7f, FloorLamp, "floor_lamp");
++            Def("crib", 1, 2, 1.3f, Crib, "cot");
++            Def("teacher_desk", 2, 1, 0.95f, TeacherDesk);
++            Def("locker", 2, 1, 1.85f, Locker, "lockers");
++            Def("freezer", 2, 1, 0.95f, Freezer, "chest_freezer", "chest", "freezer_chest");
++            Def("fruit_stand", 2, 1, 1.15f, FruitStand, "produce_stand", "produce");
++            Def("teller", 2, 1, 1.9f, Teller, "bank_teller", "teller_window", "bank_teller_window");
++            Def("bench", 2, 1, 0.9f, WaitingBench, "waiting_bench", "seats");
++            Def("hospital_bed", 1, 2, 1.0f, HospitalBed, "stretcher");
++            Def("reception", 2, 1, 1.2f, Reception, "reception_desk");
++            Def("workstation", 2, 1, 1.3f, Workstation, "office_workstation", "office_desk", "computer_desk");
++            Def("vending", 1, 1, 1.9f, Vending, "vending_machine");
++            Def("rack", 2, 1, 1.6f, ClothesRack, "display_rack", "clothes_rack", "clothing_rack");
++            Def("washbasin", 1, 1, 1.75f, Washbasin, "bathroom_sink", "lavatory");
++            Def("nightstand", 1, 1, 0.95f, Nightstand, "bedside_table");
++            Def("coffee_table", 1, 1, 0.5f, CoffeeTable);
++            Def("atm", 1, 1, 1.75f, Atm, "cash_machine");
++            Def("crate", 1, 1, 0.75f, Crates, "box", "boxes");
++            Types = TypeList.ToArray();
++        }
++
++        static string Squash(string type)
++        {
++            if (string.IsNullOrEmpty(type)) return "";
++            var sb = new System.Text.StringBuilder(type.Length);
++            foreach (char c in type)
++                if (c != '_' && c != '-' && c != ' ') sb.Append(char.ToLowerInvariant(c));
++            return sb.ToString();
++        }
++
++        /// <summary>Canonical name of a type or alias ("washing_machine" -> "washer"), or null when unknown.</summary>
++        public static string Canonical(string type) => Aliases.TryGetValue(Squash(type), out var name) ? name : null;
++
++        /// <summary>True when <see cref="Build"/> has a dedicated model for this type (or alias).</summary>
++        public static bool IsKnown(string type) => Canonical(type) != null;
++
++        /// <summary>Height in metres of the tap target for a type (unknown types get the height of the fallback crates).</summary>
++        public static float Height(string type)
++        {
++            string name = Canonical(type);
++            return name != null ? Table[name].height : Table["crate"].height;
++        }
++
++        /// <summary>Usual footprint of a type in cells (x = width, y = depth). Other sizes are accepted by <see cref="Build"/>.</summary>
++        public static Vector2 DefaultSize(string type)
++        {
++            string name = Canonical(type);
++            return name != null ? new Vector2(Table[name].w, Table[name].d) : Vector2.one;
++        }
++
++        /// <summary>
++        /// Builds the visuals of one object under <paramref name="root"/>, which sits on the floor at the centre of the
++        /// object's cells (+Z north, +X east). <paramref name="w"/> x <paramref name="d"/> is the footprint in metres;
++        /// all geometry stays inside it. The seed (use the object's world position) picks colours and variations.
++        /// Unknown types become a small pile of crates.
++        /// </summary>
++        public static void Build(Transform root, string type, float w, float d, string owner, Color accent, float seedX, float seedZ)
++        {
++            if (root == null) return;
++            w = Mathf.Max(0.6f, w); d = Mathf.Max(0.6f, d);
++            string name = Canonical(type) ?? "crate";
++            var batch = new MeshBatch();
++            var kit = new Kit(batch, seedX, seedZ);
++            var ctx = new Ctx { w = w, d = d, owner = owner ?? "", place = PlaceType ?? "", accent = accent };
++            Table[name].build(kit, ctx);
++            batch.Flush(root, name);
++        }
++
++        /// <summary>
++        /// Enters the usual frame of a piece: its long side along X, its back at +Z. A piece wider than deep keeps its
++        /// back to the north; a deeper one is turned so its back is to the east. Either way the front faces the camera.
++        /// </summary>
++        static Kit.Scope LongFrame(Kit k, Ctx c) => k.At(Vector3.zero, c.w >= c.d ? 0f : 90f);
++
++        /// <summary>Frame for beds: length along Z with the head at +Z (north), or turned so the head is to the east.</summary>
++        static Kit.Scope BedFrame(Kit k, Ctx c) => k.At(Vector3.zero, c.d >= c.w ? 0f : 90f);
++    }
++}
+diff --git a/Assets/OpwnWorld/Game/World/MeshBatch.cs b/Assets/OpwnWorld/Game/World/MeshBatch.cs
+new file mode 100644
+index 0000000..241c699
+--- /dev/null
++++ b/Assets/OpwnWorld/Game/World/MeshBatch.cs
+@@ -0,0 +1,114 @@
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace OpwnWorld.Game
++{
++    /// <summary>
++    /// Accumulates many small parts (cached <see cref="Geo"/> data, each with its own position, rotation and scale) and
++    /// turns them into one mesh per material. A detailed piece of furniture is made of 50-300 parts; merging keeps it at
++    /// a handful of renderers instead of hundreds of GameObjects.
++    /// </summary>
++    public sealed class MeshBatch
++    {
++        sealed class Group
++        {
++            public Material material;
++            public bool shadows;
++            public readonly List<Vector3> v = new List<Vector3>();
++            public readonly List<Vector3> n = new List<Vector3>();
++            public readonly List<Vector2> uv = new List<Vector2>();
++            public readonly List<int> t = new List<int>();
++        }
++
++        static readonly List<Mesh> Built = new List<Mesh>();
++
++        readonly Dictionary<Material, Group> lit = new Dictionary<Material, Group>();
++        readonly Dictionary<Material, Group> unlit = new Dictionary<Material, Group>();
++        readonly List<Group> groups = new List<Group>();
++
++        public int TriangleCount { get; private set; }
++        public int PartCount { get; private set; }
++        /// <summary>Extents of everything added so far, in the batch's own space.</summary>
++        public Vector3 Min { get; private set; } = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
++        public Vector3 Max { get; private set; } = new Vector3(float.MinValue, float.MinValue, float.MinValue);
++        public int GroupCount => groups.Count;
++
++        /// <summary>Number of merged meshes alive (created by <see cref="Flush"/> and not yet destroyed).</summary>
++        public static int BuiltMeshCount => Built.Count;
++
++        /// <summary>Destroys every merged mesh created so far (call together with destroying the world).</summary>
++        public static void DestroyBuiltMeshes()
++        {
++            for (int i = 0; i < Built.Count; i++) if (Built[i] != null) Object.Destroy(Built[i]);
++            Built.Clear();
++        }
++
++        /// <summary>Appends a part. Vertices become position + rotation * (scale * v); normals are corrected for the scale.</summary>
++        public void Add(Geo geo, Material material, Vector3 position, Quaternion rotation, Vector3 scale, bool castShadows = true)
++        {
++            if (geo == null || material == null || geo.t.Count == 0) return;
++            var map = castShadows ? lit : unlit;
++            if (!map.TryGetValue(material, out var g))
++            {
++                g = new Group { material = material, shadows = castShadows };
++                map[material] = g;
++                groups.Add(g);
++            }
++            int first = g.v.Count;
++            bool uniform = Mathf.Approximately(scale.x, scale.y) && Mathf.Approximately(scale.y, scale.z);
++            var inv = new Vector3(SafeInverse(scale.x), SafeInverse(scale.y), SafeInverse(scale.z));
++            Vector3 min = Min, max = Max;
++            for (int i = 0; i < geo.v.Count; i++)
++            {
++                Vector3 p = position + rotation * Vector3.Scale(geo.v[i], scale);
++                Vector3 nn = uniform ? geo.n[i] : Vector3.Scale(geo.n[i], inv).normalized;
++                g.v.Add(p);
++                g.n.Add(rotation * nn);
++                g.uv.Add(geo.uv[i]);
++                if (p.x < min.x) min.x = p.x; if (p.y < min.y) min.y = p.y; if (p.z < min.z) min.z = p.z;
++                if (p.x > max.x) max.x = p.x; if (p.y > max.y) max.y = p.y; if (p.z > max.z) max.z = p.z;
++            }
++            Min = min; Max = max;
++            // A mirrored part (odd number of negative scale factors) needs its winding reversed.
++            bool mirrored = scale.x * scale.y * scale.z < 0f;
++            for (int i = 0; i < geo.t.Count; i += 3)
++            {
++                g.t.Add(first + geo.t[i]);
++                g.t.Add(first + geo.t[mirrored ? i + 2 : i + 1]);
++                g.t.Add(first + geo.t[mirrored ? i + 1 : i + 2]);
++            }
++            TriangleCount += geo.t.Count / 3;
++            PartCount++;
++        }
++
++        static float SafeInverse(float s) => Mathf.Abs(s) < 1e-6f ? 0f : 1f / s;
++
++        /// <summary>Creates one child renderer per material under <paramref name="parent"/> and empties the batch.</summary>
++        public void Flush(Transform parent, string name = "mesh")
++        {
++            for (int i = 0; i < groups.Count; i++)
++            {
++                var g = groups[i];
++                if (g.t.Count == 0) continue;
++                var mesh = new Mesh { name = name + "_" + i };
++                if (g.v.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
++                mesh.SetVertices(g.v);
++                mesh.SetNormals(g.n);
++                mesh.SetUVs(0, g.uv);
++                mesh.SetTriangles(g.t, 0);
++                mesh.RecalculateBounds();
++                Built.Add(mesh);
++
++                var go = new GameObject(name + "_" + i);
++                go.transform.SetParent(parent, false);
++                go.AddComponent<MeshFilter>().sharedMesh = mesh;
++                var r = go.AddComponent<MeshRenderer>();
++                r.sharedMaterial = g.material;
++                if (!g.shadows) r.shadowCastingMode = ShadowCastingMode.Off;
++            }
++            groups.Clear(); lit.Clear(); unlit.Clear();
++            TriangleCount = 0; PartCount = 0;
++        }
++    }
++}

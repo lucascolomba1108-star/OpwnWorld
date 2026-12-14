@@ -1,0 +1,123 @@
+# OpwnWorld
+
+Simulador de vida 3D para celular (retrato), single-player e offline. Você começa como uma criança de
+6 anos numa família pobre, num bairro pequeno, e vive a vida inteira: escola, amizades, primeiro emprego,
+carreira, dinheiro, moradia, negócios e envelhecimento.
+
+- **Motor:** Unity 6 (6000.0 LTS) + URP, C#
+- **Plataformas-alvo:** Android e iOS, orientação retrato
+- **Estilo:** low-poly estilizado, tudo gerado por código (não há prefabs nem texturas no repositório)
+
+Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/ROADMAP.md)
+
+## Estado atual (leia antes de abrir)
+
+| Parte | Estado |
+|---|---|
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 22 testes automáticos passando |
+| Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
+| Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
+
+O ambiente em que este protótipo foi escrito não tem o Unity Editor. Por isso a camada visual só pôde ser
+verificada por compilação. Na primeira abertura no Unity 6 é esperado encontrar ajustes que só aparecem
+rodando (materiais, texto, toque). Veja "Limitações conhecidas".
+
+## Como abrir e jogar
+
+1. Instale o **Unity 6 (6000.0 LTS)** pelo Unity Hub, com os módulos *Android Build Support* e/ou *iOS Build Support*.
+2. No Unity Hub: **Add → Add project from disk** e escolha a pasta deste repositório.
+3. Na primeira abertura o Unity baixa os pacotes e gera os arquivos `.meta`. Em seguida o script
+   `OpwnWorld/Configurar projeto` roda sozinho: cria a cena `Assets/Scenes/Main.unity`, os assets
+   do URP e ajusta as configurações do player (retrato). Se não rodar, use o menu **OpwnWorld → Configurar projeto**.
+4. Abra a cena `Main` e aperte **Play**. Use a aba *Game* em proporção de retrato (por exemplo 1080×1920).
+
+Controles: toque (ou clique) no chão para andar; toque numa pessoa, objeto ou lugar para interagir; pinça
+(ou roda do mouse) para o zoom. Os cinco atalhos de baixo abrem Personagem, Celular, Mapa, Agenda e Avançar tempo.
+
+### Gerar para Android
+
+*File → Build Profiles → Android → Switch Platform → Build*. A cena `Main` já entra na lista de cenas pelo
+script de configuração.
+
+## Comandos (fora do Unity)
+
+Requer o **.NET SDK 8**. Tudo roda a partir da raiz do repositório.
+
+Testes da simulação:
+
+```bash
+dotnet test tools/SimTests/SimTests.csproj
+```
+
+Viver uma vida inteira em linha de comando (semente e idade final), útil para balanceamento:
+
+```bash
+dotnet run --project tools/SimRunner 2026 40
+```
+
+Compilar a camada Unity contra DLLs de referência (veja `tools/UnityCompileCheck/README.md` para baixá-las):
+
+```bash
+dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
+```
+
+Dentro do Unity os mesmos testes aparecem em *Window → General → Test Runner → EditMode*.
+
+## Dependências
+
+| Dependência | Versão | Para quê |
+|---|---|---|
+| Unity | 6000.0 LTS | Motor |
+| `com.unity.render-pipelines.universal` | 17.0.3 | URP |
+| `com.unity.ugui` | 2.0.0 | Interface |
+| `com.unity.test-framework` | 1.4.5 | Testes no editor |
+| .NET SDK | 8.0 | Só para os projetos de `tools/` |
+| NUnit | 3.14 | Testes fora do Unity |
+
+Nenhuma API paga, nenhum serviço online, nenhum asset de terceiros.
+
+## Estrutura
+
+```
+Assets/OpwnWorld/
+  Simulation/        Regras e estado do jogo, C# puro (sem UnityEngine)
+  Resources/Content/ Conteúdo em JSON
+  Game/              Camada Unity: mundo 3D, câmera, toque, interface, save em arquivo
+  Editor/            Configuração automática do projeto
+  Tests/EditMode/    Testes NUnit da simulação
+Docs/                Arquitetura e roadmap
+tools/               Projetos .NET para testar e compilar fora do Unity
+```
+
+## O que já dá para fazer no jogo
+
+- Andar pelo bairro por toque, entrar em casa, na escola, no supermercado, no bazar e na lanchonete
+- Dormir, comer, tomar banho, estudar, brincar, descansar; cada ação consome tempo de calendário
+- Ir à escola, fazer provas, passar de ano, concluir o Ensino Médio, fazer cursos e faculdade
+- Conversar, fazer amigos, namorar, casar
+- Ser Jovem Aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
+- Receber mesada e salário, ajudar em casa, poupar, alugar a própria moradia, comprar um estabelecimento
+- Montar a rotina semanal e avançar um dia, uma semana, um mês, três meses ou um ano de uma vez, com resumo
+- Responder a eventos com decisões que mudam atributos, dinheiro e relações
+- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
+- Envelhecer (o boneco muda), aposentar e morrer; salvar e continuar
+
+## Limitações conhecidas
+
+- **Não foi executado no Unity Editor.** A camada visual compila, mas não foi vista rodando.
+- A verificação de compilação usa DLLs do Unity 2021.3/2020.3; o projeto mira o Unity 6. APIs estáveis foram
+  preferidas, mas pode haver avisos ou pequenos ajustes na primeira abertura.
+- A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
+  avisa no Console e o jogo usa o pipeline padrão.
+- Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
+- Só o bairro pobre existe em 3D. Banco, hospital, faculdade e empresas do centro são acessados pelo ponto de
+  ônibus e pelo celular, sem mapa próprio.
+- Não há som, nem animação de esqueleto (os bonecos deslizam e balançam).
+- O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.
+- Um único slot de save.
+
+## Próximos passos
+
+1. Abrir no Unity 6, apertar Play e corrigir o que aparecer (primeiro item em aberto do roadmap).
+2. Gerar um build Android e testar toque, desempenho e área segura num aparelho real.
+3. Seguir o [roadmap](Docs/ROADMAP.md): polimento, bairros novos, mais profissões.

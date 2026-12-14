@@ -286,13 +286,16 @@ namespace OpwnWorld.Game
             var bg = rt.gameObject.AddComponent<Image>();
             bg.sprite = Sprites.Circle;
             bg.color = background ?? Theme.Clear;
-            var button = rt.gameObject.AddComponent<Button>();
-            Wire(button, bg, onClick);
             Size(bg, size, size);
 
             var icon = Icon(rt, id, size * 0.5f, iconColor ?? Theme.Ink);
             icon.GetComponent<LayoutElement>().ignoreLayout = true;
             Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.5f, size * 0.5f));
+
+            // With no visible background the press feedback goes on the icon itself.
+            var button = rt.gameObject.AddComponent<Button>();
+            if (background.HasValue) Wire(button, bg, onClick);
+            else Wire(button, icon, onClick, new Color(1f, 1f, 1f, 0.4f));
             return button;
         }
 
@@ -473,7 +476,7 @@ namespace OpwnWorld.Game
             le.preferredWidth = width;
         }
 
-        static void Wire(Button button, Graphic target, Action onClick)
+        static void Wire(Button button, Graphic target, Action onClick, Color? pressed = null)
         {
             button.targetGraphic = target;
             button.transition = Selectable.Transition.ColorTint;
@@ -481,7 +484,7 @@ namespace OpwnWorld.Game
             colors.normalColor = Color.white;
             colors.highlightedColor = Color.white;
             colors.selectedColor = Color.white;
-            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
+            colors.pressedColor = pressed ?? new Color(0.86f, 0.86f, 0.86f, 1f);
             colors.disabledColor = Color.white;
             colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.06f;

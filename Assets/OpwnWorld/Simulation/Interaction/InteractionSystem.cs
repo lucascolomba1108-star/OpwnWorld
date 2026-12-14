@@ -108,6 +108,7 @@ namespace OpwnWorld.Sim
                             if (sim.world.HasObjectType(t.placeId, tag)) { offered = true; break; }
                 }
                 if (!offered) continue;
+                if (a.special == "meal" && type != "home") continue;   // the pantry is at home; elsewhere you buy food
                 int age = sim.PlayerAge;
                 if (age < a.minAge - 2 || age > a.maxAge) continue;   // hide what is far out of reach, show what is almost unlocked
                 var act = a;

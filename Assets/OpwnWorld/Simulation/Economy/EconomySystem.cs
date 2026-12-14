@@ -257,7 +257,10 @@ namespace OpwnWorld.Sim
                     if (landlord != null) landlord.monthRevenue += paid;
                     unpaid += rent - paid;
                 }
-                // 2. Groceries: restock the pantry up to one month of meals.
+                // 2. Groceries: what the relatives ate last month leaves the pantry (the player's own meals are counted
+                //    one by one as they happen), then the family restocks up to one month of meals.
+                int others = members - (h.memberIds.Contains(player.id) && player.alive ? 1 : 0);
+                h.foodStock = Math.Max(0, h.foodStock - others * 3 * GameCalendar.DaysPerMonth);
                 float target = members * 3 * GameCalendar.DaysPerMonth;
                 float missing = Math.Max(0, target - h.foodStock);
                 if (missing > 0)

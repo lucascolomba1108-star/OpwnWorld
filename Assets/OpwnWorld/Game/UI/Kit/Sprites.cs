@@ -205,8 +205,8 @@ namespace OpwnWorld.Game
         static float Heart(float x, float y)
         {
             // Inigo Quilez' exact heart, remapped to fill the icon box.
-            const float k = 0.6f;
-            float hx = Mathf.Abs(x) * k, hy = (y + 0.82f) * k;
+            const float k = 0.68f;
+            float hx = Mathf.Abs(x) * k, hy = (y + 0.80f) * k;
             float d;
             if (hx + hy > 1f)
             {

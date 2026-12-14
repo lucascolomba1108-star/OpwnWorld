@@ -151,6 +151,7 @@ namespace OpwnWorld.Sim
         public EventsState events = new EventsState();
         public PhoneState phone = new PhoneState();
         public PlayerMeta meta = new PlayerMeta();
+        public DialogueState dialogue = new DialogueState();   // what NPCs remember from conversations
         public List<LogEntry> log = new List<LogEntry>();
     }
 }

@@ -41,6 +41,8 @@ namespace OpwnWorld.Sim
         public string progressVerb = "";       // text shown while the action plays, e.g. "Trabalhando"
         public Func<ActionResult> execute;
         public Func<List<InteractionOption>> children;
+        /// <summary>Set on "talk" options: the interface opens a conversation with this NPC instead of running <see cref="execute"/>.</summary>
+        public string dialogueNpcId = "";
 
         public static InteractionOption Disabled(string label, string reason) => new InteractionOption { label = label, detail = reason, enabled = false };
     }

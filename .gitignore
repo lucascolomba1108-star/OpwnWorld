@@ -37,3 +37,6 @@ tools/**/obj/
 # SO
 .DS_Store
 Thumbs.db
+
+# Pastas de trabalho temporárias de agentes
+.claude/worktrees/

@@ -1,0 +1,339 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Text.Json;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace OpwnWorld.SceneExport
+{
+    /// <summary>
+    /// Walks the fake scene graph and writes what a renderer needs: geometry baked to world space and merged per
+    /// material, materials, textures (PNG), world-space texts and lights. Also collects numbers and geometry
+    /// problems (bad winding, NaNs, missing normals) so they can be fixed without opening the editor.
+    /// </summary>
+    public class Exporter
+    {
+        class Batch
+        {
+            public int material; public bool cast, receive;
+            public readonly List<float> pos = new List<float>(), nrm = new List<float>(), uv = new List<float>();
+            public readonly List<int> idx = new List<int>();
+        }
+
+        readonly string outDir;
+        readonly Dictionary<string, int> materialIds = new Dictionary<string, int>();
+        readonly List<Dictionary<string, object>> materials = new List<Dictionary<string, object>>();
+        readonly Dictionary<int, int> textureIds = new Dictionary<int, int>();
+        readonly List<Dictionary<string, object>> textures = new List<Dictionary<string, object>>();
+        long textureBytes;
+
+        public Exporter(string outDir) { this.outDir = outDir; Directory.CreateDirectory(outDir); }
+
+        public Dictionary<string, object> Export(string sceneName, IEnumerable<GameObject> roots, Dictionary<string, object> extra)
+        {
+            Shim.FlushDestroy();
+            var batches = new Dictionary<string, Batch>();
+            var texts = new List<object>();
+            var lights = new List<object>();
+            var triByCategory = new SortedDictionary<string, long>();
+            var problems = new SortedDictionary<string, int>();
+            var meshesSeen = new HashSet<int>();
+            var checkedMeshes = new HashSet<int>();
+            int renderers = 0, textCount = 0;
+            long tris = 0;
+
+            foreach (var root in roots)
+            {
+                if (root == null) continue;
+                foreach (var r in root.GetComponentsInChildren<MeshRenderer>(false))
+                {
+                    if (!r.enabled || r.forceRenderingOff) continue;
+                    var tm = r.GetComponent<TextMesh>();
+                    if (tm != null)
+                    {
+                        if (string.IsNullOrEmpty(tm.text)) continue;
+                        textCount++;
+                        var mat = r.sharedMaterial;
+                        texts.Add(new Dictionary<string, object>
+                        {
+                            ["text"] = tm.text, ["m"] = Mat(r.transform.localToWorldMatrix), ["charSize"] = tm.characterSize, ["fontSize"] = tm.fontSize,
+                            ["anchor"] = tm.anchor.ToString(), ["align"] = tm.alignment.ToString(), ["bold"] = tm.fontStyle == FontStyle.Bold || tm.fontStyle == FontStyle.BoldAndItalic,
+                            ["color"] = Col(tm.color), ["depthTested"] = mat != null && mat.shader != null && mat.shader.name != "GUI/Text Shader",
+                        });
+                        continue;
+                    }
+                    var mf = r.GetComponent<MeshFilter>();
+                    var mesh = mf != null ? mf.sharedMesh : null;
+                    if (mesh == null || mesh.vertexCount == 0) continue;
+                    renderers++;
+                    meshesSeen.Add(mesh.GetInstanceID());
+                    if (checkedMeshes.Add(mesh.GetInstanceID())) CheckMesh(mesh, problems);
+
+                    var l2w = r.transform.localToWorldMatrix;
+                    bool flip = l2w.Determinant3x3 < 0f;
+                    var normalMat = l2w.inverse.transpose;
+                    var verts = mesh.RawVertices; var norms = mesh.RawNormals; var uvs = mesh.RawUv;
+                    var mats = r.sharedMaterials;
+                    var subs = mesh.RawSubMeshes;
+                    string category = Category(r.transform);
+                    for (int s = 0; s < subs.Count; s++)
+                    {
+                        var indices = subs[s];
+                        if (indices.Length == 0) continue;
+                        var material = mats.Length == 0 ? null : mats[Math.Min(s, mats.Length - 1)];
+                        if (material == null) { Bump(problems, "renderer without material: " + Path(r.transform)); continue; }
+                        if (mesh.RawColors != null && material.shader.name == "Universal Render Pipeline/Lit")
+                            Bump(problems, "vertex colours on a URP/Lit material are ignored by the shader (mesh '" + mesh.name + "')");
+                        int matId = MaterialId(material, r.block);
+                        bool cast = r.shadowCastingMode != ShadowCastingMode.Off;
+                        string key = matId + (cast ? "c" : "-") + (r.receiveShadows ? "r" : "-");
+                        if (!batches.TryGetValue(key, out var batch)) { batch = new Batch { material = matId, cast = cast, receive = r.receiveShadows }; batches[key] = batch; }
+
+                        // Only the vertices this submesh uses are copied.
+                        var remap = new Dictionary<int, int>();
+                        for (int i = 0; i + 2 < indices.Length; i += 3)
+                        {
+                            int a = indices[i], b = indices[flip ? i + 2 : i + 1], c = indices[flip ? i + 1 : i + 2];
+                            if (a >= verts.Length || b >= verts.Length || c >= verts.Length || a < 0 || b < 0 || c < 0) { Bump(problems, "index out of range in mesh '" + mesh.name + "'"); continue; }
+                            batch.idx.Add(Vertex(a)); batch.idx.Add(Vertex(b)); batch.idx.Add(Vertex(c));
+                        }
+                        long t = indices.Length / 3;
+                        tris += t;
+                        triByCategory[category] = (triByCategory.TryGetValue(category, out var old) ? old : 0) + t;
+
+                        int Vertex(int i)
+                        {
+                            if (remap.TryGetValue(i, out int o)) return o;
+                            o = batch.pos.Count / 3;
+                            var p = l2w.MultiplyPoint3x4(verts[i]);
+                            var n = norms != null && i < norms.Length ? normalMat.MultiplyVector(norms[i]).normalized : Vector3.up;
+                            batch.pos.Add(p.x); batch.pos.Add(p.y); batch.pos.Add(p.z);
+                            batch.nrm.Add(n.x); batch.nrm.Add(n.y); batch.nrm.Add(n.z);
+                            var u = uvs != null && i < uvs.Length ? uvs[i] : Vector2.zero;
+                            batch.uv.Add(u.x); batch.uv.Add(u.y);
+                            remap[i] = o;
+                            return o;
+                        }
+                    }
+                }
+
+                foreach (var l in root.GetComponentsInChildren<Light>(false))
+                {
+                    if (!l.enabled) continue;
+                    lights.Add(new Dictionary<string, object>
+                    {
+                        ["type"] = l.type.ToString(), ["color"] = Col(l.color), ["intensity"] = l.intensity, ["range"] = l.range, ["spotAngle"] = l.spotAngle,
+                        ["pos"] = Vec(l.transform.position), ["dir"] = Vec(l.transform.forward), ["path"] = Path(l.transform),
+                    });
+                }
+            }
+
+            // Binary payload: every buffer back to back, 4-byte aligned by construction (floats and uint32 only).
+            string binName = sceneName + ".bin";
+            var batchList = new List<object>();
+            using (var bin = new BinaryWriter(File.Create(System.IO.Path.Combine(outDir, binName))))
+            {
+                foreach (var b in batches.Values)
+                {
+                    if (b.idx.Count == 0) continue;
+                    var entry = new Dictionary<string, object> { ["material"] = b.material, ["cast"] = b.cast, ["receive"] = b.receive, ["vertices"] = b.pos.Count / 3, ["triangles"] = b.idx.Count / 3 };
+                    entry["pos"] = WriteFloats(bin, b.pos);
+                    entry["nrm"] = WriteFloats(bin, b.nrm);
+                    entry["uv"] = WriteFloats(bin, b.uv);
+                    long off = bin.BaseStream.Position;
+                    foreach (int i in b.idx) bin.Write((uint)i);
+                    entry["idx"] = new[] { off, (long)b.idx.Count };
+                    batchList.Add(entry);
+                }
+            }
+
+            var stats = new Dictionary<string, object>
+            {
+                ["triangles"] = tris, ["renderers"] = renderers, ["uniqueMeshes"] = meshesSeen.Count, ["batches"] = batchList.Count,
+                ["materials"] = materials.Count, ["textures"] = textures.Count, ["textureBytes"] = textureBytes, ["texts"] = textCount, ["lights"] = lights.Count,
+                ["trianglesByCategory"] = triByCategory, ["problems"] = problems,
+            };
+            var scene = new Dictionary<string, object>
+            {
+                ["name"] = sceneName, ["bin"] = binName, ["materials"] = materials, ["textures"] = textures, ["batches"] = batchList,
+                ["texts"] = texts, ["lights"] = lights, ["stats"] = stats,
+            };
+            if (extra != null) foreach (var kv in extra) scene[kv.Key] = kv.Value;
+            File.WriteAllText(System.IO.Path.Combine(outDir, sceneName + ".json"), JsonSerializer.Serialize(scene));
+            return stats;
+        }
+
+        static long[] WriteFloats(BinaryWriter bin, List<float> data)
+        {
+            long off = bin.BaseStream.Position;
+            foreach (float f in data) bin.Write(f);
+            return new[] { off, (long)data.Count };
+        }
+
+        // ------------------------------------------------------------------ checks
+
+        static void Bump(SortedDictionary<string, int> problems, string key) { problems[key] = (problems.TryGetValue(key, out int n) ? n : 0) + 1; }
+
+        static void CheckMesh(Mesh mesh, SortedDictionary<string, int> problems)
+        {
+            var v = mesh.RawVertices; var n = mesh.RawNormals;
+            string label = "mesh '" + mesh.name + "'";
+            for (int i = 0; i < v.Length; i++)
+                if (float.IsNaN(v[i].x) || float.IsNaN(v[i].y) || float.IsNaN(v[i].z) || float.IsInfinity(v[i].x) || float.IsInfinity(v[i].y) || float.IsInfinity(v[i].z))
+                { Bump(problems, "NaN/Infinity vertex in " + label); break; }
+            if (n == null) { Bump(problems, "no normals in " + label); return; }
+            if (n.Length != v.Length) { Bump(problems, "normal count != vertex count in " + label); return; }
+            if (mesh.RawUv != null && mesh.RawUv.Length != v.Length) Bump(problems, "uv count != vertex count in " + label);
+            if (v.Length > 65535 && mesh.indexFormat == IndexFormat.UInt16) Bump(problems, "more than 65535 vertices with 16-bit indices in " + label);
+            int inverted = 0, total = 0, degenerate = 0, zeroNormals = 0;
+            for (int i = 0; i < n.Length; i++) if (n[i].sqrMagnitude < 0.25f || float.IsNaN(n[i].x)) zeroNormals++;
+            foreach (var sub in mesh.RawSubMeshes)
+                for (int i = 0; i + 2 < sub.Length; i += 3)
+                {
+                    int a = sub[i], b = sub[i + 1], c = sub[i + 2];
+                    if (a < 0 || b < 0 || c < 0 || a >= v.Length || b >= v.Length || c >= v.Length) continue;
+                    var face = Vector3.Cross(v[b] - v[a], v[c] - v[a]);   // points outwards for clockwise triangles
+                    total++;
+                    if (face.sqrMagnitude < 1e-16f) { degenerate++; continue; }
+                    if (Vector3.Dot(face, n[a] + n[b] + n[c]) < 0f) inverted++;
+                }
+            if (zeroNormals > 0) Bump(problems, zeroNormals + " zero/short normals in " + label);
+            if (total > 0 && inverted * 50 > total) Bump(problems, inverted + "/" + total + " triangles wound against their normals in " + label);
+            if (total > 0 && degenerate * 5 > total) Bump(problems, degenerate + "/" + total + " degenerate triangles in " + label);
+        }
+
+        // ------------------------------------------------------------------ materials and textures
+
+        int MaterialId(Material m, MaterialPropertyBlock block)
+        {
+            string key = m.GetInstanceID().ToString();
+            Color baseColor = m.shader.ShimHasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.GetColor("_Color");
+            if (block != null)
+            {
+                if (block.colors.TryGetValue("_BaseColor", out var bc) || block.colors.TryGetValue("_Color", out bc)) { baseColor = bc; key += "/" + ColorUtility.ToHtmlStringRGBA(bc); }
+            }
+            if (materialIds.TryGetValue(key, out int id)) return id;
+            id = materials.Count;
+            materialIds[key] = id;
+            string shader = m.shader.name;
+            bool urp = shader.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal);
+            bool unlit = !urp || shader.EndsWith("Unlit", StringComparison.Ordinal);
+            bool transparent = shader == "Sprites/Default" || shader == "UI/Default" || shader == "Unlit/Transparent" || m.GetFloat("_Surface") > 0.5f || m.renderQueue >= 3000;
+            string texProp = m.shader.ShimHasProperty("_BaseMap") && m.textures.ContainsKey("_BaseMap") ? "_BaseMap" : "_MainTex";
+            var tex = m.GetTexture(texProp) as Texture2D;
+            var d = new Dictionary<string, object>
+            {
+                ["name"] = m.name, ["shader"] = shader, ["color"] = Col(baseColor), ["unlit"] = unlit, ["transparent"] = transparent,
+                ["smoothness"] = urp ? m.GetFloat("_Smoothness") : 0f, ["metallic"] = urp ? m.GetFloat("_Metallic") : 0f,
+                ["cull"] = m.floats.TryGetValue("_Cull", out float cull) ? (int)cull : 2,
+                ["alphaClip"] = m.GetFloat("_AlphaClip") > 0.5f || m.IsKeywordEnabled("_ALPHATEST_ON") ? m.GetFloat("_Cutoff") : -1f,
+            };
+            if (tex != null)
+            {
+                d["tex"] = TextureId(tex);
+                var so = m.scaleOffsets.TryGetValue(texProp, out var st) ? st : new Vector4(1, 1, 0, 0);
+                d["texST"] = new[] { so.x, so.y, so.z, so.w };
+            }
+            if (urp && m.IsKeywordEnabled("_EMISSION") && m.colors.TryGetValue("_EmissionColor", out var em) && em.maxColorComponent > 0.001f) d["emission"] = Col(em);
+            if (urp && m.GetTexture("_BumpMap") is Texture2D bump && m.IsKeywordEnabled("_NORMALMAP")) { d["bump"] = TextureId(bump); d["bumpScale"] = m.floats.TryGetValue("_BumpScale", out float bs) ? bs : 1f; }
+            materials.Add(d);
+            return id;
+        }
+
+        int TextureId(Texture2D t)
+        {
+            if (textureIds.TryGetValue(t.GetInstanceID(), out int id)) return id;
+            id = textures.Count;
+            textureIds[t.GetInstanceID()] = id;
+            string file = "tex_" + id + ".png";
+            File.WriteAllBytes(System.IO.Path.Combine(outDir, file), Png.Encode(t.width, t.height, t.pixels));
+            textureBytes += (long)t.width * t.height * 4 * (t.mipChain ? 4 : 3) / 3;
+            textures.Add(new Dictionary<string, object>
+            {
+                ["name"] = t.name, ["file"] = file, ["w"] = t.width, ["h"] = t.height, ["wrap"] = t.wrapMode.ToString(), ["filter"] = t.filterMode.ToString(),
+                ["mips"] = t.mipChain, ["linear"] = t.linear, ["aniso"] = t.anisoLevel,
+            });
+            return id;
+        }
+
+        // ------------------------------------------------------------------ helpers
+
+        static string Category(Transform t)
+        {
+            var parts = new List<string>();
+            for (var p = t; p != null; p = p.parent) parts.Add(p.gameObject.name);
+            parts.Reverse();
+            int take = Math.Min(parts.Count - 1, 3);
+            return take <= 0 ? parts[0] : string.Join("/", parts.GetRange(0, take));
+        }
+
+        static string Path(Transform t)
+        {
+            var parts = new List<string>();
+            for (var p = t; p != null; p = p.parent) parts.Add(p.gameObject.name);
+            parts.Reverse();
+            return string.Join("/", parts);
+        }
+
+        static float[] Mat(Matrix4x4 m)
+        {
+            var a = new float[16];
+            for (int i = 0; i < 16; i++) a[i] = m[i];   // column-major, as three.js expects
+            return a;
+        }
+        static float[] Col(Color c) => new[] { c.r, c.g, c.b, c.a };
+        static float[] Vec(Vector3 v) => new[] { v.x, v.y, v.z };
+    }
+
+    /// <summary>Tiny PNG writer (RGBA8). Rows are flipped: texture row 0 is the bottom row, PNG row 0 the top.</summary>
+    static class Png
+    {
+        static readonly uint[] Table = BuildTable();
+        static uint[] BuildTable()
+        {
+            var t = new uint[256];
+            for (uint n = 0; n < 256; n++) { uint c = n; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; t[n] = c; }
+            return t;
+        }
+
+        public static byte[] Encode(int w, int h, Color32[] px)
+        {
+            var raw = new byte[(w * 4 + 1) * h];
+            int o = 0;
+            for (int y = h - 1; y >= 0; y--)
+            {
+                raw[o++] = 0;
+                for (int x = 0; x < w; x++) { var c = px[y * w + x]; raw[o++] = c.r; raw[o++] = c.g; raw[o++] = c.b; raw[o++] = c.a; }
+            }
+            using var ms = new MemoryStream();
+            ms.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+            var ihdr = new byte[13];
+            WriteBE(ihdr, 0, (uint)w); WriteBE(ihdr, 4, (uint)h);
+            ihdr[8] = 8; ihdr[9] = 6;
+            Chunk(ms, "IHDR", ihdr);
+            using (var z = new MemoryStream())
+            {
+                using (var zs = new ZLibStream(z, CompressionLevel.Fastest, true)) zs.Write(raw, 0, raw.Length);
+                Chunk(ms, "IDAT", z.ToArray());
+            }
+            Chunk(ms, "IEND", new byte[0]);
+            return ms.ToArray();
+        }
+
+        static void WriteBE(byte[] b, int o, uint v) { b[o] = (byte)(v >> 24); b[o + 1] = (byte)(v >> 16); b[o + 2] = (byte)(v >> 8); b[o + 3] = (byte)v; }
+
+        static void Chunk(Stream s, string type, byte[] data)
+        {
+            var len = new byte[4]; WriteBE(len, 0, (uint)data.Length); s.Write(len);
+            var tb = System.Text.Encoding.ASCII.GetBytes(type);
+            s.Write(tb); s.Write(data);
+            uint crc = 0xFFFFFFFF;
+            foreach (byte b in tb) crc = Table[(crc ^ b) & 0xFF] ^ (crc >> 8);
+            foreach (byte b in data) crc = Table[(crc ^ b) & 0xFF] ^ (crc >> 8);
+            crc ^= 0xFFFFFFFF;
+            var cb = new byte[4]; WriteBE(cb, 0, crc); s.Write(cb);
+        }
+    }
+}

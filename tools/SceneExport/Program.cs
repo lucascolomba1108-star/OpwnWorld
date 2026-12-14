@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using OpwnWorld.Game;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+namespace OpwnWorld.SceneExport
+{
+    /// <summary>
+    /// Builds the district and the characters with the game's own code and writes one scene per shot:
+    /// bairro (district with people), dentro_&lt;building&gt; (a building in cutaway) and elenco (character line-up).
+    /// </summary>
+    static class Program
+    {
+        static string FindRepo()
+        {
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null)
+            {
+                if (Directory.Exists(Path.Combine(dir.FullName, "Assets", "OpwnWorld", "Resources", "Content"))) return dir.FullName;
+                dir = dir.Parent;
+            }
+            throw new DirectoryNotFoundException("Assets/OpwnWorld/Resources/Content not found above " + Directory.GetCurrentDirectory());
+        }
+
+        static int Main(string[] args)
+        {
+            string repo = FindRepo();
+            string outDir = args.Length > 0 ? args[0] : Path.Combine(repo, "tools", "Preview3D", "out", "scene");
+            string resources = Path.Combine(repo, "Assets", "OpwnWorld", "Resources");
+            Shim.ResourcesRoot = resources;
+            var content = ContentDatabase.Load(n => File.ReadAllText(Path.Combine(resources, "Content", n + ".json")));
+            var sim = Simulation.NewGame(content, new NewGameOptions { seed = 2026, firstName = "Lucas" });
+            var exporter = new Exporter(outDir);
+            var index = new List<object>();
+
+            // ---- district with people outdoors
+            {
+                var layout = content.world;
+                var view = BuildWorld(layout, content);
+                var people = Prims.Empty(null, "People", Vector3.zero).transform;
+                PlacePeopleOutdoors(sim, layout, people);
+                Settle();
+                index.Add(Report("bairro", exporter.Export("bairro", Roots(view, people), Meta(layout, null))));
+            }
+
+            // ---- interiors (walls facing the camera lowered, roof hidden)
+            foreach (string id in new[] { "home_player", "supermarket", "school_public", "lanchonete" })
+            {
+                Shim.Reset();
+                var layout = content.world;
+                var view = BuildWorld(layout, content);
+                if (!view.buildings.TryGetValue(id, out var building)) { Console.Error.WriteLine("no building '" + id + "' in this layout, skipped"); continue; }
+                building.SetCutaway(true, true);
+                var people = Prims.Empty(null, "People", Vector3.zero).transform;
+                PlacePeopleInside(sim, building.def, people);
+                Settle();
+                index.Add(Report("dentro_" + id, exporter.Export("dentro_" + id, Roots(view, people), Meta(layout, building.def))));
+            }
+
+            // ---- character line-up
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null, "Cast", Vector3.zero).transform;
+                Prims.Cube(root, "Floor", new Vector3(0f, -0.05f, 0f), new Vector3(26f, 0.1f, 12f), MaterialCache.Hex("#E3DED2"));
+                int[] ages = { 5, 8, 12, 16, 22, 30, 45, 60, 78 };
+                for (int row = 0; row < 2; row++)
+                    for (int i = 0; i < ages.Length; i++)
+                    {
+                        var look = new Appearance { skin = i + row * 2, hair = i * 2 + row, hairStyle = i + row * 5, shirt = i + row * 3, pants = i + row };
+                        var c = CharacterModel.Create(root, look, row == 0 ? Gender.Female : Gender.Male, ages[i]);
+                        c.transform.localPosition = new Vector3((i - (ages.Length - 1) * 0.5f) * 1.35f, 0f, row == 0 ? -1.2f : 1.4f);
+                        c.SetMood(i / (float)(ages.Length - 1));
+                        if (i % 3 == 1) { c.SetMoving(true, 1.6f); c.Face(new Vector3(1f, 0f, -0.4f)); }
+                    }
+                Settle();
+                var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 26, ["depth"] = 12 };
+                index.Add(Report("elenco", exporter.Export("elenco", new[] { root.gameObject }, extra)));
+            }
+
+            File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));
+            Console.WriteLine("StaticBatchingUtility.Combine calls: " + StaticBatchingUtility.Calls + " | cached flat materials: " + MaterialCache.Count);
+            if (Shim.Warnings.Count > 0) Console.WriteLine("shim warnings: " + Shim.Warnings.Count);
+            return 0;
+        }
+
+        static WorldView BuildWorld(WorldLayoutDef layout, ContentDatabase content)
+        {
+            var root = Prims.Empty(null, "WorldRoot", Vector3.zero).transform;
+            return WorldBuilder.Build(layout, content, root);
+        }
+
+        static IEnumerable<GameObject> Roots(WorldView view, Transform people)
+        {
+            yield return view.root.root.gameObject;
+            yield return people.gameObject;
+        }
+
+        /// <summary>Runs a few frames so walk cycles, turns and cutaways reach a natural pose.</summary>
+        static void Settle()
+        {
+            for (int i = 0; i < 40; i++) Shim.Tick(1f / 30f);
+        }
+
+        static Dictionary<string, object> Meta(WorldLayoutDef layout, BuildingDef inside)
+        {
+            var d = new Dictionary<string, object> { ["width"] = layout.width, ["depth"] = layout.depth, ["spawn"] = new[] { layout.spawnX, layout.spawnZ } };
+            var list = new List<object>();
+            foreach (var b in layout.buildings)
+                list.Add(new Dictionary<string, object> { ["id"] = b.placeId, ["x"] = b.x, ["z"] = b.z, ["w"] = b.w, ["d"] = b.d, ["h"] = b.height });
+            d["buildings"] = list;
+            if (inside != null) { d["focus"] = new[] { inside.x + inside.w * 0.5f, 0f, inside.z + inside.d * 0.5f }; d["zoom"] = 6f; d["inside"] = inside.placeId; }
+            return d;
+        }
+
+        static Dictionary<string, object> Report(string name, Dictionary<string, object> stats)
+        {
+            Console.WriteLine("== " + name + ": " + stats["triangles"] + " triangles, " + stats["renderers"] + " renderers (" + stats["uniqueMeshes"] + " meshes), "
+                + stats["batches"] + " material batches, " + stats["textures"] + " textures, " + stats["texts"] + " texts, " + stats["lights"] + " lights");
+            foreach (var kv in (SortedDictionary<string, long>)stats["trianglesByCategory"]) Console.WriteLine("   " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key);
+            var problems = (SortedDictionary<string, int>)stats["problems"];
+            int shown = 0;
+            foreach (var kv in problems) { if (shown++ >= 25) { Console.WriteLine("   ... " + (problems.Count - 25) + " more problems"); break; } Console.WriteLine("   PROBLEM x" + kv.Value + ": " + kv.Key); }
+            return new Dictionary<string, object> { ["name"] = name, ["stats"] = stats };
+        }
+
+        // ------------------------------------------------------------------ people
+
+        static IEnumerable<CharacterState> Living(Simulation sim)
+        {
+            foreach (var c in sim.state.characters) if (c.alive) yield return c;
+        }
+
+        static CharacterModel Spawn(Simulation sim, CharacterState c, Transform parent, Vector3 pos, int n)
+        {
+            var m = CharacterModel.Create(parent, c.appearance, c.gender, c.AgeYears(sim.Today));
+            m.transform.position = pos;
+            m.SetMood(Mathf.Clamp01(c.needs.happiness / 100f));
+            if (n % 3 == 0)
+            {
+                float a = Prims.Hash(pos.x, pos.z, 5) * Mathf.PI * 2f;
+                m.SetMoving(true, 1.5f);
+                m.Face(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
+            }
+            return m;
+        }
+
+        /// <summary>The player at the spawn point and neighbours spread over sidewalks and plazas (deterministic).</summary>
+        static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent)
+        {
+            var spots = new List<Vector3>();
+            foreach (var z in layout.zones)
+            {
+                if (z.kind != "sidewalk" && z.kind != "plaza") continue;
+                for (int x = z.x; x < z.x + z.w; x++)
+                    for (int y = z.z; y < z.z + z.d; y++)
+                        if (Prims.Hash(x, y, 77) < 0.035f && !Blocked(layout, x, y)) spots.Add(new Vector3(x + 0.5f, 0f, y + 0.5f));
+            }
+            int n = 0;
+            foreach (var c in Living(sim))
+            {
+                if (c == sim.Player) { Spawn(sim, c, parent, new Vector3(layout.spawnX, 0f, layout.spawnZ), 1); continue; }
+                if (n >= spots.Count || n >= 26) break;
+                Spawn(sim, c, parent, spots[n], n);
+                n++;
+            }
+        }
+
+        static bool Blocked(WorldLayoutDef layout, int x, int z)
+        {
+            foreach (var p in layout.props) if (p.solid && Mathf.FloorToInt(p.x) == x && Mathf.FloorToInt(p.z) == z) return true;
+            foreach (var b in layout.buildings) if (x >= b.x && x < b.x + b.w && z >= b.z && z < b.z + b.d) return true;
+            return false;
+        }
+
+        /// <summary>A few people standing on free interior cells of a building.</summary>
+        static void PlacePeopleInside(Simulation sim, BuildingDef b, Transform parent)
+        {
+            var free = new List<Vector3>();
+            for (int x = b.x + 1; x < b.x + b.w - 1; x++)
+                for (int z = b.z + 1; z < b.z + b.d - 1; z++)
+                {
+                    bool taken = false;
+                    foreach (var o in b.objects) if (x >= b.x + o.x && x < b.x + o.x + o.w && z >= b.z + o.z && z < b.z + o.z + o.d) { taken = true; break; }
+                    if (!taken) free.Add(new Vector3(x + 0.5f, 0f, z + 0.5f));
+                }
+            if (free.Count == 0) return;
+            int want = Mathf.Clamp(free.Count / 8, 2, 6), n = 0;
+            foreach (var c in Living(sim))
+            {
+                if (n >= want) break;
+                int pick = (int)(Prims.Hash(b.x + n * 3.7f, b.z + n * 1.3f, 9) * free.Count) % free.Count;
+                Spawn(sim, c, parent, free[pick], n + 1);
+                free.RemoveAt(pick);
+                if (free.Count == 0) break;
+                n++;
+            }
+        }
+    }
+}

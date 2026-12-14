@@ -123,6 +123,7 @@ namespace OpwnWorld.Sim
         public bool gameOver;
         public string causeOfDeath = "";
         public string locationPlaceId = "";
+        public string districtId = "";         // walkable district the player is in ("" = the starting one, as in older saves)
         public float posX, posZ;
         public bool hasPos;
         public int lifestyle = 1;              // 0 frugal, 1 normal, 2 comfortable: share of income spent on oneself

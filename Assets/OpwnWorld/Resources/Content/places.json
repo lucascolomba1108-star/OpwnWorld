@@ -315,39 +315,51 @@
    "district": "pobre"
   },
   {
+   "id": "praca_centro",
+   "name": "Praça da Fonte",
+   "type": "plaza",
+   "district": "comercial"
+  },
+  {
+   "id": "bus_stop_centro",
+   "name": "Ponto de ônibus do Centro",
+   "type": "bus_stop",
+   "district": "comercial"
+  },
+  {
    "id": "banco",
    "name": "Banco Popular",
    "type": "bank",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "hospital",
    "name": "Hospital Municipal",
    "type": "hospital",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "faculdade",
    "name": "Faculdade Horizonte",
    "type": "college",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "escritorio_adv",
    "name": "Moraes & Associados Advocacia",
    "type": "office_law",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "tech_company",
    "name": "Nuvem Tecnologia",
    "type": "tech",
-   "district": "nobre",
-   "offMap": true
+   "district": "comercial",
+   "offMap": false
   },
   {
    "id": "transportadora",
@@ -361,28 +373,28 @@
    "name": "Imobiliária Novo Lar",
    "type": "realestate",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "clinica_odonto",
    "name": "Clínica Sorriso",
    "type": "clinic",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "loja_centro",
    "name": "Magazine Central",
    "type": "shop",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "restaurante_centro",
    "name": "Restaurante Sabor da Praça",
    "type": "restaurant",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "offmap_residencial",

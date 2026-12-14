@@ -113,15 +113,19 @@ namespace OpwnWorld.Sim
             if (ob != null && !unfit)
             {
                 long start = dayStart + ob.startMin, end = Math.Min(dayStart + ob.endMin, blockEnd);
+                // School, college and work may be in another walkable district: getting there is a bus ride (fare and time).
+                string where = PlaceOf(ob);
+                bool walkable = sim.world.DistrictOf(where) != null;
+                bool arrived = !walkable || sim.travel.Commute(where, end, ob.kind == "course", start);
                 if (sim.Now < start && start < blockEnd) sim.time.Advance((int)(start - sim.Now), rest);
                 if (sim.Now >= start && sim.Now < end)
                 {
                     int minutes = (int)(end - sim.Now);
                     if (ob.kind == "school") sim.education.ClassBlock(minutes);
-                    else if (ob.kind == "course") { if (PayFare()) sim.education.CourseBlock(minutes); }
+                    else if (ob.kind == "course") { if (walkable ? arrived : PayFare()) sim.education.CourseBlock(minutes); }
                     else if (ob.kind == "work")
                     {
-                        // Commuting to another district costs the bus fare once a day (if broke, the worker walks).
+                        // Commuting to a place that is off the map costs the round trip once a day (if broke, the worker walks).
                         var biz = sim.GetBusiness(p.job.businessId);
                         if (biz != null && p.job.monthMinutesToday == 0 && sim.content.places.TryGetValue(biz.placeId, out var wp) && wp.offMap) PayFare();
                         sim.career.WorkBlock(minutes);
@@ -131,6 +135,8 @@ namespace OpwnWorld.Sim
                 return;
             }
 
+            // Free time is spent around home: coming back from another district is a bus ride too.
+            sim.travel.Commute(sim.housing.PlayerHome, blockEnd);
             int remaining = (int)(blockEnd - sim.Now);
             if (remaining <= 0) return;
             var act = sim.activities.Get(GetSlot(GameCalendar.Weekday(day), period)) ?? rest;
@@ -186,6 +192,15 @@ namespace OpwnWorld.Sim
                 }
             }
             if (p.needs.hygiene < 45 && blockEnd - sim.Now >= 20) sim.activities.Perform(sim.activities.Get("shower"), 15);
+        }
+
+        /// <summary>Place where an obligation happens: the school, the college or the workplace.</summary>
+        string PlaceOf(Obligation ob)
+        {
+            if (ob.kind == "work") return sim.GetBusiness(sim.Player.job.businessId)?.placeId;
+            string type = ob.kind == "school" ? "school" : "college";
+            foreach (var place in sim.content.placeList) if (place.type == type) return place.id;
+            return null;
         }
 
         bool PayFare()

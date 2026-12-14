@@ -35,6 +35,12 @@ namespace OpwnWorld.Game
         float appliedDaylight = -1f;
         long lastSavedDay = -1;
         InputRouter input;
+        Transform worldRoot;
+        string builtDistrict = "";
+        int appliedPlacement;
+
+        /// <summary>The simulation moved the player (bus, routine...) and the 3D world has not caught up yet.</summary>
+        public bool PlacementPending => Sim != null && Sim.travel.Placement != appliedPlacement;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -61,9 +67,9 @@ namespace OpwnWorld.Game
                 lights.AddRange(root.GetComponentsInChildren<Light>(true));
             }
 
-            var worldRoot = new GameObject("World").transform;
+            worldRoot = new GameObject("World").transform;
             worldRoot.SetParent(transform, false);
-            World = WorldBuilder.Build(Content.world, Content, worldRoot);
+            BuildWorld(Content.world.Start);
             Rig = IsoCameraRig.Create(transform);
             Rig.AdoptScene(cameras.ToArray(), lights.ToArray());
             Rig.SetBounds(World.bounds);
@@ -81,6 +87,60 @@ namespace OpwnWorld.Game
             var asset = Resources.Load<TextAsset>("Content/" + name);
             if (asset == null) throw new InvalidOperationException("Conteúdo não encontrado: Resources/Content/" + name + ".json");
             return asset.text;
+        }
+
+        // ------------------------------------------------------------------ districts
+
+        /// <summary>Only one district exists in 3D at a time: the previous one is thrown away and this one is built from data.</summary>
+        void BuildWorld(WorldLayoutDef layout)
+        {
+            if (World != null && World.root != null)
+            {
+                World.root.gameObject.SetActive(false);   // Destroy only takes effect at the end of the frame
+                Destroy(World.root.gameObject);
+                StartCoroutine(ReleaseOldWorld());
+            }
+            World = WorldBuilder.Build(layout, Content, worldRoot);
+            builtDistrict = layout.id;
+            if (Rig != null) Rig.SetBounds(World.bounds);
+        }
+
+        /// <summary>Once the old district is really gone, frees what only it used (its combined static meshes).</summary>
+        IEnumerator ReleaseOldWorld()
+        {
+            yield return null;
+            yield return Resources.UnloadUnusedAssets();
+        }
+
+        void CreateNpcs()
+        {
+            if (Npcs != null)
+            {
+                Npcs.gameObject.SetActive(false);
+                Destroy(Npcs.gameObject);
+            }
+            var npcGo = new GameObject("NPCs");
+            npcGo.transform.SetParent(transform, false);
+            Npcs = npcGo.AddComponent<NpcVisualManager>();
+        }
+
+        /// <summary>
+        /// Follows the simulation after it moved the player by itself (bus ride, routine, being carried home): shows the
+        /// district the player is now in, with its own people, and puts the avatar where the simulation says.
+        /// </summary>
+        public void SyncPlacement()
+        {
+            if (!PlacementPending) return;
+            appliedPlacement = Sim.travel.Placement;
+            var meta = Sim.state.meta;
+            if (Sim.world.DistrictId == builtDistrict) { Player.Teleport(meta.posX, meta.posZ); return; }
+            UI.HideInteraction();
+            BuildWorld(Sim.world.layout);
+            // Same order as a new session: the NPC manager must exist before the player reports which building it is in.
+            CreateNpcs();
+            Player.OnWorldRebuilt();
+            Player.Teleport(meta.posX, meta.posZ);
+            Npcs.Init(this);
         }
 
         // ------------------------------------------------------------------ session lifecycle
@@ -116,18 +176,17 @@ namespace OpwnWorld.Game
                 Sim.OnLog -= OnLog;
             }
             if (Player != null) Destroy(Player.gameObject);
-            if (Npcs != null) Destroy(Npcs.gameObject);
+            if (sim.world.DistrictId != builtDistrict) BuildWorld(sim.world.layout);
             foreach (var b in World.buildings.Values) b.SetCutaway(false);
 
             Sim = sim;
+            appliedPlacement = Sim.travel.Placement;
             Sim.OnNotify += OnNotify;
             Sim.OnLog += OnLog;
             lastSavedDay = Sim.Today;
             clockAccumulator = 0f;
 
-            var npcGo = new GameObject("NPCs");
-            npcGo.transform.SetParent(transform, false);
-            Npcs = npcGo.AddComponent<NpcVisualManager>();
+            CreateNpcs();
 
             var playerGo = new GameObject("Player");
             playerGo.transform.SetParent(transform, false);
@@ -188,6 +247,7 @@ namespace OpwnWorld.Game
         public void AfterTimeChanged(bool jumped)
         {
             if (Sim == null) return;
+            SyncPlacement();
             Player.Refresh();
             if (jumped) Npcs.Resync(true);
             ApplyDaylight();
@@ -248,6 +308,7 @@ namespace OpwnWorld.Game
                 result = ActionResult.Fail("Algo deu errado.");
             }
             long after = Sim.Now;
+            SyncPlacement();   // a bus ride ends in another district: swap it in while the action panel is still up
             yield return UI.PlayClockJump(before, after, result);
             UI.HideActionProgress();
             Busy = false;
@@ -269,17 +330,17 @@ namespace OpwnWorld.Game
             var sleep = Sim.content.activities["sleep"];
             Sim.Player.needs.Add("health", -4);
             Sim.activities.Perform(sleep, Mathf.Max(360, Sim.activities.ManualMinutes(sleep)));
-            Player.TeleportToPlace(Sim.housing.PlayerHome);
+            Sim.travel.Relocate(Sim.housing.PlayerHome);   // carried home, whatever the district
+            SyncPlacement();
             yield return UI.PlayClockJump(before, Sim.Now, ActionResult.Ok("Você acordou em casa."));
             UI.HideActionProgress();
             Busy = false;
             AfterTimeChanged(true);
         }
 
-        /// <summary>After a life skip: put the avatar somewhere sensible and resync the world.</summary>
+        /// <summary>After a life skip: the routine left the player at home, school or work, maybe in another district; show it.</summary>
         public void AfterSkip()
         {
-            Player.TeleportToPlace(Sim.housing.PlayerHome);
             AfterTimeChanged(true);
             Save();
         }

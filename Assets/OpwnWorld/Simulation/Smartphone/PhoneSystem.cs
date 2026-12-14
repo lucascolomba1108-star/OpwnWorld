@@ -208,7 +208,7 @@ namespace OpwnWorld.Sim
             foreach (var o in openings)
             {
                 var opening = o;
-                string where = o.placeName + (sim.world.IsOnMap(sim.GetBusiness(o.businessId).placeId) ? "" : " (Centro)");
+                string where = o.placeName + sim.travel.Elsewhere(sim.GetBusiness(o.businessId).placeId);
                 page.Button(o.title + " — " + GameCalendar.Money(o.salary) + "/mês", o.eligible ? where + " · " + (o.partTime ? "meio período" : "integral") + " · candidatar-se (1 h)" : where + " · " + o.reason, () =>
                 {
                     var r = sim.career.Apply(opening);

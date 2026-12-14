@@ -408,16 +408,32 @@ namespace OpwnWorld.Sim
         }
     }
 
-    /// <summary>The bus stop reaches the districts that are not on the map yet: travel costs a fare and time, then the destination's own interactions apply.</summary>
+    /// <summary>
+    /// The bus stop links the city: a one-way ride to another walkable district (the player gets off at its bus stop),
+    /// or a round trip to a place that is not on any map — fare and time, then the destination's own interactions apply.
+    /// </summary>
     class TransportInteractions : ProviderBase
     {
-        public const int TravelMinutes = 30;
+        public const int TravelMinutes = TravelSystem.BusMinutes;
         public TransportInteractions(Simulation sim) : base(sim) { }
 
         public override void Collect(InteractionTarget t, List<InteractionOption> into)
         {
             if (TypeId(t.placeId) != "bus_stop") return;
             double fare = sim.economy.Price(sim.content.economy.busFare);
+            string here = sim.world.DistrictOf(t.placeId) ?? sim.travel.District;
+            foreach (var district in sim.world.Districts)
+            {
+                if (district.id == here) continue;
+                string to = district.id;
+                bool can = sim.PlayerMoney >= fare;
+                into.Add(new InteractionOption
+                {
+                    id = "district:" + to, label = "Ir de ônibus: " + district.name,
+                    detail = can ? "Passagem " + GameCalendar.Money(fare) + " · " + TravelMinutes + " min · você desce no ponto de lá" : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
+                    enabled = can, progressVerb = "Viajando de ônibus", execute = () => sim.travel.Ride(to)
+                });
+            }
             foreach (var place in sim.content.placeList)
             {
                 if (!place.offMap || place.type == "residential") continue;

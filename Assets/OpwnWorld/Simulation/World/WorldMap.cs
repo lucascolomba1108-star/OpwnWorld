@@ -14,23 +14,60 @@ namespace OpwnWorld.Sim
     }
 
     /// <summary>
-    /// Spatial queries over the static layout: navigation grid, doors, interaction spots and which place a position belongs to.
+    /// Spatial queries over the city. The city has several districts, each with its own layout; only one is active at a
+    /// time (the one the player is in) and only that one has a navigation grid, doors, interaction spots and place lookup.
     /// Built from data; shared by the simulation (travel, schedules) and the visual layer (movement).
     /// </summary>
     public class WorldMap
     {
         public const int CostSidewalk = 8, CostDefault = 10, CostGrass = 12, CostRoad = 24;
 
-        public readonly WorldLayoutDef layout;
-        public readonly NavGrid grid;
+        /// <summary>Every district of the city.</summary>
+        public readonly WorldDef world;
+        /// <summary>Layout of the active district.</summary>
+        public WorldLayoutDef layout { get; private set; }
+        public NavGrid grid { get; private set; }
+        /// <summary>Furniture and tappable props of the active district.</summary>
         public readonly List<PlacedObject> objects = new List<PlacedObject>();
         readonly Dictionary<string, BuildingDef> buildings = new Dictionary<string, BuildingDef>();
         readonly Dictionary<string, AreaDef> areas = new Dictionary<string, AreaDef>();
-        readonly string[] placeAt;
+        readonly Dictionary<string, string> districtOfPlace = new Dictionary<string, string>();
+        string[] placeAt;
 
-        public WorldMap(WorldLayoutDef layout)
+        /// <param name="districtId">District to activate; unknown or empty means the starting district.</param>
+        public WorldMap(WorldDef world, string districtId = null)
+        {
+            this.world = world;
+            foreach (var d in world.districts)
+            {
+                foreach (var b in d.buildings) districtOfPlace[b.placeId] = d.id;
+                foreach (var a in d.areas) districtOfPlace[a.placeId] = d.id;
+            }
+            Load(world.District(districtId ?? "") ?? world.Start);
+        }
+
+        public string DistrictId => layout.id;
+        public List<WorldLayoutDef> Districts => world.districts;
+        public WorldLayoutDef District(string id) => world.District(id);
+
+        /// <summary>District whose layout contains the place, or null when the place is not walkable anywhere (off-map).</summary>
+        public string DistrictOf(string placeId) => placeId != null && districtOfPlace.TryGetValue(placeId, out var d) ? d : null;
+
+        /// <summary>Makes another district the active one, rebuilding the grid. False when the id is unknown.</summary>
+        public bool SetDistrict(string districtId)
+        {
+            var target = world.District(districtId);
+            if (target == null) return false;
+            if (target != layout) Load(target);
+            return true;
+        }
+
+        void Load(WorldLayoutDef layout)
         {
             this.layout = layout;
+            objects.Clear();
+            buildings.Clear();
+            areas.Clear();
             grid = new NavGrid(layout.width, layout.depth);
             placeAt = new string[layout.width * layout.depth];
             grid.Fill(0, 0, layout.width, layout.depth, CostGrass);
@@ -107,6 +144,7 @@ namespace OpwnWorld.Sim
                 }
         }
 
+        /// <summary>True when the place is walkable in the active district.</summary>
         public bool IsOnMap(string placeId) => placeId != null && (buildings.ContainsKey(placeId) || areas.ContainsKey(placeId));
         public BuildingDef Building(string placeId) => placeId != null && buildings.TryGetValue(placeId, out var b) ? b : null;
         public AreaDef Area(string placeId) => placeId != null && areas.TryGetValue(placeId, out var a) ? a : null;
@@ -125,7 +163,16 @@ namespace OpwnWorld.Sim
             return p != null && buildings.ContainsKey(p);
         }
 
-        /// <summary>Spot just inside the door of a building, or the centre of an open area.</summary>
+        /// <summary>Where a bus leaves its passengers in the active district: next to the shelter.</summary>
+        public NavPoint BusStop()
+        {
+            foreach (var o in objects)
+                if (o.placeId == layout.busStop) return new NavPoint(o.standX, o.standZ);
+            return Entry(layout.busStop);
+        }
+
+        /// <summary>Spot just inside the door of a building, or the centre of an open area. Places of other districts
+        /// (and off-map ones) resolve to the district's starting point.</summary>
         public NavPoint Entry(string placeId)
         {
             var b = Building(placeId);

@@ -33,7 +33,7 @@ namespace OpwnWorld.Sim
         public readonly List<PhoneAppDef> apps = new List<PhoneAppDef>();
         public PopulationDef population = new PopulationDef();
         public EconomyConfig economy = new EconomyConfig();
-        public WorldLayoutDef world = new WorldLayoutDef();
+        public WorldDef world = new WorldDef();
 
         /// <param name="loader">Returns the JSON text for a content file name (without extension).</param>
         public static ContentDatabase Load(Func<string, string> loader)
@@ -52,7 +52,7 @@ namespace OpwnWorld.Sim
             db.apps.AddRange(Json.Deserialize<AppFile>(loader("apps")).apps);
             db.population = Json.Deserialize<PopulationDef>(loader("population"));
             db.economy = Json.Deserialize<EconomyConfig>(loader("economy"));
-            db.world = Json.Deserialize<WorldLayoutDef>(loader("world"));
+            db.world = Json.Deserialize<WorldDef>(loader("world"));
             db.Validate();
             return db;
         }
@@ -77,10 +77,23 @@ namespace OpwnWorld.Sim
                 if (p.levels.Count == 0) throw new FormatException("Profession '" + p.id + "' has no levels");
                 if (p.requiredCourse != "" && !courses.ContainsKey(p.requiredCourse)) throw new FormatException("Profession '" + p.id + "' requires unknown course '" + p.requiredCourse + "'");
             }
-            foreach (var b in world.buildings)
-                if (!places.ContainsKey(b.placeId)) throw new FormatException("Building references unknown place '" + b.placeId + "'");
-            foreach (var a in world.areas)
-                if (!places.ContainsKey(a.placeId)) throw new FormatException("Area references unknown place '" + a.placeId + "'");
+            if (world.districts.Count == 0) throw new FormatException("World has no districts");
+            if (world.District(world.startDistrict) == null) throw new FormatException("World starts in unknown district '" + world.startDistrict + "'");
+            var mapped = new Dictionary<string, string>();
+            foreach (var d in world.districts)
+            {
+                var here = new List<string>();
+                foreach (var b in d.buildings) here.Add(b.placeId);
+                foreach (var a in d.areas) here.Add(a.placeId);
+                foreach (var id in here)
+                {
+                    if (!places.TryGetValue(id ?? "", out var place)) throw new FormatException("District '" + d.id + "' references unknown place '" + id + "'");
+                    if (mapped.ContainsKey(id)) throw new FormatException("Place '" + id + "' is laid out twice (" + mapped[id] + " and " + d.id + ")");
+                    if (place.offMap || place.district != d.id) throw new FormatException("Place '" + id + "' is laid out in district '" + d.id + "' but places.json says otherwise");
+                    mapped[id] = d.id;
+                }
+                if (!here.Contains(d.busStop) || TypeOf(d.busStop)?.id != "bus_stop") throw new FormatException("District '" + d.id + "' has no bus stop");
+            }
             foreach (var h in population.households)
             {
                 if (!places.ContainsKey(h.home)) throw new FormatException("Household '" + h.name + "' has unknown home '" + h.home + "'");

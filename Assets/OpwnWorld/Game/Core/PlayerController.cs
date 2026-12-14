@@ -25,7 +25,9 @@ namespace OpwnWorld.Game
             mover = gameObject.AddComponent<PathMover>();
             mover.model = Model;
             var meta = sim.state.meta;
-            if (meta.hasPos) transform.position = new Vector3(meta.posX, 0f, meta.posZ);
+            // The saved position belongs to the saved district; anything unusable falls back to the district's spawn.
+            int cx = Mathf.FloorToInt(meta.posX), cz = Mathf.FloorToInt(meta.posZ);
+            if (meta.hasPos && sim.world.grid.Walkable(cx, cz)) transform.position = new Vector3(meta.posX, 0f, meta.posZ);
             else transform.position = new Vector3(sim.world.layout.spawnX, 0f, sim.world.layout.spawnZ);
             Refresh();
             UpdateLocation(true);
@@ -61,6 +63,16 @@ namespace OpwnWorld.Game
             Teleport(e.x, e.z);
         }
 
+        /// <summary>The 3D world was replaced by another district: forget the building (and cutaway) of the old one.</summary>
+        public void OnWorldRebuilt()
+        {
+            mover.Stop();
+            currentBuilding = null;
+            CurrentPlaceId = "";
+            game.Rig.SetIndoor(false);
+            game.Npcs.OnPlayerBuildingChanged("");
+        }
+
         void LateUpdate()
         {
             if (game == null) return;
@@ -69,6 +81,8 @@ namespace OpwnWorld.Game
 
         void UpdateLocation(bool force)
         {
+            // While the simulation has moved the player and the world has not been swapped yet, its position is the truth.
+            if (!force && game.PlacementPending) return;
             var sim = game.Sim;
             var pos = transform.position;
             var meta = sim.state.meta;

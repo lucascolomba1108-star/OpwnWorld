@@ -14,7 +14,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 30 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 33 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -100,7 +100,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Montar a rotina semanal e avançar um dia, uma semana, um mês, três meses ou um ano de uma vez, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
-- Envelhecer (o boneco muda), aposentar e morrer; salvar e continuar
+- Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
+- Bairro que se renova: quando moradores morrem, novas famílias se mudam (com economias vindas de fora, sem criar dinheiro)
 
 ## Limitações conhecidas
 

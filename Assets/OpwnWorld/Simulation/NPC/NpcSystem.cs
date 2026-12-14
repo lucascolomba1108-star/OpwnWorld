@@ -122,6 +122,106 @@ namespace OpwnWorld.Sim
 
                 if (age >= 18 && age <= 45) Romance(c, age, day);
             }
+            Newcomers(day);
+        }
+
+        public int LivingCount()
+        {
+            int n = 0;
+            foreach (var c in sim.state.characters) if (c.alive) n++;
+            return n;
+        }
+
+        bool AnyoneAlive(HouseholdState h)
+        {
+            foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) return true; }
+            return false;
+        }
+
+        /// <summary>A house of the neighbourhood whose residents have all died (never the player's home), or null.</summary>
+        string EmptyHome()
+        {
+            string playerHome = sim.housing.PlayerHome;
+            foreach (var place in sim.content.placeList)
+            {
+                if (place.type != "home" || place.offMap || place.rentable || place.id == playerHome) continue;
+                bool used = false, alive = false;
+                foreach (var h in sim.state.households)
+                {
+                    if (h.homePlaceId != place.id) continue;
+                    used = true;
+                    if (AnyoneAlive(h)) alive = true;
+                }
+                if (used && !alive) return place.id;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Keeps the city alive over the decades: twice a year, when deaths have shrunk the population, a new household
+        /// moves in (into an emptied house of the neighbourhood when there is one). Their savings come from the outside
+        /// economy account, so money stays a closed loop.
+        /// </summary>
+        void Newcomers(long day)
+        {
+            int month = GameCalendar.MonthOf(day);
+            if (month != 3 && month != 9) return;
+            int target = 0;
+            foreach (var hd in sim.content.population.households) target += hd.members.Count;
+            int living = 0, workers = 0;
+            foreach (var c in sim.state.characters)
+            {
+                if (!c.alive) continue;
+                living++;
+                int a = c.AgeYears(day);
+                if (a >= 18 && a < 65) workers++;
+            }
+            if (living >= MaxPopulation || (living >= target && workers >= target / 2)) return;
+
+            var rng = sim.Rng;
+            var pop = sim.content.population;
+            string home = EmptyHome() ?? "offmap_residencial";
+            if (!sim.content.places.TryGetValue(home, out var place)) return;
+            string last = rng.Pick(pop.lastNames);
+            var hh = new HouseholdState { id = sim.NewId("hh"), name = "Família " + last, homePlaceId = home, rent = place.rent, foodStock = 40 };
+            hh.accountId = sim.economy.CreateAccount("household", hh.id, hh.name, 0).id;
+            sim.Register(hh);
+            sim.economy.TransferUpTo(sim.state.economy.worldAccountId, hh.accountId, sim.economy.Wage(3000), "Economias trazidas na mudança");
+
+            int adults = rng.Chance(0.6f) ? 2 : 1;
+            CharacterState first = null;
+            for (int i = 0; i < adults; i++)
+            {
+                var gender = first == null ? (rng.Chance(0.5f) ? Gender.Female : Gender.Male) : (first.gender == Gender.Female ? Gender.Male : Gender.Female);
+                int age = rng.Range(20, 34);
+                var c = new CharacterState
+                {
+                    id = sim.NewId("npc"), gender = gender,
+                    firstName = rng.Pick(gender == Gender.Female ? pop.femaleNames : pop.maleNames), lastName = last,
+                    birthDay = day - (long)age * GameCalendar.DaysPerYear - rng.Range(0, GameCalendar.DaysPerYear),
+                    householdId = hh.id, homePlaceId = home, accountId = hh.accountId
+                };
+                c.personality.extroversion = rng.Range(0.2f, 0.9f);
+                c.personality.kindness = rng.Range(0.3f, 0.95f);
+                c.personality.ambition = rng.Range(0.2f, 0.9f);
+                c.personality.diligence = rng.Range(0.3f, 0.9f);
+                foreach (var k in Attributes.Keys) c.attr.Set(k, (k == "reputation" ? 35 : 46) + rng.Noise(8));
+                c.education.level = EducationLevel.Medio;
+                if (rng.Chance(0.2f)) { c.education.level = EducationLevel.Superior; GrantCourse(c, "superior"); }
+                else if (rng.Chance(0.4f)) GrantCourse(c, "curso");
+                WorldGenerator.SeedAppearance(c, age);
+                sim.Register(c);
+                hh.memberIds.Add(c.id);
+                if (first == null) first = c;
+                else
+                {
+                    sim.relationships.Link(first, c, RelationKind.Spouse, RelationKind.Spouse, 75);
+                    first.partnerId = c.id; c.partnerId = first.id;
+                    first.partnerSince = c.partnerSince = day - 2 * GameCalendar.DaysPerYear;
+                }
+            }
+            if (!place.offMap)
+                sim.Log(LogKind.Life, "Gente nova no bairro: " + (adults == 2 ? "a " + hh.name + " se mudou" : first.firstName + " " + last + " se mudou") + " para a casa que estava vazia.", true);
         }
 
         string GrantCourse(CharacterState c, string kind)
@@ -186,7 +286,7 @@ namespace OpwnWorld.Sim
                 sim.relationships.Link(c, partner, RelationKind.Spouse, RelationKind.Spouse, 80);
                 Notable(c, "se casou com " + partner.firstName);
             }
-            else if (rel.kind == RelationKind.Spouse && c.gender == Gender.Female && age <= 40 && sim.state.characters.Count < MaxPopulation && rng.Chance(0.01f))
+            else if (rel.kind == RelationKind.Spouse && c.gender == Gender.Female && age <= 40 && LivingCount() < MaxPopulation && rng.Chance(0.01f))
             {
                 var h = sim.HouseholdOf(c);
                 if (h != null && h.memberIds.Count < 5) Birth(c, partner, h, day);
@@ -233,6 +333,17 @@ namespace OpwnWorld.Sim
                 p.needs.Add("stress", 20);
             }
             if (h == null) return;
+            // Nobody left in a household that is not the player's: what remains goes to the public treasury.
+            if (h.accountId != p.accountId && !AnyoneAlive(h))
+            {
+                // ...unless the player is family (e.g. moved out before the parents died): then the player inherits.
+                var estate = sim.GetAccount(h.accountId);
+                double left = estate != null ? estate.balance : 0;
+                bool family = rel != null && RelationshipSystem.IsFamily(rel.kind);
+                if (left > 0 && sim.economy.Transfer(h.accountId, family ? p.accountId : sim.state.economy.treasuryAccountId, left, family ? "Herança" : "Herança vacante") && family)
+                    sim.Log(LogKind.Life, "Você herdou " + GameCalendar.Money(left) + " de " + c.firstName + ".", true);
+                return;
+            }
             // If the player's last guardian dies, the player inherits the household.
             if (h.id == p.householdId && h.accountId != p.accountId)
             {

@@ -75,7 +75,7 @@ static class Program
     {
         var p = sim.Player;
         if (GameCalendar.DayOfMonth(sim.Today) != 2) return;
-        if (p.job == null && sim.PlayerAge >= 14)
+        if (p.job == null && !p.retired && sim.PlayerAge >= 14)
             foreach (var o in sim.career.GetOpenings(p))
                 if (o.eligible) { sim.career.Apply(o); if (p.job != null) break; }
         if (sim.PlayerAge >= 18 && !p.education.InBasicSchool && !p.education.InCourse && p.education.level == EducationLevel.Medio)

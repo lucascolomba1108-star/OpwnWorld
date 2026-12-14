@@ -73,6 +73,7 @@ namespace OpwnWorld.Sim
                 if (prof.apprenticeAge > 0 && age >= prof.apprenticeAge) apprentice = true;
                 else { reason = "Idade mínima: " + (prof.apprenticeAge > 0 ? prof.apprenticeAge : prof.minAge) + " anos"; return false; }
             }
+            if (age >= ForcedRetirementAge && !prof.selfEmployed) { reason = "Contratam até os " + (ForcedRetirementAge - 1) + " anos"; return false; }
             if (apprentice && !c.education.InBasicSchool) { reason = "Aprendiz precisa estar estudando"; return false; }
             if (c.education.level < prof.RequiredLevel && !apprentice)
             {
@@ -208,6 +209,35 @@ namespace OpwnWorld.Sim
             string title = Title(c);
             Leave(c);
             if (c == sim.Player) sim.Log(LogKind.Career, "Você pediu demissão do cargo de " + title + ".", true);
+        }
+
+        public const int RetirementAge = 60;        // the player may ask for the pension from this age
+        public const int ForcedRetirementAge = 75;  // employers let employees go at this age
+
+        public bool CanRetire(CharacterState c) => c.alive && !c.retired && c.AgeYears(sim.Today) >= RetirementAge;
+
+        /// <summary>Stops working for good and starts receiving the public pension. Owning a business is not a job: it is kept.</summary>
+        public void Retire(CharacterState c)
+        {
+            if (c.retired) return;
+            string title = c.job != null ? Title(c) : "";
+            Leave(c);
+            c.retired = true;
+            if (c != sim.Player) return;
+            c.needs.Add("happiness", 8);
+            c.needs.Add("stress", -15);
+            sim.Log(LogKind.Career, (title != "" ? "Você se aposentou do cargo de " + title : "Você se aposentou")
+                + ". A aposentadoria de " + GameCalendar.Money(sim.economy.Wage(sim.content.economy.pension)) + " cai todo mês.", true);
+        }
+
+        /// <summary>Old age catches up with the player too: employees are retired at 75, and whoever is out of work at 65 gets the pension.</summary>
+        void PlayerRetirementCheck(long day)
+        {
+            var p = sim.Player;
+            if (p == null || !p.alive || p.retired) return;
+            int age = p.AgeYears(day);
+            var prof = Prof(p);
+            if (p.job == null ? age >= 65 : (age >= ForcedRetirementAge && prof != null && !prof.selfEmployed)) Retire(p);
         }
 
         public void Fire(CharacterState c, string reason)
@@ -346,6 +376,7 @@ namespace OpwnWorld.Sim
 
         public void MonthlyPayroll(long day)
         {
+            PlayerRetirementCheck(day);
             var chars = sim.state.characters;
             for (int i = 0; i < chars.Count; i++)
             {

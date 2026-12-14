@@ -191,6 +191,17 @@ namespace OpwnWorld.Sim
                     page.Button("Pedir demissão", "Você deixa o cargo imediatamente", () => { sim.career.Quit(p); return null; });
                 }
             }
+            string pension = GameCalendar.Money(sim.economy.Wage(sim.content.economy.pension));
+            if (p.retired)
+            {
+                page.Header("Aposentadoria");
+                page.Row("Aposentado", pension + "/mês", "Paga pelo governo todo mês. Aceitar um emprego suspende o benefício.");
+            }
+            else if (sim.career.CanRetire(p))
+            {
+                page.Header("Aposentadoria");
+                page.Button("Pedir aposentadoria", "Você para de trabalhar e passa a receber " + pension + " por mês", () => { sim.career.Retire(p); return null; });
+            }
             page.Header("Vagas abertas");
             var openings = sim.career.GetOpenings(p);
             if (openings.Count == 0) page.Text("Nenhuma vaga no momento. O mercado muda a cada mês.");

@@ -225,6 +225,7 @@ namespace OpwnWorld.Sim
         public long partnerSince;
         public bool retired;
         public float informalIncome;      // monthly odd-job income at wage index 1 (NPCs)
+        public NpcMind mind;              // NPCs only: goal, illness, memories of the player (see NPC/NpcState.cs)
 
         public string FullName => firstName + " " + lastName;
 

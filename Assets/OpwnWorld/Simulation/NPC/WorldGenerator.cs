@@ -97,6 +97,8 @@ namespace OpwnWorld.Sim
                     for (int j = i + 1; j < members.Count; j++)
                         LinkFamily(sim, members[i], defs[i], members[j], defs[j]);
             }
+
+            sim.npcs.SeedSociety(today);
         }
 
         static bool IsParent(MemberDef d) => d.role == "mother" || d.role == "father";

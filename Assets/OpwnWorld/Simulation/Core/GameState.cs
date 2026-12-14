@@ -43,6 +43,7 @@ namespace OpwnWorld.Sim
         public List<string> upgrades = new List<string>();
         public double debt;               // unpaid bills
         public int monthsInArrears;
+        public double pocket;             // NPC households: what is left this month for eating out and small purchases
     }
 
     public class BusinessState
@@ -150,6 +151,7 @@ namespace OpwnWorld.Sim
         public EventsState events = new EventsState();
         public PhoneState phone = new PhoneState();
         public PlayerMeta meta = new PlayerMeta();
+        public NpcWorldState npcWorld = new NpcWorldState();
         public List<LogEntry> log = new List<LogEntry>();
     }
 }

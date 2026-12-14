@@ -7,122 +7,118 @@ namespace OpwnWorld.Sim
     /// Society simulation. NPCs are never physically simulated when out of sight: their lives advance once a month
     /// through data (jobs, promotions, couples, births, retirement, death), and their whereabouts at any moment are
     /// derived from a schedule function so the visual layer can show only those who are nearby.
+    /// The class is split by concern: this file holds the life events, NpcSchedule the daily plans,
+    /// NpcMinds mood/goals/reactions to the player, NpcSocial the ties between NPCs and NpcEconomy their spending.
     /// </summary>
-    public class NpcSystem
+    public partial class NpcSystem
     {
         readonly Simulation sim;
         public NpcSystem(Simulation sim) { this.sim = sim; }
 
         public const int MaxPopulation = 60;
 
-        // ------------------------------------------------------------------ schedule (pure function of time)
-
-        /// <summary>Place where an NPC is at a given moment, or null when outside the simulated region.</summary>
-        public string PlaceAt(CharacterState c, long clock)
-        {
-            if (c == null || !c.alive) return null;
-            long day = GameCalendar.DayIndex(clock);
-            int hour = GameCalendar.MinuteOfDay(clock) / 60;
-            int age = c.AgeYears(day);
-            string home = c.homePlaceId;
-            if (hour < 6 || hour >= 22 || age < 6) return home;
-            bool weekday = GameCalendar.Weekday(day) < 5;
-            if (age < 18 && sim.education.IsSchoolDay(day) && hour >= 7 && hour < 12) return "school_public";
-            if (c.job != null && weekday && hour >= 8 && hour < 17)
-            {
-                var biz = sim.GetBusiness(c.job.businessId);
-                if (biz != null) return c.job.partTime && hour < 13 ? home : biz.placeId;
-            }
-            bool homeOffMap = !sim.content.places.TryGetValue(home ?? "", out var hp) || hp.offMap;
-            if (homeOffMap) return home;   // people from other districts are only seen here while working/studying
-            int period = (int)GameCalendar.PeriodOf(hour * 60);
-            float r = Rng.Hash01(Rng.StableHash(c.id), day * 4 + period);
-            if (hour < 8) return home;
-            if (age < 13) return r < 0.5f ? "plaza" : home;
-            if (period == (int)DayPeriod.Evening) return r < 0.62f ? home : r < 0.82f ? "plaza" : r < 0.93f ? "lanchonete" : "supermarket";
-            return r < 0.45f ? home : r < 0.68f ? "plaza" : r < 0.82f ? "supermarket" : r < 0.92f ? "lanchonete" : "bazar";
-        }
-
-        public List<CharacterState> PeopleAt(string placeId, long clock)
-        {
-            var list = new List<CharacterState>();
-            foreach (var c in sim.state.characters)
-                if (c != sim.Player && c.alive && PlaceAt(c, clock) == placeId) list.Add(c);
-            return list;
-        }
-
-        /// <summary>What the NPC is doing there, for labels and idle behaviour.</summary>
-        public string ActivityAt(CharacterState c, long clock)
-        {
-            string place = PlaceAt(c, clock);
-            int hour = GameCalendar.MinuteOfDay(clock) / 60;
-            if (place == null) return "";
-            if (place == c.homePlaceId) return hour < 6 || hour >= 22 ? "Dormindo" : "Em casa";
-            if (place == "school_public" && c.AgeYears(GameCalendar.DayIndex(clock)) < 18) return "Estudando";
-            var biz = c.job != null ? sim.GetBusiness(c.job.businessId) : null;
-            if (biz != null && biz.placeId == place) return "Trabalhando";
-            return place == "plaza" ? "Passeando" : "Fazendo compras";
-        }
-
         // ------------------------------------------------------------------ abstract life simulation
 
-        public void DayStart(long day) { }
+        bool IsPlayer(CharacterState c) => c.id == sim.state.playerId;
+
+        /// <summary>Midnight: yesterday's paid outings are charged and pending mood swings take effect.</summary>
+        public void DayStart(long day)
+        {
+            SettleDay(day - 1);
+            var chars = sim.state.characters;
+            for (int i = 0; i < chars.Count; i++)
+            {
+                var m = chars[i].mind;
+                if (m == null || m.moodPending == 0) continue;
+                chars[i].needs.happiness = MathUtil.Clamp100(chars[i].needs.happiness + m.moodPending);
+                m.moodPending = 0;
+            }
+        }
 
         public void MonthTick(long day)
         {
+            SettleDay(day - 1);
             var chars = sim.state.characters;
             int count = chars.Count;
             var eco = sim.state.economy;
+            int month = GameCalendar.MonthOf(day);
             for (int i = 0; i < count; i++)
             {
                 var c = chars[i];
-                if (c == sim.Player || !c.alive) continue;
+                if (IsPlayer(c) || !c.alive) continue;
                 int age = c.AgeYears(day);
                 var rng = sim.Rng;
+                var mind = EnsureMind(c, day);
 
                 if (age >= 70 && rng.Chance((0.02f + (age - 70) * 0.012f) / 12f)) { Die(c, day); continue; }
 
-                if (age >= 65 && !c.retired && (c.job == null || !sim.career.Prof(c).selfEmployed) && rng.Chance(0.1f))
+                var prof = sim.career.Prof(c);
+                if (!c.retired && (c.job == null || prof == null || !prof.selfEmployed))
                 {
-                    if (c.job != null) sim.career.Quit(c);
-                    c.retired = true;
-                    Notable(c, "se aposentou");
-                    continue;
-                }
-
-                if (age == 18 && c.education.level < EducationLevel.Medio && GameCalendar.MonthOf(day) == 12)
-                    c.education.level = c.personality.diligence > 0.3f ? EducationLevel.Medio : EducationLevel.Fundamental;
-
-                // Abstract schooling for neighbours: some take a short course at 19, the most dedicated graduate at 22.
-                if (GameCalendar.MonthOf(day) == 12 && c.education.level >= EducationLevel.Medio)
-                {
-                    if (age == 19 && rng.Chance(0.35f)) GrantCourse(c, "curso");
-                    else if (age == 22 && c.education.level < EducationLevel.Superior && c.personality.ambition + c.personality.diligence > 1.05f)
+                    // Whoever planned for it retires as soon as the cushion is there; everyone else drifts out after 65.
+                    // Those who live for the career stay a few years longer.
+                    bool planned = mind.goal == NpcGoals.Retire && age >= PlannedRetirementAge && HasRetirementCushion(c) && rng.Chance(0.06f);
+                    if (planned || (age >= (mind.goal == NpcGoals.Career ? 68 : 65) && rng.Chance(0.07f)))
                     {
-                        c.education.level = EducationLevel.Superior;
-                        string course = GrantCourse(c, "superior");
-                        if (course != null) Notable(c, "se formou em " + course);
+                        sim.career.Retire(c);
+                        Notable(c, "se aposentou");
+                        if (mind.goal == NpcGoals.Retire) Achieve(c, mind, age, day);
+                        else ChooseGoal(c, mind, age, day);
+                        continue;
                     }
                 }
 
+                GrowUp(c, age, day);
+                Study(c, mind, age, day);
+                PursueGoal(c, mind, age, day);
+
                 if (age >= 18 && age < 65 && c.job == null && !c.retired)
                 {
-                    float chance = (1f - eco.unemployment * 3f) * 0.16f * (0.5f + c.personality.diligence);
-                    if (rng.Chance(chance)) SeekJob(c);
+                    float chance = (1f - eco.unemployment * 3f) * 0.16f * (0.5f + c.personality.diligence) * (mind.goal == NpcGoals.Job ? 1.6f : 1f);
+                    if (rng.Chance(chance) && SeekJob(c, 0)) mind.moodPending += 10;
                 }
-                else if (c.job != null && !sim.career.Prof(c).selfEmployed)
+                else if (c.job != null && prof != null && !prof.selfEmployed)
                 {
                     float layoff = 0.003f + (eco.phase == 2 ? eco.unemployment * 0.03f : 0f);
                     if (rng.Chance(layoff))
                     {
                         sim.career.Fire(c, "");
                         Notable(c, "perdeu o emprego");
+                        mind.moodPending -= 12;
                     }
+                    else if (mind.goal == NpcGoals.Career) PushCareer(c, mind, prof, age, day);
                 }
 
-                if (age >= 18 && age <= 45) Romance(c, age, day);
+                if (age >= 18 && age <= 45) Romance(c, mind, age, day);
+                Wellbeing(c, mind, age, day);
             }
+            SocialTick(day);
+            HouseholdTick(day);
             Newcomers(day);
+        }
+
+        /// <summary>Earliest age at which a neighbour who planned for it (goal + savings) stops working.</summary>
+        const int PlannedRetirementAge = 63;
+
+        /// <summary>School years and play build a child up towards an adult's baseline; school ends at 18.</summary>
+        void GrowUp(CharacterState c, int age, long day)
+        {
+            if (age >= 6 && age < 18)
+            {
+                float effort = 0.5f + c.personality.diligence;
+                if (sim.education.InTerm(day))
+                {
+                    c.attr.Add("intelligence", 0.3f * effort);
+                    c.attr.Add("discipline", 0.22f * effort);
+                    c.attr.Add("communication", 0.2f);
+                }
+                c.attr.Add("charisma", 0.1f + 0.2f * c.personality.extroversion);
+                c.attr.Add("fitness", 0.2f);
+                c.attr.Add("creativity", 0.15f);
+                c.attr.Add("reputation", 0.12f);
+            }
+            if (age == 18 && c.education.level < EducationLevel.Medio && GameCalendar.MonthOf(day) == 12)
+                c.education.level = c.personality.diligence > 0.3f ? EducationLevel.Medio : EducationLevel.Fundamental;
         }
 
         public int LivingCount()
@@ -132,30 +128,40 @@ namespace OpwnWorld.Sim
             return n;
         }
 
+        /// <summary>Size of the founding population: what the neighbourhood tends back to over the decades.</summary>
+        int PopulationTarget
+        {
+            get
+            {
+                int target = 0;
+                foreach (var hd in sim.content.population.households) target += hd.members.Count;
+                return target;
+            }
+        }
+
         bool AnyoneAlive(HouseholdState h)
         {
             foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) return true; }
             return false;
         }
 
-        /// <summary>A house of the neighbourhood whose residents have all died (never the player's home), or null.</summary>
+        /// <summary>A house of the neighbourhood where nobody lives any more (never the player's home), or null.</summary>
         string EmptyHome()
         {
             string playerHome = sim.housing.PlayerHome;
             foreach (var place in sim.content.placeList)
             {
                 if (place.type != "home" || place.offMap || place.rentable || place.id == playerHome) continue;
-                bool used = false, alive = false;
+                bool alive = false;
                 foreach (var h in sim.state.households)
-                {
-                    if (h.homePlaceId != place.id) continue;
-                    used = true;
-                    if (AnyoneAlive(h)) alive = true;
-                }
-                if (used && !alive) return place.id;
+                    if (h.homePlaceId == place.id && AnyoneAlive(h)) { alive = true; break; }
+                if (!alive) return place.id;
             }
             return null;
         }
+
+        /// <summary>Where people live when they are not in the neighbourhood: the off-map residential district.</summary>
+        string ElsewhereHome() => First(Places.offMap, "residential") ?? "offmap_residencial";
 
         /// <summary>
         /// Keeps the city alive over the decades: twice a year, when deaths have shrunk the population, a new household
@@ -166,8 +172,7 @@ namespace OpwnWorld.Sim
         {
             int month = GameCalendar.MonthOf(day);
             if (month != 3 && month != 9) return;
-            int target = 0;
-            foreach (var hd in sim.content.population.households) target += hd.members.Count;
+            int target = PopulationTarget;
             int living = 0, workers = 0;
             foreach (var c in sim.state.characters)
             {
@@ -180,7 +185,7 @@ namespace OpwnWorld.Sim
 
             var rng = sim.Rng;
             var pop = sim.content.population;
-            string home = EmptyHome() ?? "offmap_residencial";
+            string home = EmptyHome() ?? ElsewhereHome();
             if (!sim.content.places.TryGetValue(home, out var place)) return;
             string last = rng.Pick(pop.lastNames);
             var hh = new HouseholdState { id = sim.NewId("hh"), name = "Família " + last, homePlaceId = home, rent = place.rent, foodStock = 40 };
@@ -235,8 +240,11 @@ namespace OpwnWorld.Sim
             return pick.name;
         }
 
-        /// <summary>Qualified people look for the best-paid opening first.</summary>
-        void SeekJob(CharacterState c)
+        /// <summary>
+        /// Qualified people look for the best-paid opening first. With <paramref name="minSalary"/> (entry salary at
+        /// wage index 1) only a better-paid opening than that is taken: that is how employed NPCs change jobs.
+        /// </summary>
+        bool SeekJob(CharacterState c, float minSalary)
         {
             BusinessState bestBiz = null; ProfessionDef bestProf = null;
             foreach (var b in sim.state.businesses)
@@ -249,31 +257,61 @@ namespace OpwnWorld.Sim
                     if (prof.selfEmployed || !sim.career.CheckRequirements(c, prof, out _, out bool apprentice) || apprentice) continue;
                     int filled = 0;
                     foreach (var id in b.employeeIds) { var e = sim.GetCharacter(id); if (e?.job != null && e.job.professionId == prof.id) filled++; }
-                    if (filled >= slot.slots) continue;
+                    if (filled >= slot.slots || prof.levels[0].salary <= minSalary) continue;
                     if (bestProf == null || prof.levels[0].salary > bestProf.levels[0].salary) { bestBiz = b; bestProf = prof; }
                 }
             }
-            if (bestProf == null) return;
+            if (bestProf == null) return false;
+            bool switching = c.job != null;
             sim.career.Hire(c, bestBiz, bestProf, 0, false, false);
-            Notable(c, "conseguiu emprego como " + bestProf.levels[0].title + " em " + bestBiz.name);
+            Notable(c, (switching ? "trocou de emprego: agora é " : "conseguiu emprego como ") + bestProf.levels[0].title + " em " + bestBiz.name);
+            return true;
         }
 
-        void Romance(CharacterState c, int age, long day)
+        /// <summary>0 single, 1 dating, 2 married, 3+ married with children.</summary>
+        int FamilyStage(CharacterState c)
+        {
+            if (c.partnerId == "") return 0;
+            var rel = c.GetRelationship(c.partnerId);
+            if (rel == null || rel.kind != RelationKind.Spouse) return 1;
+            int kids = 0;
+            foreach (var r in c.relationships) if (r.kind == RelationKind.Child) kids++;
+            return 2 + kids;
+        }
+
+        int LivingMembers(HouseholdState h)
+        {
+            int n = 0;
+            foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) n++; }
+            return n;
+        }
+
+        void Romance(CharacterState c, NpcMind mind, int age, long day)
         {
             var rng = sim.Rng;
+            bool wantsFamily = mind.goal == NpcGoals.Family;
             if (c.partnerId == "")
             {
-                if (!rng.Chance(0.02f)) return;
+                if (!rng.Chance(wantsFamily ? 0.06f : 0.02f)) return;
+                // People fall for someone they already get along with more often than for a stranger.
+                CharacterState pick = null;
+                float best = -1;
                 foreach (var o in sim.state.characters)
                 {
-                    if (o == c || o == sim.Player || !o.alive || o.partnerId != "" || o.householdId == c.householdId) continue;
+                    if (o == c || IsPlayer(o) || !o.alive || o.partnerId != "" || o.householdId == c.householdId) continue;
                     int oa = o.AgeYears(day);
                     if (oa < 18 || Math.Abs(oa - age) > 8) continue;
-                    c.partnerId = o.id; o.partnerId = c.id; c.partnerSince = o.partnerSince = day;
-                    sim.relationships.Link(c, o, RelationKind.Partner, RelationKind.Partner, 70);
-                    Notable(c, "começou a namorar " + o.firstName);
-                    return;
+                    var tie = c.GetRelationship(o.id);
+                    if (tie != null && (RelationshipSystem.IsFamily(tie.kind) || tie.kind == RelationKind.Rival)) continue;
+                    float score = (tie != null ? tie.affinity : 25f) + rng.Value() * 30f;
+                    if (score > best) { best = score; pick = o; }
                 }
+                if (pick == null) return;
+                c.partnerId = pick.id; pick.partnerId = c.id; c.partnerSince = pick.partnerSince = day;
+                sim.relationships.Link(c, pick, RelationKind.Partner, RelationKind.Partner, 70);
+                Notable(c, "começou a namorar " + pick.firstName);
+                mind.moodPending += 8;
+                EnsureMind(pick, day).moodPending += 8;
                 return;
             }
             if (c.partnerId == sim.Player.id) return;
@@ -281,15 +319,23 @@ namespace OpwnWorld.Sim
             if (partner == null || !partner.alive) { c.partnerId = ""; return; }
             var rel = c.GetRelationship(partner.id);
             if (rel == null) return;
-            if (rel.kind == RelationKind.Partner && day - c.partnerSince > GameCalendar.DaysPerYear && rng.Chance(0.04f))
+            if (partner.mind != null && partner.mind.goal == NpcGoals.Family) wantsFamily = true;
+            if (rel.kind == RelationKind.Partner && day - c.partnerSince > GameCalendar.DaysPerYear && rng.Chance(wantsFamily ? 0.08f : 0.04f))
             {
                 sim.relationships.Link(c, partner, RelationKind.Spouse, RelationKind.Spouse, 80);
                 Notable(c, "se casou com " + partner.firstName);
+                mind.moodPending += 10;
+                EnsureMind(partner, day).moodPending += 10;
+                MoveInTogether(c, partner, day);
             }
-            else if (rel.kind == RelationKind.Spouse && c.gender == Gender.Female && age <= 40 && LivingCount() < MaxPopulation && rng.Chance(0.01f))
+            else if (rel.kind == RelationKind.Spouse && c.gender == Gender.Female && age <= 40)
             {
+                // Fewer babies when the neighbourhood is already full, more when it has been emptying.
+                int living = LivingCount();
+                float room = MathUtil.Clamp((PopulationTarget + 8 - living) / 10f, 0.1f, 1f);
+                if (living >= MaxPopulation || !rng.Chance((wantsFamily ? 0.016f : 0.006f) * room)) return;
                 var h = sim.HouseholdOf(c);
-                if (h != null && h.memberIds.Count < 5) Birth(c, partner, h, day);
+                if (h != null && LivingMembers(h) < 5) Birth(c, partner, h, day);
             }
         }
 
@@ -313,6 +359,9 @@ namespace OpwnWorld.Sim
             sim.relationships.Link(mother, baby, RelationKind.Child, RelationKind.Mother, 75);
             sim.relationships.Link(father, baby, RelationKind.Child, RelationKind.Father, 75);
             Notable(mother, "teve um bebê: " + baby.firstName);
+            EnsureMind(baby, day);
+            EnsureMind(mother, day).moodPending += 12;
+            EnsureMind(father, day).moodPending += 12;
         }
 
         void Die(CharacterState c, long day)
@@ -325,6 +374,9 @@ namespace OpwnWorld.Sim
             c.partnerId = "";
             var h = sim.HouseholdOf(c);
             Notable(c, "faleceu aos " + c.AgeYears(day) + " anos", true);
+            Grieve(c, day);
+            // Savings are part of the estate too.
+            if (h != null && h.accountId != sim.Player.accountId && !AnyoneAlive(h)) ReleaseSavings(sim.GetAccount(h.accountId), 1f);
             var p = sim.Player;
             var rel = p.GetRelationship(c.id);
             if (rel != null && (RelationshipSystem.IsFamily(rel.kind) || rel.affinity > 60))

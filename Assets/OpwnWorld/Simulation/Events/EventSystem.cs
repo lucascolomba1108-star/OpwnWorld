@@ -127,6 +127,7 @@ namespace OpwnWorld.Sim
             }
             var choice = ev.choices[Math.Min(Math.Max(0, choiceIndex), ev.choices.Count - 1)];
             Effects.Apply(sim, choice.effects, pe.npcId);
+            sim.npcs.OnEventChoice(choice, pe.npcId);
             string result = Format(choice.result, pe.npcId);
             sim.Log(ev.context == "life" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
             return result;

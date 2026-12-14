@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Detailed outdoor props (trees, vehicles, street furniture, yard items), all procedural. Each type is baked once into a
+    /// cached <see cref="OutdoorModel"/>; instances differ by transform and colours picked from <see cref="Prims.Hash"/>,
+    /// so a layout always looks the same. Parts that never move go under the root's "Static" child and animated parts under
+    /// "Dynamic" (see <see cref="ExtractDynamic"/>).
+    /// Local axes follow the old WorldBuilder props: benches and shelters face -Z, vehicles point towards +Z.
+    /// </summary>
+    public static partial class PropBuilder
+    {
+        /// <summary>Every prop type <see cref="Build(Transform, string, float, float, float)"/> understands.</summary>
+        public static readonly string[] Types =
+        {
+            // the original nine
+            "tree", "bush", "flower", "lamp", "bench", "car", "busstop", "fountain", "playground",
+            // explicit tree species
+            "tree_shade", "tree_ipe", "tree_palm", "tree_mango", "tree_ornamental", "tree_pine", "tree_flamboyant"
+        };
+
+        static readonly HashSet<string> Known = new HashSet<string>(Types);
+
+        /// <summary>When true, <see cref="Build(Transform, string, float, float, float)"/> uses the low-detail tree meshes (under 500 triangles each).</summary>
+        public static bool LowDetailTrees = false;
+
+        public static bool IsKnown(string type) => type != null && Known.Contains(type);
+
+        /// <summary>
+        /// Builds a prop in the local space of <paramref name="root"/> (already placed at x,0,z and rotated).
+        /// x/z only seed the deterministic variety.
+        /// </summary>
+        public static void Build(Transform root, string type, float x, float z, float rotDeg)
+        {
+            BuildWithDetail(root, type, x, z, rotDeg, LowDetailTrees ? 1 : 0);
+        }
+
+        /// <param name="detail">0 = full detail, 1 = low detail (trees and bushes use their simplified meshes).</param>
+        public static void BuildWithDetail(Transform root, string type, float x, float z, float rotDeg, int detail)
+        {
+            if (root == null) return;
+            switch (type)
+            {
+                case "tree": BuildTree(root, TreeSpeciesAt(x, z), x, z, detail); break;
+                case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
+                    BuildTree(root, type, x, z, detail); break;
+                default:
+                    if (!BuildOther(root, type, x, z, rotDeg, detail))
+                        Prims.Cube(OutdoorModel.Child(root, "Static"), "Prop", new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f), Hex("#C9B79C"));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Tap box of a prop in its local space (what WorldBuilder gives to the BoxCollider of interactable props).
+        /// </summary>
+        public static void TapBounds(string type, float x, float z, out Vector3 center, out Vector3 size)
+        {
+            center = new Vector3(0f, 0.75f, 0f); size = new Vector3(1.2f, 1.5f, 1.2f);
+            switch (type)
+            {
+                case "tree": TreeBounds(TreeSpeciesAt(x, z), x, z, out center, out size); break;
+                case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
+                    TreeBounds(type, x, z, out center, out size); break;
+                default: OtherBounds(type, x, z, ref center, ref size); break;
+            }
+        }
+
+        /// <summary>
+        /// Moves every "Dynamic" child found under <paramref name="propsRoot"/> (any depth) to <paramref name="dynamicRoot"/>,
+        /// keeping world placement, so that the rest can be merged with StaticBatchingUtility. Call it before combining.
+        /// </summary>
+        public static void ExtractDynamic(Transform propsRoot, Transform dynamicRoot)
+        {
+            if (propsRoot == null || dynamicRoot == null) return;
+            Pending.Clear();
+            CollectDynamic(propsRoot);
+            for (int i = 0; i < Pending.Count; i++)
+            {
+                var holder = new GameObject(Pending[i].parent != null ? Pending[i].parent.name : "Dynamic").transform;
+                holder.SetParent(dynamicRoot, false);
+                holder.position = Pending[i].position;
+                holder.rotation = Pending[i].rotation;
+                // Children keep their local placement relative to the prop root, which the holder now reproduces.
+                while (Pending[i].childCount > 0) Pending[i].GetChild(0).SetParent(holder, false);
+                Object.Destroy(Pending[i].gameObject);
+            }
+            Pending.Clear();
+        }
+
+        static readonly List<Transform> Pending = new List<Transform>();
+
+        static void CollectDynamic(Transform t)
+        {
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var child = t.GetChild(i);
+                if (child.name == "Dynamic") Pending.Add(child);
+                else if (child.name != "Static") CollectDynamic(child);
+            }
+        }
+
+        // ------------------------------------------------------------------ lamps (night lighting hooks)
+
+        /// <summary>A lantern created by a lamp prop: its glass renderer and its (disabled) point light.</summary>
+        public struct LampHandle
+        {
+            public Transform root;
+            public MeshRenderer glass;
+            public Light light;
+        }
+
+        /// <summary>Every lantern built since the last <see cref="ClearRuntime"/>; night lighting switches these on.</summary>
+        public static readonly List<LampHandle> Lamps = new List<LampHandle>();
+
+        public static readonly Color LampGlassOff = Hex("#F3EBD2");
+        public static readonly Color LampGlassOn = Hex("#FFE27A");
+
+        /// <summary>Turns every lantern glass bright (and optionally enables the point lights) or back to its day look.</summary>
+        public static void SetLampsLit(bool lit, bool enableLights = false)
+        {
+            var material = OutdoorMaterials.For(OutdoorSurface.Lamp, lit ? LampGlassOn : LampGlassOff);
+            for (int i = Lamps.Count - 1; i >= 0; i--)
+            {
+                if (Lamps[i].glass == null) { Lamps.RemoveAt(i); continue; }
+                Lamps[i].glass.sharedMaterial = material;
+                if (Lamps[i].light != null) Lamps[i].light.enabled = lit && enableLights;
+            }
+        }
+
+        /// <summary>Forgets runtime handles (lamps, ambient pivots). Call when the world is destroyed.</summary>
+        public static void ClearRuntime()
+        {
+            Lamps.Clear();
+            OutdoorAmbient.Clear();
+        }
+
+        // ------------------------------------------------------------------ shared helpers
+
+        static Color Hex(string hex) => MaterialCache.Hex(hex);
+
+        static float H(float x, float z, int salt) => Prims.Hash(x, z, salt);
+
+        static T Pick<T>(T[] options, float h) => options[Mathf.Min(options.Length - 1, (int)(h * options.Length))];
+
+        /// <summary>Small deterministic generator for shaping models (never the game RNG).</summary>
+        struct Rng
+        {
+            uint s;
+            public Rng(int seed) { unchecked { s = (uint)seed * 747796405u + 2891336453u; } Next(); }
+            public float Next() { unchecked { s = s * 1664525u + 1013904223u; } return (s >> 8) / 16777216f; }
+            public float Range(float a, float b) => a + (b - a) * Next();
+        }
+
+        static readonly List<Vector3> Pts = new List<Vector3>(48);
+        static readonly List<float> Radii = new List<float>(48);
+        static readonly List<Vector2> Prof = new List<Vector2>(48);
+
+        static Vector2 V(float x, float y) => new Vector2(x, y);
+        static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+
+        /// <summary>Grass tuft: a few bent blades (double-sided triangles) around a point. Uses the current part.</summary>
+        static void Tuft(OutdoorSculpt s, Vector3 at, float height, int blades, ref Rng rng)
+        {
+            var b = s.Xf();
+            for (int i = 0; i < blades; i++)
+            {
+                float a = rng.Range(0f, Mathf.PI * 2f), lean = rng.Range(0.25f, 0.6f) * height, h = height * rng.Range(0.7f, 1.1f);
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new Vector3(-dir.z, 0f, dir.x) * (height * 0.14f);
+                Vector3 foot = at + dir * rng.Range(0f, height * 0.25f);
+                b.DoubleTri(foot - side, foot + side, foot + dir * lean + Vector3.up * h);
+            }
+        }
+
+        /// <summary>Small flower facing up: a ring of petals around a centre, on the current frame. Petals and centre use the given tints.</summary>
+        static void Daisy(OutdoorSculpt s, Vector3 at, float radius, int petals, OutdoorSurface surface, int petalTint, int centreTint, float tiltDeg, float yawDeg)
+        {
+            var rot = Quaternion.Euler(0f, yawDeg, 0f) * Quaternion.Euler(tiltDeg, 0f, 0f);
+            var b = s.Use(surface, petalTint).Xf(at, rot);
+            for (int i = 0; i < petals; i++)
+            {
+                float a0 = (i - 0.42f) * Mathf.PI * 2f / petals, a1 = (i + 0.42f) * Mathf.PI * 2f / petals, am = i * Mathf.PI * 2f / petals;
+                Vector3 p0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * (radius * 0.62f), p1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * (radius * 0.62f);
+                Vector3 tip = new Vector3(Mathf.Cos(am), 0.18f, Mathf.Sin(am)) * radius;
+                b.FlatQuad(Vector3.zero, p1, tip, p0);   // clockwise seen from above
+            }
+            s.Use(surface, centreTint).Ball(at + rot * new Vector3(0f, radius * 0.12f, 0f), new Vector3(radius * 0.3f, radius * 0.2f, radius * 0.3f), rot, 1);
+        }
+    }
+}

@@ -14,7 +14,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 22 testes automáticos passando |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 25 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -107,6 +107,9 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - **Não foi executado no Unity Editor.** A camada visual compila, mas não foi vista rodando.
 - A verificação de compilação usa DLLs do Unity 2021.3/2020.3; o projeto mira o Unity 6. APIs estáveis foram
   preferidas, mas pode haver avisos ou pequenos ajustes na primeira abertura.
+- O projeto usa o Input clássico do Unity (`Input.touches`, `Input.mousePosition`). Se o editor estiver com
+  *Active Input Handling* em "Input System Package (New)", troque para "Both" ou "Input Manager (Old)" em
+  *Project Settings → Player*.
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
 - Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.

@@ -117,6 +117,13 @@ meses, ano, próximo aniversário ou "até algo acontecer", com limite máximo).
 evento exige decisão, e ao final entrega um resumo (dinheiro que entrou e saiu, mudanças de atributos,
 acontecimentos importantes). A interface chama `Step` em fatias para mostrar progresso sem travar.
 
+### Rede de proteção
+
+O jogo não pune descuido com morte súbita. A rotina automática come, toma banho e dorme quando o corpo
+precisa, mesmo que a agenda diga outra coisa; sem comida e sem dinheiro, o personagem recorre a um prato por
+dia no restaurante popular; e antes dos 65 anos um colapso de saúde termina em internação, não em fim de
+jogo. A morte acontece na velhice, com chance crescente a partir dos 70 anos.
+
 ## 5. Economia fechada
 
 Dinheiro nunca é criado nem destruído depois do início do jogo: todo pagamento é uma
@@ -183,6 +190,7 @@ visíveis e as portas ficam nelas. Dentro de um prédio, paredes da frente baixa
 | Verificação | Comando | O que prova |
 |---|---|---|
 | Testes da simulação (NUnit) | `dotnet test tools/SimTests/SimTests.csproj` | Regras: calendário, necessidades, escola, economia, progressão, save |
+| Partidas aleatórias (dentro dos testes) | `dotnet test tools/SimTests/SimTests.csproj --filter FullyQualifiedName~Fuzz` | Décadas de toques aleatórios em lugares, objetos, pessoas, celular, agenda e avanço de tempo sem exceção e com dinheiro conservado |
 | Vida inteira em linha de comando | `dotnet run --project tools/SimRunner 2026 40` | Balanceamento e conservação de dinheiro |
 | Compilação da camada Unity | `dotnet build tools/UnityCompileCheck` | O C# compila contra DLLs de referência do Unity (não substitui abrir no editor) |
 

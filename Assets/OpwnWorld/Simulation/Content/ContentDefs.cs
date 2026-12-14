@@ -260,13 +260,33 @@ namespace OpwnWorld.Sim
         public int x, z, w, d;
     }
 
+    /// <summary>Walkable layout of one district.</summary>
     public class WorldLayoutDef
     {
+        public string id = "";                 // district id, the same used by PlaceDef.district
+        public string name = "";               // shown to the player
+        public string busStop = "";            // place id of the district's bus stop: where bus trips arrive
         public int width = 56, depth = 44;
         public List<ZoneDef> zones = new List<ZoneDef>();
         public List<BuildingDef> buildings = new List<BuildingDef>();
         public List<AreaDef> areas = new List<AreaDef>();
         public List<PropDef> props = new List<PropDef>();
         public float spawnX, spawnZ;
+    }
+
+    /// <summary>The city: one layout per district. Only the district the player is in is turned into a grid and into 3D.</summary>
+    public class WorldDef
+    {
+        public string startDistrict = "";
+        public List<WorldLayoutDef> districts = new List<WorldLayoutDef>();
+
+        public WorldLayoutDef District(string id)
+        {
+            foreach (var d in districts) if (d.id == id) return d;
+            return null;
+        }
+
+        /// <summary>District where a new life begins.</summary>
+        public WorldLayoutDef Start => District(startDistrict) ?? (districts.Count > 0 ? districts[0] : null);
     }
 }

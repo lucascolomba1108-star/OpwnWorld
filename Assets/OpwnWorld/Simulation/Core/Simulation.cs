@@ -36,6 +36,7 @@ namespace OpwnWorld.Sim
         public readonly LifeSkipper skipper;
         public readonly HousingSystem housing;
         public readonly WorldMap world;
+        public readonly TravelSystem travel;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -74,7 +75,8 @@ namespace OpwnWorld.Sim
             phone = new PhoneSystem(this);
             skipper = new LifeSkipper(this);
             housing = new HousingSystem(this);
-            world = new WorldMap(content.world);
+            world = new WorldMap(content.world, state.meta.districtId);
+            travel = new TravelSystem(this);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

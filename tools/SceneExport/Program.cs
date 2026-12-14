@@ -49,6 +49,13 @@ namespace OpwnWorld.SceneExport
                 PlacePeopleOutdoors(sim, layout, people, i == 0);
                 Settle();
                 index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
+                var setNight = view.GetType().GetMethod("SetNight");
+                if (i == 0 && setNight != null)
+                {
+                    setNight.Invoke(view, new object[] { 1f });
+                    Settle();
+                    index.Add(Report(name + "_noite", exporter.Export(name + "_noite", Roots(view, people), Meta(layout, null))));
+                }
             }
 
             // ---- interiors (walls facing the camera lowered, roof hidden)

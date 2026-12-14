@@ -42,10 +42,15 @@ namespace OpwnWorld.Game
             IsMoving = false;
         }
 
+        /// <summary>Height of the walkable surface at a point (set by the game once the world is built); null = flat ground.</summary>
+        public static System.Func<float, float, float> Ground;
+
+        static float GroundAt(float x, float z) => Ground != null ? Ground(x, z) : 0f;
+
         public void Teleport(float x, float z)
         {
             Stop();
-            transform.position = new Vector3(x, 0f, z);
+            transform.position = new Vector3(x, GroundAt(x, z), z);
         }
 
         void Update()
@@ -72,6 +77,7 @@ namespace OpwnWorld.Game
                     if (model != null) model.Face(dir);
                 }
             }
+            pos.y = GroundAt(pos.x, pos.z);
             transform.position = pos;
             if (index >= points.Count)
             {

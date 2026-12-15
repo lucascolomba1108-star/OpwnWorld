@@ -83,6 +83,42 @@ namespace OpwnWorld.Game
             Def("teacher_desk", 2, 1, 0.95f, TeacherDesk);
             Def("nightstand", 1, 1, 0.95f, Nightstand, "bedside_table");
             Def("crate", 1, 1, 0.75f, Crates, "box", "boxes");
+            // Home: nursery, living room, kitchen, bathroom, laundry, pets and toys.
+            Def("crib", 1, 2, 1.1f, Crib, "cot", "baby_bed");
+            Def("computer", 1, 1, 1.25f, Computer, "pc", "workstation", "desktop");
+            Def("tv", 2, 1, 1.2f, Tv, "television", "tv_stand");
+            Def("wardrobe", 2, 1, 2.0f, Wardrobe, "closet", "armoire");
+            Def("mirror", 1, 1, 1.75f, Mirror, "standing_mirror", "floor_mirror");
+            Def("kitchen_sink", 2, 1, 1.3f, KitchenSink, "kitchen_counter");
+            Def("microwave", 1, 1, 1.25f, Microwave, "microwave_oven");
+            Def("toilet", 1, 1, 0.95f, Toilet, "wc", "toilet_bowl");
+            Def("sink", 1, 1, 1.5f, BathSink, "basin", "washbasin", "bathroom_sink", "vanity");
+            Def("bathtub", 2, 1, 0.8f, Bathtub, "bath", "tub");
+            Def("washer", 1, 1, 1.0f, Washer, "washing_machine");
+            Def("clothesline", 2, 1, 1.95f, Clothesline, "clothes_line", "laundry_line");
+            Def("trash_bin", 1, 1, 0.95f, TrashBin, "trash", "bin", "garbage", "trash_can", "waste_bin", "dustbin");
+            Def("toy_box", 1, 1, 0.8f, ToyBox, "toy_chest");
+            Def("pet_bed", 1, 1, 0.55f, PetBed, "dog_bed", "cat_bed");
+            // Commercial and public.
+            Def("treadmill", 1, 2, 1.4f, Treadmill, "running_machine");
+            Def("weights", 2, 1, 1.2f, Weights, "weight_bench", "dumbbells", "free_weights", "weight_rack");
+            Def("exercise_bike", 1, 1, 1.35f, ExerciseBike, "bike", "stationary_bike", "spin_bike");
+            Def("yoga_mat", 1, 2, 0.3f, YogaMat, "mat", "exercise_mat");
+            Def("bar_counter", 3, 1, 1.3f, BarCounter, "bar", "bartop");
+            Def("bar_stool", 1, 1, 1.0f, BarStool, "stool");
+            Def("pool_table", 3, 2, 0.95f, PoolTable, "billiards", "billiard_table", "snooker_table");
+            Def("arcade", 1, 1, 1.9f, Arcade, "arcade_machine", "game_machine");
+            Def("stage", 4, 2, 1.0f, Stage, "podium");
+            Def("salon_chair", 1, 1, 1.15f, SalonChair, "barber_chair", "hairdresser_chair");
+            Def("hospital_bed", 1, 2, 1.2f, HospitalBed, "patient_bed", "medical_bed");
+            Def("exam_table", 1, 2, 1.0f, ExamTable, "examination_table", "exam_bed", "exam_couch");
+            Def("atm", 1, 1, 1.85f, Atm, "cash_machine", "cashpoint");
+            Def("vending_machine", 1, 1, 1.9f, VendingMachine, "vending", "snack_machine", "drinks_machine");
+            Def("display_case", 2, 1, 1.15f, DisplayCase, "showcase", "glass_case", "display_counter");
+            Def("clothes_rack", 2, 1, 1.65f, ClothesRack, "garment_rack", "clothing_rack", "rack");
+            Def("cinema_seat", 1, 1, 1.15f, CinemaSeat, "theater_seat", "cinema_chair", "movie_seat");
+            Def("cinema_screen", 4, 1, 2.6f, CinemaScreen, "movie_screen", "projection_screen");
+            Def("locker", 1, 1, 1.9f, Locker, "lockers", "gym_locker");
             Types = TypeList.ToArray();
         }
 

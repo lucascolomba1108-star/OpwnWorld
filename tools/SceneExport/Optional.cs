@@ -40,25 +40,49 @@ namespace OpwnWorld.SceneExport
             }
         }
 
-        /// <summary>Every furniture type on a grid. Returns the size of the floor used (zero when there is no FurnitureBuilder).</summary>
+        // Extra footprints shown next to the default one (a piece must look right at several sizes).
+        static readonly Dictionary<string, Vector2[]> FurnitureVariants = new Dictionary<string, Vector2[]>
+        {
+            { "tv", new[] { new Vector2(1, 1) } }, { "wardrobe", new[] { new Vector2(1, 1) } }, { "kitchen_sink", new[] { new Vector2(1, 1) } },
+            { "bathtub", new[] { new Vector2(1, 2) } }, { "clothesline", new[] { new Vector2(1, 1) } }, { "weights", new[] { new Vector2(1, 1) } },
+            { "bar_counter", new[] { new Vector2(2, 1) } }, { "bar_stool", new[] { new Vector2(3, 1) } }, { "pool_table", new[] { new Vector2(2, 1) } },
+            { "stage", new[] { new Vector2(2, 1) } }, { "display_case", new[] { new Vector2(1, 1) } }, { "clothes_rack", new[] { new Vector2(1, 1) } },
+            { "cinema_seat", new[] { new Vector2(3, 1) } }, { "cinema_screen", new[] { new Vector2(2, 1) } }, { "locker", new[] { new Vector2(2, 1) } },
+            { "treadmill", new[] { new Vector2(2, 1) } }, { "hospital_bed", new[] { new Vector2(2, 1) } }, { "crib", new[] { new Vector2(1, 1) } },
+            { "yoga_mat", new[] { new Vector2(1, 1) } }, { "table", new[] { new Vector2(2, 1), new Vector2(2, 2) } },
+        };
+
+        /// <summary>Every furniture type (and a few extra footprints) laid out in rows. Returns the size of the floor used (zero when there is no FurnitureBuilder).</summary>
         public static Vector2 FurnitureShowcase(Transform root)
         {
             var t = Find("FurnitureBuilder");
             var build = t?.GetMethod("Build", BindingFlags.Public | BindingFlags.Static);
             if (build == null) return Vector2.zero;
             var types = Types(t, BaseFurniture);
-            int perRow = Mathf.CeilToInt(Mathf.Sqrt(types.Length));
-            const float cell = 3.2f;
+            const float maxRow = 30f, gap = 1.1f;
+            float cx = 0f, cz = 0f, rowD = 0f, usedW = 0f;
+            int n = 0;
+            string[] breakBefore = { "crib", "treadmill" };
             for (int i = 0; i < types.Length; i++)
             {
-                var size = Footprint(t, types[i]);
-                float x = (i % perRow) * cell + cell * 0.5f, z = (i / perRow) * cell + cell * 0.5f;
-                var holder = Prims.Empty(root, types[i], new Vector3(x, 0f, z)).transform;
-                var accent = Color.HSVToRGB(Prims.Hash(i, 3f, 1), 0.45f, 0.9f);
-                build.Invoke(null, new object[] { holder, types[i], size.x, size.y, i % 4 == 0 ? "player" : "", accent, x, z });
-                Prims.Text(root, "Label", types[i], new Vector3(x, 0.02f, z - cell * 0.5f + 0.25f), Quaternion.Euler(90f, 0f, 0f), 0.22f, new Color(0.2f, 0.2f, 0.2f));
+                var sizes = new List<Vector2> { Footprint(t, types[i]) };
+                if (i >= 20 && FurnitureVariants.TryGetValue(types[i], out var extra)) sizes.AddRange(extra);
+                else if (i < 20 && types[i] == "table") sizes.AddRange(FurnitureVariants["table"]);
+                if (Array.IndexOf(breakBefore, types[i]) >= 0 && cx > 0f) { cz += rowD; cx = 0f; rowD = 0f; }
+                foreach (var size in sizes)
+                {
+                    float cw = Mathf.Max(size.x, 1f) + gap, cd = Mathf.Max(size.y, 1f) + gap + 0.5f;
+                    if (cx + cw > maxRow && cx > 0f) { cz += rowD; cx = 0f; rowD = 0f; }
+                    float x = cx + cw * 0.5f, z = cz + cd * 0.5f + 0.2f;
+                    var holder = Prims.Empty(root, types[i] + (sizes.Count > 1 ? "_" + size.x + "x" + size.y : ""), new Vector3(x, 0f, z)).transform;
+                    var accent = Color.HSVToRGB(Prims.Hash(i, 3f, 1), 0.45f, 0.9f);
+                    build.Invoke(null, new object[] { holder, types[i], size.x, size.y, n % 4 == 0 ? "player" : "", accent, x, z });
+                    Prims.Text(root, "Label", types[i] + (sizes.Count > 1 ? " " + size.x + "x" + size.y : ""), new Vector3(x, 0.02f, z - size.y * 0.5f - 0.45f), Quaternion.Euler(90f, 0f, 0f), 0.2f, new Color(0.2f, 0.2f, 0.2f));
+                    Console.WriteLine("LAYOUT " + types[i] + " " + size.x + "x" + size.y + " at " + x.ToString("0.0") + "," + z.ToString("0.0"));
+                    cx += cw; rowD = Mathf.Max(rowD, cd); usedW = Mathf.Max(usedW, cx); n++;
+                }
             }
-            return new Vector2(perRow * cell, Mathf.CeilToInt(types.Length / (float)perRow) * cell);
+            return new Vector2(usedW, cz + rowD + 0.4f);
         }
 
         /// <summary>Every prop type on a grid (three variations each). Returns the size of the floor used.</summary>

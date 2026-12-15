@@ -49,6 +49,7 @@ namespace OpwnWorld.SceneExport
                 PlacePeopleOutdoors(sim, layout, people, i == 0);
                 Settle();
                 index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
+                if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Breakdown(view.root);
                 var setNight = view.GetType().GetMethod("SetNight");
                 if (i == 0 && setNight != null)
                 {
@@ -59,12 +60,10 @@ namespace OpwnWorld.SceneExport
             }
 
             // ---- interiors (walls facing the camera lowered, roof hidden)
-            var interiors = new List<string> { "home_player", "supermarket", "school_public", "lanchonete" };
-            for (int i = 1; i < layouts.Count; i++)
-            {
-                int added = 0;
-                foreach (var b in layouts[i].buildings) { if (b.objects.Count >= 4 && added++ < 3) interiors.Add(b.placeId); }
-            }
+            var interiors = new List<string> { "home_player", "supermarket", "school_public", "lanchonete", "restaurante_centro",
+                "academia_rv", "bar_rv", "casa_mg_1", "apto_gh_1", "shopping", "cinema" };
+            var only = Environment.GetEnvironmentVariable("INTERIORS");
+            if (!string.IsNullOrEmpty(only)) interiors = new List<string>(only.Split(','));
             foreach (string id in interiors)
             {
                 WorldLayoutDef layout = null;
@@ -161,6 +160,29 @@ namespace OpwnWorld.SceneExport
             d["buildings"] = list;
             if (inside != null) { d["focus"] = new[] { inside.x + inside.w * 0.5f, 0f, inside.z + inside.d * 0.5f }; d["zoom"] = 6f; d["inside"] = inside.placeId; }
             return d;
+        }
+
+        /// <summary>Triangles per building and per ground/prop group (set BREAKDOWN=1), to see where a district's budget goes.</summary>
+        static void Breakdown(Transform root)
+        {
+            var sums = new Dictionary<string, long>();
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(false))
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                string key = null;
+                var names = new List<string>();
+                for (var t = r.transform; t != null; t = t.parent) names.Add(t.gameObject.name);
+                names.Reverse();
+                foreach (var n in names) if (n.StartsWith("B_")) { key = n; break; }
+                if (key == null) key = string.Join("/", names.GetRange(0, Math.Min(names.Count, 4)));
+                long tris = 0;
+                foreach (var sub in mf.sharedMesh.RawSubMeshes) tris += sub.Length / 3;
+                sums[key] = (sums.TryGetValue(key, out var old) ? old : 0) + tris;
+            }
+            var list = new List<KeyValuePair<string, long>>(sums);
+            list.Sort((a, b) => b.Value.CompareTo(a.Value));
+            foreach (var kv in list) Console.WriteLine("      " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key);
         }
 
         static Dictionary<string, object> Report(string name, Dictionary<string, object> stats)

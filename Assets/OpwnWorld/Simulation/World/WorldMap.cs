@@ -73,7 +73,7 @@ namespace OpwnWorld.Sim
             grid.Fill(0, 0, layout.width, layout.depth, CostGrass);
             foreach (var z in layout.zones)
             {
-                int c = z.kind == "road" || z.kind == "parking" ? CostRoad : z.kind == "sidewalk" || z.kind == "plaza" || z.kind == "crosswalk" ? CostSidewalk : CostDefault;
+                int c = ZoneCost(z.kind);
                 grid.Fill(z.x, z.z, z.w, z.d, c);
             }
             foreach (var a in layout.areas)
@@ -101,6 +101,18 @@ namespace OpwnWorld.Sim
                 if (p.placeId != "")
                     objects.Add(new PlacedObject { placeId = p.placeId, type = p.type, id = p.id, owner = "", x = (int)Math.Floor(p.x), z = (int)Math.Floor(p.z), w = 1, d = 1 });
             foreach (var o in objects) ComputeStand(o);
+        }
+
+        /// <summary>Walking cost of a zone kind; 0 for water and pools, which cannot be walked on.</summary>
+        public static int ZoneCost(string kind)
+        {
+            switch (kind)
+            {
+                case "road": case "parking": return CostRoad;
+                case "sidewalk": case "plaza": case "crosswalk": case "path": return CostSidewalk;
+                case "water": case "pool": return 0;
+                default: return CostDefault;
+            }
         }
 
         void Mark(int x, int z, int w, int d, string placeId)

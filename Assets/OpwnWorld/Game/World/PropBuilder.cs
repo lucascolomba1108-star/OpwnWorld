@@ -18,7 +18,10 @@ namespace OpwnWorld.Game
             // the original nine
             "tree", "bush", "flower", "lamp", "bench", "car", "busstop", "fountain", "playground",
             // explicit tree species
-            "tree_shade", "tree_ipe", "tree_palm", "tree_mango", "tree_ornamental", "tree_pine", "tree_flamboyant"
+            "tree_shade", "tree_ipe", "tree_palm", "tree_mango", "tree_ornamental", "tree_pine", "tree_flamboyant",
+            // parks, courts, pool club, gas station and upscale streets (Props/PropPark.cs)
+            "picnic_table", "litter_bin", "hoop", "goal", "lounger", "parasol", "fuel_pump", "fuel_canopy", "hedge", "planter", "bike_rack",
+            "sculpture", "flagpole"
         };
 
         static readonly HashSet<string> Known = new HashSet<string>(Types);
@@ -47,7 +50,7 @@ namespace OpwnWorld.Game
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     BuildTree(root, type, x, z, detail); break;
                 default:
-                    if (!BuildOther(root, type, x, z, rotDeg, detail))
+                    if (!BuildOther(root, type, x, z, rotDeg, detail) && !BuildPark(root, type, x, z))
                         Prims.Cube(OutdoorModel.Child(root, "Static"), "Prop", new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f), Hex("#C9B79C"));
                     break;
             }
@@ -64,7 +67,7 @@ namespace OpwnWorld.Game
                 case "tree": TreeBounds(TreeSpeciesAt(x, z), x, z, out center, out size); break;
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     TreeBounds(type, x, z, out center, out size); break;
-                default: OtherBounds(type, x, z, ref center, ref size); break;
+                default: if (!ParkBounds(type, ref center, ref size)) OtherBounds(type, x, z, ref center, ref size); break;
             }
         }
 

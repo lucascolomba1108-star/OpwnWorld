@@ -13,24 +13,50 @@ namespace OpwnWorld.Tests
     [TestFixture]
     public class DistrictTests
     {
-        const string Poor = "pobre", Centro = "comercial";
+        const string Poor = "pobre", Centro = "comercial", Middle = "medio", Upscale = "nobre";
+        static readonly string[] Residential = { Poor, Middle, Upscale };
 
         static readonly string[] CentroBusinesses =
         {
             "banco", "restaurante_centro", "loja_centro", "hospital", "faculdade", "escritorio_adv", "tech_company", "imobiliaria", "clinica_odonto"
         };
 
+        /// <summary>The shared interior object vocabulary (an unknown type would still work, but should not be authored).</summary>
         static readonly HashSet<string> ObjectTypes = new HashSet<string>
         {
-            "bed", "fridge", "table", "shower", "sofa", "desk", "stove", "shelf", "checkout", "counter", "board", "bookshelf"
+            "bed", "crib", "sofa", "armchair", "chair", "table", "desk", "computer", "tv", "bookshelf", "wardrobe", "nightstand", "mirror", "fridge",
+            "stove", "kitchen_sink", "microwave", "toilet", "sink", "shower", "bathtub", "washer", "clothesline", "trash_bin", "plant", "rug", "lamp",
+            "toy_box", "pet_bed",
+            "shelf", "counter", "checkout", "board", "teacher_desk", "crate", "treadmill", "weights", "exercise_bike", "yoga_mat", "bar_counter",
+            "bar_stool", "pool_table", "arcade", "stage", "salon_chair", "hospital_bed", "exam_table", "atm", "vending_machine", "display_case",
+            "clothes_rack", "cinema_seat", "cinema_screen", "locker"
+        };
+
+        /// <summary>What every home must have, whatever the district.</summary>
+        static readonly string[] HomeSet =
+        {
+            "bed", "wardrobe", "sofa", "tv", "table", "chair", "fridge", "stove", "kitchen_sink", "toilet", "sink", "shower", "washer", "mirror", "trash_bin", "desk"
         };
 
         static readonly HashSet<string> PropTypes = new HashSet<string>
         {
-            "tree", "bush", "lamp", "bench", "car", "flower", "busstop", "fountain", "playground"
+            "tree", "bush", "lamp", "bench", "car", "flower", "busstop", "fountain", "playground",
+            "picnic_table", "litter_bin", "hoop", "goal", "lounger", "parasol", "fuel_pump", "fuel_canopy", "hedge", "planter", "bike_rack", "sculpture", "flagpole"
         };
 
-        static readonly HashSet<string> ZoneKinds = new HashSet<string> { "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking" };
+        static readonly HashSet<string> ZoneKinds = new HashSet<string>
+        {
+            "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool"
+        };
+
+        /// <summary>Place types that must exist at least once somewhere a player can walk into.</summary>
+        static readonly string[] NewPlaceTypes =
+        {
+            "gym", "bar", "cafe", "pizzeria", "ice_cream", "butcher", "greengrocer", "convenience", "barber", "laundromat", "pet_shop", "vet",
+            "bookstore", "stationery", "hardware", "gas_station", "post_office", "library", "cinema", "nightclub", "mall", "park", "sports_court",
+            "pool_club", "clothing_store", "electronics_store", "furniture_store", "toy_store", "car_dealer", "hotel", "museum", "theater",
+            "private_school", "community_center", "spa", "coworking"
+        };
 
         static bool Overlap(int ax, int az, int aw, int ad, int bx, int bz, int bw, int bd) =>
             ax < bx + bw && bx < ax + aw && az < bz + bd && bz < az + ad;
@@ -53,25 +79,27 @@ namespace OpwnWorld.Tests
         // ------------------------------------------------------------------ layouts
 
         [Test]
-        public void BothDistrictLayoutsLoad()
+        public void AllDistrictLayoutsLoad()
         {
             var world = TestSupport.Content().world;
-            Assert.GreaterOrEqual(world.districts.Count, 2);
+            Assert.AreEqual(4, world.districts.Count);
             Assert.AreEqual(Poor, world.startDistrict);
             Assert.AreSame(world.District(Poor), world.Start);
 
             var poor = world.District(Poor);
             Assert.IsNotNull(poor);
-            Assert.AreEqual(56, poor.width);
-            Assert.AreEqual(44, poor.depth);
-            Assert.AreEqual(8, poor.buildings.Count, "the poor district keeps its buildings");
+            Assert.AreEqual("Riverside", poor.name);
+            Assert.GreaterOrEqual(poor.width, 56);
+            Assert.GreaterOrEqual(poor.depth, 44);
+            foreach (var id in new[] { "home_player", "home_2", "home_3", "kitnet", "school_public", "supermarket", "bazar", "lanchonete" })
+                Assert.IsTrue(poor.buildings.Exists(b => b.placeId == id), id + " is still in Riverside");
             Assert.AreEqual("bus_stop", poor.busStop);
+            Assert.AreEqual("Maple Grove", world.District(Middle).name);
+            Assert.AreEqual("Golden Hills", world.District(Upscale).name);
 
             var centro = world.District(Centro);
             Assert.IsNotNull(centro);
             Assert.AreEqual("Centro", centro.name);
-            Assert.That(centro.width, Is.InRange(52, 70));
-            Assert.That(centro.depth, Is.InRange(40, 56));
             foreach (var id in CentroBusinesses)
                 Assert.IsTrue(centro.buildings.Exists(b => b.placeId == id), id + " has a building downtown");
             Assert.IsTrue(centro.zones.Exists(z => z.kind == "crosswalk"), "crosswalks");
@@ -224,13 +252,126 @@ namespace OpwnWorld.Tests
                     if (p.placeId != "") Assert.IsTrue(map.IsOnMap(p.placeId), d.id + ": prop of unknown place " + p.placeId);
                 }
 
-                // Every walkable cell is connected: there are no pockets the player could tap but never reach.
-                var spawn = new NavPoint(d.spawnX, d.spawnZ);
+                // Every walkable cell is connected: there are no pockets the player could tap but never reach. The path finder
+                // never cuts corners, so a 4-neighbour flood fill from the spawn sees exactly what it can reach.
+                var reached = Flood(map, (int)Math.Floor(d.spawnX), (int)Math.Floor(d.spawnZ));
                 for (int z = 0; z < d.depth; z++)
                     for (int x = 0; x < d.width; x++)
                         if (map.grid.Walkable(x, z))
-                            Assert.IsNotNull(map.FindPath(spawn.x, spawn.z, x + 0.5f, z + 0.5f), d.id + ": cell " + x + "," + z + " is cut off");
+                            Assert.IsTrue(reached[z * d.width + x], d.id + ": cell " + x + "," + z + " is cut off");
             }
+        }
+
+        static bool[] Flood(WorldMap map, int sx, int sz)
+        {
+            int w = map.layout.width, d = map.layout.depth;
+            var seen = new bool[w * d];
+            var queue = new Queue<int>();
+            seen[sz * w + sx] = true;
+            queue.Enqueue(sz * w + sx);
+            int[] dx = { 1, -1, 0, 0 }, dz = { 0, 0, 1, -1 };
+            while (queue.Count > 0)
+            {
+                int c = queue.Dequeue(), x = c % w, z = c / w;
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = x + dx[k], nz = z + dz[k];
+                    if (!map.grid.Walkable(nx, nz) || seen[nz * w + nx]) continue;
+                    seen[nz * w + nx] = true;
+                    queue.Enqueue(nz * w + nx);
+                }
+            }
+            return seen;
+        }
+
+        [Test]
+        public void EveryObjectIsReachableFromItsDoor()
+        {
+            // Furniture never blocks a door or walls another piece in: from just inside the door, the player can walk to a
+            // spot next to every object of the building, without leaving it.
+            var world = TestSupport.Content().world;
+            int checkedObjects = 0;
+            foreach (var d in world.districts)
+            {
+                var map = new WorldMap(world, d.id);
+                foreach (var b in d.buildings)
+                {
+                    var door = map.Entry(b.placeId);
+                    Assert.AreEqual(b.placeId, map.PlaceAt(door.x, door.z), b.placeId + ": the door opens inside");
+                    foreach (var o in map.ObjectsIn(b.placeId))
+                    {
+                        if (o.x < b.x || o.z < b.z || o.x >= b.x + b.w || o.z >= b.z + b.d) continue;   // a prop outside (fuel pump, sun lounger)
+                        Assert.AreEqual(b.placeId, map.PlaceAt(o.standX, o.standZ), b.placeId + ": the spot next to " + o.type + " is inside the building");
+                        var path = map.FindPath(door.x, door.z, o.standX, o.standZ);
+                        Assert.IsNotNull(path, b.placeId + ": " + o.type + " cannot be reached from the door");
+                        foreach (var p in path)
+                            Assert.AreEqual(b.placeId, map.PlaceAt(p.x, p.z), b.placeId + ": the way to " + o.type + " leaves the building");
+                        checkedObjects++;
+                    }
+                }
+            }
+            Assert.Greater(checkedObjects, 500);
+        }
+
+        [Test]
+        public void EveryHomeIsCompletelyFurnished()
+        {
+            var content = TestSupport.Content();
+            foreach (var d in content.world.districts)
+                foreach (var b in d.buildings)
+                {
+                    if (content.places[b.placeId].type != "home") continue;
+                    foreach (var type in HomeSet)
+                        Assert.IsTrue(b.objects.Exists(o => o.type == type), b.placeId + " has no " + type);
+                    if (content.places[b.placeId].rentable)
+                        Assert.IsTrue(b.objects.Exists(o => o.type == "bed" && o.owner == "player"), b.placeId + ": a rented home has a bed for the player");
+                }
+        }
+
+        [Test]
+        public void EveryKindOfEstablishmentCanBeVisited()
+        {
+            var content = TestSupport.Content();
+            var map = new WorldMap(content.world);
+            foreach (var type in NewPlaceTypes)
+            {
+                Assert.IsTrue(content.placeTypes.ContainsKey(type), type + " is a place type");
+                Assert.IsTrue(content.placeList.Exists(p => p.type == type && map.DistrictOf(p.id) != null), "no " + type + " on any district map");
+            }
+            // The everyday ones are near home in every residential district.
+            string[][] everyday =
+            {
+                new[] { "supermarket", "convenience" }, new[] { "bakery" }, new[] { "pharmacy" }, new[] { "bar" },
+                new[] { "cafe", "restaurant", "pizzeria" }, new[] { "gym" }, new[] { "barber", "salon" }
+            };
+            foreach (var district in Residential)
+                foreach (var kinds in everyday)
+                    Assert.IsTrue(content.placeList.Exists(p => Array.IndexOf(kinds, p.type) >= 0 && map.DistrictOf(p.id) == district),
+                        district + " has no " + string.Join("/", kinds));
+        }
+
+        [Test]
+        public void HomesForRentEverywhereAndPricierUptown()
+        {
+            var content = TestSupport.Content();
+            var map = new WorldMap(content.world);
+            var cheapest = new Dictionary<string, float>();
+            var comfort = new Dictionary<string, float>();
+            foreach (var p in content.placeList)
+            {
+                if (p.type != "home" || !p.rentable) continue;
+                string d = map.DistrictOf(p.id);
+                Assert.IsNotNull(d, p.id + " can be visited before renting");
+                Assert.Greater(p.rent, 0, p.id);
+                Assert.That(p.comfort, Is.InRange(0f, 1f), p.id);
+                if (!cheapest.ContainsKey(d) || p.rent < cheapest[d]) cheapest[d] = p.rent;
+                if (!comfort.ContainsKey(d) || p.comfort > comfort[d]) comfort[d] = p.comfort;
+            }
+            foreach (var d in content.world.districts) Assert.IsTrue(cheapest.ContainsKey(d.id), d.id + " has a home for rent");
+            Assert.Less(cheapest[Poor], cheapest[Middle]);
+            Assert.Less(cheapest[Middle], cheapest[Upscale]);
+            Assert.Less(comfort[Poor], comfort[Middle]);
+            Assert.Less(comfort[Middle], comfort[Upscale]);
         }
 
         [Test]
@@ -307,6 +448,31 @@ namespace OpwnWorld.Tests
             Assert.AreEqual("bus_stop", sim.state.meta.locationPlaceId);
             Assert.AreEqual(money - 2 * fare, sim.PlayerMoney, 0.001);
             Assert.AreEqual(2 * TravelSystem.BusMinutes, sim.Now - before);
+            Assert.AreEqual(total, sim.economy.TotalMoney(), 0.001);
+        }
+
+        [Test]
+        public void TheBusReachesEveryDistrictAndBack()
+        {
+            var sim = Game(500);
+            double total = sim.economy.TotalMoney();
+            foreach (var d in sim.world.Districts)
+            {
+                if (d.id == sim.travel.District) continue;
+                var ride = Option(sim, sim.world.layout.busStop, "district:" + d.id);
+                Assert.IsNotNull(ride, "a bus to " + d.name);
+                Assert.IsTrue(ride.execute().success);
+                Assert.AreEqual(d.id, sim.travel.District);
+                Assert.AreEqual(d.busStop, sim.state.meta.locationPlaceId);
+                Assert.AreEqual(d.busStop, sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
+                // From the stop, every building of the district is a walk away.
+                foreach (var b in d.buildings)
+                {
+                    var door = sim.world.Entry(b.placeId);
+                    Assert.IsNotNull(sim.world.FindPath(sim.state.meta.posX, sim.state.meta.posZ, door.x, door.z), d.id + ": walk to " + b.placeId);
+                }
+            }
+            Assert.IsTrue(sim.travel.Ride(Poor).success);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.001);
         }
 

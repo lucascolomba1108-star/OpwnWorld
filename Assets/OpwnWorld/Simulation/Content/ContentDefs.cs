@@ -240,7 +240,9 @@ namespace OpwnWorld.Sim
 
     public class ZoneDef
     {
-        public string kind;                    // road | sidewalk | plaza | yard | dirt | crosswalk | parking
+        /// <summary>road | sidewalk | plaza | yard | dirt | crosswalk | parking | path (park walkway) | lawn | court (sports
+        /// court surface) | water (pond, not walkable) | pool (swimming pool, not walkable)</summary>
+        public string kind;
         public int x, z, w, d;
     }
 
@@ -260,11 +262,28 @@ namespace OpwnWorld.Sim
         public bool work;                      // NPC employees stand next to it
     }
 
+    /// <summary>A shop unit inside a large building (a mall): only visual, the whole building stays one place.</summary>
+    public class UnitDef
+    {
+        public int x, z, w, d;                 // cell rect relative to the building origin
+        public string name = "";               // shown on the unit's fascia
+        public string color = "#E8DCC8";       // floor inlay and fascia colour
+    }
+
     public class BuildingDef
     {
         public string placeId;
         public int x, z, w, d;
+        /// <summary>Height of the ground floor (the only floor that can be entered).</summary>
         public float height = 2.8f;
+        /// <summary>Storeys including the ground floor. Upper floors are scenery: they vanish with the roof in cutaway.</summary>
+        public int floors = 1;
+        /// <summary>Height of each upper floor; 0 = automatic (3 m, or the ground floor height for houses).</summary>
+        public float floorHeight;
+        /// <summary>"" (house, shop or school by place type) | apartment (low block with balconies) | tower (residential or
+        /// hotel high-rise with balconies) | office (curtain wall) | mall (large glazed entrance, shop units inside)</summary>
+        public string style = "";
+        public List<UnitDef> units = new List<UnitDef>();
         public string wall = "#F2E3C6", roof = "#C8553D", floor = "#D9C3A5", trim = "#FFFFFF";
         public string roofType = "gable";      // gable | flat
         public string sign = "";

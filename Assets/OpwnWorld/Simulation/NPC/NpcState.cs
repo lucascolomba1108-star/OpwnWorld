@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace OpwnWorld.Sim
@@ -124,6 +125,38 @@ namespace OpwnWorld.Sim
             }
             if (count >= MaxSegments) { segments[count - 1].end = end; return; }
             segments[count++] = new DaySegment { start = start, end = end, placeId = placeId, activity = activity, withId = withId, family = family, cost = cost };
+        }
+
+        /// <summary>
+        /// Replaces whatever was planned between <paramref name="start"/> and <paramref name="end"/> with one segment
+        /// (an appointment that came up after the day was planned). What was before and after stays as it was.
+        /// </summary>
+        public void Carve(int start, int end, string placeId, NpcActivity activity, string withId = null)
+        {
+            if (start < 0) start = 0;
+            if (end > GameCalendar.MinutesPerDay) end = GameCalendar.MinutesPerDay;
+            if (end <= start || count == 0) return;
+            var old = new DaySegment[count];
+            Array.Copy(segments, old, count);
+            int n = count;
+            count = 0;
+            bool placed = false;
+            for (int i = 0; i < n; i++)
+            {
+                var s = old[i];
+                if (s.end <= start || s.start >= end) { Push(s); continue; }
+                if (s.start < start) { var head = s; head.end = start; Push(head); }
+                if (!placed) { placed = true; Push(new DaySegment { start = start, end = end, placeId = placeId, activity = activity, withId = withId }); }
+                if (s.end > end) { var tail = s; tail.start = end; Push(tail); }
+            }
+            if (bed > start && bed < end) bed = end;
+            if (wake > start && wake < end) wake = start;
+        }
+
+        void Push(DaySegment s)
+        {
+            if (count >= MaxSegments) { segments[count - 1].end = s.end; return; }
+            segments[count++] = s;
         }
 
         public int IndexAt(int minuteOfDay)

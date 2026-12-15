@@ -412,6 +412,13 @@ namespace OpwnWorld.Sim
 
         public float MoodOf(CharacterState c) => c == null ? 0f : c.needs.happiness;
 
+        /// <summary>Something good (or bad, when negative) happened to this NPC today: it shows in their mood.</summary>
+        public void Cheer(CharacterState c, float amount)
+        {
+            if (c == null || !c.alive || IsPlayer(c)) return;
+            c.needs.happiness = MathUtil.Clamp100(c.needs.happiness + amount);
+        }
+
         public string MoodLabel(CharacterState c)
         {
             if (c == null || !c.alive) return "";

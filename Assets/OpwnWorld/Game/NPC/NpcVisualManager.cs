@@ -161,6 +161,45 @@ namespace OpwnWorld.Game
                 }
             }
             UpdateVisibility();
+            if (!instant) Greetings();
+        }
+
+        /// <summary>
+        /// People who like the player do not wait to be tapped: someone nearby walks over and says hello (who and how
+        /// often is decided by the simulation: a couple of people a day, never the same one twice).
+        /// </summary>
+        void Greetings()
+        {
+            var sim = game.Sim;
+            if (game.Player == null || game.InputBlocked || sim.PlayerAge < 6) return;
+            Vector3 at = game.Player.transform.position;
+            foreach (var kv in avatars)
+            {
+                var a = kv.Value;
+                if (a.go == null || !a.go.activeSelf || a.leaving || a.npc.id == engagedNpc) continue;
+                Vector3 from = a.go.transform.position;
+                float d2 = (from - at).sqrMagnitude;
+                if (d2 > 49f || !sim.initiative.WantsToGreet(a.npc)) continue;
+                var who = a;
+                if (d2 <= 5f) SayHello(who);
+                else
+                {
+                    Vector3 stop = at + (from - at).normalized * 1.2f;
+                    a.mover.MoveTo(sim.world, stop.x, stop.z, () => SayHello(who));
+                }
+                break;
+            }
+        }
+
+        void SayHello(Avatar a)
+        {
+            if (a.go == null || game.Player == null) return;
+            Vector3 dir = game.Player.transform.position - a.go.transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 16f) return;      // the player walked away: maybe later
+            if (dir.sqrMagnitude > 0.01f) a.model.Face(dir.normalized);
+            string line = game.Sim.initiative.Greet(a.npc);
+            if (line != "") game.Sim.Notify(line);
         }
 
         /// <summary>Workers stay at their stations and students at their desks; everyone else strolls around the place.</summary>

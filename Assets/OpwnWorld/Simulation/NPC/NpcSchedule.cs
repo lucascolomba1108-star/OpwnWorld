@@ -564,6 +564,8 @@ namespace OpwnWorld.Sim
             plan.bed = bed;
             plan.Add(bed, home, NpcActivity.Home);
             plan.Add(DayMinutes, home, NpcActivity.Sleep);
+            // What was agreed with the player comes before the NPC's own plans for the day.
+            sim.initiative.ApplyTo(c, day, plan);
         }
 
         static float Affordable(float pocket, float cost) => pocket >= cost ? cost : 0f;

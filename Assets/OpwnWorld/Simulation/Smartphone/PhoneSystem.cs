@@ -54,7 +54,11 @@ namespace OpwnWorld.Sim
                     v.unlocked = false;
                     v.lockReason = "Requer " + (sim.content.items.TryGetValue(def.requiresItem, out var it) ? it.name.ToLowerInvariant() : def.requiresItem);
                 }
-                if (def.id == "mensagens") foreach (var m in Phone.messages) if (!m.read) v.badge++;
+                if (def.id == "mensagens")
+                {
+                    foreach (var m in Phone.messages) if (!m.read) v.badge++;
+                    v.badge = Math.Max(v.badge, sim.initiative.PendingCount);
+                }
                 list.Add(v);
             }
             return list;
@@ -139,6 +143,7 @@ namespace OpwnWorld.Sim
         {
             var p = sim.Player;
             var page = new UiPage { title = "Mensagens" };
+            sim.initiative.AddTo(page);
             page.Header("Recebidas");
             if (Phone.messages.Count == 0) page.Text("Nenhuma mensagem.");
             for (int i = Phone.messages.Count - 1; i >= 0 && i >= Phone.messages.Count - 12; i--)
@@ -418,6 +423,7 @@ namespace OpwnWorld.Sim
             page.Header("Hoje");
             for (int i = 0; i < 4; i++) page.Row(GameCalendar.PeriodName((DayPeriod)i), sim.routine.Describe(sim.Today, (DayPeriod)i));
             page.Header("Próximos compromissos");
+            sim.initiative.AddToAgenda(page);
             long since = (sim.Today - p.birthDay) % GameCalendar.DaysPerYear;
             page.Row("Seu aniversário", "em " + GameCalendar.FormatDays(GameCalendar.DaysPerYear - since));
             if (p.job != null && sim.career.HasShiftJob(p))

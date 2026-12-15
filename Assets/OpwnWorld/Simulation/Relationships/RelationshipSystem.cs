@@ -263,6 +263,17 @@ namespace OpwnWorld.Sim
         /// <summary>Dating time before a proposal can be made (half a year).</summary>
         public const int MinDatingDays = GameCalendar.DaysPerYear / 2;
 
+        /// <summary>The player and this NPC become a couple (whoever asked).</summary>
+        public void StartDating(CharacterState npc)
+        {
+            var p = sim.Player;
+            var r = Ensure(npc);
+            p.partnerId = npc.id; npc.partnerId = p.id; p.partnerSince = sim.Today; npc.partnerSince = sim.Today;
+            Link(p, npc, RelationKind.Partner, RelationKind.Partner, Math.Max(r.affinity, 75));
+            p.needs.Add("happiness", 18);
+            sim.Log(LogKind.Social, "Você e " + npc.firstName + " começaram a namorar.", true);
+        }
+
         bool CanRomance(CharacterState npc, Relationship r)
         {
             int pa = sim.PlayerAge, na = npc.AgeYears(sim.Today);
@@ -404,10 +415,7 @@ namespace OpwnWorld.Sim
                         {
                             if (sim.Rng.Value() < 0.45f + (r.affinity - 68) / 50f)
                             {
-                                p.partnerId = npc.id; npc.partnerId = p.id; p.partnerSince = sim.Today; npc.partnerSince = sim.Today;
-                                Link(p, npc, RelationKind.Partner, RelationKind.Partner, Math.Max(r.affinity, 75));
-                                p.needs.Add("happiness", 18);
-                                sim.Log(LogKind.Social, "Você e " + npc.firstName + " começaram a namorar.", true);
+                                StartDating(npc);
                                 return npc.firstName + " disse sim!";
                             }
                             Change(npc, -6f);

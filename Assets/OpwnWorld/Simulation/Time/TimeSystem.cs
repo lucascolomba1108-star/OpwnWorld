@@ -28,6 +28,7 @@ namespace OpwnWorld.Sim
                 minutes -= step;
                 if (st.clock == dayEnd) DayEnded(day);
             }
+            sim.initiative.Tick();
         }
 
         void DayEnded(long endedDay)
@@ -39,6 +40,7 @@ namespace OpwnWorld.Sim
             if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); }
             sim.npcs.DayStart(newDay);
             sim.family.DayStart(newDay);
+            sim.initiative.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);

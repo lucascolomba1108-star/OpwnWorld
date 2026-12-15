@@ -199,6 +199,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   cabelo modelado e roupas (a calça é uma peça só da cintura a cada perna); janelas e postes acendem à noite
 - Bairro que se renova: quando moradores morrem, novas famílias se mudam (com economias vindas de fora, sem criar dinheiro)
 
+NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, família e paqueras mandam convites pelo celular (sair, visitar, pedir uma mão, encontro), com lugar, dia e janela de horário; o convite aparece em **Mensagens** e pode ser aceito ou recusado ali ou pessoalmente. Um convite aceito é um compromisso de verdade: o NPC muda o próprio dia para estar lá, espera, e lembra se você faltou (faltar pesa bem mais do que recusar a tempo; ignorar fica no meio). Quem recebeu ajuda fica devendo um favor e aparece numa semana ruim (mensagem de apoio ou compras pagas do próprio bolso). Depois de dois bons encontros, é o NPC quem pede em namoro. Com a agenda rodando sozinha (avançar tempo, pulos), o personagem responde e comparece por conta própria. Na rua, até duas pessoas por dia vêm cumprimentar.
+
 ## Limitações conhecidas
 
 - **Não foi executado no Unity Editor.** A camada visual compila, mas não foi vista rodando.

@@ -86,11 +86,20 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>Lives the routine automatically until the target minute, a pending decision or the end of the game.</summary>
+        /// <summary>True while the character lives by the agenda on their own (advance time, skips): nobody is choosing each action.</summary>
+        public bool Running { get; private set; }
+
         public void RunUntil(long target)
         {
             int guard = 0;
-            while (sim.Now < target && !sim.state.meta.gameOver && !sim.events.HasPending && guard++ < 200000)
-                RunBlock(Math.Min(GameCalendar.PeriodEnd(sim.Now), target));
+            bool outer = !Running;
+            Running = true;
+            try
+            {
+                while (sim.Now < target && !sim.state.meta.gameOver && !sim.events.HasPending && guard++ < 200000)
+                    RunBlock(Math.Min(GameCalendar.PeriodEnd(sim.Now), target));
+            }
+            finally { if (outer) Running = false; }
         }
 
         void RunBlock(long blockEnd)

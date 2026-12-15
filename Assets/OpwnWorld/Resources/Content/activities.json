@@ -3290,7 +3290,9 @@
    "frequency": "weekly",
    "household": {
     "maintenance": 0.0
-   }
+   },
+   "requiresVehicle": "motor",
+   "special": "vehicle_fuel"
   },
   {
    "id": "cuidar_do_carro",
@@ -3313,7 +3315,9 @@
    "openFrom": 7,
    "openTo": 19,
    "category": "transporte",
-   "frequency": "weekly"
+   "frequency": "weekly",
+   "requiresVehicle": "any",
+   "special": "vehicle_care"
   },
   {
    "id": "revisao_carro",
@@ -3331,7 +3335,9 @@
    "openFrom": 8,
    "openTo": 18,
    "category": "transporte",
-   "frequency": "yearly"
+   "frequency": "yearly",
+   "requiresVehicle": "motor",
+   "special": "vehicle_service"
   },
   {
    "id": "comprar_ferragens",

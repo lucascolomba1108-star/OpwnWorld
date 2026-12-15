@@ -40,6 +40,7 @@ namespace OpwnWorld.Sim
         public readonly DialogueSystem dialogue;
         public readonly HouseholdSystem household;
         public readonly FamilySystem family;
+        public readonly VehicleSystem vehicles;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -83,6 +84,7 @@ namespace OpwnWorld.Sim
             dialogue = new DialogueSystem(this);
             household = new HouseholdSystem(this);
             family = new FamilySystem(this);
+            vehicles = new VehicleSystem(this);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

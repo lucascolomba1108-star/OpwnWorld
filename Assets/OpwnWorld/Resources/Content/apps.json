@@ -106,10 +106,9 @@
   {
    "id": "transporte",
    "name": "Transporte",
-   "minAge": 16,
+   "minAge": 8,
    "color": "#6C8AE4",
-   "glyph": "T",
-   "soon": true
+   "glyph": "T"
   }
  ]
 }

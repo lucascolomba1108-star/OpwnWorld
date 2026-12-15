@@ -168,6 +168,7 @@ namespace OpwnWorld.Sim
             int age = sim.PlayerAge;
             if (age < a.minAge || age > a.maxAge) return false;
             if (a.requiresItem != "" && !sim.Player.HasItem(a.requiresItem)) return false;
+            if (!sim.vehicles.Meets(a.requiresVehicle)) return false;
             if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost) * 4) return false;
             return true;
         }

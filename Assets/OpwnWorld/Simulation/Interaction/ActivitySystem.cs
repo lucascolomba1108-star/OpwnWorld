@@ -32,6 +32,7 @@ namespace OpwnWorld.Sim
                 reason = "Precisa de: " + (sim.content.items.TryGetValue(a.requiresItem, out var it) ? it.name : a.requiresItem);
                 return false;
             }
+            if (!sim.vehicles.Meets(a.requiresVehicle)) { reason = a.requiresVehicle == "motor" ? "Precisa de um veículo a motor" : "Precisa de um veículo"; return false; }
             int hour = GameCalendar.MinuteOfDay(sim.Now) / 60;
             if (a.openFrom >= 0 && (hour < a.openFrom || hour >= a.openTo)) { reason = "Disponível das " + a.openFrom + "h às " + a.openTo + "h"; return false; }
             if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost)) { reason = "Custa " + GameCalendar.Money(sim.economy.Price(a.cost)); return false; }
@@ -120,6 +121,9 @@ namespace OpwnWorld.Sim
             switch (a.special)
             {
                 case "study": sim.education.OnStudy(p, minutes); break;
+                case "vehicle_fuel": sim.vehicles.Refuel(); break;
+                case "vehicle_care": sim.vehicles.Care(8f * scale); break;
+                case "vehicle_service": sim.vehicles.Care(100f); break;
                 case "play":
                     sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.15f * pace);
                     if (p.HasItem("bola")) p.needs.Add("happiness", 1.5f * h);

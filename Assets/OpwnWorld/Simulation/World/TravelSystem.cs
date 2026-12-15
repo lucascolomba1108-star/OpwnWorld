@@ -64,6 +64,43 @@ namespace OpwnWorld.Sim
             return ActionResult.Ok("Você desceu do ônibus: " + target.name + ".");
         }
 
+        /// <summary>The player's own vehicle for a trip now (it runs and the fuel can be paid), or null: then it is the bus.</summary>
+        public VehicleState Vehicle => sim.vehicles.ForTrip();
+
+        /// <summary>"de carro"-style words for the way the player would travel now.</summary>
+        public string ModeLabel
+        {
+            get
+            {
+                var def = sim.vehicles.Def(Vehicle);
+                return def == null ? "de ônibus" : def.kind == "bike" ? "de bicicleta" : def.kind == "moped" ? "de scooter" : "de carro";
+            }
+        }
+
+        /// <summary>Minutes of a trip between districts with the player's vehicle, or by bus without one.</summary>
+        public int TripMinutes => sim.vehicles.Def(Vehicle)?.tripMinutes ?? BusMinutes;
+
+        /// <summary>
+        /// Goes to another district with the player's own vehicle, straight to the door of <paramref name="placeId"/>
+        /// (or to the district's bus stop when a district id is given). No fare and no walk to the stop: fuel and wear.
+        /// </summary>
+        public ActionResult Drive(string placeOrDistrictId)
+        {
+            bool toDistrict = sim.world.District(placeOrDistrictId) != null;
+            string district = toDistrict ? placeOrDistrictId : sim.world.DistrictOf(placeOrDistrictId);
+            if (district == null) return ActionResult.Fail("Não há caminho até lá.");
+            if (district == District) return ActionResult.Fail("Você já está neste bairro.");
+            var v = Vehicle;
+            var def = sim.vehicles.Def(v);
+            if (def == null) return ActionResult.Fail("Você não tem um veículo em condições de uso.");
+            sim.time.Advance(def.tripMinutes);
+            if (!sim.vehicles.UseForTrip(v)) sim.time.Advance(BusMinutes);   // broke down: the rest of the way takes longer
+            Enter(district);
+            if (toDistrict || !sim.world.IsOnMap(placeOrDistrictId)) Place(sim.world.BusStop(), sim.world.layout.busStop);
+            else Place(sim.world.Entry(placeOrDistrictId), placeOrDistrictId);
+            return ActionResult.Ok("Você chegou " + (def.kind == "bike" ? "de bicicleta" : def.kind == "moped" ? "de scooter" : "de carro") + ": " + DistrictName(district) + ".");
+        }
+
         /// <summary>
         /// Puts the player at a place without charging anything (carried home after fainting, for instance). Changes
         /// district when needed; a place that is not walkable anywhere resolves to the current district's bus stop.
@@ -87,7 +124,19 @@ namespace OpwnWorld.Sim
         {
             string district = sim.world.DistrictOf(placeId);
             if (district == null) return true;
-            if (district != District)
+            var own = district != District ? Vehicle : null;
+            if (own != null)
+            {
+                // With a vehicle of their own the player leaves later, pays no fare and arrives at the door.
+                int minutes = sim.vehicles.Def(own).tripMinutes;
+                long leave = Math.Min(arriveBy - minutes, deadline);
+                if (leave > sim.Now) sim.time.Advance((int)(leave - sim.Now), sim.activities.Get("rest"));
+                if (sim.Now >= deadline) return false;
+                sim.time.Advance((int)Math.Min(minutes, deadline - sim.Now));
+                if (!sim.vehicles.UseForTrip(own)) sim.time.Advance((int)Math.Max(0, Math.Min(BusMinutes, deadline - sim.Now)));
+                Enter(district);
+            }
+            else if (district != District)
             {
                 double fare = Fare;
                 bool canPay = sim.PlayerMoney >= fare;

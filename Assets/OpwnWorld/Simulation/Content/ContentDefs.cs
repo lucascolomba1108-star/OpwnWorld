@@ -33,6 +33,7 @@ namespace OpwnWorld.Sim
         public int minAge = 0, maxAge = 200;
         public float cost;                     // per execution, at price index 1
         public string requiresItem = "";
+        public string requiresVehicle = "";    // "" | any (a vehicle of the player's) | motor (one that takes fuel)
         public bool routine;                   // can be scheduled in the weekly routine
         public bool restful;                   // suppresses the base energy drain
         public string special = "";            // sleep | meal | shower | study | play | social | oddjob | content | class | work

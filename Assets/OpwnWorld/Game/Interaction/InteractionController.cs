@@ -67,6 +67,18 @@ namespace OpwnWorld.Game
         /// A place in another district: walk to this district's bus stop, ride (fare and time) and then walk to the place.
         /// Places that are not on any map are reached from the bus stop's own panel, so the player is taken there.
         /// </summary>
+        /// <summary>Another district with the player's own vehicle: no walk to the bus stop, arrival at the door.</summary>
+        public void GoByVehicle(string placeId)
+        {
+            game.Npcs.Engage(null);
+            if (Sim.world.DistrictOf(placeId) == Sim.world.DistrictId) { GoToPlace(placeId); return; }
+            if (Sim.travel.Vehicle == null) { GoByBus(placeId); return; }
+            game.RunAction("A caminho, " + Sim.travel.ModeLabel, () => Sim.travel.Drive(placeId), result =>
+            {
+                if (result.success && !game.InputBlocked && Sim.world.IsOnMap(placeId)) GoToPlace(placeId);
+            });
+        }
+
         public void GoByBus(string placeId)
         {
             game.Npcs.Engage(null);

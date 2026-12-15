@@ -467,11 +467,18 @@ namespace OpwnWorld.Sim
             if (TypeId(t.placeId) != "bus_stop") return;
             double fare = sim.economy.Price(sim.content.economy.busFare);
             string here = sim.world.DistrictOf(t.placeId) ?? sim.travel.District;
+            var ownDef = sim.vehicles.Def(sim.travel.Vehicle);
             foreach (var district in sim.world.Districts)
             {
                 if (district.id == here) continue;
                 string to = district.id;
                 bool can = sim.PlayerMoney >= fare;
+                if (ownDef != null)
+                    into.Add(new InteractionOption
+                    {
+                        id = "drive:" + to, label = "Ir " + sim.travel.ModeLabel + ": " + district.name,
+                        detail = ownDef.name + " · " + ownDef.tripMinutes + " min", progressVerb = "A caminho", execute = () => sim.travel.Drive(to)
+                    });
                 into.Add(new InteractionOption
                 {
                     id = "district:" + to, label = "Ir de ônibus: " + district.name,

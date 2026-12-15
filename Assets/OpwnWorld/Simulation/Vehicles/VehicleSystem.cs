@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpwnWorld.Sim
+{
+    public class VehicleDef
+    {
+        public string id, name;
+        public string kind = "car";            // bike | moped | car
+        public float price;                    // at price index 1
+        public float weeklyCost;               // insurance, tax and upkeep, paid once per season
+        public float tripCost;                 // fuel or charging for one trip between districts
+        public int tripMinutes = 15;           // one trip between districts
+        public int minAge = 18;
+        public bool license;                   // needs a driving licence
+        public float status;                   // how much it impresses: a little happiness and reputation every week
+        public float wear = 0.4f;              // condition lost per trip
+    }
+
+    public class VehicleFile { public List<VehicleDef> vehicles = new List<VehicleDef>(); }
+
+    public class VehicleState
+    {
+        public string id = "", defId = "";
+        public float condition = 100;          // 0..100
+        public long boughtDay;
+        public int trips;
+        public bool broken;                    // does not run until repaired
+        public int fuelTrips;                  // trips already paid for at the pump
+    }
+
+    /// <summary>What the player owns to get around, and the licence to drive it.</summary>
+    public class GarageState
+    {
+        public List<VehicleState> vehicles = new List<VehicleState>();
+        public string activeId = "";
+        public bool license;
+        public int lessons;
+        public double lastWeeklyCost;
+    }
+
+    /// <summary>
+    /// The player's vehicles: buying and selling, the driving licence, fuel, weekly upkeep, wear and repairs.
+    /// A vehicle replaces the bus between districts: faster, no walk to the stop, but it costs every week.
+    /// </summary>
+    public class VehicleSystem
+    {
+        readonly Simulation sim;
+        public VehicleSystem(Simulation sim) { this.sim = sim; }
+
+        public const int LessonsNeeded = 4, LessonMinutes = 60, LicenseAge = 16;
+        /// <summary>Price of one driving lesson, at price index 1.</summary>
+        public const float LessonPrice = 30;
+        public const string Dealer = "concessionaria", Fuel = "posto_combustivel", Garage = "oficina";
+
+        GarageState G => sim.state.garage;
+        CharacterState P => sim.Player;
+
+        public VehicleDef Def(VehicleState v) => v != null && sim.content.vehicles.TryGetValue(v.defId, out var d) ? d : null;
+        public IList<VehicleState> Owned => G.vehicles;
+        public bool HasLicense => G.license;
+
+        public VehicleState Find(string id)
+        {
+            foreach (var v in G.vehicles) if (v.id == id) return v;
+            return null;
+        }
+
+        /// <summary>The vehicle the player uses; when none was chosen, the fastest one that runs.</summary>
+        public VehicleState Active
+        {
+            get
+            {
+                var chosen = Find(G.activeId);
+                if (chosen != null && CanUse(chosen, out _)) return chosen;
+                VehicleState best = null;
+                foreach (var v in G.vehicles)
+                    if (CanUse(v, out _) && (best == null || Def(v).tripMinutes < Def(best).tripMinutes)) best = v;
+                return best;
+            }
+        }
+
+        public bool CanUse(VehicleState v, out string reason)
+        {
+            reason = "";
+            var def = Def(v);
+            if (def == null) { reason = "Indisponível"; return false; }
+            if (v.broken) { reason = "Quebrado: precisa de conserto"; return false; }
+            if (def.license && !G.license) { reason = "Exige carteira de motorista"; return false; }
+            if (sim.PlayerAge < def.minAge) { reason = "A partir de " + def.minAge + " anos"; return false; }
+            return true;
+        }
+
+        public double FuelCost(VehicleDef def) => MathUtil.Round2(sim.economy.Price(def.tripCost));
+
+        /// <summary>Trips one fill-up at the pump pays for.</summary>
+        public const int TankTrips = 14;
+
+        /// <summary>The vehicle for a trip right now, or null when the player has none that runs or cannot pay the fuel.</summary>
+        public VehicleState ForTrip()
+        {
+            var v = Active;
+            return v != null && (v.fuelTrips > 0 || sim.PlayerMoney >= FuelCost(Def(v))) ? v : null;
+        }
+
+        /// <summary>Does the player own what an activity asks for ("" nothing, "any" a vehicle, "motor" one that takes fuel)?</summary>
+        public bool Meets(string requirement)
+        {
+            if (string.IsNullOrEmpty(requirement)) return true;
+            foreach (var v in G.vehicles)
+            {
+                var def = Def(v);
+                if (def != null && (requirement != "motor" || def.kind != "bike")) return true;
+            }
+            return false;
+        }
+
+        VehicleState ActiveOrFirst(bool motor)
+        {
+            var chosen = Find(G.activeId);
+            if (chosen != null && (!motor || Def(chosen)?.kind != "bike")) return chosen;
+            foreach (var v in G.vehicles) if (!motor || Def(v)?.kind != "bike") return v;
+            return null;
+        }
+
+        /// <summary>Filling up at the pump (the activity already charged for it): the next trips need no stop for fuel.</summary>
+        public void Refuel()
+        {
+            var v = ActiveOrFirst(true);
+            if (v != null) v.fuelTrips = TankTrips;
+        }
+
+        /// <summary>Washing, calibrating, a full service: condition back up (a full service also repairs).</summary>
+        public void Care(float amount)
+        {
+            var v = ActiveOrFirst(false);
+            if (v == null) return;
+            v.condition = MathUtil.Clamp100(v.condition + amount);
+            if (amount >= 100f) v.broken = false;
+        }
+
+        /// <summary>
+        /// Accounts for one trip between districts: fuel, wear and what the ride does to the rider. Returns false when
+        /// the vehicle breaks down on the way (the trip then continues by other means).
+        /// </summary>
+        public bool UseForTrip(VehicleState v)
+        {
+            var def = Def(v);
+            if (def == null) return false;
+            double fuel = FuelCost(def);
+            if (v.fuelTrips > 0) v.fuelTrips--;
+            else if (fuel > 0 && !sim.economy.PlayerPay(fuel, Fuel, def.kind == "bike" ? "Recarga" : "Combustível")) return false;
+            v.trips++;
+            v.condition = MathUtil.Clamp100(v.condition - def.wear);
+            if (def.kind == "bike" && def.tripCost <= 0) { P.attr.Add("fitness", 0.12f); P.needs.Add("energy", -3); }
+            if (v.condition < 40 && sim.Rng.Chance((40f - v.condition) / 120f))
+            {
+                v.broken = true;
+                P.needs.Add("stress", 8);
+                sim.Log(LogKind.Life, "Seu veículo (" + def.name + ") quebrou no caminho. Leve à oficina para consertar.", true);
+                return false;
+            }
+            return true;
+        }
+
+        // ------------------------------------------------------------------ licence
+
+        public bool CanTakeLesson(out string reason)
+        {
+            reason = "";
+            if (G.license) { reason = "Você já tem a carteira"; return false; }
+            if (sim.PlayerAge < LicenseAge) { reason = "A partir de " + LicenseAge + " anos"; return false; }
+            if (sim.PlayerMoney < sim.economy.Price(LessonPrice)) { reason = "Precisa de " + GameCalendar.Money(sim.economy.Price(LessonPrice)); return false; }
+            return true;
+        }
+
+        public ActionResult TakeLesson()
+        {
+            if (!CanTakeLesson(out string reason)) return ActionResult.Fail(reason);
+            if (!sim.economy.Transfer(P.accountId, sim.state.economy.treasuryAccountId, sim.economy.Price(LessonPrice), "Aula de direção")) return ActionResult.Fail("Dinheiro insuficiente.");
+            sim.time.Advance(LessonMinutes, sim.activities.Get("study_home"));
+            G.lessons++;
+            if (G.lessons < LessonsNeeded) return ActionResult.Ok("Aula concluída: " + G.lessons + " de " + LessonsNeeded + ".");
+            G.license = true;
+            P.needs.Add("happiness", 8);
+            sim.Log(LogKind.Life, "Você passou no exame e tirou a carteira de motorista!", true);
+            return ActionResult.Ok("Aprovado! Você agora tem carteira de motorista.");
+        }
+
+        // ------------------------------------------------------------------ buying, selling, repairs
+
+        public bool CanBuy(VehicleDef def, out string reason)
+        {
+            reason = "";
+            if (sim.PlayerAge < def.minAge) { reason = "A partir de " + def.minAge + " anos"; return false; }
+            if (def.license && !G.license) { reason = "Exige carteira de motorista"; return false; }
+            foreach (var v in G.vehicles) if (v.defId == def.id) { reason = "Você já tem um"; return false; }
+            double price = sim.economy.Price(def.price);
+            if (sim.PlayerMoney < price) { reason = "Precisa de " + GameCalendar.MoneyShort(price); return false; }
+            return true;
+        }
+
+        public ActionResult Buy(VehicleDef def)
+        {
+            if (!CanBuy(def, out string reason)) return ActionResult.Fail(reason);
+            if (!sim.economy.PlayerPay(sim.economy.Price(def.price), Dealer, "Compra: " + def.name)) return ActionResult.Fail("Dinheiro insuficiente.");
+            var v = new VehicleState { id = sim.NewId("veh"), defId = def.id, boughtDay = sim.Today };
+            G.vehicles.Add(v);
+            G.activeId = v.id;
+            P.needs.Add("happiness", 6 + def.status);
+            sim.Log(LogKind.Life, "Você comprou: " + def.name + ".", true);
+            return ActionResult.Ok(def.name + " é seu. Use-o para ir a outros bairros sem depender do ônibus.");
+        }
+
+        /// <summary>What a buyer pays today: it loses value with the years and with bad condition.</summary>
+        public double ResaleValue(VehicleState v)
+        {
+            var def = Def(v);
+            if (def == null) return 0;
+            float years = (sim.Today - v.boughtDay) / (float)GameCalendar.DaysPerYear;
+            float age = Math.Max(0.25f, 0.75f - 0.04f * years);
+            return Math.Round(sim.economy.Price(def.price) * age * (0.5f + 0.5f * v.condition / 100f) * (v.broken ? 0.6f : 1f));
+        }
+
+        public ActionResult Sell(VehicleState v)
+        {
+            var def = Def(v);
+            if (def == null || !G.vehicles.Contains(v)) return ActionResult.Fail("Não é possível vender.");
+            double value = ResaleValue(v);
+            if (!sim.economy.Transfer(sim.state.economy.worldAccountId, P.accountId, value, "Venda: " + def.name)) return ActionResult.Fail("A venda não foi concluída.");
+            G.vehicles.Remove(v);
+            if (G.activeId == v.id) G.activeId = "";
+            sim.Log(LogKind.Life, "Você vendeu " + def.name + " por " + GameCalendar.Money(value) + ".");
+            return ActionResult.Ok("Vendido por " + GameCalendar.Money(value) + ".");
+        }
+
+        public double ServiceCost(VehicleState v)
+        {
+            var def = Def(v);
+            if (def == null) return 0;
+            return Math.Round(sim.economy.Price(def.price * (0.0012f * (100f - v.condition) + (v.broken ? 0.03f : 0f))));
+        }
+
+        /// <summary>Service or repair at the garage: back to perfect condition.</summary>
+        public ActionResult Service(VehicleState v)
+        {
+            var def = Def(v);
+            if (def == null) return ActionResult.Fail("Indisponível.");
+            double cost = ServiceCost(v);
+            if (cost <= 0) return ActionResult.Fail("Está em perfeito estado.");
+            if (!sim.economy.PlayerPay(cost, Garage, (v.broken ? "Conserto: " : "Revisão: ") + def.name)) return ActionResult.Fail("Precisa de " + GameCalendar.Money(cost) + ".");
+            v.condition = 100;
+            v.broken = false;
+            return ActionResult.Ok(def.name + " está em perfeito estado.");
+        }
+
+        public void SetActive(VehicleState v) { if (v != null) G.activeId = v.id; }
+
+        // ------------------------------------------------------------------ weekly
+
+        /// <summary>Once a week: insurance, tax and upkeep of every vehicle; whoever cannot pay lets the vehicle run down.</summary>
+        public void SeasonTick(long day)
+        {
+            G.lastWeeklyCost = 0;
+            if (!P.alive) return;
+            float status = 0;
+            foreach (var v in G.vehicles)
+            {
+                var def = Def(v);
+                if (def == null) continue;
+                double due = sim.economy.Price(def.weeklyCost);
+                if (due > 0)
+                {
+                    double half = MathUtil.Round2(due / 2);
+                    double paid = sim.economy.TransferUpTo(P.accountId, sim.state.economy.treasuryAccountId, half, "Imposto e seguro: " + def.name);
+                    var garage = sim.BusinessAt(Garage);
+                    double upkeep = sim.economy.TransferUpTo(P.accountId, garage != null ? garage.accountId : sim.state.economy.worldAccountId, due - half, "Manutenção: " + def.name);
+                    if (garage != null) garage.weekRevenue += upkeep;
+                    G.lastWeeklyCost += paid + upkeep;
+                    if (paid + upkeep < due - 0.5)
+                    {
+                        v.condition = MathUtil.Clamp100(v.condition - 8);
+                        sim.Log(LogKind.Money, "Faltou dinheiro para manter " + def.name + ": o estado dele piorou.", true);
+                    }
+                }
+                v.condition = MathUtil.Clamp100(v.condition - 0.6f);
+                if (!v.broken) status = Math.Max(status, def.status);
+            }
+            if (status > 0)
+            {
+                P.needs.Add("happiness", status * 0.25f);
+                P.attr.Add("reputation", status * 0.02f);
+            }
+        }
+
+        // ------------------------------------------------------------------ phone page
+
+        public UiPage Page()
+        {
+            var page = new UiPage { title = "Transporte" };
+            var active = Active;
+            page.Header("Como você se desloca");
+            if (active != null)
+            {
+                var d = Def(active);
+                page.Row(d.name, d.tripMinutes + " min entre bairros", active.fuelTrips > 0 ? "Tanque para " + active.fuelTrips + " viagens" : d.tripCost > 0 ? GameCalendar.Money(FuelCost(d)) + " por viagem" : "Sem custo por viagem");
+            }
+            else page.Row("Ônibus", TravelSystem.BusMinutes + " min entre bairros", GameCalendar.Money(sim.travel.Fare) + " por viagem · a pé: " + TravelSystem.WalkMinutes + " min");
+
+            page.Header("Carteira de motorista");
+            if (G.license) page.Row("Habilitação", "Em dia");
+            else
+            {
+                page.Stat("Aulas de direção", G.lessons / (float)LessonsNeeded, G.lessons + " de " + LessonsNeeded);
+                bool can = CanTakeLesson(out string why);
+                page.Button("Fazer uma aula de direção", can ? GameCalendar.Money(sim.economy.Price(LessonPrice)) + " · 1 h" : why, () => { sim.Notify(TakeLesson().message); return null; }, can);
+            }
+
+            page.Header("Sua garagem");
+            if (G.vehicles.Count == 0) page.Text("Você ainda não tem veículo. Bicicletas não exigem carteira.");
+            foreach (var vehicle in new List<VehicleState>(G.vehicles))
+            {
+                var v = vehicle;
+                var d = Def(v);
+                if (d == null) continue;
+                bool usable = CanUse(v, out string why);
+                page.Row(d.name + (v == active ? " (em uso)" : ""), usable ? "Estado " + Math.Round(v.condition) + "%" : why, v.trips + " viagens · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana");
+                page.Stat("  Estado", v.condition / 100f);
+                if (v != active && usable) page.Button("  Usar " + d.name, d.tripMinutes + " min entre bairros", () => { SetActive(v); return null; });
+                double cost = ServiceCost(v);
+                if (cost > 0) page.Button(v.broken ? "  Consertar" : "  Fazer revisão", GameCalendar.Money(cost) + " na oficina", () => { sim.Notify(Service(v).message); return null; }, sim.PlayerMoney >= cost);
+                page.Button("  Vender", "Vale " + GameCalendar.MoneyShort(ResaleValue(v)), () => { sim.Notify(Sell(v).message); return null; });
+            }
+            if (G.lastWeeklyCost > 0) page.Row("Custo dos veículos na última semana", GameCalendar.Money(G.lastWeeklyCost));
+
+            page.Header("Comprar");
+            foreach (var def in sim.content.vehicleList)
+            {
+                var d = def;
+                bool can = CanBuy(d, out string why);
+                page.Button(d.name + " — " + GameCalendar.MoneyShort(sim.economy.Price(d.price)),
+                    can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" + (d.license ? "" : " · sem carteira") : why,
+                    () => { sim.Notify(Buy(d).message); return null; }, can);
+            }
+            return page;
+        }
+    }
+}

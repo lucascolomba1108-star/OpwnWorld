@@ -419,13 +419,18 @@ namespace OpwnWorld.Game
             double fare = sim.travel.Fare;
             bool can = sim.PlayerMoney >= fare;
             string name = sim.content.PlaceName(placeId), districtName = sim.travel.DistrictName(district);
-            var rows = new List<SheetRow>
+            var rows = new List<SheetRow>();
+            var own = sim.vehicles.Def(sim.travel.Vehicle);
+            if (own != null)
+                rows.Add(new SheetRow("Ir " + sim.travel.ModeLabel, own.name + " · " + own.tripMinutes + " min · direto até " + name,
+                                      () => { Hide(); game.Interaction.GoByVehicle(placeId); }, true, IconId.Forward));
+            rows.AddRange(new[]
             {
                 new SheetRow("Ir de ônibus", can ? "Caminhar até o ponto, viajar (" + GameCalendar.Money(fare) + " · " + TravelSystem.BusMinutes + " min) e seguir a pé até " + name
                                                  : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
                              () => { Hide(); game.Interaction.GoByBus(placeId); }, can, IconId.Forward),
                 new SheetRow("Ficar por aqui", "", () => ui.Sheet.Hide())
-            };
+            });
             ui.Sheet.Show(name, "Fica em outro bairro: " + districtName, rows);
         }
     }

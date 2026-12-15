@@ -34,6 +34,7 @@ namespace OpwnWorld.Sim
             builders["imoveis"] = Housing;
             builders["empresas"] = Businesses;
             builders["familia"] = () => sim.family.Page();
+            builders["transporte"] = () => sim.vehicles.Page();
         }
 
         PhoneState Phone => sim.state.phone;

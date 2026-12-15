@@ -784,6 +784,842 @@
    "supplyRatio": 0,
    "publicFunded": true,
    "startCash": 120000
+  },
+  {
+   "id": "gym",
+   "name": "Academia",
+   "jobs": [
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "atendente",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 23,
+   "externalRevenue": 18000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 20000
+  },
+  {
+   "id": "bar",
+   "name": "Bar",
+   "jobs": [
+    {
+     "profession": "garcom",
+     "slots": 2
+    },
+    {
+     "profession": "cozinheiro",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "refeicao",
+    "comida"
+   ],
+   "openFrom": 16,
+   "openTo": 24,
+   "externalRevenue": 16000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "cafe",
+   "name": "Café",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "padeiro",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "refeicao",
+    "comida"
+   ],
+   "openFrom": 7,
+   "openTo": 20,
+   "externalRevenue": 14000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "pizzeria",
+   "name": "Pizzaria",
+   "jobs": [
+    {
+     "profession": "cozinheiro",
+     "slots": 2
+    },
+    {
+     "profession": "garcom",
+     "slots": 2
+    },
+    {
+     "profession": "entregador",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "refeicao",
+    "comida"
+   ],
+   "openFrom": 11,
+   "openTo": 24,
+   "externalRevenue": 20000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "ice_cream",
+   "name": "Sorveteria",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "externalRevenue": 9000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 10000
+  },
+  {
+   "id": "butcher",
+   "name": "Açougue",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "mercado"
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "externalRevenue": 15000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "greengrocer",
+   "name": "Hortifrúti",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 1
+    },
+    {
+     "profession": "repositor",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "mercado",
+    "comida"
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "externalRevenue": 11000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 10000
+  },
+  {
+   "id": "convenience",
+   "name": "Loja de conveniência",
+   "jobs": [
+    {
+     "profession": "caixa",
+     "slots": 2
+    },
+    {
+     "profession": "repositor",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida",
+    "mercado",
+    "papelaria"
+   ],
+   "openFrom": 6,
+   "openTo": 24,
+   "externalRevenue": 20000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "barber",
+   "name": "Barbearia",
+   "jobs": [
+    {
+     "profession": "cabeleireiro",
+     "slots": 2
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 9000,
+   "supplyRatio": 0.25,
+   "canBuy": true,
+   "startCash": 10000
+  },
+  {
+   "id": "laundromat",
+   "name": "Lavanderia",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 22,
+   "externalRevenue": 7000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 10000
+  },
+  {
+   "id": "pet_shop",
+   "name": "Pet shop",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 1
+    },
+    {
+     "profession": "atendente",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "presentes"
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 12000,
+   "supplyRatio": 0.5,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "vet",
+   "name": "Clínica veterinária",
+   "jobs": [
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "atendente",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 19,
+   "externalRevenue": 15000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 25000
+  },
+  {
+   "id": "bookstore",
+   "name": "Livraria",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "papelaria",
+    "presentes"
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 10000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "stationery",
+   "name": "Papelaria",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 1
+    },
+    {
+     "profession": "caixa",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "papelaria",
+    "brinquedos"
+   ],
+   "openFrom": 8,
+   "openTo": 19,
+   "externalRevenue": 8000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 10000
+  },
+  {
+   "id": "hardware",
+   "name": "Loja de ferragens",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    },
+    {
+     "profession": "caixa",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "casa"
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 16000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 20000
+  },
+  {
+   "id": "gas_station",
+   "name": "Posto de combustível",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "caixa",
+     "slots": 1
+    },
+    {
+     "profession": "mecanico",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 40000,
+   "supplyRatio": 0.75,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "post_office",
+   "name": "Agência postal",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "entregador",
+     "slots": 2
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "papelaria"
+   ],
+   "openFrom": 9,
+   "openTo": 17,
+   "externalRevenue": 12000,
+   "supplyRatio": 0.2,
+   "startCash": 20000
+  },
+  {
+   "id": "library",
+   "name": "Biblioteca",
+   "jobs": [
+    {
+     "profession": "funcionario_publico",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 1500,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 20000
+  },
+  {
+   "id": "cinema",
+   "name": "Cinema",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "caixa",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 13,
+   "openTo": 24,
+   "externalRevenue": 30000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 40000
+  },
+  {
+   "id": "nightclub",
+   "name": "Boate",
+   "jobs": [
+    {
+     "profession": "musico",
+     "slots": 2
+    },
+    {
+     "profession": "garcom",
+     "slots": 2
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "refeicao"
+   ],
+   "openFrom": 20,
+   "openTo": 24,
+   "externalRevenue": 30000,
+   "supplyRatio": 0.4,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "mall",
+   "name": "Shopping center",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 4
+    },
+    {
+     "profession": "caixa",
+     "slots": 2
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "roupas",
+    "eletronicos",
+    "brinquedos",
+    "presentes",
+    "casa",
+    "papelaria",
+    "comida",
+    "refeicao"
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "externalRevenue": 90000,
+   "supplyRatio": 0.55,
+   "startCash": 120000
+  },
+  {
+   "id": "park",
+   "name": "Parque",
+   "jobs": [
+    {
+     "profession": "gari",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 1000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 10000
+  },
+  {
+   "id": "sports_court",
+   "name": "Quadra esportiva",
+   "jobs": [],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 0,
+   "supplyRatio": 0
+  },
+  {
+   "id": "pool_club",
+   "name": "Clube",
+   "jobs": [
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "atendente",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "refeicao"
+   ],
+   "openFrom": 7,
+   "openTo": 21,
+   "externalRevenue": 25000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 40000
+  },
+  {
+   "id": "clothing_store",
+   "name": "Loja de roupas",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    },
+    {
+     "profession": "caixa",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "roupas",
+    "presentes"
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 16000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 20000
+  },
+  {
+   "id": "electronics_store",
+   "name": "Loja de eletrônicos",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "eletronicos"
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 25000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "furniture_store",
+   "name": "Loja de móveis",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "casa"
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 20000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 30000
+  },
+  {
+   "id": "toy_store",
+   "name": "Loja de brinquedos",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    }
+   ],
+   "sells": [
+    "brinquedos",
+    "presentes"
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "externalRevenue": 10000,
+   "supplyRatio": 0.55,
+   "canBuy": true,
+   "startCash": 15000
+  },
+  {
+   "id": "car_dealer",
+   "name": "Concessionária",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 3
+    },
+    {
+     "profession": "mecanico",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 19,
+   "externalRevenue": 45000,
+   "supplyRatio": 0.7,
+   "startCash": 60000
+  },
+  {
+   "id": "hotel",
+   "name": "Hotel",
+   "jobs": [
+    {
+     "profession": "recepcionista",
+     "slots": 2
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 2
+    },
+    {
+     "profession": "cozinheiro",
+     "slots": 1
+    },
+    {
+     "profession": "garcom",
+     "slots": 1
+    },
+    {
+     "profession": "porteiro",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "refeicao"
+   ],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 60000,
+   "supplyRatio": 0.35,
+   "startCash": 80000
+  },
+  {
+   "id": "museum",
+   "name": "Museu",
+   "jobs": [
+    {
+     "profession": "funcionario_publico",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 10,
+   "openTo": 18,
+   "externalRevenue": 2000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 30000
+  },
+  {
+   "id": "theater",
+   "name": "Teatro",
+   "jobs": [
+    {
+     "profession": "musico",
+     "slots": 2
+    },
+    {
+     "profession": "atendente",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 14,
+   "openTo": 24,
+   "externalRevenue": 25000,
+   "supplyRatio": 0.35,
+   "startCash": 40000
+  },
+  {
+   "id": "private_school",
+   "name": "Escola particular",
+   "jobs": [
+    {
+     "profession": "professor",
+     "slots": 4
+    },
+    {
+     "profession": "auxiliar_classe",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 18,
+   "externalRevenue": 70000,
+   "supplyRatio": 0.25,
+   "startCash": 50000
+  },
+  {
+   "id": "community_center",
+   "name": "Centro comunitário",
+   "jobs": [
+    {
+     "profession": "funcionario_publico",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 21,
+   "externalRevenue": 1500,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 20000
+  },
+  {
+   "id": "spa",
+   "name": "Spa",
+   "jobs": [
+    {
+     "profession": "cabeleireiro",
+     "slots": 2
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 21,
+   "externalRevenue": 20000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 25000
+  },
+  {
+   "id": "coworking",
+   "name": "Coworking",
+   "jobs": [
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 7,
+   "openTo": 22,
+   "externalRevenue": 18000,
+   "supplyRatio": 0.25,
+   "canBuy": true,
+   "startCash": 25000
   }
  ],
  "places": [
@@ -797,7 +1633,7 @@
   },
   {
    "id": "home_2",
-   "name": "Casa dos Oliveira",
+   "name": "Casa azul da Rua Willow",
    "type": "home",
    "district": "pobre",
    "rent": 600,
@@ -805,7 +1641,7 @@
   },
   {
    "id": "home_3",
-   "name": "Casa dos Santos",
+   "name": "Casa rosa da Rua Willow",
    "type": "home",
    "district": "pobre",
    "rent": 600,
@@ -813,7 +1649,7 @@
   },
   {
    "id": "kitnet",
-   "name": "Kitnet da Rua de Cima",
+   "name": "Estúdio da Rua Alta",
    "type": "home",
    "district": "pobre",
    "rent": 650,
@@ -822,37 +1658,37 @@
   },
   {
    "id": "school_public",
-   "name": "Escola Municipal Esperança",
+   "name": "Escola Municipal Riverside",
    "type": "school",
    "district": "pobre"
   },
   {
    "id": "supermarket",
-   "name": "Supermercado Bom Preço",
+   "name": "Supermercado FreshWay",
    "type": "supermarket",
    "district": "pobre"
   },
   {
    "id": "plaza",
-   "name": "Praça da Amizade",
+   "name": "Praça Riverside",
    "type": "plaza",
    "district": "pobre"
   },
   {
    "id": "bazar",
-   "name": "Bazar do Bairro",
+   "name": "Bazar Lucky Star",
    "type": "shop",
    "district": "pobre"
   },
   {
    "id": "lanchonete",
-   "name": "Lanchonete do Zé",
+   "name": "Lanchonete Sunny Side",
    "type": "restaurant",
    "district": "pobre"
   },
   {
    "id": "bus_stop",
-   "name": "Ponto de ônibus",
+   "name": "Ponto de ônibus Riverside",
    "type": "bus_stop",
    "district": "pobre"
   },
@@ -870,7 +1706,7 @@
   },
   {
    "id": "banco",
-   "name": "Banco Popular",
+   "name": "Banco Unity",
    "type": "bank",
    "district": "comercial",
    "offMap": false
@@ -884,56 +1720,56 @@
   },
   {
    "id": "faculdade",
-   "name": "Faculdade Horizonte",
+   "name": "Universidade Horizon",
    "type": "college",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "escritorio_adv",
-   "name": "Moraes & Associados Advocacia",
+   "name": "Advocacia Morgan & Reed",
    "type": "office_law",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "tech_company",
-   "name": "Nuvem Tecnologia",
+   "name": "Empresa de tecnologia Cloudnine",
    "type": "tech",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "transportadora",
-   "name": "Transportadora Rota Certa",
+   "name": "Transportadora RoadLine",
    "type": "transport",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "imobiliaria",
-   "name": "Imobiliária Novo Lar",
+   "name": "Imobiliária HomeKey",
    "type": "realestate",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "clinica_odonto",
-   "name": "Clínica Sorriso",
+   "name": "Clínica odontológica Bright Smile",
    "type": "clinic",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "loja_centro",
-   "name": "Magazine Central",
+   "name": "Loja de departamentos Central",
    "type": "shop",
    "district": "comercial",
    "offMap": false
   },
   {
    "id": "restaurante_centro",
-   "name": "Restaurante Sabor da Praça",
+   "name": "Restaurante Plaza Grill",
    "type": "restaurant",
    "district": "comercial",
    "offMap": false
@@ -949,143 +1785,589 @@
   },
   {
    "id": "farmacia",
-   "name": "Drogaria Vida",
+   "name": "Farmácia Lifeline",
    "type": "pharmacy",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "padaria",
-   "name": "Padaria Pão Quente",
+   "name": "Padaria Golden Crust",
    "type": "bakery",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "salao",
-   "name": "Salão Bela Vida",
+   "name": "Salão de beleza Belle",
    "type": "salon",
-   "district": "comercial",
-   "offMap": true
+   "district": "medio",
+   "offMap": false
   },
   {
    "id": "oficina",
-   "name": "Auto Mecânica Dois Irmãos",
+   "name": "Oficina mecânica Torque",
    "type": "garage",
-   "district": "comercial",
-   "offMap": true
+   "district": "pobre",
+   "offMap": false
   },
   {
    "id": "construtora",
-   "name": "Construtora Alicerce",
+   "name": "Construtora Keystone",
    "type": "construction",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "confeccao",
-   "name": "Confecção Linha Fina",
+   "name": "Confecção Fine Thread",
    "type": "garment",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "entregas",
-   "name": "Vai Rápido Entregas",
+   "name": "Entregas QuickRun",
    "type": "delivery",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "condominio",
-   "name": "Condomínio Jardim das Acácias",
+   "name": "Condomínio Golden Tower",
    "type": "condominium",
    "district": "nobre",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "seguranca_patrimonial",
-   "name": "Guardiã Segurança Patrimonial",
+   "name": "Segurança Guardian",
    "type": "security",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "contabilidade",
-   "name": "Contábil Exata",
+   "name": "Contabilidade Ledger",
    "type": "accounting",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "central_atendimento",
-   "name": "Alô Central de Atendimento",
+   "name": "Central de atendimento CallOne",
    "type": "callcenter",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "agencia",
-   "name": "Agência Lume Publicidade",
+   "name": "Agência de publicidade Lumen",
    "type": "agency",
    "district": "nobre",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "jornal",
-   "name": "Jornal Folha da Cidade",
+   "name": "Jornal City Herald",
    "type": "newsroom",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "casa_shows",
-   "name": "Casa de Shows Lua Cheia",
+   "name": "Casa de shows Full Moon",
    "type": "venue",
    "district": "comercial",
    "offMap": true
   },
   {
    "id": "posto_saude",
-   "name": "Posto de Saúde Vila Esperança",
+   "name": "Posto de saúde Riverside",
    "type": "health_post",
-   "district": "comercial",
-   "offMap": true
+   "district": "pobre",
+   "offMap": false
   },
   {
    "id": "creche",
-   "name": "Creche Municipal Pequenos Passos",
+   "name": "Creche Little Steps",
    "type": "daycare",
-   "district": "comercial",
-   "offMap": true
+   "district": "pobre",
+   "offMap": false
   },
   {
    "id": "prefeitura",
-   "name": "Prefeitura Municipal",
+   "name": "Prefeitura da Cidade",
    "type": "city_hall",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "batalhao",
-   "name": "Batalhão da Polícia Militar",
+   "name": "Delegacia de polícia Central",
    "type": "police",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
   },
   {
    "id": "bombeiros",
-   "name": "Quartel do Corpo de Bombeiros",
+   "name": "Quartel dos bombeiros",
    "type": "fire_station",
-   "district": "comercial",
-   "offMap": true
+   "district": "medio",
+   "offMap": false
   },
   {
    "id": "forum",
-   "name": "Fórum da Comarca",
+   "name": "Fórum da Cidade",
    "type": "courthouse",
    "district": "comercial",
-   "offMap": true
+   "offMap": false
+  },
+  {
+   "id": "casa_rv_4",
+   "name": "Casa para alugar na Rua do Rio",
+   "type": "home",
+   "district": "pobre",
+   "rent": 750,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "casa_rv_5",
+   "name": "Casa verde da Rua do Rio",
+   "type": "home",
+   "district": "pobre",
+   "rent": 700,
+   "comfort": 0.28
+  },
+  {
+   "id": "padaria_rv",
+   "name": "Padaria Sunrise",
+   "type": "bakery",
+   "district": "pobre"
+  },
+  {
+   "id": "farmacia_rv",
+   "name": "Farmácia GreenCross",
+   "type": "pharmacy",
+   "district": "pobre"
+  },
+  {
+   "id": "bar_rv",
+   "name": "Bar Blue Lantern",
+   "type": "bar",
+   "district": "pobre"
+  },
+  {
+   "id": "barbearia_rv",
+   "name": "Barbearia Sharp",
+   "type": "barber",
+   "district": "pobre"
+  },
+  {
+   "id": "academia_rv",
+   "name": "Academia Iron Box",
+   "type": "gym",
+   "district": "pobre"
+  },
+  {
+   "id": "lavanderia_rv",
+   "name": "Lavanderia Bubbles",
+   "type": "laundromat",
+   "district": "pobre"
+  },
+  {
+   "id": "hortifruti_rv",
+   "name": "Hortifrúti Green Basket",
+   "type": "greengrocer",
+   "district": "pobre"
+  },
+  {
+   "id": "acougue_rv",
+   "name": "Açougue Prime Cut",
+   "type": "butcher",
+   "district": "pobre"
+  },
+  {
+   "id": "centro_comunitario",
+   "name": "Centro comunitário Riverside",
+   "type": "community_center",
+   "district": "pobre"
+  },
+  {
+   "id": "quadra_rv",
+   "name": "Quadra Riverside",
+   "type": "sports_court",
+   "district": "pobre"
+  },
+  {
+   "id": "apto_centro",
+   "name": "Estúdio no Edifício Metro",
+   "type": "home",
+   "district": "comercial",
+   "rent": 950,
+   "comfort": 0.35,
+   "rentable": true
+  },
+  {
+   "id": "cinema",
+   "name": "Cinema Starlight",
+   "type": "cinema",
+   "district": "comercial"
+  },
+  {
+   "id": "agencia_postal",
+   "name": "Agência postal Central",
+   "type": "post_office",
+   "district": "comercial"
+  },
+  {
+   "id": "biblioteca",
+   "name": "Biblioteca Pública Central",
+   "type": "library",
+   "district": "comercial"
+  },
+  {
+   "id": "museu",
+   "name": "Museu da Cidade",
+   "type": "museum",
+   "district": "comercial"
+  },
+  {
+   "id": "teatro",
+   "name": "Teatro Aurora",
+   "type": "theater",
+   "district": "comercial"
+  },
+  {
+   "id": "hotel",
+   "name": "Hotel Grand Meridian",
+   "type": "hotel",
+   "district": "comercial"
+  },
+  {
+   "id": "coworking",
+   "name": "Coworking Hive",
+   "type": "coworking",
+   "district": "comercial"
+  },
+  {
+   "id": "boate",
+   "name": "Boate Neon",
+   "type": "nightclub",
+   "district": "comercial"
+  },
+  {
+   "id": "cafe_centro",
+   "name": "Café Bean & Leaf",
+   "type": "cafe",
+   "district": "comercial"
+  },
+  {
+   "id": "livraria",
+   "name": "Livraria Chapter One",
+   "type": "bookstore",
+   "district": "comercial"
+  },
+  {
+   "id": "papelaria",
+   "name": "Papelaria Inkwell",
+   "type": "stationery",
+   "district": "comercial"
+  },
+  {
+   "id": "eletronicos",
+   "name": "Loja de eletrônicos Volt",
+   "type": "electronics_store",
+   "district": "comercial"
+  },
+  {
+   "id": "loja_roupas",
+   "name": "Loja de roupas Urban Thread",
+   "type": "clothing_store",
+   "district": "comercial"
+  },
+  {
+   "id": "posto_combustivel",
+   "name": "Posto de combustível Rapid",
+   "type": "gas_station",
+   "district": "comercial"
+  },
+  {
+   "id": "conveniencia",
+   "name": "Conveniência QuickStop",
+   "type": "convenience",
+   "district": "comercial"
+  },
+  {
+   "id": "bus_stop_mg",
+   "name": "Ponto de ônibus Maple Grove",
+   "type": "bus_stop",
+   "district": "medio"
+  },
+  {
+   "id": "casa_mg_1",
+   "name": "Casa para alugar na Alameda Maple",
+   "type": "home",
+   "district": "medio",
+   "rent": 1400,
+   "comfort": 0.5,
+   "rentable": true
+  },
+  {
+   "id": "casa_mg_2",
+   "name": "Sobrado para alugar na Alameda Cedar",
+   "type": "home",
+   "district": "medio",
+   "rent": 1650,
+   "comfort": 0.58,
+   "rentable": true
+  },
+  {
+   "id": "casa_mg_3",
+   "name": "Casa da Alameda Cedar",
+   "type": "home",
+   "district": "medio",
+   "rent": 1500,
+   "comfort": 0.52
+  },
+  {
+   "id": "apto_mg_1",
+   "name": "Apartamento para alugar no Edifício Birch",
+   "type": "home",
+   "district": "medio",
+   "rent": 1150,
+   "comfort": 0.45,
+   "rentable": true
+  },
+  {
+   "id": "apto_mg_2",
+   "name": "Apartamento do Edifício Aspen",
+   "type": "home",
+   "district": "medio",
+   "rent": 1100,
+   "comfort": 0.44
+  },
+  {
+   "id": "supermercado_mg",
+   "name": "Supermercado Harvest",
+   "type": "supermarket",
+   "district": "medio"
+  },
+  {
+   "id": "padaria_mg",
+   "name": "Padaria Maple",
+   "type": "bakery",
+   "district": "medio"
+  },
+  {
+   "id": "farmacia_mg",
+   "name": "Farmácia Willow",
+   "type": "pharmacy",
+   "district": "medio"
+  },
+  {
+   "id": "bar_mg",
+   "name": "Bar The Oak",
+   "type": "bar",
+   "district": "medio"
+  },
+  {
+   "id": "cafe_mg",
+   "name": "Café Maple Leaf",
+   "type": "cafe",
+   "district": "medio"
+  },
+  {
+   "id": "pizzaria_mg",
+   "name": "Pizzaria Bella Napoli",
+   "type": "pizzeria",
+   "district": "medio"
+  },
+  {
+   "id": "sorveteria_mg",
+   "name": "Sorveteria Polar",
+   "type": "ice_cream",
+   "district": "medio"
+  },
+  {
+   "id": "academia_mg",
+   "name": "Academia Pulse",
+   "type": "gym",
+   "district": "medio"
+  },
+  {
+   "id": "petshop_mg",
+   "name": "Pet shop Happy Paws",
+   "type": "pet_shop",
+   "district": "medio"
+  },
+  {
+   "id": "veterinaria_mg",
+   "name": "Clínica veterinária Paws & Claws",
+   "type": "vet",
+   "district": "medio"
+  },
+  {
+   "id": "ferragens_mg",
+   "name": "Loja de ferragens Bolt",
+   "type": "hardware",
+   "district": "medio"
+  },
+  {
+   "id": "parque_mg",
+   "name": "Parque Maple",
+   "type": "park",
+   "district": "medio"
+  },
+  {
+   "id": "quadra_mg",
+   "name": "Quadra Maple Grove",
+   "type": "sports_court",
+   "district": "medio"
+  },
+  {
+   "id": "bus_stop_gh",
+   "name": "Ponto de ônibus Golden Hills",
+   "type": "bus_stop",
+   "district": "nobre"
+  },
+  {
+   "id": "apto_gh_1",
+   "name": "Apartamento para alugar no Edifício Skyline",
+   "type": "home",
+   "district": "nobre",
+   "rent": 3200,
+   "comfort": 0.75,
+   "rentable": true
+  },
+  {
+   "id": "cobertura_gh",
+   "name": "Cobertura para alugar no Edifício Summit",
+   "type": "home",
+   "district": "nobre",
+   "rent": 5500,
+   "comfort": 0.92,
+   "rentable": true
+  },
+  {
+   "id": "casa_gh_1",
+   "name": "Mansão para alugar na Avenida Golden",
+   "type": "home",
+   "district": "nobre",
+   "rent": 7000,
+   "comfort": 1.0,
+   "rentable": true
+  },
+  {
+   "id": "apto_gh_2",
+   "name": "Apartamento do Edifício Crown",
+   "type": "home",
+   "district": "nobre",
+   "rent": 2800,
+   "comfort": 0.72
+  },
+  {
+   "id": "shopping",
+   "name": "Shopping Golden Hills",
+   "type": "mall",
+   "district": "nobre"
+  },
+  {
+   "id": "parque_gh",
+   "name": "Parque Golden Lake",
+   "type": "park",
+   "district": "nobre"
+  },
+  {
+   "id": "escola_particular",
+   "name": "Escola particular Westbrook",
+   "type": "private_school",
+   "district": "nobre"
+  },
+  {
+   "id": "clube",
+   "name": "Clube aquático Blue Wave",
+   "type": "pool_club",
+   "district": "nobre"
+  },
+  {
+   "id": "restaurante_gh_1",
+   "name": "Restaurante Le Jardin",
+   "type": "restaurant",
+   "district": "nobre"
+  },
+  {
+   "id": "restaurante_gh_2",
+   "name": "Restaurante Sakura",
+   "type": "restaurant",
+   "district": "nobre"
+  },
+  {
+   "id": "cafe_gh",
+   "name": "Café Aroma",
+   "type": "cafe",
+   "district": "nobre"
+  },
+  {
+   "id": "academia_gh",
+   "name": "Academia Elite Fitness",
+   "type": "gym",
+   "district": "nobre"
+  },
+  {
+   "id": "spa_gh",
+   "name": "Spa Serenity",
+   "type": "spa",
+   "district": "nobre"
+  },
+  {
+   "id": "padaria_gh",
+   "name": "Padaria Artisan",
+   "type": "bakery",
+   "district": "nobre"
+  },
+  {
+   "id": "farmacia_gh",
+   "name": "Farmácia Golden Care",
+   "type": "pharmacy",
+   "district": "nobre"
+  },
+  {
+   "id": "bar_gh",
+   "name": "Bar Vintage",
+   "type": "bar",
+   "district": "nobre"
+  },
+  {
+   "id": "barbearia_gh",
+   "name": "Barbearia Gentleman",
+   "type": "barber",
+   "district": "nobre"
+  },
+  {
+   "id": "supermercado_gh",
+   "name": "Supermercado Gourmet Market",
+   "type": "supermarket",
+   "district": "nobre"
+  },
+  {
+   "id": "brinquedos_gh",
+   "name": "Loja de brinquedos Kiddo",
+   "type": "toy_store",
+   "district": "nobre"
+  },
+  {
+   "id": "moveis_gh",
+   "name": "Loja de móveis Nordic Home",
+   "type": "furniture_store",
+   "district": "nobre"
+  },
+  {
+   "id": "concessionaria",
+   "name": "Concessionária Prestige",
+   "type": "car_dealer",
+   "district": "nobre"
   }
  ]
 }

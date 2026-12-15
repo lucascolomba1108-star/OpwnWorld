@@ -8,7 +8,7 @@ namespace OpwnWorld.Sim
     /// plants and pets) that decay a little every day and are lifted by chores. Neglect has consequences for the
     /// player's needs, family and visitors; a tidy home gives a small, real benefit.
     /// While the player lives the routine automatically, <see cref="Autopilot"/> spends part of the free time on the
-    /// chore that needs it most, according to discipline and available time, so months can be skipped without the home
+    /// chore that needs it most, according to discipline and available time, so long stretches can be skipped without the home
     /// (or the player) falling apart. Other members of the household do their share every day.
     /// </summary>
     public class HouseholdSystem

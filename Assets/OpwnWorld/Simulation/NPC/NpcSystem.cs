@@ -5,7 +5,8 @@ namespace OpwnWorld.Sim
 {
     /// <summary>
     /// Society simulation. NPCs are never physically simulated when out of sight: their lives advance once per season
-    /// (three monthly life steps, so births, jobs, romances and deaths keep their per-YEAR rates) through data (jobs, promotions, couples, births, retirement, death), and their whereabouts at any moment are
+    /// in three monthly life steps (so jobs, promotions, couples, births, retirement and deaths keep their per-YEAR
+    /// rates) through data, and their whereabouts at any moment are
     /// derived from a schedule function so the visual layer can show only those who are nearby.
     /// The class is split by concern: this file holds the life events, NpcSchedule the daily plans,
     /// NpcMinds mood/goals/reactions to the player, NpcSocial the ties between NPCs and NpcEconomy their spending.

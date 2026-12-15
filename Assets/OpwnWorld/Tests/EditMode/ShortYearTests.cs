@@ -205,6 +205,55 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
+        public void FiveFriendsKeptWithOneContactAWeekEachAndNeglectCools()
+        {
+            var sim = Adult(9);
+            var p = sim.Player;
+            var friends = new List<CharacterState>();
+            CharacterState neglected = null;
+            foreach (var c in sim.state.characters)
+            {
+                if (c == p || !c.alive || c.householdId == p.householdId || c.AgeYears(sim.Today) < 18) continue;
+                if (friends.Count < 5) friends.Add(c);
+                else if (neglected == null) neglected = c;
+            }
+            Assert.AreEqual(5, friends.Count);
+            Assert.IsNotNull(neglected);
+            foreach (var f in friends) sim.relationships.Link(p, f, RelationKind.Friend, RelationKind.Friend, 60);
+            sim.relationships.Link(p, neglected, RelationKind.Friend, RelationKind.Friend, 60);
+
+            // Three years; each friend gets one modest chat a week, on a different weekday.
+            for (int day = 0; day < 3 * GameCalendar.DaysPerYear; day++)
+            {
+                int weekday = GameCalendar.Weekday(sim.Today);
+                if (weekday < friends.Count)
+                {
+                    var r = p.GetRelationship(friends[weekday].id);
+                    float before = r.affinity;
+                    sim.relationships.Converse(friends[weekday], 2f);
+                    Assert.LessOrEqual(r.affinity - before, 5f, "a single chat moves a bond by a few points at most");
+                }
+                TestSupport.LiveDays(sim, 1);
+                if (sim.state.meta.gameOver) break;
+            }
+            foreach (var f in friends)
+            {
+                var r = p.GetRelationship(f.id);
+                if (!f.alive) continue;
+                Assert.GreaterOrEqual(r.affinity, 55f, f.firstName + " is still a friend");
+                Assert.IsTrue(r.kind == RelationKind.Friend || r.kind == RelationKind.BestFriend, f.firstName + ": " + r.kind);
+            }
+            // Neglect: a friend without any contact (not even passing ones) cools down week after week.
+            var lost = p.GetRelationship(neglected.id);
+            lost.affinity = 60f;
+            lost.kind = RelationKind.Friend;
+            lost.lastDay = sim.Today;
+            for (int week = 1; week <= 10; week++) sim.relationships.WeekTick(sim.Today + week * GameCalendar.DaysPerWeek);
+            Assert.Less(lost.affinity, 45f, "ten weeks without contact");
+            Assert.Greater(lost.affinity, 20f, "but not wiped out at once");
+        }
+
+        [Test]
         public void ASaveFromTheLongYearIsRejected()
         {
             var sim = TestSupport.NewGame();

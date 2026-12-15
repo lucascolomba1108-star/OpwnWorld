@@ -282,6 +282,11 @@ namespace OpwnWorld.Game
                 case "parking": return Theme.Hex("#C9CED4");
                 case "dirt": return Theme.Hex("#D8C3A0");
                 case "yard": return Theme.Hex("#A9D39B");
+                case "lawn": return Theme.Hex("#9ED08C");
+                case "path": return Theme.Hex("#E2D3B3");
+                case "court": return Theme.Hex("#5E9C84");
+                case "water": return Theme.Hex("#8CC7D8");
+                case "pool": return Theme.Hex("#7FD3E8");
                 default: return Theme.Hex("#BFE0B0");
             }
         }
@@ -338,13 +343,13 @@ namespace OpwnWorld.Game
             {
                 var rt = Box(area, a.placeId, a.x, a.z, a.w, a.d, scale, Theme.WithAlpha(Theme.Accent, 0.12f), Theme.RadiusSmall);
                 MakeTappable(rt, a.placeId);
-                PlaceName(rt, a.placeId, Theme.Ink);
+                PlaceName(rt, a.placeId, Theme.Ink, scale);
             }
             foreach (var b in layout.buildings)
             {
                 var rt = Box(area, b.placeId, b.x, b.z, b.w, b.d, scale, Theme.Hex(b.roof), Theme.RadiusSmall);
                 MakeTappable(rt, b.placeId);
-                PlaceName(rt, b.placeId, Theme.White);
+                PlaceName(rt, b.placeId, Theme.White, scale);
             }
 
             if (here && game.Player != null)
@@ -380,10 +385,12 @@ namespace OpwnWorld.Game
             if (sim.world.IsOnMap(stop)) Ui.ListButton(list, "Ir ao ponto de ônibus", sim.travel.DistrictName(current), true, () => Go(stop));
         }
 
-        void PlaceName(RectTransform box, string placeId, Color color)
+        void PlaceName(RectTransform box, string placeId, Color color, float scale)
         {
             string name = game.Sim.content.places.TryGetValue(placeId, out var def) ? def.name : placeId;
-            var label = Ui.Label(box, name, 20, color, TextAnchor.MiddleCenter, true);
+            // Larger districts are drawn at a smaller scale: shrink the labels with them so names still fit their boxes.
+            int size = Mathf.Clamp(Mathf.RoundToInt(scale * 1.1f), 12, 20);
+            var label = Ui.Label(box, name, size, color, TextAnchor.MiddleCenter, true);
             Ui.Stretch(label.rectTransform, 2f, 2f, 2f, 2f);
             label.verticalOverflow = VerticalWrapMode.Truncate;
         }

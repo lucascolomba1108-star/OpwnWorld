@@ -3320,35 +3320,21 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 26.5,
+     "x": 44.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 38.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 62.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 74.5,
+     "x": 72.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
@@ -3362,35 +3348,21 @@
     },
     {
      "type": "lamp",
-     "x": 98.5,
+     "x": 100.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 26.5,
+     "x": 44.5,
      "z": 20.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 38.5,
-     "z": 20.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 62.5,
-     "z": 20.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 74.5,
+     "x": 72.5,
      "z": 20.5,
      "rot": 0,
      "solid": false
@@ -3404,7 +3376,7 @@
     },
     {
      "type": "lamp",
-     "x": 98.5,
+     "x": 100.5,
      "z": 20.5,
      "rot": 0,
      "solid": false
@@ -3418,28 +3390,21 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 26.5,
+     "x": 44.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 62.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 74.5,
+     "x": 72.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
@@ -3453,71 +3418,8 @@
     },
     {
      "type": "lamp",
-     "x": 98.5,
+     "x": 100.5,
      "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 2.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 14.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 26.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 38.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 50.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 62.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 74.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 86.5,
-     "z": 45.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 98.5,
-     "z": 45.5,
      "rot": 0,
      "solid": false
     },
@@ -3530,42 +3432,21 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 26.5,
+     "x": 44.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 38.5,
-     "z": 50.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 50.5,
-     "z": 50.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 62.5,
-     "z": 50.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 74.5,
+     "x": 72.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
@@ -3579,7 +3460,7 @@
     },
     {
      "type": "lamp",
-     "x": 98.5,
+     "x": 100.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
@@ -8389,21 +8270,7 @@
     },
     {
      "type": "car",
-     "x": 46.75,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "car",
      "x": 54.25,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "car",
-     "x": 56.75,
      "z": 27.5,
      "rot": 0,
      "solid": true
@@ -8417,29 +8284,8 @@
     },
     {
      "type": "car",
-     "x": 127.5,
-     "z": 58.0,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "car",
      "x": 20.5,
      "z": 5.5,
-     "rot": 90,
-     "solid": true
-    },
-    {
-     "type": "car",
-     "x": 45.5,
-     "z": 9.5,
-     "rot": 90,
-     "solid": true
-    },
-    {
-     "type": "car",
-     "x": 16.5,
-     "z": 33.0,
      "rot": 90,
      "solid": true
     },
@@ -8459,22 +8305,8 @@
     },
     {
      "type": "car",
-     "x": 118.5,
-     "z": 5.5,
-     "rot": 90,
-     "solid": true
-    },
-    {
-     "type": "car",
      "x": 100.5,
      "z": 52.0,
-     "rot": 90,
-     "solid": true
-    },
-    {
-     "type": "car",
-     "x": 75.5,
-     "z": 33.5,
      "rot": 90,
      "solid": true
     },
@@ -8512,91 +8344,49 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 18.5,
      "z": 13.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 36.5,
-     "z": 30.5,
+     "x": 63.5,
+     "z": 13.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 47.5,
-     "z": 30.5,
+     "x": 93.5,
+     "z": 13.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 58.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 80.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 91.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 102.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 124.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 135.5,
-     "z": 30.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 102.5,
+     "x": 63.5,
      "z": 37.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 113.5,
+     "x": 93.5,
+     "z": 37.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 108.5,
+     "z": 37.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 138.5,
      "z": 37.5,
      "rot": 0,
      "solid": false
@@ -8604,181 +8394,62 @@
     {
      "type": "lamp",
      "x": 3.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 14.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 25.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 36.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 47.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 58.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 80.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 91.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 102.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 124.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 135.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 3.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 18.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 25.5,
+     "x": 48.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 36.5,
+     "x": 63.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 47.5,
+     "x": 78.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 58.5,
+     "x": 93.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 69.5,
+     "x": 108.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 80.5,
+     "x": 123.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 91.5,
-     "z": 55.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 102.5,
-     "z": 55.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 55.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 124.5,
-     "z": 55.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 135.5,
+     "x": 138.5,
      "z": 55.5,
      "rot": 0,
      "solid": false
@@ -8793,173 +8464,33 @@
     {
      "type": "lamp",
      "x": 29.5,
-     "z": 27.5,
+     "z": 31.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
      "x": 29.5,
-     "z": 39.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 29.5,
-     "z": 63.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 29.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 35.5,
-     "z": 15.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 35.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 35.5,
-     "z": 39.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 35.5,
-     "z": 63.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 35.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 15.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 39.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 63.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 15.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 39.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 63.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 99.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 99.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 1.5,
      "z": 47.5,
      "rot": 0,
-     "solid": true
+     "solid": false
     },
     {
-     "type": "tree",
+     "type": "lamp",
+     "x": 29.5,
+     "z": 63.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 69.5,
+     "z": 31.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
      "x": 71.5,
      "z": 27.5,
      "rot": 0,
@@ -8967,36 +8498,22 @@
     },
     {
      "type": "bush",
-     "x": 74.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 76.5,
-     "z": 26.5,
+     "z": 28.5,
      "rot": 0,
      "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 79.5,
+     "z": 26.5,
+     "rot": 0,
+     "solid": false
     },
     {
      "type": "tree",
-     "x": 80.5,
+     "x": 83.5,
      "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 82.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 85.5,
-     "z": 26.5,
      "rot": 0,
      "solid": true
     },
@@ -9008,72 +8525,16 @@
      "solid": false
     },
     {
-     "type": "flower",
-     "x": 71.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 85.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "tree",
-     "x": 88.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 101.5,
+     "x": 102.5,
      "z": 28.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 103.5,
-     "z": 28.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 106.5,
-     "z": 28.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 110.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 115.5,
-     "z": 28.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 119.5,
-     "z": 27.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 121.5,
-     "z": 27.5,
+     "x": 120.5,
+     "z": 29.5,
      "rot": 0,
      "solid": true
     },
@@ -9085,452 +8546,172 @@
      "solid": true
     },
     {
-     "type": "bush",
-     "x": 130.5,
-     "z": 28.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "tree",
-     "x": 133.5,
+     "x": 128.5,
      "z": 27.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 139.5,
+     "type": "bush",
+     "x": 132.5,
      "z": 28.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 143.5,
+     "x": 142.5,
      "z": 28.5,
      "rot": 0,
      "solid": true
     },
     {
+     "type": "tree",
+     "x": 105.5,
+     "z": 47.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 110.5,
+     "z": 47.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
      "type": "bush",
-     "x": 116.5,
+     "x": 117.5,
      "z": 47.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "flower",
-     "x": 128.5,
-     "z": 47.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 131.5,
-     "z": 47.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 133.5,
-     "z": 47.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 137.5,
-     "z": 47.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 1.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 4.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 10.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 13.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 21.5,
+     "type": "bush",
+     "x": 14.5,
      "z": 70.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "bush",
-     "x": 24.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 27.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 0.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 3.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 12.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "flower",
-     "x": 15.5,
-     "z": 74.5,
+     "x": 2.5,
+     "z": 76.5,
      "rot": 0,
      "solid": false
     },
     {
-     "type": "tree",
-     "x": 19.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "bush",
-     "x": 24.5,
-     "z": 73.5,
+     "x": 5.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
      "x": 10.5,
-     "z": 76.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
-     "x": 13.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
      "x": 16.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 18.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 22.5,
-     "z": 77.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "flower",
+     "type": "tree",
      "x": 24.5,
-     "z": 77.5,
+     "z": 74.5,
      "rot": 0,
-     "solid": false
+     "solid": true
     },
     {
      "type": "bush",
-     "x": 27.5,
-     "z": 76.5,
+     "x": 37.5,
+     "z": 72.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 44.5,
+     "z": 72.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 49.5,
+     "z": 72.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 53.5,
+     "z": 71.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
      "x": 36.5,
-     "z": 71.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
-     "x": 39.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 42.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 46.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
      "x": 48.5,
-     "z": 71.5,
+     "z": 76.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "flower",
-     "x": 51.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 54.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 58.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 42.5,
      "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 45.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 48.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 55.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 39.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 42.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 51.5,
-     "z": 76.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "bush",
-     "x": 54.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 57.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 60.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 71.5,
      "z": 67.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 73.5,
-     "z": 68.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 77.5,
-     "z": 67.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 80.5,
-     "z": 68.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 82.5,
-     "z": 67.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 86.5,
-     "z": 67.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 89.5,
-     "z": 67.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 91.5,
-     "z": 67.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 70.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 73.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 77.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 79.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 83.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 85.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 89.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 91.5,
-     "z": 71.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
      "x": 74.5,
-     "z": 74.5,
+     "z": 67.5,
      "rot": 0,
      "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 82.5,
+     "z": 67.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 88.5,
+     "z": 67.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 75.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
     },
     {
      "type": "bush",
@@ -9540,123 +8721,39 @@
      "solid": true
     },
     {
+     "type": "bush",
+     "x": 86.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 90.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
      "type": "flower",
      "x": 82.5,
-     "z": 73.5,
+     "z": 77.5,
      "rot": 0,
      "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 85.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 88.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
     },
     {
      "type": "bush",
-     "x": 71.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 73.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 76.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 79.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 82.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 85.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 88.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 91.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 100.5,
      "z": 70.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "flower",
-     "x": 104.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 107.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 109.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
      "type": "tree",
      "x": 112.5,
      "z": 70.5,
      "rot": 0,
      "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 118.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
     },
     {
      "type": "flower",
@@ -9673,240 +8770,107 @@
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 127.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "bush",
-     "x": 131.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 133.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 136.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 139.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 143.5,
-     "z": 70.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 101.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 104.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 106.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "tree",
-     "x": 110.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 112.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 119.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 122.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 127.5,
-     "z": 73.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 137.5,
-     "z": 73.5,
+     "z": 70.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "flower",
-     "x": 103.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
+     "type": "bush",
      "x": 106.5,
-     "z": 77.5,
+     "z": 75.5,
      "rot": 0,
-     "solid": false
+     "solid": true
     },
     {
-     "type": "tree",
-     "x": 112.5,
+     "type": "bush",
+     "x": 109.5,
      "z": 76.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "flower",
-     "x": 115.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 118.5,
+     "x": 113.5,
      "z": 76.5,
      "rot": 0,
      "solid": false
     },
     {
-     "type": "tree",
-     "x": 124.5,
-     "z": 76.5,
+     "type": "bush",
+     "x": 116.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 128.5,
-     "z": 77.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 131.5,
-     "z": 77.5,
+     "x": 121.5,
+     "z": 74.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
+     "x": 126.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
      "x": 133.5,
-     "z": 77.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 136.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 140.5,
-     "z": 76.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
+     "type": "flower",
      "x": 142.5,
-     "z": 77.5,
+     "z": 76.5,
      "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 61.5,
-     "z": 18.5,
-     "rot": 0,
-     "solid": true
+     "solid": false
     },
     {
      "type": "bush",
      "x": 60.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 119.5,
-     "z": 22.5,
+     "z": 28.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "flower",
-     "x": 123.5,
+     "x": 118.5,
      "z": 23.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "tree",
+     "x": 122.5,
+     "z": 24.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
      "x": 129.5,
      "z": 22.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "bush",
-     "x": 126.5,
-     "z": 25.5,
+     "type": "tree",
+     "x": 117.5,
+     "z": 28.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 128.5,
-     "z": 25.5,
+     "x": 130.5,
+     "z": 26.5,
      "rot": 0,
      "solid": true
     }
@@ -12894,106 +11858,50 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 25.5,
+     "x": 29.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 36.5,
+     "x": 42.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 58.5,
+     "x": 55.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 69.5,
+     "x": 68.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 80.5,
+     "x": 81.5,
      "z": 8.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 91.5,
+     "x": 94.5,
      "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 3.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 14.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 25.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 36.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 58.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 80.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 91.5,
-     "z": 21.5,
      "rot": 0,
      "solid": false
     },
@@ -13006,99 +11914,50 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 25.5,
+     "x": 29.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 36.5,
+     "x": 42.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 58.5,
+     "x": 55.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 69.5,
+     "x": 68.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 80.5,
+     "x": 81.5,
      "z": 27.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 91.5,
+     "x": 94.5,
      "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 14.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 25.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 36.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 58.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 69.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 80.5,
-     "z": 44.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 91.5,
-     "z": 44.5,
      "rot": 0,
      "solid": false
     },
@@ -13111,42 +11970,42 @@
     },
     {
      "type": "lamp",
-     "x": 14.5,
+     "x": 16.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 25.5,
+     "x": 29.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 36.5,
+     "x": 42.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 58.5,
+     "x": 55.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 69.5,
+     "x": 68.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 91.5,
+     "x": 94.5,
      "z": 50.5,
      "rot": 0,
      "solid": false
@@ -17556,23 +16415,9 @@
     },
     {
      "type": "car",
-     "x": 100.5,
-     "z": 7.0,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "car",
      "x": 60.5,
      "z": 32.5,
      "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "car",
-     "x": 110.5,
-     "z": 33.5,
-     "rot": 180,
      "solid": true
     },
     {
@@ -17585,195 +16430,34 @@
     {
      "type": "lamp",
      "x": 3.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 13.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 23.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 33.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 43.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 73.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 83.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 103.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 8.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 3.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 13.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 23.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 33.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 43.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 73.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 83.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 103.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 29.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 3.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 13.5,
+     "x": 17.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 23.5,
+     "x": 31.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 33.5,
+     "x": 45.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 43.5,
-     "z": 35.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
+     "x": 59.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
@@ -17787,71 +16471,22 @@
     },
     {
      "type": "lamp",
-     "x": 83.5,
+     "x": 87.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 93.5,
+     "x": 101.5,
      "z": 35.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 103.5,
+     "x": 115.5,
      "z": 35.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 35.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
-     "z": 53.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 73.5,
-     "z": 53.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 83.5,
-     "z": 53.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 93.5,
-     "z": 53.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 103.5,
-     "z": 53.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
-     "z": 53.5,
      "rot": 0,
      "solid": false
     },
@@ -17864,35 +16499,28 @@
     },
     {
      "type": "lamp",
-     "x": 13.5,
+     "x": 17.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 23.5,
+     "x": 31.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 33.5,
+     "x": 45.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 43.5,
-     "z": 59.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 63.5,
+     "x": 59.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
@@ -17906,28 +16534,21 @@
     },
     {
      "type": "lamp",
-     "x": 83.5,
+     "x": 87.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 93.5,
+     "x": 101.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
     },
     {
      "type": "lamp",
-     "x": 103.5,
-     "z": 59.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "lamp",
-     "x": 113.5,
+     "x": 115.5,
      "z": 59.5,
      "rot": 0,
      "solid": false
@@ -17935,16 +16556,9 @@
     {
      "type": "flower",
      "x": 0.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 4.5,
      "z": 27.5,
      "rot": 0,
-     "solid": true
+     "solid": false
     },
     {
      "type": "bush",
@@ -17955,49 +16569,7 @@
     },
     {
      "type": "bush",
-     "x": 21.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 30.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 33.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 37.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 40.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 42.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 46.5,
+     "x": 28.5,
      "z": 27.5,
      "rot": 0,
      "solid": true
@@ -18005,30 +16577,23 @@
     {
      "type": "bush",
      "x": 57.5,
-     "z": 24.5,
+     "z": 25.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 59.5,
-     "z": 24.5,
+     "type": "bush",
+     "x": 64.5,
+     "z": 25.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 74.5,
-     "z": 24.5,
+     "type": "bush",
+     "x": 73.5,
+     "z": 25.5,
      "rot": 0,
      "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 78.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": false
     },
     {
      "type": "tree",
@@ -18039,94 +16604,45 @@
     },
     {
      "type": "bush",
-     "x": 90.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 92.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 95.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 99.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 101.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 110.5,
+     "x": 84.5,
      "z": 23.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 113.5,
-     "z": 24.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 57.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 59.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 63.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 69.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 72.5,
-     "z": 26.5,
+     "x": 90.5,
+     "z": 23.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "flower",
-     "x": 74.5,
-     "z": 27.5,
+     "x": 92.5,
+     "z": 25.5,
      "rot": 0,
      "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 97.5,
+     "z": 24.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 114.5,
+     "z": 23.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 73.5,
+     "z": 27.5,
+     "rot": 0,
+     "solid": true
     },
     {
      "type": "bush",
@@ -18136,78 +16652,8 @@
      "solid": true
     },
     {
-     "type": "flower",
-     "x": 81.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 84.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 86.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
      "type": "tree",
-     "x": 89.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 93.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 95.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 99.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 102.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 105.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 111.5,
-     "z": 27.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 114.5,
+     "x": 85.5,
      "z": 27.5,
      "rot": 0,
      "solid": true
@@ -18215,42 +16661,14 @@
     {
      "type": "bush",
      "x": 116.5,
-     "z": 26.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 103.5,
      "z": 21.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 114.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 118.5,
-     "z": 21.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 59.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
      "x": 66.5,
-     "z": 49.5,
+     "z": 50.5,
      "rot": 0,
      "solid": true
     },
@@ -18262,39 +16680,25 @@
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 83.5,
+     "type": "bush",
+     "x": 86.5,
      "z": 49.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 88.5,
+     "z": 48.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 86.5,
-     "z": 48.5,
+     "x": 94.5,
+     "z": 50.5,
      "rot": 0,
      "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 90.5,
-     "z": 48.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 93.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 98.5,
-     "z": 48.5,
-     "rot": 0,
-     "solid": false
     },
     {
      "type": "flower",
@@ -18304,92 +16708,64 @@
      "solid": false
     },
     {
-     "type": "bush",
+     "type": "flower",
      "x": 104.5,
-     "z": 49.5,
+     "z": 50.5,
      "rot": 0,
-     "solid": true
+     "solid": false
     },
     {
-     "type": "tree",
-     "x": 108.5,
+     "type": "bush",
+     "x": 110.5,
      "z": 48.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 110.5,
-     "z": 49.5,
+     "type": "flower",
+     "x": 118.5,
+     "z": 50.5,
      "rot": 0,
-     "solid": true
+     "solid": false
     },
     {
      "type": "tree",
-     "x": 117.5,
-     "z": 49.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 63.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 66.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 72.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 81.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 89.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 111.5,
-     "z": 51.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 9.5,
+     "x": 12.5,
      "z": 73.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 39.5,
+     "type": "bush",
+     "x": 16.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 25.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 30.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 33.5,
      "z": 72.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 43.5,
+     "x": 40.5,
      "z": 73.5,
      "rot": 0,
      "solid": true
@@ -18402,242 +16778,74 @@
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 7.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 12.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 16.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 19.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 57.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 59.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 62.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 65.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 68.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "flower",
-     "x": 71.5,
+     "x": 58.5,
      "z": 72.5,
      "rot": 0,
      "solid": false
     },
     {
-     "type": "tree",
-     "x": 74.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 78.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 80.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 84.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 87.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 90.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 95.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 98.5,
-     "z": 71.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 102.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 119.5,
-     "z": 72.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "bush",
-     "x": 59.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
      "type": "bush",
      "x": 62.5,
-     "z": 74.5,
+     "z": 71.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
      "x": 66.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 68.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "bush",
-     "x": 72.5,
-     "z": 75.5,
+     "z": 71.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "bush",
-     "x": 75.5,
-     "z": 74.5,
+     "x": 73.5,
+     "z": 72.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 81.5,
+     "z": 73.5,
      "rot": 0,
      "solid": true
     },
     {
      "type": "tree",
-     "x": 77.5,
-     "z": 75.5,
+     "x": 90.5,
+     "z": 72.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "bush",
+     "type": "flower",
+     "x": 64.5,
+     "z": 75.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
      "x": 80.5,
-     "z": 74.5,
+     "z": 75.5,
      "rot": 0,
      "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 84.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": false
     },
     {
      "type": "bush",
-     "x": 87.5,
+     "x": 116.5,
      "z": 75.5,
      "rot": 0,
      "solid": true
     },
     {
-     "type": "tree",
-     "x": 93.5,
-     "z": 74.5,
+     "type": "bush",
+     "x": 118.5,
+     "z": 66.5,
      "rot": 0,
      "solid": true
-    },
-    {
-     "type": "tree",
-     "x": 96.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": true
-    },
-    {
-     "type": "flower",
-     "x": 99.5,
-     "z": 74.5,
-     "rot": 0,
-     "solid": false
-    },
-    {
-     "type": "flower",
-     "x": 105.5,
-     "z": 75.5,
-     "rot": 0,
-     "solid": false
     }
    ],
    "spawnX": 43.5,

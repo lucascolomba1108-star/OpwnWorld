@@ -4709,6 +4709,92 @@
      ]
     }
    ]
+  },
+  {
+   "id": "arrest",
+   "title": "Na delegacia",
+   "text": "{arrest} A acusação: {charges}. Pelo que há no inquérito, a pena fica em torno de {days} dias. O delegado espera o que você tem a dizer.",
+   "context": "arrest",
+   "conditions": [
+    {
+     "type": "crime",
+     "key": "warrant",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Chamar um advogado ({lawyer})",
+     "result": "{outcome}",
+     "conditions": [
+      {
+       "type": "crime",
+       "key": "canLawyer",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "crime",
+       "key": "lawyer",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "label": "Oferecer {bribe} para o caso sumir",
+     "result": "{outcome}",
+     "conditions": [
+      {
+       "type": "crime",
+       "key": "canBribe",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "crime",
+       "key": "bribe",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "label": "Entregar a facção em troca de um acordo",
+     "result": "{outcome}",
+     "conditions": [
+      {
+       "type": "crime",
+       "key": "member",
+       "value": 1
+      }
+     ],
+     "effects": [
+      {
+       "type": "crime",
+       "key": "inform",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "label": "Ficar em silêncio e cumprir a pena",
+     "result": "{outcome}",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "crime",
+       "key": "serve",
+       "value": 0
+      }
+     ]
+    }
+   ],
+   "weightKey": "",
+   "weightInvert": false,
+   "npcRole": ""
   }
  ]
 }

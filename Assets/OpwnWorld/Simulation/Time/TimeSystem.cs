@@ -18,18 +18,29 @@ namespace OpwnWorld.Sim
         public void Advance(int minutes, ActivityDef activity = null)
         {
             var st = sim.state;
-            while (minutes > 0 && !st.meta.gameOver)
+            depth++;
+            try
             {
-                long day = GameCalendar.DayIndex(st.clock);
-                long dayEnd = (day + 1) * GameCalendar.MinutesPerDay;
-                int step = (int)Math.Min(minutes, dayEnd - st.clock);
-                sim.needs.ApplyTime(sim.Player, step, activity);
-                st.clock += step;
-                minutes -= step;
-                if (st.clock == dayEnd) DayEnded(day);
+                while (minutes > 0 && !st.meta.gameOver)
+                {
+                    long day = GameCalendar.DayIndex(st.clock);
+                    long dayEnd = (day + 1) * GameCalendar.MinutesPerDay;
+                    int step = (int)Math.Min(minutes, dayEnd - st.clock);
+                    sim.needs.ApplyTime(sim.Player, step, activity);
+                    st.clock += step;
+                    minutes -= step;
+                    if (st.clock == dayEnd) DayEnded(day);
+                }
             }
+            finally { depth--; }
             sim.initiative.Tick();
+            // A prison sentence handed down while the clock was moving starts once it has stopped.
+            if (depth == 0) sim.crime.AfterAdvance();
         }
+
+        int depth;
+        /// <summary>True while the clock is being moved (day and week boundaries run inside it).</summary>
+        public bool Advancing => depth > 0;
 
         void DayEnded(long endedDay)
         {
@@ -44,6 +55,7 @@ namespace OpwnWorld.Sim
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
+            sim.crime.DayStart(newDay);
             sim.events.DailyRoll(newDay);
         }
 
@@ -65,6 +77,7 @@ namespace OpwnWorld.Sim
             sim.education.SeasonTick(newDay);
             sim.npcs.SeasonTick(newDay);
             sim.phone.SeasonTick(newDay);
+            sim.crime.SeasonTick(newDay);
         }
 
         void CheckBirthday(long day)

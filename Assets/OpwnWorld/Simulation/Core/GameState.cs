@@ -189,5 +189,6 @@ namespace OpwnWorld.Sim
         public InitiativeState initiative = new InitiativeState();   // what NPCs proposed to the player (see NPC/InitiativeSystem)
         public FurnitureState furniture = new FurnitureState();      // bought furniture and the layout of the home (see Household/FurnitureSystem)
         public FamilyState family = new FamilyState();               // the player's own family (see Relationships/FamilySystem)
+        public CrimeState crime = new CrimeState();                  // life outside the law (see Crime/CrimeSystem)
     }
 }

@@ -14,7 +14,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture" };
+        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -47,6 +47,9 @@ namespace OpwnWorld.Sim
 
         /// <summary>What factories can make (products.json).</summary>
         public ProductFile products = new ProductFile();
+
+        /// <summary>Life outside the law (crime.json).</summary>
+        public CrimeFile crime = new CrimeFile();
 
         public ProductLineDef ProductLine(string id) { foreach (var l in products.lines) if (l.id == id) return l; return null; }
         public ProductStandardDef ProductStandard(string id) { foreach (var s in products.standards) if (s.id == id) return s; return null; }
@@ -81,6 +84,7 @@ namespace OpwnWorld.Sim
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
+            db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
             db.Validate();
             return db;
         }
@@ -108,6 +112,20 @@ namespace OpwnWorld.Sim
                     foreach (var k in f.starts)
                         if (ProductKind(f.line, k) == null) throw new FormatException("products.json: factory '" + f.place + "' starts with unknown product '" + k + "'");
                 }
+            }
+            if (crime.crimes.Count > 0)
+            {
+                foreach (string id in new[] { crime.hideout, crime.prison, crime.station })
+                    if (!places.ContainsKey(id)) throw new FormatException("crime.json: unknown place '" + id + "'");
+                if (crime.ranks.Count == 0) throw new FormatException("crime.json: the gang has no ranks");
+                foreach (var c in crime.crimes)
+                {
+                    foreach (var t in c.places) if (!placeTypes.ContainsKey(t)) throw new FormatException("crime.json: crime '" + c.id + "' happens at unknown place type '" + t + "'");
+                    if (!skillNames.ContainsKey(c.skill)) throw new FormatException("crime.json: crime '" + c.id + "' uses unknown skill '" + c.skill + "'");
+                    if (c.requiresItem != "" && !items.ContainsKey(c.requiresItem)) throw new FormatException("crime.json: crime '" + c.id + "' requires unknown item '" + c.requiresItem + "'");
+                }
+                foreach (var t in crime.pickups) if (!placeTypes.ContainsKey(t)) throw new FormatException("crime.json: unknown pick-up place type '" + t + "'");
+                foreach (var p in crime.cleanRecordProfessions) if (!professions.ContainsKey(p)) throw new FormatException("crime.json: unknown profession '" + p + "'");
             }
             foreach (var p in placeList)
                 if (!placeTypes.ContainsKey(p.type)) throw new FormatException("Place '" + p.id + "' has unknown type '" + p.type + "'");

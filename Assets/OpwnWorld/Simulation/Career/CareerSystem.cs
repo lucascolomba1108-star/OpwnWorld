@@ -290,6 +290,7 @@ namespace OpwnWorld.Sim
                 if (prof.apprenticeAge > 0 && age >= prof.apprenticeAge) apprentice = true;
                 else { reason = "Idade mínima: " + (prof.apprenticeAge > 0 ? prof.apprenticeAge : prof.minAge) + " anos"; return false; }
             }
+            if (c == sim.Player && sim.crime.BarsProfession(prof, out string record)) { reason = record; return false; }
             if (age >= ForcedRetirementAge && !prof.selfEmployed) { reason = "Contratam até os " + (ForcedRetirementAge - 1) + " anos"; return false; }
             if (apprentice && !c.education.InBasicSchool) { reason = "Aprendiz precisa estar estudando"; return false; }
             if (c.education.level < prof.RequiredLevel && !apprentice)

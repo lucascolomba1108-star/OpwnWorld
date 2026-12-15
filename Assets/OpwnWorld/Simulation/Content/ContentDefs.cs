@@ -8,7 +8,7 @@ namespace OpwnWorld.Sim
 
     public class EffectDef
     {
-        /// <summary>need | attr | skill | money | rel | perf | knowledge | stat | food | item | job | log</summary>
+        /// <summary>need | attr | skill | money | rel | perf | knowledge | stat | food | item | job | log | crime</summary>
         public string type;
         public string key = "";
         public float value;
@@ -168,7 +168,7 @@ namespace OpwnWorld.Sim
     public class EventDef
     {
         public string id, title, text;
-        public string context = "life";        // life | work | manager
+        public string context = "life";        // life | work | manager | arrest
         public List<ConditionDef> conditions = new List<ConditionDef>();
         public float weight = 1;
         public string weightKey = "";          // e.g. "need.health" or "attr.charisma": scales the weight

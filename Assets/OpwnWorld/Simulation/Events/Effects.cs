@@ -41,6 +41,7 @@ namespace OpwnWorld.Sim
                 case "familyArrears": { var h = sim.HouseholdOf(p); return h != null && h.weeksInArrears >= c.value; }
                 case "hasFriend": return sim.relationships.CountOfKind(RelationKind.Friend, RelationKind.BestFriend) >= Math.Max(1, c.value);
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
+                case "crime": return sim.crime.Check(c.key, c.value);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
             }
             return true;
@@ -103,6 +104,7 @@ namespace OpwnWorld.Sim
                     }
                     case "fire": sim.career.Fire(p, e.text); break;
                     case "log": sim.Log(LogKind.Life, e.text, true); break;
+                    case "crime": sim.crime.Resolve(e.key); break;
                 }
             }
         }

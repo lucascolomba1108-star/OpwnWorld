@@ -43,6 +43,7 @@ namespace OpwnWorld.Sim
         public readonly VehicleSystem vehicles;
         public readonly FurnitureSystem furniture;
         public readonly InitiativeSystem initiative;
+        public readonly CrimeSystem crime;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -91,6 +92,8 @@ namespace OpwnWorld.Sim
             vehicles = new VehicleSystem(this);
             initiative = new InitiativeSystem(this);
             interactions.Register(initiative);
+            crime = new CrimeSystem(this);
+            interactions.Register(crime);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

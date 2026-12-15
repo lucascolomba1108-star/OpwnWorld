@@ -116,6 +116,13 @@
    "minAge": 8,
    "color": "#6C8AE4",
    "glyph": "T"
+  },
+  {
+   "id": "sombra",
+   "name": "Sombra",
+   "minAge": 18,
+   "color": "#2B2D3A",
+   "glyph": "?"
   }
  ]
 }

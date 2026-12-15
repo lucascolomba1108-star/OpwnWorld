@@ -172,14 +172,55 @@ namespace OpwnWorld.Game
             for (int i = 0; i < lanes.Count; i++) if (lanes[i].entersAtEdge) entries.Add(i);
             random = new System.Random(layout.id.GetHashCode() ^ 0x5EED);
             if (lanes.Count == 0 || !Enabled) return;
-            // Start with the street already in motion: cars spread over the lanes.
+            // Start with the street already in motion: cars spread over the lanes (only around the player on a streamed map).
             int wanted = Wanted();
             int guard = 0;
-            while (cars.Count < wanted && guard++ < wanted * 12)
+            while (cars.Count < wanted && guard++ < wanted * 40)
             {
                 int lane = random.Next(lanes.Count);
                 float s = (float)random.NextDouble() * Mathf.Max(0f, lanes[lane].length - 8f) + 4f;
+                if (Focused && !Near(lanes[lane].At(s), Radius)) continue;
                 if (Free(lane, s, 9f) && !NearNode(lanes[lane], s)) Spawn(lane, s);
+            }
+        }
+
+        // ---- around the player: on a streamed world cars exist only within the tier's people radius of the focus.
+
+        bool Focused => view != null && view.streamer != null;
+        static float Radius => GraphicsQuality.PeopleRadius * 1.2f;
+        Vector3 nearFocus;
+        float nearLength = -1f;
+
+        bool Near(Vector2 p, float radius)
+        {
+            var f = view.streamer.Focus;
+            float dx = p.x - f.x, dz = p.y - f.z;
+            return dx * dx + dz * dz <= radius * radius;
+        }
+
+        /// <summary>Lane length within the radius of the focus (sampled every 4 m, refreshed when the focus moves).</summary>
+        float LengthNearFocus()
+        {
+            var f = view.streamer.Focus;
+            if (nearLength >= 0f && (f - nearFocus).sqrMagnitude < 64f) return nearLength;
+            nearFocus = f;
+            nearLength = 0f;
+            foreach (var lane in lanes)
+                for (float s = 2f; s < lane.length; s += 4f)
+                    if (Near(lane.At(s), Radius)) nearLength += 4f;
+            return nearLength;
+        }
+
+        /// <summary>A free spot on a lane in the outer part of the radius (cars appear out of the player's sight).</summary>
+        void SpawnAroundFocus()
+        {
+            for (int tries = 0; tries < 8; tries++)
+            {
+                int lane = random.Next(lanes.Count);
+                float s = (float)random.NextDouble() * Mathf.Max(0f, lanes[lane].length - 8f) + 4f;
+                var p = lanes[lane].At(s);
+                if (!Near(p, Radius) || Near(p, Radius * 0.6f)) continue;
+                if (Free(lane, s, 12f) && !NearNode(lanes[lane], s)) { Spawn(lane, s); return; }
             }
         }
 
@@ -199,7 +240,10 @@ namespace OpwnWorld.Game
                 float hour = Hour();
                 busy = hour < 5f ? 0.15f : hour < 7f ? 0.5f : hour < 20f ? 1f : hour < 23f ? 0.55f : 0.25f;
             }
-            return Mathf.Clamp(Mathf.RoundToInt(totalLength / MetresPerCar * busy), busy > 0.2f ? 2 : 1, MaxCars);
+            int most = Mathf.Min(MaxCars, GraphicsQuality.MaxCars);
+            float length = Focused ? LengthNearFocus() : totalLength;
+            if (Focused && length <= 0f) return 0;
+            return Mathf.Clamp(Mathf.RoundToInt(length / MetresPerCar * busy), busy > 0.2f ? Mathf.Min(2, most) : 1, most);
         }
 
         bool Free(int lane, float s, float gap)
@@ -295,7 +339,7 @@ namespace OpwnWorld.Game
                 car.waited = car.speed < 0.1f ? car.waited + dt : 0f;
                 if (car.push > 0f) car.push -= dt;
                 else if (car.waited > 5f) { car.push = 3f; car.waited = 0f; }
-                if (!Advance(car, car.speed * dt)) { Destroy(car.root.gameObject); cars.RemoveAt(i); continue; }
+                if (!Advance(car, car.speed * dt) || (Focused && !Near(car.pos, Radius * 1.25f))) { Destroy(car.root.gameObject); cars.RemoveAt(i); continue; }
                 Place(car);
             }
 
@@ -303,10 +347,14 @@ namespace OpwnWorld.Game
             if (spawnTimer <= 0f)
             {
                 spawnTimer = 0.8f + (float)random.NextDouble() * 1.6f;
-                if (cars.Count < Wanted() && entries.Count > 0)
+                if (cars.Count < Wanted())
                 {
-                    int lane = entries[random.Next(entries.Count)];
-                    if (Free(lane, 0f, 12f)) Spawn(lane, 0f);
+                    if (Focused) SpawnAroundFocus();
+                    else if (entries.Count > 0)
+                    {
+                        int lane = entries[random.Next(entries.Count)];
+                        if (Free(lane, 0f, 12f)) Spawn(lane, 0f);
+                    }
                 }
             }
         }

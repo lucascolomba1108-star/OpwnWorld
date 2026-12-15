@@ -59,8 +59,9 @@ namespace OpwnWorld.Game
 
         void Awake()
         {
-            Application.targetFrameRate = 60;
-            QualitySettings.vSyncCount = 0;
+            // Quality tier (frame rate, shadows, how much world is kept around the player) and the performance panel.
+            gameObject.AddComponent<QualityManager>();
+            gameObject.AddComponent<PerfOverlay>();
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
 
             Content = ContentDatabase.Load(LoadContentFile);
@@ -112,7 +113,10 @@ namespace OpwnWorld.Game
             }
             PropBuilder.ClearRuntime();
             lampsApplied = false;
-            World = WorldBuilder.Build(layout, Content, worldRoot);
+            // Only the chunks around the camera are built (spread over frames) and the far ones are released.
+            World = WorldBuilder.Begin(layout, Content, worldRoot);
+            var spawn = new Vector3(layout.spawnX, 0f, layout.spawnZ);
+            WorldStreamer.Attach(World, () => Player != null ? Player.transform.position : Rig != null && Rig.target != null ? Rig.FocusPoint : spawn);
             PathMover.Ground = (x, z) => World != null ? World.GroundHeight(x, z) : 0f;
             builtDistrict = layout.id;
             Traffic = TrafficManager.Create(World, layout,

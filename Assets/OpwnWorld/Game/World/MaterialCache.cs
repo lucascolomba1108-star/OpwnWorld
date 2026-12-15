@@ -153,7 +153,7 @@ namespace OpwnWorld.Game
         /// </summary>
         public static Material Get(Color color, SurfaceKind kind)
         {
-            if (kind == SurfaceKind.Flat) return Get(color);
+            if (kind == SurfaceKind.Flat || !GraphicsQuality.SurfaceTextures) return Get(color);
             long key = ((long)kind << 32) | (uint)Key(color);
             if (Textured.TryGetValue(key, out var m) && m != null) return m;
             // One texture per kind, shared by every color of that kind: the material color carries the tint. Districts

@@ -112,7 +112,7 @@ namespace OpwnWorld.Game
             look = appearance;
             gender = g;
             age = ageYears;
-            detail = DefaultDetail;
+            detail = Mathf.Clamp(Mathf.Max(DefaultDetail, GraphicsQuality.MinCharacterDetail), 0, 2);
             int h = CharacterSpec.Hash(look, g);
             rng = (uint)(h | 1);
             seed = (h % 628) * 0.01f;
@@ -287,7 +287,7 @@ namespace OpwnWorld.Game
         /// <summary>Level of detail: 0 = full, 1 = medium (same details on fewer segments), 2 = cheap (no fingers or small details).</summary>
         public void SetDetail(int level)
         {
-            level = Mathf.Clamp(level, 0, 2);
+            level = Mathf.Clamp(Mathf.Max(level, GraphicsQuality.MinCharacterDetail), 0, 2);
             if (level == detail) return;
             detail = level;
             Rebuild();

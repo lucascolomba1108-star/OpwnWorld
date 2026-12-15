@@ -108,10 +108,27 @@ namespace OpwnWorld.Game
         /// districts thin it out so that the whole district stays within the triangle budget.</summary>
         static float scatterDensity = 1f;
 
+        /// <summary>Side, in meters, of the square pieces the world is built, kept and released in (see <see cref="WorldStreamer"/>).</summary>
+        public const float StreamChunkSize = 28f;
+
+        /// <summary>Builds the whole layout at once (every chunk). The game streams instead: <see cref="Begin"/> plus <see cref="WorldStreamer"/>.</summary>
         public static WorldView Build(WorldLayoutDef layout, ContentDatabase content, Transform parent)
+        {
+            var view = Begin(layout, content, parent);
+            view.ForEachChunk((cx, cz) => BuildChunkNow(view, cx, cz));
+            return view;
+        }
+
+        /// <summary>
+        /// Creates an empty world for a layout: roots, shared materials, ground heights, the ground tap collider and the
+        /// open-air areas. Nothing is drawn until chunks are built (<see cref="BuildChunk"/>, <see cref="BuildChunkNow"/>).
+        /// </summary>
+        public static WorldView Begin(WorldLayoutDef layout, ContentDatabase content, Transform parent)
         {
             buildContent = content;
             var view = new WorldView();
+            view.layout = layout;
+            view.content = content;
             view.root = Prims.Empty(parent, "World", Vector3.zero).transform;
             var resources = view.root.gameObject.AddComponent<WorldResources>();
             resources.atlas = new ColorAtlas();
@@ -121,39 +138,138 @@ namespace OpwnWorld.Game
             view.staticRoot = Prims.Empty(view.root, "Static", Vector3.zero).transform;
             view.dynamicRoot = Prims.Empty(view.root, "Dynamic", Vector3.zero).transform;
             view.bounds = new Bounds(new Vector3(layout.width * 0.5f, 0f, layout.depth * 0.5f), new Vector3(layout.width, 60f, layout.depth));
-            var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
-
-            // The original 56 x 44 district keeps full density; larger maps scale the scatter down (never below a third).
-            scatterDensity = Mathf.Clamp(2464f / Mathf.Max(1f, layout.width * layout.depth), 0.34f, 1f);
             var grid = new GroundGrid(layout);
+            view.groundGrid = grid;
             view.SetGround(grid.width, grid.depth, grid.Tops());
-            var ground = Prims.Empty(view.staticRoot, "GroundVisual", Vector3.zero).transform;
-            BuildGround(layout, view, ground);
-            BuildZones(layout, grid, ground, new Scatter(combiner, ground));
-            if (combiner != null)
-            {
-                combiner.Collect(ground);
-                combiner.Build(ground, "Ground", ChunkSize, true);
-            }
-
-            var buildingsStatic = Prims.Empty(view.staticRoot, "Buildings", Vector3.zero).transform;
-            var buildingsDynamic = Prims.Empty(view.dynamicRoot, "Buildings", Vector3.zero).transform;
-            foreach (var b in layout.buildings) BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner);
-
+            view.SetChunkRange(-GroundMargin, -GroundMargin, layout.width + GroundMargin, layout.depth + GroundMargin, StreamChunkSize);
+            GroundCollider(layout, view);
             foreach (var a in layout.areas) view.areas[a.placeId] = new Rect(a.x, a.z, a.w, a.d);
+            return view;
+        }
 
-            var props = Prims.Empty(view.staticRoot, "Props", Vector3.zero).transform;
-            foreach (var p in layout.props) BuildProp(view, p, props);
-            // Parts that sway (canopies, water) leave the static tree before it is baked.
-            if (DetailedProps) PropBuilder.ExtractDynamic(props, Prims.Empty(view.dynamicRoot, "Props", Vector3.zero).transform);
-            if (combiner != null)
+        /// <summary>Builds one chunk to the end right away.</summary>
+        public static void BuildChunkNow(WorldView view, int cx, int cz)
+        {
+            var steps = BuildChunk(view, cx, cz);
+            while (steps.MoveNext()) { }
+        }
+
+        /// <summary>
+        /// Builds the chunk (cx, cz) in small steps (ground, then each building, then the props): run it over several
+        /// frames to spread the cost. Owns everything whose center lies in the chunk; the chunk is ready when the
+        /// enumeration ends. Does nothing if the chunk already exists.
+        /// </summary>
+        public static System.Collections.IEnumerator BuildChunk(WorldView view, int cx, int cz)
+        {
+            var chunk = view.AddChunk(cx, cz);
+            if (chunk == null) yield break;
+            var layout = view.layout;
+            var content = view.content;
+            var grid = (GroundGrid)view.groundGrid;
+            var resources = view.root.GetComponent<WorldResources>();
+            float size = StreamChunkSize;
+            var region = new Rect(cx * size, cz * size, size, size);
+            string label = "Chunk_" + cx + "_" + cz;
+            var stat = Prims.Empty(view.staticRoot, label, Vector3.zero).transform;
+            var dyn = Prims.Empty(view.dynamicRoot, label, Vector3.zero).transform;
+            chunk.roots.Add(stat.gameObject);
+            chunk.roots.Add(dyn.gameObject);
+
+            // Ground: surfaces, markings, curbs and scatter of the cells in the chunk.
             {
-                combiner.Collect(props);
-                combiner.Build(props, "Props", ChunkSize, true);
+                buildContent = content;
+                // The original 56 x 44 district keeps full density; larger maps scale the scatter down (never below a third),
+                // and the quality tier can thin it further.
+                scatterDensity = Mathf.Clamp(2464f / Mathf.Max(1f, Mathf.Min(layout.width * layout.depth, 10000f)), 0.34f, 1f) * GraphicsQuality.ScatterDensity;
+                var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
+                var ground = Prims.Empty(stat, "GroundVisual", Vector3.zero).transform;
+                SetRegion(region, layout);
+                try
+                {
+                    ChunkGround(layout, region, ground);
+                    BuildZones(layout, grid, ground, new Scatter(combiner, ground));
+                }
+                finally { ClearRegion(); }
+                if (combiner != null)
+                {
+                    combiner.Collect(ground);
+                    combiner.Build(ground, "Ground", ChunkSize, true);
+                }
+                resources.atlas.Apply();
+            }
+            yield return null;
+
+            // Buildings whose footprint center is in the chunk, one per step.
+            Transform buildingsStatic = null, buildingsDynamic = null;
+            foreach (var b in layout.buildings)
+            {
+                if (!region.Contains(new Vector2(b.x + b.w * 0.5f, b.z + b.d * 0.5f))) continue;
+                if (view.buildings.ContainsKey(b.placeId)) continue;
+                if (buildingsStatic == null)
+                {
+                    buildingsStatic = Prims.Empty(stat, "Buildings", Vector3.zero).transform;
+                    buildingsDynamic = Prims.Empty(dyn, "Buildings", Vector3.zero).transform;
+                }
+                buildContent = content;
+                var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
+                BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner);
+                chunk.buildings.Add(b.placeId);
+                resources.atlas.Apply();
+                yield return null;
             }
 
-            resources.atlas.Apply();
-            return view;
+            // Props standing in the chunk.
+            {
+                var props = Prims.Empty(stat, "Props", Vector3.zero).transform;
+                int lamps = PropBuilder.Lamps.Count;
+                foreach (var p in layout.props)
+                    if (region.Contains(new Vector2(p.x, p.z))) BuildProp(view, p, props);
+                // Parts that sway (canopies, water) leave the static tree before it is baked.
+                if (DetailedProps) PropBuilder.ExtractDynamic(props, Prims.Empty(dyn, "Props", Vector3.zero).transform);
+                if (CombineStatic)
+                {
+                    var combiner = new MeshCombiner(resources.atlas, view.stats);
+                    combiner.Collect(props);
+                    combiner.Build(props, "Props", ChunkSize, true);
+                }
+                resources.atlas.Apply();
+                // Lanterns built at night light up like the others.
+                if (PropBuilder.Lamps.Count > lamps) PropBuilder.SetLampsLit(PropBuilder.LampsLit);
+            }
+            chunk.ready = true;
+        }
+
+        /// <summary>
+        /// Throws a chunk away: its buildings, props, ground and their meshes, colliders and tap targets. A building the
+        /// player is inside should not be released (the streamer keeps the chunks around the player).
+        /// </summary>
+        public static void ReleaseChunk(WorldView view, int cx, int cz)
+        {
+            var chunk = view.RemoveChunk(cx, cz);
+            if (chunk == null) return;
+            foreach (var id in chunk.buildings)
+                if (view.buildings.TryGetValue(id, out var bv))
+                {
+                    view.buildings.Remove(id);
+                    view.buildingList.Remove(bv);
+                }
+            var roots = chunk.roots;
+            System.Predicate<Interactable> gone = i =>
+            {
+                if (i == null) return true;
+                for (int k = 0; k < roots.Count; k++) if (roots[k] != null && i.transform.IsChildOf(roots[k].transform)) return true;
+                return false;
+            };
+            view.interactables.RemoveAll(gone);
+            view.placeInteractables.RemoveAll(gone);
+            view.objectInteractables.RemoveAll(gone);
+            foreach (var go in roots)
+            {
+                if (go == null) continue;
+                view.ForgetGlowUnder(go.transform);
+                go.SetActive(false);   // Destroy only takes effect at the end of the frame
+                Object.Destroy(go);
+            }
         }
 
         /// <summary>
@@ -164,10 +280,10 @@ namespace OpwnWorld.Game
         public static bool RebuildBuilding(WorldView view, BuildingDef b, ContentDatabase content)
         {
             if (view == null || view.root == null || b == null || !view.buildings.TryGetValue(b.placeId, out var old)) return false;
-            var staticParent = view.staticRoot.Find("Buildings");
-            var dynamicParent = view.dynamicRoot.Find("Buildings");
+            var oldStatic = old.staticRoot;
+            var dynamicParent = old.transform.parent;
+            var staticParent = oldStatic != null ? oldStatic.parent : null;
             if (staticParent == null || dynamicParent == null) return false;
-            var oldStatic = staticParent.Find("B_" + b.placeId);
 
             view.buildings.Remove(b.placeId);
             view.buildingList.Remove(old);
@@ -264,18 +380,27 @@ namespace OpwnWorld.Game
             }
 
             /// <summary>Greedy merge of the cells owned by one zone into few rectangles (x, z, w, d).</summary>
-            public void Rects(int index, List<int> output)
+            public void Rects(int index, List<int> output) => Rects(index, output, 0, 0, width, depth);
+
+            bool[] used;
+
+            /// <summary>Same, only over the cells [x0, x1) x [z0, z1) (the rectangles are cut to that window).</summary>
+            public void Rects(int index, List<int> output, int x0, int z0, int x1, int z1)
             {
                 output.Clear();
-                var used = new bool[zone.Length];
-                for (int z = 0; z < depth; z++)
-                    for (int x = 0; x < width; x++)
+                x0 = Mathf.Max(0, x0); z0 = Mathf.Max(0, z0); x1 = Mathf.Min(width, x1); z1 = Mathf.Min(depth, z1);
+                if (x1 <= x0 || z1 <= z0) return;
+                if (used == null) used = new bool[zone.Length];
+                for (int z = z0; z < z1; z++)
+                    for (int x = x0; x < x1; x++) used[z * width + x] = false;
+                for (int z = z0; z < z1; z++)
+                    for (int x = x0; x < x1; x++)
                     {
                         if (zone[z * width + x] != index || used[z * width + x]) continue;
                         int w = 1;
-                        while (x + w < width && zone[z * width + x + w] == index && !used[z * width + x + w]) w++;
+                        while (x + w < x1 && zone[z * width + x + w] == index && !used[z * width + x + w]) w++;
                         int d = 1;
-                        while (z + d < depth)
+                        while (z + d < z1)
                         {
                             bool full = true;
                             for (int k = 0; k < w && full; k++) full = zone[(z + d) * width + x + k] == index && !used[(z + d) * width + x + k];
@@ -322,18 +447,115 @@ namespace OpwnWorld.Game
             }
         }
 
-        static void BuildGround(WorldLayoutDef layout, WorldView view, Transform ground)
+        /// <summary>Dedicated collider for "tap on the ground" over the whole map and its margin (no renderer, no Interactable).</summary>
+        static void GroundCollider(WorldLayoutDef layout, WorldView view)
         {
             float w = layout.width, d = layout.depth, m = GroundMargin;
-            NoShadowCast(Prims.Cube(ground, "Outer", new Vector3(w * 0.5f, -0.27f, d * 0.5f), new Vector3(w + m * 2f, 0.5f, d + m * 2f), MaterialCache.Get(GrassOuter, SurfaceKind.Grass)));
-            NoShadowCast(Prims.Cube(ground, "Map", new Vector3(w * 0.5f, -0.05f, d * 0.5f), new Vector3(w, 0.1f, d), MaterialCache.Get(Grass, SurfaceKind.Grass)));
-
-            // Dedicated collider for "tap on the ground" (no renderer, no Interactable).
             var col = Prims.Empty(view.root, "Ground", Vector3.zero);
             var box = col.AddComponent<BoxCollider>();
             box.center = new Vector3(w * 0.5f, -0.5f, d * 0.5f);
             box.size = new Vector3(w + m * 2f, 1f, d + m * 2f);
             view.groundCollider = box;
+        }
+
+        /// <summary>The grass under the map and around it, cut to the chunk.</summary>
+        static void ChunkGround(WorldLayoutDef layout, Rect region, Transform ground)
+        {
+            float w = layout.width, d = layout.depth, m = GroundMargin;
+            if (Clip(new Rect(-m, -m, w + m * 2f, d + m * 2f), region, out var outer))
+                NoShadowCast(Prims.Cube(ground, "Outer", new Vector3(outer.center.x, -0.27f, outer.center.y), new Vector3(outer.width, 0.5f, outer.height), MaterialCache.Get(GrassOuter, SurfaceKind.Grass)));
+            if (Clip(new Rect(0f, 0f, w, d), region, out var map))
+                NoShadowCast(Prims.Cube(ground, "Map", new Vector3(map.center.x, -0.05f, map.center.y), new Vector3(map.width, 0.1f, map.height), MaterialCache.Get(Grass, SurfaceKind.Grass)));
+        }
+
+        static bool Clip(Rect a, Rect b, out Rect r)
+        {
+            float x0 = Mathf.Max(a.xMin, b.xMin), z0 = Mathf.Max(a.yMin, b.yMin), x1 = Mathf.Min(a.xMax, b.xMax), z1 = Mathf.Min(a.yMax, b.yMax);
+            r = new Rect(x0, z0, x1 - x0, z1 - z0);
+            return x1 > x0 + 1e-4f && z1 > z0 + 1e-4f;
+        }
+
+        // ---- region being built: ground loops only visit its cells; zone-wide decorations are kept by position.
+
+        static bool regionOn;
+        static int regionX0, regionZ0, regionX1, regionZ1;   // cells [x0, x1) x [z0, z1)
+        static Rect regionRect;
+
+        static readonly List<BuildingDef> regionBuildings = new List<BuildingDef>();
+        static readonly List<PropDef> regionProps = new List<PropDef>();
+
+        /// <summary>True when a point is clearly outside the region being built (nothing there belongs to this chunk).</summary>
+        static bool Away(float x, float z)
+            => regionOn && (x < regionRect.xMin - 2f || x > regionRect.xMax + 2f || z < regionRect.yMin - 2f || z > regionRect.yMax + 2f);
+
+        static void SetRegion(Rect r, WorldLayoutDef layout)
+        {
+            regionBuildings.Clear();
+            regionProps.Clear();
+            foreach (var b in layout.buildings)
+                if (b.x < r.xMax + 2f && b.x + b.w > r.xMin - 2f && b.z < r.yMax + 2f && b.z + b.d > r.yMin - 2f) regionBuildings.Add(b);
+            foreach (var p in layout.props)
+                if (p.x < r.xMax + 2f && p.x > r.xMin - 2f && p.z < r.yMax + 2f && p.z > r.yMin - 2f) regionProps.Add(p);
+            regionOn = true;
+            regionRect = r;
+            regionX0 = Mathf.RoundToInt(r.xMin); regionZ0 = Mathf.RoundToInt(r.yMin);
+            regionX1 = Mathf.RoundToInt(r.xMax); regionZ1 = Mathf.RoundToInt(r.yMax);
+        }
+
+        static void ClearRegion() => regionOn = false;
+
+        /// <summary>Clamps a cell range [a0, a1) to the region along x (or z).</summary>
+        static void CellRange(bool alongX, int a0, int a1, out int from, out int to)
+        {
+            from = a0; to = a1;
+            if (!regionOn) return;
+            from = Mathf.Max(a0, alongX ? regionX0 : regionZ0);
+            to = Mathf.Min(a1, alongX ? regionX1 : regionZ1);
+        }
+
+        static bool ZoneTouchesRegion(ZoneDef z)
+            => !regionOn || (z.x < regionX1 + 1 && z.x + z.w > regionX0 - 1 && z.z < regionZ1 + 1 && z.z + z.d > regionZ0 - 1);
+
+        /// <summary>
+        /// After a zone-wide decoration was authored under <paramref name="parent"/>: keeps the pieces centered in the
+        /// region, plus the long ones that cross into it (a neighbour chunk keeps an identical copy, which draws the same).
+        /// </summary>
+        static void KeepInRegion(Transform parent)
+        {
+            if (!regionOn) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                var c = parent.GetChild(i);
+                if (!WorldBounds(c, out var min, out var max)) continue;
+                float cx = (min.x + max.x) * 0.5f, cz = (min.z + max.z) * 0.5f;
+                bool centered = regionRect.Contains(new Vector2(cx, cz));
+                bool crosses = max.x > regionRect.xMin && min.x < regionRect.xMax && max.z > regionRect.yMin && min.z < regionRect.yMax;
+                bool large = max.x - min.x > 1.5f || max.z - min.z > 1.5f;
+                if (centered || (crosses && large)) continue;
+                c.gameObject.SetActive(false);
+                Object.Destroy(c.gameObject);
+            }
+        }
+
+        static bool WorldBounds(Transform t, out Vector3 min, out Vector3 max)
+        {
+            min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            max = -min;
+            bool any = false;
+            foreach (var f in t.GetComponentsInChildren<MeshFilter>(false))
+            {
+                if (f.sharedMesh == null) continue;
+                var b = f.sharedMesh.bounds;
+                var m = f.transform.localToWorldMatrix;
+                for (int k = 0; k < 8; k++)
+                {
+                    var p = m.MultiplyPoint3x4(new Vector3((k & 1) != 0 ? b.max.x : b.min.x, (k & 2) != 0 ? b.max.y : b.min.y, (k & 4) != 0 ? b.max.z : b.min.z));
+                    min = Vector3.Min(min, p);
+                    max = Vector3.Max(max, p);
+                }
+                any = true;
+            }
+            return any;
         }
 
         static bool IsRoadLike(string kind) => kind == "road" || kind == "crosswalk";
@@ -350,9 +572,11 @@ namespace OpwnWorld.Game
 
         static bool NearBuildingOrProp(WorldLayoutDef layout, float x, float z, float margin)
         {
-            foreach (var b in layout.buildings)
+            var buildings = regionOn ? regionBuildings : layout.buildings;
+            var props = regionOn ? regionProps : layout.props;
+            foreach (var b in buildings)
                 if (x > b.x + 0.2f - margin && x < b.x + b.w - 0.2f + margin && z > b.z + 0.2f - margin && z < b.z + b.d - 0.2f + margin) return true;
-            foreach (var p in layout.props)
+            foreach (var p in props)
                 if (Mathf.Abs(p.x - x) < 0.55f && Mathf.Abs(p.z - z) < 0.55f) return true;
             return false;
         }
@@ -361,22 +585,28 @@ namespace OpwnWorld.Game
         {
             // Surfaces: every zone only where it is the top one, merged into few slabs. Raised paving shows its edge.
             var rects = new List<int>();
+            var wide = regionOn ? Prims.Empty(zones, "ZoneWide", Vector3.zero).transform : zones;
             for (int i = 0; i < layout.zones.Count; i++)
             {
                 var z = layout.zones[i];
-                if (z.w <= 0 || z.d <= 0) continue;
+                if (z.w <= 0 || z.d <= 0 || !ZoneTouchesRegion(z)) continue;
                 float top = TopOf(z.kind);
                 var material = ZoneMaterial(z.kind);
-                grid.Rects(i, rects);
+                if (regionOn) grid.Rects(i, rects, regionX0, regionZ0, regionX1, regionZ1);
+                else grid.Rects(i, rects);
                 for (int r = 0; r + 3 < rects.Count; r += 4)
                     NoShadowCast(Prims.Cube(zones, z.kind, new Vector3(rects[r] + rects[r + 2] * 0.5f, top * 0.5f, rects[r + 1] + rects[r + 3] * 0.5f),
                         new Vector3(rects[r + 2], top, rects[r + 3]), material));
-                ZoneMarkings(layout, zones, z, i);
+                ZoneMarkings(layout, wide, z, i);
             }
             Curbs(grid, zones);
-            WaterEdges(layout, grid, zones, scatter);
-            EdgeTufts(layout, grid, scatter);
-            LawnScatter(layout, grid, scatter);
+            WaterEdges(layout, grid, zones, wide, scatter);
+            if (regionOn) KeepInRegion(wide);
+            if (GraphicsQuality.GroundScatter)
+            {
+                EdgeTufts(layout, grid, scatter);
+                LawnScatter(layout, grid, scatter);
+            }
         }
 
         /// <summary>Paint and wear on top of a zone (computed from its full rectangle, as authored).</summary>
@@ -393,7 +623,7 @@ namespace OpwnWorld.Game
                 for (float s = 1.1f; s < len - 0.5f; s += 2.2f)
                 {
                     float px = alongX ? z.x + s : cx, pz = alongX ? cz : z.z + s;
-                    if (InsideOtherRoad(layout, z, px, pz)) continue;
+                    if (Away(px, pz) || InsideOtherRoad(layout, z, px, pz)) continue;
                     if (alongX ? InsideOtherRoad(layout, z, px - 0.75f, pz) || InsideOtherRoad(layout, z, px + 0.75f, pz)
                                : InsideOtherRoad(layout, z, px, pz - 0.75f) || InsideOtherRoad(layout, z, px, pz + 0.75f)) continue;
                     NoShadowCast(Prims.Cube(zones, "lane", new Vector3(px, markY, pz), alongX ? new Vector3(1f, 0.006f, 0.12f) : new Vector3(0.12f, 0.006f, 1f), RoadMark));
@@ -408,7 +638,7 @@ namespace OpwnWorld.Game
                     float s = (k + 0.2f + h1 * 0.6f) * len / patches, off = (h2 - 0.5f) * (wid - 1.6f);
                     float pl = 1.1f + h3 * 1.4f, pw = 0.7f + h1 * 0.8f;
                     float px = alongX ? z.x + s : cx + off, pz = alongX ? cz + off : z.z + s;
-                    if (InsideOtherRoad(layout, z, px, pz)) continue;
+                    if (Away(px, pz) || InsideOtherRoad(layout, z, px, pz)) continue;
                     NoShadowCast(Prims.Cube(zones, "patch", new Vector3(px, RoadTop + 0.0015f, pz), alongX ? new Vector3(pl, 0.003f, pw) : new Vector3(pw, 0.003f, pl), h2 > 0.5f ? patchDark : patchLight));
                 }
                 int holes = Mathf.Max(1, Mathf.RoundToInt(len / 19f));
@@ -417,7 +647,7 @@ namespace OpwnWorld.Game
                     float h1 = Prims.Hash(z.z + k * 2.9f, z.x + index, 31);
                     float s = (k + 0.3f + h1 * 0.4f) * len / holes, off = wid * 0.24f * (k % 2 == 0 ? 1f : -1f);
                     float px = alongX ? z.x + s : cx + off, pz = alongX ? cz + off : z.z + s;
-                    if (InsideOtherRoad(layout, z, px, pz)) continue;
+                    if (Away(px, pz) || InsideOtherRoad(layout, z, px, pz)) continue;
                     NoShadowCast(Prims.Cylinder(zones, "manhole", new Vector3(px, RoadTop + 0.004f, pz), 0.74f, 0.008f, MetalDark, false, 16));
                     NoShadowCast(Prims.Cylinder(zones, "manholeLid", new Vector3(px, RoadTop + 0.006f, pz), 0.56f, 0.012f, Metal, false, 16));
                     NoShadowCast(Prims.Cube(zones, "manholeSlot", new Vector3(px, RoadTop + 0.0125f, pz), new Vector3(0.3f, 0.002f, 0.05f), MetalDark));
@@ -431,6 +661,7 @@ namespace OpwnWorld.Game
                 {
                     float s = (k + 0.5f) * step;
                     float px = alongX ? z.x + s : cx, pz = alongX ? cz : z.z + s;
+                    if (Away(px, pz)) continue;
                     NoShadowCast(Prims.Cube(zones, "stripe", new Vector3(px, markY, pz),
                         alongX ? new Vector3(step * 0.5f, 0.006f, wid - 0.2f) : new Vector3(wid - 0.2f, 0.006f, step * 0.5f), RoadMark));
                 }
@@ -441,6 +672,7 @@ namespace OpwnWorld.Game
                 for (float s = 0f; s <= len + 0.01f; s += 2.5f)
                 {
                     float px = alongX ? z.x + s : cx, pz = alongX ? cz : z.z + s;
+                    if (Away(px, pz)) continue;
                     NoShadowCast(Prims.Cube(zones, "stall", new Vector3(px, markY, pz),
                         alongX ? new Vector3(0.1f, 0.006f, wid - 0.3f) : new Vector3(wid - 0.3f, 0.006f, 0.1f), RoadMark));
                     if (s + 2.5f > len + 0.01f) continue;
@@ -553,7 +785,7 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Stone rims around ponds (with reeds and lily pads) and white coping around pools.</summary>
-        static void WaterEdges(WorldLayoutDef layout, GroundGrid grid, Transform parent, Scatter scatter)
+        static void WaterEdges(WorldLayoutDef layout, GroundGrid grid, Transform parent, Transform wide, Scatter scatter)
         {
             var reed = Prims.ConeMesh(3);
             var pad = Prims.CylinderMesh(8);
@@ -565,12 +797,15 @@ namespace OpwnWorld.Game
             foreach (var z in layout.zones)
             {
                 if (z.kind != "water" && z.kind != "pool") continue;
+                if (!ZoneTouchesRegion(z)) continue;
                 bool pool = z.kind == "pool";
                 var stone = pool ? MaterialCache.Get(Coping, SurfaceKind.Stone) : MaterialCache.Get(RimStone, SurfaceKind.Stone);
                 if (!pool)
-                    NoShadowCast(Prims.Cube(parent, "deep", new Vector3(z.x + z.w * 0.5f, 0.014f, z.z + z.d * 0.5f), new Vector3(Mathf.Max(0.5f, z.w - 2.4f), 0.004f, Mathf.Max(0.5f, z.d - 2.4f)), deep));
-                for (int cz = z.z; cz < z.z + z.d; cz++)
-                    for (int cx = z.x; cx < z.x + z.w; cx++)
+                    NoShadowCast(Prims.Cube(wide, "deep", new Vector3(z.x + z.w * 0.5f, 0.014f, z.z + z.d * 0.5f), new Vector3(Mathf.Max(0.5f, z.w - 2.4f), 0.004f, Mathf.Max(0.5f, z.d - 2.4f)), deep));
+                CellRange(true, z.x, z.x + z.w, out int wx0, out int wx1);
+                CellRange(false, z.z, z.z + z.d, out int wz0, out int wz1);
+                for (int cz = wz0; cz < wz1; cz++)
+                    for (int cx = wx0; cx < wx1; cx++)
                     {
                         if (!grid.IsWater(cx, cz)) continue;
                         for (int dir = 0; dir < 4; dir++)
@@ -632,13 +867,15 @@ namespace OpwnWorld.Game
                 bool alongX = dir < 2;
                 int nx = dir == 2 ? -1 : dir == 3 ? 1 : 0, nz = dir == 0 ? -1 : dir == 1 ? 1 : 0;
                 int lines = alongX ? grid.depth : grid.width, cells = alongX ? grid.width : grid.depth;
-                for (int line = 0; line < lines; line++)
+                CellRange(!alongX, 0, lines, out int line0, out int line1);
+                CellRange(alongX, 0, cells, out int k0, out int k1);
+                for (int line = line0; line < line1; line++)
                 {
                     int start = -1;
-                    for (int k = 0; k <= cells; k++)
+                    for (int k = k0; k <= k1; k++)
                     {
                         int x = alongX ? k : line, z = alongX ? line : k;
-                        bool on = k < cells && grid.IsRaised(x, z) && grid.IsRoad(x + nx, z + nz);
+                        bool on = k < k1 && grid.IsRaised(x, z) && grid.IsRoad(x + nx, z + nz);
                         if (on && start < 0) start = k;
                         if (on || start < 0) continue;
                         float a0 = start, a1 = k, len = a1 - a0, mid = (a0 + a1) * 0.5f;
@@ -665,8 +902,10 @@ namespace OpwnWorld.Game
                 }
             }
             // Convex corners: a raised cell with road on two adjacent sides gets a quarter-round between the two stones.
-            for (int z = 0; z < grid.depth; z++)
-                for (int x = 0; x < grid.width; x++)
+            CellRange(true, 0, grid.width, out int cx0, out int cx1);
+            CellRange(false, 0, grid.depth, out int cz0, out int cz1);
+            for (int z = cz0; z < cz1; z++)
+                for (int x = cx0; x < cx1; x++)
                 {
                     if (!grid.IsRaised(x, z)) continue;
                     float h = grid.Top(x, z) + 0.03f;
@@ -717,8 +956,10 @@ namespace OpwnWorld.Game
         /// <summary>Grass tufts spilling over the edges of paving, roads and dirt paths.</summary>
         static void EdgeTufts(WorldLayoutDef layout, GroundGrid grid, Scatter scatter)
         {
-            for (int z = -1; z <= grid.depth; z++)
-                for (int x = -1; x <= grid.width; x++)
+            CellRange(true, -1, grid.width + 1, out int ex0, out int ex1);
+            CellRange(false, -1, grid.depth + 1, out int ez0, out int ez1);
+            for (int z = ez0; z < ez1; z++)
+                for (int x = ex0; x < ex1; x++)
                 {
                     if (!grid.IsGrass(x, z)) continue;
                     float y = grid.Top(x, z);
@@ -752,9 +993,18 @@ namespace OpwnWorld.Game
             Color[] petals = { Accents[7], Accents[2], White, Accents[6], Accents[0] };
             var stoneA = MaterialCache.Get(MaterialCache.Hex("#C9C4B8"));
             var stoneB = MaterialCache.Get(MaterialCache.Hex("#B4AFA4"));
-            for (float gz = -margin; gz < grid.depth + margin; gz += step)
-                for (float gx = -margin; gx < grid.width + margin; gx += step)
+            // A fixed lattice over the map and its margin; a chunk takes the lattice points that fall inside it.
+            int nx = Mathf.CeilToInt((grid.width + margin * 2f) / step), nz = Mathf.CeilToInt((grid.depth + margin * 2f) / step);
+            int ix0 = 0, ix1 = nx, iz0 = 0, iz1 = nz;
+            if (regionOn)
+            {
+                ix0 = Mathf.Max(0, Mathf.CeilToInt((regionRect.xMin + margin) / step)); ix1 = Mathf.Min(nx, Mathf.CeilToInt((regionRect.xMax + margin) / step));
+                iz0 = Mathf.Max(0, Mathf.CeilToInt((regionRect.yMin + margin) / step)); iz1 = Mathf.Min(nz, Mathf.CeilToInt((regionRect.yMax + margin) / step));
+            }
+            for (int iz = iz0; iz < iz1; iz++)
+                for (int ix = ix0; ix < ix1; ix++)
                 {
+                    float gx = -margin + ix * step, gz = -margin + iz * step;
                     float h1 = Prims.Hash(gx, gz, 71), h2 = Prims.Hash(gx, gz, 72), h3 = Prims.Hash(gx, gz, 73);
                     float x = gx + h1 * step, z = gz + h2 * step;
                     int cx = Mathf.FloorToInt(x), cz = Mathf.FloorToInt(z);
@@ -891,6 +1141,7 @@ namespace OpwnWorld.Game
             var shell = Prims.Empty(stat, "Shell", Vector3.zero).transform;
             var furniture = Prims.Empty(stat, "Furniture", Vector3.zero).transform;
             var bv = dyn.AddComponent<BuildingView>();
+            bv.staticRoot = stat;
             bv.placeId = b.placeId;
             bv.def = b;
             bv.footprint = new Rect(x0, z0, b.w, b.d);

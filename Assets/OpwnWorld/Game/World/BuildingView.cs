@@ -13,6 +13,8 @@ namespace OpwnWorld.Game
         public const float CutawayDuration = 0.25f;
 
         public string placeId = "";
+        /// <summary>The building's static root (shell, details baked in place, interior); this component sits on the dynamic one.</summary>
+        public Transform staticRoot;
         public BuildingDef def;
         /// <summary>Footprint in world XZ (x, z, width, depth), in meters.</summary>
         public Rect footprint;

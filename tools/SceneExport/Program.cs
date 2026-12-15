@@ -103,11 +103,40 @@ namespace OpwnWorld.SceneExport
                 foreach (var l in layouts) foreach (var b in l.buildings) if (b.placeId == id) layout = l;
                 if (layout == null) { Console.Error.WriteLine("no building '" + id + "' in any district, skipped"); continue; }
                 Shim.Reset();
+                // FURNISH=1: the player's home is shown with bought furniture placed by the game's own rules, and one
+                // more piece "in hand" over a free spot, as in the furniture mode.
+                bool furnish = Environment.GetEnvironmentVariable("FURNISH") == "1" && id == sim.housing.PlayerHome;
+                string heldKey = null;
+                if (furnish)
+                {
+                    foreach (string defId in new[] { "tapete", "luminaria", "planta" })
+                    {
+                        var piece = new FurniturePiece { id = sim.NewId("mob"), defId = defId };
+                        sim.state.furniture.pieces.Add(piece);
+                        var placed = sim.furniture.AutoPlace(piece.id);
+                        Console.WriteLine("FURNISH " + defId + ": " + (placed.success ? "at " + piece.x + "," + piece.z + (piece.turned ? " turned" : "") : placed.message));
+                    }
+                    var held = new FurniturePiece { id = sim.NewId("mob"), defId = "estante" };
+                    sim.state.furniture.pieces.Add(held);
+                    heldKey = held.id;
+                    Console.WriteLine("FURNISH free cells left: " + sim.furniture.FreeCells());
+                }
                 var view = BuildWorld(layout, content);
                 var building = view.buildings[id];
                 Optional.StreetDress(layout, view);
                 building.SetCutaway(true, true);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
+                if (heldKey != null && sim.furniture.FindSpot(heldKey, out int hx, out int hz, out bool hturned))
+                {
+                    var item = sim.furniture.Item(heldKey);
+                    int hw = hturned != item.turned ? item.d : item.w, hd = hturned != item.turned ? item.w : item.d;
+                    var centre = new Vector3(building.def.x + hx + hw * 0.5f, 0f, building.def.z + hz + hd * 0.5f);
+                    var ghost = Prims.Empty(people, "DecorGhost", centre + Vector3.up * 0.16f).transform;
+                    FurnitureBuilder.PlaceType = "home";
+                    FurnitureBuilder.Build(ghost, item.type, hw, hd, "", MaterialCache.Hex("#C8553D"), centre.x, centre.z);
+                    Prims.Cube(people, "DecorPad", centre + Vector3.up * 0.075f, new Vector3(hw - 0.06f, 0.04f, hd - 0.06f), new Color(0.23f, 0.70f, 0.45f));
+                    Console.WriteLine("FURNISH held " + item.name + " over " + hx + "," + hz);
+                }
                 PlacePeopleInside(sim, building.def, people);
                 Settle();
                 index.Add(Report("dentro_" + id, exporter.Export("dentro_" + id, Roots(view, people), Meta(layout, building.def))));

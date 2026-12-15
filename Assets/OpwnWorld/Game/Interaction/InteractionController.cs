@@ -149,7 +149,7 @@ namespace OpwnWorld.Game
                 if (d < bestDist) { bestDist = d; best = o; }
             }
             if (best == null) { GoToPlace(it.placeId); return; }
-            var target = InteractionTarget.Object(best.placeId, best.type, best.owner);
+            var target = InteractionTarget.Object(best.placeId, best.type, best.owner, best.x, best.z);
             var obj = best;
             if (!game.Player.MoveTo(best.standX, best.standZ, () =>
                 {
@@ -198,6 +198,13 @@ namespace OpwnWorld.Game
             {
                 target = InteractionTarget.Place(target.placeId);
                 options = Sim.interactions.GetOptions(target);
+            }
+            else if (target.kind == TargetKind.Object && options.TrueForAll(o => o.instant))
+            {
+                // Only "move it" to offer: show what the place offers too, with the piece's own entries at the end.
+                var own = options;
+                options = Sim.interactions.GetOptions(InteractionTarget.Place(target.placeId));
+                options.AddRange(own);
             }
             if (options.Count == 0) { game.UI.Toast("Nada para fazer aqui agora."); return; }
             game.UI.ShowInteraction(target, options);

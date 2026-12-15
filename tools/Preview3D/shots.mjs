@@ -61,6 +61,7 @@ const shots = [
   ['31_dentro_apto', phone, 'scene=dentro_apto_gh_1&hour=14&zoom=8'],
   ['32_dentro_academia', phone, 'scene=dentro_academia_rv&hour=14&zoom=8'],
   ['33_dentro_bar', phone, 'scene=dentro_bar_rv&hour=20&zoom=7'],
+  ['44_moveis_casa', { width: 1600, height: 1200 }, 'scene=dentro_home_player&view=wide&hour=10&zoom=7'],
   ['34_dentro_casa_maple', phone, 'scene=dentro_casa_mg_1&hour=14&zoom=8'],
   ['35_dentro_cinema', phone, 'scene=dentro_cinema&hour=14&zoom=9'],
   ['36_golden_noite', wide, 'scene=bairro_nobre&view=wide&hour=21&fx=60&fz=30&zoom=30'],

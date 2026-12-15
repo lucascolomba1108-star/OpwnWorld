@@ -27,6 +27,7 @@ namespace OpwnWorld.Game
         AgendaScreen agenda;
         MapScreen map;
         SkipScreen skip;
+        DecorOverlay decor;
         bool pickingOption, muteToasts;
         bool characterPageOpen;
 
@@ -65,6 +66,7 @@ namespace OpwnWorld.Game
             pages.footerBuilder = BuildPageFooter;
             pages.Closed += () => { characterPageOpen = false; RefreshHud(); };
             dialogue = DialogueOverlay.Create(safe, game, this);
+            decor = DecorOverlay.Create(safe, game.Decor);
             action = ActionOverlay.Create(safe);
             eventDialog = EventDialog.Create(safe, game, this);
             gameOver = GameOverScreen.Create(safe, game, this);
@@ -102,6 +104,32 @@ namespace OpwnWorld.Game
             start.Hide();
             action.Hide();
         }
+
+        /// <summary>Closes every panel so the 3D world is in front (used when a mode of the world takes over).</summary>
+        public void CloseForWorld()
+        {
+            sheet.Hide();
+            if (pages.IsOpen) pages.Close();
+            phone.Hide();
+            agenda.Hide();
+            map.Hide();
+            skip.Hide();
+        }
+
+        /// <summary>The furniture mode replaces the HUD with its own bar while it is on.</summary>
+        public void ShowDecor()
+        {
+            hud.gameObject.SetActive(false);
+            decor.Show();
+        }
+
+        public void HideDecor()
+        {
+            decor.Hide();
+            if (Sim != null && !Sim.state.meta.gameOver && !start.IsOpen) { hud.gameObject.SetActive(true); RefreshHud(); }
+        }
+
+        public void RefreshDecor() { if (decor.IsOpen) decor.Refresh(); }
 
         public void RefreshHud()
         {
@@ -153,6 +181,12 @@ namespace OpwnWorld.Game
             pickingOption = true;
             sheet.Hide();
             pickingOption = false;
+            if (option.instant)
+            {
+                var done = option.execute();
+                if (done != null && !string.IsNullOrEmpty(done.message)) Toast(done.message);
+                return;
+            }
             // A conversation opens its own overlay; when it cannot (nothing to say, far away) the option runs as a quick action.
             if (option.dialogueNpcId != "" && dialogue.Open(option.dialogueNpcId)) return;
             game.RunAction(option);

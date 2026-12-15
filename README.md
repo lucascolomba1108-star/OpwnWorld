@@ -100,6 +100,12 @@ cd tools/SceneExport && CAST_ONLY=1 dotnet run -c Release -- ../Preview3D/out/ca
 cd tools/Preview3D && BASE=cast node shots.mjs out r_
 ```
 
+Para ver a casa do jogador mobiliada pelas regras do jogo, com uma peça "na mão" sobre um lugar livre:
+
+```bash
+cd tools/SceneExport && FURNISH=1 INTERIORS=home_player dotnet run -c Release -- ../Preview3D/out/scene
+```
+
 Para testar o trânsito sem abrir o jogo (10 minutos simulados por bairro; imprime carros, curvas, menor distância
 entre carros e filas presas):
 
@@ -168,6 +174,13 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   mais melhora o desempenho, pagar menos faz gente pedir demissão), o nível de divulgação, quanto do lucro é
   distribuído, abrir vagas extras, reformar, colocar e retirar dinheiro do caixa e vender o negócio. Equipe
   incompleta vende menos; equipe bem paga eleva a qualidade
+- Mobiliar a casa (app **Casa e móveis**): comprar 35 móveis na loja (entrega em casa), posicionar cada um na grade
+  do chão, mover, girar, guardar e revender. No modo **Arrumar a casa** você toca num móvel para pegá-lo e no chão
+  para escolher o lugar: o piso fica verde ou vermelho e o jogo explica por que não cabe (parede, outro móvel,
+  entrada bloqueada, passagem fechada). Os móveis que vieram com a casa também podem mudar de lugar ou ser guardados
+  (menos cama, fogão, geladeira e banheiro). Cada peça é um objeto de verdade: ocupa espaço, dá conforto (com retorno
+  decrescente para peças repetidas) e traz as atividades do seu tipo para dentro de casa (banheira, esteira,
+  computador, tapete de ioga...). Na mudança de casa os móveis vão junto
 - Ter veículos (app **Transporte**): tirar a habilitação na autoescola (4 aulas, a partir dos 16), comprar bicicleta,
   scooter ou carro na concessionária, abastecer, fazer revisão, revender; o veículo ativo encurta o trajeto entre
   bairros e para o trabalho, gasta combustível, desgasta e pode quebrar se ficar sem manutenção
@@ -175,7 +188,7 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   pedestres e ficam mais numerosos nos horários de pico; os carros estacionados ficam junto ao meio-fio
 - Montar a rotina semanal e avançar até o fim do dia, até amanhã, uma semana (estação), um ano, até o aniversário ou até algo importante, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
-- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família, transporte)
+- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família, transporte, casa e móveis)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
 - Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, universidade e comércio) e voltar
 - 55 profissões com ramos de carreira, turnos e bicos; 22 cursos

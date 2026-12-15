@@ -104,6 +104,19 @@ namespace OpwnWorld.Game
                 }
                 else if (hit.distance < groundDist) { groundDist = hit.distance; groundPoint = hit.point; groundHit = true; }
             }
+            if (game.Decor.Active)
+            {
+                if (best != null && best.kind == InteractableKind.Object) { game.Decor.TapObject(best, bestPoint); return; }
+                if (best != null && !groundHit) { groundPoint = bestPoint; groundHit = true; }
+                if (!groundHit)
+                {
+                    var floor = new Plane(Vector3.up, Vector3.zero);
+                    if (!floor.Raycast(ray, out float at)) return;
+                    groundPoint = ray.GetPoint(at);
+                }
+                game.Decor.TapGround(groundPoint);
+                return;
+            }
             if (best != null) { game.Interaction.TapInteractable(best, bestPoint); return; }
             if (!groundHit)
             {

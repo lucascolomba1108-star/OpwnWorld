@@ -73,6 +73,29 @@ namespace OpwnWorld.Game
             game.Npcs.OnPlayerBuildingChanged("");
         }
 
+        /// <summary>
+        /// The building the player may be standing in was built again (furniture changed): open the new one at once and
+        /// step aside when a piece now stands where the player was.
+        /// </summary>
+        public void OnBuildingRebuilt(string placeId)
+        {
+            if (CurrentPlaceId != placeId) return;
+            var sim = game.Sim;
+            var pos = transform.position;
+            if (!sim.world.grid.Walkable(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.z)))
+            {
+                int x = Mathf.FloorToInt(pos.x), z = Mathf.FloorToInt(pos.z);
+                if (sim.world.grid.NearestWalkable(ref x, ref z, 4)) mover.Teleport(x + 0.5f, z + 0.5f);
+            }
+            else mover.Stop();
+            currentBuilding = null;
+            if (game.World.buildings.TryGetValue(placeId, out var building))
+            {
+                building.SetCutaway(true, true);
+                currentBuilding = building;
+            }
+        }
+
         void LateUpdate()
         {
             if (game == null) return;

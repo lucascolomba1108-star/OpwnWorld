@@ -26,6 +26,8 @@ namespace OpwnWorld.Game
         public TrafficManager Traffic { get; private set; }
         public NpcVisualManager Npcs { get; private set; }
         public InteractionController Interaction { get; private set; }
+        /// <summary>Arranging the furniture of the home by hand.</summary>
+        public DecorController Decor { get; private set; }
         public StreetEventMarkers Street { get; private set; }
         public GameUI UI { get; private set; }
         public FileSaveStorage Storage { get; private set; }
@@ -41,6 +43,8 @@ namespace OpwnWorld.Game
         InputRouter input;
         Transform worldRoot;
         string builtDistrict = "";
+        /// <summary>Home whose furniture in the 3D world differs from the original layout ("" = none).</summary>
+        string builtCustom = "";
         int appliedPlacement;
 
         /// <summary>The simulation moved the player (bus, routine...) and the 3D world has not caught up yet.</summary>
@@ -79,6 +83,7 @@ namespace OpwnWorld.Game
             Rig.SetBounds(World.bounds);
 
             Interaction = new InteractionController(this);
+            Decor = new DecorController(this);
             Street = new StreetEventMarkers(this);
             UI = GameUI.Create(this);
             input = gameObject.AddComponent<InputRouter>();
@@ -185,19 +190,27 @@ namespace OpwnWorld.Game
 
         void BeginSession(Simulation sim)
         {
+            if (Decor.Active) Decor.End();
             if (Sim != null)
             {
                 Sim.OnNotify -= OnNotify;
                 Sim.OnLog -= OnLog;
+                Sim.furniture.Changed -= OnFurnitureChanged;
+                Sim.furniture.EditRequested -= Decor.Request;
             }
             if (Player != null) Destroy(Player.gameObject);
-            if (sim.world.DistrictId != builtDistrict) BuildWorld(sim.world.layout);
+            // The furniture of the player's home is part of the save: a world built for another layout is built again.
+            string custom = sim.furniture.CustomizedPlace;
+            if (sim.world.DistrictId != builtDistrict || custom != "" || builtCustom != "") BuildWorld(sim.world.layout);
+            builtCustom = custom;
             foreach (var b in World.buildings.Values) b.SetCutaway(false);
 
             Sim = sim;
             appliedPlacement = Sim.travel.Placement;
             Sim.OnNotify += OnNotify;
             Sim.OnLog += OnLog;
+            Sim.furniture.Changed += OnFurnitureChanged;
+            Sim.furniture.EditRequested += Decor.Request;
             lastSavedDay = Sim.Today;
             clockAccumulator = 0f;
 
@@ -234,6 +247,17 @@ namespace OpwnWorld.Game
 
         void OnNotify(string text) => UI.Toast(text);
 
+        /// <summary>The simulation changed the furniture of a place: build that one building again.</summary>
+        void OnFurnitureChanged(string placeId)
+        {
+            builtCustom = Sim.furniture.CustomizedPlace;
+            if (World == null || Sim.world.DistrictId != builtDistrict) return;
+            var building = Sim.world.Building(placeId);
+            if (building == null || !WorldBuilder.RebuildBuilding(World, building, Content)) return;
+            if (Player != null) Player.OnBuildingRebuilt(placeId);
+            if (Npcs != null) Npcs.Resync(true);
+        }
+
         void OnLog(LogEntry e)
         {
             // During a life skip the summary screen reports what happened; otherwise important news pop up as toasts.
@@ -246,7 +270,9 @@ namespace OpwnWorld.Game
         {
             if (Sim == null) return;
             Interaction.Tick();
-            if (Busy || UI.ModalOpen || Sim.state.meta.gameOver) return;
+            Decor.Tick();
+            // Arranging furniture is a pause: the clock waits, like with any panel open.
+            if (Busy || UI.ModalOpen || Decor.Active || Sim.state.meta.gameOver) return;
 
             clockAccumulator += Time.deltaTime * GameMinutesPerRealSecond;
             if (clockAccumulator < 1f) return;

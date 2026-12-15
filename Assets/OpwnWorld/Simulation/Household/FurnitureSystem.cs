@@ -428,7 +428,7 @@ namespace OpwnWorld.Sim
             var item = Item(key);
             if (b == null || item == null) return false;
             var taken = new bool[b.w * b.d];
-            foreach (var o in Layout()) if (o.key != key) Mark(b, taken, o.x, o.z, o.w, o.d);
+            foreach (var o in Layout()) if (o.key != key && !WalkOver(o.type)) Mark(b, taken, o.x, o.z, o.w, o.d);   // a rug is nothing to lean on
             float best = float.MinValue;
             bool found = false;
             for (int pass = 0; pass < (item.w == item.d ? 1 : 2); pass++)

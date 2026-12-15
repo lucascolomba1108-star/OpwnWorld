@@ -156,6 +156,44 @@ namespace OpwnWorld.Game
             return view;
         }
 
+        /// <summary>
+        /// Builds one building again from its current data (the player rearranged the furniture of the home): the old
+        /// visuals, colliders and tap targets are thrown away and replaced. The rest of the district is untouched.
+        /// The new building starts closed; the caller reopens it when the player is inside.
+        /// </summary>
+        public static bool RebuildBuilding(WorldView view, BuildingDef b, ContentDatabase content)
+        {
+            if (view == null || view.root == null || b == null || !view.buildings.TryGetValue(b.placeId, out var old)) return false;
+            var staticParent = view.staticRoot.Find("Buildings");
+            var dynamicParent = view.dynamicRoot.Find("Buildings");
+            if (staticParent == null || dynamicParent == null) return false;
+            var oldStatic = staticParent.Find("B_" + b.placeId);
+
+            view.buildings.Remove(b.placeId);
+            view.buildingList.Remove(old);
+            System.Predicate<Interactable> gone = i => i == null || i.transform.IsChildOf(old.transform) || (oldStatic != null && i.transform.IsChildOf(oldStatic));
+            view.interactables.RemoveAll(gone);
+            view.placeInteractables.RemoveAll(gone);
+            view.objectInteractables.RemoveAll(gone);
+            // Destroy only takes effect at the end of the frame: hide and rename now so the new one takes the place.
+            old.gameObject.SetActive(false);
+            old.gameObject.name = "B_replaced";
+            Object.Destroy(old.gameObject);
+            if (oldStatic != null)
+            {
+                oldStatic.gameObject.SetActive(false);
+                oldStatic.gameObject.name = "B_replaced";
+                Object.Destroy(oldStatic.gameObject);
+            }
+
+            buildContent = content;
+            var resources = view.root.GetComponent<WorldResources>();
+            var combiner = CombineStatic && resources != null ? new MeshCombiner(resources.atlas, view.stats) : null;
+            BuildBuilding(view, b, content, staticParent, dynamicParent, combiner);
+            if (resources != null && resources.atlas != null) resources.atlas.Apply();
+            return true;
+        }
+
         // ------------------------------------------------------------------ ground and zones
 
         static void NoShadowCast(GameObject go)

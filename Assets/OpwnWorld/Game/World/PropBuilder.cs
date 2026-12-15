@@ -29,7 +29,7 @@ namespace OpwnWorld.Game
             // yards behind factories and workshops (Props/PropYard.cs)
             "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
             // the seaside (Props/PropBeach.cs)
-            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy"
+            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach"
         };
 
         static readonly HashSet<string> Known = new HashSet<string>(Types);
@@ -58,7 +58,7 @@ namespace OpwnWorld.Game
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     BuildTree(root, type, x, z, detail); break;
                 default:
-                    if (!BuildOther(root, type, x, z, rotDeg, detail) && !BuildPark(root, type, x, z) && !BuildAirport(root, type, x, z) && !BuildGarden(root, type, x, z) && !BuildYard(root, type, x, z) && !BuildBeach(root, type, x, z))
+                    if (!BuildOther(root, type, x, z, rotDeg, detail) && !BuildPark(root, type, x, z) && !BuildAirport(root, type, x, z) && !BuildGarden(root, type, x, z) && !BuildYard(root, type, x, z) && !BuildBeach(root, type, x, z) && !BuildCoach(root, type, x, z))
                         Prims.Cube(OutdoorModel.Child(root, "Static"), "Prop", new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f), Hex("#C9B79C"));
                     break;
             }
@@ -75,7 +75,7 @@ namespace OpwnWorld.Game
                 case "tree": TreeBounds(TreeSpeciesAt(x, z), x, z, out center, out size); break;
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     TreeBounds(type, x, z, out center, out size); break;
-                default: if (!ParkBounds(type, ref center, ref size) && !GardenBounds(type, ref center, ref size) && !YardBounds(type, ref center, ref size) && !BeachBounds(type, ref center, ref size)) OtherBounds(type, x, z, ref center, ref size); break;
+                default: if (!ParkBounds(type, ref center, ref size) && !GardenBounds(type, ref center, ref size) && !YardBounds(type, ref center, ref size) && !BeachBounds(type, ref center, ref size) && !CoachBounds(type, ref center, ref size)) OtherBounds(type, x, z, ref center, ref size); break;
             }
         }
 

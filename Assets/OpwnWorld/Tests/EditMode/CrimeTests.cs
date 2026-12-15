@@ -319,11 +319,18 @@ namespace OpwnWorld.Tests
             Assert.IsNotNull(pickup);
             Assert.IsTrue(pickup.children().Exists(o => o.id == "pickup"));
             bool delivered = false;
+            int arrests = s.arrests;
             for (int i = 0; i < 6 && !delivered; i++)
             {
                 if (s.run == null) Assert.IsTrue(sim.crime.DoJob(run).success);
                 sim.crime.PickUp();
-                if (s.warrant) break;   // the inspection found it: rare with this skill, but possible
+                if (s.warrant || s.arrests > arrests || s.run == null || !s.run.carrying)
+                {
+                    // The inspection opened the package (2% with this skill): the run ends at the police station.
+                    Assert.IsTrue(s.cases.Exists(k => k.crimeId == "contrabando") || s.arrests > arrests);
+                    Assert.IsFalse(sim.crime.Deliver().success, "nothing left to deliver");
+                    return;
+                }
                 dirty = sim.crime.Dirty;
                 Assert.IsTrue(sim.crime.Deliver().success);
                 Assert.Greater(sim.crime.Dirty, dirty);

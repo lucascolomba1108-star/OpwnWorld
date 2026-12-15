@@ -103,6 +103,7 @@ namespace OpwnWorld.Sim
             var type = sim.content.TypeOf(b.placeId);
             if (type == null) return result;
             long day = sim.Today;
+            string city = sim.world.DistrictOf(b.placeId);
             foreach (var slot in type.jobs)
             {
                 var prof = sim.content.professions[slot.profession];
@@ -114,6 +115,8 @@ namespace OpwnWorld.Sim
                     if (!c.alive || c == sim.Player || c.retired) continue;
                     int age = c.AgeYears(day);
                     if (age < 16 || age >= 60) continue;   // close to retirement nobody changes jobs
+                    string lives = sim.world.DistrictOf(c.homePlaceId);
+                    if (city != null && lives != null && lives != city) continue;   // nobody commutes to another city every day
                     if (c.job != null && (c.job.businessId == b.id || sim.career.WeeklyGross(c) >= offer)) continue;
                     if (!sim.career.CheckRequirements(c, prof, out _, out bool apprentice) || apprentice) continue;
                     found.Add(new Candidate { person = c, profession = prof, score = sim.career.InterviewScore(c, prof), salary = offer, employed = c.job != null });

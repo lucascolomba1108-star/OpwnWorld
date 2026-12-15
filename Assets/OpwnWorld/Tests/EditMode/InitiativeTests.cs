@@ -245,6 +245,8 @@ namespace OpwnWorld.Tests
             var p = sim.Player;
             if (p.partnerId != "") { var old = sim.GetCharacter(p.partnerId); if (old != null) old.partnerId = ""; p.partnerId = ""; }
             var npc = Healthy(sim, sim.Today, c => c.AgeYears(sim.Today) >= 18 && c.partnerId == "" && sim.initiative.CanRomance(c));
+            // Whatever the two of them lived in the fourteen years before does not count: the dates start from zero here.
+            sim.state.initiative.dates.Remove(npc.id);
             double total = sim.economy.TotalMoney();
             Invitation ask = null;
             for (int round = 0; round < 4 && ask == null; round++)
@@ -258,7 +260,7 @@ namespace OpwnWorld.Tests
                 sim.travel.Relocate(inv.placeId);
                 var r = sim.initiative.Meet(inv);
                 Assert.IsTrue(r.success, r.message);
-                foreach (var i in sim.initiative.Open()) if (i.kind == InviteKind.Dating) ask = i;
+                foreach (var i in sim.initiative.Open()) if (i.kind == InviteKind.Dating && i.npcId == npc.id) ask = i;
                 if (round == 0) Assert.IsNull(ask, "not after a single date");
             }
             Assert.IsNotNull(ask, "after two good dates the NPC asks");

@@ -852,6 +852,7 @@ def outskirts(city, ox, oz, w, d):
     put(city, "arredores", b, ox + 12, oz + 2, 30, 12, "S")
     bus_stop(city, gen_place("bus_stop_nf", "Ponto de ônibus da Rodoviária", "bus_stop", "arredores"), ox + 46, oz + 2, rot=180)
     for k in range(3): city.prop("bench", ox + 14.5 + k * 12, oz + 15.5, rot=0)
+    for cx in (13.0, 17.5, 27.0, 39.5): city.prop("coach", ox + cx, oz + 21.0, rot=0, radius=4.9, radiusX=1.3)
     # prison: one building inside a walled yard of bare ground
     city.zone("dirt", ox + 66, oz + 38, 50, 30)
     p = Q(gen_place("presidio", "Presídio de Northvale", "prison", "arredores"), 30, 18, dw=2, height=4.8, wall="#B8B4AC", roof="#5A5852", floor="#A8A49A",
@@ -1103,6 +1104,7 @@ def bayport(city, oz, d):
     put(city, "porto", b, ox + 16, oz + 3, 30, 12, "S")
     bus_stop(city, gen_place("bus_stop_cb", "Ponto de ônibus da Rodoviária de Coral Bay", "bus_stop", "porto"), ox + 50, oz + 2, rot=180)
     for k in range(3): city.prop("bench", ox + 18.5 + k * 12, oz + 16.5, rot=0)
+    for cx in (17.0, 21.5, 31.0, 43.5): city.prop("coach", ox + cx, oz + 23.0, rot=0, radius=4.9, radiusX=1.3)
     for k in range(0, 60, 7): city.prop("tree_palm", ox + 4.5 + k, oz + 30.5)
     city.vstreet(ox + 72, oz - 2, oz + d - 30)
     left = fill(city, "porto", ox + 78, oz, ox + 146, oz + d - 34, establishments("porto", 4), row_depth=16, double=False)

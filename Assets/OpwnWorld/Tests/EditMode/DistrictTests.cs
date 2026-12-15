@@ -48,7 +48,7 @@ namespace OpwnWorld.Tests
             "airliner", "light_plane", "control_tower", "jet_bridge", "hangar", "windsock", "floodlight", "radar", "baggage_train", "airfence",
             "fountain_grand", "gazebo", "rose_bed", "bush_big", "reeds", "rock", "pond",
             "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
-            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy"
+            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach"
         };
 
         static readonly HashSet<string> ZoneKinds = new HashSet<string>

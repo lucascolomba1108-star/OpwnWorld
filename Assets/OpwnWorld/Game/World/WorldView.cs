@@ -29,6 +29,8 @@ namespace OpwnWorld.Game
         /// <summary>Layout and content this world is built from.</summary>
         public WorldLayoutDef layout;
         public ContentDatabase content;
+        /// <summary>Buildings rebuilt from newer data than the layout's (see WorldBuilder.RebuildBuilding).</summary>
+        public readonly Dictionary<string, BuildingDef> rebuilt = new Dictionary<string, BuildingDef>();
         /// <summary>Which zone owns each cell (WorldBuilder's own data, kept for building chunks later).</summary>
         internal object groundGrid;
 

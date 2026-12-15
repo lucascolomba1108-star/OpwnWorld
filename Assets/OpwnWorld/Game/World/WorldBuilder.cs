@@ -201,8 +201,10 @@ namespace OpwnWorld.Game
 
             // Buildings whose footprint center is in the chunk, one per step.
             Transform buildingsStatic = null, buildingsDynamic = null;
-            foreach (var b in layout.buildings)
+            foreach (var laid in layout.buildings)
             {
+                // A building rebuilt from newer data (furniture moved by the player) comes back with that data.
+                var b = view.rebuilt.TryGetValue(laid.placeId, out var newer) ? newer : laid;
                 if (!region.Contains(new Vector2(b.x + b.w * 0.5f, b.z + b.d * 0.5f))) continue;
                 if (view.buildings.ContainsKey(b.placeId)) continue;
                 if (buildingsStatic == null)
@@ -279,7 +281,9 @@ namespace OpwnWorld.Game
         /// </summary>
         public static bool RebuildBuilding(WorldView view, BuildingDef b, ContentDatabase content)
         {
-            if (view == null || view.root == null || b == null || !view.buildings.TryGetValue(b.placeId, out var old)) return false;
+            if (view == null || view.root == null || b == null) return false;
+            view.rebuilt[b.placeId] = b;   // also what its chunk is built from if it is released and built again
+            if (!view.buildings.TryGetValue(b.placeId, out var old)) return false;
             var oldStatic = old.staticRoot;
             var dynamicParent = old.transform.parent;
             var staticParent = oldStatic != null ? oldStatic.parent : null;

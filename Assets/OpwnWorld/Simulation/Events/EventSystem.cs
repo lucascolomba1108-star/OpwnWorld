@@ -25,13 +25,20 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         public EventSystem(Simulation sim) { this.sim = sim; }
 
-        public const float DailyChance = 0.05f;
+        /// <summary>
+        /// Chance that the day draws a life event. Life events keep their per-YEAR odds through cooldowns expressed in the
+        /// short year (content), and the daily draw is tuned so that, on average, something happens every two days or so.
+        /// </summary>
+        public const float DailyChance = 0.75f;
 
         public bool HasPending => sim.state.events.pending != null;
 
+        /// <summary>True when a decision event already came up today: there is never more than one per day.</summary>
+        public bool DecidedToday(long day) => sim.state.events.lastDecisionDay == day;
+
         public void DailyRoll(long day)
         {
-            if (HasPending || sim.state.meta.gameOver) return;
+            if (HasPending || sim.state.meta.gameOver || DecidedToday(day)) return;
             if (!sim.Rng.Chance(DailyChance)) return;
             var ev = Pick("life", day, out string npcId);
             if (ev != null) Fire(ev, npcId, day);
@@ -40,7 +47,7 @@ namespace OpwnWorld.Sim
         /// <summary>Raises an event of a given context right now (used by manual work shifts and management).</summary>
         public bool TriggerContext(string context)
         {
-            if (HasPending || sim.state.meta.gameOver) return false;
+            if (HasPending || sim.state.meta.gameOver || DecidedToday(sim.Today)) return false;
             var ev = Pick(context, sim.Today, out string npcId);
             if (ev == null) return false;
             Fire(ev, npcId, sim.Today);
@@ -95,6 +102,7 @@ namespace OpwnWorld.Sim
             sim.state.events.pending = new PendingEvent { eventId = ev.id, npcId = npcId ?? "", day = day };
             // Nothing to decide: resolve on the spot and just report it.
             if (available <= 1) Resolve(Math.Max(0, only));
+            else sim.state.events.lastDecisionDay = day;
         }
 
         string Format(string text, string npcId)

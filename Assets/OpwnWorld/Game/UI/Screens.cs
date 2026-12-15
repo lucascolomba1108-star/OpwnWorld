@@ -439,7 +439,7 @@ namespace OpwnWorld.Game
     {
         static readonly SkipKind[] Kinds =
         {
-            SkipKind.RestOfDay, SkipKind.NextDay, SkipKind.Week, SkipKind.Month, SkipKind.ThreeMonths,
+            SkipKind.RestOfDay, SkipKind.NextDay, SkipKind.Week,
             SkipKind.Year, SkipKind.UntilBirthday, SkipKind.UntilEvent
         };
 
@@ -503,7 +503,10 @@ namespace OpwnWorld.Game
         {
             switch (kind)
             {
-                case SkipKind.RestOfDay: return "Só até o próximo período do dia";
+                case SkipKind.RestOfDay: return "Até as 22h de hoje";
+                case SkipKind.NextDay: return "Até as 6h de amanhã";
+                case SkipKind.Week: return "Até a segunda-feira que abre a próxima estação";
+                case SkipKind.Year: return GameCalendar.DaysPerYear + " dias, quatro estações";
                 case SkipKind.UntilEvent: return "No máximo um ano";
                 default: return "";
             }
@@ -528,8 +531,7 @@ namespace OpwnWorld.Game
 
             sim.skipper.Begin(kind);
             // Long skips take bigger bites per frame so a year resolves in a couple of seconds.
-            int slice = kind == SkipKind.Year || kind == SkipKind.UntilBirthday || kind == SkipKind.UntilEvent ? 7
-                      : kind == SkipKind.ThreeMonths ? 4 : kind == SkipKind.Month ? 2 : 1;
+            int slice = kind == SkipKind.Year || kind == SkipKind.UntilBirthday || kind == SkipKind.UntilEvent ? 2 : 1;
             bool done = false;
             int guard = 0;
             while (!done && guard++ < 2000)

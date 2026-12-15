@@ -23,7 +23,7 @@
     }
    ],
    "weight": 1.2,
-   "cooldownDays": 200,
+   "cooldownDays": 17,
    "choices": [
     {
      "label": "Enfrentar {npc}",
@@ -116,7 +116,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 130,
+   "cooldownDays": 11,
    "choices": [
     {
      "label": "Respirar fundo e dar o seu melhor",
@@ -193,7 +193,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 600,
+   "cooldownDays": 50,
    "choices": [
     {
      "label": "Guardar no bolso",
@@ -280,7 +280,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 200,
+   "cooldownDays": 17,
    "choices": [
     {
      "label": "Ir à festa",
@@ -376,7 +376,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 260,
+   "cooldownDays": 22,
    "choices": [
     {
      "label": "Ficar de repouso",
@@ -470,7 +470,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 110,
+   "cooldownDays": 9,
    "choices": [
     {
      "label": "Ajudar sem reclamar",
@@ -558,7 +558,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 170,
+   "cooldownDays": 14,
    "choices": [
     {
      "label": "Aceitar o serviço",
@@ -651,7 +651,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 25,
    "choices": [
     {
      "label": "Que orgulho!",
@@ -684,7 +684,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 330,
+   "cooldownDays": 28,
    "choices": [
     {
      "label": "Pedir desculpas",
@@ -755,16 +755,16 @@
     }
    ],
    "weight": 3,
-   "cooldownDays": 60,
+   "cooldownDays": 5,
    "choices": [
     {
-     "label": "Dar {money:50} das suas economias",
+     "label": "Dar {money:5} das suas economias",
      "result": "Seus pais se emocionaram. \"Você não precisava, filho… mas ajuda muito.\"",
      "effects": [
       {
        "type": "money",
        "key": "family",
-       "value": -50
+       "value": -15
       },
       {
        "type": "rel",
@@ -786,18 +786,18 @@
       {
        "type": "moneyAbove",
        "key": "",
-       "value": 50
+       "value": 15
       }
      ]
     },
     {
-     "label": "Quebrar o cofrinho ({money:15})",
+     "label": "Quebrar o cofrinho ({money:5})",
      "result": "Não era muito, mas foi de coração. Seus pais te abraçaram forte.",
      "effects": [
       {
        "type": "money",
        "key": "family",
-       "value": -15
+       "value": -5
       },
       {
        "type": "rel",
@@ -814,7 +814,7 @@
       {
        "type": "moneyAbove",
        "key": "",
-       "value": 15
+       "value": 5
       }
      ]
     },
@@ -825,12 +825,12 @@
       {
        "type": "money",
        "key": "",
-       "value": 30
+       "value": 10
       },
       {
        "type": "money",
        "key": "family",
-       "value": -30
+       "value": -10
       },
       {
        "type": "need",
@@ -907,7 +907,7 @@
     }
    ],
    "weight": 2.5,
-   "cooldownDays": 200,
+   "cooldownDays": 17,
    "choices": [
     {
      "label": "Aceitar a vaga",
@@ -970,7 +970,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 400,
+   "cooldownDays": 33,
    "choices": [
     {
      "label": "Subir no palco",
@@ -1039,7 +1039,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 4000,
+   "cooldownDays": 333,
    "choices": [
     {
      "label": "Dar um pouco de comida de casa",
@@ -1103,7 +1103,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 220,
+   "cooldownDays": 18,
    "choices": [
     {
      "label": "Deixar copiar",
@@ -1178,7 +1178,7 @@
     }
    ],
    "weight": 0.3,
-   "cooldownDays": 1000,
+   "cooldownDays": 83,
    "choices": [
     {
      "label": "Entregar o que tem",
@@ -1255,7 +1255,7 @@
   {
    "id": "concurso_redacao",
    "title": "Concurso de redação",
-   "text": "A prefeitura abriu um concurso de redação para estudantes com o tema \"O bairro que eu sonho\". O prêmio é de {money:120}.",
+   "text": "A prefeitura abriu um concurso de redação para estudantes com o tema \"O bairro que eu sonho\". O prêmio é de {money:30}.",
    "context": "life",
    "conditions": [
     {
@@ -1270,7 +1270,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 400,
+   "cooldownDays": 33,
    "choices": [
     {
      "label": "Caprichar no texto",
@@ -1279,7 +1279,7 @@
       {
        "type": "money",
        "key": "",
-       "value": 120
+       "value": 30
       },
       {
        "type": "attr",
@@ -1353,7 +1353,7 @@
     }
    ],
    "weight": 0.8,
-   "cooldownDays": 260,
+   "cooldownDays": 22,
    "choices": [
     {
      "label": "Ficar quieto",
@@ -1434,7 +1434,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 500,
+   "cooldownDays": 42,
    "choices": [
     {
      "label": "Escrever um bilhete",
@@ -1522,7 +1522,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 300,
+   "cooldownDays": 25,
    "choices": [
     {
      "label": "Chamar um encanador",
@@ -1578,7 +1578,7 @@
   {
    "id": "amigo_pede_emprestado",
    "title": "Um amigo em apuros",
-   "text": "{npc} está passando por um aperto e pediu {money:100} emprestados.",
+   "text": "{npc} está passando por um aperto e pediu {money:40} emprestados.",
    "context": "life",
    "conditions": [
     {
@@ -1588,16 +1588,16 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 450,
+   "cooldownDays": 38,
    "choices": [
     {
-     "label": "Emprestar os {money:100}",
+     "label": "Emprestar os {money:40}",
      "result": "{npc} agradeceu emocionado. Amigo é para essas coisas.",
      "effects": [
       {
        "type": "money",
        "key": "",
-       "value": -100
+       "value": -40
       },
       {
        "type": "rel",
@@ -1614,7 +1614,7 @@
       {
        "type": "moneyAbove",
        "key": "",
-       "value": 100
+       "value": 40
       }
      ]
     },
@@ -1625,7 +1625,7 @@
       {
        "type": "money",
        "key": "",
-       "value": -50
+       "value": -20
       },
       {
        "type": "rel",
@@ -1637,7 +1637,7 @@
       {
        "type": "moneyAbove",
        "key": "",
-       "value": 50
+       "value": 20
       }
      ]
     },
@@ -1668,7 +1668,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 170,
+   "cooldownDays": 14,
    "choices": [
     {
      "label": "Ir e aproveitar",
@@ -1766,7 +1766,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 330,
+   "cooldownDays": 28,
    "choices": [
     {
      "label": "Apertar o cinto",
@@ -1788,7 +1788,7 @@
    "context": "life",
    "conditions": [],
    "weight": 0.6,
-   "cooldownDays": 800,
+   "cooldownDays": 67,
    "choices": [
     {
      "label": "Ir ao dentista particular",
@@ -1870,7 +1870,7 @@
     }
    ],
    "weight": 1,
-   "cooldownDays": 2500,
+   "cooldownDays": 208,
    "choices": [
     {
      "label": "Oficina de informática",
@@ -1939,7 +1939,7 @@
    "context": "life",
    "conditions": [],
    "weight": 1,
-   "cooldownDays": 450,
+   "cooldownDays": 38,
    "choices": [
     {
      "label": "Que dia…",
@@ -2483,7 +2483,7 @@
   {
    "id": "m_custos",
    "title": "Pressão por resultados",
-   "text": "O faturamento do mês veio abaixo do esperado. Como responsável, a decisão é sua.",
+   "text": "O faturamento da semana veio abaixo do esperado. Como responsável, a decisão é sua.",
    "context": "manager",
    "conditions": [],
    "weight": 1,
@@ -2491,7 +2491,7 @@
    "choices": [
     {
      "label": "Cortar custos agora",
-     "result": "Os números do mês melhoraram, mas os clientes notaram a queda na qualidade e a equipe ficou insatisfeita.",
+     "result": "Os números da semana melhoraram, mas os clientes notaram a queda na qualidade e a equipe ficou insatisfeita.",
      "effects": [
       {
        "type": "quality",
@@ -2528,7 +2528,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": -2000
+       "value": -500
       },
       {
        "type": "quality",
@@ -2557,7 +2557,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": -4000
+       "value": -1000
       },
       {
        "type": "quality",
@@ -2575,7 +2575,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": -600
+       "value": -150
       },
       {
        "type": "quality",
@@ -2685,7 +2685,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": 1500
+       "value": 380
       },
       {
        "type": "skill",
@@ -2711,7 +2711,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": 2500
+       "value": 630
       },
       {
        "type": "quality",
@@ -2750,7 +2750,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": -800
+       "value": -200
       },
       {
        "type": "rel",
@@ -2808,7 +2808,7 @@
      "effects": [
       {
        "type": "bizcash",
-       "value": 2500
+       "value": 630
       },
       {
        "type": "need",
@@ -3173,8 +3173,8 @@
   },
   {
    "id": "wp_com_meta",
-   "title": "Meta do mês",
-   "text": "Faltam poucos dias para fechar o mês e a meta da equipe está por um fio.",
+   "title": "Meta da semana",
+   "text": "Faltam poucos dias para fechar a semana e a meta da equipe está por um fio.",
    "context": "work",
    "conditions": [
     {
@@ -3202,7 +3202,7 @@
       {
        "type": "money",
        "key": "employer",
-       "value": 80
+       "value": 20
       },
       {
        "type": "jobskill",
@@ -3221,7 +3221,7 @@
       {
        "type": "money",
        "key": "employer",
-       "value": 120
+       "value": 30
       },
       {
        "type": "attr",
@@ -3892,7 +3892,7 @@
       },
       {
        "type": "bizcash",
-       "value": 800
+       "value": 200
       },
       {
        "type": "attr",

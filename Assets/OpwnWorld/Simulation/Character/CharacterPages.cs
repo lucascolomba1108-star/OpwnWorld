@@ -14,7 +14,7 @@ namespace OpwnWorld.Sim
             var home = sim.content.places.TryGetValue(sim.housing.PlayerHome, out var h) ? h.name : "—";
             page.Row("Moradia", home);
             page.Row("Estudos", sim.education.Describe(p));
-            page.Row("Trabalho", sim.career.Title(p), p.job != null && sim.career.HasShiftJob(p) ? GameCalendar.Money(sim.career.MonthlyGross(p)) + "/mês" : "");
+            page.Row("Trabalho", sim.career.Title(p), p.job != null && sim.career.HasShiftJob(p) ? GameCalendar.Money(sim.career.WeeklyGross(p)) + " por semana" : "");
             page.Row("Patrimônio", GameCalendar.Money(sim.economy.NetWorth(p)));
 
             page.Header("Necessidades");

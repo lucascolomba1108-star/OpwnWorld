@@ -107,10 +107,12 @@ namespace OpwnWorld.Sim
             sim.time.Advance(minutes, a);
             if (!p.alive) return true;
 
+            // Learning keeps its pace per year of age: a day of practice is worth LifePace days of the former long year.
+            float pace = learn * GameCalendar.LifePace;
             foreach (var kv in a.gains)
             {
-                if (Array.IndexOf(Attributes.Keys, kv.Key) >= 0) p.attr.Add(kv.Key, kv.Value * learn);
-                else p.AddSkill(kv.Key, kv.Value * learn);
+                if (Array.IndexOf(Attributes.Keys, kv.Key) >= 0) p.attr.Add(kv.Key, kv.Value * pace);
+                else p.AddSkill(kv.Key, kv.Value * pace);
             }
             if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
             if (a.household.Count > 0) sim.household.Apply(a, scale, manual);
@@ -119,18 +121,18 @@ namespace OpwnWorld.Sim
             {
                 case "study": sim.education.OnStudy(p, minutes); break;
                 case "play":
-                    sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.15f * learn);
+                    sim.relationships.PassiveContact(sim.PlayerAge < 18 ? "classmate" : "friend", 0.15f * pace);
                     if (p.HasItem("bola")) p.needs.Add("happiness", 1.5f * h);
                     break;
-                case "social": sim.relationships.PassiveContact("friend", 0.3f * learn); break;
-                case "family": sim.relationships.FamilyReaction(0.25f * learn); break;
+                case "social": sim.relationships.PassiveContact("friend", 0.3f * pace); break;
+                case "family": sim.relationships.FamilyReaction(0.25f * pace); break;
                 case "content":
                 {
                     float followers = sim.state.meta.Stat("followers");
                     float gain = (2f + p.attr.creativity * 0.15f + p.attr.charisma * 0.1f + p.Skill("midia") * 0.3f)
-                                 * (float)Math.Sqrt(1f + followers / 4000f) * sim.Rng.Range(0.6f, 1.5f) * h;
+                                 * (float)Math.Sqrt(1f + followers / 4000f) * sim.Rng.Range(0.6f, 1.5f) * h * GameCalendar.LifePace;
                     sim.state.meta.AddStat("followers", (float)Math.Round(gain));
-                    sim.state.meta.stats["postedThisMonth"] = 1;
+                    sim.state.meta.stats["postedThisWeek"] = 1;
                     sim.career.UpdateInfluencer();
                     break;
                 }

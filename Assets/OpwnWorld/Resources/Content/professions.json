@@ -19,32 +19,32 @@
    "levels": [
     {
      "title": "Caixa",
-     "salary": 1550,
+     "salary": 388,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Caixa sênior",
-     "salary": 1850,
+     "salary": 462,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Fiscal de caixa",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 30,
      "minSkill": 35
     },
     {
      "title": "Supervisor de loja",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 54,
      "minSkill": 50,
      "managerial": true
     },
     {
      "title": "Gerente de loja",
-     "salary": 5500,
+     "salary": 1375,
      "minExperience": 84,
      "minSkill": 62,
      "managerial": true
@@ -96,32 +96,32 @@
    "levels": [
     {
      "title": "Repositor",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Líder de reposição",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Encarregado de estoque",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 30,
      "minSkill": 35
     },
     {
      "title": "Supervisor de logística",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 54,
      "minSkill": 50,
      "managerial": true
     },
     {
      "title": "Gerente de estoque",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 84,
      "minSkill": 62,
      "managerial": true
@@ -161,19 +161,19 @@
    "levels": [
     {
      "title": "Vendedor",
-     "salary": 1600,
+     "salary": 400,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Vendedor sênior",
-     "salary": 2100,
+     "salary": 525,
      "minExperience": 12,
      "minSkill": 22
     },
     {
      "title": "Líder de vendas",
-     "salary": 2900,
+     "salary": 725,
      "minExperience": 30,
      "minSkill": 38,
      "branches": [
@@ -182,28 +182,28 @@
     },
     {
      "title": "Gerente de vendas",
-     "salary": 4500,
+     "salary": 1125,
      "minExperience": 54,
      "minSkill": 52,
      "managerial": true
     },
     {
      "title": "Diretor comercial",
-     "salary": 8000,
+     "salary": 2000,
      "minExperience": 96,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Representante comercial",
-     "salary": 4200,
+     "salary": 1050,
      "minExperience": 48,
      "minSkill": 48,
      "track": "externo"
     },
     {
      "title": "Executivo de contas",
-     "salary": 6800,
+     "salary": 1700,
      "minExperience": 84,
      "minSkill": 62,
      "track": "externo"
@@ -250,32 +250,32 @@
    "levels": [
     {
      "title": "Garçom",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Garçom sênior",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Chefe de fila",
-     "salary": 2300,
+     "salary": 575,
      "minExperience": 30,
      "minSkill": 35
     },
     {
      "title": "Maître",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 54,
      "minSkill": 50,
      "managerial": true
     },
     {
      "title": "Gerente de restaurante",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 84,
      "minSkill": 62,
      "managerial": true
@@ -326,19 +326,19 @@
    "levels": [
     {
      "title": "Auxiliar de cozinha",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Cozinheiro",
-     "salary": 2000,
+     "salary": 500,
      "minExperience": 12,
      "minSkill": 25
     },
     {
      "title": "Cozinheiro sênior",
-     "salary": 2800,
+     "salary": 700,
      "minExperience": 36,
      "minSkill": 42,
      "branches": [
@@ -347,28 +347,28 @@
     },
     {
      "title": "Sous-chef",
-     "salary": 4000,
+     "salary": 1000,
      "minExperience": 60,
      "minSkill": 58,
      "managerial": true
     },
     {
      "title": "Chef de cozinha",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 96,
      "minSkill": 72,
      "managerial": true
     },
     {
      "title": "Confeiteiro",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 48,
      "minSkill": 50,
      "track": "confeitaria"
     },
     {
      "title": "Chef confeiteiro",
-     "salary": 5400,
+     "salary": 1350,
      "minExperience": 84,
      "minSkill": 66,
      "track": "confeitaria"
@@ -407,32 +407,32 @@
    "levels": [
     {
      "title": "Motorista auxiliar",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Motorista",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 12,
      "minSkill": 25
     },
     {
      "title": "Motorista sênior",
-     "salary": 3000,
+     "salary": 750,
      "minExperience": 36,
      "minSkill": 42
     },
     {
      "title": "Líder de frota",
-     "salary": 3900,
+     "salary": 975,
      "minExperience": 60,
      "minSkill": 55,
      "managerial": true
     },
     {
      "title": "Gerente de logística",
-     "salary": 5600,
+     "salary": 1400,
      "minExperience": 96,
      "minSkill": 66,
      "managerial": true
@@ -472,19 +472,19 @@
    "levels": [
     {
      "title": "Professor assistente",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Professor",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 18,
      "minSkill": 30
     },
     {
      "title": "Professor titular",
-     "salary": 4300,
+     "salary": 1075,
      "minExperience": 48,
      "minSkill": 48,
      "branches": [
@@ -493,28 +493,28 @@
     },
     {
      "title": "Coordenador pedagógico",
-     "salary": 5600,
+     "salary": 1400,
      "minExperience": 84,
      "minSkill": 60,
      "managerial": true
     },
     {
      "title": "Diretor escolar",
-     "salary": 7500,
+     "salary": 1875,
      "minExperience": 132,
      "minSkill": 70,
      "managerial": true
     },
     {
      "title": "Professor mentor",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 72,
      "minSkill": 56,
      "track": "mentoria"
     },
     {
      "title": "Formador de professores",
-     "salary": 6400,
+     "salary": 1600,
      "minExperience": 108,
      "minSkill": 68,
      "track": "mentoria"
@@ -556,19 +556,19 @@
    "levels": [
     {
      "title": "Médico residente",
-     "salary": 4500,
+     "salary": 1125,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Clínico geral",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 24,
      "minSkill": 45
     },
     {
      "title": "Médico especialista",
-     "salary": 17000,
+     "salary": 4250,
      "minExperience": 60,
      "minSkill": 62,
      "branches": [
@@ -577,28 +577,28 @@
     },
     {
      "title": "Chefe de equipe médica",
-     "salary": 24000,
+     "salary": 6000,
      "minExperience": 108,
      "minSkill": 74,
      "managerial": true
     },
     {
      "title": "Diretor clínico",
-     "salary": 32000,
+     "salary": 8000,
      "minExperience": 168,
      "minSkill": 82,
      "managerial": true
     },
     {
      "title": "Cirurgião",
-     "salary": 21000,
+     "salary": 5250,
      "minExperience": 96,
      "minSkill": 72,
      "track": "cirurgia"
     },
     {
      "title": "Cirurgião sênior",
-     "salary": 28000,
+     "salary": 7000,
      "minExperience": 150,
      "minSkill": 82,
      "track": "cirurgia"
@@ -634,32 +634,32 @@
    "levels": [
     {
      "title": "Dentista júnior",
-     "salary": 4000,
+     "salary": 1000,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Dentista",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 18,
      "minSkill": 40
     },
     {
      "title": "Dentista especialista",
-     "salary": 9500,
+     "salary": 2375,
      "minExperience": 54,
      "minSkill": 58
     },
     {
      "title": "Responsável técnico",
-     "salary": 13000,
+     "salary": 3250,
      "minExperience": 96,
      "minSkill": 70,
      "managerial": true
     },
     {
      "title": "Diretor da clínica",
-     "salary": 18000,
+     "salary": 4500,
      "minExperience": 144,
      "minSkill": 78,
      "managerial": true
@@ -686,19 +686,19 @@
    "levels": [
     {
      "title": "Advogado júnior",
-     "salary": 3800,
+     "salary": 950,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Advogado pleno",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 24,
      "minSkill": 40
     },
     {
      "title": "Advogado sênior",
-     "salary": 10500,
+     "salary": 2625,
      "minExperience": 60,
      "minSkill": 58,
      "branches": [
@@ -707,28 +707,28 @@
     },
     {
      "title": "Sócio",
-     "salary": 18000,
+     "salary": 4500,
      "minExperience": 108,
      "minSkill": 72,
      "managerial": true
     },
     {
      "title": "Sócio-diretor",
-     "salary": 30000,
+     "salary": 7500,
      "minExperience": 168,
      "minSkill": 80,
      "managerial": true
     },
     {
      "title": "Consultor jurídico",
-     "salary": 14000,
+     "salary": 3500,
      "minExperience": 96,
      "minSkill": 68,
      "track": "consultoria"
     },
     {
      "title": "Parecerista",
-     "salary": 21000,
+     "salary": 5250,
      "minExperience": 150,
      "minSkill": 78,
      "track": "consultoria"
@@ -759,19 +759,19 @@
    "levels": [
     {
      "title": "Desenvolvedor júnior",
-     "salary": 3800,
+     "salary": 950,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Desenvolvedor pleno",
-     "salary": 6800,
+     "salary": 1700,
      "minExperience": 24,
      "minSkill": 45
     },
     {
      "title": "Desenvolvedor sênior",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 54,
      "minSkill": 62,
      "branches": [
@@ -780,28 +780,28 @@
     },
     {
      "title": "Líder técnico",
-     "salary": 15500,
+     "salary": 3875,
      "minExperience": 90,
      "minSkill": 74,
      "managerial": true
     },
     {
      "title": "Gerente de engenharia",
-     "salary": 22000,
+     "salary": 5500,
      "minExperience": 132,
      "minSkill": 80,
      "managerial": true
     },
     {
      "title": "Engenheiro especialista",
-     "salary": 14500,
+     "salary": 3625,
      "minExperience": 84,
      "minSkill": 72,
      "track": "especialista"
     },
     {
      "title": "Arquiteto de software",
-     "salary": 20000,
+     "salary": 5000,
      "minExperience": 126,
      "minSkill": 80,
      "track": "especialista"
@@ -834,32 +834,32 @@
    "levels": [
     {
      "title": "Analista júnior",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Analista pleno",
-     "salary": 5800,
+     "salary": 1450,
      "minExperience": 24,
      "minSkill": 40
     },
     {
      "title": "Analista sênior",
-     "salary": 9000,
+     "salary": 2250,
      "minExperience": 54,
      "minSkill": 58
     },
     {
      "title": "Gerente financeiro",
-     "salary": 14000,
+     "salary": 3500,
      "minExperience": 96,
      "minSkill": 70,
      "managerial": true
     },
     {
      "title": "Diretor financeiro",
-     "salary": 24000,
+     "salary": 6000,
      "minExperience": 156,
      "minSkill": 80,
      "managerial": true
@@ -893,32 +893,32 @@
    "levels": [
     {
      "title": "Corretor estagiário",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Corretor",
-     "salary": 3000,
+     "salary": 750,
      "minExperience": 12,
      "minSkill": 28
     },
     {
      "title": "Corretor sênior",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 36,
      "minSkill": 46
     },
     {
      "title": "Gerente de vendas imobiliárias",
-     "salary": 8000,
+     "salary": 2000,
      "minExperience": 72,
      "minSkill": 60,
      "managerial": true
     },
     {
      "title": "Diretor da imobiliária",
-     "salary": 13000,
+     "salary": 3250,
      "minExperience": 120,
      "minSkill": 72,
      "managerial": true
@@ -999,21 +999,21 @@
     },
     {
      "title": "Empresário",
-     "salary": 100000,
+     "salary": 8330,
      "minExperience": 0,
      "minSkill": 0,
      "managerial": true
     },
     {
      "title": "Grande empresário",
-     "salary": 1000000,
+     "salary": 83330,
      "minExperience": 0,
      "minSkill": 0,
      "managerial": true
     },
     {
      "title": "Magnata",
-     "salary": 10000000,
+     "salary": 833330,
      "minExperience": 0,
      "minSkill": 0,
      "managerial": true
@@ -1041,32 +1041,32 @@
    "levels": [
     {
      "title": "Atendente",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Atendente sênior",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Balconista-chefe",
-     "salary": 2300,
+     "salary": 575,
      "minExperience": 30,
      "minSkill": 35
     },
     {
      "title": "Supervisor de atendimento",
-     "salary": 3100,
+     "salary": 775,
      "minExperience": 54,
      "minSkill": 50,
      "managerial": true
     },
     {
      "title": "Gerente de balcão",
-     "salary": 4600,
+     "salary": 1150,
      "minExperience": 84,
      "minSkill": 62,
      "managerial": true
@@ -1118,25 +1118,25 @@
    "levels": [
     {
      "title": "Entregador",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Entregador experiente",
-     "salary": 1850,
+     "salary": 462,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Entregador líder",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 30,
      "minSkill": 36
     },
     {
      "title": "Coordenador de entregas",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 54,
      "minSkill": 50,
      "managerial": true
@@ -1187,25 +1187,25 @@
    "levels": [
     {
      "title": "Porteiro",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Porteiro sênior",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Chefe de portaria",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 36,
      "minSkill": 38
     },
     {
      "title": "Supervisor de portaria",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 60,
      "minSkill": 52,
      "managerial": true
@@ -1244,32 +1244,32 @@
    "levels": [
     {
      "title": "Vigilante",
-     "salary": 2100,
+     "salary": 525,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Vigilante líder",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 18,
      "minSkill": 28
     },
     {
      "title": "Inspetor de segurança",
-     "salary": 3500,
+     "salary": 875,
      "minExperience": 42,
      "minSkill": 45
     },
     {
      "title": "Coordenador de segurança",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 72,
      "minSkill": 58,
      "managerial": true
     },
     {
      "title": "Gerente de segurança",
-     "salary": 7000,
+     "salary": 1750,
      "minExperience": 120,
      "minSkill": 70,
      "managerial": true
@@ -1312,25 +1312,25 @@
    "levels": [
     {
      "title": "Auxiliar de limpeza",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Auxiliar de limpeza sênior",
-     "salary": 1750,
+     "salary": 438,
      "minExperience": 12,
      "minSkill": 18
     },
     {
      "title": "Encarregado de limpeza",
-     "salary": 2200,
+     "salary": 550,
      "minExperience": 36,
      "minSkill": 34
     },
     {
      "title": "Supervisor de conservação",
-     "salary": 2900,
+     "salary": 725,
      "minExperience": 60,
      "minSkill": 48,
      "managerial": true
@@ -1370,19 +1370,19 @@
    "levels": [
     {
      "title": "Servente de obras",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Meio-oficial",
-     "salary": 1950,
+     "salary": 488,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Pedreiro",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 30,
      "minSkill": 38,
      "branches": [
@@ -1391,28 +1391,28 @@
     },
     {
      "title": "Mestre de obras",
-     "salary": 4200,
+     "salary": 1050,
      "minExperience": 66,
      "minSkill": 56,
      "managerial": true
     },
     {
      "title": "Encarregado geral de obras",
-     "salary": 6000,
+     "salary": 1500,
      "minExperience": 108,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Pedreiro de acabamento",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 54,
      "minSkill": 52,
      "track": "acabamento"
     },
     {
      "title": "Azulejista especialista",
-     "salary": 4300,
+     "salary": 1075,
      "minExperience": 90,
      "minSkill": 66,
      "track": "acabamento"
@@ -1445,32 +1445,32 @@
    "levels": [
     {
      "title": "Ajudante de eletricista",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Eletricista",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 12,
      "minSkill": 28
     },
     {
      "title": "Eletricista sênior",
-     "salary": 3500,
+     "salary": 875,
      "minExperience": 36,
      "minSkill": 45
     },
     {
      "title": "Encarregado de elétrica",
-     "salary": 4700,
+     "salary": 1175,
      "minExperience": 66,
      "minSkill": 58,
      "managerial": true
     },
     {
      "title": "Supervisor de manutenção",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 108,
      "minSkill": 70,
      "managerial": true
@@ -1502,32 +1502,32 @@
    "levels": [
     {
      "title": "Auxiliar de mecânico",
-     "salary": 1750,
+     "salary": 438,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Mecânico",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 12,
      "minSkill": 28
     },
     {
      "title": "Mecânico sênior",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 36,
      "minSkill": 45
     },
     {
      "title": "Chefe de oficina",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 66,
      "minSkill": 58,
      "managerial": true
     },
     {
      "title": "Gerente de oficina",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 108,
      "minSkill": 70,
      "managerial": true
@@ -1558,19 +1558,19 @@
    "levels": [
     {
      "title": "Auxiliar de salão",
-     "salary": 1650,
+     "salary": 412,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Cabeleireiro",
-     "salary": 2200,
+     "salary": 550,
      "minExperience": 12,
      "minSkill": 26
     },
     {
      "title": "Cabeleireiro sênior",
-     "salary": 3100,
+     "salary": 775,
      "minExperience": 36,
      "minSkill": 44,
      "branches": [
@@ -1579,21 +1579,21 @@
     },
     {
      "title": "Gerente de salão",
-     "salary": 4300,
+     "salary": 1075,
      "minExperience": 66,
      "minSkill": 56,
      "managerial": true
     },
     {
      "title": "Colorista",
-     "salary": 3900,
+     "salary": 975,
      "minExperience": 60,
      "minSkill": 58,
      "track": "coloracao"
     },
     {
      "title": "Visagista",
-     "salary": 5200,
+     "salary": 1300,
      "minExperience": 96,
      "minSkill": 72,
      "track": "coloracao"
@@ -1632,19 +1632,19 @@
    "levels": [
     {
      "title": "Auxiliar de costura",
-     "salary": 1650,
+     "salary": 412,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Costureira",
-     "salary": 2000,
+     "salary": 500,
      "minExperience": 12,
      "minSkill": 26
     },
     {
      "title": "Costureira sênior",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 36,
      "minSkill": 44,
      "branches": [
@@ -1653,28 +1653,28 @@
     },
     {
      "title": "Chefe de produção",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 66,
      "minSkill": 56,
      "managerial": true
     },
     {
      "title": "Gerente de confecção",
-     "salary": 5200,
+     "salary": 1300,
      "minExperience": 108,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Modelista",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 60,
      "minSkill": 58,
      "track": "modelagem"
     },
     {
      "title": "Estilista",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 100,
      "minSkill": 72,
      "track": "modelagem"
@@ -1710,25 +1710,25 @@
    "levels": [
     {
      "title": "Ajudante de padaria",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Padeiro",
-     "salary": 2000,
+     "salary": 500,
      "minExperience": 12,
      "minSkill": 25
     },
     {
      "title": "Padeiro sênior",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 36,
      "minSkill": 42
     },
     {
      "title": "Mestre padeiro",
-     "salary": 3700,
+     "salary": 925,
      "minExperience": 60,
      "minSkill": 56,
      "managerial": true
@@ -1760,25 +1760,25 @@
    "levels": [
     {
      "title": "Técnico de enfermagem",
-     "salary": 2300,
+     "salary": 575,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Técnico de enfermagem pleno",
-     "salary": 2800,
+     "salary": 700,
      "minExperience": 18,
      "minSkill": 30
     },
     {
      "title": "Técnico de enfermagem sênior",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 42,
      "minSkill": 46
     },
     {
      "title": "Técnico líder de plantão",
-     "salary": 4200,
+     "salary": 1050,
      "minExperience": 72,
      "minSkill": 58,
      "managerial": true
@@ -1821,19 +1821,19 @@
    "levels": [
     {
      "title": "Enfermeiro júnior",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Enfermeiro",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 18,
      "minSkill": 40
     },
     {
      "title": "Enfermeiro sênior",
-     "salary": 6200,
+     "salary": 1550,
      "minExperience": 48,
      "minSkill": 56,
      "branches": [
@@ -1842,28 +1842,28 @@
     },
     {
      "title": "Coordenador de enfermagem",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 90,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Gerente de enfermagem",
-     "salary": 12000,
+     "salary": 3000,
      "minExperience": 138,
      "minSkill": 78,
      "managerial": true
     },
     {
      "title": "Enfermeiro intensivista",
-     "salary": 7600,
+     "salary": 1900,
      "minExperience": 78,
      "minSkill": 66,
      "track": "intensiva"
     },
     {
      "title": "Enfermeiro especialista",
-     "salary": 9800,
+     "salary": 2450,
      "minExperience": 120,
      "minSkill": 78,
      "track": "intensiva"
@@ -1902,32 +1902,32 @@
    "levels": [
     {
      "title": "Farmacêutico júnior",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Farmacêutico",
-     "salary": 4600,
+     "salary": 1150,
      "minExperience": 18,
      "minSkill": 40
     },
     {
      "title": "Farmacêutico sênior",
-     "salary": 6000,
+     "salary": 1500,
      "minExperience": 48,
      "minSkill": 56
     },
     {
      "title": "Farmacêutico responsável",
-     "salary": 8000,
+     "salary": 2000,
      "minExperience": 90,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Gerente farmacêutico",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 138,
      "minSkill": 78,
      "managerial": true
@@ -1954,25 +1954,25 @@
    "levels": [
     {
      "title": "Agente de saúde",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Agente de saúde pleno",
-     "salary": 2300,
+     "salary": 575,
      "minExperience": 18,
      "minSkill": 22
     },
     {
      "title": "Agente de saúde sênior",
-     "salary": 2800,
+     "salary": 700,
      "minExperience": 48,
      "minSkill": 38
     },
     {
      "title": "Supervisor de agentes",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 84,
      "minSkill": 52,
      "managerial": true
@@ -2003,25 +2003,25 @@
    "levels": [
     {
      "title": "Auxiliar de classe",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Monitor escolar",
-     "salary": 1950,
+     "salary": 488,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Inspetor de alunos",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 36,
      "minSkill": 36
     },
     {
      "title": "Coordenador de turno",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 66,
      "minSkill": 50,
      "managerial": true
@@ -2061,32 +2061,32 @@
    "levels": [
     {
      "title": "Professor auxiliar",
-     "salary": 2100,
+     "salary": 525,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Professor de educação infantil",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 18,
      "minSkill": 28
     },
     {
      "title": "Professor de educação infantil sênior",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 48,
      "minSkill": 44
     },
     {
      "title": "Coordenador de creche",
-     "salary": 4500,
+     "salary": 1125,
      "minExperience": 84,
      "minSkill": 58,
      "managerial": true
     },
     {
      "title": "Diretor de creche",
-     "salary": 6000,
+     "salary": 1500,
      "minExperience": 132,
      "minSkill": 68,
      "managerial": true
@@ -2129,19 +2129,19 @@
    "levels": [
     {
      "title": "Professor substituto",
-     "salary": 4200,
+     "salary": 1050,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Professor assistente",
-     "salary": 6000,
+     "salary": 1500,
      "minExperience": 18,
      "minSkill": 45
     },
     {
      "title": "Professor adjunto",
-     "salary": 8200,
+     "salary": 2050,
      "minExperience": 54,
      "minSkill": 60,
      "branches": [
@@ -2150,28 +2150,28 @@
     },
     {
      "title": "Coordenador de curso",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 96,
      "minSkill": 70,
      "managerial": true
     },
     {
      "title": "Diretor acadêmico",
-     "salary": 15000,
+     "salary": 3750,
      "minExperience": 150,
      "minSkill": 80,
      "managerial": true
     },
     {
      "title": "Pesquisador",
-     "salary": 9800,
+     "salary": 2450,
      "minExperience": 84,
      "minSkill": 70,
      "track": "pesquisa"
     },
     {
      "title": "Professor catedrático",
-     "salary": 13000,
+     "salary": 3250,
      "minExperience": 132,
      "minSkill": 82,
      "track": "pesquisa"
@@ -2210,32 +2210,32 @@
    "levels": [
     {
      "title": "Auxiliar administrativo",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Assistente administrativo",
-     "salary": 2200,
+     "salary": 550,
      "minExperience": 12,
      "minSkill": 22
     },
     {
      "title": "Analista administrativo",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 36,
      "minSkill": 40
     },
     {
      "title": "Supervisor administrativo",
-     "salary": 4500,
+     "salary": 1125,
      "minExperience": 66,
      "minSkill": 54,
      "managerial": true
     },
     {
      "title": "Gerente administrativo",
-     "salary": 7000,
+     "salary": 1750,
      "minExperience": 108,
      "minSkill": 66,
      "managerial": true
@@ -2277,25 +2277,25 @@
    "levels": [
     {
      "title": "Recepcionista",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Recepcionista sênior",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 12,
      "minSkill": 22
     },
     {
      "title": "Assistente de secretaria",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 36,
      "minSkill": 38
     },
     {
      "title": "Supervisor de recepção",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 60,
      "minSkill": 52,
      "managerial": true
@@ -2335,19 +2335,19 @@
    "levels": [
     {
      "title": "Assistente contábil",
-     "salary": 3000,
+     "salary": 750,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Contador",
-     "salary": 4600,
+     "salary": 1150,
      "minExperience": 18,
      "minSkill": 38
     },
     {
      "title": "Contador sênior",
-     "salary": 6800,
+     "salary": 1700,
      "minExperience": 48,
      "minSkill": 56,
      "branches": [
@@ -2356,28 +2356,28 @@
     },
     {
      "title": "Gerente contábil",
-     "salary": 10000,
+     "salary": 2500,
      "minExperience": 90,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Sócio do escritório",
-     "salary": 16000,
+     "salary": 4000,
      "minExperience": 144,
      "minSkill": 78,
      "managerial": true
     },
     {
      "title": "Auditor",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 78,
      "minSkill": 66,
      "track": "auditoria"
     },
     {
      "title": "Perito contábil",
-     "salary": 12000,
+     "salary": 3000,
      "minExperience": 126,
      "minSkill": 78,
      "track": "auditoria"
@@ -2411,32 +2411,32 @@
    "levels": [
     {
      "title": "Escriturário",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Caixa bancário",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 18,
      "minSkill": 25
     },
     {
      "title": "Assistente de negócios",
-     "salary": 4300,
+     "salary": 1075,
      "minExperience": 42,
      "minSkill": 42
     },
     {
      "title": "Gerente de contas",
-     "salary": 6500,
+     "salary": 1625,
      "minExperience": 78,
      "minSkill": 56,
      "managerial": true
     },
     {
      "title": "Gerente de agência",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 126,
      "minSkill": 70,
      "managerial": true
@@ -2471,32 +2471,32 @@
    "levels": [
     {
      "title": "Operador de telemarketing",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Operador sênior",
-     "salary": 1850,
+     "salary": 462,
      "minExperience": 12,
      "minSkill": 22
     },
     {
      "title": "Monitor de qualidade",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 30,
      "minSkill": 38
     },
     {
      "title": "Supervisor de equipe",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 54,
      "minSkill": 52,
      "managerial": true
     },
     {
      "title": "Coordenador de operações",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 96,
      "minSkill": 64,
      "managerial": true
@@ -2546,32 +2546,32 @@
    "levels": [
     {
      "title": "Auxiliar de suporte",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Técnico de suporte",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 12,
      "minSkill": 28
     },
     {
      "title": "Analista de suporte",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 36,
      "minSkill": 45
     },
     {
      "title": "Coordenador de TI",
-     "salary": 5200,
+     "salary": 1300,
      "minExperience": 72,
      "minSkill": 60,
      "managerial": true
     },
     {
      "title": "Gerente de infraestrutura",
-     "salary": 8000,
+     "salary": 2000,
      "minExperience": 120,
      "minSkill": 72,
      "managerial": true
@@ -2607,19 +2607,19 @@
    "levels": [
     {
      "title": "Analista de sistemas júnior",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Analista de sistemas pleno",
-     "salary": 5600,
+     "salary": 1400,
      "minExperience": 24,
      "minSkill": 42
     },
     {
      "title": "Analista de sistemas sênior",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 54,
      "minSkill": 60,
      "branches": [
@@ -2628,28 +2628,28 @@
     },
     {
      "title": "Gerente de projetos",
-     "salary": 12500,
+     "salary": 3125,
      "minExperience": 90,
      "minSkill": 72,
      "managerial": true
     },
     {
      "title": "Diretor de TI",
-     "salary": 18000,
+     "salary": 4500,
      "minExperience": 138,
      "minSkill": 80,
      "managerial": true
     },
     {
      "title": "Cientista de dados",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 78,
      "minSkill": 72,
      "track": "dados"
     },
     {
      "title": "Especialista em dados",
-     "salary": 15000,
+     "salary": 3750,
      "minExperience": 120,
      "minSkill": 82,
      "track": "dados"
@@ -2683,19 +2683,19 @@
    "levels": [
     {
      "title": "Designer júnior",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Designer pleno",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 18,
      "minSkill": 36
     },
     {
      "title": "Designer sênior",
-     "salary": 5200,
+     "salary": 1300,
      "minExperience": 48,
      "minSkill": 54,
      "branches": [
@@ -2704,28 +2704,28 @@
     },
     {
      "title": "Diretor de arte",
-     "salary": 7500,
+     "salary": 1875,
      "minExperience": 84,
      "minSkill": 66,
      "managerial": true
     },
     {
      "title": "Diretor de criação",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 132,
      "minSkill": 78,
      "managerial": true
     },
     {
      "title": "Designer de produto (UX)",
-     "salary": 7000,
+     "salary": 1750,
      "minExperience": 72,
      "minSkill": 64,
      "track": "ux"
     },
     {
      "title": "Especialista em UX",
-     "salary": 10000,
+     "salary": 2500,
      "minExperience": 114,
      "minSkill": 78,
      "track": "ux"
@@ -2755,25 +2755,25 @@
    "levels": [
     {
      "title": "Auxiliar jurídico",
-     "salary": 2000,
+     "salary": 500,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Assistente jurídico",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 18,
      "minSkill": 28
     },
     {
      "title": "Assistente jurídico sênior",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 48,
      "minSkill": 44
     },
     {
      "title": "Controlador jurídico",
-     "salary": 4800,
+     "salary": 1200,
      "minExperience": 84,
      "minSkill": 58,
      "managerial": true
@@ -2807,25 +2807,25 @@
    "levels": [
     {
      "title": "Juiz substituto",
-     "salary": 22000,
+     "salary": 5500,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Juiz",
-     "salary": 28000,
+     "salary": 7000,
      "minExperience": 72,
      "minSkill": 62
     },
     {
      "title": "Juiz titular",
-     "salary": 33000,
+     "salary": 8250,
      "minExperience": 132,
      "minSkill": 74
     },
     {
      "title": "Juiz de apelação",
-     "salary": 39000,
+     "salary": 9750,
      "minExperience": 216,
      "minSkill": 84,
      "managerial": true
@@ -2857,32 +2857,32 @@
    "levels": [
     {
      "title": "Agente administrativo",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Técnico administrativo",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 24,
      "minSkill": 28
     },
     {
      "title": "Analista de gestão pública",
-     "salary": 4600,
+     "salary": 1150,
      "minExperience": 60,
      "minSkill": 44
     },
     {
      "title": "Chefe de seção",
-     "salary": 6200,
+     "salary": 1550,
      "minExperience": 108,
      "minSkill": 56,
      "managerial": true
     },
     {
      "title": "Diretor de departamento",
-     "salary": 9000,
+     "salary": 2250,
      "minExperience": 168,
      "minSkill": 68,
      "managerial": true
@@ -2913,19 +2913,19 @@
    "levels": [
     {
      "title": "Agente",
-     "salary": 3200,
+     "salary": 800,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Agente sênior",
-     "salary": 3900,
+     "salary": 975,
      "minExperience": 24,
      "minSkill": 30
     },
     {
      "title": "Sargento",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 60,
      "minSkill": 45,
      "branches": [
@@ -2934,28 +2934,28 @@
     },
     {
      "title": "Tenente",
-     "salary": 7500,
+     "salary": 1875,
      "minExperience": 108,
      "minSkill": 60,
      "managerial": true
     },
     {
      "title": "Capitão",
-     "salary": 11000,
+     "salary": 2750,
      "minExperience": 168,
      "minSkill": 72,
      "managerial": true
     },
     {
      "title": "Investigador",
-     "salary": 6200,
+     "salary": 1550,
      "minExperience": 84,
      "minSkill": 56,
      "track": "investigacao"
     },
     {
      "title": "Inspetor de polícia",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 132,
      "minSkill": 70,
      "track": "investigacao"
@@ -2994,32 +2994,32 @@
    "levels": [
     {
      "title": "Soldado bombeiro",
-     "salary": 3100,
+     "salary": 775,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Cabo bombeiro",
-     "salary": 3800,
+     "salary": 950,
      "minExperience": 24,
      "minSkill": 30
     },
     {
      "title": "Sargento bombeiro",
-     "salary": 4900,
+     "salary": 1225,
      "minExperience": 60,
      "minSkill": 45
     },
     {
      "title": "Tenente bombeiro",
-     "salary": 7200,
+     "salary": 1800,
      "minExperience": 108,
      "minSkill": 60,
      "managerial": true
     },
     {
      "title": "Comandante do quartel",
-     "salary": 10500,
+     "salary": 2625,
      "minExperience": 168,
      "minSkill": 72,
      "managerial": true
@@ -3058,25 +3058,25 @@
    "levels": [
     {
      "title": "Agente de limpeza urbana",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Coletor",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 12,
      "minSkill": 18
     },
     {
      "title": "Líder de equipe de limpeza",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 36,
      "minSkill": 34
     },
     {
      "title": "Fiscal de limpeza urbana",
-     "salary": 3300,
+     "salary": 825,
      "minExperience": 72,
      "minSkill": 48,
      "managerial": true
@@ -3109,19 +3109,19 @@
    "levels": [
     {
      "title": "Músico de apoio",
-     "salary": 1700,
+     "salary": 425,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Músico",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 12,
      "minSkill": 30
     },
     {
      "title": "Músico profissional",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 36,
      "minSkill": 50,
      "branches": [
@@ -3130,28 +3130,28 @@
     },
     {
      "title": "Diretor musical",
-     "salary": 5500,
+     "salary": 1375,
      "minExperience": 72,
      "minSkill": 66,
      "managerial": true
     },
     {
      "title": "Diretor artístico",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 120,
      "minSkill": 78,
      "managerial": true
     },
     {
      "title": "Produtor musical",
-     "salary": 5000,
+     "salary": 1250,
      "minExperience": 60,
      "minSkill": 62,
      "track": "producao"
     },
     {
      "title": "Produtor executivo",
-     "salary": 7500,
+     "salary": 1875,
      "minExperience": 108,
      "minSkill": 76,
      "track": "producao"
@@ -3194,19 +3194,19 @@
    "levels": [
     {
      "title": "Repórter júnior",
-     "salary": 3000,
+     "salary": 750,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Repórter",
-     "salary": 4200,
+     "salary": 1050,
      "minExperience": 18,
      "minSkill": 38
     },
     {
      "title": "Repórter especial",
-     "salary": 6000,
+     "salary": 1500,
      "minExperience": 48,
      "minSkill": 56,
      "branches": [
@@ -3215,28 +3215,28 @@
     },
     {
      "title": "Editor",
-     "salary": 8500,
+     "salary": 2125,
      "minExperience": 90,
      "minSkill": 68,
      "managerial": true
     },
     {
      "title": "Editor-chefe",
-     "salary": 13000,
+     "salary": 3250,
      "minExperience": 144,
      "minSkill": 78,
      "managerial": true
     },
     {
      "title": "Colunista",
-     "salary": 7500,
+     "salary": 1875,
      "minExperience": 78,
      "minSkill": 66,
      "track": "opiniao"
     },
     {
      "title": "Comentarista",
-     "salary": 10500,
+     "salary": 2625,
      "minExperience": 126,
      "minSkill": 78,
      "track": "opiniao"
@@ -3267,25 +3267,25 @@
    "levels": [
     {
      "title": "Assistente de fotografia",
-     "salary": 1800,
+     "salary": 450,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Fotógrafo",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 12,
      "minSkill": 30
     },
     {
      "title": "Fotógrafo sênior",
-     "salary": 3900,
+     "salary": 975,
      "minExperience": 36,
      "minSkill": 48
     },
     {
      "title": "Editor de fotografia",
-     "salary": 5500,
+     "salary": 1375,
      "minExperience": 72,
      "minSkill": 62,
      "managerial": true
@@ -3315,25 +3315,25 @@
    "levels": [
     {
      "title": "Faxineiro iniciante",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Faxineiro autônomo",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 12,
      "minSkill": 20
     },
     {
      "title": "Faxineiro de confiança",
-     "salary": 2500,
+     "salary": 625,
      "minExperience": 36,
      "minSkill": 38
     },
     {
      "title": "Chefe de equipe de limpeza",
-     "salary": 3600,
+     "salary": 900,
      "minExperience": 72,
      "minSkill": 52
     }
@@ -3372,25 +3372,25 @@
    "levels": [
     {
      "title": "Ambulante",
-     "salary": 1400,
+     "salary": 350,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Vendedor de rua",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 12,
      "minSkill": 22
     },
     {
      "title": "Feirante",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 36,
      "minSkill": 40
     },
     {
      "title": "Dono de banca",
-     "salary": 3900,
+     "salary": 975,
      "minExperience": 72,
      "minSkill": 54
     }
@@ -3434,25 +3434,25 @@
    "levels": [
     {
      "title": "Motorista parceiro",
-     "salary": 2100,
+     "salary": 525,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Motorista bem avaliado",
-     "salary": 2700,
+     "salary": 675,
      "minExperience": 12,
      "minSkill": 30
     },
     {
      "title": "Motorista categoria conforto",
-     "salary": 3400,
+     "salary": 850,
      "minExperience": 36,
      "minSkill": 46
     },
     {
      "title": "Motorista executivo",
-     "salary": 4400,
+     "salary": 1100,
      "minExperience": 72,
      "minSkill": 60
     }
@@ -3502,25 +3502,25 @@
    "levels": [
     {
      "title": "Catador",
-     "salary": 1100,
+     "salary": 275,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Catador cooperado",
-     "salary": 1500,
+     "salary": 375,
      "minExperience": 12,
      "minSkill": 15
     },
     {
      "title": "Triador de materiais",
-     "salary": 1900,
+     "salary": 475,
      "minExperience": 36,
      "minSkill": 30
     },
     {
      "title": "Líder de cooperativa",
-     "salary": 2600,
+     "salary": 650,
      "minExperience": 72,
      "minSkill": 45
     }
@@ -3552,25 +3552,25 @@
    "levels": [
     {
      "title": "Explicador",
-     "salary": 1600,
+     "salary": 400,
      "minExperience": 0,
      "minSkill": 0
     },
     {
      "title": "Professor particular",
-     "salary": 2400,
+     "salary": 600,
      "minExperience": 12,
      "minSkill": 25
     },
     {
      "title": "Tutor especializado",
-     "salary": 3500,
+     "salary": 875,
      "minExperience": 36,
      "minSkill": 45
     },
     {
      "title": "Dono de centro de estudos",
-     "salary": 5200,
+     "salary": 1300,
      "minExperience": 84,
      "minSkill": 60
     }

@@ -87,7 +87,7 @@ namespace OpwnWorld.Sim
         {
             var sim = new Simulation(content, new GameState());
             sim.state.rng = new Rng(options.seed);
-            sim.state.clock = GameCalendar.ToMinutes(GameCalendar.StartYear, 2, 1, 6, 30);
+            sim.state.clock = GameCalendar.ToMinutes(GameCalendar.StartYear, 1, 1, 6, 30);
             WorldGenerator.Populate(sim, options);
             sim.Reindex();
             sim.routine.ApplyDefaults();

@@ -37,11 +37,11 @@ namespace OpwnWorld.Tests
     public class CalendarTests
     {
         [Test]
-        public void MonthsHaveFourWeeksAndStartOnMonday()
+        public void SeasonsHaveOneWeekAndStartOnMonday()
         {
             long start = GameCalendar.ToMinutes(GameCalendar.StartYear, 2, 1, 6, 30);
             var d = GameCalendar.FromMinutes(start);
-            Assert.AreEqual(2, d.month); Assert.AreEqual(1, d.day); Assert.AreEqual(0, d.weekday); Assert.AreEqual(6, d.hour); Assert.AreEqual(30, d.minute);
+            Assert.AreEqual(2, d.season); Assert.AreEqual(1, d.day); Assert.AreEqual(0, d.weekday); Assert.AreEqual(6, d.hour); Assert.AreEqual(30, d.minute);
             var next = GameCalendar.FromMinutes(start + (long)GameCalendar.DaysPerYear * GameCalendar.MinutesPerDay);
             Assert.AreEqual(GameCalendar.StartYear + 1, next.year);
             Assert.AreEqual(DayPeriod.Night, GameCalendar.PeriodOf(23 * 60));
@@ -237,7 +237,7 @@ namespace OpwnWorld.Tests
         public void FamilyCanFeedTheChildInNormalTimes()
         {
             var sim = TestSupport.NewGame();
-            TestSupport.LiveDays(sim, GameCalendar.DaysPerMonth * 6);
+            TestSupport.LiveDays(sim, 168);   // as many days as before (six of the former months): six years of the short year
             Assert.Greater(sim.Player.needs.health, 60);
             Assert.Greater(sim.Player.needs.satiety, 25);
         }
@@ -291,7 +291,7 @@ namespace OpwnWorld.Tests
             int interruptions = 0, days = 0;
             for (int round = 0; round < 40 && days < GameCalendar.DaysPerYear; round++)
             {
-                sim.skipper.Begin(SkipKind.Month);
+                sim.skipper.Begin(SkipKind.Week);
                 int guard = 0;
                 while (!sim.skipper.Step(7) && guard++ < 100) { }
                 var s = sim.skipper.Summary;
@@ -306,7 +306,7 @@ namespace OpwnWorld.Tests
                 }
             }
             Assert.Greater(interruptions, 0, "a year of life has at least one decision");
-            Assert.GreaterOrEqual(days, GameCalendar.DaysPerYear - 30);
+            Assert.GreaterOrEqual(days, GameCalendar.DaysPerYear - 7);
         }
 
         [Test]

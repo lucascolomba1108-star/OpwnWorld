@@ -5,7 +5,7 @@ namespace OpwnWorld.Sim
 {
     /// <summary>
     /// Social life among the neighbours themselves. Ties live in <see cref="CharacterState.relationships"/> (the same
-    /// structure the player uses) and are kept symmetric. Once a month people meet someone new around them, existing
+    /// structure the player uses) and are kept symmetric. Once a month of life (three times per season) people meet someone new around them, existing
     /// ties drift towards how well the two get along, and now and then something worth telling happens: a new
     /// friendship, a falling-out, a reconciliation, a friend helping another through a hard month.
     /// Friends are who NPCs arrange to meet in their daily plans; rivals never do.
@@ -85,7 +85,7 @@ namespace OpwnWorld.Sim
             var teller = PlayerAffinity(a) >= PlayerAffinity(b) ? a : b;
             var other = teller == a ? b : a;
             var mind = EnsureMind(teller, day);
-            if (tell && day - mind.lastNewsDay >= 56)
+            if (tell && day - mind.lastNewsDay >= 2 * GameCalendar.DaysPerSeason)
             {
                 mind.lastNewsDay = day;
                 Notable(teller, verb + " " + other.firstName);
@@ -241,7 +241,7 @@ namespace OpwnWorld.Sim
         {
             var rng = sim.Rng;
             string playerAccount = PlayerAccountId;
-            double reserve = sim.economy.Price(400);
+            double reserve = sim.economy.Price(HouseholdReserve);
             foreach (var needy in sim.state.households)
             {
                 if (needy.debt <= 0 || needy.accountId == playerAccount || !rng.Chance(0.25f)) continue;
@@ -262,13 +262,13 @@ namespace OpwnWorld.Sim
                     }
                 }
                 if (helper == null) continue;
-                double amount = Math.Min(sim.economy.Price(150), needy.debt);
+                double amount = Math.Min(sim.economy.Price(40), needy.debt);
                 if (sim.economy.TransferUpTo(helper.accountId, needy.accountId, amount, "Ajuda de " + helper.firstName) <= 0) continue;
                 var tie = helper.GetRelationship(helped.id);
                 var back = helped.GetRelationship(helper.id);
                 if (tie != null && back != null) tie.affinity = back.affinity = MathUtil.Clamp100(tie.affinity + 8f);
                 EnsureMind(helped, day).moodPending += 6;
-                string gave = "ajudou " + helped.firstName + " num aperto de dinheiro", got = "recebeu uma ajuda de " + helper.firstName + " num mês difícil";
+                string gave = "ajudou " + helped.firstName + " num aperto de dinheiro", got = "recebeu uma ajuda de " + helper.firstName + " numa semana difícil";
                 if (PlayerAffinity(helper) >= PlayerAffinity(helped)) { Notable(helper, gave); AddHistory(helped, got); }
                 else { Notable(helped, got); AddHistory(helper, gave); }
             }
@@ -276,7 +276,7 @@ namespace OpwnWorld.Sim
 
         /// <summary>
         /// Gives a brand-new world its starting society: everyone gets a mind, people who share a workplace, a school
-        /// or a street already know each other, and the households start the month with pocket money.
+        /// or a street already know each other, and the households start the week with pocket money.
         /// </summary>
         public void SeedSociety(long day)
         {

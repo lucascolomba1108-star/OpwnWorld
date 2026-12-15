@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace OpwnWorld.Sim
 {
     /// <summary>
-    /// Society simulation. NPCs are never physically simulated when out of sight: their lives advance once a month
-    /// through data (jobs, promotions, couples, births, retirement, death), and their whereabouts at any moment are
+    /// Society simulation. NPCs are never physically simulated when out of sight: their lives advance once per season
+    /// (three monthly life steps, so births, jobs, romances and deaths keep their per-YEAR rates) through data (jobs, promotions, couples, births, retirement, death), and their whereabouts at any moment are
     /// derived from a schedule function so the visual layer can show only those who are nearby.
     /// The class is split by concern: this file holds the life events, NpcSchedule the daily plans,
     /// NpcMinds mood/goals/reactions to the player, NpcSocial the ties between NPCs and NpcEconomy their spending.
@@ -35,13 +35,33 @@ namespace OpwnWorld.Sim
             }
         }
 
-        public void MonthTick(long day)
+        /// <summary>
+        /// Once per season: three monthly steps of life (careers, studies, romance, ageing, mood), then what happens once a
+        /// week (illness, household money, newcomers). Money moves once per season; life events keep their yearly odds.
+        /// </summary>
+        public void SeasonTick(long day)
         {
             SettleDay(day - 1);
+            unpaidThisSeason.Clear();
+            int first = (GameCalendar.SeasonOf(day) - 1) * GameCalendar.MonthsPerSeason + 1;
+            for (int m = 0; m < GameCalendar.MonthsPerSeason; m++) LifeMonth(day, first + m, m == 0);
+            Illnesses(day);
+            HouseholdTick(day);
+            Newcomers(day);
+        }
+
+        /// <summary>Courses whose weekly fee could not be paid this season: they do not progress.</summary>
+        readonly HashSet<string> unpaidThisSeason = new HashSet<string>();
+
+        /// <summary>
+        /// One month of the neighbours' lives. <paramref name="monthOfYear"/> (1-12) keeps the yearly rhythm of the former
+        /// calendar (school months, end of the school year); <paramref name="payDay"/> is the step where course fees are paid.
+        /// </summary>
+        void LifeMonth(long day, int monthOfYear, bool payDay)
+        {
             var chars = sim.state.characters;
             int count = chars.Count;
             var eco = sim.state.economy;
-            int month = GameCalendar.MonthOf(day);
             for (int i = 0; i < count; i++)
             {
                 var c = chars[i];
@@ -68,8 +88,8 @@ namespace OpwnWorld.Sim
                     }
                 }
 
-                GrowUp(c, age, day);
-                Study(c, mind, age, day);
+                GrowUp(c, age, monthOfYear);
+                Study(c, mind, age, day, payDay);
                 PursueGoal(c, mind, age, day);
 
                 if (age >= 18 && age < 65 && c.job == null && !c.retired)
@@ -93,20 +113,22 @@ namespace OpwnWorld.Sim
                 Wellbeing(c, mind, age, day);
             }
             SocialTick(day);
-            HouseholdTick(day);
-            Newcomers(day);
         }
+
+        /// <summary>Savings a newcomer household brings from outside (at wage index 1; a stock sized for the short year).</summary>
+        const float NewcomerSavings = 250;
 
         /// <summary>Earliest age at which a neighbour who planned for it (goal + savings) stops working.</summary>
         const int PlannedRetirementAge = 63;
 
         /// <summary>School years and play build a child up towards an adult's baseline; school ends at 18.</summary>
-        void GrowUp(CharacterState c, int age, long day)
+        void GrowUp(CharacterState c, int age, int monthOfYear)
         {
             if (age >= 6 && age < 18)
             {
                 float effort = 0.5f + c.personality.diligence;
-                if (sim.education.InTerm(day))
+                // Nine months of lessons per year (the former school calendar), so a child grows at the same pace per year.
+                if (monthOfYear >= 2 && monthOfYear <= 11 && monthOfYear != 7)
                 {
                     c.attr.Add("intelligence", 0.3f * effort);
                     c.attr.Add("discipline", 0.22f * effort);
@@ -117,7 +139,7 @@ namespace OpwnWorld.Sim
                 c.attr.Add("creativity", 0.15f);
                 c.attr.Add("reputation", 0.12f);
             }
-            if (age == 18 && c.education.level < EducationLevel.Medio && GameCalendar.MonthOf(day) == 12)
+            if (age == 18 && c.education.level < EducationLevel.Medio && monthOfYear == 12)
                 c.education.level = c.personality.diligence > 0.3f ? EducationLevel.Medio : EducationLevel.Fundamental;
         }
 
@@ -164,14 +186,14 @@ namespace OpwnWorld.Sim
         string ElsewhereHome() => First(Places.offMap, "residential") ?? "offmap_residencial";
 
         /// <summary>
-        /// Keeps the city alive over the decades: twice a year, when deaths have shrunk the population, a new household
+        /// Keeps the city alive over the decades: twice a year (Primavera and Outono), when deaths have shrunk the population, a new household
         /// moves in (into an emptied house of the neighbourhood when there is one). Their savings come from the outside
         /// economy account, so money stays a closed loop.
         /// </summary>
         void Newcomers(long day)
         {
-            int month = GameCalendar.MonthOf(day);
-            if (month != 3 && month != 9) return;
+            int season = GameCalendar.SeasonOf(day);
+            if (season != 1 && season != 3) return;
             int target = PopulationTarget;
             int living = 0, workers = 0;
             foreach (var c in sim.state.characters)
@@ -191,7 +213,7 @@ namespace OpwnWorld.Sim
             var hh = new HouseholdState { id = sim.NewId("hh"), name = "Família " + last, homePlaceId = home, rent = place.rent, foodStock = 40 };
             hh.accountId = sim.economy.CreateAccount("household", hh.id, hh.name, 0).id;
             sim.Register(hh);
-            sim.economy.TransferUpTo(sim.state.economy.worldAccountId, hh.accountId, sim.economy.Wage(3000), "Economias trazidas na mudança");
+            sim.economy.TransferUpTo(sim.state.economy.worldAccountId, hh.accountId, sim.economy.Wage(NewcomerSavings), "Economias trazidas na mudança");
 
             int adults = rng.Chance(0.6f) ? 2 : 1;
             CharacterState first = null;

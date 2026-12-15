@@ -226,7 +226,7 @@ namespace OpwnWorld.Sim
             // with working adults has them looking after the home, unless the family is going under.
             float help;
             if (head) help = Math.Min(0.7f, 0.3f * adults + 0.08f * teens);
-            else if (adults > 0) help = h.monthsInArrears >= 2 ? 0.6f : 0.85f;
+            else if (adults > 0) help = h.weeksInArrears >= 2 ? 0.6f : 0.85f;
             else help = 0f;
             float load = 0.8f + 0.25f * members;
             float daily = load * (1f - help);
@@ -243,7 +243,7 @@ namespace OpwnWorld.Sim
             // What the others do is real work, not just less wear: they pull the home back towards a decent level every day.
             if (help > 0f)
             {
-                float target = head ? 75f : (h.monthsInArrears >= 2 ? 40f : 70f);
+                float target = head ? 75f : (h.weeksInArrears >= 2 ? 40f : 70f);
                 float pull = help * 0.5f;
                 u.cleanliness += (target - u.cleanliness) * pull;
                 u.dishes += (target - u.dishes) * pull;
@@ -256,7 +256,7 @@ namespace OpwnWorld.Sim
             if (!head && adults == 0 && age < 14)
                 foreach (var m in Meters) if (u.Get(m) < 45f) u.Set(m, 45f);
 
-            if (GameCalendar.DayOfMonth(newDay) == 1) MonthTick(h, u, head, members);
+            if (GameCalendar.IsSeasonStart(newDay)) WeekTick(h, u, head, members);
 
             Consequences(u, p, head, newDay);
         }
@@ -318,13 +318,16 @@ namespace OpwnWorld.Sim
         void Warn(string key, long day, string text)
         {
             var cd = sim.state.meta.cooldowns;
-            if (cd.TryGetValue(key, out long last) && day - last < GameCalendar.DaysPerMonth) return;
+            if (cd.TryGetValue(key, out long last) && day - last < GameCalendar.DaysPerSeason) return;
             cd[key] = day;
             sim.Log(LogKind.Life, text, false);
         }
 
-        /// <summary>Monthly: the family looks after what the player does not, and unattended paperwork and repairs cost money.</summary>
-        void MonthTick(HouseholdState h, UpkeepState u, bool head, int members)
+        /// <summary>
+        /// Weekly, with the other bills (at the start of each season): the family looks after what the player does not,
+        /// and unattended paperwork and repairs cost money. The meters themselves still wear day by day.
+        /// </summary>
+        void WeekTick(HouseholdState h, UpkeepState u, bool head, int members)
         {
             var eco = sim.state.economy;
             if (!head)
@@ -349,7 +352,7 @@ namespace OpwnWorld.Sim
             var p = sim.Player;
             if (u.paperwork < 20f)
             {
-                double fee = sim.economy.Price(25);
+                double fee = sim.economy.Price(PaperworkFine);
                 sim.economy.TransferUpTo(p.accountId, eco.treasuryAccountId, fee, "Multa por papéis atrasados");
                 p.needs.Add("stress", 4);
                 sim.Log(LogKind.Money, "Contas e papéis acumulados custaram uma multa de " + GameCalendar.Money(fee) + " e muita dor de cabeça.", true);
@@ -365,6 +368,9 @@ namespace OpwnWorld.Sim
                 sim.Log(LogKind.Money, "Um problema que vinha sendo adiado estragou de vez (cano, fiação ou telhado): conserto de " + GameCalendar.Money(paid) + ".", true);
             }
         }
+
+        /// <summary>Fine for overdue paperwork, charged with the weekly bills (a quarter of the former monthly fine, rounded up).</summary>
+        public const float PaperworkFine = 8;
 
         string WorldOrMarket()
         {

@@ -427,12 +427,12 @@ namespace OpwnWorld.Tests
                     p.AddSkill(prof.mainSkill, 100);
                     p.job.performance = 90;
                     p.job.monthsInLevel = 24;
-                    double before = sim.career.MonthlyGross(p);
+                    double before = sim.career.WeeklyGross(p);
                     int guard = 0;
                     while (p.job != null && p.job.level == fork && guard++ < 60) TestSupport.LiveDays(sim, 28);
                     Assert.IsNotNull(p.job, prof.id + ": kept the job");
                     Assert.AreEqual(target, p.job.level, prof.id + ": promoted into the chosen track");
-                    Assert.Greater(sim.career.MonthlyGross(p), before, prof.id + ": the branch pays more");
+                    Assert.Greater(sim.career.WeeklyGross(p), before, prof.id + ": the branch pays more");
 
                     // From there the track continues on its own steps (never back into the management ladder).
                     int next = sim.career.PromotionTarget(p);
@@ -508,7 +508,7 @@ namespace OpwnWorld.Tests
                 var sim = Adult();
                 var p = sim.Player;
                 HireDirectly(sim, prof.id);
-                double full = sim.career.MonthlyGross(p);
+                double full = sim.career.WeeklyGross(p);
                 sim.career.ShiftWindow(p, out int start, out int end);
                 Assert.AreEqual(prof.workStart * 60, start, prof.id);
                 Assert.AreEqual(prof.workEnd * 60, end, prof.id);
@@ -522,7 +522,7 @@ namespace OpwnWorld.Tests
                     Assert.AreEqual(s.start * 60, start);
                     Assert.AreEqual(s.end * 60, end);
                     Assert.AreEqual(s.pay, sim.career.PayFactor(p), 0.001f);
-                    Assert.AreEqual(full * s.pay, sim.career.MonthlyGross(p), 1.0, prof.id + "/" + s.id + " pay");
+                    Assert.AreEqual(full * s.pay, sim.career.WeeklyGross(p), 1.0, prof.id + "/" + s.id + " pay");
                     StringAssert.Contains(s.name, sim.career.ShiftLabel(p));
 
                     // The routine works exactly the periods the shift covers.
@@ -552,7 +552,7 @@ namespace OpwnWorld.Tests
                 }
                 Assert.IsFalse(sim.career.SetShift(p, "turno-que-nao-existe"));
                 Assert.IsTrue(sim.career.SetShift(p, ""));
-                Assert.AreEqual(full, sim.career.MonthlyGross(p), 0.5);
+                Assert.AreEqual(full, sim.career.WeeklyGross(p), 0.5);
             }
             Assert.GreaterOrEqual(variants, 15, "shift variants in the catalogue");
             Assert.GreaterOrEqual(nights, 5, "night shifts (health, security...)");
@@ -587,7 +587,7 @@ namespace OpwnWorld.Tests
             Assert.AreEqual("work", sim.routine.GetObligation(monday, DayPeriod.Night).kind);
             Assert.IsNull(sim.routine.GetObligation(monday + 5, DayPeriod.Evening), "Saturday off");
 
-            double net = sim.career.MonthlyGross(p);
+            double net = sim.career.WeeklyGross(p);
             TestSupport.LiveDays(sim, 70);
             Assert.IsNotNull(p.job, "still employed");
             Assert.AreEqual(0, p.job.warnings, "no absences on the night shift");
@@ -602,21 +602,21 @@ namespace OpwnWorld.Tests
             var p = sim.Player;
             HireDirectly(sim, "seguranca", 0, "noite");
             int start = sim.career.ShiftStart(p);
-            // A weekday that is not the last of its month, early in the morning.
-            long day = NextDay(sim, d => GameCalendar.Weekday(d) == 1 && GameCalendar.DayOfMonth(d) < 27);
+            // A Tuesday (never the last day of a season, so no payroll resets the presence count), early in the morning.
+            long day = NextDay(sim, d => GameCalendar.Weekday(d) == 1);
             sim.routine.RunUntil(day * GameCalendar.MinutesPerDay + 5 * 60 + 30);
             TestSupport.ResolvePending(sim);
             Assert.IsFalse(sim.career.CanWorkNow(out string early), "too early for a shift that starts at " + start / 60 + "h");
             StringAssert.Contains("Seu turno começa", early);
             sim.routine.RunUntil(day * GameCalendar.MinutesPerDay + start - 60);
             TestSupport.ResolvePending(sim);
-            int worked = p.job.monthWorked;
+            int worked = p.job.weekWorked;
             var r = sim.career.WorkNow();
             Assert.IsTrue(r.success, r.message);
             TestSupport.ResolvePending(sim);
             Assert.AreEqual(day + 1, sim.Today, "the shift ended at midnight");
             Assert.AreEqual(0, GameCalendar.MinuteOfDay(sim.Now));
-            Assert.AreEqual(worked + 1, p.job.monthWorked, "presence counted for the day the shift started");
+            Assert.AreEqual(worked + 1, p.job.weekWorked, "presence counted for the day the shift started");
         }
 
         [Test]
@@ -697,11 +697,11 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(shift, p.job.shift, "the shift exists in the catalogue");
             double before = sim.economy.TotalMoney();
             double earned = 0;
-            for (int month = 0; month < 12; month++)
+            for (int season = 0; season < GameCalendar.SeasonsPerYear; season++)
             {
-                TestSupport.LiveDays(sim, 28);
+                TestSupport.LiveDays(sim, GameCalendar.DaysPerSeason);
                 if (p.job != null) earned += p.job.lastPay;
-                Assert.AreEqual(before, sim.economy.TotalMoney(), 0.01, "money created or destroyed in month " + month);
+                Assert.AreEqual(before, sim.economy.TotalMoney(), 0.01, "money created or destroyed in season " + season);
             }
             Assert.IsFalse(sim.state.meta.gameOver);
             Assert.Greater(earned, 0, "a year of work was paid");

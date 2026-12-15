@@ -74,7 +74,7 @@ namespace OpwnWorld.Sim
             if (h == null || !sim.PlayerIsDependent) return ActionResult.Fail("Você já paga as próprias contas.");
             amount = sim.economy.Price(amount);
             if (!sim.economy.Transfer(p.accountId, h.accountId, amount, "Ajuda em casa")) return ActionResult.Fail("Dinheiro insuficiente.");
-            sim.relationships.FamilyReaction((float)Math.Min(8, 1.5 + amount / sim.economy.Price(60)));
+            sim.relationships.FamilyReaction((float)Math.Min(8, 1.5 + amount / sim.economy.Price(15)));
             p.attr.Add("reputation", 0.3f);
             sim.Log(LogKind.Money, "Você ajudou nas contas de casa com " + GameCalendar.Money(amount) + ".");
             return ActionResult.Ok("Sua família agradece: " + GameCalendar.Money(amount) + " para as contas de casa.");

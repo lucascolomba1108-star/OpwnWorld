@@ -34,7 +34,13 @@ namespace OpwnWorld.Sim
     /// </summary>
     public static class SaveSerializer
     {
-        public const int Version = 1;
+        /// <summary>
+        /// 2: short year (4 seasons of 7 days, weekly settlement). Version-1 saves used the 336-day calendar and are
+        /// rejected instead of loading with wrong dates and amounts.
+        /// </summary>
+        public const int Version = 2;
+        /// <summary>Oldest save version this build can read.</summary>
+        public const int MinVersion = 2;
         public const string DefaultSlot = "save1";
 
         public static string ToJson(Simulation sim)
@@ -53,6 +59,7 @@ namespace OpwnWorld.Sim
             var env = Json.Deserialize<SaveEnvelope>(json);
             if (env == null || env.state == null) throw new FormatException("Save vazio ou corrompido");
             if (env.version > Version) throw new FormatException("Save de uma versão mais nova do jogo (" + env.version + ")");
+            if (env.version < MinVersion) throw new FormatException("Save de uma versão antiga do jogo (" + env.version + "): o calendário mudou e ele não pode ser aberto. Comece uma nova vida.");
             Migrate(env);
             return env.state;
         }
@@ -74,7 +81,11 @@ namespace OpwnWorld.Sim
         public static string ReadSummary(ISaveStorage storage, string slot = DefaultSlot)
         {
             if (!storage.Exists(slot)) return null;
-            try { return Json.Deserialize<SaveEnvelope>(storage.Read(slot)).summary; }
+            try
+            {
+                var env = Json.Deserialize<SaveEnvelope>(storage.Read(slot));
+                return env.version < MinVersion ? null : env.summary;
+            }
             catch (Exception) { return null; }
         }
     }

@@ -447,7 +447,7 @@ namespace OpwnWorld.Sim
                 {
                     var acc = sim.GetAccount(npc.accountId);
                     double amount = sim.economy.Price(s.topic.amount);
-                    if (!separate || acc.balance < sim.economy.Price(300)) break;   // only from a home that can spare it
+                    if (!separate || acc.balance < sim.economy.Price(25)) break;   // only from a home that can spare it
                     double paid = sim.economy.TransferUpTo(npc.accountId, p.accountId, amount, "Presente de " + npc.firstName);
                     if (paid > 0) s.notices.Add(npc.firstName + " te deu " + GameCalendar.Money(paid) + ".");
                     break;

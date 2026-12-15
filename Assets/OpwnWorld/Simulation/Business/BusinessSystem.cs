@@ -31,7 +31,7 @@ namespace OpwnWorld.Sim
             foreach (var id in b.employeeIds)
             {
                 var c = sim.GetCharacter(id);
-                if (c?.job != null) total += sim.career.MonthlyGross(c);
+                if (c?.job != null) total += sim.career.WeeklyGross(c);
             }
             return total;
         }
@@ -47,18 +47,18 @@ namespace OpwnWorld.Sim
                 {
                     double budget = Math.Round(WageBill(b) * 1.12 + sim.economy.Price(type.externalRevenue));
                     sim.economy.Transfer(Eco.treasuryAccountId, b.accountId, budget, "Orçamento público");
-                    b.monthRevenue += budget;
+                    b.weekRevenue += budget;
                     continue;
                 }
                 // Outside customers spend out of their income, so sales follow nominal wages rather than prices alone.
                 double rev = type.externalRevenue * Eco.wageIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
                 rev = Math.Round(rev);
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
-                b.monthRevenue += rev;
+                b.weekRevenue += rev;
             }
         }
 
-        /// <summary>After payroll: suppliers, taxes, profit distribution and month rollover.</summary>
+        /// <summary>After payroll: suppliers, taxes, profit distribution and week rollover (once per season).</summary>
         public void Settle(long day)
         {
             foreach (var b in sim.state.businesses)
@@ -66,15 +66,15 @@ namespace OpwnWorld.Sim
                 var type = sim.content.TypeOf(b.placeId);
                 if (type == null) continue;
                 var acc = sim.GetAccount(b.accountId);
-                double supplies = type.publicFunded ? 0 : Math.Round(b.monthRevenue * type.supplyRatio);
+                double supplies = type.publicFunded ? 0 : Math.Round(b.weekRevenue * type.supplyRatio);
                 supplies = sim.economy.TransferUpTo(b.accountId, Eco.worldAccountId, supplies, "Fornecedores");
-                b.monthCosts += supplies;
-                double profit = b.monthRevenue - b.monthCosts;
+                b.weekCosts += supplies;
+                double profit = b.weekRevenue - b.weekCosts;
                 if (!type.publicFunded && profit > 0)
                 {
                     double tax = sim.economy.TransferUpTo(b.accountId, Eco.treasuryAccountId, profit * sim.content.economy.businessTaxRate, "Impostos");
                     profit -= tax;
-                    b.monthCosts += tax;
+                    b.weekCosts += tax;
                 }
                 var owner = sim.GetCharacter(b.ownerId);
                 if (owner != null && owner.alive && profit > 0)
@@ -86,26 +86,30 @@ namespace OpwnWorld.Sim
                 else
                 {
                     // Retained earnings above a working-capital cushion leave as dividends (or return to the treasury).
-                    double cushion = type.startCash + b.monthCosts * 2;
+                    double cushion = type.startCash + b.weekCosts * 2;
                     if (acc.balance > cushion)
                         sim.economy.Transfer(b.accountId, type.publicFunded ? Eco.treasuryAccountId : Eco.worldAccountId, acc.balance - cushion, "Dividendos");
                 }
-                b.lastRevenue = b.monthRevenue;
-                b.lastCosts = b.monthCosts;
+                b.lastRevenue = b.weekRevenue;
+                b.lastCosts = b.weekCosts;
                 b.lastProfit = profit;
                 b.trailingProfit = b.trailingProfit == 0 ? profit : b.trailingProfit * 0.8 + profit * 0.2;
-                b.monthRevenue = 0;
-                b.monthCosts = 0;
+                b.weekRevenue = 0;
+                b.weekCosts = 0;
                 b.quality = MathUtil.Lerp(b.quality, 1f, 0.05f);
             }
         }
+
+        /// <summary>Weeks of smoothed profit a buyer pays for (a stock: a twelfth of the former forty months of monthly profit).</summary>
+        public const double ValuationWeeks = 40.0 / GameCalendar.MonthsPerSeason;
 
         public double Valuation(BusinessState b)
         {
             var type = sim.content.TypeOf(b.placeId);
             double baseValue = type != null ? type.startCash * 2.0 * Eco.priceIndex : 0;
             var acc = sim.GetAccount(b.accountId);
-            return Math.Round(Math.Max(baseValue, b.trailingProfit * 40) + Math.Max(0, acc != null ? acc.balance : 0));
+            // About forty months of profit, as before; in the short year that is forty-thirds weeks of the weekly profit.
+            return Math.Round(Math.Max(baseValue, b.trailingProfit * ValuationWeeks) + Math.Max(0, acc != null ? acc.balance : 0));
         }
 
         public bool CanBuy(BusinessState b, out string reason)

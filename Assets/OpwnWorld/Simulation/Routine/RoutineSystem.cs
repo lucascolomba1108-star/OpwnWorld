@@ -124,7 +124,7 @@ namespace OpwnWorld.Sim
                     {
                         // Commuting to a place that is off the map costs the round trip once a day (if broke, the worker walks).
                         var biz = sim.GetBusiness(p.job.businessId);
-                        if (biz != null && p.job.monthMinutesToday == 0 && sim.content.places.TryGetValue(biz.placeId, out var wp) && wp.offMap) PayFare();
+                        if (biz != null && p.job.minutesToday == 0 && sim.content.places.TryGetValue(biz.placeId, out var wp) && wp.offMap) PayFare();
                         sim.career.WorkBlock(minutes);
                     }
                 }

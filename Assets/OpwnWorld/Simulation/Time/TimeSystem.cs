@@ -5,7 +5,7 @@ namespace OpwnWorld.Sim
     /// <summary>
     /// The only place where the simulation clock moves. Time is a number of minutes that jumps forward;
     /// it never depends on frame rate, animation speed or Time.timeScale.
-    /// Day/month boundaries trigger the periodic systems in a fixed, documented order.
+    /// Day/season boundaries trigger the periodic systems in a fixed, documented order.
     /// </summary>
     public class TimeSystem
     {
@@ -35,7 +35,7 @@ namespace OpwnWorld.Sim
             long newDay = endedDay + 1;
             sim.education.DayEnd(endedDay);
             sim.career.DayEnd(endedDay);
-            if (GameCalendar.DayOfMonth(newDay) == 1) MonthStarted(newDay);
+            if (GameCalendar.IsSeasonStart(newDay)) SeasonStarted(newDay);
             if (GameCalendar.Weekday(newDay) == 0) sim.relationships.WeekTick(newDay);
             sim.npcs.DayStart(newDay);
             sim.household.DayEnded(newDay);
@@ -44,20 +44,23 @@ namespace OpwnWorld.Sim
             sim.events.DailyRoll(newDay);
         }
 
-        /// <summary>Monthly settlement. Order matters: revenue enters businesses before payroll, wages reach households before bills.</summary>
-        void MonthStarted(long newDay)
+        /// <summary>
+        /// Settlement at the start of every season (each Monday that opens a season, i.e. once a week): all recurring
+        /// money moves here, once. Order matters: revenue enters businesses before payroll, wages reach households before bills.
+        /// </summary>
+        void SeasonStarted(long newDay)
         {
             sim.economy.MacroTick(newDay);
             sim.business.CollectRevenue(newDay);
-            sim.career.MonthlyPayroll(newDay);
+            sim.career.Payroll(newDay);
             sim.economy.PublicTransfers(newDay);
             sim.economy.HouseholdBills(newDay);
             sim.economy.PlayerBudget(newDay);
             sim.business.Settle(newDay);
             sim.economy.SavingsInterest(newDay);
-            sim.education.MonthTick(newDay);
-            sim.npcs.MonthTick(newDay);
-            sim.phone.MonthTick(newDay);
+            sim.education.SeasonTick(newDay);
+            sim.npcs.SeasonTick(newDay);
+            sim.phone.SeasonTick(newDay);
         }
 
         void CheckBirthday(long day)

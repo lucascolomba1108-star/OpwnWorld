@@ -108,7 +108,7 @@ namespace OpwnWorld.Tests
                 else if (roll < 97)
                 {
                     // Weighted towards long skips so the run covers a whole life.
-                    var kind = random.Next(3) == 0 ? kinds[random.Next(kinds.Length)] : (random.Next(2) == 0 ? SkipKind.ThreeMonths : SkipKind.Month);
+                    var kind = random.Next(3) == 0 ? kinds[random.Next(kinds.Length)] : (random.Next(2) == 0 ? SkipKind.Year : SkipKind.Week);
                     sim.skipper.Begin(kind);
                     int guard = 0;
                     while (!sim.skipper.Step(7) && guard++ < 200) { }

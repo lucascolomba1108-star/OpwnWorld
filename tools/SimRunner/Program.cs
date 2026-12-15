@@ -28,6 +28,7 @@ static class Program
         long seed = args.Length > 0 ? long.Parse(args[0]) : 2026;
         int untilAge = args.Length > 1 ? int.Parse(args[1]) : 30;
         bool verbose = args.Length > 2;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         string root = FindContent();
         var content = ContentDatabase.Load(n => File.ReadAllText(Path.Combine(root, n + ".json")));
         var sim = Simulation.NewGame(content, new NewGameOptions { seed = seed, firstName = "Lucas" });
@@ -41,6 +42,7 @@ static class Program
         var playerJobs = new List<string>();      // professions of the player, in order
         while (sim.PlayerAge < untilAge && !sim.state.meta.gameOver)
         {
+            if (sim.PlayerAge != lastAge && Array.IndexOf(SnapAges, sim.PlayerAge) >= 0) Snapshot(sim, sim.PlayerAge.ToString(), clock);
             if (sim.PlayerAge != lastAge)
             {
                 lastAge = sim.PlayerAge;
@@ -65,7 +67,7 @@ static class Program
                 sim.events.Resolve(choice);
             }
             Policy(sim);
-            if (GameCalendar.DayOfMonth(sim.Today) == 3)
+            if (GameCalendar.DayOfSeason(sim.Today) == 3)
             {
                 foreach (var c in sim.state.characters)
                     if (c.alive && c != sim.Player && c.job != null) held.Add(c.job.professionId);
@@ -73,6 +75,7 @@ static class Program
                 if (pj != null && (playerJobs.Count == 0 || playerJobs[playerJobs.Count - 1] != pj.professionId)) playerJobs.Add(pj.professionId);
             }
         }
+        Snapshot(sim, sim.state.meta.gameOver ? "morte" : "fim", clock);
         double total1 = sim.economy.TotalMoney();
         Console.WriteLine();
         Console.WriteLine("Dinheiro total na economia: " + GameCalendar.Money(total0) + " -> " + GameCalendar.Money(total1) + " (diferença " + (total1 - total0).ToString("0.00") + ")");
@@ -91,12 +94,66 @@ static class Program
         Console.WriteLine("Vizinhos empregados hoje: " + string.Join(", ", parts));
         Console.WriteLine("Profissões exercidas por vizinhos ao longo da vida: " + held.Count + " de " + sim.content.professionList.Count + " (" + string.Join(", ", held) + ")");
         parts.Clear();
-        foreach (var id in playerJobs) parts.Add(id + " " + (sim.Player.experience.TryGetValue(id, out float months) ? months : 0).ToString("0") + "m");
+        foreach (var id in playerJobs) parts.Add(id + " " + (sim.Player.experience.TryGetValue(id, out float months) ? months : 0).ToString("0") + "m");   // months of experience
         Console.WriteLine("Carreira do jogador: " + (parts.Count == 0 ? "nunca trabalhou" : string.Join(" -> ", parts)) + " | cargo final: " + sim.career.Title(sim.Player));
+        Console.WriteLine("Tempo de execução: " + clock.Elapsed.TotalSeconds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s, " + sim.Today + " dias simulados");
         return 0;
     }
 
     static ProfessionDef vocation;
+
+    static readonly int[] SnapAges = { 12, 18, 25, 40, 60 };
+
+    /// <summary>One machine-readable line (prefix SNAP) used to compare balancing before and after a change.</summary>
+    static void Snapshot(Simulation sim, string label, System.Diagnostics.Stopwatch clock)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var p = sim.Player;
+        var hh = sim.HouseholdOf(p);
+        var acc = sim.AccountOf(p);
+        double own = (acc?.balance ?? 0) + (acc?.savings ?? 0);
+        double home = hh != null && hh.accountId != p.accountId ? sim.GetAccount(hh.accountId).balance : 0;
+        string job = p.job == null ? "-" : p.job.professionId + "/L" + p.job.level;
+        var skills = new List<KeyValuePair<string, float>>(p.skills);
+        skills.Sort((a, b) => b.Value.CompareTo(a.Value));
+        var top = new List<string>();
+        for (int i = 0; i < Math.Min(3, skills.Count); i++) top.Add(skills[i].Key + "=" + skills[i].Value.ToString("0", inv));
+        int friends = 0, kids = 0;
+        foreach (var r in p.relationships)
+        {
+            if (r.kind == RelationKind.Friend || r.kind == RelationKind.BestFriend) friends++;
+            if (r.kind == RelationKind.Child) kids++;
+        }
+        int alive = 0, adults = 0, employed = 0, hhCount = 0;
+        double hhMoney = 0;
+        foreach (var c in sim.state.characters)
+        {
+            if (!c.alive) continue;
+            alive++;
+            int age = c.AgeYears(sim.Today);
+            if (age >= 18 && age < 65) { adults++; if (c.job != null) employed++; }
+        }
+        foreach (var h in sim.state.households)
+        {
+            bool any = false;
+            foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) { any = true; break; } }
+            if (!any) continue;
+            hhCount++;
+            var a = sim.GetAccount(h.accountId);
+            if (a != null) hhMoney += a.balance + a.savings;
+        }
+        Console.WriteLine("SNAP " + label + " | idade " + sim.PlayerAge + " | dia " + sim.Today
+            + " | jogador " + own.ToString("0", inv) + " | casa " + home.ToString("0", inv)
+            + " | escola " + p.education.level + (p.education.InBasicSchool ? "(" + p.education.stage + p.education.grade + ")" : "") + (p.education.InCourse ? "+" + p.education.courseId : "")
+            + " | cursos " + p.education.completedCourses.Count
+            + " | emprego " + job + " | salário " + (p.job?.lastPay ?? 0).ToString("0", inv)
+            + " | int " + p.attr.intelligence.ToString("0", inv) + " com " + p.attr.communication.ToString("0", inv) + " car " + p.attr.charisma.ToString("0", inv)
+            + " disc " + p.attr.discipline.ToString("0", inv) + " fit " + p.attr.fitness.ToString("0", inv) + " rep " + p.attr.reputation.ToString("0", inv)
+            + " | skills " + string.Join(",", top) + " | exp " + p.TotalExperience().ToString("0", inv)
+            + " | amigos " + friends + " | relações " + p.relationships.Count + " | parceiro " + (p.partnerId != "" ? "sim" : "não") + " | filhos " + kids
+            + " | cidade pop " + alive + " emprego " + (adults > 0 ? 100.0 * employed / adults : 0).ToString("0", inv) + "% casas " + hhCount + " média casa " + (hhCount > 0 ? hhMoney / hhCount : 0).ToString("0", inv)
+            + " | t " + clock.Elapsed.TotalSeconds.ToString("0.0", inv) + "s");
+    }
 
     /// <summary>The profession this seed's player aims for (anything with an employer or with clients).</summary>
     static ProfessionDef Vocation(Simulation sim, long seed)
@@ -110,16 +167,16 @@ static class Program
     static void Policy(Simulation sim)
     {
         var p = sim.Player;
-        if (GameCalendar.DayOfMonth(sim.Today) != 2) return;
+        if (GameCalendar.DayOfSeason(sim.Today) != 2) return;
         var edu = p.education;
 
-        // Study for the vocation first: public entrance exam when there is one, otherwise pay if the money covers a few months.
+        // Study for the vocation first: public entrance exam when there is one, otherwise pay if the money covers the first weeks.
         if (vocation.requiredCourse != "" && !edu.InCourse && !sim.career.CheckRequirements(p, vocation, out _, out _))
         {
             var course = sim.content.courses[vocation.requiredCourse];
             if (sim.education.CanEnroll(course, out _)
                 && !(course.cutoff >= 0 && sim.education.TryPublic(course).success)
-                && sim.PlayerMoney >= sim.economy.Price(course.tuition) * 3)
+                && sim.PlayerMoney >= sim.economy.Price(course.tuition) * 3 / GameCalendar.MonthsPerSeason)
                 sim.education.EnrollPrivate(course);
         }
 

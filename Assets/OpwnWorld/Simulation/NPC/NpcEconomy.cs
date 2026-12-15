@@ -6,13 +6,13 @@ namespace OpwnWorld.Sim
     /// <summary>
     /// Money in the neighbours' daily lives. NPCs share their household's account, so everything here is a real
     /// transfer out of it (or a move between its balance and its savings): lunches and purchases seen in the daily
-    /// plans are charged to the businesses where they happened, within a monthly pocket budget; savers put money
+    /// plans are charged to the businesses where they happened, within a weekly pocket budget; savers put money
     /// aside and spend it on what they were saving for. Nothing is created or destroyed.
     /// </summary>
     public partial class NpcSystem
     {
-        /// <summary>Cash every household keeps untouched (at price index 1), the same cushion the monthly bills respect.</summary>
-        const float HouseholdReserve = 400;
+        /// <summary>Cash every household keeps untouched (at price index 1), the same cushion the weekly bills respect.</summary>
+        const float HouseholdReserve = EconomySystem.HouseholdReserve;
 
         string PlayerAccountId => sim.GetCharacter(sim.state.playerId)?.accountId;
 
@@ -45,14 +45,17 @@ namespace OpwnWorld.Sim
             if (c.accountId == null || c.accountId == PlayerAccountId) return false;
             var biz = sim.BusinessAt(placeId);
             if (!sim.economy.Transfer(c.accountId, biz != null ? biz.accountId : sim.state.economy.worldAccountId, amount, memo)) return false;
-            if (biz != null) biz.monthRevenue += MathUtil.Round2(amount);
+            if (biz != null) biz.weekRevenue += MathUtil.Round2(amount);
             return true;
         }
+
+        /// <summary>Savings that let a planner retire early (at price index 1; a stock sized for the short year).</summary>
+        const float RetirementCushion = 250;
 
         bool HasRetirementCushion(CharacterState c)
         {
             var acc = sim.AccountOf(c);
-            return acc != null && acc.savings >= sim.economy.Price(3000);
+            return acc != null && acc.savings >= sim.economy.Price(RetirementCushion);
         }
 
         // ------------------------------------------------------------------ daily: pay for what the plans showed
@@ -104,13 +107,17 @@ namespace OpwnWorld.Sim
                 double paid = sim.economy.TransferUpTo(h.accountId, biz != null ? biz.accountId : sim.state.economy.worldAccountId, amount, ch.meal ? "Refeição fora" : "Compras");
                 if (paid <= 0) continue;
                 h.pocket = Math.Max(0, MathUtil.Round2(h.pocket - paid));
-                if (biz != null) biz.monthRevenue += paid;
+                if (biz != null) biz.weekRevenue += paid;
             }
         }
 
-        // ------------------------------------------------------------------ monthly: pocket money, savings, big purchases
+        // ------------------------------------------------------------------ once per season: pocket money, savings, big purchases
 
-        /// <summary>Sets every household's pocket money for the month from what is left above its reserve.</summary>
+        /// <summary>
+        /// Sets every household's pocket money for the week from what is left above its reserve. Balances are smaller in
+        /// the short year (a twelfth) while weekly spending is a quarter of a month's, so the share taken is three times the
+        /// former monthly one; the cap is a week of outings per person.
+        /// </summary>
         void RefreshPockets()
         {
             string playerAccount = PlayerAccountId;
@@ -136,11 +143,14 @@ namespace OpwnWorld.Sim
                     if (Frugal(m)) saving = true;
                 }
                 if (living == 0) continue;
-                float share = saving ? 0.12f : 0.22f + 0.16f * (adults > 0 ? ext / adults : 0.5f);
+                float share = Math.Min(1f, (saving ? 0.12f : 0.22f + 0.16f * (adults > 0 ? ext / adults : 0.5f)) * GameCalendar.MonthsPerSeason);
                 double surplus = Math.Max(0, acc.balance - reserve);
-                h.pocket = MathUtil.Round2(Math.Min(surplus * share, sim.economy.Price(220) * living));
+                h.pocket = MathUtil.Round2(Math.Min(surplus * share, sim.economy.Price(PocketPerPerson) * living));
             }
         }
+
+        /// <summary>Most a household spends per person and week on outings (at price index 1).</summary>
+        const float PocketPerPerson = 55;
 
         void HouseholdTick(long day)
         {
@@ -215,8 +225,8 @@ namespace OpwnWorld.Sim
         double SavingsTarget(CharacterState saver, NpcMind mind)
         {
             if (mind.goal == NpcGoals.Save && sim.content.items.TryGetValue(mind.goalItem, out var item)) return sim.economy.Price(item.price);
-            if (mind.goal == NpcGoals.Move) return sim.economy.Price(1600);
-            return sim.economy.Price(6000);
+            if (mind.goal == NpcGoals.Move) return sim.economy.Price(135);
+            return sim.economy.Price(500);
         }
 
         /// <summary>A shop that sells a given item category, preferably on the household's side of town.</summary>
@@ -305,7 +315,7 @@ namespace OpwnWorld.Sim
                     if (parents.accountId == p?.accountId) continue;
                     var acc = sim.GetAccount(parents.accountId);
                     if (acc == null) continue;
-                    double gift = Math.Min(sim.economy.Price(800), Math.Max(0, acc.balance - sim.economy.Price(HouseholdReserve)) * 0.25);
+                    double gift = Math.Min(sim.economy.Price(65), Math.Max(0, acc.balance - sim.economy.Price(HouseholdReserve)) * 0.25);
                     sim.economy.TransferUpTo(parents.accountId, hh.accountId, gift, "Ajuda para o casal");
                 }
                 MoveWithChildren(a, ha, hh, day);

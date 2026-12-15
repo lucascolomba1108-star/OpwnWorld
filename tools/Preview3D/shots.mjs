@@ -43,6 +43,20 @@ const shots = [
   ['17_centro', phone, 'scene=bairro_comercial&hour=11'],
   ['18_centro_inteiro', wide, 'scene=bairro_comercial&view=wide&hour=10&fx=32&fz=24&zoom=30'],
   ['15_moveis', { width: 1600, height: 1200 }, 'scene=moveis&view=wide&hour=10&zoom=9'],
+  // Close-ups of the furniture showcase (positions come from the LAYOUT lines printed by the exporter).
+  ['15a_casa1', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=7&fz=9'],
+  ['15b_casa2', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=19&fz=9'],
+  ['15c_casa3', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=7&fz=12.5'],
+  ['15d_casa4', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=17&fz=12.5'],
+  ['15e_gym1', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=6&fz=15.5'],
+  ['15f_gym2', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=17&fz=15.5'],
+  ['15g_bar', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=21&fz=15'],
+  ['15h_jogos', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=5.5&fx=9&fz=19'],
+  ['15i_palco', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=5.5&fx=19&fz=19'],
+  ['15j_saude', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=7&fz=22.5'],
+  ['15k_loja', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=16&fz=22.5'],
+  ['15l_cinema', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=5&fx=22&fz=22.5'],
+  ['15m_lockers', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=5&fz=25.7'],
   ['16_objetos', { width: 1600, height: 1200 }, 'scene=objetos&view=wide&hour=10&zoom=16'],
 ];
 const extra = process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '';

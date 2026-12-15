@@ -466,23 +466,26 @@ def take(city, x0, z0, x1, z1, w, d, pick=0):
 
 # How much room each thing in a park takes (metres around its centre; a pair is an oval, X then Z).
 ROOM = {"fountain_grand": 5.5, "fountain": 1.7, "playground": 2.7, "gazebo": 3.0, "pond": (6.0, 4.2), "picnic_table": 1.3, "rose_bed": 1.35,
-        "bush_big": 1.0, "bench": 0.8, "sculpture": 1.0, "hoop": 1.5, "goal": 1.8}
+        "bush_big": 1.0, "bench": 0.8, "sculpture": 1.0, "hoop": 1.5, "goal": 1.8,
+        "container": (3.3, 1.5), "scrap_pile": 1.5, "pipe_stack": 1.4, "crate_stack": (1.2, 0.8), "forklift": (0.8, 1.5), "dumpster": (1.1, 0.7),
+        "pallet_stack": 0.8, "barrels": 0.9, "tyre_stack": 0.8, "trash_bags": 0.8, "weeds": 0.4, "car": (1.1, 2.2)}
 AVENUE_TREES = ("tree_ipe", "tree_flamboyant", "tree_shade", "tree_ornamental", "tree_mango")
 
 HAND_PARKS = ("parque_mg", "jardim_mg", "parque_centro", "parque_gh", "jardins_gh", "parque_rv")
 
-def room_of(kind, other=""):
+def room_of(kind, other="", rot=0):
     # trees keep their distance from each other; anything else only has to clear the trunk
     if kind.startswith("tree"): return (1.35, 1.35) if other.startswith("tree") else (0.5, 0.5)
     r = ROOM.get(kind, 0.55)
-    return r if isinstance(r, tuple) else (r, r)
+    r = r if isinstance(r, tuple) else (r, r)
+    return (r[1], r[0]) if rot % 180 == 90 else r
 
-def roomy(city, px, pz, kind):
+def roomy(city, px, pz, kind, rot=0):
     """True when a thing of this kind fits at (px, pz) without touching what is already there."""
     for p in city.props:
         if abs(p["x"] - px) > 14 or abs(p["z"] - pz) > 14: continue
-        rx, rz = room_of(kind, p["type"])
-        ox, oz = room_of(p["type"], kind)
+        rx, rz = room_of(kind, p["type"], rot)
+        ox, oz = room_of(p["type"], kind, p.get("rot", 0))
         dx, dz = (p["x"] - px) / (rx + ox), (p["z"] - pz) / (rz + oz)
         if dx * dx + dz * dz < 1: return False
     return True
@@ -597,6 +600,64 @@ def park_fill(city, x, z, w, d, seed, share=0.62):
             px, pz = i + int(h01(i, j, seed + 5) * 2) + 0.5, j + int(h01(i, j, seed + 6) * 2) + 0.5
             kind = under[int(h01(px, pz, seed + 7) * len(under)) % len(under)]
             plant(city, kind, px, pz, margin=1 if kind == "bush_big" else 0, solid=kind not in ("flower", "rock"), **box)
+
+YARD_TYPES = ("factory", "warehouse", "scrapyard", "garage", "construction", "delivery", "hardware", "pawn_shop", "hideout")
+YARD_BIG = ("container", "container", "pallet_stack", "crate_stack", "dumpster", "pipe_stack", "scrap_pile", "forklift", "pallet_stack", "barrels")
+YARD_SMALL = ("barrels", "tyre_stack", "trash_bags", "pallet_stack", "crate_stack", "dumpster", "trash_bags", "weeds", "weeds")
+FOOT = {"container": (3, 1), "scrap_pile": (1, 1), "pipe_stack": (1, 1), "crate_stack": (1, 0), "forklift": (0, 1), "dumpster": (1, 0)}
+
+def yards(city, sectors):
+    """Bare ground is never empty for long. Behind and beside factories, warehouses and workshops: containers,
+    pallets, crates, drums, skips, pipes, scrap and a forklift, leaving the front and a walkway along the walls
+    clear. On every dirt lot: weeds, and in the rough parts of town old tyres and rubbish bags too."""
+    grid = {}
+    for zz in city.ground:
+        for i in range(zz["x"], zz["x"] + zz["w"]):
+            for j in range(zz["z"], zz["z"] + zz["d"]): grid[(i, j)] = zz["kind"]
+    for c in city.walks: grid[c] = "sidewalk"
+    for r in city.roads + city.cross:
+        for i in range(r["x"], r["x"] + r["w"]):
+            for j in range(r["z"], r["z"] + r["d"]): grid[(i, j)] = r["kind"]
+    for b in city.buildings:
+        for i in range(b["x"] - 1, b["x"] + b["w"] + 1):
+            for j in range(b["z"] - 1, b["z"] + b["d"] + 1): grid[(i, j)] = "building"
+    for a in city.areas:
+        for i in range(a["x"], a["x"] + a["w"]):
+            for j in range(a["z"], a["z"] + a["d"]):
+                if grid.get((i, j)) == "dirt": grid[(i, j)] = "area"
+    def fits(i, j, kind, rot):
+        fx, fz = FOOT.get(kind, (0, 0))
+        if rot % 180 == 90: fx, fz = fz, fx
+        return all(grid.get((i + a, j + b)) == "dirt" for a in range(-fx, fx + 1) for b in range(-fz, fz + 1))
+    for b in city.buildings:
+        p = places.get(b["placeId"], {})
+        work = p.get("type") in YARD_TYPES
+        if not work and p.get("district") != "industrial": continue
+        side, seed = b["door"]["side"], b["x"] * 7 + b["z"] * 13
+        for j in range(b["z"] - 8, b["z"] + b["d"] + 8):
+            for i in range(b["x"] - 8, b["x"] + b["w"] + 8):
+                if grid.get((i, j)) != "dirt": continue
+                dx = b["x"] - i if i < b["x"] else i - (b["x"] + b["w"] - 1) if i >= b["x"] + b["w"] else 0
+                dz = b["z"] - j if j < b["z"] else j - (b["z"] + b["d"] - 1) if j >= b["z"] + b["d"] else 0
+                dist = max(dx, dz)
+                if dist < 2 or dist > 8: continue
+                if (side == "S" and j < b["z"]) or (side == "N" and j >= b["z"] + b["d"]) or (side == "W" and i < b["x"]) or (side == "E" and i >= b["x"] + b["w"]): continue
+                if h01(i, j, seed) > (0.22 if dist <= 5 else 0.12): continue
+                kinds = YARD_BIG if work and h01(i, j, seed + 1) < 0.6 else YARD_SMALL
+                kind = kinds[int(h01(i, j, seed + 2) * len(kinds)) % len(kinds)]
+                rot = 90 * int(h01(i, j, seed + 3) * 4)
+                if kind == "container" and dz > dx: rot = 0          # along the wall it stands by
+                elif kind == "container": rot = 90
+                if not fits(i, j, kind, rot) or not roomy(city, i + 0.5, j + 0.5, kind, rot): continue
+                city.prop(kind, i + 0.5, j + 0.5, rot=rot, solid=kind not in ("weeds", "trash_bags"))
+    rough = [(s["x"], s["z"], s["x"] + s["w"], s["z"] + s["d"]) for s in sectors if s["id"] in ("industrial", "gangue", "pobre")]
+    for (i, j), kind in sorted(grid.items()):
+        if kind != "dirt": continue
+        h = h01(i, j, 977)
+        if h < 0.03: pick = "weeds"
+        elif h < 0.04 and any(x0 <= i < x1 and z0 <= j < z1 for (x0, z0, x1, z1) in rough): pick = ("tyre_stack", "trash_bags", "trash_bags")[int(h01(i, j, 978) * 3) % 3]
+        else: continue
+        if roomy(city, i + 0.5, j + 0.5, pick): city.prop(pick, i + 0.5, j + 0.5, solid=False)
 
 def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
     spot = take(city, *region, w, d, pick)
@@ -889,6 +950,7 @@ def build():
     clear_props_on_roads(city)
     for a in city.areas:
         if a["placeId"] in HAND_PARKS: park_fill(city, a["x"], a["z"], a["w"], a["d"], seed=a["x"] + a["z"], share=0.7)
+    yards(city, sectors)
     crossings(city)
     street_lamps(city)
     street_trees(city, sectors)

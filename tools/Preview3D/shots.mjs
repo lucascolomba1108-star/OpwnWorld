@@ -44,6 +44,7 @@ const shots = [
   ['cid_20_parque_lago_perto', sq, 'scene=parque_lago&view=wide&hour=16&fx=198&fz=30&zoom=11'],
   ['cid_21_parque_antigo', sq, 'scene=parque_antigo&view=wide&hour=11&fx=26&fz=226&zoom=15'],
   ['cid_22_rodoviaria', sq, 'scene=rodov&view=wide&hour=11&fx=457&fz=560&zoom=17'],
+  ['cid_23_patio_fabrica', sq, 'scene=fabrica&view=wide&hour=16&fx=26&fz=392&zoom=11'],
   ['cid_10_presidio', sq, 'scene=presidio&view=wide&hour=11&fx=521&fz=598&zoom=18'],
   ['cid_11_casa_quartos', sq, 'scene=casa_quartos&view=wide&hour=11&fx=227.5&fz=385.5&zoom=6.5'],
   ['cid_12_mansao_quartos', sq, 'scene=mansao_quartos&view=wide&hour=11&fx=495.5&fz=338.5&zoom=8'],

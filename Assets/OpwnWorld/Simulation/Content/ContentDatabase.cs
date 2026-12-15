@@ -14,7 +14,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues" };
+        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -32,6 +32,9 @@ namespace OpwnWorld.Sim
         public readonly List<ItemDef> itemList = new List<ItemDef>();
         public readonly Dictionary<string, EventDef> events = new Dictionary<string, EventDef>();
         public readonly List<EventDef> eventList = new List<EventDef>();
+        /// <summary>Encounters on the street (street.json). They are also in <see cref="events"/> so the event dialog can resolve them,
+        /// but not in <see cref="eventList"/>: the daily roll never picks them.</summary>
+        public readonly List<StreetEventDef> streetEvents = new List<StreetEventDef>();
         public readonly List<PhoneAppDef> apps = new List<PhoneAppDef>();
         public PopulationDef population = new PopulationDef();
         public EconomyConfig economy = new EconomyConfig();
@@ -58,6 +61,7 @@ namespace OpwnWorld.Sim
             db.economy = Json.Deserialize<EconomyConfig>(loader("economy"));
             db.world = Json.Deserialize<WorldDef>(loader("world"));
             db.dialogues = Json.Deserialize<DialogueFile>(loader("dialogues"));
+            foreach (var e in Json.Deserialize<StreetEventFile>(loader("street")).events) { db.events[e.id] = e; db.streetEvents.Add(e); }
             db.Validate();
             return db;
         }

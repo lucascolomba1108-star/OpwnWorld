@@ -1,0 +1,1962 @@
+{
+ "events": [
+  {
+   "id": "st_carteira",
+   "title": "Carteira no chão",
+   "text": "Há uma carteira caída na calçada. Dentro, alguns documentos e dinheiro.",
+   "context": "street",
+   "marker": "wallet",
+   "hourMin": 6,
+   "hourMax": 23,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Entregar na delegacia",
+     "result": "Você entregou a carteira. O policial anotou seu nome e agradeceu a honestidade.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Procurar o dono por perto",
+     "result": "Depois de perguntar a algumas pessoas, você achou o dono, que insistiu em dar uma recompensa.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 15
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Ficar com o dinheiro",
+     "result": "Você guardou o dinheiro e deixou a carteira onde estava. Ninguém viu, mas você sabe.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 30
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_musico",
+   "title": "Músico de rua",
+   "text": "Um músico toca violão na calçada. Algumas pessoas param para ouvir.",
+   "context": "street",
+   "marker": "musician",
+   "hourMin": 9,
+   "hourMax": 21,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Parar e ouvir um pouco",
+     "result": "Você ficou algumas músicas. Foi um bom respiro no meio do dia.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Deixar uma gorjeta de {money:3}",
+     "result": "O músico agradeceu com um aceno e tocou a próxima olhando para você.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 3
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Pedir para cantar junto",
+     "result": "Você cantou um refrão. Desafinou um pouco, mas arrancou aplausos.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 7
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Seguir andando",
+     "result": "Você seguiu seu caminho.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_limonada",
+   "title": "Barraca de limonada",
+   "text": "Duas crianças montaram uma barraquinha de limonada e chamam quem passa.",
+   "context": "street",
+   "marker": "stand",
+   "hourMin": 10,
+   "hourMax": 17,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Comprar um copo por {money:2}",
+     "result": "Gelada e doce demais, do jeito que criança faz. As duas comemoraram a venda.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 2
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Dar dicas de como vender",
+     "result": "Você sugeriu uma placa maior e um sorriso. Elas adoraram a ideia.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Só acenar e passar",
+     "result": "Você acenou e continuou.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_cachorro",
+   "title": "Cachorro perdido",
+   "text": "Um cachorro com coleira anda de um lado para o outro, sem dono por perto.",
+   "context": "street",
+   "marker": "dog",
+   "hourMin": 6,
+   "hourMax": 21,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ler a coleira e avisar o dono",
+     "result": "A coleira tinha um telefone. O dono chegou em minutos, aliviado.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Fazer carinho",
+     "result": "O cachorro abanou o rabo e ficou um tempo ao seu lado.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 7
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Manter distância",
+     "result": "Você preferiu não chegar perto.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_lanche",
+   "title": "Carrinho de lanches",
+   "text": "Um carrinho de lanches parou na esquina. O cheiro está ótimo.",
+   "context": "street",
+   "marker": "cart",
+   "hourMin": 11,
+   "hourMax": 22,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Comprar um lanche por {money:6}",
+     "result": "Quente, bem servido e feito na hora.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 6
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 28
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Comprar só uma bebida por {money:2}",
+     "result": "Uma bebida gelada para seguir o dia.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 2
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Resistir e seguir",
+     "result": "Você respirou fundo e passou reto.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_doacao",
+   "title": "Coleta para o abrigo",
+   "text": "Uma voluntária recolhe doações para o abrigo de animais do bairro.",
+   "context": "street",
+   "marker": "person",
+   "hourMin": 9,
+   "hourMax": 18,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Doar {money:5}",
+     "result": "A voluntária agradeceu e entregou um adesivo do abrigo.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 5
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Doar {money:25}",
+     "result": "Uma doação generosa. Seu nome foi para a lista de apoiadores.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 25
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.9
+      }
+     ]
+    },
+    {
+     "label": "Perguntar como ajudar de outro jeito",
+     "result": "Você descobriu que o abrigo precisa de gente para passear com os cães aos sábados.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e recusar",
+     "result": "Você agradeceu e seguiu.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_compras",
+   "title": "Sacola rasgada",
+   "text": "A sacola de compras de uma senhora rasgou e as frutas rolaram pela calçada.",
+   "context": "street",
+   "marker": "box",
+   "hourMin": 8,
+   "hourMax": 19,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ajudar a recolher",
+     "result": "Você juntou tudo e ainda ajudou a levar até a esquina. Ela insistiu que você ficasse com algumas frutas.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      },
+      {
+       "type": "food",
+       "key": "",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Avisar e seguir",
+     "result": "Você avisou que uma laranja tinha rolado para longe e continuou.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_giz",
+   "title": "Desenhos de giz",
+   "text": "Alguém cobriu um trecho da calçada com desenhos de giz coloridos. Sobraram alguns gizes numa caixa.",
+   "context": "street",
+   "marker": "chalk",
+   "hourMin": 8,
+   "hourMax": 18,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Desenhar também",
+     "result": "Você acrescentou seu desenho. Ficou melhor do que esperava.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.7
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Admirar por um momento",
+     "result": "Tem um dragão, um foguete e um sol enorme. Deu vontade de sorrir.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Passar com cuidado para não pisar",
+     "result": "Você contornou os desenhos.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_bazar",
+   "title": "Venda de garagem",
+   "text": "Um vizinho espalhou objetos usados em uma mesa: livros, brinquedos, ferramentas.",
+   "context": "street",
+   "marker": "stand",
+   "hourMin": 9,
+   "hourMax": 16,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Comprar um livro por {money:4}",
+     "result": "Um livro bem cuidado, com anotações a lápis nas margens.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 4
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Pechinchar por diversão",
+     "result": "Você negociou por dez minutos e saiu com um desconto simbólico e uma boa conversa.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Só olhar",
+     "result": "Nada que você precise hoje.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_xadrez",
+   "title": "Mesa de xadrez",
+   "text": "Um senhor arruma as peças em uma mesa de xadrez e procura adversário.",
+   "context": "street",
+   "marker": "table",
+   "hourMin": 9,
+   "hourMax": 18,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Jogar uma partida",
+     "result": "Você perdeu, mas ele explicou onde foi o erro. Deu para aprender bastante.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Assistir a uma partida",
+     "result": "Ver os outros jogando também ensina. E ninguém cobra pela torcida.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Dizer que fica para a próxima",
+     "result": "Ele sorriu e disse que está ali quase todo dia.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_feira",
+   "title": "Banca de frutas",
+   "text": "Uma banca de frutas com preços de fim de feira. O vendedor oferece uma prova.",
+   "context": "street",
+   "marker": "stand",
+   "hourMin": 7,
+   "hourMax": 13,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Levar uma sacola por {money:8}",
+     "result": "Frutas maduras para a semana, por um bom preço.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 8
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -8
+      },
+      {
+       "type": "food",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Aceitar a prova",
+     "result": "Um pedaço de fruta doce e suculenta.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e seguir",
+     "result": "Você agradeceu e continuou.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_vazamento",
+   "title": "Vazamento na rua",
+   "text": "Um cano estourou e a água jorra no meio da calçada.",
+   "context": "street",
+   "marker": "works",
+   "hourMin": 6,
+   "hourMax": 22,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Avisar a prefeitura",
+     "result": "Você ligou e passou o endereço. Em pouco tempo uma equipe apareceu.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Brincar na água",
+     "result": "Você se molhou inteiro. Valeu cada segundo.",
+     "conditions": [
+      {
+       "type": "ageMax",
+       "key": "",
+       "value": 14
+      }
+     ],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Desviar",
+     "result": "Você atravessou a rua para não se molhar.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_gato",
+   "title": "Cartaz de gato perdido",
+   "text": "Um cartaz no poste: gato cinza desaparecido, com foto e telefone. Você acha que viu um parecido.",
+   "context": "street",
+   "marker": "cat",
+   "hourMin": 7,
+   "hourMax": 20,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Procurar pelos arredores",
+     "result": "Depois de olhar embaixo de alguns carros, lá estava ele. A família veio buscar e agradeceu muito.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 9
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "label": "Ligar e dizer onde viu",
+     "result": "Você passou a informação. Pode ser que ajude.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Seguir em frente",
+     "result": "Você torceu para que encontrem.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_pesquisa",
+   "title": "Pesquisa de opinião",
+   "text": "Um pesquisador com prancheta pede cinco minutos para perguntas sobre o bairro.",
+   "context": "street",
+   "marker": "person",
+   "hourMin": 9,
+   "hourMax": 18,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 12
+    }
+   ],
+   "choices": [
+    {
+     "label": "Responder",
+     "result": "Você deu suas opiniões sobre transporte e praças e ganhou um vale de agradecimento.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que está com pressa",
+     "result": "Ele agradeceu mesmo assim.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_skate",
+   "title": "Turma do skate",
+   "text": "Um grupo anda de skate e alguém oferece o skate para você tentar.",
+   "context": "street",
+   "marker": "group",
+   "hourMin": 14,
+   "hourMax": 20,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Tentar uma manobra",
+     "result": "Você caiu duas vezes e acertou na terceira. O grupo comemorou.",
+     "conditions": [
+      {
+       "type": "ageMax",
+       "key": "",
+       "value": 45
+      }
+     ],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 7
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Só andar em linha reta",
+     "result": "Devagar e com cuidado, mas você conseguiu.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Assistir",
+     "result": "Você ficou um tempo vendo as manobras.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_bicicleta",
+   "title": "Ciclista no chão",
+   "text": "Um ciclista caiu ao desviar de um buraco. Está sentado no meio-fio, com o joelho ralado.",
+   "context": "street",
+   "marker": "bike",
+   "hourMin": 6,
+   "hourMax": 21,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ajudar e ficar até ele se recuperar",
+     "result": "Você ajudou a levantar a bicicleta e esperou até ele se sentir bem. Ele agradeceu muito.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.7
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Perguntar se precisa de algo",
+     "result": "Ele disse que estava bem, só precisava de um minuto.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Seguir",
+     "result": "Outras pessoas já estavam ajudando.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_moeda",
+   "title": "Moeda brilhando",
+   "text": "Algo brilha no chão, perto do meio-fio.",
+   "context": "street",
+   "marker": "coin",
+   "hourMin": 6,
+   "hourMax": 23,
+   "zone": "sidewalk",
+   "weight": 0.7,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Pegar",
+     "result": "Uma moeda. Não é muito, mas dizem que dá sorte.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Deixar para quem precisar mais",
+     "result": "Você deixou a moeda onde estava.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_abaixo",
+   "title": "Abaixo-assinado",
+   "text": "Moradores recolhem assinaturas para pedir mais árvores e uma faixa de pedestres nova.",
+   "context": "street",
+   "marker": "person",
+   "hourMin": 9,
+   "hourMax": 18,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Assinar",
+     "result": "Seu nome entrou na lista. Cada assinatura conta.",
+     "conditions": [
+      {
+       "type": "ageMin",
+       "key": "",
+       "value": 16
+      }
+     ],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Ajudar a recolher assinaturas",
+     "result": "Você passou meia hora conversando com quem passava. Juntou uma folha inteira.",
+     "conditions": [
+      {
+       "type": "ageMin",
+       "key": "",
+       "value": 12
+      }
+     ],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.7
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Ler o cartaz e seguir",
+     "result": "Parece uma boa causa.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_fotografo",
+   "title": "Fotógrafo de rua",
+   "text": "Um fotógrafo faz retratos de quem passa para um projeto sobre o bairro.",
+   "context": "street",
+   "marker": "person",
+   "hourMin": 9,
+   "hourMax": 18,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Posar para um retrato",
+     "result": "Ele mostrou a foto na câmera. Ficou ótima, e vai para uma exposição.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Perguntar sobre a câmera",
+     "result": "Ele explicou abertura, foco e luz. Você entendeu mais do que esperava.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Recusar com educação",
+     "result": "Você agradeceu e seguiu.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_amostra",
+   "title": "Degustação grátis",
+   "text": "Uma promotora oferece amostras de um biscoito novo em uma mesinha.",
+   "context": "street",
+   "marker": "stand",
+   "hourMin": 10,
+   "hourMax": 19,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Provar",
+     "result": "Crocante e bom. Você ganhou ainda um cupom de desconto.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Provar e pedir mais um",
+     "result": "Ela riu e deixou você pegar mais um.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 9
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Passar reto",
+     "result": "Você seguiu.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_pombos",
+   "title": "Pombos na praça",
+   "text": "Um senhor joga migalhas e dezenas de pombos se juntam em volta do banco.",
+   "context": "street",
+   "marker": "birds",
+   "hourMin": 7,
+   "hourMax": 18,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Sentar e observar",
+     "result": "Alguns minutos parados, só olhando o movimento. Fez bem.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -7
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Correr no meio deles",
+     "result": "Os pombos levantaram voo todos de uma vez. O senhor não achou tanta graça.",
+     "conditions": [
+      {
+       "type": "ageMax",
+       "key": "",
+       "value": 12
+      }
+     ],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.2
+      }
+     ]
+    },
+    {
+     "label": "Seguir",
+     "result": "Você contornou a revoada.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_obra",
+   "title": "Obra na calçada",
+   "text": "Uma equipe conserta a calçada. Há cones, uma faixa e um operário explicando o desvio.",
+   "context": "street",
+   "marker": "works",
+   "hourMin": 7,
+   "hourMax": 17,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Perguntar como é o trabalho",
+     "result": "Ele explicou como se nivela o piso e por que usam aquela mistura. Curioso.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Seguir pelo desvio",
+     "result": "Você deu a volta.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_turista",
+   "title": "Turista perdido",
+   "text": "Um casal de turistas olha o mapa de um lado e de outro, visivelmente perdido.",
+   "context": "street",
+   "marker": "person",
+   "hourMin": 9,
+   "hourMax": 20,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Explicar o caminho",
+     "result": "Você explicou com calma e ainda indicou um bom lugar para comer. Eles agradeceram muito.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.7
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Levar até lá",
+     "result": "Você acompanhou os dois até o destino. No caminho, contaram de onde vinham.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Dizer que também não sabe",
+     "result": "Você indicou o ponto de ônibus, que tem um mapa.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_sorvete",
+   "title": "Carrinho de sorvete",
+   "text": "O sino do carrinho de sorvete toca na esquina.",
+   "context": "street",
+   "marker": "cart",
+   "hourMin": 11,
+   "hourMax": 19,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Comprar um sorvete por {money:3}",
+     "result": "Derreteu rápido, mas valeu.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 3
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "label": "Deixar para outro dia",
+     "result": "Você seguiu, pensando no sabor que pediria.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_livros",
+   "title": "Caixa de troca de livros",
+   "text": "Uma caixinha de madeira no poste: leve um livro, deixe um livro.",
+   "context": "street",
+   "marker": "box",
+   "hourMin": 6,
+   "hourMax": 21,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Levar um livro",
+     "result": "Você escolheu um romance de capa gasta. Promete devolver ou trazer outro.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Folhear ali mesmo",
+     "result": "Você leu um capítulo em pé, sem perceber o tempo passar.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Seguir",
+     "result": "Hoje não.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_ginastica",
+   "title": "Aula ao ar livre",
+   "text": "Um grupo faz alongamento e exercícios leves, com um instrutor animado. A aula é gratuita.",
+   "context": "street",
+   "marker": "group",
+   "hourMin": 6,
+   "hourMax": 10,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Participar",
+     "result": "Vinte minutos de exercício. Você suou, mas saiu mais leve.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.7
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Só alongar",
+     "result": "Uns minutos de alongamento já ajudam.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Seguir",
+     "result": "Você acenou e continuou.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_malabares",
+   "title": "Artista de rua",
+   "text": "Um artista faz malabarismo com claves e convida alguém da plateia.",
+   "context": "street",
+   "marker": "musician",
+   "hourMin": 10,
+   "hourMax": 20,
+   "zone": "plaza",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Aceitar o convite",
+     "result": "Você segurou as claves, errou tudo e fez a plateia rir junto.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Aplaudir e deixar {money:2}",
+     "result": "Ele agradeceu com uma reverência exagerada.",
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 2
+      }
+     ],
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Assistir de longe",
+     "result": "O número foi bom.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_guardachuva",
+   "title": "Guarda-chuva esquecido",
+   "text": "Um guarda-chuva em bom estado ficou encostado em um banco.",
+   "context": "street",
+   "marker": "umbrella",
+   "hourMin": 6,
+   "hourMax": 22,
+   "zone": "sidewalk",
+   "weight": 0.7,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Entregar na loja mais próxima",
+     "result": "A atendente guardou atrás do balcão, caso o dono volte.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Deixar onde está",
+     "result": "O dono pode voltar para buscar.",
+     "conditions": [],
+     "effects": []
+    }
+   ]
+  },
+  {
+   "id": "st_horta",
+   "title": "Horta comunitária",
+   "text": "Vizinhos cuidam de canteiros numa área do bairro e procuram quem ajude a regar.",
+   "context": "street",
+   "marker": "garden",
+   "hourMin": 7,
+   "hourMax": 17,
+   "zone": "park",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ajudar a regar",
+     "result": "Meia hora de regador na mão. Você levou um maço de temperos para casa.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "food",
+       "key": "",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Aprender a plantar uma muda",
+     "result": "Uma moradora ensinou a profundidade certa e quanto regar.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "hygiene",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Elogiar e seguir",
+     "result": "A horta está bonita.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st_crianca",
+   "title": "Criança perdida",
+   "text": "Uma criança pequena chora perto do poste. Diz que se perdeu da mãe.",
+   "context": "street",
+   "marker": "child",
+   "hourMin": 9,
+   "hourMax": 19,
+   "zone": "sidewalk",
+   "weight": 1.0,
+   "districts": [],
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ficar com ela e procurar a mãe",
+     "result": "Vocês deram a volta no quarteirão e encontraram a mãe, desesperada. Ela não sabia como agradecer.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.9
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Levar até a delegacia",
+     "result": "Os policiais localizaram a família em poucos minutos.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Pedir ajuda a um adulto por perto",
+     "result": "Uma comerciante assumiu e ligou para a polícia.",
+     "conditions": [],
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

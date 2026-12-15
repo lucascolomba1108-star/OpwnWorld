@@ -61,6 +61,7 @@ const shots = [
   ['34_dentro_casa_maple', phone, 'scene=dentro_casa_mg_1&hour=14&zoom=8'],
   ['35_dentro_cinema', phone, 'scene=dentro_cinema&hour=14&zoom=9'],
   ['36_golden_noite', wide, 'scene=bairro_nobre&view=wide&hour=21&fx=60&fz=30&zoom=30'],
+  ['37_eventos_de_rua', { width: 1700, height: 1100 }, 'scene=eventos&view=wide&hour=10&zoom=6.2'],
   ['15_moveis', { width: 1600, height: 1200 }, 'scene=moveis&view=wide&hour=10&zoom=9'],
   // Close-ups of the furniture showcase (positions come from the LAYOUT lines printed by the exporter).
   ['15a_casa1', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=7&fz=9'],

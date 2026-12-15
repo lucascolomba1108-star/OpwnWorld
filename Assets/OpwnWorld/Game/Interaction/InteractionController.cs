@@ -40,6 +40,7 @@ namespace OpwnWorld.Game
             {
                 case InteractableKind.Npc: GoToNpc(it); break;
                 case InteractableKind.Object: GoToObject(it, hitPoint); break;
+                case InteractableKind.Street: GoToStreet(it); break;
                 default: GoToPlace(it.placeId); break;
             }
         }
@@ -99,6 +100,26 @@ namespace OpwnWorld.Game
                 ShowMarker(stop.x, stop.z);
                 game.UI.Toast("Indo até o ponto de ônibus para ir a " + Sim.content.PlaceName(placeId) + ".");
             }
+        }
+
+        /// <summary>A street encounter: walk next to it, face it and open its event.</summary>
+        void GoToStreet(Interactable it)
+        {
+            game.Npcs.Engage(null);
+            int index = it.streetIndex;
+            Vector3 stand = it.focusPoint, center = it.transform.position;
+            void Arrive()
+            {
+                var dir = center - game.Player.transform.position;
+                dir.y = 0f;
+                if (dir.sqrMagnitude > 0.01f) game.Player.Model.Face(dir.normalized);
+                game.Street.Open(index);
+            }
+            var pos = game.Player.transform.position;
+            float dx = pos.x - stand.x, dz = pos.z - stand.z;
+            if (dx * dx + dz * dz < 1.2f) { Arrive(); return; }
+            if (!game.Player.MoveTo(stand.x, stand.z, Arrive)) game.UI.Toast("Não há caminho até lá.");
+            else ShowMarker(stand.x, stand.z);
         }
 
         void GoToObject(Interactable it, Vector3 hitPoint)

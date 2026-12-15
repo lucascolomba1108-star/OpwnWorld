@@ -24,6 +24,7 @@ namespace OpwnWorld.Game
         public PlayerController Player { get; private set; }
         public NpcVisualManager Npcs { get; private set; }
         public InteractionController Interaction { get; private set; }
+        public StreetEventMarkers Street { get; private set; }
         public GameUI UI { get; private set; }
         public FileSaveStorage Storage { get; private set; }
 
@@ -76,6 +77,7 @@ namespace OpwnWorld.Game
             Rig.SetBounds(World.bounds);
 
             Interaction = new InteractionController(this);
+            Street = new StreetEventMarkers(this);
             UI = GameUI.Create(this);
             input = gameObject.AddComponent<InputRouter>();
             input.Init(this);
@@ -259,6 +261,7 @@ namespace OpwnWorld.Game
         {
             if (Sim == null) return;
             SyncPlacement();
+            Street.Sync();
             Player.Refresh();
             if (jumped) Npcs.Resync(true);
             ApplyDaylight();

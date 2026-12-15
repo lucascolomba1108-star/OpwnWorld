@@ -99,7 +99,7 @@ namespace OpwnWorld.Game
                 if (it != null)
                 {
                     // People are small targets: give them priority over the building or furniture behind them.
-                    float d = hit.distance - (it.kind == InteractableKind.Npc ? 3f : it.kind == InteractableKind.Object ? 0.5f : 0f);
+                    float d = hit.distance - (it.kind == InteractableKind.Npc || it.kind == InteractableKind.Street ? 3f : it.kind == InteractableKind.Object ? 0.5f : 0f);
                     if (d < bestDist) { bestDist = d; best = it; bestPoint = hit.point; }
                 }
                 else if (hit.distance < groundDist) { groundDist = hit.distance; groundPoint = hit.point; groundHit = true; }

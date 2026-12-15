@@ -47,6 +47,17 @@ namespace OpwnWorld.SceneExport
                 Optional.StreetDress(layout, view);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
                 PlacePeopleOutdoors(sim, layout, people, i == 0);
+                // Today's street encounters of this district (all of them, whatever their hours).
+                string before = sim.world.DistrictId;
+                if (sim.world.SetDistrict(layout.id))
+                {
+                    foreach (var spot in new StreetEventSystem(sim).Spots())
+                    {
+                        StreetEventProps.Build(people, spot.def.marker, spot.index, new Vector3(spot.x, view.GroundHeight(spot.x, spot.z), spot.z));
+                        Console.WriteLine("STREET " + name + " " + spot.def.id + " (" + spot.def.marker + ") at " + spot.x + "," + spot.z);
+                    }
+                    sim.world.SetDistrict(before);
+                }
                 Settle();
                 index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
                 if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Breakdown(view.root);
@@ -121,6 +132,19 @@ namespace OpwnWorld.SceneExport
                 Settle();
                 var extra = new Dictionary<string, object> { ["focus"] = new[] { size.x * 0.5f, 0f, size.y * 0.5f }, ["zoom"] = 7f, ["width"] = size.x, ["depth"] = size.y };
                 index.Add(Report(show, exporter.Export(show, new[] { root.gameObject }, extra)));
+            }
+
+            // ---- every kind of street encounter side by side
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null, "Showcase", Vector3.zero).transform;
+                string[] kinds = { "wallet", "coin", "umbrella", "dog", "cat", "chalk", "box", "birds", "works", "bike", "child", "person", "musician", "stand", "cart", "table", "group", "garden" };
+                for (int k = 0; k < kinds.Length; k++)
+                    StreetEventProps.Build(root, kinds[k], k, new Vector3(2f + (k % 6) * 3.4f, 0f, 2f + (k / 6) * 3.6f));
+                Prims.Cube(root, "Floor", new Vector3(10.5f, -0.05f, 5.6f), new Vector3(25f, 0.1f, 15f), MaterialCache.Hex("#E3DED2"));
+                Settle();
+                var extra = new Dictionary<string, object> { ["focus"] = new[] { 10.5f, 0f, 5.6f }, ["zoom"] = 7f, ["width"] = 21f, ["depth"] = 11f };
+                index.Add(Report("eventos", exporter.Export("eventos", new[] { root.gameObject }, extra)));
             }
 
             File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));

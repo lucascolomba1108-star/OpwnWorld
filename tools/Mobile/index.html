@@ -1,0 +1,72 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>OpwnWorld • São Paulo</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;font:500 15px system-ui,sans-serif;--paper:#fff9eb;--ink:#252922;--rust:#a1321f;--edge:max(14px,env(safe-area-inset-bottom));color:var(--ink);background:#637360}
+canvas{position:absolute;inset:0;touch-action:none}
+button{color:inherit;background:none;font:inherit;cursor:pointer;min-height:44px;padding:0;border:0;touch-action:manipulation}
+button:active{opacity:.68}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+header,footer,#toast,#panel{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:1}
+body:before,body:after{content:'';position:fixed;inset:0 0 auto;height:155px;background:linear-gradient(#0b130fea,transparent);pointer-events:none;z-index:1}
+body:after{inset:auto 0 0;height:180px;background:linear-gradient(transparent,#09130fb0)}
+header,footer{pointer-events:none;color:#fffdf3;text-shadow:0 1px 5px #14170977}
+header button,footer button{pointer-events:auto;text-shadow:inherit}
+header{top:max(15px,env(safe-area-inset-top));padding:0 18px}
+.row,nav,#energy,#target,#corner{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#profile{text-align:left}
+#profile strong,#clock{font:700 24px Georgia,serif;letter-spacing:-.6px}
+#age{margin-left:7px;font-size:13px}
+#energy{justify-content:flex-start;font-size:12px;font-weight:700;gap:5px;margin-top:5px}
+#energy svg{width:12px;height:14px;fill:#ffda76;stroke:#ffda76}
+#track{height:4px;width:71px;background:#ffffff50}
+#bar{height:100%;background:#ffda76;display:block}
+#money{text-align:right;font-variant-numeric:tabular-nums}
+#wallet{display:block;font-size:14px;margin-top:3px}
+#toast{top:16%;background:var(--ink);max-width:90%;width:max-content;text-align:center;color:var(--paper);border-left:4px solid #ffbe60;padding:11px 16px;pointer-events:none;font-size:14px}
+footer{bottom:0;z-index:2}
+#corner{margin:0 18px 13px;align-items:end;min-height:54px}
+#place{text-align:left}
+#district{font:700 20px/1.06 Georgia,serif;display:block;letter-spacing:-.35px}
+#day,#kicker{font-size:10px;letter-spacing:1.6px;font-weight:800;text-transform:uppercase;display:block;margin-bottom:6px}
+#target{max-width:50%;text-shadow:none;background:#ffdb76;color:#252319;gap:12px;padding:11px 15px;font-weight:750;font-size:14px;border-radius:3px;box-shadow:0 3px #7b411d}
+#target svg{width:18px}
+nav{background:var(--paper);color:var(--ink);padding:10px 8px var(--edge);gap:0;text-shadow:none;border-top:1px solid #fff;box-shadow:0 -3px 16px #0001;pointer-events:auto}
+nav button{flex:1;display:grid;justify-items:center;align-content:center;font-size:11px;font-weight:650;gap:4px}
+#actions{color:var(--rust)}
+#actions svg{stroke-width:2.8}
+#stick{pointer-events:none;position:fixed;width:88px;height:88px;translate:-50% -50%;z-index:2;display:grid;place-items:center;border-radius:50%;background:#19221e40;border:1px solid white}
+#knob{width:36px;height:36px;border-radius:50%;background:#fffef4cc;box-shadow:0 2px 7px #14264155}
+#name{display:inline-block;max-width:42vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom}#veil{position:fixed;inset:0;background:#121a1599;z-index:2}
+#panel{bottom:0;z-index:3;max-height:81%;overflow:auto;overscroll-behavior:contain;background:var(--paper);padding:18px 21px var(--edge);border-top:4px solid var(--rust);box-shadow:0 -10px 40px #13100822}
+#kicker{color:var(--rust);margin:3px 0 0}
+#close{width:44px;flex:none;font-size:27px;margin-right:-9px}
+h2{font:700 29px/1.05 Georgia,serif;letter-spacing:-1px;margin:0}
+p{margin:4px 0 17px;font:italic 17px/1.3 Georgia,serif;color:#635c4e}
+#panel button.row{width:100%;border-top:1px solid #cfc8b6;text-align:left;font-weight:650;font-size:16px;padding:13px 0}
+#panel button.row b{color:var(--rust);font-size:23px;font-weight:400}
+#panel small{display:block;color:#645e53;font-size:13px;margin-top:3px;font-weight:450}
+#panel button:disabled{color:#807867}
+#panel button.record:disabled{color:var(--ink);font:18px/1.3 Georgia,serif}
+#panel input{user-select:text;font:20px Georgia,serif;background:none;border:none;border-bottom:2px solid var(--ink);padding:8px 2px;width:100%;margin-bottom:18px}
+[hidden]{display:none!important}
+@media(max-height:500px){header{top:5px}nav{padding:4px}#corner{margin-bottom:5px}#panel{max-height:91%}}
+</style>
+<header class="row">
+<button id="profile"><strong id="name">Lucas</strong><span id="age"></span><div id="energy" aria-label="Energia"><svg viewBox="0 0 24 24"><path d="M14 2L4 14h7l-1 8 10-13h-7z"/></svg><div id="track"><i id="bar"></i></div><span id="power"></span></div></button>
+<button id="money"><span id="clock"></span><b id="wallet"></b></button>
+</header>
+<div id="toast" hidden></div>
+<div id="stick" hidden><div id="knob"></div></div>
+<footer>
+<div id="corner"><button id="place"><span id="day"></span><span id="district"></span></button><button id="target" hidden></button></div>
+<nav>
+<button id="map"><svg viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></svg>Mapa</button>
+<button id="bus"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M8 15h1m6 0h1M7 19v2m10-2v2"/></svg><span id="travel">Ônibus</span></button>
+<button id="actions"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5"/></svg>Ações</button>
+<button id="contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0114 0v2M16 5a4 4 0 010 7m2 2q4 1 4 6"/></svg>Pessoas</button>
+<button id="life"><svg viewBox="0 0 24 24"><path d="M4 19V5q0-2 3-2h13v18H7q-6-2 0-4h13M9 3v14M13 8h4"/></svg>Diário</button>
+</nav></footer>
+<div id="veil" hidden></div><section id="panel" hidden></section>
+<!--game-->
+</html>

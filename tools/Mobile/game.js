@@ -1,0 +1,345 @@
+const saveKey='opwn-mobile-1'
+const fresh=()=>({age:6,day:1,hour:8,energy:100,cash:25,study:0,friends:0,skill:0,work:{},n:0,x:5.5,z:9.5})
+let s=fresh(),local=true
+try{const raw=localStorage.getItem(saveKey);if(raw)s=JSON.parse(raw)}catch{local=false}
+let steps=[],destination=null,timer,walking=0,near
+const age=()=>s.age+' anos'
+const where=id=>sites.find(p=>p.id===id)
+const label=p=>p.title||data.names[p.id]
+const money=x=>'R$ '+x.toLocaleString('pt-BR')
+const hour=()=>String(s.hour).padStart(2,'0')+'h'
+function save(){
+ try{localStorage.setItem(saveKey,JSON.stringify(s))}catch{local=false}
+}
+function notify(msg){
+ clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg
+ timer=setTimeout(()=>$('toast').hidden=true,2100)
+}
+$('profile').onclick=profile
+$('life').onclick=diary
+$('money').onclick=finances
+$('contacts').onclick=contacts
+$('actions').onclick=actions
+$('place').onclick=map
+function closestSite(){
+ return sites.reduce((best,p)=>Math.hypot(p.x-s.x,p.z-s.z)<(best?Math.hypot(best.x-s.x,best.z-s.z):s.room?1.1:2.05)?p:best,null)
+}
+function actionButton(){
+ near=steps.length?null:closestSite()
+ const button=$('target')
+ button.hidden=!(steps.length||near)
+ if(!button.hidden){
+  const text=steps.length?(destination?'Chegar agora':'Parar'):label(near)
+  button.textContent=text
+  button.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')
+ }
+}
+function hud(){
+ $('age').textContent=age()
+ $('clock').textContent=hour().slice(0,2)+':00'
+ $('day').textContent='Dia '+s.day+'/3'
+ $('power').textContent=s.energy
+ $('bar').style.width=s.energy+'%'
+ $('wallet').textContent=money(s.cash)
+ $('district').textContent=layout.name
+ $('name').textContent=s.name
+ $('travel').textContent=s.room?'Sair':'Ônibus'
+ actionButton()
+ scene.background.set(s.room?0x35433f:s.hour>=18?0x9e96ac:0xa4c891)
+ sun.intensity=s.hour>=18?.65:2.55
+}
+function closePanel(){$('panel').hidden=$('veil').hidden=true}
+$('veil').onclick=closePanel
+function show(title,desc,items){
+ releaseStick()
+ const panel=$('panel')
+ panel.hidden=$('veil').hidden=false
+ panel.innerHTML='<div id="kicker"></div><div class="row"><h2></h2><button id="close" aria-label="Fechar">×</button></div><p></p>'
+ $('kicker').textContent=layout.name+' / '+hour()
+ panel.querySelector('h2').textContent=title
+ panel.querySelector('p').textContent=desc
+ $('close').onclick=closePanel
+ for(const [title,detail,action,kind] of items){
+  const row=document.createElement('button')
+  row.className='row';row.disabled=!action
+  if(kind)row.classList.add(kind)
+  const span=document.createElement('span'),sub=document.createElement('small')
+  span.textContent=title;sub.textContent=detail;span.append(sub);row.append(span)
+  if(action){const arrow=document.createElement('b');arrow.textContent='›';row.append(arrow)}
+  row.onclick=()=>{closePanel();action()};panel.append(row)
+ }
+ panel.scrollTop=0
+}
+function intersects(x,z,b){
+ return x>b.x-.2&&x<b.x+b.w+.2&&z>b.z-.2&&z<b.z+b.d+.2
+}
+function free(x,z){
+ return x>0&&z>0&&x<layout.width&&z<layout.depth&&!blocks.some(b=>intersects(x,z,b))&&!obstacles.some(b=>intersects(x,z,b))
+}
+function path(x,z){
+ const w=layout.width,idx=(x,z)=>Math.floor(x)+Math.floor(z)*w
+ const start=idx(s.x,s.z),end=idx(x,z),queue=[start],prev=new Map([[start,null]])
+ for(let i=0;i<queue.length;i++){
+  const a=queue[i],ax=a%w+.5,az=Math.floor(a/w)+.5
+  if(a===end){
+   const route=[]
+   for(let k=a;k!==start;k=prev.get(k))route.unshift([k%w+.5,Math.floor(k/w)+.5])
+   return route
+  }
+  for(const [x,z] of [[ax+1,az],[ax-1,az],[ax,az+1],[ax,az-1]]){
+   const b=idx(x,z)
+   if(!prev.has(b)&&free(x,z)){queue.push(b);prev.set(b,a)}
+  }
+ }
+}
+function go(p){
+ if(!free(p.x,p.z))return notify('Escolha um trecho livre da rua.')
+ const route=path(p.x,p.z)
+ if(!route)return notify('Caminho bloqueado. Toque na calçada.')
+ // Retira os cotovelos da grade quando há passagem direta.
+ if(!p.id)route.push([p.x,p.z])
+ else if(!route.length&&Math.hypot(p.x-s.x,p.z-s.z)>.45)route.push([p.x,p.z])
+ const direct=[]
+ let x=s.x,z=s.z
+ while(route.length){
+  let j=route.length-1
+  for(;j>0;j--){
+   const [a,b]=route[j],count=Math.ceil(Math.hypot(a-x,b-z)*6)
+   let clear=true
+   for(let k=1;k<=count;k++)if(!free(x+(a-x)*k/count,z+(b-z)*k/count)){clear=false;break}
+   if(clear)break
+  }
+  ;[x,z]=route[j];direct.push([x,z]);route.splice(0,j+1)
+ }
+ steps=direct;destination=p.id?p:null
+ if(!steps.length)arrive()
+ hud()
+}
+function stop(){steps=[];destination=null;hud();save()}
+function arrive(){
+ const p=destination
+ stop();save()
+ if(p)visit(p)
+}
+$('target').onclick=()=>{
+ if(destination){s.x=destination.x;s.z=destination.z;focus.set(s.x,elev(s.z)+.8,-s.z);arrive()}
+ else if(steps.length)stop()
+ else visit(near)
+}
+function map(){
+ stop()
+ show(layout.name,'Toque para caminhar. Durante o trajeto, use “Chegar agora” para pular a caminhada.',sites.map(p=>[label(p),Math.round(Math.hypot(s.x-p.x,s.z-p.z))+' m',()=>go(p)]))
+}
+$('map').onclick=map
+$('bus').onclick=()=>s.room?outside():go(where(layout.busStop||'bus_stop'))
+function load(n,travel){
+ releaseStick()
+ steps=[];destination=null;s.n=n
+ if(travel)delete s.room
+ if(s.room)furnish(s.room)
+ else{
+  Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42})
+  sun.shadow.camera.updateProjectionMatrix()
+  buildCity(n)
+ }
+ zoom=s.room?Math.min(13,Math.max(5,5.55*innerHeight/innerWidth)):7.5
+ resize()
+ for(const person of pedestrians)person.visible=!s.room
+ shadows.forEach((m,i)=>m.visible=!i||!s.room)
+ if(travel){
+  const p=where(layout.busStop||'bus_stop')
+  s.x=p.x;s.z=p.z;s.hour++;notify('Chegamos a '+layout.name)
+ }
+ // Se uma partida da versão anterior estiver dentro de uma cerca nova, use uma entrada livre.
+ if(!free(s.x,s.z)){
+  const nearest=sites.filter(p=>free(p.x,p.z)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0]
+  s.x=nearest.x;s.z=nearest.z
+ }
+ focus.set(s.x,elev(s.z)+.89,-s.z);hud();save()
+}
+function visit(p){
+ if(!p)return
+ if(s.room)return inside(p)
+ const id=p.id
+ if(id.startsWith('bus')){
+  show('Linhas municipais','Passe livre · 1 hora de viagem · até 22h',districts.map((d,n)=>[d.name,n===s.n?'Você está aqui':s.hour>=22?'Último ônibus já saiu':'Viajar de ônibus',n===s.n||s.hour>=22?null:()=>load(n,true)]))
+  return
+ }
+ const items=[]
+ const add=(...args)=>items.push(activity(...args))
+ if(roomNames[id]&&(id!=='kitnet'||s.house))items.push(['Entrar','Andar pelo ambiente e usar os móveis',()=>enterRoom(id)])
+ if(id==='home_player'){
+  add('Fazer a lição','+1 estudo',2,15,()=>s.study++)
+  items.push(sketch(),['Dormir','Descansar até amanhã',sleep])
+ }else if(id==='school_public'||id==='faculdade'){
+  add(id==='faculdade'?'Cursar graduação':'Assistir à aula','+3 estudo · revisão amanhã',4,32,()=>{s.study+=3;s.effects.push('lesson')},id==='faculdade'&&s.age<17?'A partir de 17 anos':null)
+  add('Clube de robótica','+2 criatividade',2,17,()=>s.skill+=2,s.age<12?'A partir de 12 anos':null)
+ }else if(id.startsWith('pra')||id==='plaza'){
+  items.push(...appointment(),...market())
+  add('Soltar pipa','+2 amizade',2,15,()=>s.friends+=2)
+  add('Jogar futebol','+3 amizade · +1 esporte',2,25,()=>{s.friends+=3;s.sport++})
+  add('Jogar um torneio','Prêmio de R$ 120',3,33,()=>s.cash+=120,s.sport<4?'Treine até atingir esporte 4':null)
+ }else if(id==='banco'){
+  add('Depositar R$ 50','Guardar na conta',1,0,()=>{s.bank+=50;s.cash-=50},s.cash<50?'Saldo insuficiente':null)
+  add('Sacar R$ 50','Receber em dinheiro',1,0,()=>{s.bank-=50;s.cash+=50},s.bank<50?'Saldo insuficiente':null)
+ }else if(['lanchonete','restaurante_centro','supermarket','padaria'].includes(id)){
+  add('Comer um lanche','−R$ 6 · +35 energia',1,0,()=>{s.cash-=6;s.energy=Math.min(100,s.energy+35)},s.cash<6?'Faltam moedas':null)
+ }else if(id==='kitnet'||id==='imobiliaria'){
+  add('Alugar a kitnet','R$ 450 a cada três dias',1,5,()=>{s.cash-=450;s.house=true;s.due=s.days+3},s.house?'Você já mora na kitnet':s.age<18?'A partir de 18 anos':s.cash<450?'Junte R$ 450':null)
+ }else if(['home_2','home_3'].includes(id))add('Visitar os vizinhos','+2 amizade',1,10,()=>s.friends+=2)
+ else add('Oficina criativa','+2 criatividade',2,20,()=>s.skill+=2)
+ const job={supermarket:'caixa',bazar:'vendedor',lanchonete:'atendente',hospital:'medico',loja_centro:'vendedor',restaurante_centro:'cozinheiro',school_public:'professor',banco:'analista_financeiro',tech_company:'programador',escritorio_adv:'advogado',clinica_odonto:'dentista',imobiliaria:'corretor',oficina:'mecanico',padaria:'padeiro',salao:'cabeleireiro',casa_shows:'garcom',agencia:'influenciador',contabilidade:'assistente_administrativo'}[id]
+ if(job){
+  const j=data.jobs[job],xp=s.work[job]||0,l=j.levels[Math.min(Math.floor(xp/3),j.levels.length-1)]
+  const min=j.apprenticeAge||j.minAge,need=j.minAge>=18?12:3,pay=Math.round(l.salary/22*(1+Math.min(.3,s.study*.005)))
+  add('Trabalhar · '+l.title,'+'+money(pay),5,40,()=>{s.work[job]=xp+1;s.cash+=pay;s.job=l.title},s.age<min?'A partir de '+min+' anos':s.study<need?'Requer '+need+' pontos de estudo':null)
+ }
+ add('Conversar','+1 amizade',1,5,()=>s.friends++)
+ show(label(p),s.energy+' de energia · '+money(s.cash)+' na carteira',items)
+}
+function resize(){
+ const w=innerWidth,h=innerHeight
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(w,h)
+ camera.top=zoom;camera.bottom=-zoom;camera.right=zoom*w/h;camera.left=-camera.right;camera.updateProjectionMatrix()
+}
+window.onresize=resize
+const canvas=renderer.domElement
+// O clique sintetizado depois do pointerup poderia atingir o menu recém-aberto.
+canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})
+const names=['Ana','Ravi','Davi','Júlia','Bia','Leo']
+let joystick=null,vx=0,vz=0
+const stick=$('stick')
+function releaseStick(){
+ stick.hidden=true;joystick=null;vx=vz=0;$('knob').style.transform=''
+}
+function steer(e){
+ if(e.pointerId!==joystick)return
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const length=Math.hypot(x,y),radius=r.width*.31
+ vx=length<5?0:x/Math.max(length,radius)
+ vz=length<5?0:y/Math.max(length,radius)
+ $('knob').style.transform='translate('+vx*radius+'px,'+vz*radius+'px)'
+}
+const fingers=new Map()
+let pinch=0,drag=false,start
+const distance=()=>{
+ const [a,b]=[...fingers.values()]
+ return Math.hypot(a.x-b.x,a.y-b.y)
+}
+function adjust(value){zoom=T.MathUtils.clamp(value,3.5,17);resize()}
+canvas.onwheel=e=>adjust(zoom+e.deltaY*.009)
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId)
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ drag=fingers.size>1
+ if(drag){releaseStick();pinch=zoom*distance()}
+ else start=[e.clientX,e.clientY]
+}
+canvas.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(fingers.size===2)adjust(pinch/Math.max(1,distance()))
+ else if(!drag&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10){
+  stop();drag=true;joystick=e.pointerId;stick.hidden=false
+  stick.style.left=start[0]+'px';stick.style.top=start[1]+'px'
+ }
+ if(joystick!==null)steer(e)
+}
+canvas.onpointercancel=e=>{drag=true;fingers.delete(e.pointerId);releaseStick()}
+window.onblur=()=>{releaseStick();fingers.clear();save()}
+const ray=new T.Raycaster()
+canvas.onpointerup=e=>{
+ if(!fingers.delete(e.pointerId))return
+ if(joystick===e.pointerId){releaseStick();save();actionButton();return}
+ if(drag)return
+ ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
+ const hit=ray.intersectObjects(city.children.filter(m=>m.visible),false)[0]
+ const person=!s.room&&ray.intersectObjects(pedestrians,true)[0]
+ if(person&&(!hit||person.distance<hit.distance)){
+  let a=person.object
+  while(a.parent!==scene)a=a.parent
+  talk(pedestrians.indexOf(a));return
+ }
+ // Margem em pixels para facilitar a seleção em telas pequenas.
+ let closest=20,choice=-1
+ pedestrians.forEach((a,i)=>{
+  if(!a.visible)return
+  const chest=a.position.clone();chest.y+=1
+  if(hit&&ray.ray.origin.distanceTo(chest)>hit.distance+.15)return
+  chest.project(camera)
+  const gap=Math.hypot(e.clientX-(1+chest.x)*innerWidth/2,e.clientY-(1-chest.y)*innerHeight/2)
+  if(gap<closest){closest=gap;choice=i}
+ })
+ if(choice>=0){talk(choice);return}
+ if(!hit)return
+ const x=hit.point.x,z=-hit.point.z
+ const building=hit.object.userData.block
+ const site=sites.find(({b})=>building?b===building:x>=b.x-.24&&x<=b.x+b.w+.24&&z>=b.z-.25&&z<=b.z+b.d+.25)
+ if(building?.tree)return notify('Toque no chão ao lado da árvore.')
+ if(building&&!site)return notify('Residência particular')
+ go(site||{x,z})
+}
+const marker=new T.Mesh(new T.RingGeometry(.32,.42,36),ring.material)
+marker.rotation.x=-Math.PI/2;scene.add(marker)
+const yaw=.52,sin=Math.sin(yaw),cos=Math.cos(yaw)
+let last=0,facing=yaw
+function render(t){
+ const delta=Math.min(.14,(t-last)/1000);last=t
+ const ox=s.x,oz=s.z
+ if(joystick!==null){
+  const speed=delta*5.1
+  const dx=(vx*cos+vz*sin)*speed,dz=(vx*sin-vz*cos)*speed
+  const count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12))
+  for(let i=0;i<count;i++){
+   if(free(s.x+dx/count,s.z))s.x+=dx/count
+   if(free(s.x,s.z+dz/count))s.z+=dz/count
+  }
+  const next=closestSite()
+  if(next!==near)actionButton()
+ }else if(steps.length){
+  const [x,z]=steps[0],dx=x-s.x,dz=z-s.z,len=Math.hypot(dx,dz)
+  const ratio=Math.min(1,delta*(destination?8:5)/(len||.001))
+  s.x+=dx*ratio;s.z+=dz*ratio
+  if(ratio===1){steps.shift();if(!steps.length)arrive()}
+ }
+ marker.visible=!!steps.length
+ if(marker.visible){
+  const [x,z]=steps[steps.length-1]
+  marker.position.set(x,elev(z)+.12,-z)
+ }
+ const moved=Math.hypot(s.x-ox,s.z-oz)
+ if(moved>.0001){walking+=moved*2.85;facing=Math.atan2(s.x-ox,oz-s.z)}
+ else walking=0
+ const turn=facing-hero.rotation.y
+ hero.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-delta*18))
+ const y=elev(s.z)
+ hero.scale.setScalar(.92+Math.min(12,s.age-6)*.018)
+ hero.position.set(s.x,y+.075+Math.abs(Math.sin(walking))*.045,-s.z);hero.walk(walking)
+ ring.position.set(s.x,y+.13,-s.z);arrow.visible=false
+ arrow.position.set(s.x,y+hero.scale.x*2.38+.065*Math.cos(t/280),-s.z)
+ pedestrians.forEach((a,i)=>{
+  const x=layout.width*(.5+.47*Math.sin(t/12000+i*1.07))
+  let z=([7.55,11.5][s.n]||8.15)+i%2*.73
+  if(Math.abs(s.z-z)<.8)z+=(s.z>z?-.85:.85)*Math.max(0,1-Math.abs(s.x-x)/1.5)
+  a.position.set(x,elev(z)+.065,-z);a.rotation.y=Math.cos(t/12000+i*1.07)>0?1.57:-1.57;a.walk(t/138+i)
+ })
+ focus.lerp(s.room&&zoom*camera.right/camera.top>=5?new T.Vector3(4,.74,-3.5):new T.Vector3(s.x,y+.68,-s.z),1-Math.exp(-delta*13))
+ camera.position.copy(focus).add(new T.Vector3(26*sin,19,26*cos));camera.lookAt(focus)
+ for(const m of city.children){
+  const b=m.userData.block
+  if(!b||b.prop)continue
+  const height=b.top+elev(b.z)-y
+  const entry=Math.max(0,(s.z-b.z-b.d)/(26*cos),(b.x-s.x)/(26*sin))
+  m.visible=entry>=Math.min(height/19,(s.z-b.z)/(26*cos),(b.x+b.w-s.x)/(26*sin))
+ }
+ shadows.forEach((m,i)=>{
+  const a=i?pedestrians[i-1]:hero
+  m.position.copy(a.position);m.position.y=elev(-a.position.z)+.085
+  m.rotation.x=-Math.PI/2+Math.atan(elev(-a.position.z+.5)-elev(-a.position.z-.5))
+ })
+ renderer.render(scene,camera);requestAnimationFrame(render)
+}
+initLife()
+load(s.n,false);resize();requestAnimationFrame(render)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseStick();save()}})
+canvas.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;resize()})

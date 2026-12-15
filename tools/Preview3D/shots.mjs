@@ -82,12 +82,26 @@ const shots = [
   ['15m_lockers', { width: 1600, height: 1000 }, 'scene=moveis&view=wide&hour=10&zoom=4.6&fx=5&fz=25.7'],
   ['16_objetos', { width: 1600, height: 1200 }, 'scene=objetos&view=wide&hour=10&zoom=16'],
 ];
-const extra = process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '';
+// Retratos: um close de corpo, um de rosto e um de costas por personagem da cena "retratos" (se exportada).
+// BASE=cast lê as cenas de out/cast (exportadas com CAST_ONLY=1) em vez de out/scene.
+const base = process.env.BASE || 'scene';
+const castFile = path.join(root, base, 'retratos.json');
+if (fs.existsSync(castFile)) {
+  const cast = JSON.parse(fs.readFileSync(castFile, 'utf8')).cast || [];
+  cast.forEach(([x, h], k) => {
+    const id = String(k).padStart(2, '0');
+    const at = 'scene=retratos&view=wide&hour=10&fz=0&fx=' + x.toFixed(2);
+    shots.push(['r_corpo_' + id, { width: 360, height: 640 }, at + '&zoom=' + (h * 0.56).toFixed(2) + '&fy=' + (h * 0.5).toFixed(2) + '&yaw=0&pitch=6']);
+    shots.push(['r_rosto_' + id, { width: 480, height: 480 }, at + '&zoom=0.21&fy=' + (h - 0.16).toFixed(2) + '&yaw=18&pitch=4']);
+    shots.push(['r_costas_' + id, { width: 360, height: 640 }, at + '&zoom=' + (h * 0.56).toFixed(2) + '&fy=' + (h * 0.5).toFixed(2) + '&yaw=150&pitch=10']);
+  });
+}
+const extra = (process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '') + (base !== 'scene' ? '&base=' + base : '');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [name, viewport, query] of shots) {
   if (filter && !name.includes(filter)) continue;
   const scene = new URLSearchParams(query).get('scene');
-  if (!fs.existsSync(path.join(root, 'scene', scene + '.json'))) { console.log(name, 'pulado (cena ' + scene + ' não exportada)'); continue; }
+  if (!fs.existsSync(path.join(root, base, scene + '.json'))) { console.log(name, 'pulado (cena ' + scene + ' não exportada)'); continue; }
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   const errors = [];

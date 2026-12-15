@@ -37,8 +37,11 @@ namespace OpwnWorld.SceneExport
 
             var layouts = Layouts(content);
 
+            // CAST_ONLY=1 exports only the character scenes (use another output folder: texture files are numbered per run).
+            bool castOnly = Environment.GetEnvironmentVariable("CAST_ONLY") == "1";
+
             // ---- each district with people outdoors (the first one keeps the name "bairro")
-            for (int i = 0; i < layouts.Count; i++)
+            for (int i = 0; i < layouts.Count && !castOnly; i++)
             {
                 if (i > 0) Shim.Reset();
                 var layout = layouts[i];
@@ -85,6 +88,7 @@ namespace OpwnWorld.SceneExport
                 "academia_rv", "bar_rv", "casa_mg_1", "apto_gh_1", "shopping", "cinema" };
             var only = Environment.GetEnvironmentVariable("INTERIORS");
             if (!string.IsNullOrEmpty(only)) interiors = new List<string>(only.Split(','));
+            if (castOnly) interiors.Clear();
             foreach (string id in interiors)
             {
                 WorldLayoutDef layout = null;
@@ -130,8 +134,31 @@ namespace OpwnWorld.SceneExport
                 Console.WriteLine("   palette rows used: " + CharPalette.RowCount + " / " + CharPalette.MaxRows);
             }
 
+            // ---- portraits: the same cast in one row, standing still, for close-ups of each character
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null, "Cast", Vector3.zero).transform;
+                Prims.Cube(root, "Floor", new Vector3(0f, -0.05f, 0f), new Vector3(22f, 0.1f, 6f), MaterialCache.Hex("#E3DED2"));
+                int[] ages = { 5, 8, 12, 16, 22, 30, 45, 60, 78 };
+                var cast = new List<object>();
+                for (int i = 0; i < ages.Length; i++)
+                    for (int row = 0; row < 2; row++)
+                    {
+                        var look = new Appearance { skin = i + row * 2, hair = i * 2 + row, hairStyle = i + row * 5, shirt = i + row * 3, pants = i + row };
+                        var c = CharacterModel.Create(root, look, row == 0 ? Gender.Female : Gender.Male, ages[i]);
+                        float x = (i * 2 + row - 8.5f) * 1.1f;
+                        c.transform.localPosition = new Vector3(x, 0f, 0f);
+                        c.SetMood(0.5f + 0.5f * ((i + row) % 3) / 2f);
+                        if (int.TryParse(Environment.GetEnvironmentVariable("ELENCO_LOD"), out int lodLevel)) c.SetDetail(lodLevel);
+                        cast.Add(new[] { x, c.Height });
+                    }
+                Settle();
+                var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 22, ["depth"] = 6, ["cast"] = cast };
+                index.Add(Report("retratos", exporter.Export("retratos", new[] { root.gameObject }, extra)));
+            }
+
             // ---- showcases of builders that may not be wired into WorldBuilder yet
-            foreach (var show in new[] { "moveis", "objetos" })
+            foreach (var show in castOnly ? new string[0] : new[] { "moveis", "objetos" })
             {
                 Shim.Reset();
                 var root = Prims.Empty(null, "Showcase", Vector3.zero).transform;
@@ -144,6 +171,7 @@ namespace OpwnWorld.SceneExport
             }
 
             // ---- every kind of street encounter side by side
+            if (!castOnly)
             {
                 Shim.Reset();
                 var root = Prims.Empty(null, "Showcase", Vector3.zero).transform;
@@ -156,7 +184,7 @@ namespace OpwnWorld.SceneExport
                 index.Add(Report("eventos", exporter.Export("eventos", new[] { root.gameObject }, extra)));
             }
 
-            File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));
+            if (!castOnly) File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));
             Console.WriteLine("StaticBatchingUtility.Combine calls: " + StaticBatchingUtility.Calls + " | cached flat materials: " + MaterialCache.Count);
             if (Shim.Warnings.Count > 0) Console.WriteLine("shim warnings: " + Shim.Warnings.Count);
             return 0;

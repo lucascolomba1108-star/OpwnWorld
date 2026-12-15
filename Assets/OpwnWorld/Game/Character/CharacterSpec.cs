@@ -94,7 +94,7 @@ namespace OpwnWorld.Game
             float trunk = neckBase - b.hipY;
             b.waistUp = trunk * 0.22f;
             b.torsoLen = trunk - b.waistUp;
-            b.shoulderY = b.torsoLen - 0.070f * s;
+            b.shoulderY = b.torsoLen - 0.085f * s;
             b.shoulderHalf = shoulder;
             b.neckR = Mathf.Lerp(0.051f, 0.061f, f ? 0f : 1f) * Mathf.Lerp(g, 1f, 0.35f) * (stage <= AgeStage.PreTeen ? 0.92f : 1f);
 
@@ -292,7 +292,8 @@ namespace OpwnWorld.Game
             s.skin = Pal(CharacterModel.SkinPalette, look.skin);
             s.hairColor = Color.Lerp(Pal(CharacterModel.HairPalette, look.hair), GreyHair, s.greyLevel / 4f);
             Color top = Pal(CharacterModel.ShirtPalette, look.shirt), bottom = Pal(CharacterModel.PantsPalette, look.pants);
-            var blush = Color.Lerp(s.skin, MaterialCache.Hex("#F08C84"), 0.62f);
+            // A flush of the skin's own tone (redder, never lighter), so it also reads on dark skin.
+            var blush = new Color(Mathf.Min(1f, s.skin.r * 1.04f + 0.03f), s.skin.g * 0.78f, s.skin.b * 0.80f, 1f);
             s.skinRow = CharPalette.Tone(s.skin);
             s.blushRow = CharPalette.Blend(s.skin, blush);
             s.hairRow = CharPalette.Tone(s.hairColor);

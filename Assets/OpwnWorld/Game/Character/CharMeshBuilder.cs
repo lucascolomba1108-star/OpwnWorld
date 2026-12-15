@@ -252,12 +252,33 @@ namespace OpwnWorld.Game
             gradY0 = y0; gradY1 = y1; gradS0 = shadeDelta0; gradS1 = shadeDelta1;
         }
 
+        /// <summary>
+        /// Makes the normals of a ring of vertices horizontal (and re-shades them with the current paint). Two
+        /// tubes that end on the same ring then shade identically across the join.
+        /// </summary>
+        public void LevelRing(int firstVertex, int count)
+        {
+            for (int v = firstVertex; v < firstVertex + count && v < Vertices.Count; v++)
+            {
+                Vector3 nr = Normals[v];
+                nr.y = 0f;
+                if (nr.sqrMagnitude < 1e-10f) continue;
+                nr.Normalize();
+                Normals[v] = nr;
+                Uvs[v] = Uv(Vertices[v], nr, shade);
+            }
+        }
+
         /// <summary>Direction (in the current local space) that surface details face; front details use +z, back ones -z.</summary>
         public void DecalFacing(Vector3 localDirection) => decalOut = localDirection;
+
+        /// <summary>Optional extra shade by position (in the builder's output space), for soft tints such as a beard shadow. Null when unused.</summary>
+        public System.Func<Vector3, float> ShadeField;
 
         Vector2 Uv(Vector3 position, Vector3 normal, float shadeValue)
         {
             float s = shadeValue + sky * normal.y;
+            if (ShadeField != null) s += ShadeField(position);
             if (gradient) s += Mathf.Lerp(gradS0, gradS1, Mathf.InverseLerp(gradY0, gradY1, position.y));
             return new Vector2(CharPalette.ShadeU(s), RowAt(position));
         }
@@ -677,13 +698,20 @@ namespace OpwnWorld.Game
         /// <summary>Band between two polylines with the same number of points (eyelids, lips, beards). <paramref name="rows"/> subdivides it across.</summary>
         public void DecalStrip(SurfaceFn surface, Vector2[] a, Vector2[] b, int count, float lift, int rows = 2)
         {
+            DecalStrip(surface, a, b, count, lift, rows, shade, shade);
+        }
+
+        /// <summary>The same band with its shade running from <paramref name="shadeA"/> on the first polyline to <paramref name="shadeB"/> on the second.</summary>
+        public void DecalStrip(SurfaceFn surface, Vector2[] a, Vector2[] b, int count, float lift, int rows, float shadeA, float shadeB)
+        {
             rows = Mathf.Max(1, rows);
             int first = Vertices.Count, stride = rows + 1;
             for (int i = 0; i < count; i++)
                 for (int k = 0; k <= rows; k++)
                 {
-                    Vector2 q = Vector2.LerpUnclamped(a[i], b[i], k / (float)rows);
-                    DecalVertex(surface, q.x, q.y, lift, shade);
+                    float t = k / (float)rows;
+                    Vector2 q = Vector2.LerpUnclamped(a[i], b[i], t);
+                    DecalVertex(surface, q.x, q.y, lift, Mathf.Lerp(shadeA, shadeB, t));
                 }
             for (int i = 0; i < count - 1; i++)
                 for (int k = 0; k < rows; k++)
@@ -747,6 +775,22 @@ namespace OpwnWorld.Game
         {
             for (int i = Weights.Count; i < Vertices.Count; i++)
                 Weights.Add(Two(upper, lower, Smooth((jointY + half - Vertices[i].y) / (2f * half))));
+        }
+
+        /// <summary>
+        /// Everything added since the last Bind call spans two joints: <paramref name="upper"/> above
+        /// <paramref name="upperY"/>, <paramref name="middle"/> between the joints and <paramref name="lower"/> below
+        /// <paramref name="lowerY"/>, each blended over ± its half width.
+        /// </summary>
+        public void BindChain(int upper, int middle, int lower, float upperY, float upperHalf, float lowerY, float lowerHalf)
+        {
+            for (int i = Weights.Count; i < Vertices.Count; i++)
+            {
+                float y = Vertices[i].y;
+                Weights.Add(y > lowerY + lowerHalf
+                    ? Two(upper, middle, Smooth((upperY + upperHalf - y) / (2f * upperHalf)))
+                    : Two(middle, lower, Smooth((lowerY + lowerHalf - y) / (2f * lowerHalf))));
+            }
         }
 
         /// <summary>

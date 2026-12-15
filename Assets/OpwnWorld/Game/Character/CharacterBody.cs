@@ -16,7 +16,7 @@ namespace OpwnWorld.Game
             ThighL = 7, ThighR = 8, ShinL = 9, ShinR = 10, FootL = 11, FootR = 12, BoneCount = 13;
 
         static readonly MeshBuilder B = new MeshBuilder();
-        static readonly LoftProfile P = new LoftProfile(), Q = new LoftProfile(), Hip = new LoftProfile();
+        static readonly LoftProfile P = new LoftProfile(), Q = new LoftProfile(), Hip = new LoftProfile(), Hip2 = new LoftProfile(), Thigh = new LoftProfile();
         static readonly Vector3[] Path = new Vector3[16];
         static readonly Vector2[] Radii = new Vector2[16];
         static readonly Vector2[] Pts = new Vector2[24];
@@ -117,13 +117,12 @@ namespace OpwnWorld.Game
             p.Add(-L, k, k * 1.10f, k * 0.98f);
             p.Add(-L * 0.86f, Mathf.Lerp(k, t, 0.16f), Mathf.Lerp(k, t, 0.20f), Mathf.Lerp(k, t, 0.14f));
             p.Add(-L * 0.56f, Mathf.Lerp(k, t, 0.60f), Mathf.Lerp(k, t, 0.60f), Mathf.Lerp(k, t, 0.64f));
-            // The top of the thigh is as wide as the hip on its side, so the legs carry the hip line and the pelvis
-            // only shows between them and above the hip joints.
-            float top = Mathf.Max(t, b.hipHalf * 1.03f);
-            p.Add(-L * 0.24f, Mathf.Lerp(t * 0.98f, top, 0.5f), t * 0.98f, t * 1.04f);
-            p.Add(0f, top, t * 0.98f, t * 1.06f);
-            p.Add(t * 0.30f, top * 0.98f, t * 0.98f, t * 1.04f);
-            p.Add(t * 0.62f, top * 0.86f, t * 0.84f, t * 0.90f);
+            // The top of the thigh nearly fills the hip on its side; it tucks in above the joint, inside the garment.
+            float top = Mathf.Max(t, b.hipHalf * 0.95f);
+            p.Add(-L * 0.24f, Mathf.Lerp(t * 0.98f, top, 0.5f), t * 0.98f, t * 1.10f);
+            p.Add(0f, top, t * 0.98f, t * 1.14f);
+            p.Add(t * 0.22f, top * 0.92f, t * 0.88f, t * 1.00f);
+            p.Add(t * 0.45f, top * 0.72f, t * 0.66f, t * 0.74f);
         }
 
         static void Leg(CharacterSpec s, int side)
@@ -135,6 +134,7 @@ namespace OpwnWorld.Game
             bool bareAnkle = s.shoes == ShoeKind.Flat || s.shoes == ShoeKind.Slipper || !s.socks;
             B.Push(new Vector3(side * b.hipHalf, b.hipY, 0f));
             LegProfile(b, P);
+            float yJoin = -b.thighR * 1.40f;        // where a trouser leg hands over to its half of the hips
 
             if (LongLegs(s))
             {
@@ -147,12 +147,17 @@ namespace OpwnWorld.Game
                 {
                     var k = i < 0 ? P.AtY(hem) : P.Key(i);
                     if (i >= 0 && k.y <= hem + 0.012f) continue;
+                    bool last = k.y >= yJoin - 0.004f;
+                    if (last) k = P.AtY(yJoin);
                     float below = Mathf.Clamp01((-L - k.y) / Mathf.Max(0.01f, -L - hem));     // 0 at the knee, 1 at the hem
                     float min = k.y < -L ? Mathf.Lerp(b.kneeR * (jeans ? 0.97f : 1.02f), opening, below) : 0f;
                     Q.Add(k.y, Mathf.Max(k.rx + loose, min), Mathf.Max(k.rzF + loose, min), Mathf.Max(k.rzB + loose, min));
+                    if (last) break;
                 }
                 B.Paint(s.bottomRow, 0.74f, 0.10f);
-                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.thighR * 0.3f);
+                int legFirst = B.Vertices.Count;
+                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.None);
+                B.LevelRing(legFirst + (Q.Count - 1) * Mathf.Max(1, lod.sub) * lod.radLimb, lod.radLimb);
                 if (lod.fine && jeans)
                 {
                     // Rolled cuff.
@@ -164,6 +169,7 @@ namespace OpwnWorld.Game
                     B.Loft(Q, lod.radLimb, 1, CapKind.Flat, CapKind.Flat);
                 }
                 B.BindJoint(thigh, shin, kneeY, bend);
+                TrouserHalf(s, side, yJoin);
 
                 // Ankle or sock showing under the hem.
                 Q.Clear();
@@ -176,7 +182,7 @@ namespace OpwnWorld.Game
             else
             {
                 B.Paint(s.skinRow, 0.75f, 0.08f);
-                B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.thighR * 0.3f);
+                B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.thighR * 0.2f);
                 if (s.bottom == BottomKind.Shorts)
                 {
                     float len = ShortsLen(s);
@@ -185,13 +191,19 @@ namespace OpwnWorld.Game
                     {
                         var k = i < 0 ? P.AtY(-len) : P.Key(i);
                         if (i >= 0 && k.y <= -len + 0.012f) continue;
-                        float ease = Mathf.Lerp(0.020f, 0.010f, Mathf.Clamp01(1f + k.y / len)) * sc;
+                        bool last = k.y >= yJoin - 0.004f;
+                        if (last) k = P.AtY(yJoin);
+                        float ease = LegEase(s, k.y);
                         Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease);
+                        if (last) break;
                     }
                     B.Paint(s.bottomRow, 0.74f, 0.10f);
-                    B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.thighR * 0.3f);
+                    int legFirst = B.Vertices.Count;
+                    B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.None);
+                    B.LevelRing(legFirst + (Q.Count - 1) * Mathf.Max(1, lod.sub) * lod.radLimb, lod.radLimb);
                 }
                 B.BindJoint(thigh, shin, kneeY, bend);
+                if (s.bottom == BottomKind.Shorts) TrouserHalf(s, side, yJoin);
                 if (!bareAnkle)
                 {
                     float top = -L - S + (s.stage <= AgeStage.PreTeen || s.outfit == OutfitKind.SchoolUniform ? 0.12f : 0.08f) * sc;
@@ -285,15 +297,17 @@ namespace OpwnWorld.Game
         {
             float crotch = -b.thighR * 0.95f;
             p.Clear();
-            // Between the legs the front stays upright and level with the thighs (the fly of a pair of trousers).
+            // Between the legs the front stays upright, a little behind the front of the thighs (the fly of a pair of
+            // trousers); TrouserHalf builds each leg's half of this shape.
             float fly = b.thighR * 0.95f;
-            p.Add(crotch, b.hipRx * 0.70f, fly, b.hipRz * 0.74f, 2.3f);
-            p.Add(crotch * 0.5f, b.hipRx * 0.86f, fly, b.hipRz * 0.98f, 2.35f);
-            p.Add(-0.004f, b.hipRx * 0.96f, fly, b.hipRz * 1.08f, 2.4f);
-            p.Add(0.030f, b.hipRx * 0.99f, Mathf.Max(b.hipRz * 0.95f, fly), b.hipRz * 1.10f, 2.4f);
+            float seat = b.hipRz * (b.hipRx > b.waistRx * 1.2f ? 1.30f : 1.22f);      // buttocks, fuller on wide hips
+            p.Add(crotch, b.hipRx * 0.70f, fly * 0.80f, seat * 0.80f, 2.3f);
+            p.Add(crotch * 0.5f, b.hipRx * 0.86f, fly * 0.88f, seat, 2.35f);
+            p.Add(-0.004f, b.hipRx * 0.96f, fly * 0.97f, seat, 2.4f);
+            p.Add(0.030f, b.hipRx * 0.99f, Mathf.Max(b.hipRz * 0.95f, fly * 1.08f), seat * 0.94f, 2.4f);
             p.Add(b.waistUp * 0.55f, Mathf.Lerp(b.hipRx, b.waistRx, 0.6f), Mathf.Lerp(b.hipRz, b.waistRz, 0.6f) + b.belly * 0.7f,
                 Mathf.Lerp(b.hipRz * 1.08f, b.waistRz, 0.6f), 2.4f);
-            p.Add(b.waistUp + 0.025f, b.waistRx, b.waistRz + b.belly, b.waistRz, 2.4f);
+            p.Add(b.waistUp + 0.025f, b.waistRx, b.waistRz + b.belly, b.waistRz * 0.95f, 2.4f);
         }
 
         static void Pelvis(CharacterSpec s)
@@ -304,8 +318,12 @@ namespace OpwnWorld.Game
             HipProfile(b, Hip);
             P.CopyFrom(Hip).Inflate(0.006f);
             SurfaceFn front = P.Front, back = P.Back;
-            B.Paint(s.bottomRow, 0.74f, 0f);
-            B.Loft(P, lod.radTorso, lod.sub, CapKind.Apex, CapKind.Flat, 0.02f * sc);
+            if (SkirtLike(s))
+            {
+                // Under a skirt: plain briefs. Trousers and shorts build the hips as part of each leg (TrouserHalf).
+                B.Paint(s.bottomRow, 0.74f, 0f);
+                B.Loft(P, lod.radTorso, lod.sub, CapKind.Apex, CapKind.Flat, 0.02f * sc);
+            }
 
             if (s.belt)
             {
@@ -344,6 +362,92 @@ namespace OpwnWorld.Game
             }
             B.Pop();
             B.BindJoint(Spine, Hips, b.hipY + b.waistUp, 0.05f * sc);
+        }
+
+        /// <summary>How much looser than the bare leg the garment on it is, at a height above the hip joint.</summary>
+        static float LegEase(CharacterSpec s, float y)
+        {
+            if (LongLegs(s)) return s.bottom == BottomKind.Jeans ? 0.006f : 0.010f;
+            if (s.bottom == BottomKind.Shorts)
+                return Mathf.Lerp(0.020f, 0.010f, Mathf.Clamp01(1f + y / ShortsLen(s))) * s.body.height / 1.8f;
+            return 0.002f;
+        }
+
+        static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+
+        /// <summary>How far a ray from a hip joint (at x = <paramref name="hx"/> in the hips' own frame) travels before it leaves the outline of the hips.</summary>
+        static float HipReach(LoftProfile.Ring h, float hx, float dx, float dz)
+        {
+            float rz = dz >= 0f ? h.rzF : h.rzB;
+            if (Mathf.Pow(Mathf.Abs(hx) / h.rx, h.n) >= 1f) return 0f;
+            float lo = 0f, hi = 2f * (h.rx + Mathf.Max(h.rzF, h.rzB));
+            for (int it = 0; it < 16; it++)
+            {
+                float k = (lo + hi) * 0.5f;
+                float f = Mathf.Pow(Mathf.Abs(hx + k * dx) / h.rx, h.n) + Mathf.Pow(Mathf.Abs(k * dz) / rz, h.n);
+                if (f < 1f) lo = k; else hi = k;
+            }
+            return (lo + hi) * 0.5f;
+        }
+
+        /// <summary>
+        /// One half of the top of a pair of trousers or shorts, built as the continuation of its leg: from just
+        /// below the crotch the tube opens out into its half of the hips (flat against the other half along the
+        /// middle) and runs up to the waistband. The cloth is one surface from the waist down each leg, so nothing
+        /// cuts through anything at the hips. Called inside the leg's own frame (origin at the hip joint).
+        /// </summary>
+        static void TrouserHalf(CharacterSpec s, int side, float yJoin)
+        {
+            var b = s.body; var lod = s.lod;
+            float sc = b.height / 1.8f, t = b.thighR, hx = b.hipHalf, crotch = -t * 0.95f;
+            LegProfile(b, Thigh);
+            HipProfile(b, Hip);
+            Hip2.CopyFrom(Hip).Inflate(0.006f);
+            float yTop = Hip2.Key(Hip2.Count - 1).y, yLeg = Thigh.Key(Thigh.Count - 1).y, yClosed = crotch + 0.15f * t;
+            int n = lod.radLimb, rings = lod.level == 0 ? 18 : lod.fine ? 11 : 7;
+            // Two columns run up the middle of the body, front and back, where the halves meet.
+            int iF = Mathf.Min(n - 1, Mathf.RoundToInt(n * 315f / 360f)), iB = Mathf.Min(iF - 1, Mathf.RoundToInt(n * 225f / 360f));
+            const float tau = Mathf.PI * 2f;
+            var pts = B.Begin(rings, n);
+            for (int j = 0; j < rings; j++)
+            {
+                float y = Mathf.Lerp(yJoin, yTop, j / (float)(rings - 1));
+                float closed = Smooth((y - yJoin) / (yClosed - yJoin));
+                var h = Hip2.AtY(y);
+                bool leg = y <= yLeg;
+                var k = Thigh.AtY(Mathf.Min(y, yLeg));
+                float ease = LegEase(s, y), trx = k.rx + ease, tzF = k.rzF + ease, tzB = k.rzB + ease;
+                float aF = Mathf.Atan2(-hx / trx, h.rzF / tzF) + tau, aB = Mathf.Atan2(-hx / trx, -h.rzB / tzB) + tau;
+                for (int i = 0; i < n; i++)
+                {
+                    float a0 = i * tau / n;
+                    float a1 = i <= iB ? aB * i / iB : i <= iF ? Mathf.Lerp(aB, aF, (i - iB) / (float)(iF - iB)) : Mathf.Lerp(aF, tau, (i - iF) / (float)(n - iF));
+                    float a = Mathf.Lerp(a0, a1, closed), sn = Mathf.Sin(a), cs = Mathf.Cos(a);
+                    float tx = trx * sn, tz = (cs >= 0f ? tzF : tzB) * cs;
+                    float rt = Mathf.Sqrt(tx * tx + tz * tz), dx = tx / rt, dz = tz / rt;
+                    float target = Mathf.Max(leg ? rt : 0f, HipReach(h, hx, dx, dz));
+                    if (dx < -1e-4f) target = Mathf.Min(target, hx / -dx);
+                    float r = leg ? Mathf.Lerp(rt, target, closed) : target;
+                    pts[j * n + i] = new Vector3(side * dx * r, y, dz * r);
+                }
+            }
+            int first = B.Vertices.Count;
+            B.Paint(s.bottomRow, 0.74f, 0.10f);
+            B.Grid(rings, n, CapKind.None, Vector3.zero, CapKind.Flat, Vector3.zero);
+            B.LevelRing(first, n);
+            // Along the middle the two halves share their shading, so no seam shows on the front; a faint one stays at the back.
+            for (int j = 0; j < rings; j++)
+            {
+                float closed = Smooth((Mathf.Lerp(yJoin, yTop, j / (float)(rings - 1)) - yJoin) / (yClosed - yJoin));
+                for (int e = 0; e < 2; e++)
+                {
+                    int v = first + j * n + (e == 0 ? iF : iB);
+                    Vector3 nr = B.Normals[v];
+                    B.Normals[v] = Vector3.Lerp(nr, new Vector3(0f, nr.y, e == 0 ? 1f : -1f), closed * (e == 0 ? 1f : 0.75f)).normalized;
+                }
+            }
+            int thigh = side < 0 ? ThighL : ThighR;
+            B.BindChain(Spine, Hips, thigh, b.hipY + b.waistUp, 0.05f * sc, b.hipY + crotch + 0.35f * t, 0.55f * t);
         }
 
         static void Skirt(CharacterSpec s)
@@ -391,22 +495,24 @@ namespace OpwnWorld.Game
                 {
                     float y = i == 0 ? -hem : i == 1 ? -hem * 0.4f : 0.03f;
                     var r = Hip.AtY(b.waistUp + y);
-                    p.Add(y, r.rx + ease, r.rzF + ease, r.rzB + ease, 2.4f);
+                    // A little more room in front, where the thighs come forward when walking or stooping.
+                    p.Add(y, r.rx + ease, Mathf.Max(r.rzF, b.thighR * 1.02f) + ease + (i < 2 ? 0.006f : 0f), r.rzB + ease, 2.25f);
                 }
             }
             float e2 = s.tucked ? 0.003f : 0.006f;
             p.Add(T * 0.24f, Mathf.Lerp(b.waistRx, b.chestRx, 0.22f) + e2, Mathf.Lerp(b.waistRz, b.chestRz, 0.25f) + b.belly * 0.8f + b.bust * 0.1f + e2,
-                Mathf.Lerp(b.waistRz, b.chestRz, 0.25f) + e2, 2.3f);
+                Mathf.Lerp(b.waistRz, b.chestRz, 0.25f) * 0.95f + e2, 2.2f);
             p.Add(T * 0.42f, Mathf.Lerp(b.waistRx, b.chestRx, 0.66f), Mathf.Lerp(b.waistRz, b.chestRz, 0.66f) + b.belly * 0.4f + b.bust * 0.6f,
-                Mathf.Lerp(b.waistRz, b.chestRz, 0.66f), 2.4f);
-            p.Add(T * 0.58f, b.chestRx, b.chestRz + b.bust, b.chestRz * 0.98f, 2.25f);
-            p.Add(T * 0.74f, Mathf.Lerp(b.chestRx, b.shoulderHalf * 0.96f, 0.6f), b.chestRz * 0.95f + b.bust * 0.45f, b.chestRz * 0.97f, 2.2f);
-            // The shoulder line runs from the neck out to the top of the arm, so the trunk covers the arm's ball joint.
-            float capY = Mathf.Min(b.shoulderY + b.armR * 0.56f, T - 0.016f * sc), neckX = b.neckR * 1.5f;
-            p.Add(b.shoulderY, b.shoulderHalf * 1.0f, b.chestRz * 0.80f + b.bust * 0.1f, b.chestRz * 0.90f, 2.15f);
-            p.Add(capY, b.shoulderHalf * 0.95f, b.chestRz * 0.60f, b.chestRz * 0.72f, 2.1f);
-            p.Add(Mathf.Lerp(capY, T, 0.6f), Mathf.Lerp(b.shoulderHalf * 0.95f, neckX, 0.60f), b.chestRz * 0.54f, b.chestRz * 0.64f, 2.05f);
-            p.Add(T + 0.006f * sc, neckX, b.neckR * 1.4f, b.neckR * 1.45f, 2f);
+                Mathf.Lerp(b.waistRz, b.chestRz, 0.66f), 2.2f);
+            float pecs = s.gender == Gender.Male && s.stage >= AgeStage.Teen ? 0.006f * sc : 0f;
+            p.Add(T * 0.58f, b.chestRx, b.chestRz + b.bust + pecs, b.chestRz * 1.05f, 2.15f);
+            p.Add(T * 0.72f, Mathf.Lerp(b.chestRx, b.shoulderHalf * 0.97f, 0.7f), b.chestRz * 0.95f + b.bust * 0.45f + pecs * 0.6f, b.chestRz * 1.05f, 2.12f);
+            // The shoulder line slopes from the base of the neck down to the top of the arm: the trunk covers the
+            // arm's ball joint and the arm's rounded top continues the slope.
+            float capY = Mathf.Min(b.shoulderY + b.armR * 0.72f, T - 0.03f * sc), neckX = b.neckR * 1.22f;
+            p.Add(capY, b.shoulderHalf * 0.98f, b.chestRz * 0.72f + b.bust * 0.08f, b.chestRz * 0.88f, 2.1f);
+            p.Add(Mathf.Lerp(capY, T, 0.55f), Mathf.Lerp(b.shoulderHalf * 0.98f, neckX, 0.55f), b.chestRz * 0.58f, b.chestRz * 0.74f, 2.05f);
+            p.Add(T + 0.004f * sc, neckX, b.neckR * 1.15f, b.neckR * 1.22f, 2f);
             p.Inflate(th);
         }
 
@@ -571,10 +677,13 @@ namespace OpwnWorld.Game
             // Neck: from inside the shoulders to inside the skull.
             B.Paint(s.skinRow, 0.74f, 0.06f);
             Q.Clear();
-            Q.Add(T - 0.035f * sc, b.neckR * 1.30f, b.neckR * 1.18f, b.neckR * 1.30f);
-            Q.Add(T + b.neckLen * 0.12f, b.neckR * 1.04f, b.neckR * 1.02f, b.neckR * 1.06f);
-            Q.Add(T + b.neckLen * 0.55f, b.neckR * 0.97f, b.neckR * 0.98f, b.neckR);
-            Q.Add(T + b.neckLen + 0.05f * sc, b.neckR * 0.98f, b.neckR, b.neckR * 1.02f);
+            TorsoProfile(s, P);
+            var under = P.AtY(T - 0.03f * sc);       // the base stays inside the garment, even on a child's thin chest
+            Q.Clear();
+            Q.Add(T - 0.03f * sc, b.neckR * 1.20f, Mathf.Min(b.neckR * 1.10f, under.rzF - 0.008f), Mathf.Min(b.neckR * 1.22f, under.rzB - 0.008f));
+            Q.Add(T + b.neckLen * 0.10f, b.neckR * 1.05f, b.neckR * 1.00f, b.neckR * 1.08f);
+            Q.Add(T + b.neckLen * 0.55f, b.neckR * 0.96f, b.neckR * 0.95f, b.neckR * 1.02f);
+            Q.Add(T + b.neckLen + 0.05f * sc, b.neckR * 0.98f, b.neckR * 0.96f, b.neckR * 1.04f);
             B.Loft(Q, lod.radLimb, lod.sub, CapKind.None, CapKind.None);
             B.BindJoint(Head, Spine, waistY + T + b.neckLen * 0.35f, 0.03f * sc);
 
@@ -598,9 +707,11 @@ namespace OpwnWorld.Game
                 // Ribbed crew neck.
                 float rib = s.top == TopKind.Hoodie ? 0.012f : 0.004f;
                 Q.Clear();
-                Q.Add(T - 0.006f * sc, b.neckR + 0.036f * sc + rib, b.neckR + 0.030f * sc + rib, b.neckR + 0.034f * sc + rib);
-                Q.Add(T + 0.010f * sc, b.neckR + 0.024f * sc + rib, b.neckR + 0.021f * sc + rib, b.neckR + 0.024f * sc + rib);
-                Q.Add(T + 0.018f * sc, b.neckR + 0.010f * sc, b.neckR + 0.009f * sc, b.neckR + 0.011f * sc);
+                float e = TopThickness(s.top) + 0.006f * sc + rib;
+                Q.Add(T - 0.002f * sc, b.neckR * 1.22f + e, b.neckR * 1.15f + e, b.neckR * 1.22f + e);
+                Q.Add(T + 0.008f * sc, b.neckR * 1.17f + e, b.neckR * 1.11f + e, b.neckR * 1.18f + e);
+                Q.Add(T + 0.016f * sc, b.neckR * 1.08f + 0.006f * sc + rib * 0.6f, b.neckR * 1.03f + 0.006f * sc + rib * 0.6f, b.neckR * 1.10f + 0.006f * sc + rib * 0.6f);
+                Q.Add(T + 0.020f * sc, b.neckR * 1.03f + 0.002f * sc, b.neckR * 0.99f + 0.002f * sc, b.neckR * 1.06f + 0.002f * sc);
                 B.Paint(s.top == TopKind.Hoodie ? s.topRow : s.topTrimRow, 0.72f, 0.08f);
                 B.Loft(Q, lod.radLimb, 1, CapKind.None, CapKind.Flat);
             }
@@ -640,8 +751,11 @@ namespace OpwnWorld.Game
             p.Add(-U * 0.80f, e * 1.03f, e * 1.04f, e * 1.06f);
             p.Add(-U * 0.50f, Mathf.Lerp(e, a, 0.75f), Mathf.Lerp(e, a, 0.90f), Mathf.Lerp(e, a, 0.80f));
             p.Add(-U * 0.22f, a * 1.03f, a * 1.04f, a * 1.04f);
+            // The top is a ball around the shoulder joint, so it stays round whichever way the arm swings.
             p.Add(0f, a * 1.02f, a * 1.06f, a * 1.06f);
-            p.Add(a * 0.20f, a * 0.90f, a * 0.94f, a * 0.94f);
+            p.Add(a * 0.36f, a * 0.96f, a * 1.00f, a * 1.00f);
+            p.Add(a * 0.66f, a * 0.77f, a * 0.80f, a * 0.80f);
+            p.Add(a * 0.88f, a * 0.48f, a * 0.50f, a * 0.50f);
         }
 
         static void Arm(CharacterSpec s, int side, CarryKind carry)
@@ -665,7 +779,7 @@ namespace OpwnWorld.Game
                     Q.Add(i == 0 ? k.y + 0.012f * sc : k.y, Mathf.Max(k.rx, rz * Mathf.Lerp(0.9f, 1f, wrist)) + th + 0.004f * wrist, rz + th + 0.004f * wrist);
                 }
                 B.Paint(s.topRow, 0.75f, 0.10f);
-                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.30f);
+                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.12f);
                 // Cuff.
                 var c = Q.Key(0);
                 Q.Clear();
@@ -677,7 +791,7 @@ namespace OpwnWorld.Game
             else
             {
                 B.Paint(s.skinRow, 0.75f, 0.08f);
-                B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.armR * 0.30f);
+                B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.armR * 0.12f);
                 // Short sleeve: a looser shell over the shoulder that ends in an open hem.
                 float cut = U * (s.top == TopKind.DressTop ? 0.30f : 0.50f);
                 Q.Clear();
@@ -689,7 +803,7 @@ namespace OpwnWorld.Game
                     Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease);
                 }
                 B.Paint(s.topRow, 0.75f, 0.10f);
-                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.30f);
+                B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.12f);
                 if (lod.fine && s.top == TopKind.Polo)
                 {
                     var h = Q.Key(0);

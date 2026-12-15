@@ -50,8 +50,22 @@ namespace OpwnWorld.Game
                 : s.stage == AgeStage.Elder ? 1.1f : 1f;
             if (female) noseK *= 0.86f;
             browK = kid ? 0f : female ? 0.0012f : 0.0034f;
-            chinK = kid ? 0.003f : female ? 0.0042f : 0.0062f;
+            chinK = kid ? 0.0015f : female ? 0.0022f : 0.0034f;
             socketK = kid ? 0.003f : 0.005f;
+
+            // Width at the cheeks, the angle of the jaw, the chin and its underside; then the same for the front and back.
+            float jawW = kid ? 0.91f : female ? 0.83f : 0.89f, chinW = kid ? 0.50f : female ? 0.42f : 0.51f;
+            if (s.stage == AgeStage.Teen) { jawW -= 0.02f; chinW -= 0.02f; }
+            if (s.build == 2) { jawW += 0.03f; chinW += 0.05f; }
+            FaceW[0] = 1f; FaceW[1] = kid ? 1.0f : 0.975f; FaceW[2] = jawW; FaceW[3] = chinW / 0.768f; FaceW[4] = FaceW[3];   // the rounded close (see Ring) brings these down to chinW and to nothing
+            float chinF = kid ? 0.86f : female ? 0.88f : 0.91f, czK = kid ? 0.24f : 0.28f;
+            chinF = czK + (chinF - czK) / 0.915f;
+            FaceF[0] = 1f; FaceF[1] = 0.99f; FaceF[2] = 0.96f; FaceF[3] = chinF; FaceF[4] = chinF - 0.04f;
+            FaceB[0] = 1f; FaceB[1] = 0.92f; FaceB[2] = 0.72f; FaceB[3] = 0.42f; FaceB[4] = 0.30f;
+            // Towards the chin the cross-section is centred further forward: a rounded chin on a U-shaped jaw,
+            // not the bow of a boat.
+            float cz = rzF0 * czK;
+            FaceC[0] = 0f; FaceC[1] = cz * 0.12f; FaceC[2] = cz * 0.55f; FaceC[3] = cz; FaceC[4] = cz;
         }
 
         public static Vector3 SkullCenter(BodySpec b)
@@ -61,13 +75,41 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ the sculpted surface
 
-        /// <summary>Half-width and front/back depth of the skull at a height above its centre: an egg with cheeks and a tapered jaw.</summary>
+        /// <summary>Half-width and front/back depth of the skull at a height above its centre: a rounded cranium over a face with a defined jaw.</summary>
         static void Ring(float y, out float rx, out float rf, out float rb)
         {
-            float yy = Mathf.Clamp(y / ry, -0.999f, 0.999f), r = Mathf.Sqrt(1f - yy * yy), low = Mathf.Max(0f, -yy);
-            rx = rx0 * (low > 0f ? Mathf.Pow(r, cheekPow) : r) * (1f - jaw * Mathf.Pow(low, 1.6f));
-            rf = rzF0 * (low > 0f ? Mathf.Pow(r, 0.60f) : r) * (1f - 0.05f * low);
-            rb = rzB0 * (low > 0f ? r * (1f - 0.22f * low * low) : Mathf.Pow(r, 0.95f));
+            float yy = Mathf.Clamp(y / ry, -0.999f, 0.999f);
+            if (yy >= 0f)
+            {
+                // Cranium: half an ellipsoid.
+                float r = Mathf.Sqrt(1f - yy * yy);
+                rx = rx0 * r; rf = rzF0 * r; rb = rzB0 * Mathf.Pow(r, 0.95f);
+                return;
+            }
+            // Face: the sides run almost straight down to the angle of the jaw, then the jawline turns in to the
+            // chin; the front stays upright and the back tucks in towards the neck.
+            // Below the jaw everything closes in a curve, so the chin is rounded from every side.
+            float d = -yy, cz = Curve(d, FaceC);
+            float tw = Mathf.Clamp01((d - 0.70f) / 0.30f), tf = Mathf.Clamp01((d - 0.78f) / 0.22f);
+            float closeW = Mathf.Sqrt(1f - Mathf.Pow(tw, 2.2f)), closeF = Mathf.Sqrt(1f - tf * tf * tf);
+            rx = rx0 * Curve(d, FaceW) * closeW;
+            rf = cz + (rzF0 * Curve(d, FaceF) - cz) * closeF;
+            rb = (rzB0 * Curve(d, FaceB) + cz) * closeF - cz;
+        }
+
+        // Profiles of the lower half of the head: values at depths 0, 0.35, 0.60, 0.90 and 1 below the skull centre.
+        static readonly float[] FaceAt = { 0f, 0.35f, 0.62f, 0.90f, 1f };
+        static readonly float[] FaceW = new float[5], FaceF = new float[5], FaceB = new float[5], FaceC = new float[5];
+
+        /// <summary>Smooth curve through the five profile points (flat at the top, where it meets the cranium).</summary>
+        static float Curve(float d, float[] v)
+        {
+            int i = d < FaceAt[1] ? 0 : d < FaceAt[2] ? 1 : d < FaceAt[3] ? 2 : 3;
+            float x0 = FaceAt[i], x1 = FaceAt[i + 1], h = x1 - x0, t = Mathf.Clamp01((d - x0) / h);
+            float m0 = i == 0 ? 0f : (v[i + 1] - v[i - 1]) / (FaceAt[i + 1] - FaceAt[i - 1]);
+            float m1 = i == 3 ? (v[4] - v[3]) / h : (v[i + 2] - v[i]) / (FaceAt[i + 2] - FaceAt[i]);
+            float t2 = t * t, t3 = t2 * t;
+            return (2f * t3 - 3f * t2 + 1f) * v[i] + (t3 - 2f * t2 + t) * h * m0 + (-2f * t3 + 3f * t2) * v[i + 1] + (t3 - t2) * h * m1;
         }
 
         static float G(float d, float sigma) { float t = d / sigma; return Mathf.Exp(-t * t); }
@@ -95,12 +137,16 @@ namespace OpwnWorld.Game
             return d;
         }
 
+        /// <summary>Exponent of the cross-section at a height: squarish over the cranium, rounder from the cheeks down to the chin.</summary>
+        static float Pw(float y) { return y >= 0f ? Power : Mathf.Lerp(Power, 1.95f, Smooth(-y / (ry * 0.55f))); }
+
         /// <summary>Point of the head's surface at an azimuth (0 = facing +z) and a height above the skull centre.</summary>
         static Vector3 Surface(float azimuth, float y)
         {
             Ring(y, out float rx, out float rf, out float rb);
-            float s = Mathf.Sin(azimuth), c = Mathf.Cos(azimuth), e = 2f / Power;
-            float px = rx * LoftProfile.SPow(s, e), pz = (c >= 0f ? rf : rb) * LoftProfile.SPow(c, e);
+            float s = Mathf.Sin(azimuth), c = Mathf.Cos(azimuth), e = 2f / Pw(y);
+            float cz = y < 0f ? Curve(Mathf.Min(0.999f, -y / ry), FaceC) : 0f;
+            float px = rx * LoftProfile.SPow(s, e), pz = cz + (c >= 0f ? rf - cz : rb + cz) * LoftProfile.SPow(c, e);
             if (c > 0f) pz += Relief(px, y) * Smooth(c / 0.4f);
             return new Vector3(px, y, pz);
         }
@@ -110,9 +156,11 @@ namespace OpwnWorld.Game
         {
             Ring(y, out float rx, out float rf, out float rb);
             float u = Mathf.Clamp01(Mathf.Abs(x) / rx);
-            float zc = u >= 0.9995f ? 0f : Mathf.Pow(1f - Mathf.Pow(u, Power), 1f / Power);
-            float c = Mathf.Pow(zc, Power * 0.5f);
-            return new Vector3(x, y, rf * zc + Relief(x, y) * Smooth(c / 0.4f));
+            float pw = Pw(y);
+            float zc = u >= 0.9995f ? 0f : Mathf.Pow(1f - Mathf.Pow(u, pw), 1f / pw);
+            float c = Mathf.Pow(zc, pw * 0.5f);
+            float cz = y < 0f ? Curve(Mathf.Min(0.999f, -y / ry), FaceC) : 0f;
+            return new Vector3(x, y, cz + (rf - cz) * zc + Relief(x, y) * Smooth(c / 0.4f));
         }
 
         /// <summary>Outward direction of the plain skull at a surface point (used to give hair its thickness).</summary>
@@ -130,12 +178,27 @@ namespace OpwnWorld.Game
             return Mathf.PI * 2f * u - 0.36f * Mathf.Sin(Mathf.PI * 2f * u);
         }
 
+        static Vector3 stubbleOrigin;
+        static float stubbleDepth;
+        static readonly System.Func<Vector3, float> StubbleField = StubbleShade;
+
+        /// <summary>Beard shadow: darkens the skin over the jaw, chin and upper lip, fading out up the cheeks.</summary>
+        static float StubbleShade(Vector3 position)
+        {
+            Vector3 p = position - stubbleOrigin;
+            float at = Mathf.Clamp01(Mathf.Abs(p.x) / rx0);
+            float line = Mathf.Lerp(mouthY + 0.012f * hs, earY + 0.012f * hs, Mathf.Pow(at, 1.6f));
+            float m = Smooth((line - p.y) / (0.034f * hs)) * Smooth((p.z + 0.030f * hs) / (0.040f * hs));
+            m = Mathf.Max(m, 0.85f * G(p.x, 0.034f * hs) * G(p.y - (mouthY + 0.016f * hs), 0.010f * hs));
+            return -stubbleDepth * m;
+        }
+
         static void Skull(CharLod lod)
         {
             // Rows: sparse over the chin tip and the cranium, dense between chin and brow.
             int chin = lod.level == 0 ? 6 : lod.fine ? 4 : 2, face = lod.level == 0 ? 27 : lod.fine ? 18 : 9, top = lod.level == 0 ? 7 : lod.fine ? 6 : 4, rows = 0;
             float faceLow = -0.87f, faceHigh = Mathf.Min(0.5f, browY / ry + 0.2f);
-            for (int i = 0; i < chin; i++) Rows[rows++] = -Mathf.Cos(Mathf.Lerp(0.16f, Mathf.Acos(-faceLow), i / (float)chin));
+            for (int i = 0; i < chin; i++) Rows[rows++] = -Mathf.Cos(Mathf.Lerp(0.10f, Mathf.Acos(-faceLow), i / (float)chin));
             for (int i = 0; i < face; i++) Rows[rows++] = Mathf.Lerp(faceLow, faceHigh, i / (float)face);
             float a0 = Mathf.Acos(-faceHigh);
             for (int i = 0; i <= top; i++) Rows[rows++] = -Mathf.Cos(Mathf.Lerp(a0, Mathf.PI - 0.14f, i / (float)top));
@@ -265,7 +328,7 @@ namespace OpwnWorld.Game
             {
                 case HairKind.Bald:
                     // Only a band around the sides and the back.
-                    HairBand(lod, 0.34f, -0.44f, 108f, 0.007f * hs);
+                    HairBand(lod, 0.30f, -0.50f, 118f, 0.005f * hs);
                     return;
                 case HairKind.Receding:
                     h.front = 0.86f; h.temple = 0.90f; h.side = 0.12f; h.back = -0.5f;
@@ -401,10 +464,13 @@ namespace OpwnWorld.Game
             var pts = B.Begin(rings, n);
             for (int j = 0; j < rings; j++)
             {
-                float t = j / (float)(rings - 1), y = Mathf.Lerp(top, bottom, t) * ry;
+                float t = j / (float)(rings - 1);
                 for (int i = 0; i < arc; i++)
                 {
                     float u = i / (float)(arc - 1), a = Mathf.PI + Mathf.Lerp(-half, half, u) * Mathf.Deg2Rad;
+                    // The band narrows to a point above each ear instead of ending in a square edge.
+                    float open = Smooth(Mathf.Min(u, 1f - u) * 3.2f), mid = earY / ry + 0.16f;
+                    float y = Mathf.Lerp(Mathf.Lerp(mid, top, open), Mathf.Lerp(mid - 0.04f, bottom, open), t) * ry;
                     Vector3 p = Surface(a, y), o = Outward(p);
                     float th = thick * (0.35f + 0.65f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 0.9f + 0.05f))) * Mathf.Lerp(0.4f, 1f, Smooth(Mathf.Min(u, 1f - u) * 6f));
                     pts[j * n + i] = p + o * (0.001f + th);
@@ -439,9 +505,15 @@ namespace OpwnWorld.Game
             SurfaceFn front = Front;
             B.DecalFacing(Vector3.forward);
 
-            B.Paint(s.skinRow, 0.75f, 0.09f);
-            B.Gradient(cy - ry, -0.05f, cy - ry * 0.4f, 0f);
+            B.Paint(s.skinRow, 0.75f, 0.04f);
+            if (s.facialHair == FacialHair.Stubble)
+            {
+                stubbleOrigin = SkullCenter(b);
+                stubbleDepth = Mathf.Lerp(0.40f, 0.24f, s.hairColor.grayscale);
+                B.ShadeField = StubbleField;
+            }
             Skull(lod);
+            B.ShadeField = null;
 
             // Ears.
             Ring(earY, out float earRx, out _, out _);
@@ -521,7 +593,7 @@ namespace OpwnWorld.Game
                         Pts[i] = new Vector2(xo, yOuter);
                         Pts2[i] = new Vector2(Mathf.Abs(xi) > Mathf.Abs(xo) ? xo : xi, Mathf.Max(yInner, yOuter + 0.004f * hs));
                     }
-                    B.DecalStrip(front, Pts, Pts2, n, lift, 5);
+                    if (!stubble) B.DecalStrip(front, Pts, Pts2, n, lift, 5);   // stubble is a tint of the skin itself (see StubbleShade)
                 }
                 if (s.facialHair == FacialHair.Goatee)
                     B.DecalEllipse(front, 0f, mouthY - 0.034f * hs, 0.022f * hs, 0.022f * hs, 0f, lift, 0.002f * hs, 14, 3);

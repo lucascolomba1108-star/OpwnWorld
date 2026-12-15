@@ -90,6 +90,16 @@ node tools/Preview3D/build.mjs
 node tools/Preview3D/shots.mjs tools/Preview3D/out/shots
 ```
 
+Para revisar só os personagens (18 retratos de corpo, rosto e perfil, em cerca de 15 s):
+
+```bash
+cd tools/SceneExport && CAST_ONLY=1 dotnet run -c Release -- ../Preview3D/out/cast
+```
+
+```bash
+cd tools/Preview3D && BASE=cast node shots.mjs out r_
+```
+
 A prévia mostra a geometria, as cores e as texturas geradas pelo código do jogo, mas a iluminação é a do
 three.js, não a do URP. Serve para revisar formas e proporções, não o resultado final de render.
 
@@ -151,7 +161,7 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si
 - Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;
   personagens com corpo contínuo (malha única com esqueleto de 13 ossos), mãos com dedos, rosto esculpido,
-  cabelo modelado e roupas; janelas e postes acendem à noite
+  cabelo modelado e roupas (a calça é uma peça só da cintura a cada perna); janelas e postes acendem à noite
 - Bairro que se renova: quando moradores morrem, novas famílias se mudam (com economias vindas de fora, sem criar dinheiro)
 
 ## Limitações conhecidas
@@ -174,7 +184,7 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Cada personagem tem cerca de 14 mil triângulos no detalhe máximo (zoom próximo), 8 mil no zoom normal e
   2,6 mil com a câmera afastada; a troca segue o zoom (`NpcVisualManager.UpdateDetail`) e, como o resto da
   camada visual, só foi vista na prévia fora do Unity. A pele da malha (`SkinnedMeshRenderer`) também nunca
-  rodou no Unity. No nível mais barato a prévia acusa 18 triângulos invertidos na cabeça.
+  rodou no Unity. No nível mais barato a prévia acusa de 14 a 16 triângulos invertidos na cabeça.
 - Os moradores só caminham pelas ruas do bairro inicial; no Centro a maioria dos estabelecimentos novos
   ainda não tem funcionários.
 - A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;

@@ -23,8 +23,22 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const page0 = 'http://127.0.0.1:' + server.address().port + '/preview.html';
 
-const phone = { width: 540, height: 960 }, wide = { width: 1600, height: 1000 };
+const phone = { width: 540, height: 960 }, wide = { width: 1600, height: 1000 }, sq = { width: 1200, height: 900 };
 const shots = [
+  // The single city (scenes from SPOTS=..., see tools/SceneExport/Program.cs).
+  ['cid_01_vila', sq, 'scene=vila&view=wide&hour=11&fx=495&fz=326&zoom=15'],
+  ['cid_02_moderno', sq, 'scene=moderno&view=wide&hour=11&fx=439&fz=132&zoom=15'],
+  ['cid_03_lago', sq, 'scene=lago&view=wide&hour=11&fx=172&fz=115&zoom=15'],
+  ['cid_04_velha', sq, 'scene=velha&view=wide&hour=11&fx=226&fz=130&zoom=14'],
+  ['cid_05_gangue', sq, 'scene=gangue&view=wide&hour=17&fx=514&fz=477&zoom=14'],
+  ['cid_06_operario', sq, 'scene=operario&view=wide&hour=11&fx=170&fz=469&zoom=14'],
+  ['cid_07_fabrica', sq, 'scene=fabrica&view=wide&hour=11&fx=30&fz=372&zoom=17'],
+  ['cid_08_ribeira', sq, 'scene=ribeira&view=wide&hour=11&fx=245&fz=511&zoom=14'],
+  ['cid_09_aeroporto', sq, 'scene=aeroporto&view=wide&hour=11&fx=215&fz=556&zoom=24'],
+  ['cid_10_presidio', sq, 'scene=presidio&view=wide&hour=11&fx=521&fz=598&zoom=18'],
+  ['cid_11_casa_quartos', sq, 'scene=casa_quartos&view=wide&hour=11&fx=227.5&fz=385.5&zoom=6.5'],
+  ['cid_12_mansao_quartos', sq, 'scene=mansao_quartos&view=wide&hour=11&fx=495.5&fz=338.5&zoom=8'],
+  ['cid_13_barraco_quartos', sq, 'scene=barraco_quartos&view=wide&hour=11&fx=514.5&fz=487.5&zoom=6'],
   ['01_inicio_0630', phone, 'scene=bairro&hour=6.5'],
   ['02_casa_dia', phone, 'scene=bairro&hour=10'],
   ['03_dentro_de_casa', phone, 'scene=dentro_home_player&hour=10'],

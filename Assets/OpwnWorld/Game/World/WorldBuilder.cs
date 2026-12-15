@@ -1479,14 +1479,27 @@ namespace OpwnWorld.Game
             }
             Prims.RoundedCube(f, "Head", new Vector3(0f, cy + h * 0.5f + 0.115f, zf - 0.05f), new Vector3(w + 0.26f, 0.07f, 0.12f), 0.025f, trim);
             if (look.facade != Facade.Home) return;
-            if (look.hash > 0.25f)
+            bool bare = look.klass == "rundown" || look.klass == "modern";
+            if (look.hash > 0.25f && !bare && look.klass != "humble")
             {
                 // Louvred shutters folded back against the wall.
                 var shutter = MaterialCache.Get(look.shutter, SurfaceKind.Siding);
                 Prims.Cube(f, "ShutterL", new Vector3(-w * 0.5f - 0.26f, cy, zf - 0.025f), new Vector3(0.32f, h + 0.08f, 0.05f), shutter);
                 Prims.Cube(f, "ShutterR", new Vector3(w * 0.5f + 0.26f, cy, zf - 0.025f), new Vector3(0.32f, h + 0.08f, 0.05f), shutter);
             }
-            if (hash > 0.45f)
+            if (bare)
+            {
+                // Run-down blocks: a rust streak under some sills, a board over a broken pane.
+                if (look.klass == "rundown")
+                {
+                    if (hash > 0.4f)
+                        Prims.Cube(f, "Streak", new Vector3((hash - 0.5f) * w * 0.6f, cy - h * 0.5f - 0.42f, zf - 0.006f), new Vector3(0.1f + hash * 0.12f, 0.5f, 0.01f), MaterialCache.Hex("#5A4636"));
+                    if (hash < 0.16f)
+                        Prims.Cube(f, "Board", new Vector3(0f, cy, zf - 0.05f), new Vector3(w + 0.04f, h * 0.55f, 0.03f), MaterialCache.Get(WoodDark, SurfaceKind.Wood));
+                }
+                return;
+            }
+            if (hash > (look.klass == "humble" ? 0.8f : 0.45f))
             {
                 // Flower box.
                 float by = cy - h * 0.5f - 0.25f, bzc = zf - 0.15f;

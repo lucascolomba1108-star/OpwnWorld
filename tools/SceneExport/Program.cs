@@ -48,6 +48,42 @@ namespace OpwnWorld.SceneExport
                 return 0;
             }
 
+            // SPOTS="name:x,z,radius[:placeId];..." exports only what the streamer keeps around each point of the first layout
+            // (with the named building open, when given). This is how a large city is previewed: never the whole map.
+            string spotsEnv = Environment.GetEnvironmentVariable("SPOTS");
+            if (!string.IsNullOrEmpty(spotsEnv))
+            {
+                var layout = layouts[0];
+                foreach (string spec in spotsEnv.Split(';'))
+                {
+                    var parts = spec.Split(':');
+                    if (parts.Length < 2) continue;
+                    var nums = parts[1].Split(',');
+                    var inv = System.Globalization.CultureInfo.InvariantCulture;
+                    var at = new Vector3(float.Parse(nums[0], inv), 0f, float.Parse(nums[1], inv));
+                    float radius = nums.Length > 2 ? float.Parse(nums[2], inv) : GraphicsQuality.StreamRadius;
+                    Shim.Reset();
+                    var view = WorldBuilder.Begin(layout, content, Prims.Empty(null, "WorldRoot", Vector3.zero).transform);
+                    var streamer = WorldStreamer.Attach(view, () => at);
+                    streamer.LoadAround(at, radius);
+                    var people = Prims.Empty(null, "People", Vector3.zero).transform;
+                    BuildingDef inside = null;
+                    if (parts.Length > 2 && view.TryGetBuilding(parts[2], out var open))
+                    {
+                        open.SetCutaway(true, true);
+                        inside = open.def;
+                        PlacePeopleInside(sim, inside, people);
+                    }
+                    else PlacePeopleOutdoors(sim, layout, people, false, at, Mathf.Min(radius, GraphicsQuality.PeopleRadius));
+                    Console.WriteLine("TRAFFIC " + parts[0] + " " + TrafficManager.SpawnPreview(layout, view, people) + " cars");
+                    Settle();
+                    Console.WriteLine("   STREAM " + parts[0] + ": " + view.ChunkCount + " chunks of " + view.ChunkSize + " m, " + view.buildings.Count + " buildings");
+                    index.Add(Report(parts[0], exporter.Export(parts[0], Roots(view, people), Meta(layout, inside))));
+                }
+                File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));
+                return 0;
+            }
+
             // CAST_ONLY=1 exports only the character scenes (use another output folder: texture files are numbered per run).
             bool castOnly = Environment.GetEnvironmentVariable("CAST_ONLY") == "1";
 

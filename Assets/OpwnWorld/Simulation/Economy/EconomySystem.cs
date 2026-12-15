@@ -263,6 +263,8 @@ namespace OpwnWorld.Sim
                 if (members == 0) continue;
                 bool isPlayers = h.accountId == player.accountId;
                 double unpaid = 0;
+                // The other adults of the player's home put in their part before anything is paid.
+                if (isPlayers) sim.family.CollectShares(h, day);
 
                 // 1. Rent
                 if (h.rent > 0)
@@ -291,6 +293,7 @@ namespace OpwnWorld.Sim
                 double util = Price(Cfg.utilitiesPerPerson * members);
                 double utilPaid = TransferUpTo(h.accountId, Eco.treasuryAccountId, util, "Água e luz");
                 unpaid += util - utilPaid;
+                if (isPlayers) sim.family.PayChildCosts(h, day);
                 // 4. Old debt, then local leisure with what is left over a small reserve.
                 if (h.debt > 0)
                 {

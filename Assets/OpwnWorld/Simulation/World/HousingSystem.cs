@@ -61,6 +61,7 @@ namespace OpwnWorld.Sim
             h.rent = place.rent;
             h.upgrades.Clear();
             p.homePlaceId = place.id;
+            sim.family.OnPlayerMoved(old);
             p.needs.Add("happiness", 10);
             sim.Log(LogKind.Life, "Você se mudou para " + place.name + " e agora paga as próprias contas (aluguel de " + GameCalendar.Money(sim.economy.Price(place.rent)) + ").", true);
             return ActionResult.Ok("Mudança feita! Bem-vindo ao seu novo lar.");

@@ -149,11 +149,16 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Dormir, comer, tomar banho, estudar, brincar, descansar; cada ação consome tempo de calendário
 - Ir à escola, fazer provas, passar de ano, concluir a escola secundária, fazer cursos e universidade
 - Conversar, fazer amigos, namorar, casar
+- Formar família (app **Família** no celular): convidar o(a) parceiro(a) para morar junto, casar (o cônjuge se muda
+  para a sua casa), tentar ter um filho (a gravidez dura 21 dias, três quartos do ano), adotar, cuidar e brincar com
+  os filhos e ajudar na lição; filhos adultos com emprego saem de casa. O orçamento da casa é compartilhado: cada
+  adulto mantém a própria conta e paga a sua parte das despesas (proporcional à renda, meio a meio, você paga tudo
+  ou tudo em comum); crianças têm custo semanal próprio (creche, material, roupas)
 - Entrar no programa de aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
 - Receber mesada e salário, ajudar em casa, poupar, alugar a própria moradia, comprar um estabelecimento
 - Montar a rotina semanal e avançar até o fim do dia, até amanhã, uma semana (estação), um ano, até o aniversário ou até algo importante, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
-- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
+- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
 - Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, universidade e comércio) e voltar
 - 55 profissões com ramos de carreira, turnos e bicos; 22 cursos

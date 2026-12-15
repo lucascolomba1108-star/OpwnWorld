@@ -73,6 +73,13 @@
    "glyph": "$"
   },
   {
+   "id": "familia",
+   "name": "Família",
+   "minAge": 16,
+   "color": "#C0567A",
+   "glyph": "F"
+  },
+  {
    "id": "investimentos",
    "name": "Investimentos",
    "minAge": 18,

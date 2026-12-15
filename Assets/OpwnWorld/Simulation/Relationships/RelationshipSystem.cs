@@ -255,6 +255,7 @@ namespace OpwnWorld.Sim
             if (r != null) { r.kind = RelationKind.Acquaintance; r.affinity = Math.Min(r.affinity, 30); }
             var back = partner.GetRelationship(p.id);
             if (back != null) { back.kind = RelationKind.Acquaintance; back.affinity = Math.Min(back.affinity, 30); }
+            sim.family.OnSeparated(partner);
         }
 
         // ------------------------------------------------------------------ direct social actions
@@ -315,6 +316,45 @@ namespace OpwnWorld.Sim
                 p.attr.Add("reputation", 0.4f); p.attr.Add("discipline", 0.1f); p.needs.Add("energy", -4);
                 return npc.firstName + " agradeceu a ajuda.";
             }));
+
+            if (r.kind == RelationKind.Child)
+            {
+                if (na < 4)
+                    into.Add(Social("care_child", "Cuidar de " + npc.firstName, "1 h", "Cuidando", 60, () =>
+                    {
+                        Change(npc, 4f + sim.Rng.Noise(1f), "você cuidou dela(e)");
+                        p.needs.Add("happiness", 7); p.needs.Add("energy", -7); p.attr.Add("discipline", 0.1f);
+                        return npc.firstName + " está de banho tomado, alimentado(a) e tranquilo(a).";
+                    }));
+                else if (na < 13)
+                    into.Add(Social("play_child", "Brincar com " + npc.firstName, "1 h", "Brincando", 60, () =>
+                    {
+                        Change(npc, 5f + sim.Rng.Noise(1.5f), "brincaram juntos");
+                        p.needs.Add("happiness", 10); p.needs.Add("stress", -8); p.needs.Add("energy", -5);
+                        return npc.firstName + " adorou brincar com você.";
+                    }));
+                if (na >= 6 && na < 18)
+                    into.Add(Social("homework", "Ajudar na lição de casa", "1 h", "Ajudando na lição", 60, () =>
+                    {
+                        Change(npc, 3f + sim.Rng.Noise(1f), "você ajudou na lição");
+                        npc.attr.Add("intelligence", 0.25f); npc.attr.Add("discipline", 0.2f);
+                        p.attr.Add("communication", 0.1f); p.needs.Add("energy", -4);
+                        return "Lição feita. " + npc.firstName + " entendeu a matéria.";
+                    }));
+            }
+            if ((r.kind == RelationKind.Partner || r.kind == RelationKind.Spouse) && !sim.family.LivesWithPlayer(npc))
+            {
+                bool can = sim.family.CanMoveIn(npc, out string why) && (r.kind == RelationKind.Spouse || r.affinity >= 80);
+                var invite = Social("move_in", "Convidar para morar junto", can ? "15 min" : why != "" ? why : "Exige muita afinidade", "Conversando", 15, () =>
+                {
+                    if (!sim.family.MoveIn(npc)) return npc.firstName + " não pôde se mudar agora.";
+                    Change(npc, 4f, "foram morar juntos");
+                    p.needs.Add("happiness", 12);
+                    return npc.firstName + " aceitou! Vocês agora moram juntos.";
+                });
+                invite.enabled = can;
+                into.Add(invite);
+            }
 
             if (p.HasItem("presente"))
                 into.Add(Social("gift", "Dar um presente", "5 min", "Entregando", 5, () =>
@@ -383,6 +423,7 @@ namespace OpwnWorld.Sim
                         p.needs.Add("happiness", 25);
                         p.attr.Add("reputation", 2);
                         sim.Log(LogKind.Social, "Você e " + npc.firstName + " se casaram!", true);
+                        sim.family.OnMarried(npc);
                         return npc.firstName + " aceitou! Vocês estão casados.";
                     });
                     marry.enabled = canMarry;

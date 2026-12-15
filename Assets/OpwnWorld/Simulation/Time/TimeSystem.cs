@@ -36,8 +36,9 @@ namespace OpwnWorld.Sim
             sim.education.DayEnd(endedDay);
             sim.career.DayEnd(endedDay);
             if (GameCalendar.IsSeasonStart(newDay)) SeasonStarted(newDay);
-            if (GameCalendar.Weekday(newDay) == 0) sim.relationships.WeekTick(newDay);
+            if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); }
             sim.npcs.DayStart(newDay);
+            sim.family.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);

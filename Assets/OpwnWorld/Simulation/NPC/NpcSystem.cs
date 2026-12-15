@@ -364,28 +364,43 @@ namespace OpwnWorld.Sim
 
         void Birth(CharacterState mother, CharacterState father, HouseholdState h, long day)
         {
+            var baby = CreateChild(mother, father, h, day, 0);
+            Notable(mother, "teve um bebê: " + baby.firstName);
+            EnsureMind(mother, day).moodPending += 12;
+            EnsureMind(father, day).moodPending += 12;
+        }
+
+        /// <summary>
+        /// A new child of the given age joins a household, linked to its parents (either may be null: a single
+        /// parent, or an adoption). Used for births in the neighbourhood and for the player's own family.
+        /// </summary>
+        public CharacterState CreateChild(CharacterState mother, CharacterState father, HouseholdState h, long day, int age)
+        {
             var pop = sim.content.population;
             var gender = sim.Rng.Chance(0.5f) ? Gender.Female : Gender.Male;
+            var parent = mother ?? father;
             var baby = new CharacterState
             {
                 id = sim.NewId("npc"), gender = gender,
                 firstName = sim.Rng.Pick(gender == Gender.Female ? pop.femaleNames : pop.maleNames),
-                lastName = mother.lastName, birthDay = day, householdId = h.id, homePlaceId = h.homePlaceId, accountId = h.accountId
+                lastName = parent != null ? parent.lastName : sim.Rng.Pick(pop.lastNames),
+                birthDay = day - (long)age * GameCalendar.DaysPerYear, householdId = h.id, homePlaceId = h.homePlaceId, accountId = h.accountId
             };
             baby.personality.extroversion = sim.Rng.Range(0.2f, 0.9f);
             baby.personality.kindness = sim.Rng.Range(0.3f, 0.95f);
             baby.personality.ambition = sim.Rng.Range(0.2f, 0.9f);
             baby.personality.diligence = sim.Rng.Range(0.3f, 0.9f);
-            WorldGenerator.SeedAppearance(baby, 0);
+            WorldGenerator.SeedAppearance(baby, age);
             sim.Register(baby);
             h.memberIds.Add(baby.id);
-            sim.relationships.Link(mother, baby, RelationKind.Child, RelationKind.Mother, 75);
-            sim.relationships.Link(father, baby, RelationKind.Child, RelationKind.Father, 75);
-            Notable(mother, "teve um bebê: " + baby.firstName);
+            if (mother != null) sim.relationships.Link(mother, baby, RelationKind.Child, RelationKind.Mother, 75);
+            if (father != null && father != mother) sim.relationships.Link(father, baby, RelationKind.Child, mother == null || father.gender == Gender.Male ? RelationKind.Father : RelationKind.Mother, 75);
             EnsureMind(baby, day);
-            EnsureMind(mother, day).moodPending += 12;
-            EnsureMind(father, day).moodPending += 12;
+            return baby;
         }
+
+        /// <summary>Where someone who leaves the player's home goes to live: an emptied house of the neighbourhood, or out of it.</summary>
+        public string HomeElsewhere() => EmptyHome() ?? ElsewhereHome();
 
         void Die(CharacterState c, long day)
         {

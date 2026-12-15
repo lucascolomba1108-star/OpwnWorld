@@ -157,5 +157,6 @@ namespace OpwnWorld.Sim
         public NpcWorldState npcWorld = new NpcWorldState();
         public List<LogEntry> log = new List<LogEntry>();
         public List<UpkeepState> upkeep = new List<UpkeepState>();   // household chores (see Simulation/Household)
+        public FamilyState family = new FamilyState();               // the player's own family (see Relationships/FamilySystem)
     }
 }

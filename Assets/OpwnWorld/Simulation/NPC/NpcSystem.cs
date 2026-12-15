@@ -399,12 +399,16 @@ namespace OpwnWorld.Sim
                 foreach (var slot in type.jobs)
                 {
                     var prof = sim.content.professions[slot.profession];
-                    if (prof.selfEmployed || !sim.career.CheckRequirements(c, prof, out _, out bool apprentice) || apprentice) continue;
+                    if (prof.selfEmployed) continue;
+                    // The pay is the cheap question, so it is asked first: most posts are ruled out before anybody
+                    // checks diplomas or counts the team.
+                    float pay = prof.levels[0].salary * b.wageFactor;
+                    if (pay <= minSalary || (bestProf != null && pay <= bestPay)) continue;
+                    if (!sim.career.CheckRequirements(c, prof, out _, out bool apprentice) || apprentice) continue;
                     int filled = 0;
                     foreach (var id in b.employeeIds) { var e = sim.GetCharacter(id); if (e?.job != null && e.job.professionId == prof.id) filled++; }
-                    float pay = prof.levels[0].salary * b.wageFactor;
-                    if (filled >= sim.business.Slots(b, slot) || pay <= minSalary) continue;
-                    if (bestProf == null || pay > bestPay) { bestBiz = b; bestProf = prof; bestPay = pay; }
+                    if (filled >= sim.business.Slots(b, slot)) continue;
+                    bestBiz = b; bestProf = prof; bestPay = pay;
                 }
             }
             if (bestProf == null) return false;

@@ -31,6 +31,37 @@ namespace OpwnWorld.Sim
             }
         }
 
+        static readonly Dictionary<Type, object[]> DefaultCache = new Dictionary<Type, object[]>();
+
+        /// <summary>What each field of a freshly made object holds, or null for a type that cannot be made without arguments.</summary>
+        static object[] Defaults(Type t, FieldInfo[] fields)
+        {
+            lock (DefaultCache)
+            {
+                if (DefaultCache.TryGetValue(t, out var d)) return d;
+                d = null;
+                if (t.IsValueType || t.GetConstructor(Type.EmptyTypes) != null)
+                {
+                    try
+                    {
+                        var fresh = Activator.CreateInstance(t);
+                        d = new object[fields.Length];
+                        for (int k = 0; k < fields.Length; k++) d[k] = fields[k].GetValue(fresh);
+                    }
+                    catch (Exception) { d = null; }
+                }
+                DefaultCache[t] = d;
+                return d;
+            }
+        }
+
+        static bool IsDefault(object v, object fresh)
+        {
+            if (fresh == null) return false;
+            if (v is string || v is bool || v is int || v is long || v is float || v is double || v is Enum) return v.Equals(fresh);
+            return v is ICollection c && c.Count == 0 && fresh is ICollection f && f.Count == 0;
+        }
+
         // ---------------------------------------------------------------- write
         public static string Serialize(object o)
         {
@@ -84,10 +115,15 @@ namespace OpwnWorld.Sim
             if (type.IsPrimitive) { sb.Append(Convert.ToString(o, Inv)); return; }
             sb.Append('{');
             bool firstField = true;
-            foreach (var fi in Fields(type))
+            var fields = Fields(type);
+            var defaults = Defaults(type, fields);
+            for (int k = 0; k < fields.Length; k++)
             {
+                var fi = fields[k];
                 var v = fi.GetValue(o);
                 if (v == null) continue;
+                // A field that still holds what a new object starts with is left out: reading puts the same value back.
+                if (defaults != null && IsDefault(v, defaults[k])) continue;
                 if (!firstField) sb.Append(',');
                 firstField = false;
                 WriteString(sb, fi.Name);

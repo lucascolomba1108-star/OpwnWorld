@@ -99,10 +99,29 @@ namespace OpwnWorld.Game
         {
             if (game == null || game.Sim == null) return;
             UpdateDetail();
+            // A whole town is not looked up in one frame: each tick handles one slice of the residents, so everybody
+            // is still refreshed every SyncInterval but the cost never lands on a single frame.
             timer += Time.deltaTime;
-            if (timer < SyncInterval) return;
+            if (timer < SyncInterval / Slices) return;
             timer = 0f;
-            Resync(false);
+            ResyncSlice(slice);
+            slice = (slice + 1) % Slices;
+            UpdateVisibility();
+            if (slice == 0) Greetings();
+        }
+
+        const int Slices = 8;
+        int slice;
+
+        void ResyncSlice(int which)
+        {
+            var sim = game.Sim;
+            long now = sim.Now;
+            long slot = now / WanderSlotMinutes;
+            int hour = GameCalendar.MinuteOfDay(now) / 60;
+            bool night = hour < 6 || hour >= 22;
+            var people = sim.state.characters;
+            for (int i = which; i < people.Count; i += Slices) Sync(people[i], false, now, slot, night);
         }
 
         /// <summary>Aligns avatars with the simulation. <paramref name="instant"/> teleports (after time jumps) instead of walking.</summary>
@@ -115,9 +134,17 @@ namespace OpwnWorld.Game
             int hour = GameCalendar.MinuteOfDay(now) / 60;
             bool night = hour < 6 || hour >= 22;
 
-            foreach (var c in sim.state.characters)
+            foreach (var c in sim.state.characters) Sync(c, instant, now, slot, night);
+            UpdateVisibility();
+            if (!instant) Greetings();
+        }
+
+        void Sync(CharacterState c, bool instant, long now, long slot, bool night)
+        {
+            var sim = game.Sim;
+            var map = sim.world;
             {
-                if (c == sim.Player) continue;
+                if (c == sim.Player) return;
                 string place = c.alive ? sim.npcs.PlaceAt(c, now) : null;
                 bool onMap = place != null && map.IsOnMap(place);
                 avatars.TryGetValue(c.id, out var a);
@@ -125,11 +152,11 @@ namespace OpwnWorld.Game
                 if (onMap && game.World != null && !game.World.IsNearPlace(place, GraphicsQuality.PeopleRadius))
                 {
                     if (a != null) { Remove(a); avatars.Remove(c.id); }
-                    continue;
+                    return;
                 }
                 if (!onMap)
                 {
-                    if (a == null || a.leaving) continue;
+                    if (a == null || a.leaving) return;
                     if (instant || !a.go.activeSelf) { Remove(a); avatars.Remove(c.id); }
                     else
                     {
@@ -140,13 +167,13 @@ namespace OpwnWorld.Game
                         var gone = a;
                         if (!a.mover.MoveTo(map, exit.x, exit.z, () => { Remove(gone); avatars.Remove(gone.npc.id); })) { Remove(a); avatars.Remove(c.id); }
                     }
-                    continue;
+                    return;
                 }
                 if (a == null)
                 {
                     // A crowded square does not need everybody drawn: strangers beyond the limit stay out of sight
                     // until somebody leaves. Family, friends and whoever the player is dealing with always appear.
-                    if (avatars.Count >= GraphicsQuality.MaxPeople && c.id != engagedNpc && sim.Player.GetRelationship(c.id) == null) continue;
+                    if (avatars.Count >= GraphicsQuality.MaxPeople && c.id != engagedNpc && sim.Player.GetRelationship(c.id) == null) return;
                     a = Create(c);
                     avatars[c.id] = a;
                     var start = instant ? Spot(c, place, slot, night) : map.Outside(place);
@@ -157,7 +184,7 @@ namespace OpwnWorld.Game
                 a.leaving = false;
                 int age = c.AgeYears(sim.Today);
                 if (age != a.age) { a.model.SetAge(age); a.age = age; }
-                if (c.id == engagedNpc) continue;
+                if (c.id == engagedNpc) return;
 
                 bool placeChanged = a.placeId != place;
                 bool stationary = night || IsStationed(c, place);
@@ -170,8 +197,6 @@ namespace OpwnWorld.Game
                     else if (!a.mover.MoveTo(map, spot.x, spot.z)) a.mover.Teleport(spot.x, spot.z);
                 }
             }
-            UpdateVisibility();
-            if (!instant) Greetings();
         }
 
         /// <summary>

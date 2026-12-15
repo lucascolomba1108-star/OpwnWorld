@@ -240,7 +240,7 @@ namespace OpwnWorld.Sim
             e.courseMonthsDone = 0;
             e.courseLatePayments = 0;
             mind.examTries = 0;
-            Notable(c, pick.kind == "superior" ? "passou no vestibular de " + pick.name : "se matriculou em " + pick.name);
+            Notable(c, pick.kind == "superior" ? "passou no exame de admissão de " + pick.name : "se matriculou em " + pick.name);
             return true;
         }
 
@@ -269,7 +269,7 @@ namespace OpwnWorld.Sim
                 mind.examDay = day + GameCalendar.DaysPerYear;
                 mind.moodPending -= 5;
                 tryAgain = true;
-                Notable(c, "não passou no vestibular de " + dream.name + " e vai tentar de novo");
+                Notable(c, "não passou no exame de admissão de " + dream.name + " e vai tentar de novo");
                 return null;
             }
             CourseDef pick = null;

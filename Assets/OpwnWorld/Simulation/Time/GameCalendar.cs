@@ -118,16 +118,16 @@ namespace OpwnWorld.Sim
             long cents = (long)Math.Round(Math.Abs(v) * 100.0);
             long whole = cents / 100;
             string w = whole.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.');
-            return (neg ? "-R$ " : "R$ ") + w + "," + (cents % 100).ToString("00");
+            return (neg ? "-$ " : "$ ") + w + "," + (cents % 100).ToString("00");
         }
 
-        /// <summary>Compact money for the HUD: R$ 1,2 mil / R$ 3,4 mi.</summary>
+        /// <summary>Compact money for the HUD: $ 1,2 mil / $ 3,4 mi.</summary>
         public static string MoneyShort(double v)
         {
             double a = Math.Abs(v);
             string sign = v < 0 ? "-" : "";
-            if (a >= 1000000) return sign + "R$ " + (a / 1000000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mi";
-            if (a >= 10000) return sign + "R$ " + (a / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mil";
+            if (a >= 1000000) return sign + "$ " + (a / 1000000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mi";
+            if (a >= 10000) return sign + "$ " + (a / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mil";
             return Money(v);
         }
     }

@@ -51,8 +51,8 @@ namespace OpwnWorld.Tests
         [Test]
         public void MoneyFormatsInBrazilianStyle()
         {
-            Assert.AreEqual("R$ 1.234,50", GameCalendar.Money(1234.5));
-            Assert.AreEqual("-R$ 0,05", GameCalendar.Money(-0.05));
+            Assert.AreEqual("$ 1.234,50", GameCalendar.Money(1234.5));
+            Assert.AreEqual("-$ 0,05", GameCalendar.Money(-0.05));
         }
     }
 

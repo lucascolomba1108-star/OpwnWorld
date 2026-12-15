@@ -183,7 +183,7 @@
   {
    "id": "dinheiro_achado",
    "title": "Dinheiro na calçada",
-   "text": "Voltando para casa, você viu uma nota de R$ 20 caída na calçada. Não há ninguém por perto.",
+   "text": "Voltando para casa, você viu uma nota de {money:20} caída na calçada. Não há ninguém por perto.",
    "context": "life",
    "conditions": [
     {
@@ -284,7 +284,7 @@
    "choices": [
     {
      "label": "Ir à festa",
-     "result": "Teve bolo, brigadeiro e muita correria. Você voltou exausto e feliz.",
+     "result": "Teve bolo, docinhos e muita correria. Você voltou exausto e feliz.",
      "effects": [
       {
        "type": "need",
@@ -547,8 +547,8 @@
   },
   {
    "id": "vizinho_bico",
-   "title": "Bico para o vizinho",
-   "text": "{npc} te chamou no portão: precisa de alguém para varrer o quintal e carregar umas caixas. Paga R$ 25.",
+   "title": "Serviço para o vizinho",
+   "text": "{npc} te chamou no portão: precisa de alguém para varrer o quintal e carregar umas caixas. Paga {money:25}.",
    "context": "life",
    "conditions": [
     {
@@ -588,7 +588,7 @@
     },
     {
      "label": "Pedir um valor melhor",
-     "result": "Você argumentou que o serviço era pesado. {npc} resmungou, mas pagou R$ 40.",
+     "result": "Você argumentou que o serviço era pesado. {npc} resmungou, mas pagou {money:40}.",
      "effects": [
       {
        "type": "money",
@@ -758,7 +758,7 @@
    "cooldownDays": 60,
    "choices": [
     {
-     "label": "Dar R$ 50 das suas economias",
+     "label": "Dar {money:50} das suas economias",
      "result": "Seus pais se emocionaram. \"Você não precisava, filho… mas ajuda muito.\"",
      "effects": [
       {
@@ -791,7 +791,7 @@
      ]
     },
     {
-     "label": "Quebrar o cofrinho (R$ 15)",
+     "label": "Quebrar o cofrinho ({money:15})",
      "result": "Não era muito, mas foi de coração. Seus pais te abraçaram forte.",
      "effects": [
       {
@@ -819,7 +819,7 @@
      ]
     },
     {
-     "label": "Fazer bicos para ajudar",
+     "label": "Fazer pequenos serviços para ajudar",
      "result": "Você passou o dia fazendo pequenos serviços e entregou tudo em casa.",
      "effects": [
       {
@@ -881,8 +881,8 @@
   },
   {
    "id": "jovem_aprendiz",
-   "title": "Vaga de Jovem Aprendiz",
-   "text": "O Supermercado Bom Preço abriu uma vaga de Jovem Aprendiz no caixa, meio período, para quem está estudando. Sua mãe comentou que você tem o perfil.",
+   "title": "Vaga no programa de aprendiz",
+   "text": "O supermercado abriu uma vaga no programa de aprendiz, no caixa, meio período, para quem está estudando. Sua mãe comentou que você tem o perfil.",
    "context": "life",
    "conditions": [
     {
@@ -1035,7 +1035,7 @@
   {
    "id": "cachorro_rua",
    "title": "Cachorro de rua",
-   "text": "Um vira-lata magrinho começou a te seguir pela rua, abanando o rabo.",
+   "text": "Um cachorro de rua magrinho começou a te seguir pela rua, abanando o rabo.",
    "context": "life",
    "conditions": [],
    "weight": 1,
@@ -1255,7 +1255,7 @@
   {
    "id": "concurso_redacao",
    "title": "Concurso de redação",
-   "text": "A prefeitura abriu um concurso de redação para estudantes com o tema \"O bairro que eu sonho\". O prêmio é de R$ 120.",
+   "text": "A prefeitura abriu um concurso de redação para estudantes com o tema \"O bairro que eu sonho\". O prêmio é de {money:120}.",
    "context": "life",
    "conditions": [
     {
@@ -1507,7 +1507,7 @@
   {
    "id": "conserto_urgente",
    "title": "Conserto urgente",
-   "text": "O chuveiro queimou e um cano começou a vazar na sua casa.",
+   "text": "O aquecedor de água queimou e um cano começou a vazar na sua casa.",
    "context": "life",
    "conditions": [
     {
@@ -1578,7 +1578,7 @@
   {
    "id": "amigo_pede_emprestado",
    "title": "Um amigo em apuros",
-   "text": "{npc} está passando por um aperto e pediu R$ 100 emprestados.",
+   "text": "{npc} está passando por um aperto e pediu {money:100} emprestados.",
    "context": "life",
    "conditions": [
     {
@@ -1591,7 +1591,7 @@
    "cooldownDays": 450,
    "choices": [
     {
-     "label": "Emprestar os R$ 100",
+     "label": "Emprestar os {money:100}",
      "result": "{npc} agradeceu emocionado. Amigo é para essas coisas.",
      "effects": [
       {
@@ -1756,7 +1756,7 @@
   {
    "id": "precos_altos",
    "title": "Tudo mais caro",
-   "text": "Com a recessão, os preços dispararam. Até o pãozinho ficou mais caro.",
+   "text": "Com a recessão, os preços dispararam. Até o pão ficou mais caro.",
    "context": "life",
    "conditions": [
     {
@@ -1814,7 +1814,7 @@
      ]
     },
     {
-     "label": "Enfrentar a fila do posto",
+     "label": "Enfrentar a fila da clínica pública",
      "result": "Você perdeu a manhã na fila, mas foi atendido.",
      "effects": [
       {
@@ -1860,7 +1860,7 @@
   {
    "id": "oficina_comunitaria",
    "title": "Oficinas gratuitas",
-   "text": "A associação de moradores abriu oficinas gratuitas neste sábado. Só dá para fazer uma.",
+   "text": "O centro comunitário abriu oficinas gratuitas neste sábado. Só dá para fazer uma.",
    "context": "life",
    "conditions": [
     {
@@ -2028,7 +2028,7 @@
   {
    "id": "w_diferenca_caixa",
    "title": "Diferença no fechamento",
-   "text": "Na conferência do fim do turno, as contas não bateram: estão faltando R$ 30.",
+   "text": "Na conferência do fim do turno, as contas não bateram: estão faltando {money:30}.",
    "context": "work",
    "conditions": [],
    "weight": 1,
@@ -2553,7 +2553,7 @@
    "choices": [
     {
      "label": "Campanha grande",
-     "result": "Outdoor, rádio e redes sociais: o movimento cresceu de verdade.",
+     "result": "Cartazes, rádio e redes sociais: o movimento cresceu de verdade.",
      "effects": [
       {
        "type": "bizcash",
@@ -2850,7 +2850,7 @@
   },
   {
    "id": "wp_saude_lotado",
-   "title": "Pronto-atendimento lotado",
+   "title": "Emergência lotada",
    "text": "A sala de espera está cheia, a equipe está desfalcada e todo mundo olha para você.",
    "context": "work",
    "conditions": [
@@ -3263,7 +3263,7 @@
    "choices": [
     {
      "label": "Retirar tudo e avisar o gerente",
-     "result": "O gerente agradeceu: uma multa da vigilância sairia bem mais caro.",
+     "result": "O gerente agradeceu: uma multa da fiscalização sairia bem mais caro.",
      "effects": [
       {
        "type": "perf",
@@ -3508,7 +3508,7 @@
   },
   {
    "id": "wp_ofic_por_fora",
-   "title": "Serviço por fora",
+   "title": "Serviço extra",
    "text": "Um cliente gostou do seu trabalho e ofereceu um serviço particular para o fim de semana.",
    "context": "work",
    "conditions": [
@@ -3826,7 +3826,7 @@
      ]
     },
     {
-     "label": "Abrir um chamado e ir embora",
+     "label": "Abrir um ticket e ir embora",
      "result": "Na segunda-feira, a conversa com o chefe não foi agradável.",
      "effects": [
       {
@@ -4080,8 +4080,8 @@
   },
   {
    "id": "wp_pub_jeitinho",
-   "title": "Um jeitinho",
-   "text": "Um conhecido pediu para você \"dar um jeitinho\" e passar o caso dele na frente dos outros.",
+   "title": "Um favorzinho",
+   "text": "Um conhecido pediu um favor: passar o caso dele na frente dos outros.",
    "context": "work",
    "conditions": [
     {
@@ -4124,7 +4124,7 @@
      ]
     },
     {
-     "label": "Dar o jeitinho",
+     "label": "Fazer o favor",
      "result": "A história se espalhou. Não foi bom para o seu nome.",
      "effects": [
       {

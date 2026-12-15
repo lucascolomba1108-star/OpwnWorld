@@ -295,7 +295,7 @@ namespace OpwnWorld.Sim
                         progressVerb = "Em aula", execute = () => sim.education.AttendCourseNow()
                     });
                 }
-                into.Add(new InteractionOption { id = "courses", label = "Cursos e matrículas", detail = "Faculdade, cursos técnicos e EJA", children = () => CourseOptions(sim) });
+                into.Add(new InteractionOption { id = "courses", label = "Cursos e matrículas", detail = "Universidade, cursos técnicos e educação de adultos", children = () => CourseOptions(sim) });
             }
         }
 
@@ -310,7 +310,7 @@ namespace OpwnWorld.Sim
                 if (course.cutoff >= 0)
                     list.Add(new InteractionOption
                     {
-                        id = "vest:" + course.id, label = course.name + " — vestibular (gratuito)",
+                        id = "vest:" + course.id, label = course.name + " — exame de admissão (gratuito)",
                         detail = can ? length + " · nota de corte " + course.cutoff.ToString("0.0") + " · sua nota estimada " + sim.education.EntranceScore(sim.Player).ToString("0.0") : reason,
                         enabled = can, progressVerb = "Fazendo a prova", execute = () => sim.education.TryPublic(course)
                     });

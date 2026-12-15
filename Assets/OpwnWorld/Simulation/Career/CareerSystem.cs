@@ -42,7 +42,7 @@ namespace OpwnWorld.Sim
         {
             var p = Prof(c);
             if (p == null) return c.retired ? "Aposentado" : "Sem emprego";
-            return c.job.apprentice ? "Jovem Aprendiz (" + p.name + ")" : Level(c).title;
+            return c.job.apprentice ? "Aprendiz (" + p.name + ")" : Level(c).title;
         }
 
         public bool IsManager(CharacterState c)
@@ -356,7 +356,7 @@ namespace OpwnWorld.Sim
             o.eligible = CheckRequirements(c, prof, out o.reason, out o.apprentice);
             o.partTime = o.apprentice || c.education.InBasicSchool;
             o.level = o.apprentice ? 0 : StartLevel(c, prof);
-            o.title = o.apprentice ? "Jovem Aprendiz (" + prof.name + ")" : prof.levels[o.level].title;
+            o.title = o.apprentice ? "Aprendiz (" + prof.name + ")" : prof.levels[o.level].title;
             o.salary = Math.Round(sim.economy.Wage(prof.levels[o.level].salary) * (o.partTime ? 0.5 : 1.0));
             o.shiftName = o.partTime ? "Meio período" : "Período integral";
             o.hours = o.partTime ? Hour(PartStart) + "–" + Hour(ShiftEnd) : Hour(prof.workStart * 60) + "–" + Hour(prof.workEnd * 60);
@@ -679,7 +679,7 @@ namespace OpwnWorld.Sim
                     if (bacc.balance >= gross)
                     {
                         sim.economy.Transfer(biz.accountId, c.accountId, gross - tax, "Salário: " + biz.name);
-                        sim.economy.Transfer(biz.accountId, sim.state.economy.treasuryAccountId, tax, "Imposto de renda");
+                        sim.economy.Transfer(biz.accountId, sim.state.economy.treasuryAccountId, tax, "Imposto sobre a renda");
                         paid = gross - tax;
                     }
                     else
@@ -722,7 +722,7 @@ namespace OpwnWorld.Sim
             if (gross <= 0) return 0;
             double tax = Math.Round(Math.Max(0, gross - sim.economy.Wage(sim.content.economy.taxFreeLimit)) * sim.content.economy.incomeTaxRate);
             sim.economy.Transfer(eco.worldAccountId, c.accountId, gross - tax, "Clientes: " + prof.name);
-            sim.economy.Transfer(eco.worldAccountId, eco.treasuryAccountId, tax, "Imposto de renda");
+            sim.economy.Transfer(eco.worldAccountId, eco.treasuryAccountId, tax, "Imposto sobre a renda");
             return gross - tax;
         }
 

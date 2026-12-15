@@ -474,7 +474,7 @@ namespace OpwnWorld.Sim
                     return null;
                 }, can);
             }
-            page.Text("Móveis e reformas vendidos no bazar aumentam o conforto da casa.");
+            page.Text("Móveis e reformas vendidos na loja de móveis aumentam o conforto da casa.");
             return page;
         }
 

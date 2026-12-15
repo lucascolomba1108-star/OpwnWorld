@@ -4,6 +4,8 @@ Simulador de vida 3D para celular (retrato), single-player e offline. Você come
 6 anos numa família pobre, num bairro pequeno, e vive a vida inteira: escola, amizades, primeiro emprego,
 carreira, dinheiro, moradia, negócios e envelhecimento.
 
+A cidade é fictícia e nenhum país é citado: nomes, moeda (`$`), escola, saúde, comida e festas são universais.
+
 - **Motor:** Unity 6 (6000.0 LTS) + URP, C#
 - **Plataformas-alvo:** Android e iOS, orientação retrato
 - **Estilo:** low-poly estilizado, tudo gerado por código (não há prefabs nem texturas no repositório)
@@ -109,17 +111,17 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 
 ## O que já dá para fazer no jogo
 
-- Andar pelo bairro por toque, entrar em casa, na escola, no supermercado, no bazar e na lanchonete
+- Andar pelo bairro por toque, entrar em casa, na escola, no supermercado, na loja e na lanchonete
 - Dormir, comer, tomar banho, estudar, brincar, descansar; cada ação consome tempo de calendário
-- Ir à escola, fazer provas, passar de ano, concluir o Ensino Médio, fazer cursos e faculdade
+- Ir à escola, fazer provas, passar de ano, concluir a escola secundária, fazer cursos e universidade
 - Conversar, fazer amigos, namorar, casar
-- Ser Jovem Aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
+- Entrar no programa de aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
 - Receber mesada e salário, ajudar em casa, poupar, alugar a própria moradia, comprar um estabelecimento
 - Montar a rotina semanal e avançar um dia, uma semana, um mês, três meses ou um ano de uma vez, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
-- Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, faculdade e comércio) e voltar
+- Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, universidade e comércio) e voltar
 - 55 profissões com ramos de carreira, turnos e bicos; 22 cursos
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si

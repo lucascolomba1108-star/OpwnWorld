@@ -19,14 +19,14 @@ namespace OpwnWorld.Sim
         {
             switch (l)
             {
-                case EducationLevel.Fundamental: return "Ensino Fundamental";
-                case EducationLevel.Medio: return "Ensino Médio";
-                case EducationLevel.Superior: return "Ensino Superior";
+                case EducationLevel.Fundamental: return "Escola primária";
+                case EducationLevel.Medio: return "Escola secundária";
+                case EducationLevel.Superior: return "Universidade";
                 default: return "Sem escolaridade";
             }
         }
 
-        public static string StageName(string stage) => stage == "fundamental" ? "Ensino Fundamental" : stage == "medio" ? "Ensino Médio" : "";
+        public static string StageName(string stage) => stage == "fundamental" ? "escola primária" : stage == "medio" ? "escola secundária" : "";
 
         /// <summary>School terms: Feb-Jun and Aug-Nov. January, July and December are holidays.</summary>
         public bool InTerm(long day)
@@ -40,7 +40,7 @@ namespace OpwnWorld.Sim
         public string Describe(CharacterState c)
         {
             var e = c.education;
-            if (e.InBasicSchool) return e.grade + "º ano do " + StageName(e.stage);
+            if (e.InBasicSchool) return e.grade + "º ano da " + StageName(e.stage);
             if (e.InCourse) return sim.content.courses[e.courseId].name;
             return LevelName(e.level);
         }
@@ -142,7 +142,7 @@ namespace OpwnWorld.Sim
             e.periodSchoolDays = 0;
             p.needs.Add("happiness", (grade - 6f) * 2f);
             p.needs.Add("stress", grade < 5 ? 8 : -3);
-            sim.Log(LogKind.Education, "Prova bimestral: nota " + grade.ToString("0.0") + ".", grade < 5 || grade >= 9);
+            sim.Log(LogKind.Education, "Prova do bimestre: nota " + grade.ToString("0.0") + ".", grade < 5 || grade >= 9);
             sim.relationships.FamilyReaction(grade >= 7 ? 2 : grade < 5 ? -3 : 0);
         }
 
@@ -157,7 +157,7 @@ namespace OpwnWorld.Sim
             bool passed = final >= 5f && attendance >= 0.75f;
             e.transcript.Add(new YearResult { year = GameCalendar.YearOf(day), stage = e.stage, grade = e.grade, finalGrade = final, attendance = attendance, passed = passed });
             e.lastFinalGrade = final;
-            string label = e.grade + "º ano do " + StageName(e.stage);
+            string label = e.grade + "º ano da " + StageName(e.stage);
             if (!passed)
             {
                 string why = attendance < 0.75f ? "por excesso de faltas" : "por nota";
@@ -178,7 +178,7 @@ namespace OpwnWorld.Sim
                     e.level = EducationLevel.Fundamental;
                     e.stage = "medio";
                     e.grade = 1;
-                    sim.Log(LogKind.Education, "Você concluiu o Ensino Fundamental com média " + final.ToString("0.0") + "! Ano que vem começa o Ensino Médio.", true);
+                    sim.Log(LogKind.Education, "Você concluiu a escola primária com média " + final.ToString("0.0") + "! Ano que vem começa a escola secundária.", true);
                 }
                 else
                 {
@@ -186,7 +186,7 @@ namespace OpwnWorld.Sim
                     e.stage = "";
                     e.grade = 0;
                     p.attr.Add("reputation", 3);
-                    sim.Log(LogKind.Education, "Formatura! Você concluiu o Ensino Médio com média " + final.ToString("0.0") + ". Faculdade, curso técnico ou trabalho: a escolha é sua.", true);
+                    sim.Log(LogKind.Education, "Formatura! Você concluiu a escola secundária com média " + final.ToString("0.0") + ". Universidade, curso técnico ou trabalho: a escolha é sua.", true);
                 }
                 p.needs.Add("happiness", 8);
                 sim.relationships.FamilyReaction(4);
@@ -204,7 +204,7 @@ namespace OpwnWorld.Sim
         {
             if (!CanDropOut) return;
             var e = sim.Player.education;
-            sim.Log(LogKind.Education, "Você abandonou a escola no " + e.grade + "º ano do " + StageName(e.stage) + ".", true);
+            sim.Log(LogKind.Education, "Você abandonou a escola no " + e.grade + "º ano da " + StageName(e.stage) + ".", true);
             e.stage = "";
             e.grade = 0;
             e.exams.Clear();
@@ -233,7 +233,7 @@ namespace OpwnWorld.Sim
             if (course.grants != "" && p.education.level >= (EducationLevel)Enum.Parse(typeof(EducationLevel), course.grants, true) && course.kind == "eja")
             { reason = "Você já tem essa escolaridade"; return false; }
             if (course.kind == "eja" && p.education.InBasicSchool) { reason = "Você já está na escola regular"; return false; }
-            if (course.kind == "superior" && p.education.InBasicSchool) { reason = "Conclua o Ensino Médio primeiro"; return false; }
+            if (course.kind == "superior" && p.education.InBasicSchool) { reason = "Conclua a escola secundária primeiro"; return false; }
             return true;
         }
 
@@ -243,17 +243,17 @@ namespace OpwnWorld.Sim
             if (!CanEnroll(course, out string reason)) return ActionResult.Fail(reason);
             string key = "vest:" + course.id;
             if (sim.state.meta.cooldowns.TryGetValue(key, out long until) && until > sim.Today)
-                return ActionResult.Fail("Próximo vestibular em " + (until - sim.Today) + " dias.");
+                return ActionResult.Fail("Próximo exame de admissão em " + (until - sim.Today) + " dias.");
             sim.time.Advance(240);
             float score = MathUtil.Clamp(EntranceScore(sim.Player) + sim.Rng.Noise(0.5f), 0, 10);
             if (score >= course.cutoff)
             {
                 Enroll(course, true);
-                return ActionResult.Ok("Aprovado no vestibular com nota " + score.ToString("0.0") + " (corte " + course.cutoff.ToString("0.0") + "). Vaga gratuita garantida em " + course.name + "!");
+                return ActionResult.Ok("Aprovado no exame de admissão com nota " + score.ToString("0.0") + " (corte " + course.cutoff.ToString("0.0") + "). Vaga gratuita garantida em " + course.name + "!");
             }
             sim.state.meta.cooldowns[key] = sim.Today + GameCalendar.DaysPerYear;
             sim.Player.needs.Add("happiness", -6);
-            string msg = "Não passou no vestibular de " + course.name + ": nota " + score.ToString("0.0") + ", corte " + course.cutoff.ToString("0.0") + ".";
+            string msg = "Não passou no exame de admissão de " + course.name + ": nota " + score.ToString("0.0") + ", corte " + course.cutoff.ToString("0.0") + ".";
             sim.Log(LogKind.Education, msg);
             return ActionResult.Fail(msg);
         }

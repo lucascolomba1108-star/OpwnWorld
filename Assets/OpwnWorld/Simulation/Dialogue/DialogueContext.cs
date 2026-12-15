@@ -111,7 +111,7 @@ namespace OpwnWorld.Sim
             if (text.Contains("começou a trabalhar") || text.Contains("efetivado")) return "job_new";
             if (text.Contains("demitido")) return "job_lost";
             if (text.Contains("Reprovado")) return "school_fail";
-            if (text.Contains("Aprovado") || text.Contains("Formatura") || text.Contains("concluiu o Ensino")) return "school_pass";
+            if (text.Contains("Aprovado") || text.Contains("Formatura") || text.Contains("concluiu a escola")) return "school_pass";
             if (text.Contains("Você concluiu")) return "course_done";
             if (text.Contains("Aniversário")) return "birthday";
             if (text.Contains("internado")) return "hospital";

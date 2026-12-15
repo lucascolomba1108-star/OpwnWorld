@@ -232,7 +232,7 @@ namespace OpwnWorld.Sim
                 if (c.informalIncome > 0 && c.job == null && !c.retired)
                 {
                     float factor = (Eco.phase == 2 ? 0.7f : 1f) * sim.Rng.Range(0.6f, 1.25f);
-                    Transfer(Eco.worldAccountId, c.accountId, Wage(c.informalIncome * factor), "Bicos");
+                    Transfer(Eco.worldAccountId, c.accountId, Wage(c.informalIncome * factor), "Serviços avulsos");
                 }
             }
         }

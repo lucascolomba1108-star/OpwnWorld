@@ -647,7 +647,7 @@ namespace OpwnWorld.Sim
                 case NpcActivity.School: return "Estudando";
                 case NpcActivity.Course: return "Na aula do curso";
                 case NpcActivity.JobHunt: return "Procurando emprego";
-                case NpcActivity.OddJob: return "Fazendo bicos";
+                case NpcActivity.OddJob: return "Fazendo serviços avulsos";
                 case NpcActivity.Shopping: return "Fazendo compras";
                 case NpcActivity.Walk: return "Caminhando";
                 case NpcActivity.Play: return "Brincando" + company;

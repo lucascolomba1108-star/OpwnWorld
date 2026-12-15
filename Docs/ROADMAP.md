@@ -16,7 +16,7 @@ execução em linha de comando ou uma tela jogável.
 - [x] Necessidades (saúde, energia, alimentação, higiene, bem-estar, estresse)
 - [x] Dinheiro e despesas: contas da casa, mesada, orçamento pessoal, poupança
 - [x] Economia fechada com ciclo de expansão e recessão
-- [x] Escola básica do 1º ano ao Ensino Médio, provas, aprovação, cursos e faculdade
+- [x] Escola básica do 1º ano à escola secundária, provas, aprovação, cursos e universidade
 - [x] Motor genérico de profissões com 15 profissões em dados
 - [x] Relacionamentos (família, colegas, amigos, namoro, casamento)
 - [x] 14 famílias e 34 moradores com rotina, emprego e vida abstrata

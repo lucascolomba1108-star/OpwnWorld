@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OpwnWorld.Sim;
 using UnityEngine;
 
 namespace OpwnWorld.Game
@@ -24,6 +25,121 @@ namespace OpwnWorld.Game
         public Collider groundCollider;
         /// <summary>What the build created (renderers, triangles...), for the debug overlay and for budgeting.</summary>
         public readonly BuildStats stats = new BuildStats();
+
+        /// <summary>Layout and content this world is built from.</summary>
+        public WorldLayoutDef layout;
+        public ContentDatabase content;
+        /// <summary>Buildings rebuilt from newer data than the layout's (see WorldBuilder.RebuildBuilding).</summary>
+        public readonly Dictionary<string, BuildingDef> rebuilt = new Dictionary<string, BuildingDef>();
+        /// <summary>Which zone owns each cell (WorldBuilder's own data, kept for building chunks later).</summary>
+        internal object groundGrid;
+
+        // ------------------------------------------------------------------ chunks
+
+        /// <summary>One square piece of the world that is built and released as a whole.</summary>
+        public sealed class Chunk
+        {
+            public int cx, cz;
+            /// <summary>False while it is still being built over several frames.</summary>
+            public bool ready;
+            public readonly List<GameObject> roots = new List<GameObject>();
+            public readonly List<string> buildings = new List<string>();
+        }
+
+        readonly Dictionary<long, Chunk> chunks = new Dictionary<long, Chunk>();
+        int chunkX0, chunkZ0, chunkX1, chunkZ1;
+        float chunkSize = 28f;
+
+        public float ChunkSize => chunkSize;
+        public int ChunkCount => chunks.Count;
+        public IEnumerable<Chunk> Chunks => chunks.Values;
+        /// <summary>Set by the streamer that keeps this world around the player (null when everything is built at once).</summary>
+        public WorldStreamer streamer;
+
+        static long Key(int cx, int cz) => ((long)(cx + 1000000) << 32) | (uint)(cz + 1000000);
+
+        /// <summary>Covers [x0, x1] x [z0, z1] (meters) with chunks of the given size.</summary>
+        public void SetChunkRange(float x0, float z0, float x1, float z1, float size)
+        {
+            chunkSize = size;
+            chunkX0 = Mathf.FloorToInt(x0 / size); chunkZ0 = Mathf.FloorToInt(z0 / size);
+            chunkX1 = Mathf.FloorToInt((x1 - 0.001f) / size); chunkZ1 = Mathf.FloorToInt((z1 - 0.001f) / size);
+        }
+
+        public bool ChunkExists(int cx, int cz) => cx >= chunkX0 && cx <= chunkX1 && cz >= chunkZ0 && cz <= chunkZ1;
+        public void ChunkAt(float x, float z, out int cx, out int cz) { cx = Mathf.FloorToInt(x / chunkSize); cz = Mathf.FloorToInt(z / chunkSize); }
+        public Chunk GetChunk(int cx, int cz) => chunks.TryGetValue(Key(cx, cz), out var c) ? c : null;
+
+        public void ForEachChunk(System.Action<int, int> action)
+        {
+            for (int cz = chunkZ0; cz <= chunkZ1; cz++)
+                for (int cx = chunkX0; cx <= chunkX1; cx++) action(cx, cz);
+        }
+
+        /// <summary>Registers a chunk being built (null when it exists already or is outside the map).</summary>
+        public Chunk AddChunk(int cx, int cz)
+        {
+            if (!ChunkExists(cx, cz) || chunks.ContainsKey(Key(cx, cz))) return null;
+            var c = new Chunk { cx = cx, cz = cz };
+            chunks[Key(cx, cz)] = c;
+            return c;
+        }
+
+        public Chunk RemoveChunk(int cx, int cz)
+        {
+            if (!chunks.TryGetValue(Key(cx, cz), out var c)) return null;
+            chunks.Remove(Key(cx, cz));
+            return c;
+        }
+
+        /// <summary>Builds the chunk under a point right now if it is missing (and finishes it if it is half built).</summary>
+        public void EnsureChunkAt(float x, float z)
+        {
+            ChunkAt(x, z, out int cx, out int cz);
+            if (streamer != null) { streamer.BuildNow(cx, cz); return; }
+            if (GetChunk(cx, cz) == null) WorldBuilder.BuildChunkNow(this, cx, cz);
+        }
+
+        /// <summary>
+        /// The view of a building, building its chunk first if it is not there (a building far from the camera may not
+        /// exist in 3D). False when the layout has no such building.
+        /// </summary>
+        public bool TryGetBuilding(string placeId, out BuildingView building)
+        {
+            if (buildings.TryGetValue(placeId ?? "", out building)) return true;
+            if (layout == null) return false;
+            foreach (var b in layout.buildings)
+                if (b.placeId == placeId)
+                {
+                    EnsureChunkAt(b.x + b.w * 0.5f, b.z + b.d * 0.5f);
+                    return buildings.TryGetValue(placeId, out building);
+                }
+            return false;
+        }
+
+        Dictionary<string, Vector2> placeCenters;
+
+        /// <summary>
+        /// True when a place (building or open-air area) is within <paramref name="radius"/> of the streamed focus, i.e.
+        /// people there are worth showing. Always true when the world is not streamed or the place is unknown.
+        /// </summary>
+        public bool IsNearPlace(string placeId, float radius)
+        {
+            if (streamer == null || layout == null || string.IsNullOrEmpty(placeId)) return true;
+            if (placeCenters == null)
+            {
+                placeCenters = new Dictionary<string, Vector2>();
+                foreach (var b in layout.buildings) placeCenters[b.placeId] = new Vector2(b.x + b.w * 0.5f, b.z + b.d * 0.5f);
+                foreach (var a in layout.areas) placeCenters[a.placeId] = new Vector2(a.x + a.w * 0.5f, a.z + a.d * 0.5f);
+            }
+            return !placeCenters.TryGetValue(placeId, out var c) || streamer.IsNear(c.x, c.y, radius);
+        }
+
+        /// <summary>Drops the night overlays under a root that is about to be destroyed.</summary>
+        public void ForgetGlowUnder(Transform root)
+        {
+            glowRoots.RemoveAll(g => g == null || g.transform.IsChildOf(root));
+        }
 
         Material glowMaterial, glowSoftMaterial;
         readonly List<GameObject> glowRoots = new List<GameObject>();

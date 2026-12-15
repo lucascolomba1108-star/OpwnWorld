@@ -112,7 +112,7 @@ namespace OpwnWorld.Game
             look = appearance;
             gender = g;
             age = ageYears;
-            detail = DefaultDetail;
+            detail = Mathf.Clamp(Mathf.Max(DefaultDetail, GraphicsQuality.MinCharacterDetail), 0, 2);
             int h = CharacterSpec.Hash(look, g);
             rng = (uint)(h | 1);
             seed = (h % 628) * 0.01f;
@@ -287,7 +287,7 @@ namespace OpwnWorld.Game
         /// <summary>Level of detail: 0 = full, 1 = medium (same details on fewer segments), 2 = cheap (no fingers or small details).</summary>
         public void SetDetail(int level)
         {
-            level = Mathf.Clamp(level, 0, 2);
+            level = Mathf.Clamp(Mathf.Max(level, GraphicsQuality.MinCharacterDetail), 0, 2);
             if (level == detail) return;
             detail = level;
             Rebuild();
@@ -370,10 +370,22 @@ namespace OpwnWorld.Game
             return (rng & 0xFFFFFF) / (float)0x1000000;
         }
 
+        float hiddenTime;
+
         void Update()
         {
             if (!built) return;
-            Animate(Time.deltaTime);
+            float dt = Time.deltaTime;
+            // Off screen (and out of the shadow map) nobody sees the pose: keep the walk cycle, turns and blinks going
+            // at a few updates per second instead of every frame.
+            if (skin != null && !skin.isVisible)
+            {
+                hiddenTime += dt;
+                if (hiddenTime < 0.2f) return;
+                dt = hiddenTime;
+            }
+            hiddenTime = 0f;
+            Animate(dt);
         }
 
         void Animate(float dt)

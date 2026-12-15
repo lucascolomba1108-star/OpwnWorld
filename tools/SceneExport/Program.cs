@@ -32,6 +32,10 @@ namespace OpwnWorld.SceneExport
             Shim.ResourcesRoot = resources;
             var content = ContentDatabase.Load(n => File.ReadAllText(Path.Combine(resources, "Content", n + ".json")));
             var sim = Simulation.NewGame(content, new NewGameOptions { seed = 2026, firstName = "Lucas" });
+            // QUALITY=low|medium|high builds the world as that tier would (default: high, the full look).
+            GraphicsQuality.TryParse(Environment.GetEnvironmentVariable("QUALITY"), out var tier);
+            GraphicsQuality.Set(tier);
+            Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
             var index = new List<object>();
 
@@ -72,6 +76,7 @@ namespace OpwnWorld.SceneExport
                 Settle();
                 index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
                 if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Breakdown(view.root);
+                if (Environment.GetEnvironmentVariable("CHUNKS") == "1") ChunkReport(view);
                 // Towers that hide the street become see-through: export one view with the effect on (focus of shot 25).
                 var occl = view.GetType().GetMethod("UpdateOcclusion");
                 if (occl != null && LayoutId(layout, i) == "nobre")
@@ -89,6 +94,25 @@ namespace OpwnWorld.SceneExport
                     Settle();
                     index.Add(Report(name + "_noite", exporter.Export(name + "_noite", Roots(view, people), Meta(layout, null))));
                 }
+            }
+
+            // ---- what a phone keeps around the player: the chunks within the tier's stream radius of the spawn point,
+            //      with people and cars only within the tier's people radius (STREAM=0 skips these scenes).
+            for (int i = 0; i < layouts.Count && !castOnly && Environment.GetEnvironmentVariable("STREAM") != "0"; i++)
+            {
+                Shim.Reset();
+                var layout = layouts[i];
+                string name = (i == 0 ? "bairro" : "bairro_" + LayoutId(layout, i)) + "_perto";
+                var spawn = new Vector3(layout.spawnX, 0f, layout.spawnZ);
+                var view = WorldBuilder.Begin(layout, content, Prims.Empty(null, "WorldRoot", Vector3.zero).transform);
+                var streamer = WorldStreamer.Attach(view, () => spawn);
+                streamer.LoadAround(spawn, GraphicsQuality.StreamRadius);
+                var people = Prims.Empty(null, "People", Vector3.zero).transform;
+                PlacePeopleOutdoors(sim, layout, people, i == 0, spawn, GraphicsQuality.PeopleRadius);
+                Console.WriteLine("TRAFFIC " + name + " " + TrafficManager.SpawnPreview(layout, view, people) + " cars");
+                Settle();
+                Console.WriteLine("   STREAM " + name + ": " + view.ChunkCount + " chunks of " + view.ChunkSize + " m, " + view.buildings.Count + " buildings");
+                index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
             }
 
             // ---- interiors (walls facing the camera lowered, roof hidden)
@@ -122,7 +146,7 @@ namespace OpwnWorld.SceneExport
                     Console.WriteLine("FURNISH free cells left: " + sim.furniture.FreeCells());
                 }
                 var view = BuildWorld(layout, content);
-                var building = view.buildings[id];
+                view.TryGetBuilding(id, out var building);
                 Optional.StreetDress(layout, view);
                 building.SetCutaway(true, true);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
@@ -270,6 +294,27 @@ namespace OpwnWorld.SceneExport
             return d;
         }
 
+        /// <summary>Triangles drawn per stream chunk (static and dynamic parts together), as a grid, set CHUNKS=1.</summary>
+        static void ChunkReport(WorldView view)
+        {
+            var sums = new SortedDictionary<string, long>();
+            foreach (var root in new[] { view.staticRoot, view.dynamicRoot })
+                foreach (var r in root.GetComponentsInChildren<MeshRenderer>(false))
+                {
+                    var mf = r.GetComponent<MeshFilter>();
+                    if (mf == null || mf.sharedMesh == null) continue;
+                    var t = r.transform;
+                    while (t.parent != null && t.parent != root) t = t.parent;
+                    long tris = 0;
+                    foreach (var sub in mf.sharedMesh.RawSubMeshes) tris += sub.Length / 3;
+                    sums[t.gameObject.name] = (sums.TryGetValue(t.gameObject.name, out var old) ? old : 0) + tris;
+                }
+            long max = 0, total = 0;
+            foreach (var kv in sums) { max = Math.Max(max, kv.Value); total += kv.Value; }
+            Console.WriteLine("   CHUNKS " + sums.Count + " chunks of " + view.ChunkSize + " m: max " + max + " triangles, mean " + (sums.Count > 0 ? total / sums.Count : 0));
+            foreach (var kv in sums) Console.WriteLine("      " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key);
+        }
+
         /// <summary>Triangles per building and per ground/prop group (set BREAKDOWN=1), to see where a district's budget goes.</summary>
         static void Breakdown(Transform root)
         {
@@ -297,6 +342,10 @@ namespace OpwnWorld.SceneExport
         {
             Console.WriteLine("== " + name + ": " + stats["triangles"] + " triangles, " + stats["renderers"] + " renderers (" + stats["uniqueMeshes"] + " meshes), "
                 + stats["batches"] + " material batches, " + stats["textures"] + " textures, " + stats["texts"] + " texts, " + stats["lights"] + " lights");
+            Console.WriteLine("   COST " + name + ": draw calls " + stats["drawCalls"] + " (+" + stats["shadowDrawCalls"] + " shadow, " + stats["shadowTriangles"] + " shadow triangles)"
+                + ", hidden triangles " + stats["hiddenTriangles"] + ", mesh MB " + ((long)stats["meshBytes"] / 1048576.0).ToString("0.0")
+                + ", scene textures " + stats["sceneTextures"] + " (" + ((long)stats["sceneTextureBytes"] / 1048576.0).ToString("0.0") + " MB)"
+                + (stats.ContainsKey("viewTriangles9") ? ", on screen at zoom 9: " + stats["viewTriangles9"] + " triangles / " + stats["viewDrawCalls9"] + " draws, zoom 16: " + stats["viewTriangles16"] + " / " + stats["viewDrawCalls16"] : ""));
             foreach (var kv in (SortedDictionary<string, long>)stats["trianglesByCategory"]) Console.WriteLine("   " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key);
             var problems = (SortedDictionary<string, int>)stats["problems"];
             int shown = 0;
@@ -329,6 +378,9 @@ namespace OpwnWorld.SceneExport
 
         /// <summary>The player at the spawn point and neighbours spread over sidewalks and plazas (deterministic).</summary>
         static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent, bool withPlayer)
+            => PlacePeopleOutdoors(sim, layout, parent, withPlayer, Vector3.zero, -1f);
+
+        static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent, bool withPlayer, Vector3 near, float radius)
         {
             var spots = new List<Vector3>();
             foreach (var z in layout.zones)
@@ -337,6 +389,7 @@ namespace OpwnWorld.SceneExport
                 for (int x = z.x; x < z.x + z.w; x++)
                     for (int y = z.z; y < z.z + z.d; y++)
                         if (Prims.Hash(x, y, 77) < 0.035f && !Blocked(layout, x, y)) spots.Add(new Vector3(x + 0.5f, 0f, y + 0.5f));
+            if (radius > 0f) spots.RemoveAll(p => (new Vector2(p.x - near.x, p.z - near.z)).magnitude > radius);
             }
             int n = 0;
             foreach (var c in Living(sim))

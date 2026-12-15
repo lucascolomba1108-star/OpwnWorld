@@ -28,6 +28,7 @@ namespace OpwnWorld.SceneExport
         readonly Dictionary<long, int> textureIds = new Dictionary<long, int>();
         readonly List<Dictionary<string, object>> textures = new List<Dictionary<string, object>>();
         long textureBytes;
+        readonly List<long> textureSizes = new List<long>();
 
         public Exporter(string outDir) { this.outDir = outDir; Directory.CreateDirectory(outDir); }
 
@@ -41,8 +42,15 @@ namespace OpwnWorld.SceneExport
             var problems = new SortedDictionary<string, int>();
             var meshesSeen = new HashSet<int>();
             var checkedMeshes = new HashSet<int>();
-            int renderers = 0, textCount = 0;
-            long tris = 0;
+            int renderers = 0, textCount = 0, drawCalls = 0, shadowDraws = 0;
+            long tris = 0, shadowTris = 0;
+            // What a phone would draw around the spawn point (portrait 9:18 view, default and widest zoom).
+            var focus = extra != null && extra.TryGetValue("spawn", out var sp) && sp is float[] spa && spa.Length >= 2 ? new Vector3(spa[0], 0f, spa[1]) : (Vector3?)null;
+            var views = new[] { new ViewCount { size = 9f }, new ViewCount { size = 16f } };
+            // Geometry that exists but is not drawn now (closed interiors, night overlays): costs memory and build time.
+            long hiddenTris = 0, meshBytes = 0;
+            var hiddenMeshes = new HashSet<int>();
+            var sceneTextures = new HashSet<int>();
 
             foreach (var root in roots)
             {
@@ -72,7 +80,12 @@ namespace OpwnWorld.SceneExport
                     var mesh = skinned != null ? skinned.sharedMesh : mf != null ? mf.sharedMesh : null;
                     if (mesh == null || mesh.vertexCount == 0) continue;
                     renderers++;
-                    meshesSeen.Add(mesh.GetInstanceID());
+                    if (meshesSeen.Add(mesh.GetInstanceID())) meshBytes += MeshBytes(mesh);
+                    int subCount = 0;
+                    long rendererTris = 0;
+                    foreach (var sub in mesh.RawSubMeshes) if (sub.Length > 0) { subCount++; rendererTris += sub.Length / 3; }
+                    drawCalls += subCount;
+                    if (r.shadowCastingMode != ShadowCastingMode.Off) { shadowDraws += subCount; shadowTris += rendererTris; }
                     if (checkedMeshes.Add(mesh.GetInstanceID())) CheckMesh(mesh, problems);
 
                     var l2w = r.transform.localToWorldMatrix;
@@ -106,6 +119,12 @@ namespace OpwnWorld.SceneExport
                         }
                         verts = sv; norms = sn; l2w = Matrix4x4.identity;
                     }
+                    if (focus.HasValue)
+                    {
+                        Vector3 bmin = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), bmax = -bmin;
+                        for (int i = 0; i < verts.Length; i++) { var wp = l2w.MultiplyPoint3x4(verts[i]); bmin = Vector3.Min(bmin, wp); bmax = Vector3.Max(bmax, wp); }
+                        foreach (var v in views) v.Add(focus.Value, bmin, bmax, rendererTris, subCount);
+                    }
                     bool flip = l2w.Determinant3x3 < 0f;
                     var normalMat = l2w.inverse.transpose;
                     var mats = r.sharedMaterials;
@@ -120,6 +139,8 @@ namespace OpwnWorld.SceneExport
                         if (mesh.RawColors != null && material.shader.name == "Universal Render Pipeline/Lit")
                             Bump(problems, "vertex colours on a URP/Lit material are ignored by the shader (mesh '" + mesh.name + "')");
                         int matId = MaterialId(material, r.block);
+                        if (materials[matId].TryGetValue("tex", out var texRef)) sceneTextures.Add((int)texRef);
+                        if (materials[matId].TryGetValue("bump", out var bumpRef)) sceneTextures.Add((int)bumpRef);
                         bool cast = r.shadowCastingMode != ShadowCastingMode.Off;
                         string key = matId + (cast ? "c" : "-") + (r.receiveShadows ? "r" : "-");
                         if (!batches.TryGetValue(key, out var batch)) { batch = new Batch { material = matId, cast = cast, receive = r.receiveShadows }; batches[key] = batch; }
@@ -150,6 +171,16 @@ namespace OpwnWorld.SceneExport
                             return o;
                         }
                     }
+                }
+
+                foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    var hr = f.GetComponent<MeshRenderer>();
+                    if (hr == null || f.sharedMesh == null || f.GetComponent<TextMesh>() != null) continue;
+                    if (hr.enabled && !hr.forceRenderingOff && f.gameObject.activeInHierarchy) continue;
+                    if (!hiddenMeshes.Add(f.sharedMesh.GetInstanceID()) || meshesSeen.Contains(f.sharedMesh.GetInstanceID())) continue;
+                    foreach (var sub in f.sharedMesh.RawSubMeshes) hiddenTris += sub.Length / 3;
+                    meshBytes += MeshBytes(f.sharedMesh);
                 }
 
                 foreach (var l in root.GetComponentsInChildren<Light>(false))
@@ -187,7 +218,12 @@ namespace OpwnWorld.SceneExport
                 ["triangles"] = tris, ["renderers"] = renderers, ["uniqueMeshes"] = meshesSeen.Count, ["batches"] = batchList.Count,
                 ["materials"] = materials.Count, ["textures"] = textures.Count, ["textureBytes"] = textureBytes, ["texts"] = textCount, ["lights"] = lights.Count,
                 ["trianglesByCategory"] = triByCategory, ["problems"] = problems,
+                ["drawCalls"] = drawCalls, ["shadowDrawCalls"] = shadowDraws, ["shadowTriangles"] = shadowTris,
+                ["hiddenTriangles"] = hiddenTris, ["meshBytes"] = meshBytes,
+                ["sceneTextures"] = sceneTextures.Count, ["sceneTextureBytes"] = SumSizes(sceneTextures),
             };
+            if (focus.HasValue)
+                foreach (var v in views) { stats["viewTriangles" + v.size] = v.tris; stats["viewDrawCalls" + v.size] = v.draws; }
             var scene = new Dictionary<string, object>
             {
                 ["name"] = sceneName, ["bin"] = binName, ["materials"] = materials, ["textures"] = textures, ["batches"] = batchList,
@@ -196,6 +232,46 @@ namespace OpwnWorld.SceneExport
             if (extra != null) foreach (var kv in extra) scene[kv.Key] = kv.Value;
             File.WriteAllText(System.IO.Path.Combine(outDir, sceneName + ".json"), JsonSerializer.Serialize(scene));
             return stats;
+        }
+
+        /// <summary>Renderers whose bounds touch an orthographic portrait view (pitch 50, yaw 45) around a ground point.</summary>
+        sealed class ViewCount
+        {
+            public float size;
+            public long tris;
+            public int draws;
+            static readonly Vector3 Right = Quaternion.Euler(50f, 45f, 0f) * Vector3.right, Up = Quaternion.Euler(50f, 45f, 0f) * Vector3.up;
+
+            public void Add(Vector3 focus, Vector3 min, Vector3 max, long t, int d)
+            {
+                float halfH = size, halfW = size * 0.5f;
+                float rMin = float.MaxValue, rMax = float.MinValue, uMin = float.MaxValue, uMax = float.MinValue;
+                for (int c = 0; c < 8; c++)
+                {
+                    var p = new Vector3((c & 1) != 0 ? max.x : min.x, (c & 2) != 0 ? max.y : min.y, (c & 4) != 0 ? max.z : min.z) - focus;
+                    float r = Vector3.Dot(p, Right), u = Vector3.Dot(p, Up);
+                    rMin = Math.Min(rMin, r); rMax = Math.Max(rMax, r); uMin = Math.Min(uMin, u); uMax = Math.Max(uMax, u);
+                }
+                if (rMax < -halfW || rMin > halfW || uMax < -halfH || uMin > halfH) return;
+                tris += t;
+                draws += d;
+            }
+        }
+
+        long SumSizes(HashSet<int> ids)
+        {
+            long sum = 0;
+            foreach (int id in ids) sum += textureSizes[id];
+            return sum;
+        }
+
+        /// <summary>GPU size of a mesh as Unity lays it out here: position, normal and uv (plus skin weights), 16- or 32-bit indices.</summary>
+        static long MeshBytes(Mesh mesh)
+        {
+            long stride = 12 + (mesh.RawNormals != null ? 12 : 0) + (mesh.RawUv != null ? 8 : 0) + (mesh.RawColors != null ? 16 : 0) + (mesh.RawBoneWeights != null ? 32 : 0);
+            long indices = 0;
+            foreach (var sub in mesh.RawSubMeshes) indices += sub.Length;
+            return mesh.vertexCount * stride + indices * (mesh.indexFormat == IndexFormat.UInt32 ? 4 : 2);
         }
 
         static long[] WriteFloats(BinaryWriter bin, List<float> data)
@@ -285,7 +361,9 @@ namespace OpwnWorld.SceneExport
             textureIds[key] = id;
             string file = "tex_" + id + ".png";
             File.WriteAllBytes(System.IO.Path.Combine(outDir, file), Png.Encode(t.width, t.height, t.pixels));
-            textureBytes += (long)t.width * t.height * 4 * (t.mipChain ? 4 : 3) / 3;
+            long bytes = (long)t.width * t.height * 4 * (t.mipChain ? 4 : 3) / 3;
+            textureBytes += bytes;
+            textureSizes.Add(bytes);
             textures.Add(new Dictionary<string, object>
             {
                 ["name"] = t.name, ["file"] = file, ["w"] = t.width, ["h"] = t.height, ["wrap"] = t.wrapMode.ToString(), ["filter"] = t.filterMode.ToString(),

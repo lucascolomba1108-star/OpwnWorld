@@ -122,8 +122,12 @@ namespace OpwnWorld.Game
         public static readonly Color LampGlassOn = Hex("#FFE27A");
 
         /// <summary>Turns every lantern glass bright (and optionally enables the point lights) or back to its day look.</summary>
+        /// <summary>Last state given to <see cref="SetLampsLit"/> (lanterns built later follow it).</summary>
+        public static bool LampsLit { get; private set; }
+
         public static void SetLampsLit(bool lit, bool enableLights = false)
         {
+            LampsLit = lit;
             var material = OutdoorMaterials.For(OutdoorSurface.Lamp, lit ? LampGlassOn : LampGlassOff);
             for (int i = Lamps.Count - 1; i >= 0; i--)
             {

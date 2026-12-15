@@ -116,6 +116,27 @@ cd tools/SceneExport && TRAFFIC_SIM=1 dotnet run -c Release -- ../Preview3D/out/
 A prévia mostra a geometria, as cores e as texturas geradas pelo código do jogo, mas a iluminação é a do
 three.js, não a do URP. Serve para revisar formas e proporções, não o resultado final de render.
 
+### Qualidade gráfica, mundo por pedaços e painel de desempenho
+
+O mundo é construído em pedaços de 28 x 28 m e só existe em 3D perto da câmera: os pedaços próximos são montados
+aos poucos (alguns milissegundos por quadro), os distantes são destruídos com suas malhas. Pessoas, carros e o
+balanço das árvores também só existem/animam perto do jogador. O interior de um prédio só é montado na primeira
+vez que ele é aberto.
+
+Há três níveis de qualidade, escolhidos sozinhos na abertura pela memória, processador e GPU do aparelho (e
+salvos se o jogador escolher outro): **Baixa** (sem sombras nem MSAA, 30 fps, escala de render 0,8, cores lisas sem
+texturas de superfície, sem tufos de grama, raio do mundo menor, personagens simplificados, zoom máximo menor),
+**Média** e **Alta** (o visual completo). O painel de desempenho fica desligado; abre com **três dedos na tela** (ou
+F3 no teclado) e mostra FPS, tempo de quadro, draw calls, triângulos e memória (quando o build expõe esses
+contadores), o nível atual e um botão para trocar de nível. É a única fonte de números reais de um aparelho.
+
+Para medir cada nível sem o Unity, a exportação aceita `QUALITY=low|medium|high` (padrão: high). `CHUNKS=1` lista os
+triângulos de cada pedaço; as cenas `*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido:
+
+```bash
+cd tools/SceneExport && QUALITY=low CHUNKS=1 dotnet run -c Release -- ../Preview3D/out/scene
+```
+
 ## Dependências
 
 | Dependência | Versão | Para quê |

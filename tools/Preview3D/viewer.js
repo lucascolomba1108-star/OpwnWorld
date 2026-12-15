@@ -97,6 +97,9 @@
     }
     if (m.transparent) { mat.transparent = true; mat.opacity = m.color[3]; mat.depthWrite = false; }
     if (m.alphaClip >= 0) mat.alphaTest = m.alphaClip;
+    // URP's shadow caster pass culls with the material's own cull mode, so the faces drawn are the faces that cast
+    // (three.js would cast from the opposite side by default).
+    mat.shadowSide = side;
     mat.name = m.name;
     return mat;
   });

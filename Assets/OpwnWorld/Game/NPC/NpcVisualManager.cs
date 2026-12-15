@@ -121,6 +121,12 @@ namespace OpwnWorld.Game
                 string place = c.alive ? sim.npcs.PlaceAt(c, now) : null;
                 bool onMap = place != null && map.IsOnMap(place);
                 avatars.TryGetValue(c.id, out var a);
+                // Streamed world: only people around the player get an avatar; far ones are dropped at once.
+                if (onMap && game.World != null && !game.World.IsNearPlace(place, GraphicsQuality.PeopleRadius))
+                {
+                    if (a != null) { Remove(a); avatars.Remove(c.id); }
+                    continue;
+                }
                 if (!onMap)
                 {
                     if (a == null || a.leaving) continue;

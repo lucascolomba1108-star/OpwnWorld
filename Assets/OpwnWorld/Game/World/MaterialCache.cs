@@ -34,6 +34,7 @@ namespace OpwnWorld.Game
         static readonly Dictionary<int, Material> Transparent = new Dictionary<int, Material>();
         static readonly Dictionary<Material, Info> Infos = new Dictionary<Material, Info>();
         static readonly List<Texture2D> Textures = new List<Texture2D>();
+        static readonly Dictionary<SurfaceKind, Texture2D> SharedTextures = new Dictionary<SurfaceKind, Texture2D>();
         static Material baseMaterial;
         static Shader baseShader;
         static Material blobShadow, contactShadow;
@@ -152,15 +153,21 @@ namespace OpwnWorld.Game
         /// </summary>
         public static Material Get(Color color, SurfaceKind kind)
         {
-            if (kind == SurfaceKind.Flat) return Get(color);
+            if (kind == SurfaceKind.Flat || !GraphicsQuality.SurfaceTextures) return Get(color);
             long key = ((long)kind << 32) | (uint)Key(color);
             if (Textured.TryGetValue(key, out var m) && m != null) return m;
-            Texture2D texture = null;
-            try { texture = ProcTextures.Create(kind, color); }
-            catch (System.Exception e) { Debug.LogWarning("[OpwnWorld] Textura procedural indisponível (" + kind + "): " + e.Message); }
-            if (texture == null) return Get(color);
-            Textures.Add(texture);
-            m = NewLit("Opwn_" + kind + "_" + HexName(color), Color.white, texture);
+            // One texture per kind, shared by every color of that kind: the material color carries the tint. Districts
+            // use a few hundred kind/color pairs, so this keeps texture memory flat however many colors are used.
+            if (!SharedTextures.TryGetValue(kind, out var texture) || texture == null)
+            {
+                texture = null;
+                try { texture = ProcTextures.CreateShared(kind); }
+                catch (System.Exception e) { Debug.LogWarning("[OpwnWorld] Textura procedural indisponível (" + kind + "): " + e.Message); }
+                if (texture == null) return Get(color);
+                SharedTextures[kind] = texture;
+                Textures.Add(texture);
+            }
+            m = NewLit("Opwn_" + kind + "_" + HexName(color), ProcTextures.Tint(kind, color), texture);
             Textured[key] = m;
             Infos[m] = new Info { color = color, kind = kind };
             return m;
@@ -298,6 +305,7 @@ namespace OpwnWorld.Game
             Transparent.Clear();
             Infos.Clear();
             Textures.Clear();
+            SharedTextures.Clear();
             if (blobShadow != null) Object.Destroy(blobShadow);
             if (contactShadow != null) Object.Destroy(contactShadow);
             blobShadow = null;

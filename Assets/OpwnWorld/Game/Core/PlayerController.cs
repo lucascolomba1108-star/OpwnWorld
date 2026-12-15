@@ -89,7 +89,7 @@ namespace OpwnWorld.Game
             }
             else mover.Stop();
             currentBuilding = null;
-            if (game.World.buildings.TryGetValue(placeId, out var building))
+            if (game.World.TryGetBuilding(placeId, out var building))
             {
                 building.SetCutaway(true, true);
                 currentBuilding = building;
@@ -116,7 +116,7 @@ namespace OpwnWorld.Game
             meta.locationPlaceId = place;
             // Entering a building lowers its camera-facing walls and roof; leaving restores them.
             BuildingView building = null;
-            if (place != "" && sim.world.Building(place) != null) game.World.buildings.TryGetValue(place, out building);
+            if (place != "" && sim.world.Building(place) != null) game.World.TryGetBuilding(place, out building);
             if (building != currentBuilding)
             {
                 if (currentBuilding != null) currentBuilding.SetCutaway(false);

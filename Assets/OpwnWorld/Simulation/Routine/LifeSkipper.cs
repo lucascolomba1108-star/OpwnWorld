@@ -35,6 +35,7 @@ namespace OpwnWorld.Sim
         Dictionary<string, float> attrStart;
         string jobStart, eduStart;
         int importantSeen;
+        float homeStart;
         public SkipSummary Summary { get; private set; }
         public bool Running { get; private set; }
 
@@ -90,6 +91,7 @@ namespace OpwnWorld.Sim
             sim.economy.playerIncome = 0;
             sim.economy.playerExpense = 0;
             importantSeen = 0;
+            homeStart = HouseholdSystem.Tidy(sim.household.OfPlayer() ?? new UpkeepState());
             sim.OnLog += Collect;
             Running = true;
         }
@@ -153,6 +155,9 @@ namespace OpwnWorld.Sim
             string job = sim.career.Title(p), edu = sim.education.Describe(p);
             if (job != jobStart) s.changes.Add("Trabalho: " + jobStart + " → " + job);
             if (edu != eduStart) s.changes.Add("Estudos: " + eduStart + " → " + edu);
+            var home = sim.household.OfPlayer();
+            if (home != null && Math.Abs(HouseholdSystem.Tidy(home) - homeStart) >= 8f)
+                s.changes.Add("Arrumação da casa: " + homeStart.ToString("0") + " → " + HouseholdSystem.Tidy(home).ToString("0"));
             foreach (var k in Attributes.Keys)
             {
                 float d = p.attr.Get(k) - attrStart[k];

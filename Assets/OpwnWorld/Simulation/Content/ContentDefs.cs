@@ -40,6 +40,15 @@ namespace OpwnWorld.Sim
         public Dictionary<string, float> gains = new Dictionary<string, float>();   // per hour: attribute key or skill id
         public List<EffectDef> effects = new List<EffectDef>();                     // once, on completion
         public int openFrom = -1, openTo = -1; // hours; -1 = any time
+
+        // Household routines (all optional: an entry without them behaves exactly as before).
+        public string category = "";           // area of life, groups the options of a place (see ActivityCategories)
+        public string frequency = "";          // several_daily | daily | weekly | monthly | yearly | occasional (documentation and agenda hints)
+        public List<string> bundle = new List<string>();   // not empty: this entry is a bundle that runs these activities in order
+        public Dictionary<string, float> household = new Dictionary<string, float>();   // upkeep meter -> change on completion (see HouseholdSystem.Meters)
+        public string autopilotFor = "";       // upkeep meter this activity looks after when the autopilot handles the chore
+
+        public bool IsBundle => bundle.Count > 0;
     }
 
     public class JobSlotDef

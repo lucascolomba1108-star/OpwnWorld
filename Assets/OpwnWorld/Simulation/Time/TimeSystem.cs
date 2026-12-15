@@ -38,6 +38,7 @@ namespace OpwnWorld.Sim
             if (GameCalendar.DayOfMonth(newDay) == 1) MonthStarted(newDay);
             if (GameCalendar.Weekday(newDay) == 0) sim.relationships.WeekTick(newDay);
             sim.npcs.DayStart(newDay);
+            sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
             sim.events.DailyRoll(newDay);

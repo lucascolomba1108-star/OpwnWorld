@@ -83,6 +83,7 @@ revisar em diff e de editar por qualquer ferramenta. A serialização usa um lei
 | Navigation | `NavGrid` | A* em grade com custos (calçada mais barata que rua) |
 | SaveSystem | `SaveSystem` | Serialização do estado, versão do save, resumo do slot |
 | UI | `UiPage` | Modelo de página (cabeçalho, linha, botão) independente de motor |
+| Household | `HouseholdSystem`, `UpkeepState`, `ActivityCategories` | Manutenção do lar: oito medidores (limpeza, roupa, louça, lixo, suprimentos, papéis, reparos, plantas e bichos), consequências do descuido, piloto automático das tarefas e pacotes de rotina. Catálogo completo em `Docs/ROTINAS.md` |
 
 ### Separação pedida na especificação
 

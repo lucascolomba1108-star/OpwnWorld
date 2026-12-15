@@ -155,5 +155,6 @@ namespace OpwnWorld.Sim
         public DialogueState dialogue = new DialogueState();   // what NPCs remember from conversations
         public NpcWorldState npcWorld = new NpcWorldState();
         public List<LogEntry> log = new List<LogEntry>();
+        public List<UpkeepState> upkeep = new List<UpkeepState>();   // household chores (see Simulation/Household)
     }
 }

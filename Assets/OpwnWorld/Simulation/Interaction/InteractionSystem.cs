@@ -96,6 +96,7 @@ namespace OpwnWorld.Sim
             if (t.kind == TargetKind.Npc) return;
             string type = TypeId(t.placeId);
             if (type == "home" && !PlayerLivesAt(t.placeId)) return;
+            var found = new List<KeyValuePair<ActivityDef, InteractionOption>>();
             foreach (var a in sim.content.activityList)
             {
                 bool offered;
@@ -115,13 +116,46 @@ namespace OpwnWorld.Sim
                 bool ok = sim.activities.CanPerform(act, out string reason, t.placeId);
                 string detail = GameCalendar.FormatDuration(sim.activities.ManualMinutes(act));
                 if (act.cost > 0) detail += " · " + GameCalendar.Money(sim.economy.Price(act.cost));
-                into.Add(new InteractionOption
+                found.Add(new KeyValuePair<ActivityDef, InteractionOption>(act, new InteractionOption
                 {
                     id = "act:" + act.id, label = act.name, detail = ok ? detail : reason, enabled = ok,
                     progressVerb = act.verb != "" ? act.verb : act.name,
                     execute = () => sim.activities.PerformManual(act, t.placeId)
+                }));
+            }
+            AddGrouped(t, found, into);
+        }
+
+        /// <summary>
+        /// A home offers dozens of chores: on a place they are folded into one entry per area of life (bundles stay on top),
+        /// on an object the short list is shown as it is.
+        /// </summary>
+        static void AddGrouped(InteractionTarget t, List<KeyValuePair<ActivityDef, InteractionOption>> found, List<InteractionOption> into)
+        {
+            if (t.kind == TargetKind.Object || found.Count <= 8)
+            {
+                foreach (var kv in found) into.Add(kv.Value);
+                return;
+            }
+            // The core actions (no frequency in the data: sleep, eat, shower, rest...) and the bundles always stay on top.
+            foreach (var kv in found) if (kv.Key.IsBundle || kv.Key.frequency == "") into.Add(kv.Value);
+            foreach (string cat in ActivityCategories.Order)
+            {
+                var members = new List<InteractionOption>();
+                foreach (var kv in found) if (!kv.Key.IsBundle && kv.Key.frequency != "" && kv.Key.category == cat) members.Add(kv.Value);
+                if (members.Count == 0) continue;
+                if (members.Count == 1) { into.Add(members[0]); continue; }
+                int usable = 0;
+                foreach (var m in members) if (m.enabled) usable++;
+                var list = members;
+                into.Add(new InteractionOption
+                {
+                    id = "cat:" + cat, label = ActivityCategories.Name(cat), detail = usable + " de " + members.Count + " disponíveis",
+                    enabled = usable > 0, children = () => list
                 });
             }
+            foreach (var kv in found)
+                if (!kv.Key.IsBundle && kv.Key.frequency != "" && !ActivityCategories.Known(kv.Key.category)) into.Add(kv.Value);
         }
     }
 
@@ -334,6 +368,17 @@ namespace OpwnWorld.Sim
             var place = sim.content.places[t.placeId];
             if (PlayerLivesAt(t.placeId))
             {
+                into.Add(new InteractionOption
+                {
+                    id = "house_state", label = "Estado da casa", detail = "Limpeza, roupa, louça, lixo, papéis...",
+                    children = () =>
+                    {
+                        var list = new List<InteractionOption>();
+                        foreach (var kv in sim.household.Status())
+                            list.Add(InteractionOption.Disabled(HouseholdSystem.Label(kv.Key), HouseholdSystem.Describe(kv.Value) + " (" + kv.Value.ToString("0") + ")"));
+                        return list;
+                    }
+                });
                 if (sim.PlayerIsDependent && sim.PlayerAge >= 14)
                     into.Add(new InteractionOption
                     {

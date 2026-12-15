@@ -38,6 +38,7 @@ namespace OpwnWorld.Sim
         public readonly WorldMap world;
         public readonly TravelSystem travel;
         public readonly DialogueSystem dialogue;
+        public readonly HouseholdSystem household;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -79,6 +80,7 @@ namespace OpwnWorld.Sim
             world = new WorldMap(content.world, state.meta.districtId);
             travel = new TravelSystem(this);
             dialogue = new DialogueSystem(this);
+            household = new HouseholdSystem(this);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

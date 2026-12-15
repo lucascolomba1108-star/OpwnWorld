@@ -139,6 +139,8 @@ namespace OpwnWorld.Sim
 
             // Free time is spent around home: coming back from another district is a bus ride too.
             sim.travel.Commute(sim.housing.PlayerHome, blockEnd);
+            // Chores first, as far as discipline and the time left allow (the night belongs to sleep).
+            if (period != DayPeriod.Night) sim.household.Autopilot(blockEnd);
             int remaining = (int)(blockEnd - sim.Now);
             if (remaining <= 0) return;
             var act = sim.activities.Get(GetSlot(GameCalendar.Weekday(day), period)) ?? rest;

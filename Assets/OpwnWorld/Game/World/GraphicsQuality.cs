@@ -25,6 +25,8 @@ namespace OpwnWorld.Game
         public static float StreamRadius = 62f;
         /// <summary>Distance within which people are shown and cars drive.</summary>
         public static float PeopleRadius = 40f;
+        /// <summary>Most neighbours shown at once around the player (people the player knows are always shown).</summary>
+        public static int MaxPeople = 36;
         /// <summary>Most cars driving at once around the player.</summary>
         public static int MaxCars = 14;
         /// <summary>Cheapest character detail allowed (0 = full, 1 = medium, 2 = cheap).</summary>
@@ -54,19 +56,19 @@ namespace OpwnWorld.Game
             {
                 case QualityTier.Low:
                     SurfaceTextures = false; GroundScatter = false; ScatterDensity = 0.5f;
-                    StreamRadius = 36f; PeopleRadius = 26f; MaxCars = 4; MinCharacterDetail = 2; AmbientMotion = false;
+                    StreamRadius = 36f; PeopleRadius = 26f; MaxPeople = 12; MaxCars = 4; MinCharacterDetail = 2; AmbientMotion = false;
                     Shadows = false; ShadowResolution = 512; ShadowDistance = 0f; Msaa = 1; RenderScale = 0.8f; TargetFrameRate = 30;
                     MaxZoom = 11f; BuildBudgetMs = 4f;
                     break;
                 case QualityTier.Medium:
                     SurfaceTextures = true; GroundScatter = true; ScatterDensity = 0.6f;
-                    StreamRadius = 48f; PeopleRadius = 32f; MaxCars = 8; MinCharacterDetail = 1; AmbientMotion = true;
+                    StreamRadius = 48f; PeopleRadius = 32f; MaxPeople = 22; MaxCars = 8; MinCharacterDetail = 1; AmbientMotion = true;
                     Shadows = true; ShadowResolution = 1024; ShadowDistance = 40f; Msaa = 1; RenderScale = 0.9f; TargetFrameRate = 30;
                     MaxZoom = 13f; BuildBudgetMs = 5f;
                     break;
                 default:
                     SurfaceTextures = true; GroundScatter = true; ScatterDensity = 1f;
-                    StreamRadius = 62f; PeopleRadius = 40f; MaxCars = 14; MinCharacterDetail = 0; AmbientMotion = true;
+                    StreamRadius = 62f; PeopleRadius = 40f; MaxPeople = 36; MaxCars = 14; MinCharacterDetail = 0; AmbientMotion = true;
                     Shadows = true; ShadowResolution = 2048; ShadowDistance = 60f; Msaa = 2; RenderScale = 1f; TargetFrameRate = 60;
                     MaxZoom = 16f; BuildBudgetMs = 6f;
                     break;

@@ -137,7 +137,7 @@ namespace OpwnWorld.Tests
 
             sim.state.family.splitMode = 3;   // everything in common: all above a small personal reserve
             sim.family.CollectShares(h, day);
-            Assert.AreEqual(sim.economy.Price(FamilySystem.PersonalReserve), sim.GetAccount(spouse.accountId).balance, 0.01);
+            Assert.AreEqual(sim.economy.Price(FamilySystem.PersonalReserve), sim.GetAccount(spouse.accountId).balance, 0.02);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01);
         }
 

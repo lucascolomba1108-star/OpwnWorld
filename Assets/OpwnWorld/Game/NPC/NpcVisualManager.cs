@@ -144,6 +144,9 @@ namespace OpwnWorld.Game
                 }
                 if (a == null)
                 {
+                    // A crowded square does not need everybody drawn: strangers beyond the limit stay out of sight
+                    // until somebody leaves. Family, friends and whoever the player is dealing with always appear.
+                    if (avatars.Count >= GraphicsQuality.MaxPeople && c.id != engagedNpc && sim.Player.GetRelationship(c.id) == null) continue;
                     a = Create(c);
                     avatars[c.id] = a;
                     var start = instant ? Spot(c, place, slot, night) : map.Outside(place);

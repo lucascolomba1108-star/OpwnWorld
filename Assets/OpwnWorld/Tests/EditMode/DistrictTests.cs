@@ -703,17 +703,24 @@ namespace OpwnWorld.Tests
             Assert.That(GameCalendar.MinuteOfDay(sim.Now) / 60, Is.InRange(10, 15), "the test runs while everything is open");
             double total = sim.economy.TotalMoney();
 
+            int hiring = 0;
             foreach (var id in CentroBusinesses)
             {
                 Assert.IsNotNull(sim.BusinessAt(id), id + " is a business");
                 Assert.IsTrue(sim.interactions.IsOpen(id), id + " is open");
                 var target = InteractionTarget.Place(id);
                 Assert.IsFalse(string.IsNullOrEmpty(sim.interactions.Title(target)));
-                Assert.IsNotNull(Option(sim, id, "jobs"), id + ": job search");
+                // The city is fully lived in: a place whose posts are all taken has no job to offer.
+                if (sim.business.Vacancies(sim.BusinessAt(id)) > 0)
+                {
+                    Assert.IsNotNull(Option(sim, id, "jobs"), id + ": job search");
+                    hiring++;
+                }
                 foreach (var o in sim.world.ObjectsIn(id))
                     Assert.IsNotNull(sim.interactions.GetOptions(InteractionTarget.Object(o.placeId, o.type, o.owner ?? "")));
                 Assert.Greater(sim.world.ObjectsIn(id).FindAll(o => o.work).Count, 0, id + " has a work station for its staff");
             }
+            Assert.Greater(hiring, CentroBusinesses.Length / 2, "most downtown places are hiring");
 
             // Job search lists real openings (a child is not eligible yet, but sees them).
             var openings = Option(sim, "banco", "jobs").children();

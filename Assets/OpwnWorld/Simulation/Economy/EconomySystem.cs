@@ -74,7 +74,8 @@ namespace OpwnWorld.Sim
             }
             if (a.ownerKind != "character" && a.ownerKind != "household") return;
             a.statement.Add(new Txn { day = sim.Today, amount = amount, memo = memo });
-            if (a.statement.Count > 40) a.statement.RemoveAt(0);
+            // The player reads the statement in the bank app; for everybody else the last few lines are enough.
+            if (a.statement.Count > (isPlayer ? 40 : 12)) a.statement.RemoveAt(0);
         }
 
         public double TotalMoney()

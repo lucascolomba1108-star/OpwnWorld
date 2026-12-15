@@ -16,7 +16,8 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         public NpcSystem(Simulation sim) { this.sim = sim; }
 
-        public const int MaxPopulation = 130;
+        /// <summary>Ceiling for births and newcomers. The founding population is what the homes hold (about 650 people).</summary>
+        public const int MaxPopulation = 1000;
 
         // ------------------------------------------------------------------ abstract life simulation
 
@@ -49,6 +50,10 @@ namespace OpwnWorld.Sim
             Illnesses(day);
             HouseholdTick(day);
             Newcomers(day);
+            RefillHomes(day);
+            KeepCompany(day);
+            KeepStaffed(day);
+            LetGo(day);
         }
 
         /// <summary>Courses whose weekly fee could not be paid this season: they do not progress.</summary>
@@ -174,14 +179,9 @@ namespace OpwnWorld.Sim
         string EmptyHome()
         {
             string playerHome = sim.housing.PlayerHome;
+            var taken = OccupiedHomes();
             foreach (var place in sim.content.placeList)
-            {
-                if (place.type != "home" || place.offMap || place.rentable || place.id == playerHome) continue;
-                bool alive = false;
-                foreach (var h in sim.state.households)
-                    if (h.homePlaceId == place.id && AnyoneAlive(h)) { alive = true; break; }
-                if (!alive) return place.id;
-            }
+                if (IsFamilyHome(place) && place.id != playerHome && !taken.Contains(place.id)) return place.id;
             return null;
         }
 
@@ -206,38 +206,61 @@ namespace OpwnWorld.Sim
                 int a = c.AgeYears(day);
                 if (a >= 18 && a < 65) workers++;
             }
-            if (living >= MaxPopulation || (living >= target && workers >= target / 2)) return;
-
-            MoveIn(EmptyHome() ?? ElsewhereHome(), day, false);
-        }
-
-        /// <summary>
-        /// The houses of the city that have no family written for them get one when a new life begins, so every
-        /// neighbourhood is lived in from day one. Three in four are settled; the rest fill up over the years.
-        /// </summary>
-        public void SettleEmptyHomes(long day)
-        {
-            int living = Living();
-            var empty = new List<PlaceDef>();
-            foreach (var place in sim.content.placeList)
+            // Half the town, at least, is of working age: that is what keeps the shops open.
+            int missing = Math.Max(target - living, (target / 2 - workers) * 2);
+            if (living >= MaxPopulation || missing <= 0) return;
+            int households = Math.Max(1, Math.Min(6, missing / 6));
+            for (int i = 0; i < households && living < MaxPopulation - 4; i++)
             {
-                if (place.type != "home" || place.offMap || place.rentable || !place.generated) continue;
-                bool taken = false;
-                foreach (var h in sim.state.households) if (h.homePlaceId == place.id) { taken = true; break; }
-                if (!taken) empty.Add(place);
-            }
-            // Spread over the whole city: every home has the same chance, sized so the town ends near its limit
-            // (a founding household averages about three people).
-            float chance = empty.Count == 0 ? 0 : Math.Min(0.75f, (MaxPopulation - 6 - living) / 3f / empty.Count);
-            foreach (var place in empty)
-            {
-                if (living >= MaxPopulation - 6) break;
-                if (Rng.Hash01(Rng.StableHash(place.id), 17) >= chance) continue;
                 int before = sim.state.characters.Count;
-                MoveIn(place.id, day, true);
+                MoveIn(EmptyHome() ?? ElsewhereHome(), day, false);
                 living += sim.state.characters.Count - before;
             }
-            sim.state.meta.stats["pop.founders"] = living;
+        }
+
+        long censusDay = -1;
+        int censusLiving, censusChildren;
+
+        /// <summary>Head count of the day (everybody alive, and the under-18s), taken once and reused.</summary>
+        void Census(long day)
+        {
+            if (censusDay == day) return;
+            censusDay = day;
+            censusLiving = censusChildren = 0;
+            foreach (var c in sim.state.characters)
+            {
+                if (!c.alive) continue;
+                censusLiving++;
+                if (c.AgeYears(day) < 18) censusChildren++;
+            }
+        }
+
+        /// <summary>Every week: the family homes where nobody lives any more get new people (a few at a time).</summary>
+        void RefillHomes(long day)
+        {
+            int living = Living();
+            string playerHome = sim.housing.PlayerHome;
+            var taken = OccupiedHomes();
+            int moved = 0;
+            foreach (var place in sim.content.placeList)
+            {
+                if (moved >= 4 || living >= MaxPopulation - 4) break;
+                if (!IsFamilyHome(place) || place.id == playerHome || taken.Contains(place.id)) continue;
+                // People who already live out of town come first; only when there are none does somebody new arrive.
+                var waiting = OutOfTown(2, 6, null);
+                if (waiting != null)
+                {
+                    MoveHousehold(waiting, place);
+                    sim.Log(LogKind.Life, "Gente nova no bairro: a " + waiting.name + " se mudou para a casa que estava vazia.", true);
+                }
+                else
+                {
+                    int before = sim.state.characters.Count;
+                    MoveIn(place.id, day, false);
+                    living += sim.state.characters.Count - before;
+                }
+                moved++;
+            }
         }
 
         int Living()
@@ -247,8 +270,24 @@ namespace OpwnWorld.Sim
             return n;
         }
 
+        /// <summary>The moments of life a household can be in when it arrives.</summary>
+        enum Stage { Young, Family, Mature, Retired, OneParent }
+
+        /// <summary>
+        /// Founders are a whole town (young couples, families, people near retirement, pensioners), so it does not grow
+        /// old all at once; whoever arrives later comes to work.
+        /// </summary>
+        Stage PickStage(bool founding)
+        {
+            float r = sim.Rng.Value();
+            if (!founding) return r < 0.5f ? Stage.Young : (r < 0.88f ? Stage.Family : Stage.OneParent);
+            return r < 0.22f ? Stage.Young : (r < 0.52f ? Stage.Family : (r < 0.72f ? Stage.Mature : (r < 0.9f ? Stage.Retired : Stage.OneParent)));
+        }
+
         /// <summary>A new household moves into a home. Their savings come from the outside economy account.</summary>
-        void MoveIn(string home, long day, bool founding)
+        void MoveIn(string home, long day, bool founding) => MoveIn(home, day, founding, PickStage(founding));
+
+        void MoveIn(string home, long day, bool founding, Stage stage)
         {
             var rng = sim.Rng;
             var pop = sim.content.population;
@@ -259,40 +298,73 @@ namespace OpwnWorld.Sim
             sim.Register(hh);
             sim.economy.TransferUpTo(sim.state.economy.worldAccountId, hh.accountId, sim.economy.Wage(NewcomerSavings), "Economias trazidas na mudança");
 
-            int adults = rng.Chance(0.6f) ? 2 : 1;
-            CharacterState first = null;
+            // Nobody moves in alone: a couple, with or without children, or one parent with a child.
+            int adults = stage == Stage.OneParent ? 1 : 2;
+            int minAge, maxAge, children;
+            switch (stage)
+            {
+                case Stage.Young: minAge = 20; maxAge = 34; children = rng.Chance(0.25f) ? 1 : 0; break;
+                case Stage.Family: minAge = 30; maxAge = 49; children = rng.Chance(0.6f) ? 1 : 2; break;
+                case Stage.Mature: minAge = 50; maxAge = 64; children = rng.Chance(0.2f) ? 1 : 0; break;
+                case Stage.Retired: minAge = 65; maxAge = 78; children = 0; break;
+                default: minAge = 24; maxAge = 49; children = rng.Chance(0.7f) ? 1 : 2; break;
+            }
+            int youngest = 99;
+            CharacterState first = null, second = null;
             for (int i = 0; i < adults; i++)
             {
                 var gender = first == null ? (rng.Chance(0.5f) ? Gender.Female : Gender.Male) : (first.gender == Gender.Female ? Gender.Male : Gender.Female);
-                int age = rng.Range(20, 34);
-                var c = new CharacterState
-                {
-                    id = sim.NewId("npc"), gender = gender,
-                    firstName = rng.Pick(gender == Gender.Female ? pop.femaleNames : pop.maleNames), lastName = last,
-                    birthDay = day - (long)age * GameCalendar.DaysPerYear - rng.Range(0, GameCalendar.DaysPerYear),
-                    householdId = hh.id, homePlaceId = home, accountId = hh.accountId
-                };
-                c.personality.extroversion = rng.Range(0.2f, 0.9f);
-                c.personality.kindness = rng.Range(0.3f, 0.95f);
-                c.personality.ambition = rng.Range(0.2f, 0.9f);
-                c.personality.diligence = rng.Range(0.3f, 0.9f);
-                foreach (var k in Attributes.Keys) c.attr.Set(k, (k == "reputation" ? 35 : 46) + rng.Noise(8));
-                c.education.level = EducationLevel.Medio;
-                if (rng.Chance(0.2f)) { c.education.level = EducationLevel.Superior; GrantCourse(c, "superior"); }
-                else if (rng.Chance(0.4f)) GrantCourse(c, "curso");
-                WorldGenerator.SeedAppearance(c, age);
-                sim.Register(c);
-                hh.memberIds.Add(c.id);
+                int age = first == null ? rng.Range(minAge, maxAge + 1)
+                    : Math.Max(minAge, Math.Min(maxAge, first.AgeYears(day) + rng.Range(-4, 5)));
+                youngest = Math.Min(youngest, age);
+                var c = NewAdult(hh, last, gender, age, day);
                 if (first == null) first = c;
                 else
                 {
+                    second = c;
                     sim.relationships.Link(first, c, RelationKind.Spouse, RelationKind.Spouse, 75);
                     first.partnerId = c.id; c.partnerId = first.id;
                     first.partnerSince = c.partnerSince = day - 2 * GameCalendar.DaysPerYear;
                 }
             }
+            for (int k = 0; k < children; k++)
+            {
+                var mother = first.gender == Gender.Female ? first : second;
+                var father = first.gender == Gender.Male ? first : second;
+                // A child was born when the younger parent was at least 19, and still lives at home (under 18).
+                int oldest = Math.Min(17, youngest - 19);
+                int newest = Math.Max(1, Math.Min(oldest, youngest - 44));
+                CreateChild(mother, father, hh, day, oldest <= newest ? Math.Max(1, oldest) : rng.Range(newest, oldest + 1));
+            }
             if (!place.offMap && !founding)
                 sim.Log(LogKind.Life, "Gente nova no bairro: " + (adults == 2 ? "a " + hh.name + " se mudou" : first.firstName + " " + last + " se mudou") + " para a casa que estava vazia.", true);
+        }
+
+        /// <summary>A grown-up who arrives from outside and joins a household: schooling done, pension if already past 65.</summary>
+        CharacterState NewAdult(HouseholdState hh, string last, Gender gender, int age, long day)
+        {
+            var rng = sim.Rng;
+            var pop = sim.content.population;
+            var c = new CharacterState
+            {
+                id = sim.NewId("npc"), gender = gender,
+                firstName = rng.Pick(gender == Gender.Female ? pop.femaleNames : pop.maleNames), lastName = last,
+                birthDay = day - (long)age * GameCalendar.DaysPerYear - rng.Range(0, GameCalendar.DaysPerYear),
+                householdId = hh.id, homePlaceId = hh.homePlaceId, accountId = hh.accountId
+            };
+            c.personality.extroversion = rng.Range(0.2f, 0.9f);
+            c.personality.kindness = rng.Range(0.3f, 0.95f);
+            c.personality.ambition = rng.Range(0.2f, 0.9f);
+            c.personality.diligence = rng.Range(0.3f, 0.9f);
+            foreach (var k in Attributes.Keys) c.attr.Set(k, (k == "reputation" ? 35 : 46) + rng.Noise(8));
+            c.education.level = EducationLevel.Medio;
+            if (rng.Chance(0.2f)) { c.education.level = EducationLevel.Superior; GrantCourse(c, "superior"); }
+            else if (rng.Chance(0.4f)) GrantCourse(c, "curso");
+            if (age >= 65) c.retired = true;
+            WorldGenerator.SeedAppearance(c, age);
+            sim.Register(c);
+            hh.memberIds.Add(c.id);
+            return c;
         }
 
         string GrantCourse(CharacterState c, string kind)
@@ -405,11 +477,16 @@ namespace OpwnWorld.Sim
             else if (rel.kind == RelationKind.Spouse && c.gender == Gender.Female && age <= 40)
             {
                 // Fewer babies when the neighbourhood is already full, more when it has been emptying.
-                int living = LivingCount();
-                float room = MathUtil.Clamp((PopulationTarget + 8 - living) / 10f, 0.1f, 1f);
-                if (living >= MaxPopulation || !rng.Chance((wantsFamily ? 0.016f : 0.006f) * room)) return;
+                Census(day);
+                // Babies keep the town young: about one resident in five is a child. Fewer are born when the streets
+                // are full of children or the town has outgrown its homes, more when it has been ageing.
+                int target = PopulationTarget;
+                float wanted = target * 0.22f;
+                float room = MathUtil.Clamp((wanted + 4 - censusChildren) / Math.Max(4f, wanted * 0.25f), 0.1f, 1f);
+                if (censusLiving > target * 1.2f) room = 0.1f;
+                if (censusLiving >= MaxPopulation || !rng.Chance((wantsFamily ? 0.016f : 0.006f) * room)) return;
                 var h = sim.HouseholdOf(c);
-                if (h != null && LivingMembers(h) < 5) Birth(c, partner, h, day);
+                if (h != null && LivingMembers(h) < 5) { Birth(c, partner, h, day); censusLiving++; censusChildren++; }
             }
         }
 

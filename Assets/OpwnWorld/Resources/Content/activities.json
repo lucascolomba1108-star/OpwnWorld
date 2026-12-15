@@ -14,7 +14,8 @@
    "needs": {
     "energy": 12,
     "stress": -1.2
-   }
+   },
+   "category": "sono"
   },
   {
    "id": "nap",
@@ -30,7 +31,8 @@
    "needs": {
     "energy": 10,
     "stress": -1
-   }
+   },
+   "category": "sono"
   },
   {
    "id": "eat_home",
@@ -42,7 +44,8 @@
     "table"
    ],
    "restful": true,
-   "special": "meal"
+   "special": "meal",
+   "category": "comida"
   },
   {
    "id": "shower",
@@ -65,7 +68,8 @@
      "key": "stress",
      "value": -3
     }
-   ]
+   ],
+   "category": "higiene"
   },
   {
    "id": "rest",
@@ -82,7 +86,8 @@
     "energy": 2.5,
     "stress": -5,
     "happiness": 0.8
-   }
+   },
+   "category": "sono"
   },
   {
    "id": "study_home",
@@ -103,7 +108,8 @@
    "gains": {
     "intelligence": 0.021,
     "discipline": 0.015
-   }
+   },
+   "category": "estudo"
   },
   {
    "id": "study_library",
@@ -123,7 +129,8 @@
    "gains": {
     "intelligence": 0.027,
     "discipline": 0.015
-   }
+   },
+   "category": "estudo"
   },
   {
    "id": "read",
@@ -143,7 +150,8 @@
    "gains": {
     "intelligence": 0.012,
     "creativity": 0.021
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "play_plaza",
@@ -166,7 +174,8 @@
     "fitness": 0.03,
     "charisma": 0.027,
     "creativity": 0.015
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "hangout",
@@ -187,7 +196,8 @@
    "gains": {
     "charisma": 0.03,
     "communication": 0.027
-   }
+   },
+   "category": "social"
   },
   {
    "id": "exercise",
@@ -208,7 +218,8 @@
    "gains": {
     "fitness": 0.09,
     "discipline": 0.012
-   }
+   },
+   "category": "saude"
   },
   {
    "id": "draw",
@@ -226,7 +237,8 @@
    },
    "gains": {
     "creativity": 0.06
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "help_home",
@@ -244,6 +256,12 @@
    "gains": {
     "discipline": 0.036,
     "organizacao": 0.04
+   },
+   "category": "casa",
+   "household": {
+    "cleanliness": 12,
+    "dishes": 15,
+    "trash": 10
    }
   },
   {
@@ -273,7 +291,8 @@
      "key": "",
      "value": 14
     }
-   ]
+   ],
+   "category": "trabalho"
   },
   {
    "id": "practice_code",
@@ -292,7 +311,8 @@
    "gains": {
     "programacao": 0.07,
     "intelligence": 0.015
-   }
+   },
+   "category": "estudo"
   },
   {
    "id": "cook",
@@ -317,7 +337,11 @@
      "key": "satiety",
      "value": 10
     }
-   ]
+   ],
+   "category": "comida",
+   "household": {
+    "dishes": -12
+   }
   },
   {
    "id": "create_content",
@@ -338,14 +362,16 @@
    "gains": {
     "midia": 0.06,
     "creativity": 0.024
-   }
+   },
+   "category": "digital"
   },
   {
    "id": "socialize",
    "name": "Socializar",
    "verb": "Conversando",
    "minutes": 15,
-   "places": []
+   "places": [],
+   "category": "social"
   },
   {
    "id": "attend_class",
@@ -357,7 +383,8 @@
    "needs": {
     "stress": 1.5,
     "happiness": -0.3
-   }
+   },
+   "category": "estudo"
   },
   {
    "id": "work_shift",
@@ -370,7 +397,8 @@
     "energy": -1.5,
     "stress": 2.4,
     "happiness": -0.6
-   }
+   },
+   "category": "trabalho"
   },
   {
    "id": "consulta",
@@ -395,7 +423,8 @@
      "key": "stress",
      "value": -4
     }
-   ]
+   ],
+   "category": "saude"
   },
   {
    "id": "consulta_publica",
@@ -419,7 +448,8 @@
      "key": "stress",
      "value": 3
     }
-   ]
+   ],
+   "category": "saude"
   },
   {
    "id": "practice_music",
@@ -439,7 +469,8 @@
    "gains": {
     "musica": 0.07,
     "creativity": 0.02
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "sew",
@@ -457,7 +488,8 @@
    "gains": {
     "costura": 0.06,
     "creativity": 0.012
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "write",
@@ -476,7 +508,8 @@
    "gains": {
     "redacao": 0.06,
     "communication": 0.015
-   }
+   },
+   "category": "lazer"
   },
   {
    "id": "practice_design",
@@ -495,7 +528,8 @@
    "gains": {
     "design": 0.07,
     "creativity": 0.02
-   }
+   },
+   "category": "estudo"
   },
   {
    "id": "home_repairs",
@@ -515,7 +549,3110 @@
     "construcao": 0.05,
     "eletrica": 0.02,
     "fitness": 0.01
+   },
+   "category": "manutencao",
+   "household": {
+    "maintenance": 12
    }
+  },
+  {
+   "id": "sesta_crianca",
+   "name": "Sesta",
+   "verb": "Dormindo a sesta",
+   "minutes": 90,
+   "places": [
+    "crib",
+    "bed",
+    "home"
+   ],
+   "maxAge": 5,
+   "restful": true,
+   "special": "sleep",
+   "needs": {
+    "energy": 8.0,
+    "stress": -1.0
+   },
+   "category": "sono",
+   "frequency": "daily"
+  },
+  {
+   "id": "meditar",
+   "name": "Meditar",
+   "verb": "Meditando",
+   "minutes": 15,
+   "places": [
+    "bed",
+    "yoga_mat",
+    "park"
+   ],
+   "minAge": 8,
+   "routine": true,
+   "restful": true,
+   "needs": {
+    "stress": -9.0,
+    "happiness": 2.0
+   },
+   "category": "sono",
+   "frequency": "daily"
+  },
+  {
+   "id": "acordar_cama",
+   "name": "Acordar e arrumar a cama",
+   "verb": "Acordando",
+   "minutes": 10,
+   "places": [
+    "bed",
+    "home"
+   ],
+   "restful": true,
+   "needs": {
+    "energy": 0.0
+   },
+   "category": "sono",
+   "frequency": "daily",
+   "household": {
+    "cleanliness": 1.0
+   }
+  },
+  {
+   "id": "ler_na_cama",
+   "name": "Ler na cama",
+   "verb": "Lendo na cama",
+   "minutes": 20,
+   "places": [
+    "bed",
+    "nightstand",
+    "home"
+   ],
+   "minAge": 6,
+   "restful": true,
+   "needs": {
+    "stress": -4.0,
+    "happiness": 1.5
+   },
+   "gains": {
+    "intelligence": 0.01,
+    "creativity": 0.015
+   },
+   "category": "sono",
+   "frequency": "daily"
+  },
+  {
+   "id": "trocar_roupa_cama",
+   "name": "Trocar a roupa de cama",
+   "verb": "Trocando a roupa de cama",
+   "minutes": 15,
+   "places": [
+    "bed",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "hygiene": -1.0
+   },
+   "category": "sono",
+   "frequency": "weekly",
+   "household": {
+    "cleanliness": 6.0,
+    "laundry": -4.0
+   }
+  },
+  {
+   "id": "banheiro_manha",
+   "name": "Banheiro e rosto",
+   "verb": "No banheiro",
+   "minutes": 8,
+   "places": [
+    "toilet",
+    "home"
+   ],
+   "minAge": 2,
+   "restful": true,
+   "needs": {
+    "hygiene": 2.0
+   },
+   "category": "higiene",
+   "frequency": "several_daily",
+   "household": {
+    "cleanliness": -1.0
+   }
+  },
+  {
+   "id": "higiene_bucal",
+   "name": "Escovar os dentes",
+   "verb": "Escovando os dentes",
+   "minutes": 5,
+   "places": [
+    "sink",
+    "home"
+   ],
+   "minAge": 3,
+   "restful": true,
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 6.0
+    },
+    {
+     "type": "need",
+     "key": "health",
+     "value": 0.3
+    }
+   ],
+   "category": "higiene",
+   "frequency": "several_daily"
+  },
+  {
+   "id": "banho_relaxante",
+   "name": "Banho de banheira",
+   "verb": "Relaxando na banheira",
+   "minutes": 40,
+   "places": [
+    "bathtub",
+    "home"
+   ],
+   "minAge": 6,
+   "routine": true,
+   "restful": true,
+   "special": "shower",
+   "needs": {
+    "stress": -9.0,
+    "happiness": 2.5,
+    "energy": 1.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 70.0
+    }
+   ],
+   "category": "higiene",
+   "frequency": "weekly"
+  },
+  {
+   "id": "arrumar_se",
+   "name": "Arrumar-se e vestir-se",
+   "verb": "Se arrumando",
+   "minutes": 15,
+   "places": [
+    "shower",
+    "sink",
+    "mirror",
+    "home"
+   ],
+   "minAge": 3,
+   "restful": true,
+   "needs": {
+    "hygiene": 2.0,
+    "stress": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 3.0
+    }
+   ],
+   "category": "higiene",
+   "frequency": "daily"
+  },
+  {
+   "id": "cuidar_unhas",
+   "name": "Cuidar das unhas",
+   "verb": "Cuidando das unhas",
+   "minutes": 15,
+   "places": [
+    "sink",
+    "sofa",
+    "home"
+   ],
+   "minAge": 4,
+   "restful": true,
+   "needs": {
+    "stress": -2.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 8.0
+    }
+   ],
+   "category": "higiene",
+   "frequency": "weekly"
+  },
+  {
+   "id": "cortar_cabelo",
+   "name": "Cortar o cabelo",
+   "verb": "Cortando o cabelo",
+   "minutes": 40,
+   "places": [
+    "salon",
+    "barber",
+    "salon_chair"
+   ],
+   "cost": 25,
+   "restful": true,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 3.0
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.05
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "higiene",
+   "frequency": "monthly"
+  },
+  {
+   "id": "tratamento_cabelo",
+   "name": "Tratamento de cabelo",
+   "verb": "No salão",
+   "minutes": 90,
+   "places": [
+    "salon",
+    "salon_chair"
+   ],
+   "minAge": 14,
+   "cost": 60,
+   "restful": true,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 3.5
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.08
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "higiene",
+   "frequency": "yearly"
+  },
+  {
+   "id": "manicure",
+   "name": "Fazer as unhas",
+   "verb": "Fazendo as unhas",
+   "minutes": 60,
+   "places": [
+    "salon",
+    "spa"
+   ],
+   "minAge": 12,
+   "cost": 22,
+   "restful": true,
+   "needs": {
+    "stress": -3.5,
+    "happiness": 3.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 6.0
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "higiene",
+   "frequency": "monthly"
+  },
+  {
+   "id": "dia_de_spa",
+   "name": "Dia de spa",
+   "verb": "No spa",
+   "minutes": 60,
+   "places": [
+    "spa",
+    "salon"
+   ],
+   "minAge": 16,
+   "cost": 70,
+   "restful": true,
+   "needs": {
+    "stress": -9.0,
+    "happiness": 4.0,
+    "energy": 2.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 2.0
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "higiene",
+   "frequency": "yearly"
+  },
+  {
+   "id": "preparar_amanha",
+   "name": "Preparar o dia seguinte",
+   "verb": "Planejando o dia seguinte",
+   "minutes": 10,
+   "places": [
+    "wardrobe",
+    "home"
+   ],
+   "minAge": 6,
+   "needs": {
+    "stress": -1.0
+   },
+   "gains": {
+    "organizacao": 0.04
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -2.0
+    }
+   ],
+   "category": "roupas",
+   "frequency": "daily",
+   "household": {
+    "paperwork": 2.0
+   }
+  },
+  {
+   "id": "passar_roupa",
+   "name": "Passar a roupa",
+   "verb": "Passando roupa",
+   "minutes": 30,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 13,
+   "needs": {
+    "energy": -2.0,
+    "stress": 0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "roupas",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 8.0
+   }
+  },
+  {
+   "id": "trocar_armario",
+   "name": "Trocar e organizar o armário",
+   "verb": "Trocando o armário",
+   "minutes": 60,
+   "places": [
+    "wardrobe",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.05
+   },
+   "category": "roupas",
+   "frequency": "yearly",
+   "household": {
+    "laundry": 6.0,
+    "cleanliness": 6.0
+   }
+  },
+  {
+   "id": "comprar_roupas",
+   "name": "Comprar roupas",
+   "verb": "Comprando roupas",
+   "minutes": 90,
+   "places": [
+    "clothing_store",
+    "clothes_rack",
+    "mall"
+   ],
+   "minAge": 8,
+   "cost": 70,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 3.0
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.1
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 2.0
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 21,
+   "category": "roupas",
+   "frequency": "monthly",
+   "household": {
+    "laundry": 15.0
+   }
+  },
+  {
+   "id": "planejar_compras",
+   "name": "Planejar as compras",
+   "verb": "Planejando as compras",
+   "minutes": 15,
+   "places": [
+    "table",
+    "desk",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.04
+   },
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "paperwork": 2.0
+   }
+  },
+  {
+   "id": "compras_casa",
+   "name": "Compras da casa no supermercado",
+   "verb": "Fazendo compras",
+   "minutes": 75,
+   "places": [
+    "supermarket",
+    "shelf",
+    "checkout",
+    "supermarket"
+   ],
+   "minAge": 10,
+   "cost": 45,
+   "needs": {
+    "energy": -2.0,
+    "stress": 0.5
+   },
+   "effects": [
+    {
+     "type": "food",
+     "key": "",
+     "value": 6.0
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 21,
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "supplies": 60.0
+   },
+   "autopilotFor": "supplies"
+  },
+  {
+   "id": "comprar_hortifruti",
+   "name": "Comprar frutas e verduras",
+   "verb": "Comprando frutas e verduras",
+   "minutes": 30,
+   "places": [
+    "greengrocer"
+   ],
+   "minAge": 10,
+   "cost": 18,
+   "needs": {
+    "energy": -1.5,
+    "stress": -1.0
+   },
+   "effects": [
+    {
+     "type": "food",
+     "key": "",
+     "value": 3.0
+    },
+    {
+     "type": "need",
+     "key": "health",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida",
+   "frequency": "weekly"
+  },
+  {
+   "id": "comprar_acougue",
+   "name": "Comprar carne e peixe",
+   "verb": "No açougue",
+   "minutes": 20,
+   "places": [
+    "butcher"
+   ],
+   "minAge": 14,
+   "cost": 24,
+   "needs": {
+    "energy": -1.0
+   },
+   "effects": [
+    {
+     "type": "food",
+     "key": "",
+     "value": 3.0
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida",
+   "frequency": "weekly"
+  },
+  {
+   "id": "comprar_pao",
+   "name": "Comprar pão e o básico",
+   "verb": "Comprando pão",
+   "minutes": 10,
+   "places": [
+    "bakery"
+   ],
+   "minAge": 8,
+   "cost": 3,
+   "needs": {
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 10.0
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.0
+    }
+   ],
+   "openFrom": 6,
+   "openTo": 20,
+   "category": "comida",
+   "frequency": "daily"
+  },
+  {
+   "id": "guardar_compras",
+   "name": "Guardar as compras",
+   "verb": "Guardando as compras",
+   "minutes": 15,
+   "places": [
+    "fridge",
+    "shelf",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -1.5
+   },
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "supplies": 5.0,
+    "cleanliness": 1.0
+   }
+  },
+  {
+   "id": "cozinhar_refeicao",
+   "name": "Cozinhar uma refeição",
+   "verb": "Cozinhando",
+   "minutes": 40,
+   "places": [
+    "kitchen_sink",
+    "counter",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "stress": -1.0
+   },
+   "gains": {
+    "culinaria": 0.05,
+    "creativity": 0.012
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.0
+    }
+   ],
+   "category": "comida",
+   "frequency": "daily",
+   "household": {
+    "dishes": -22.0,
+    "trash": -6.0
+   }
+  },
+  {
+   "id": "cafe_da_manha",
+   "name": "Café da manhã",
+   "verb": "Tomando café da manhã",
+   "minutes": 30,
+   "places": [
+    "table",
+    "fridge",
+    "home"
+   ],
+   "minAge": 2,
+   "restful": true,
+   "special": "meal",
+   "category": "comida",
+   "frequency": "daily"
+  },
+  {
+   "id": "assar_doces",
+   "name": "Assar pães e doces",
+   "verb": "Assando",
+   "minutes": 90,
+   "places": [
+    "stove",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "culinaria": 0.07,
+    "creativity": 0.03
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 8.0
+    }
+   ],
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -25.0
+   }
+  },
+  {
+   "id": "refeicao_fora",
+   "name": "Comer fora",
+   "verb": "Comendo fora",
+   "minutes": 60,
+   "places": [
+    "restaurant"
+   ],
+   "minAge": 3,
+   "cost": 22,
+   "restful": true,
+   "needs": {
+    "happiness": 3.0,
+    "stress": -3.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 50.0
+    }
+   ],
+   "openFrom": 11,
+   "openTo": 23,
+   "category": "comida",
+   "frequency": "weekly"
+  },
+  {
+   "id": "pedir_comida",
+   "name": "Pedir comida por entrega",
+   "verb": "Esperando a entrega",
+   "minutes": 40,
+   "places": [
+    "home",
+    "table"
+   ],
+   "minAge": 10,
+   "cost": 16,
+   "restful": true,
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 48.0
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.0
+    }
+   ],
+   "category": "comida",
+   "frequency": "weekly"
+  },
+  {
+   "id": "lanche_na_rua",
+   "name": "Lanche ou café na rua",
+   "verb": "Fazendo um lanche",
+   "minutes": 30,
+   "places": [
+    "cafe",
+    "ice_cream",
+    "bakery"
+   ],
+   "minAge": 4,
+   "cost": 6,
+   "restful": true,
+   "needs": {
+    "stress": -2.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 20.0
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 2.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 22,
+   "category": "comida",
+   "frequency": "weekly"
+  },
+  {
+   "id": "lavar_louca",
+   "name": "Lavar a louça",
+   "verb": "Lavando a louça",
+   "minutes": 20,
+   "places": [
+    "kitchen_sink",
+    "home"
+   ],
+   "minAge": 5,
+   "routine": true,
+   "needs": {
+    "energy": -1.5,
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "comida",
+   "frequency": "daily",
+   "household": {
+    "dishes": 70.0
+   },
+   "autopilotFor": "dishes"
+  },
+  {
+   "id": "levar_comida",
+   "name": "Levar comida para alguém",
+   "verb": "Levando comida",
+   "minutes": 40,
+   "places": [
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "happiness": 2.0
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.6
+    }
+   ],
+   "category": "comida",
+   "frequency": "occasional",
+   "household": {
+    "dishes": -6.0
+   }
+  },
+  {
+   "id": "varrer_aspirar",
+   "name": "Varrer, aspirar e passar pano",
+   "verb": "Varrendo",
+   "minutes": 20,
+   "places": [
+    "home",
+    "rug"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -2.5,
+    "hygiene": -1.0
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "casa",
+   "frequency": "daily",
+   "household": {
+    "cleanliness": 14.0
+   }
+  },
+  {
+   "id": "tirar_po",
+   "name": "Tirar o pó e limpar espelhos",
+   "verb": "Tirando o pó",
+   "minutes": 20,
+   "places": [
+    "shelf",
+    "bookshelf",
+    "table",
+    "tv",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -2.0,
+    "hygiene": -0.5
+   },
+   "category": "casa",
+   "frequency": "weekly",
+   "household": {
+    "cleanliness": 10.0
+   }
+  },
+  {
+   "id": "limpar_banheiro",
+   "name": "Limpar o banheiro",
+   "verb": "Limpando o banheiro",
+   "minutes": 25,
+   "places": [
+    "toilet",
+    "sink",
+    "shower",
+    "bathtub",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.5,
+    "hygiene": -1.5
+   },
+   "category": "casa",
+   "frequency": "weekly",
+   "household": {
+    "cleanliness": 16.0,
+    "supplies": -4.0
+   }
+  },
+  {
+   "id": "limpar_cozinha",
+   "name": "Limpar a cozinha",
+   "verb": "Limpando a cozinha",
+   "minutes": 30,
+   "places": [
+    "kitchen_sink",
+    "stove",
+    "counter",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.5,
+    "hygiene": -1.0
+   },
+   "category": "casa",
+   "frequency": "weekly",
+   "household": {
+    "cleanliness": 14.0,
+    "dishes": 6.0,
+    "supplies": -3.0
+   }
+  },
+  {
+   "id": "levar_lixo",
+   "name": "Levar o lixo para fora",
+   "verb": "Levando o lixo",
+   "minutes": 10,
+   "places": [
+    "trash_bin",
+    "home"
+   ],
+   "minAge": 8,
+   "routine": true,
+   "needs": {
+    "energy": -1.0
+   },
+   "category": "casa",
+   "frequency": "daily",
+   "household": {
+    "trash": 80.0,
+    "supplies": -1.0
+   },
+   "autopilotFor": "trash"
+  },
+  {
+   "id": "guardar_objetos",
+   "name": "Guardar o que está fora do lugar",
+   "verb": "Arrumando",
+   "minutes": 12,
+   "places": [
+    "home",
+    "shelf"
+   ],
+   "minAge": 5,
+   "needs": {
+    "energy": -1.5,
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "casa",
+   "frequency": "daily",
+   "household": {
+    "cleanliness": 8.0
+   }
+  },
+  {
+   "id": "arrumar_sala",
+   "name": "Arrumar a sala",
+   "verb": "Arrumando a sala",
+   "minutes": 8,
+   "places": [
+    "sofa",
+    "table",
+    "rug",
+    "home"
+   ],
+   "minAge": 6,
+   "needs": {
+    "energy": -1.5
+   },
+   "category": "casa",
+   "frequency": "daily",
+   "household": {
+    "cleanliness": 7.0
+   }
+  },
+  {
+   "id": "limpar_casa",
+   "name": "Limpeza geral da casa",
+   "verb": "Fazendo a faxina",
+   "minutes": 60,
+   "places": [
+    "home"
+   ],
+   "minAge": 12,
+   "routine": true,
+   "needs": {
+    "energy": -3.0,
+    "hygiene": -2.0
+   },
+   "gains": {
+    "organizacao": 0.05,
+    "fitness": 0.01
+   },
+   "category": "casa",
+   "frequency": "monthly",
+   "household": {
+    "cleanliness": 45.0,
+    "trash": 10.0,
+    "supplies": -6.0
+   },
+   "autopilotFor": "cleanliness"
+  },
+  {
+   "id": "faxina_pesada",
+   "name": "Faxina pesada",
+   "verb": "Fazendo a faxina pesada",
+   "minutes": 90,
+   "places": [
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -3.5,
+    "hygiene": -2.0
+   },
+   "gains": {
+    "organizacao": 0.06,
+    "fitness": 0.015
+   },
+   "category": "casa",
+   "frequency": "monthly",
+   "household": {
+    "cleanliness": 70.0,
+    "supplies": -10.0
+   }
+  },
+  {
+   "id": "organizar_casa",
+   "name": "Organizar gavetas e armários",
+   "verb": "Organizando",
+   "minutes": 60,
+   "places": [
+    "wardrobe",
+    "shelf",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "stress": -1.0
+   },
+   "gains": {
+    "organizacao": 0.07
+   },
+   "category": "casa",
+   "frequency": "yearly",
+   "household": {
+    "cleanliness": 10.0
+   }
+  },
+  {
+   "id": "arrumacao_rapida",
+   "name": "Dar um jeito na casa",
+   "verb": "Dando um jeito na casa",
+   "minutes": 30,
+   "places": [
+    "home"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "energy": -2.0
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "casa",
+   "frequency": "occasional",
+   "household": {
+    "cleanliness": 18.0,
+    "dishes": 25.0,
+    "trash": 25.0
+   }
+  },
+  {
+   "id": "trancar_casa",
+   "name": "Fechar a casa para a noite",
+   "verb": "Fechando a casa",
+   "minutes": 5,
+   "places": [
+    "stove",
+    "home"
+   ],
+   "minAge": 3,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "category": "casa",
+   "frequency": "daily",
+   "household": {
+    "maintenance": 1.0
+   }
+  },
+  {
+   "id": "separar_roupa",
+   "name": "Separar a roupa suja",
+   "verb": "Separando a roupa",
+   "minutes": 10,
+   "places": [
+    "washer",
+    "wardrobe",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -1.0
+   },
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 4.0
+   }
+  },
+  {
+   "id": "lavar_roupa",
+   "name": "Lavar a roupa",
+   "verb": "Lavando roupa",
+   "minutes": 25,
+   "places": [
+    "washer",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "hygiene": -0.5
+   },
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 25.0,
+    "supplies": -4.0
+   }
+  },
+  {
+   "id": "estender_secar",
+   "name": "Estender a roupa",
+   "verb": "Estendendo a roupa",
+   "minutes": 15,
+   "places": [
+    "clothesline",
+    "washer",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -1.5
+   },
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 12.0
+   }
+  },
+  {
+   "id": "dobrar_guardar",
+   "name": "Dobrar e guardar a roupa",
+   "verb": "Dobrando a roupa",
+   "minutes": 20,
+   "places": [
+    "wardrobe",
+    "table",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -1.0,
+    "stress": -0.5
+   },
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 15.0
+   }
+  },
+  {
+   "id": "roupa_completa",
+   "name": "Lavar roupa (ciclo completo)",
+   "verb": "Cuidando da roupa suja",
+   "minutes": 75,
+   "places": [
+    "washer",
+    "clothesline",
+    "home"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "needs": {
+    "energy": -2.0,
+    "hygiene": -0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 65.0,
+    "supplies": -5.0
+   },
+   "autopilotFor": "laundry"
+  },
+  {
+   "id": "lavanderia_publica",
+   "name": "Lavanderia pública",
+   "verb": "Na lavanderia",
+   "minutes": 90,
+   "places": [
+    "laundromat"
+   ],
+   "minAge": 10,
+   "cost": 9,
+   "needs": {
+    "energy": -1.0,
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "lavanderia",
+   "frequency": "weekly",
+   "household": {
+    "laundry": 60.0
+   }
+  },
+  {
+   "id": "checar_casa",
+   "name": "Revisar a casa",
+   "verb": "Conferindo a casa",
+   "minutes": 30,
+   "places": [
+    "lamp",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -1.5
+   },
+   "gains": {
+    "construcao": 0.02
+   },
+   "category": "manutencao",
+   "frequency": "occasional",
+   "household": {
+    "maintenance": 14.0,
+    "supplies": -2.0
+   },
+   "autopilotFor": "maintenance"
+  },
+  {
+   "id": "pintar_parede",
+   "name": "Pintar uma parede",
+   "verb": "Pintando",
+   "minutes": 180,
+   "places": [
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "energy": -3.0,
+    "stress": -0.5
+   },
+   "gains": {
+    "construcao": 0.07,
+    "creativity": 0.02
+   },
+   "category": "manutencao",
+   "frequency": "yearly",
+   "household": {
+    "maintenance": 25.0,
+    "cleanliness": -10.0
+   }
+  },
+  {
+   "id": "montar_movel",
+   "name": "Montar ou consertar um móvel",
+   "verb": "Montando um móvel",
+   "minutes": 90,
+   "places": [
+    "table",
+    "shelf",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -2.5,
+    "stress": 1.0
+   },
+   "gains": {
+    "construcao": 0.06,
+    "fitness": 0.015
+   },
+   "category": "manutencao",
+   "frequency": "occasional",
+   "household": {
+    "maintenance": 6.0
+   }
+  },
+  {
+   "id": "chamar_tecnico",
+   "name": "Chamar o técnico",
+   "verb": "Resolvendo com o técnico",
+   "minutes": 20,
+   "places": [
+    "home"
+   ],
+   "minAge": 18,
+   "cost": 90,
+   "needs": {
+    "stress": -1.0
+   },
+   "category": "manutencao",
+   "frequency": "occasional",
+   "household": {
+    "maintenance": 35.0
+   }
+  },
+  {
+   "id": "controle_pragas",
+   "name": "Controlar pragas",
+   "verb": "Combatendo pragas",
+   "minutes": 40,
+   "places": [
+    "kitchen_sink",
+    "home"
+   ],
+   "minAge": 16,
+   "cost": 30,
+   "needs": {
+    "energy": -1.5,
+    "stress": -1.0
+   },
+   "category": "manutencao",
+   "frequency": "yearly",
+   "household": {
+    "cleanliness": 10.0,
+    "maintenance": 3.0,
+    "supplies": -5.0
+   }
+  },
+  {
+   "id": "cuidar_plantas",
+   "name": "Cuidar das plantas",
+   "verb": "Cuidando das plantas",
+   "minutes": 15,
+   "places": [
+    "plant",
+    "home"
+   ],
+   "minAge": 6,
+   "routine": true,
+   "needs": {
+    "stress": -2.5,
+    "happiness": 1.0
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "category": "manutencao",
+   "frequency": "daily",
+   "household": {
+    "plants": 60.0
+   },
+   "autopilotFor": "plants"
+  },
+  {
+   "id": "jardinagem",
+   "name": "Jardinagem",
+   "verb": "Fazendo jardinagem",
+   "minutes": 40,
+   "places": [
+    "plant",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -2.0,
+    "stress": -3.0,
+    "happiness": 1.5
+   },
+   "gains": {
+    "creativity": 0.01,
+    "fitness": 0.01
+   },
+   "category": "manutencao",
+   "frequency": "monthly",
+   "household": {
+    "plants": 45.0,
+    "cleanliness": -3.0
+   }
+  },
+  {
+   "id": "separar_correspondencia",
+   "name": "Separar a correspondência",
+   "verb": "Separando a correspondência",
+   "minutes": 10,
+   "places": [
+    "desk",
+    "table",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": 0.5
+   },
+   "category": "dinheiro",
+   "frequency": "weekly",
+   "household": {
+    "paperwork": 10.0
+   }
+  },
+  {
+   "id": "pagar_contas",
+   "name": "Conferir e pagar as contas",
+   "verb": "Cuidando das contas",
+   "minutes": 30,
+   "places": [
+    "desk",
+    "table",
+    "computer",
+    "home"
+   ],
+   "minAge": 16,
+   "routine": true,
+   "needs": {
+    "stress": 0.8,
+    "energy": -0.5
+   },
+   "gains": {
+    "organizacao": 0.05,
+    "discipline": 0.01
+   },
+   "category": "dinheiro",
+   "frequency": "monthly",
+   "household": {
+    "paperwork": 30.0
+   },
+   "autopilotFor": "paperwork"
+  },
+  {
+   "id": "conferir_orcamento",
+   "name": "Fazer o orçamento do mês",
+   "verb": "Fazendo o orçamento",
+   "minutes": 30,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 1.0,
+    "energy": -0.5
+   },
+   "gains": {
+    "organizacao": 0.06,
+    "discipline": 0.012
+   },
+   "category": "dinheiro",
+   "frequency": "monthly",
+   "household": {
+    "paperwork": 12.0
+   }
+  },
+  {
+   "id": "resolver_no_banco",
+   "name": "Resolver no banco",
+   "verb": "No banco",
+   "minutes": 40,
+   "places": [
+    "bank",
+    "counter"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 1.0,
+    "energy": -1.0
+   },
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "dinheiro",
+   "frequency": "occasional",
+   "household": {
+    "paperwork": 15.0
+   }
+  },
+  {
+   "id": "imposto_anual",
+   "name": "Declaração anual de impostos",
+   "verb": "Fazendo a declaração anual",
+   "minutes": 120,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 2.0,
+    "energy": -1.0
+   },
+   "gains": {
+    "organizacao": 0.07,
+    "intelligence": 0.01
+   },
+   "category": "dinheiro",
+   "frequency": "yearly",
+   "household": {
+    "paperwork": 40.0
+   }
+  },
+  {
+   "id": "arquivar_documentos",
+   "name": "Arquivar documentos",
+   "verb": "Arquivando documentos",
+   "minutes": 20,
+   "places": [
+    "desk",
+    "shelf",
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": -0.5
+   },
+   "category": "dinheiro",
+   "frequency": "monthly",
+   "household": {
+    "paperwork": 20.0
+   }
+  },
+  {
+   "id": "resolver_documentos",
+   "name": "Resolver documentos e contratos",
+   "verb": "Resolvendo documentos",
+   "minutes": 120,
+   "places": [
+    "city_hall",
+    "counter"
+   ],
+   "minAge": 16,
+   "cost": 20,
+   "needs": {
+    "stress": 1.5,
+    "energy": -1.0
+   },
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "dinheiro",
+   "frequency": "yearly",
+   "household": {
+    "paperwork": 30.0
+   }
+  },
+  {
+   "id": "caminhada_parque",
+   "name": "Caminhar ou correr",
+   "verb": "Caminhando",
+   "minutes": 45,
+   "places": [
+    "plaza",
+    "park",
+    "plaza",
+    "sports_court"
+   ],
+   "minAge": 8,
+   "routine": true,
+   "needs": {
+    "energy": -3.5,
+    "hygiene": -2.5,
+    "stress": -5.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "fitness": 0.06
+   },
+   "openFrom": 5,
+   "openTo": 21,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "treino_academia",
+   "name": "Treinar na academia",
+   "verb": "Treinando",
+   "minutes": 60,
+   "places": [
+    "gym",
+    "treadmill",
+    "weights",
+    "exercise_bike"
+   ],
+   "minAge": 14,
+   "cost": 14,
+   "needs": {
+    "energy": -6.0,
+    "hygiene": -5.0,
+    "stress": -5.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "fitness": 0.1,
+    "discipline": 0.012
+   },
+   "openFrom": 6,
+   "openTo": 22,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "aquecer_alongar",
+   "name": "Aquecer e alongar",
+   "verb": "Alongando",
+   "minutes": 10,
+   "places": [
+    "yoga_mat",
+    "gym"
+   ],
+   "minAge": 8,
+   "restful": true,
+   "needs": {
+    "energy": -1.0,
+    "stress": -3.0
+   },
+   "gains": {
+    "fitness": 0.02
+   },
+   "category": "saude",
+   "frequency": "daily"
+  },
+  {
+   "id": "ioga",
+   "name": "Ioga ou pilates",
+   "verb": "Fazendo ioga",
+   "minutes": 45,
+   "places": [
+    "yoga_mat",
+    "community_center"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2.0,
+    "stress": -8.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "fitness": 0.04,
+    "discipline": 0.012
+   },
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "esporte_quadra",
+   "name": "Esporte coletivo",
+   "verb": "Jogando",
+   "minutes": 90,
+   "places": [
+    "sports_court"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -6.0,
+    "hygiene": -5.0,
+    "stress": -5.0,
+    "happiness": 4.0
+   },
+   "gains": {
+    "fitness": 0.08,
+    "charisma": 0.02,
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "nadar",
+   "name": "Nadar",
+   "verb": "Nadando",
+   "minutes": 60,
+   "places": [
+    "pool_club"
+   ],
+   "minAge": 6,
+   "cost": 10,
+   "needs": {
+    "energy": -5.0,
+    "stress": -6.0,
+    "happiness": 3.0
+   },
+   "gains": {
+    "fitness": 0.09
+   },
+   "openFrom": 7,
+   "openTo": 21,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "comprar_remedios",
+   "name": "Comprar remédios",
+   "verb": "Na farmácia",
+   "minutes": 20,
+   "places": [
+    "pharmacy",
+    "counter"
+   ],
+   "minAge": 10,
+   "cost": 20,
+   "needs": {
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 3.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 22,
+   "category": "saude",
+   "frequency": "monthly"
+  },
+  {
+   "id": "exames",
+   "name": "Fazer exames",
+   "verb": "Fazendo exames",
+   "minutes": 40,
+   "places": [
+    "clinic",
+    "hospital"
+   ],
+   "minAge": 18,
+   "cost": 45,
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 4.0
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 2.0
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 17,
+   "category": "saude",
+   "frequency": "yearly"
+  },
+  {
+   "id": "dentista",
+   "name": "Ir ao dentista",
+   "verb": "No dentista",
+   "minutes": 45,
+   "places": [
+    "clinic",
+    "exam_table"
+   ],
+   "minAge": 3,
+   "cost": 80,
+   "needs": {
+    "stress": 2.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 6.0
+    },
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 5.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "saude",
+   "frequency": "yearly"
+  },
+  {
+   "id": "vacina",
+   "name": "Tomar vacina",
+   "verb": "Tomando vacina",
+   "minutes": 20,
+   "places": [
+    "health_post",
+    "clinic"
+   ],
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 4.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "saude",
+   "frequency": "yearly"
+  },
+  {
+   "id": "autocuidado_saude",
+   "name": "Medir pressão e peso",
+   "verb": "Cuidando da saúde",
+   "minutes": 10,
+   "places": [
+    "exam_table",
+    "home"
+   ],
+   "minAge": 30,
+   "needs": {
+    "stress": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 1.5
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -1.0
+    }
+   ],
+   "category": "saude",
+   "frequency": "monthly"
+  },
+  {
+   "id": "terapia",
+   "name": "Terapia",
+   "verb": "Em sessão de terapia",
+   "minutes": 50,
+   "places": [
+    "clinic",
+    "counter"
+   ],
+   "minAge": 12,
+   "cost": 60,
+   "restful": true,
+   "needs": {
+    "stress": -7.0,
+    "happiness": 3.0
+   },
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "passeio_ar_livre",
+   "name": "Passeio ao ar livre",
+   "verb": "Tomando ar fresco",
+   "minutes": 20,
+   "places": [
+    "park",
+    "plaza",
+    "bench"
+   ],
+   "routine": true,
+   "restful": true,
+   "needs": {
+    "stress": -4.0,
+    "happiness": 2.0,
+    "energy": 0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 0.5
+    }
+   ],
+   "category": "saude",
+   "frequency": "daily"
+  },
+  {
+   "id": "comprar_material",
+   "name": "Comprar material escolar",
+   "verb": "Comprando material",
+   "minutes": 40,
+   "places": [
+    "stationery",
+    "bookstore"
+   ],
+   "minAge": 6,
+   "cost": 30,
+   "gains": {
+    "organizacao": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.0
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "estudo",
+   "frequency": "yearly"
+  },
+  {
+   "id": "estudar_idioma",
+   "name": "Estudar um idioma",
+   "verb": "Estudando idiomas",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": 1.2
+   },
+   "gains": {
+    "communication": 0.02,
+    "intelligence": 0.012,
+    "redacao": 0.03
+   },
+   "category": "estudo",
+   "frequency": "weekly"
+  },
+  {
+   "id": "curso_livre",
+   "name": "Curso ou oficina",
+   "verb": "Em aula extra",
+   "minutes": 120,
+   "places": [
+    "community_center",
+    "school"
+   ],
+   "minAge": 8,
+   "cost": 15,
+   "needs": {
+    "stress": 1.2,
+    "energy": -1.0
+   },
+   "gains": {
+    "intelligence": 0.02,
+    "discipline": 0.015
+   },
+   "openFrom": 8,
+   "openTo": 21,
+   "category": "estudo",
+   "frequency": "weekly"
+  },
+  {
+   "id": "ajudar_licao",
+   "name": "Ajudar na lição de casa",
+   "verb": "Ajudando na lição",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "table",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "communication": 0.015,
+    "discipline": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.3
+    }
+   ],
+   "category": "estudo",
+   "frequency": "daily"
+  },
+  {
+   "id": "reuniao_escola",
+   "name": "Reunião na escola",
+   "verb": "Na reunião da escola",
+   "minutes": 60,
+   "places": [
+    "school",
+    "teacher_desk"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.05
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 21,
+   "category": "estudo",
+   "frequency": "yearly"
+  },
+  {
+   "id": "bolsa_saida",
+   "name": "Conferir bolsa e chaves",
+   "verb": "Saindo de casa",
+   "minutes": 8,
+   "places": [
+    "table",
+    "nightstand",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "trabalho",
+   "frequency": "daily",
+   "household": {
+    "paperwork": 2.0
+   }
+  },
+  {
+   "id": "hora_extra_casa",
+   "name": "Trabalho extra em casa",
+   "verb": "Trabalhando em casa",
+   "minutes": 120,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 2.5,
+    "energy": -1.5,
+    "happiness": -0.8
+   },
+   "gains": {
+    "discipline": 0.015
+   },
+   "effects": [
+    {
+     "type": "perf",
+     "key": "",
+     "value": 0.3
+    }
+   ],
+   "category": "trabalho",
+   "frequency": "occasional"
+  },
+  {
+   "id": "voluntariado",
+   "name": "Voluntariado",
+   "verb": "Fazendo voluntariado",
+   "minutes": 120,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -2.0,
+    "stress": -1.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "communication": 0.02,
+    "charisma": 0.015
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.08
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "trabalho",
+   "frequency": "monthly"
+  },
+  {
+   "id": "brincar_com_crianca",
+   "name": "Brincar com a criança",
+   "verb": "Brincando com a criança",
+   "minutes": 45,
+   "places": [
+    "toy_box",
+    "rug",
+    "playground"
+   ],
+   "minAge": 14,
+   "routine": true,
+   "needs": {
+    "happiness": 3.0,
+    "stress": -3.0,
+    "energy": -1.5
+   },
+   "gains": {
+    "communication": 0.015,
+    "creativity": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.1
+    }
+   ],
+   "category": "filhos",
+   "frequency": "daily"
+  },
+  {
+   "id": "levar_escola",
+   "name": "Levar à escola",
+   "verb": "Levando a criança à escola",
+   "minutes": 40,
+   "places": [
+    "daycare",
+    "school"
+   ],
+   "minAge": 16,
+   "needs": {
+    "energy": -1.5
+   },
+   "gains": {
+    "discipline": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.1
+    }
+   ],
+   "openFrom": 6,
+   "openTo": 19,
+   "category": "filhos",
+   "frequency": "daily"
+  },
+  {
+   "id": "visitar_familia",
+   "name": "Visitar a família",
+   "verb": "Visitando a família",
+   "minutes": 120,
+   "places": [
+    "home",
+    "sofa"
+   ],
+   "minAge": 6,
+   "needs": {
+    "stress": -4.0,
+    "happiness": 3.0
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.2
+    }
+   ],
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "acompanhar_consulta",
+   "name": "Acompanhar a uma consulta",
+   "verb": "Acompanhando consulta",
+   "minutes": 120,
+   "places": [
+    "clinic",
+    "hospital"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 1.0,
+    "energy": -1.0
+   },
+   "gains": {
+    "discipline": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "idosos",
+   "frequency": "monthly"
+  },
+  {
+   "id": "passear_cachorro",
+   "name": "Passear com o cachorro",
+   "verb": "Passeando com o cachorro",
+   "minutes": 30,
+   "places": [
+    "park",
+    "plaza",
+    "plaza"
+   ],
+   "minAge": 6,
+   "needs": {
+    "energy": -2.5,
+    "stress": -5.0,
+    "happiness": 3.0
+   },
+   "gains": {
+    "fitness": 0.03
+   },
+   "openFrom": 5,
+   "openTo": 22,
+   "category": "pets",
+   "frequency": "daily",
+   "household": {
+    "plants": 20.0
+   }
+  },
+  {
+   "id": "veterinario",
+   "name": "Ir ao veterinário",
+   "verb": "No veterinário",
+   "minutes": 60,
+   "places": [
+    "vet"
+   ],
+   "minAge": 14,
+   "cost": 60,
+   "needs": {
+    "stress": 0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 2.0
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "pets",
+   "frequency": "yearly",
+   "household": {
+    "plants": 20.0
+   }
+  },
+  {
+   "id": "comprar_racao",
+   "name": "Comprar ração, mudas e terra",
+   "verb": "Comprando ração",
+   "minutes": 25,
+   "places": [
+    "pet_shop"
+   ],
+   "minAge": 12,
+   "cost": 30,
+   "needs": {
+    "energy": -0.8
+   },
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "pets",
+   "frequency": "monthly",
+   "household": {
+    "plants": 35.0,
+    "supplies": -2.0
+   }
+  },
+  {
+   "id": "receber_amigos",
+   "name": "Receber amigos em casa",
+   "verb": "Recebendo amigos",
+   "minutes": 150,
+   "places": [
+    "sofa",
+    "table",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "happiness": 4.0,
+    "stress": -5.0,
+    "energy": -1.0
+   },
+   "gains": {
+    "charisma": 0.03,
+    "communication": 0.03
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.8
+    }
+   ],
+   "category": "social",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -20.0,
+    "cleanliness": -8.0,
+    "trash": -10.0
+   }
+  },
+  {
+   "id": "bar_com_amigos",
+   "name": "Bar com amigos",
+   "verb": "No bar",
+   "minutes": 120,
+   "places": [
+    "bar",
+    "bar_counter",
+    "bar_stool"
+   ],
+   "minAge": 18,
+   "cost": 22,
+   "needs": {
+    "happiness": 4.0,
+    "stress": -5.0,
+    "energy": -1.5
+   },
+   "gains": {
+    "charisma": 0.03,
+    "communication": 0.025
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.6
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 24,
+   "category": "social",
+   "frequency": "weekly"
+  },
+  {
+   "id": "sair_a_noite",
+   "name": "Sair para dançar",
+   "verb": "Dançando",
+   "minutes": 180,
+   "places": [
+    "nightclub"
+   ],
+   "minAge": 18,
+   "cost": 30,
+   "needs": {
+    "happiness": 5.0,
+    "stress": -6.0,
+    "energy": -4.0
+   },
+   "gains": {
+    "charisma": 0.04,
+    "fitness": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.6
+    }
+   ],
+   "openFrom": 20,
+   "openTo": 24,
+   "category": "social",
+   "frequency": "monthly"
+  },
+  {
+   "id": "jogos_amigos",
+   "name": "Jogos com amigos",
+   "verb": "Jogando",
+   "minutes": 90,
+   "places": [
+    "pool_table",
+    "arcade",
+    "bar"
+   ],
+   "minAge": 12,
+   "cost": 8,
+   "needs": {
+    "happiness": 4.0,
+    "stress": -5.0
+   },
+   "gains": {
+    "charisma": 0.015,
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.5
+    }
+   ],
+   "category": "social",
+   "frequency": "weekly"
+  },
+  {
+   "id": "comprar_presente",
+   "name": "Comprar presentes",
+   "verb": "Escolhendo presentes",
+   "minutes": 40,
+   "places": [
+    "shop",
+    "mall",
+    "stationery"
+   ],
+   "minAge": 8,
+   "cost": 35,
+   "needs": {
+    "happiness": 2.0,
+    "stress": -1.0
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.4
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "social",
+   "frequency": "monthly"
+  },
+  {
+   "id": "tempo_a_dois",
+   "name": "Tempo a dois",
+   "verb": "Passando tempo juntos",
+   "minutes": 20,
+   "places": [
+    "sofa",
+    "table",
+    "home"
+   ],
+   "minAge": 18,
+   "routine": true,
+   "needs": {
+    "happiness": 3.5,
+    "stress": -5.0
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "category": "parceria",
+   "frequency": "daily"
+  },
+  {
+   "id": "ir_ao_cinema",
+   "name": "Ir ao cinema",
+   "verb": "No cinema",
+   "minutes": 150,
+   "places": [
+    "cinema",
+    "cinema_seat",
+    "cinema_screen"
+   ],
+   "minAge": 6,
+   "cost": 14,
+   "restful": true,
+   "needs": {
+    "happiness": 3.5,
+    "stress": -4.0
+   },
+   "gains": {
+    "creativity": 0.01
+   },
+   "openFrom": 12,
+   "openTo": 24,
+   "category": "parceria",
+   "frequency": "monthly"
+  },
+  {
+   "id": "assistir_tv",
+   "name": "Assistir TV, séries e filmes",
+   "verb": "Assistindo TV",
+   "minutes": 90,
+   "places": [
+    "tv",
+    "sofa",
+    "home"
+   ],
+   "minAge": 3,
+   "routine": true,
+   "restful": true,
+   "needs": {
+    "stress": -4.0,
+    "happiness": 1.5,
+    "energy": 1.0
+   },
+   "category": "lazer",
+   "frequency": "daily"
+  },
+  {
+   "id": "ouvir_musica",
+   "name": "Ouvir música e podcasts",
+   "verb": "Ouvindo música",
+   "minutes": 45,
+   "places": [
+    "sofa",
+    "armchair",
+    "home"
+   ],
+   "minAge": 3,
+   "routine": true,
+   "restful": true,
+   "needs": {
+    "stress": -4.0,
+    "happiness": 1.8
+   },
+   "category": "lazer",
+   "frequency": "daily"
+  },
+  {
+   "id": "jogar_video",
+   "name": "Videogame",
+   "verb": "Jogando",
+   "minutes": 60,
+   "places": [
+    "computer",
+    "arcade",
+    "tv"
+   ],
+   "minAge": 6,
+   "requiresItem": "smartphone",
+   "routine": true,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 3.0,
+    "energy": -0.5
+   },
+   "category": "lazer",
+   "frequency": "daily"
+  },
+  {
+   "id": "visitar_museu",
+   "name": "Visitar museu",
+   "verb": "Visitando o museu",
+   "minutes": 120,
+   "places": [
+    "museum",
+    "library"
+   ],
+   "minAge": 6,
+   "cost": 8,
+   "restful": true,
+   "needs": {
+    "stress": -3.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "intelligence": 0.02,
+    "creativity": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "lazer",
+   "frequency": "monthly"
+  },
+  {
+   "id": "ir_ao_show",
+   "name": "Ir a um show",
+   "verb": "No show",
+   "minutes": 180,
+   "places": [
+    "venue",
+    "stage",
+    "theater"
+   ],
+   "minAge": 12,
+   "cost": 30,
+   "needs": {
+    "happiness": 6.0,
+    "stress": -6.0,
+    "energy": -2.0
+   },
+   "gains": {
+    "creativity": 0.015
+   },
+   "openFrom": 18,
+   "openTo": 24,
+   "category": "lazer",
+   "frequency": "monthly"
+  },
+  {
+   "id": "passear_shopping",
+   "name": "Passear no shopping",
+   "verb": "Passeando no shopping",
+   "minutes": 120,
+   "places": [
+    "mall"
+   ],
+   "minAge": 6,
+   "cost": 15,
+   "needs": {
+    "happiness": 3.0,
+    "stress": -3.0,
+    "energy": -1.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "viagem_curta",
+   "name": "Viajar",
+   "verb": "Viajando",
+   "minutes": 1440,
+   "places": [
+    "hotel"
+   ],
+   "minAge": 6,
+   "cost": 350,
+   "restful": true,
+   "needs": {
+    "happiness": 5.0,
+    "stress": -8.0,
+    "energy": 2.0
+   },
+   "gains": {
+    "communication": 0.01,
+    "creativity": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 6.0
+    }
+   ],
+   "category": "lazer",
+   "frequency": "yearly"
+  },
+  {
+   "id": "encontro_comunitario",
+   "name": "Encontro comunitário",
+   "verb": "No encontro da comunidade",
+   "minutes": 90,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 3,
+   "needs": {
+    "stress": -5.0,
+    "happiness": 3.0
+   },
+   "gains": {
+    "communication": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 21,
+   "category": "espirito",
+   "frequency": "weekly"
+  },
+  {
+   "id": "abastecer",
+   "name": "Abastecer o carro",
+   "verb": "Abastecendo",
+   "minutes": 10,
+   "places": [
+    "gas_station"
+   ],
+   "minAge": 18,
+   "cost": 40,
+   "needs": {
+    "energy": -0.5
+   },
+   "openFrom": 5,
+   "openTo": 23,
+   "category": "transporte",
+   "frequency": "weekly",
+   "household": {
+    "maintenance": 0.0
+   }
+  },
+  {
+   "id": "cuidar_do_carro",
+   "name": "Cuidar do carro ou da bicicleta",
+   "verb": "Cuidando do carro",
+   "minutes": 15,
+   "places": [
+    "gas_station",
+    "garage"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "needs": {
+    "energy": -1.5,
+    "hygiene": -1.0
+   },
+   "gains": {
+    "construcao": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "transporte",
+   "frequency": "monthly"
+  },
+  {
+   "id": "revisao_carro",
+   "name": "Levar à oficina",
+   "verb": "Na oficina",
+   "minutes": 120,
+   "places": [
+    "garage"
+   ],
+   "minAge": 18,
+   "cost": 120,
+   "needs": {
+    "stress": 1.0
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "transporte",
+   "frequency": "yearly"
+  },
+  {
+   "id": "comprar_ferragens",
+   "name": "Comprar ferramentas e materiais",
+   "verb": "Na loja de ferragens",
+   "minutes": 40,
+   "places": [
+    "hardware"
+   ],
+   "minAge": 16,
+   "cost": 25,
+   "needs": {
+    "energy": -1.0
+   },
+   "gains": {
+    "construcao": 0.01
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "compras",
+   "frequency": "occasional",
+   "household": {
+    "maintenance": 4.0,
+    "supplies": 4.0
+   }
+  },
+  {
+   "id": "comprar_eletronicos",
+   "name": "Comprar eletrônicos",
+   "verb": "Escolhendo aparelhos",
+   "minutes": 90,
+   "places": [
+    "electronics_store"
+   ],
+   "minAge": 14,
+   "cost": 120,
+   "needs": {
+    "energy": -1.0,
+    "stress": 0.5
+   },
+   "openFrom": 10,
+   "openTo": 21,
+   "category": "compras",
+   "frequency": "yearly",
+   "household": {
+    "maintenance": 5.0
+   }
+  },
+  {
+   "id": "comprar_moveis",
+   "name": "Comprar móveis",
+   "verb": "Escolhendo móveis",
+   "minutes": 90,
+   "places": [
+    "furniture_store"
+   ],
+   "minAge": 18,
+   "cost": 150,
+   "needs": {
+    "energy": -1.0
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 3.0
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 20,
+   "category": "compras",
+   "frequency": "yearly",
+   "household": {
+    "maintenance": 4.0
+   }
+  },
+  {
+   "id": "ir_correio",
+   "name": "Ir ao correio",
+   "verb": "No correio",
+   "minutes": 30,
+   "places": [
+    "post_office"
+   ],
+   "minAge": 12,
+   "cost": 4,
+   "needs": {
+    "energy": -0.5
+   },
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "compras",
+   "frequency": "monthly",
+   "household": {
+    "paperwork": 6.0
+   }
+  },
+  {
+   "id": "festa_fim_de_ano",
+   "name": "Festas de fim de ano",
+   "verb": "Decorando a casa",
+   "minutes": 90,
+   "places": [
+    "home"
+   ],
+   "minAge": 3,
+   "needs": {
+    "happiness": 3.0,
+    "stress": -2.0,
+    "energy": -1.5
+   },
+   "gains": {
+    "creativity": 0.04
+   },
+   "category": "sazonal",
+   "frequency": "yearly",
+   "household": {
+    "cleanliness": -5.0
+   }
+  },
+  {
+   "id": "rotina_manha",
+   "name": "Rotina da manhã",
+   "verb": "Começando o dia",
+   "minutes": 91,
+   "places": [
+    "bed",
+    "home"
+   ],
+   "minAge": 6,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "daily",
+   "bundle": [
+    "acordar_cama",
+    "banheiro_manha",
+    "higiene_bucal",
+    "shower",
+    "arrumar_se",
+    "cafe_da_manha",
+    "bolsa_saida"
+   ]
+  },
+  {
+   "id": "rotina_noite",
+   "name": "Rotina da noite",
+   "verb": "Fechando o dia",
+   "minutes": 68,
+   "places": [
+    "bed",
+    "home"
+   ],
+   "minAge": 6,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "daily",
+   "bundle": [
+    "lavar_louca",
+    "arrumar_sala",
+    "preparar_amanha",
+    "trancar_casa",
+    "higiene_bucal",
+    "ler_na_cama"
+   ]
+  },
+  {
+   "id": "faxina_casa",
+   "name": "Faxina da casa",
+   "verb": "Fazendo a faxina",
+   "minutes": 152,
+   "places": [
+    "home"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "weekly",
+   "bundle": [
+    "tirar_po",
+    "varrer_aspirar",
+    "limpar_banheiro",
+    "limpar_cozinha",
+    "lavar_louca",
+    "levar_lixo",
+    "trocar_roupa_cama",
+    "guardar_objetos"
+   ]
+  },
+  {
+   "id": "dia_mercado",
+   "name": "Dia de mercado",
+   "verb": "Fazendo as compras da semana",
+   "minutes": 105,
+   "places": [
+    "home",
+    "supermarket"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "weekly",
+   "bundle": [
+    "planejar_compras",
+    "compras_casa",
+    "guardar_compras"
+   ]
+  },
+  {
+   "id": "dia_roupa",
+   "name": "Dia de lavar roupa",
+   "verb": "Cuidando da roupa",
+   "minutes": 100,
+   "places": [
+    "home",
+    "washer"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "weekly",
+   "bundle": [
+    "separar_roupa",
+    "lavar_roupa",
+    "estender_secar",
+    "passar_roupa",
+    "dobrar_guardar"
+   ]
+  },
+  {
+   "id": "refeicao_completa",
+   "name": "Refeição completa",
+   "verb": "Cozinhando e comendo",
+   "minutes": 90,
+   "places": [
+    "home",
+    "stove",
+    "table"
+   ],
+   "minAge": 10,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "daily",
+   "bundle": [
+    "cozinhar_refeicao",
+    "eat_home",
+    "lavar_louca"
+   ]
+  },
+  {
+   "id": "dia_contas",
+   "name": "Dia das contas e papéis",
+   "verb": "Pondo os papéis em dia",
+   "minutes": 90,
+   "places": [
+    "home",
+    "desk"
+   ],
+   "minAge": 16,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "monthly",
+   "bundle": [
+    "separar_correspondencia",
+    "pagar_contas",
+    "conferir_orcamento",
+    "arquivar_documentos"
+   ]
+  },
+  {
+   "id": "manutencao_casa",
+   "name": "Manutenção da casa",
+   "verb": "Cuidando da casa",
+   "minutes": 105,
+   "places": [
+    "home"
+   ],
+   "minAge": 12,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "monthly",
+   "bundle": [
+    "checar_casa",
+    "home_repairs",
+    "cuidar_plantas"
+   ]
+  },
+  {
+   "id": "dia_academia",
+   "name": "Dia de academia",
+   "verb": "Treinando",
+   "minutes": 85,
+   "places": [
+    "gym"
+   ],
+   "minAge": 14,
+   "routine": true,
+   "category": "rotinas",
+   "frequency": "weekly",
+   "bundle": [
+    "aquecer_alongar",
+    "treino_academia",
+    "shower"
+   ]
+  },
+  {
+   "id": "checkup_anual",
+   "name": "Check-up anual",
+   "verb": "Fazendo o check-up",
+   "minutes": 145,
+   "places": [
+    "clinic",
+    "hospital"
+   ],
+   "minAge": 3,
+   "category": "rotinas",
+   "frequency": "yearly",
+   "bundle": [
+    "consulta",
+    "exames",
+    "dentista"
+   ]
   }
  ]
 }

@@ -35,6 +35,17 @@ namespace OpwnWorld.Sim
             int hour = GameCalendar.MinuteOfDay(sim.Now) / 60;
             if (a.openFrom >= 0 && (hour < a.openFrom || hour >= a.openTo)) { reason = "Disponível das " + a.openFrom + "h às " + a.openTo + "h"; return false; }
             if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost)) { reason = "Custa " + GameCalendar.Money(sim.economy.Price(a.cost)); return false; }
+            if (a.IsBundle)
+            {
+                // A bundle is offered while at least one of its steps can be done now.
+                foreach (var id in a.bundle)
+                {
+                    var m = Get(id);
+                    if (m != null && !m.IsBundle && CanPerform(m, out _, placeId)) return true;
+                }
+                reason = "Nada para fazer agora";
+                return false;
+            }
             if (a.special == "meal")
             {
                 var h = sim.HouseholdOf(p);
@@ -48,6 +59,16 @@ namespace OpwnWorld.Sim
 
         public int ManualMinutes(ActivityDef a)
         {
+            if (a.IsBundle)
+            {
+                int total = 0;
+                foreach (var id in a.bundle)
+                {
+                    var m = Get(id);
+                    if (m != null && !m.IsBundle && CanPerform(m, out _)) total += ManualMinutes(m);
+                }
+                return Math.Max(1, total);
+            }
             if (a.special == "sleep" && a.minutes >= 240)
             {
                 int mod = GameCalendar.MinuteOfDay(sim.Now);
@@ -62,10 +83,12 @@ namespace OpwnWorld.Sim
         {
             if (!CanPerform(a, out string reason, placeId)) return ActionResult.Fail(reason);
             var snap = Snapshot.Take(sim);
+            var home = sim.household.Snapshot();
             int minutes = ManualMinutes(a);
             if (!Perform(a, minutes, placeId, true)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
             var r = ActionResult.Ok(a.name + " — " + GameCalendar.FormatDuration(minutes));
             r.deltas = snap.Diff(sim);
+            foreach (var line in sim.household.Diff(home)) r.deltas.Add(line);
             return r;
         }
 
@@ -74,6 +97,7 @@ namespace OpwnWorld.Sim
         {
             if (minutes <= 0) return true;
             var p = sim.Player;
+            if (a.IsBundle) return PerformBundle(a, minutes, placeId, manual);
             if (a.special == "meal") return Meal(p, false);
             float scale = minutes / (float)Math.Max(1, a.minutes);
             float h = minutes / 60f;
@@ -89,6 +113,7 @@ namespace OpwnWorld.Sim
                 else p.AddSkill(kv.Key, kv.Value * learn);
             }
             if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
+            if (a.household.Count > 0) sim.household.Apply(a, scale, manual);
 
             switch (a.special)
             {
@@ -110,6 +135,29 @@ namespace OpwnWorld.Sim
                     break;
                 }
             }
+            return true;
+        }
+
+        /// <summary>
+        /// Runs the steps of a bundle in order, each for its own duration. Steps that cannot be done now (no food, no money,
+        /// closed, too young) are skipped. By hand the bundle lasts as long as its steps; in the automatic routine it fills
+        /// exactly the time given (what is left over is spent resting, steps that no longer fit are dropped).
+        /// </summary>
+        bool PerformBundle(ActivityDef a, int minutes, string placeId, bool manual)
+        {
+            long start = sim.Now;
+            foreach (var id in a.bundle)
+            {
+                var m = Get(id);
+                if (m == null || m.IsBundle || sim.state.meta.gameOver) continue;
+                int left = manual ? int.MaxValue : minutes - (int)(sim.Now - start);
+                int need = ManualMinutes(m);
+                if (need > left) break;
+                if (!CanPerform(m, out _, placeId)) continue;
+                Perform(m, need, m.cost > 0 ? (sim.household.PlaceFor(m) ?? placeId) : placeId, manual);
+            }
+            int rest = minutes - (int)(sim.Now - start);
+            if (!manual && rest > 0 && !sim.state.meta.gameOver) sim.time.Advance(rest, Get("rest"));
             return true;
         }
 

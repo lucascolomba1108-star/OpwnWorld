@@ -71,7 +71,7 @@ namespace OpwnWorld.Game
         public void GoByVehicle(string placeId)
         {
             game.Npcs.Engage(null);
-            if (Sim.world.DistrictOf(placeId) == Sim.world.DistrictId) { GoToPlace(placeId); return; }
+            if (Sim.world.DistrictOf(placeId) == Sim.world.DistrictId && Sim.travel.CellsTo(placeId) <= TravelSystem.NearCells) { GoToPlace(placeId); return; }
             if (Sim.travel.Vehicle == null) { GoByBus(placeId); return; }
             game.RunAction("A caminho, " + Sim.travel.ModeLabel, () => Sim.travel.Drive(placeId), result =>
             {
@@ -79,12 +79,41 @@ namespace OpwnWorld.Game
             });
         }
 
+        /// <summary>
+        /// Somewhere far in this city: walk to the nearest stop, ride to the stop closest to the place and walk the rest.
+        /// When both are the same stop, or the fare cannot be paid, the whole way is walked.
+        /// </summary>
+        void GoByCityBus(string placeId)
+        {
+            var pos = game.Player.transform.position;
+            var door = Sim.world.Entry(placeId);
+            string from = Sim.world.NearestStop(pos.x, pos.z), to = Sim.world.NearestStop(door.x, door.z);
+            double fare = Sim.travel.Fare;
+            if (from == to || Sim.PlayerMoney < fare) { GoToPlace(placeId); return; }
+            var stop = Sim.world.Entry(from);
+            void Board()
+            {
+                game.RunAction("No ônibus", () => Sim.travel.RideToStop(to), result =>
+                {
+                    if (result.success && !game.InputBlocked) GoToPlace(placeId);
+                });
+            }
+            float dx = pos.x - stop.x, dz = pos.z - stop.z;
+            if (dx * dx + dz * dz < 2.5f) { Board(); return; }
+            if (!game.Player.MoveTo(stop.x, stop.z, Board)) game.UI.Toast("Não há caminho até o ponto de ônibus.");
+            else
+            {
+                ShowMarker(stop.x, stop.z);
+                game.UI.Toast("Indo até o ponto de ônibus para ir a " + Sim.content.PlaceName(placeId) + ".");
+            }
+        }
+
         public void GoByBus(string placeId)
         {
             game.Npcs.Engage(null);
             string district = Sim.world.DistrictOf(placeId);
             string stopId = Sim.world.layout.busStop;
-            if (district == Sim.world.DistrictId) { GoToPlace(placeId); return; }
+            if (district == Sim.world.DistrictId) { GoByCityBus(placeId); return; }
             if (district == null)
             {
                 if (placeId == stopId || !Sim.world.IsOnMap(stopId)) { game.UI.Toast("Não há caminho até lá."); return; }

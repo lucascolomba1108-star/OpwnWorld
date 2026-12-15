@@ -267,6 +267,7 @@ namespace OpwnWorld.Game
         public void Show()
         {
             shownDistrict = game.Sim.world.DistrictId;
+            shownSector = "";
             frame.Show();
             Render();
         }
@@ -303,6 +304,9 @@ namespace OpwnWorld.Game
             return rt;
         }
 
+        /// <summary>Neighbourhood on screen; "" follows the player.</summary>
+        string shownSector = "";
+
         void Render()
         {
             var sim = game.Sim;
@@ -310,63 +314,100 @@ namespace OpwnWorld.Game
             var layout = sim.world.District(shownDistrict) ?? sim.world.layout;
             shownDistrict = layout.id;
             bool here = layout.id == current;
-            frame.SetSubtitle("Você está em: " + sim.travel.DistrictName(current));
             Ui.Clear(list);
 
-            // One tab per district: the map can be looked at without travelling.
+            // One tab per city: the map can be looked at without travelling.
             if (sim.world.Districts.Count > 1)
             {
                 var tabs = Ui.HStack(list, 12f);
                 foreach (var d in sim.world.Districts)
                 {
                     string id = d.id;
-                    var tab = Ui.Button(tabs, d.name, () => { shownDistrict = id; Render(); }, id == shownDistrict, 88f);
+                    var tab = Ui.Button(tabs, d.name, () => { shownDistrict = id; shownSector = ""; Render(); }, id == shownDistrict, 88f);
                     tab.GetComponent<LayoutElement>().preferredWidth = 0f;   // equal widths whatever the name
                 }
             }
-            Ui.Label(list, here ? "Toque num lugar para ir até lá a pé." : "Este bairro fica a uma viagem de ônibus. Toque num lugar para ver como chegar.",
-                     Theme.FontSmall, Theme.InkSoft);
 
-            float scale = MapWidth / layout.width;
+            // A city is too large to draw whole on a phone: the map shows one neighbourhood at a time.
+            string mine = here ? sim.travel.Sector : null;
+            SectorDef sector = null;
+            if (layout.sectors.Count > 0)
+            {
+                sector = layout.sectors.Find(x => x.id == shownSector) ?? layout.sectors.Find(x => x.id == mine) ?? layout.sectors[0];
+                shownSector = sector.id;
+                for (int i = 0; i < layout.sectors.Count; i += 4)
+                {
+                    var tabs = Ui.HStack(list, 8f);
+                    for (int k = i; k < Mathf.Min(i + 4, layout.sectors.Count); k++)
+                    {
+                        string id = layout.sectors[k].id;
+                        var tab = Ui.Button(tabs, layout.sectors[k].name + (id == mine ? " •" : ""), () => { shownSector = id; Render(); }, id == shownSector, 72f);
+                        tab.GetComponent<LayoutElement>().preferredWidth = 0f;
+                    }
+                }
+            }
+            frame.SetSubtitle("Você está em: " + (mine != null && sim.world.SectorName(mine) != "" ? sim.world.SectorName(mine) + ", " : "") + sim.travel.DistrictName(current));
+            Ui.Label(list, !here ? "Esta cidade fica a uma viagem. Toque num lugar para ver como chegar."
+                         : sector == null || sector.id == mine ? "Toque num lugar para ir até lá a pé."
+                         : "Dá para ir a pé, de ônibus ou com o seu veículo. Toque num lugar para escolher.", Theme.FontSmall, Theme.InkSoft);
+
+            // Window of the map on screen: the neighbourhood, or the whole layout when it has none.
+            float vx = sector != null ? Mathf.Max(0, sector.x) : 0, vz = sector != null ? Mathf.Max(0, sector.z) : 0;
+            float vw = sector != null ? Mathf.Min(sector.w, layout.width - vx) : layout.width, vd = sector != null ? Mathf.Min(sector.d, layout.depth - vz) : layout.depth;
+            if (vw > vd * 2.2f) vw = vd * 2.2f;   // a wide strip (the outskirts) would be drawn too small
+            System.Func<float, float, float, float, bool> inView = (x, z, w, d) => x < vx + vw && vx < x + w && z < vz + vd && vz < z + d;
+
+            float scale = MapWidth / vw;
             var map = Ui.Panel(list, Theme.Hex("#BFE0B0"), Theme.Radius, "Map");
             map.raycastTarget = false;
-            Ui.Size(map, -1f, layout.depth * scale);
+            Ui.Size(map, -1f, vd * scale);
             var area = Ui.Rect("Area", map.transform);
             area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
             area.pivot = Vector2.zero;
             area.anchoredPosition = Vector2.zero;
-            area.sizeDelta = new Vector2(MapWidth, layout.depth * scale);
+            area.sizeDelta = new Vector2(MapWidth, vd * scale);
             map.gameObject.AddComponent<RectMask2D>();
 
-            foreach (var z in layout.zones) Box(area, z.kind, z.x, z.z, z.w, z.d, scale, ZoneColor(z.kind));
+            foreach (var z in layout.zones)
+                if (z.kind != "crosswalk" && inView(z.x, z.z, z.w, z.d)) Box(area, z.kind, z.x - vx, z.z - vz, z.w, z.d, scale, ZoneColor(z.kind));
             foreach (var a in layout.areas)
             {
-                var rt = Box(area, a.placeId, a.x, a.z, a.w, a.d, scale, Theme.WithAlpha(Theme.Accent, 0.12f), Theme.RadiusSmall);
+                if (!inView(a.x, a.z, a.w, a.d)) continue;
+                var rt = Box(area, a.placeId, a.x - vx, a.z - vz, a.w, a.d, scale, Theme.WithAlpha(Theme.Accent, 0.12f), Theme.RadiusSmall);
                 MakeTappable(rt, a.placeId);
                 PlaceName(rt, a.placeId, Theme.Ink, scale);
             }
             foreach (var b in layout.buildings)
             {
-                var rt = Box(area, b.placeId, b.x, b.z, b.w, b.d, scale, Theme.Hex(b.roof), Theme.RadiusSmall);
+                if (!inView(b.x, b.z, b.w, b.d)) continue;
+                var rt = Box(area, b.placeId, b.x - vx, b.z - vz, b.w, b.d, scale, Theme.Hex(b.roof), Theme.RadiusSmall);
                 MakeTappable(rt, b.placeId);
-                PlaceName(rt, b.placeId, Theme.White, scale);
+                // Homes of other people are not destinations worth a label: the map names shops, services and the player's home.
+                bool home = sim.content.places.TryGetValue(b.placeId, out var def) && def.type == "home" && b.placeId != sim.housing.PlayerHome && !def.rentable;
+                if (!home) PlaceName(rt, b.placeId, Theme.White, scale);
             }
 
             if (here && game.Player != null)
             {
                 var pos = game.Player.transform.position;
-                var halo = Box(area, "PlayerHalo", pos.x - 1.6f, pos.z - 1.6f, 3.2f, 3.2f, scale, Theme.WithAlpha(Theme.Danger, 0.25f));
-                halo.GetComponent<Image>().sprite = Sprites.Circle;
-                var dot = Box(area, "Player", pos.x - 0.8f, pos.z - 0.8f, 1.6f, 1.6f, scale, Theme.Danger);
-                dot.GetComponent<Image>().sprite = Sprites.Circle;
+                if (inView(pos.x, pos.z, 0.1f, 0.1f))
+                {
+                    float r = 14f / scale;
+                    var halo = Box(area, "PlayerHalo", pos.x - vx - r, pos.z - vz - r, r * 2f, r * 2f, scale, Theme.WithAlpha(Theme.Danger, 0.25f));
+                    halo.GetComponent<Image>().sprite = Sprites.Circle;
+                    var dot = Box(area, "Player", pos.x - vx - r * 0.5f, pos.z - vz - r * 0.5f, r, r, scale, Theme.Danger);
+                    dot.GetComponent<Image>().sprite = Sprites.Circle;
+                }
             }
 
-            Ui.Label(list, here ? "Neste bairro" : "Lugares: " + layout.name, Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Label(list, sector != null ? sector.name : here ? "Nesta cidade" : "Lugares: " + layout.name, Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
             string at = game.Player != null ? game.Player.CurrentPlaceId : "";
             foreach (var place in sim.content.placeList)
             {
                 if (sim.world.DistrictOf(place.id) != layout.id) continue;
                 string id = place.id;
+                if (sector != null && place.district != sector.id) continue;
+                if (place.type == "home" && id != sim.housing.PlayerHome && !place.rentable) continue;
                 bool open = sim.interactions.IsOpen(id);
                 string detail = id == at ? "Você está aqui" : id == sim.housing.PlayerHome ? "Sua casa" : open ? "" : "Fechado agora";
                 Ui.ListButton(list, place.name, detail, true, () => Go(id), id == sim.housing.PlayerHome ? IconId.Home : (IconId?)null);
@@ -378,11 +419,15 @@ namespace OpwnWorld.Game
                 if (place.offMap && place.type != "residential" && sim.BusinessAt(place.id) != null) away.Add(place.name);
             Ui.Label(list, "De ônibus", Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
             string fare = GameCalendar.Money(sim.travel.Fare);
-            Ui.Label(list, "O ônibus liga os bairros: " + fare + " por viagem, " + TravelSystem.BusMinutes + " min, e você desce no ponto de ônibus do outro bairro."
+            Ui.Label(list, "A cidade inteira pode ser percorrida a pé. O ônibus liga os pontos dos bairros: " + fare + " por viagem, até " + TravelSystem.BusMinutes + " min."
                            + (away.Count > 0 ? " Do ponto também se chega a: " + string.Join(", ", away.ToArray()) + "." : ""),
                      Theme.FontSmall, Theme.InkSoft);
-            string stop = sim.world.layout.busStop;
-            if (sim.world.IsOnMap(stop)) Ui.ListButton(list, "Ir ao ponto de ônibus", sim.travel.DistrictName(current), true, () => Go(stop));
+            if (here && game.Player != null)
+            {
+                var pos = game.Player.transform.position;
+                string stop = sim.world.NearestStop(pos.x, pos.z);
+                if (sim.world.IsOnMap(stop)) Ui.ListButton(list, "Ir ao ponto de ônibus mais perto", sim.content.PlaceName(stop), true, () => Go(stop));
+            }
         }
 
         void PlaceName(RectTransform box, string placeId, Color color, float scale)
@@ -409,29 +454,32 @@ namespace OpwnWorld.Game
         {
             var sim = game.Sim;
             string district = sim.world.DistrictOf(placeId);
-            if (district == null || district == sim.world.DistrictId)
+            bool sameCity = district == sim.world.DistrictId;
+            int cells = sameCity ? sim.travel.CellsTo(placeId) : 0;
+            if (district == null || sameCity && cells <= TravelSystem.WalkCells)
             {
                 Hide();
                 game.Interaction.GoToPlace(placeId);
                 return;
             }
-            // Another district: explain the trip and let the player confirm it.
+            // Far away: explain the ways to get there and let the player choose.
             double fare = sim.travel.Fare;
             bool can = sim.PlayerMoney >= fare;
-            string name = sim.content.PlaceName(placeId), districtName = sim.travel.DistrictName(district);
+            string name = sim.content.PlaceName(placeId);
             var rows = new List<SheetRow>();
             var own = sim.vehicles.Def(sim.travel.Vehicle);
+            int ownMinutes = own == null ? 0 : sameCity ? TravelSystem.VehicleTime(cells, own) : own.tripMinutes;
+            int busMinutes = sameCity ? TravelSystem.BusTime(cells) : TravelSystem.BusMinutes;
             if (own != null)
-                rows.Add(new SheetRow("Ir " + sim.travel.ModeLabel, own.name + " · " + own.tripMinutes + " min · direto até " + name,
+                rows.Add(new SheetRow("Ir " + sim.travel.ModeLabel, own.name + " · " + ownMinutes + " min · direto até " + name,
                                       () => { Hide(); game.Interaction.GoByVehicle(placeId); }, true, IconId.Forward));
-            rows.AddRange(new[]
-            {
-                new SheetRow("Ir de ônibus", can ? "Caminhar até o ponto, viajar (" + GameCalendar.Money(fare) + " · " + TravelSystem.BusMinutes + " min) e seguir a pé até " + name
-                                                 : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
-                             () => { Hide(); game.Interaction.GoByBus(placeId); }, can, IconId.Forward),
-                new SheetRow("Ficar por aqui", "", () => ui.Sheet.Hide())
-            });
-            ui.Sheet.Show(name, "Fica em outro bairro: " + districtName, rows);
+            rows.Add(new SheetRow("Ir de ônibus", can ? "Caminhar até o ponto, viajar (" + GameCalendar.Money(fare) + " · " + busMinutes + " min) e seguir a pé até " + name
+                                                      : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
+                                  () => { Hide(); game.Interaction.GoByBus(placeId); }, can, IconId.Forward));
+            if (sameCity)
+                rows.Add(new SheetRow("Ir a pé", "De graça · uns " + TravelSystem.WalkTime(cells) + " min de caminhada", () => { Hide(); game.Interaction.GoToPlace(placeId); }, true, IconId.Forward));
+            rows.Add(new SheetRow("Ficar por aqui", "", () => ui.Sheet.Hide()));
+            ui.Sheet.Show(name, sameCity ? "Fica em " + sim.world.SectorName(sim.world.SectorOf(placeId) ?? "") : "Fica em outra cidade: " + sim.travel.DistrictName(district), rows);
         }
     }
 

@@ -135,7 +135,8 @@ namespace OpwnWorld.Game
                     {
                         // Walks to the bus stop and leaves the region.
                         a.leaving = true;
-                        var exit = map.Entry("bus_stop");
+                        var at = a.go.transform.position;
+                        var exit = map.Entry(map.NearestStop(at.x, at.z));
                         var gone = a;
                         if (!a.mover.MoveTo(map, exit.x, exit.z, () => { Remove(gone); avatars.Remove(gone.npc.id); })) { Remove(a); avatars.Remove(c.id); }
                     }

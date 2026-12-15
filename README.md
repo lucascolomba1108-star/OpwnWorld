@@ -65,10 +65,11 @@ dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
 
 Dentro do Unity os mesmos testes aparecem em *Window → General → Test Runner → EditMode*.
 
-Regerar o mapa da cidade (`world.json`) e os eventos de rua (`street.json`) a partir dos scripts que os descrevem:
+Regerar os mapas das duas cidades (`world.json` e a parte gerada de `places.json`) e os eventos de rua
+(`street.json`) a partir dos scripts que os descrevem:
 
 ```bash
-python3 tools/WorldGen/districts.py Assets/OpwnWorld/Resources/Content/world.json Assets/OpwnWorld/Resources/Content/places.json
+python3 tools/WorldGen/city.py Assets/OpwnWorld/Resources/Content/world.json Assets/OpwnWorld/Resources/Content/places.json
 ```
 
 ```bash
@@ -104,6 +105,13 @@ Para ver a casa do jogador mobiliada pelas regras do jogo, com uma peça "na mã
 
 ```bash
 cd tools/SceneExport && FURNISH=1 INTERIORS=home_player dotnet run -c Release -- ../Preview3D/out/scene
+```
+
+Para exportar só um trecho do mapa (nome, centro `x,z` e raio em metros; `@praia` escolhe Coral Bay, sem ele é
+Northvale) e fotografá-lo, com uma entrada correspondente em `tools/Preview3D/shots.mjs`:
+
+```bash
+cd tools/SceneExport && SPOTS="pier@praia:205,22,45;parque:300,150,40" dotnet run -c Release -- ../Preview3D/out/scene
 ```
 
 Para testar o trânsito sem abrir o jogo (10 minutos simulados por bairro; imprime carros, curvas, menor distância
@@ -179,7 +187,21 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 
 ## O que já dá para fazer no jogo
 
-- Andar pelo bairro por toque, entrar em casa, na escola, no supermercado, na loja e na lanchonete
+- Andar por toque por uma cidade inteira num mapa só (Northvale, 640 x 656 m, dez bairros: Riverside, Centro,
+  Maple Grove, Golden Hills, Foundry Row, Blackwater, Lakeside, Oldtown, Hillcrest e Northfield): dá para ir a pé de
+  casa até o escritório; o ônibus urbano só encurta a caminhada. Cada bairro tem a arquitetura da sua classe social,
+  as casas têm cômodos e há parques, praças, quadras, lago, fábricas, aeroporto, rodoviária e presídio
+- Viajar para **Coral Bay**, a cidade de praia (410 x 352 m; orla Seafront, vila de pescadores Harbor Village, bairro
+  nobre Palm Heights e Bayport): de ônibus de viagem pela rodoviária (2 h 30), de avião pelo aeroporto (50 min, bem
+  mais caro) ou pela estrada com o seu veículo. Lá há mar, areia, dois píeres com farol e marina, quiosques,
+  salva-vidas e vôlei de praia; dá para tomar banho de mar, tomar sol e pescar. A arquitetura é outra: casas
+  caiadas de telha de barro com portas e janelas coloridas na vila, prédios brancos com sacadas na orla. Quem mora
+  em cada cidade trabalha e passeia na própria cidade
+- Crime e polícia (a partir dos 18 anos): furtos, arrombamento, assalto e golpes virtuais com chance de dar certo,
+  rastros que a polícia investiga e formas de apagá-los; contrabando; a gangue de Blackwater, com seis
+  degraus de hierarquia (de Olheiro a Chefe) e serviços próprios; investigação, multa e presídio (de 2 a 28 dias). Ficha
+  suja fecha algumas profissões. Tudo é regra de jogo abstrata, sem técnicas reais
+- Fábricas: trabalhar na linha ou no almoxarifado e, sendo dono, criar produtos, definir padrão e preço e vendê-los
 - Dormir, comer, tomar banho, estudar, brincar, descansar; cada ação consome tempo de calendário
 - Ir à escola, fazer provas, passar de ano, concluir a escola secundária, fazer cursos e universidade
 - Conversar, fazer amigos, namorar, casar
@@ -211,8 +233,7 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família, transporte, casa e móveis)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
-- Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, universidade e comércio) e voltar
-- 55 profissões com ramos de carreira, turnos e bicos; 22 cursos
+- 57 profissões com ramos de carreira, turnos e trabalhos avulsos; 22 cursos
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si
 - Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;
@@ -233,18 +254,17 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
 - Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
-- Existem quatro bairros em 3D (Riverside, Centro, Maple Grove e Golden Hills). A troca de bairro, a tela de
-  diálogo, as luzes noturnas, as torres translúcidas e os eventos de rua nunca foram vistos rodando no Unity,
-  só na prévia fora dele.
-- Cada bairro inteiro tem de 840 mil a 1,02 milhão de triângulos (a câmera mostra só uma parte por vez). O
-  desempenho em celular não foi medido; `PropBuilder.LowDetailTrees` e `WorldBuilder.DetailedFurniture` reduzem
-  a carga.
+- As duas cidades, a viagem entre elas, o mar, a tela de diálogo, as luzes noturnas, as torres translúcidas, os
+  eventos de rua e as telas de crime nunca foram vistos rodando no Unity, só na prévia fora dele (ou nos testes).
+- O mundo só existe em 3D perto da câmera, mas um trecho de 40 a 60 m de raio na qualidade Alta tem de 300 mil a
+  1 milhão de triângulos (os bairros arborizados são os mais pesados). O desempenho em celular não foi medido; as
+  qualidades Média e Baixa reduzem a carga.
+- São 130 moradores para duas cidades e cerca de 470 estabelecimentos: muitas lojas ficam sem funcionários e as
+  ruas de Coral Bay são pouco movimentadas.
 - Cada personagem tem cerca de 14 mil triângulos no detalhe máximo (zoom próximo), 8 mil no zoom normal e
   2,6 mil com a câmera afastada; a troca segue o zoom (`NpcVisualManager.UpdateDetail`) e, como o resto da
   camada visual, só foi vista na prévia fora do Unity. A pele da malha (`SkinnedMeshRenderer`) também nunca
   rodou no Unity. No nível mais barato a prévia acusa de 14 a 16 triângulos invertidos na cabeça.
-- Os moradores só caminham pelas ruas do bairro inicial; no Centro a maioria dos estabelecimentos novos
-  ainda não tem funcionários.
 - A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;
   o salvamento do novo estado dos moradores não foi testado.
 - Poses e roupas por profissão existem no código, mas só os eventos de rua usam poses; os moradores ainda
@@ -258,4 +278,4 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
 
 1. Abrir no Unity 6, apertar Play e corrigir o que aparecer (primeiro item em aberto do roadmap).
 2. Gerar um build Android e testar toque, desempenho e área segura num aparelho real.
-3. Seguir o [roadmap](Docs/ROADMAP.md): polimento, bairros novos, mais profissões.
+3. Seguir o [roadmap](Docs/ROADMAP.md): polimento, animações e personagens, mais profissões.

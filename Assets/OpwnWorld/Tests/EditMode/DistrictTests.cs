@@ -47,13 +47,14 @@ namespace OpwnWorld.Tests
             "tree_shade", "tree_ipe", "tree_palm", "tree_mango", "tree_ornamental", "tree_pine", "tree_flamboyant",
             "airliner", "light_plane", "control_tower", "jet_bridge", "hangar", "windsock", "floodlight", "radar", "baggage_train", "airfence",
             "fountain_grand", "gazebo", "rose_bed", "bush_big", "reeds", "rock", "pond",
-            "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds"
+            "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
+            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy"
         };
 
         static readonly HashSet<string> ZoneKinds = new HashSet<string>
         {
             "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool",
-            "airfield", "runway", "taxiway", "apron"
+            "airfield", "runway", "taxiway", "apron", "sea", "shallows", "sand", "deck"
         };
 
         /// <summary>Place types that must exist at least once somewhere a player can walk into.</summary>
@@ -90,7 +91,7 @@ namespace OpwnWorld.Tests
         public void TheCityIsOneMapMadeOfNeighbourhoods()
         {
             var world = TestSupport.Content().world;
-            Assert.AreEqual(1, world.districts.Count, "one city for now");
+            Assert.AreEqual(2, world.districts.Count, "Northvale and Coral Bay (see CoastTests)");
             Assert.AreEqual(City, world.startDistrict);
             var city = world.Start;
             Assert.AreSame(world.District(City), city);
@@ -135,10 +136,11 @@ namespace OpwnWorld.Tests
         public void PlacesAndLayoutsAgree()
         {
             var content = TestSupport.Content();
-            var map = new WorldMap(content.world);
             var laidOut = new HashSet<string>();
+            WorldMap map = null;
             foreach (var d in content.world.districts)
             {
+                map = new WorldMap(content.world, d.id);
                 var ids = new List<string>();
                 foreach (var b in d.buildings) ids.Add(b.placeId);
                 foreach (var a in d.areas) ids.Add(a.placeId);
@@ -163,7 +165,7 @@ namespace OpwnWorld.Tests
             }
             // Companies that used to be "somewhere else in town" have an address now.
             Assert.IsFalse(content.places["transportadora"].offMap);
-            Assert.AreEqual("industrial", map.SectorOf("transportadora"));
+            Assert.AreEqual("industrial", new WorldMap(content.world, City).SectorOf("transportadora"));
             Assert.IsTrue(content.places["offmap_residencial"].offMap);
         }
 
@@ -250,7 +252,7 @@ namespace OpwnWorld.Tests
                     }
                     // Streets, sidewalks and squares stay free of buildings.
                     foreach (var z in d.zones)
-                        if (z.kind != "yard" && z.kind != "dirt" && z.kind != "lawn" && z.kind != "path")
+                        if (z.kind != "yard" && z.kind != "dirt" && z.kind != "lawn" && z.kind != "path" && z.kind != "sand")
                             Assert.IsFalse(Overlap(b.x, b.z, b.w, b.d, z.x, z.z, z.w, z.d), b.placeId + " stands on a " + z.kind);
                     foreach (var a in d.areas)
                         Assert.IsFalse(Overlap(b.x, b.z, b.w, b.d, a.x, a.z, a.w, a.d), b.placeId + " overlaps the open area " + a.placeId);
@@ -401,13 +403,15 @@ namespace OpwnWorld.Tests
         public void HomesForRentEverywhereAndPricierUptown()
         {
             var content = TestSupport.Content();
-            var map = new WorldMap(content.world);
+            var maps = new Dictionary<string, WorldMap>();
+            foreach (var layout in content.world.districts) maps[layout.id] = new WorldMap(content.world, layout.id);
+            var map = maps[City];
             var cheapest = new Dictionary<string, float>();
             var comfort = new Dictionary<string, float>();
             foreach (var p in content.placeList)
             {
                 if (p.type != "home" || !p.rentable) continue;
-                string d = map.SectorOf(p.id);
+                string d = maps[map.DistrictOf(p.id) ?? City].SectorOf(p.id);
                 Assert.IsNotNull(d, p.id + " can be visited before renting");
                 Assert.Greater(p.rent, 0, p.id);
                 Assert.That(p.comfort, Is.InRange(0f, 1f), p.id);
@@ -421,6 +425,10 @@ namespace OpwnWorld.Tests
             Assert.Less(cheapest["lago"], cheapest[Upscale]);
             Assert.Less(comfort[Poor], comfort[Middle]);
             Assert.Less(comfort[Middle], comfort[Upscale]);
+            // Coral Bay: the fishing village is the cheap end, the seafront and Palm Heights the dear one.
+            foreach (var sector in new[] { "vila", "orla", "palmar" }) Assert.IsTrue(cheapest.ContainsKey(sector), sector + " has a home for rent");
+            Assert.Less(cheapest["vila"], cheapest["orla"]);
+            Assert.Less(cheapest["vila"], cheapest["palmar"]);
         }
 
         [Test]

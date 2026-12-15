@@ -1833,6 +1833,33 @@
    "externalRevenue": 15000,
    "supplyRatio": 0.4,
    "startCash": 5000
+  },
+  {
+   "id": "beach",
+   "name": "Praia",
+   "jobs": [
+    {
+     "profession": "gari",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 250,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 835
+  },
+  {
+   "id": "pier",
+   "name": "Píer",
+   "jobs": [],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 0,
+   "supplyRatio": 0
   }
  ],
  "places": [
@@ -7080,6 +7107,1593 @@
    "generated": true,
    "rent": 167,
    "comfort": 0.26
+  },
+  {
+   "id": "pier_cb",
+   "name": "Píer de Coral Bay",
+   "type": "pier",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "marina_cb",
+   "name": "Marina de Coral Bay",
+   "type": "pier",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "praia_oeste",
+   "name": "Praia do Coral",
+   "type": "beach",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "quiosque_praia_oeste",
+   "name": "Quiosque Maré",
+   "type": "bar",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "volei_praia_oeste",
+   "name": "Vôlei de praia do Coral",
+   "type": "sports_court",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "praia_leste",
+   "name": "Praia da Enseada",
+   "type": "beach",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "quiosque_praia_leste",
+   "name": "Quiosque Sol",
+   "type": "bar",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "volei_praia_leste",
+   "name": "Vôlei de praia da Enseada",
+   "type": "sports_court",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_hotel_1",
+   "name": "Hotel Dune Garden",
+   "type": "hotel",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_restaurant_1",
+   "name": "Restaurante Reef Corner",
+   "type": "restaurant",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bar_1",
+   "name": "Bar Jade Row",
+   "type": "bar",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_cafe_1",
+   "name": "Café Cedar Lane",
+   "type": "cafe",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_ice_cream_1",
+   "name": "Sorveteria Prism Square",
+   "type": "ice_cream",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_clothing_store_1",
+   "name": "Boutique Iris Park",
+   "type": "clothing_store",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_nightclub_1",
+   "name": "Clube Velvet Hill",
+   "type": "nightclub",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_spa_1",
+   "name": "Spa Olive Court",
+   "type": "spa",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_shop_1",
+   "name": "Loja Drift Bay",
+   "type": "shop",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_convenience_1",
+   "name": "Mercadinho Umber Field",
+   "type": "convenience",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_pharmacy_1",
+   "name": "Farmácia Jasper Yard",
+   "type": "pharmacy",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_pizzeria_1",
+   "name": "Pizzaria Comet Harbor",
+   "type": "pizzeria",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_gym_1",
+   "name": "Academia Pine Point",
+   "type": "gym",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bakery_1",
+   "name": "Padaria Indigo Bridge",
+   "type": "bakery",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bank_1",
+   "name": "Banco Bluebird House",
+   "type": "bank",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "praca_farol",
+   "name": "Praça do Farol",
+   "type": "plaza",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_casa_1",
+   "name": "Apartamento para alugar, Avenida Beira-Mar 12",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 484,
+   "comfort": 0.63,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_2",
+   "name": "Apartamento, Avenida Beira-Mar 14",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 539,
+   "comfort": 0.69
+  },
+  {
+   "id": "g_orla_casa_3",
+   "name": "Apartamento para alugar, Avenida Beira-Mar 16",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 538,
+   "comfort": 0.69,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_4",
+   "name": "Apartamento para alugar, Edifício Coral 18",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 552,
+   "comfort": 0.71,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_5",
+   "name": "Apartamento, Edifício Brisa 20",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 459,
+   "comfort": 0.6
+  },
+  {
+   "id": "bus_stop_cb_orla",
+   "name": "Ponto de ônibus Seafront",
+   "type": "bus_stop",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_hotel_2",
+   "name": "Hotel Onyx Garden",
+   "type": "hotel",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_restaurant_2",
+   "name": "Restaurante Harbor Corner",
+   "type": "restaurant",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bar_2",
+   "name": "Bar Unity Row",
+   "type": "bar",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_cafe_2",
+   "name": "Café Nova Lane",
+   "type": "cafe",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_ice_cream_2",
+   "name": "Sorveteria Cobalt Square",
+   "type": "ice_cream",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_shop_2",
+   "name": "Loja Terra Park",
+   "type": "shop",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_restaurant_3",
+   "name": "Restaurante Ivy Hill",
+   "type": "restaurant",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_hotel_3",
+   "name": "Hotel Breeze Court",
+   "type": "hotel",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bookstore_1",
+   "name": "Livraria Orbit Bay",
+   "type": "bookstore",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_salon_1",
+   "name": "Salão Halo Field",
+   "type": "salon",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_toy_store_1",
+   "name": "Brinquedos Aurora Bay",
+   "type": "toy_store",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_pizzeria_2",
+   "name": "Pizzaria Nimbus Field",
+   "type": "pizzeria",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_bar_3",
+   "name": "Bar Garnet Yard",
+   "type": "bar",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_cafe_3",
+   "name": "Café Tide Harbor",
+   "type": "cafe",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_electronics_store_1",
+   "name": "Eletrônicos Meridian Point",
+   "type": "electronics_store",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "praca_mare",
+   "name": "Praça da Maré",
+   "type": "plaza",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "g_orla_casa_6",
+   "name": "Apartamento para alugar, Edifício Brisa 22",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 478,
+   "comfort": 0.62,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_7",
+   "name": "Apartamento para alugar, Edifício Sol Nascente 24",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 434,
+   "comfort": 0.57,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_8",
+   "name": "Apartamento, Edifício Sol Nascente 26",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 477,
+   "comfort": 0.62
+  },
+  {
+   "id": "g_orla_casa_9",
+   "name": "Apartamento para alugar, Edifício Sol Nascente 28",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 530,
+   "comfort": 0.68,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_10",
+   "name": "Apartamento para alugar, Edifício Atlântico 30",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 490,
+   "comfort": 0.64,
+   "rentable": true
+  },
+  {
+   "id": "g_orla_casa_11",
+   "name": "Apartamento, Edifício Coral 32",
+   "type": "home",
+   "district": "orla",
+   "generated": true,
+   "rent": 495,
+   "comfort": 0.64
+  },
+  {
+   "id": "bus_stop_cb_orla_2",
+   "name": "Ponto de ônibus Seafront Leste",
+   "type": "bus_stop",
+   "district": "orla",
+   "generated": true
+  },
+  {
+   "id": "parque_vila",
+   "name": "Jardim das Conchas",
+   "type": "park",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "parque_vila_2",
+   "name": "Bosque da Maré",
+   "type": "park",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "largo_pescadores",
+   "name": "Largo dos Pescadores",
+   "type": "plaza",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "quadra_vila",
+   "name": "Quadra da Vila",
+   "type": "sports_court",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_cb_vila",
+   "name": "Ponto de ônibus Harbor Village",
+   "type": "bus_stop",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_bakery_1",
+   "name": "Padaria Beacon Bridge",
+   "type": "bakery",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_convenience_1",
+   "name": "Mercadinho Sage House",
+   "type": "convenience",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_bar_1",
+   "name": "Bar Hearth Garden",
+   "type": "bar",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_restaurant_1",
+   "name": "Restaurante Amber Corner",
+   "type": "restaurant",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_greengrocer_1",
+   "name": "Hortifruti North Row",
+   "type": "greengrocer",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_butcher_1",
+   "name": "Açougue Glacier Lane",
+   "type": "butcher",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_pharmacy_1",
+   "name": "Farmácia Vale Square",
+   "type": "pharmacy",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_barber_1",
+   "name": "Barbearia Mosaic Park",
+   "type": "barber",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_shop_1",
+   "name": "Loja Falcon Hill",
+   "type": "shop",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_hardware_1",
+   "name": "Ferragens Solstice Court",
+   "type": "hardware",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_laundromat_1",
+   "name": "Lavanderia Lotus Bay",
+   "type": "laundromat",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_cafe_1",
+   "name": "Café Atlas Field",
+   "type": "cafe",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_health_post_1",
+   "name": "Posto de saúde Raven Yard",
+   "type": "health_post",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_community_center_1",
+   "name": "Centro comunitário Grove Harbor",
+   "type": "community_center",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_police_1",
+   "name": "Posto policial Zenith Point",
+   "type": "police",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_bookstore_1",
+   "name": "Livraria Mint Bridge",
+   "type": "bookstore",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_pet_shop_1",
+   "name": "Pet shop Fern House",
+   "type": "pet_shop",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_supermarket_1",
+   "name": "Supermercado Thistle Garden",
+   "type": "supermarket",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_ice_cream_1",
+   "name": "Sorveteria Lumen Corner",
+   "type": "ice_cream",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_post_office_1",
+   "name": "Correio Echo Row",
+   "type": "post_office",
+   "district": "vila",
+   "generated": true
+  },
+  {
+   "id": "g_vila_casa_1",
+   "name": "Sobrado, Rua da Maré 12",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 235,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vila_casa_2",
+   "name": "Sobrado, Rua dos Pescadores 14",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 225,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_vila_casa_3",
+   "name": "Casa para alugar, Rua da Maré 16",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.35,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_4",
+   "name": "Sobrado, Rua da Maré 18",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 254,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_vila_casa_5",
+   "name": "Casa, Travessa das Redes 20",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 224,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_vila_casa_6",
+   "name": "Casa para alugar, Rua da Maré 22",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 217,
+   "comfort": 0.33,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_7",
+   "name": "Sobrado, Travessa das Redes 24",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 226,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_vila_casa_8",
+   "name": "Sobrado, Travessa das Redes 26",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 241,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_vila_casa_9",
+   "name": "Casa para alugar, Rua do Farol 28",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 248,
+   "comfort": 0.4,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_10",
+   "name": "Casa, Travessa das Redes 30",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 232,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_vila_casa_11",
+   "name": "Sobrado, Rua do Farol 32",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 196,
+   "comfort": 0.29
+  },
+  {
+   "id": "g_vila_casa_12",
+   "name": "Casa para alugar, Rua dos Pescadores 34",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 241,
+   "comfort": 0.38,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_13",
+   "name": "Sobrado, Rua dos Pescadores 36",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 216,
+   "comfort": 0.33
+  },
+  {
+   "id": "g_vila_casa_14",
+   "name": "Casa, Rua dos Pescadores 38",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_vila_casa_15",
+   "name": "Sobrado para alugar, Rua dos Pescadores 40",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 199,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_16",
+   "name": "Casa, Rua da Maré 42",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 211,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_vila_casa_17",
+   "name": "Casa, Rua da Maré 44",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 212,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_vila_casa_18",
+   "name": "Sobrado para alugar, Rua da Maré 46",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 260,
+   "comfort": 0.42,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_19",
+   "name": "Sobrado, Rua da Maré 48",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 227,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_vila_casa_20",
+   "name": "Sobrado, Rua da Maré 50",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 230,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_vila_casa_21",
+   "name": "Sobrado para alugar, Travessa das Redes 52",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 237,
+   "comfort": 0.37,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_22",
+   "name": "Sobrado, Rua da Maré 54",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 216,
+   "comfort": 0.33
+  },
+  {
+   "id": "g_vila_casa_23",
+   "name": "Casa, Travessa das Redes 56",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 191,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_vila_casa_24",
+   "name": "Casa para alugar, Travessa das Redes 58",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 237,
+   "comfort": 0.37,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_25",
+   "name": "Sobrado, Rua do Farol 60",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 257,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_vila_casa_26",
+   "name": "Casa, Travessa das Redes 62",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 231,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_vila_casa_27",
+   "name": "Sobrado para alugar, Rua do Farol 64",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 254,
+   "comfort": 0.41,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_28",
+   "name": "Casa, Rua do Farol 66",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 204,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_vila_casa_29",
+   "name": "Casa, Rua das Conchas 68",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 243,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_vila_casa_30",
+   "name": "Sobrado para alugar, Rua do Farol 70",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 200,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_31",
+   "name": "Sobrado, Rua das Conchas 72",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 234,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vila_casa_32",
+   "name": "Casa, Travessa das Redes 74",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 201,
+   "comfort": 0.3
+  },
+  {
+   "id": "g_vila_casa_33",
+   "name": "Sobrado para alugar, Rua da Maré 76",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 250,
+   "comfort": 0.4,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_34",
+   "name": "Casa, Travessa das Redes 78",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 231,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_vila_casa_35",
+   "name": "Sobrado, Travessa das Redes 80",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 237,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vila_casa_36",
+   "name": "Sobrado para alugar, Travessa das Redes 82",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.35,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_37",
+   "name": "Sobrado, Rua do Farol 84",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 245,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_vila_casa_38",
+   "name": "Casa, Rua do Farol 86",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 193,
+   "comfort": 0.29
+  },
+  {
+   "id": "g_vila_casa_39",
+   "name": "Sobrado para alugar, Travessa das Redes 88",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 228,
+   "comfort": 0.36,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_40",
+   "name": "Casa, Rua do Farol 90",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 203,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_vila_casa_41",
+   "name": "Sobrado, Rua do Farol 92",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 208,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_vila_casa_42",
+   "name": "Sobrado para alugar, Travessa das Redes 94",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 193,
+   "comfort": 0.29,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_43",
+   "name": "Casa, Rua do Farol 96",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 248,
+   "comfort": 0.4
+  },
+  {
+   "id": "g_vila_casa_44",
+   "name": "Sobrado, Rua do Farol 98",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 259,
+   "comfort": 0.42
+  },
+  {
+   "id": "g_vila_casa_45",
+   "name": "Sobrado para alugar, Rua do Farol 100",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 254,
+   "comfort": 0.41,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_46",
+   "name": "Casa, Rua das Conchas 102",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 233,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vila_casa_47",
+   "name": "Casa, Rua das Conchas 104",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 211,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_vila_casa_48",
+   "name": "Casa para alugar, Rua do Farol 106",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 211,
+   "comfort": 0.32,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_49",
+   "name": "Sobrado, Rua das Conchas 108",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 251,
+   "comfort": 0.4
+  },
+  {
+   "id": "g_vila_casa_50",
+   "name": "Casa, Rua das Conchas 110",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 245,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_vila_casa_51",
+   "name": "Sobrado para alugar, Rua das Conchas 112",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 226,
+   "comfort": 0.35,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_52",
+   "name": "Sobrado, Travessa da Âncora 114",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 236,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vila_casa_53",
+   "name": "Sobrado, Travessa da Âncora 116",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 196,
+   "comfort": 0.29
+  },
+  {
+   "id": "g_vila_casa_54",
+   "name": "Sobrado para alugar, Rua das Conchas 118",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 229,
+   "comfort": 0.36,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_55",
+   "name": "Casa, Travessa da Âncora 120",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 206,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_vila_casa_56",
+   "name": "Sobrado, Travessa da Âncora 122",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 239,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_vila_casa_57",
+   "name": "Sobrado para alugar, Travessa da Âncora 124",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 245,
+   "comfort": 0.39,
+   "rentable": true
+  },
+  {
+   "id": "g_vila_casa_58",
+   "name": "Casa, Rua dos Pescadores 126",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 256,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_vila_casa_59",
+   "name": "Casa, Rua dos Pescadores 128",
+   "type": "home",
+   "district": "vila",
+   "generated": true,
+   "rent": 204,
+   "comfort": 0.31
+  },
+  {
+   "id": "parque_palmar",
+   "name": "Jardim dos Coqueiros",
+   "type": "park",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "praca_palmar",
+   "name": "Praça do Coqueiral",
+   "type": "plaza",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "quadra_palmar",
+   "name": "Quadras de tênis Palm Heights",
+   "type": "sports_court",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_cb_palmar",
+   "name": "Ponto de ônibus Palm Heights",
+   "type": "bus_stop",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_restaurant_1",
+   "name": "Restaurante Ridge Lane",
+   "type": "restaurant",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_spa_1",
+   "name": "Spa Kestrel Square",
+   "type": "spa",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_cafe_1",
+   "name": "Café Yarrow Park",
+   "type": "cafe",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_clothing_store_1",
+   "name": "Boutique Quartz Hill",
+   "type": "clothing_store",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_gym_1",
+   "name": "Academia Flint Court",
+   "type": "gym",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_bank_1",
+   "name": "Banco Willow Bay",
+   "type": "bank",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_vet_1",
+   "name": "Veterinária Lark Field",
+   "type": "vet",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_salon_1",
+   "name": "Salão Ember Yard",
+   "type": "salon",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_museum_1",
+   "name": "Galeria Stone Harbor",
+   "type": "museum",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_bakery_1",
+   "name": "Padaria Koi Point",
+   "type": "bakery",
+   "district": "palmar",
+   "generated": true
+  },
+  {
+   "id": "g_palmar_casa_1",
+   "name": "Mansão, Alameda dos Coqueiros 12",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1433,
+   "comfort": 0.92
+  },
+  {
+   "id": "g_palmar_casa_2",
+   "name": "Mansão, Alameda dos Coqueiros 14",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1646,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_palmar_casa_3",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 16",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1480,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_4",
+   "name": "Mansão, Alameda dos Coqueiros 18",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1334,
+   "comfort": 0.89
+  },
+  {
+   "id": "g_palmar_casa_5",
+   "name": "Mansão, Alameda do Coqueiral 20",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1518,
+   "comfort": 0.95
+  },
+  {
+   "id": "g_palmar_casa_6",
+   "name": "Mansão para alugar, Rua da Enseada 22",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1445,
+   "comfort": 0.92,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_7",
+   "name": "Mansão, Alameda Maresia 24",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1558,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_palmar_casa_8",
+   "name": "Mansão, Alameda dos Coqueiros 26",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1416,
+   "comfort": 0.91
+  },
+  {
+   "id": "g_palmar_casa_9",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 28",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1455,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_10",
+   "name": "Mansão, Alameda do Coqueiral 30",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1499,
+   "comfort": 0.94
+  },
+  {
+   "id": "g_palmar_casa_11",
+   "name": "Mansão, Alameda do Coqueiral 32",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1354,
+   "comfort": 0.9
+  },
+  {
+   "id": "g_palmar_casa_12",
+   "name": "Mansão para alugar, Rua da Enseada 34",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1512,
+   "comfort": 0.94,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_13",
+   "name": "Mansão, Alameda Maresia 36",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1363,
+   "comfort": 0.9
+  },
+  {
+   "id": "g_palmar_casa_14",
+   "name": "Mansão, Alameda dos Coqueiros 38",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1461,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_palmar_casa_15",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 40",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1484,
+   "comfort": 0.94,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_16",
+   "name": "Mansão, Alameda do Coqueiral 42",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1415,
+   "comfort": 0.91
+  },
+  {
+   "id": "g_palmar_casa_17",
+   "name": "Mansão, Rua da Enseada 44",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1644,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_palmar_casa_18",
+   "name": "Mansão para alugar, Rua da Enseada 46",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1676,
+   "comfort": 0.99,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_19",
+   "name": "Mansão, Alameda dos Coqueiros 48",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1527,
+   "comfort": 0.95
+  },
+  {
+   "id": "g_palmar_casa_20",
+   "name": "Mansão, Alameda do Coqueiral 50",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1631,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_palmar_casa_21",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 52",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1481,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_22",
+   "name": "Mansão, Alameda do Coqueiral 54",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1494,
+   "comfort": 0.94
+  },
+  {
+   "id": "g_palmar_casa_23",
+   "name": "Mansão, Rua da Enseada 56",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1558,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_palmar_casa_24",
+   "name": "Mansão para alugar, Rua da Enseada 58",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1621,
+   "comfort": 0.98,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_25",
+   "name": "Mansão, Rua da Enseada 60",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1609,
+   "comfort": 0.97
+  },
+  {
+   "id": "g_palmar_casa_26",
+   "name": "Mansão, Rua da Enseada 62",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1304,
+   "comfort": 0.88
+  },
+  {
+   "id": "g_palmar_casa_27",
+   "name": "Mansão para alugar, Alameda Maresia 64",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1346,
+   "comfort": 0.89,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_28",
+   "name": "Mansão, Alameda Maresia 66",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1578,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_palmar_casa_29",
+   "name": "Mansão, Alameda Maresia 68",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1613,
+   "comfort": 0.97
+  },
+  {
+   "id": "g_palmar_casa_30",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 70",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1519,
+   "comfort": 0.95,
+   "rentable": true
+  },
+  {
+   "id": "g_palmar_casa_31",
+   "name": "Mansão, Alameda dos Coqueiros 72",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1641,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_palmar_casa_32",
+   "name": "Mansão, Alameda dos Coqueiros 74",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1588,
+   "comfort": 0.97
+  },
+  {
+   "id": "g_palmar_casa_33",
+   "name": "Mansão para alugar, Alameda dos Coqueiros 76",
+   "type": "home",
+   "district": "palmar",
+   "generated": true,
+   "rent": 1521,
+   "comfort": 0.95,
+   "rentable": true
+  },
+  {
+   "id": "rodoviaria_cb",
+   "name": "Rodoviária de Coral Bay",
+   "type": "bus_terminal",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_cb",
+   "name": "Ponto de ônibus da Rodoviária de Coral Bay",
+   "type": "bus_stop",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "g_porto_hotel_1",
+   "name": "Hotel Delta Bridge",
+   "type": "hotel",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "g_porto_restaurant_1",
+   "name": "Restaurante Quill House",
+   "type": "restaurant",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "g_porto_gas_station_1",
+   "name": "Posto Juniper Garden",
+   "type": "gas_station",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "g_porto_convenience_1",
+   "name": "Mercadinho Wren Corner",
+   "type": "convenience",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "aeroporto_cb",
+   "name": "Aeroporto de Coral Bay",
+   "type": "airport",
+   "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_cb_ap",
+   "name": "Ponto de ônibus do Aeroporto de Coral Bay",
+   "type": "bus_stop",
+   "district": "porto",
+   "generated": true
   }
  ]
 }

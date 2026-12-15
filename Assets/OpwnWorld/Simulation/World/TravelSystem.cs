@@ -5,13 +5,22 @@ namespace OpwnWorld.Sim
     /// <summary>
     /// Moves the player around. A city is ONE walkable map: every neighbourhood can be reached on foot, and the city bus
     /// (stop to stop, one fare) only saves the walk. Going to ANOTHER city (another map, called "district" in this code)
-    /// costs the fare and calendar time, switches the active map of the <see cref="WorldMap"/> and leaves the player at
-    /// the destination's arrival point.
+    /// is a journey: the coach from the bus terminal (cheap, hours on the road), a flight from the airport (dear, quick)
+    /// or the road with a vehicle of one's own. It costs calendar time, switches the active map of the
+    /// <see cref="WorldMap"/> and leaves the player where that kind of trip arrives.
     /// </summary>
     public class TravelSystem
     {
-        /// <summary>Length of a bus trip between two cities, and the longest ride inside one.</summary>
+        /// <summary>The longest city bus ride (from one end of a city to the other).</summary>
         public const int BusMinutes = 30;
+        /// <summary>The coach between two cities, terminal to terminal.</summary>
+        public const int CoachMinutes = 150;
+        /// <summary>A flight between two cities, check-in and boarding included.</summary>
+        public const int FlightMinutes = 50;
+        /// <summary>Getting a lift on the road, for those who cannot pay the coach.</summary>
+        public const int HitchMinutes = 300;
+        /// <summary>Coach and air fares, in city bus fares.</summary>
+        public const int CoachFares = 6, FlightFares = 30;
         /// <summary>Crossing the city on foot, for those who cannot pay the fare.</summary>
         public const int WalkMinutes = 90;
 
@@ -70,6 +79,28 @@ namespace OpwnWorld.Sim
         /// <summary>One-way fare at today's prices.</summary>
         public double Fare => sim.economy.Price(sim.content.economy.busFare);
 
+        /// <summary>One-way coach ticket to another city at today's prices.</summary>
+        public double CoachFare => sim.economy.Price(sim.content.economy.busFare * CoachFares);
+        /// <summary>One-way air ticket to another city at today's prices.</summary>
+        public double FlightFare => sim.economy.Price(sim.content.economy.busFare * FlightFares);
+        /// <summary>Minutes on the road between two cities with a vehicle: a car takes about an hour, a bicycle most of the day.</summary>
+        public static int RoadMinutes(VehicleDef def) => CoachMinutes * def.tripMinutes / BusMinutes;
+
+        /// <summary>First building of a place type on a city's map (its bus terminal, its airport), or null.</summary>
+        public string PlaceOfType(string districtId, string type)
+        {
+            var layout = sim.world.District(districtId);
+            if (layout == null) return null;
+            foreach (var b in layout.buildings)
+                if (sim.content.places.TryGetValue(b.placeId, out var p) && p.type == type) return b.placeId;
+            return null;
+        }
+
+        /// <summary>The bus terminal of the city the player is in, or null.</summary>
+        public string Terminal => PlaceOfType(District, "bus_terminal");
+        /// <summary>The airport of the city the player is in, or null.</summary>
+        public string Airport => PlaceOfType(District, "airport");
+
         public string DistrictName(string districtId) => sim.world.District(districtId)?.name ?? "";
 
         /// <summary>" (Centro)"-style suffix for a place outside the neighbourhood the player is in; empty when it is near.</summary>
@@ -85,17 +116,34 @@ namespace OpwnWorld.Sim
             return " (" + DistrictName(district) + ")";
         }
 
-        /// <summary>Takes the bus to another district: pays the fare, spends the trip and arrives at its bus stop.</summary>
-        public ActionResult Ride(string districtId)
+        /// <summary>
+        /// Takes the coach to another city: gets to the bus terminal first (the usual way around town), pays the ticket,
+        /// spends the hours on the road and arrives at the other city's terminal.
+        /// </summary>
+        public ActionResult Ride(string districtId) => Journey(districtId, false);
+
+        /// <summary>Flies to another city: airport to airport. Dear and quick; both cities need an airport.</summary>
+        public ActionResult Fly(string districtId) => Journey(districtId, true);
+
+        ActionResult Journey(string districtId, bool plane)
         {
             var target = sim.world.District(districtId);
             if (target == null) return ActionResult.Fail("Esse destino não existe.");
             if (districtId == District) return ActionResult.Fail("Você já está aqui: " + target.name + ".");
-            double fare = Fare;
-            if (!PayFare(fare)) return ActionResult.Fail("Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ").");
-            sim.time.Advance(BusMinutes);
-            Arrive(districtId);
-            return ActionResult.Ok("Você desceu do ônibus: " + target.name + ".");
+            string hubType = plane ? "airport" : "bus_terminal";
+            string from = PlaceOfType(District, hubType), to = PlaceOfType(districtId, hubType);
+            if (plane && (from == null || to == null)) return ActionResult.Fail("Não há voos entre essas cidades.");
+            double fare = plane ? FlightFare : CoachFare;
+            if (sim.PlayerMoney < fare) return ActionResult.Fail("Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ").");
+            // The trip starts at the terminal or the airport: getting there is an ordinary trip across town.
+            if (from != null && sim.state.meta.locationPlaceId != from) Commute(from, sim.Now + GameCalendar.MinutesPerDay);
+            if (!sim.economy.Transfer(sim.Player.accountId, sim.state.economy.treasuryAccountId, fare, plane ? "Passagem aérea" : "Passagem de ônibus"))
+                return ActionResult.Fail("Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ").");
+            sim.time.Advance(plane ? FlightMinutes : CoachMinutes);
+            Enter(districtId);
+            if (to != null) Place(sim.world.Entry(to), to);
+            else Place(sim.world.BusStop(), sim.world.layout.busStop);
+            return ActionResult.Ok((plane ? "Você desembarcou em " : "Você desceu do ônibus em ") + target.name + ".");
         }
 
         /// <summary>Minutes of a city bus ride between two stops of the same map: a few minutes plus the distance.</summary>
@@ -137,7 +185,7 @@ namespace OpwnWorld.Sim
             }
         }
 
-        /// <summary>Minutes of a trip between cities with the player's vehicle, or by bus without one.</summary>
+        /// <summary>Minutes across town with the player's vehicle, or by bus without one.</summary>
         public int TripMinutes => sim.vehicles.Def(Vehicle)?.tripMinutes ?? BusMinutes;
 
         /// <summary>
@@ -163,8 +211,8 @@ namespace OpwnWorld.Sim
                 Place(sim.world.Entry(placeOrDistrictId), placeOrDistrictId);
                 return ActionResult.Ok("Você chegou " + how + ": " + sim.content.PlaceName(placeOrDistrictId) + ".");
             }
-            sim.time.Advance(def.tripMinutes);
-            if (!sim.vehicles.UseForTrip(v)) sim.time.Advance(BusMinutes);   // broke down: the rest of the way takes longer
+            sim.time.Advance(RoadMinutes(def));
+            if (!sim.vehicles.UseForTrip(v)) sim.time.Advance(CoachMinutes / 2);   // broke down: the rest of the way takes longer
             Enter(district);
             if (toDistrict || !sim.world.IsOnMap(placeOrDistrictId)) Place(sim.world.BusStop(), sim.world.layout.busStop);
             else Place(sim.world.Entry(placeOrDistrictId), placeOrDistrictId);
@@ -186,8 +234,9 @@ namespace OpwnWorld.Sim
         /// <summary>
         /// Routine version of going somewhere, never past <paramref name="deadline"/>. Inside the city: next door takes no
         /// time, a short way is walked, and a long way goes with the player's vehicle, else by bus (one fare), else on foot,
-        /// which takes longer. To another city the trip is paid; without money the player walks the road, unless
-        /// <paramref name="mustPay"/> — then the trip is given up. With an appointment (<paramref name="arriveBy"/>) the
+        /// which takes longer. To another city it is the road with a vehicle of one's own, else the coach; without money
+        /// for the ticket the player gets a lift, which takes twice as long, unless <paramref name="mustPay"/> — then the
+        /// trip is given up. With an appointment (<paramref name="arriveBy"/>) the
         /// player leaves just in time and waits where they already are. Returns false when the player did not get there.
         /// Places that are not walkable anywhere are left to the caller (they are round trips by bus) and return true.
         /// </summary>
@@ -218,25 +267,25 @@ namespace OpwnWorld.Sim
             if (car != null)
             {
                 // With a vehicle of their own the player leaves later, pays no fare and arrives at the door.
-                int minutes = sim.vehicles.Def(car).tripMinutes;
+                int minutes = RoadMinutes(sim.vehicles.Def(car));
                 long leave = Math.Min(arriveBy - minutes, deadline);
                 if (leave > sim.Now) sim.time.Advance((int)(leave - sim.Now), sim.activities.Get("rest"));
                 if (sim.Now >= deadline) return false;
                 sim.time.Advance((int)Math.Min(minutes, deadline - sim.Now));
-                if (!sim.vehicles.UseForTrip(car)) sim.time.Advance((int)Math.Max(0, Math.Min(BusMinutes, deadline - sim.Now)));
+                if (!sim.vehicles.UseForTrip(car)) sim.time.Advance((int)Math.Max(0, Math.Min(CoachMinutes / 2, deadline - sim.Now)));
                 Enter(district);
             }
             else
             {
-                double fare = Fare;
+                double fare = CoachFare;
                 bool canPay = sim.PlayerMoney >= fare;
                 if (!canPay && mustPay) return false;
-                long leave = Math.Min(arriveBy - (canPay ? BusMinutes : WalkMinutes), deadline);
+                long leave = Math.Min(arriveBy - (canPay ? CoachMinutes : HitchMinutes), deadline);
                 if (leave > sim.Now) sim.time.Advance((int)(leave - sim.Now), sim.activities.Get("rest"));
                 if (sim.Now >= deadline) return false;
-                bool paid = PayFare(fare);
+                bool paid = sim.economy.Transfer(sim.Player.accountId, sim.state.economy.treasuryAccountId, fare, "Passagem de ônibus");
                 if (!paid && mustPay) return false;
-                sim.time.Advance((int)Math.Min(paid ? BusMinutes : WalkMinutes, deadline - sim.Now));
+                sim.time.Advance((int)Math.Min(paid ? CoachMinutes : HitchMinutes, deadline - sim.Now));
                 Enter(district);
             }
             Place(sim.world.Entry(placeId), placeId);
@@ -244,12 +293,6 @@ namespace OpwnWorld.Sim
         }
 
         bool PayFare(double fare) => sim.economy.Transfer(sim.Player.accountId, sim.state.economy.treasuryAccountId, fare, "Ônibus");
-
-        void Arrive(string districtId)
-        {
-            Enter(districtId);
-            Place(sim.world.BusStop(), sim.world.layout.busStop);
-        }
 
         void Enter(string districtId)
         {

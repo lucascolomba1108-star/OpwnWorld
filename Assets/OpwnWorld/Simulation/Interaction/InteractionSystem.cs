@@ -489,8 +489,9 @@ namespace OpwnWorld.Sim
     }
 
     /// <summary>
-    /// The bus stop links the city: a one-way ride to another walkable district (the player gets off at its bus stop),
-    /// or a round trip to a place that is not on any map — fare and time, then the destination's own interactions apply.
+    /// The bus stop links the city: a ride to another stop of the same map, or a round trip to a place that is not on
+    /// any map — fare and time, then the destination's own interactions apply. Other cities are reached from the bus
+    /// terminal (the coach, or the road with a vehicle of one's own) and from the airport (a flight).
     /// </summary>
     class TransportInteractions : ProviderBase
     {
@@ -499,10 +500,12 @@ namespace OpwnWorld.Sim
 
         public override void Collect(InteractionTarget t, List<InteractionOption> into)
         {
-            if (TypeId(t.placeId) != "bus_stop") return;
+            string kind = TypeId(t.placeId);
+            if (kind == "bus_terminal" || kind == "airport") { Journeys(t, kind == "airport", into); return; }
+            if (kind != "bus_stop") return;
             double fare = sim.economy.Price(sim.content.economy.busFare);
-            string here = sim.world.DistrictOf(t.placeId) ?? sim.travel.District;
-            var ownDef = sim.vehicles.Def(sim.travel.Vehicle);
+            // A town with no terminal of its own: the coach calls at the bus stop.
+            if (sim.travel.PlaceOfType(sim.world.DistrictOf(t.placeId) ?? sim.travel.District, "bus_terminal") == null) Journeys(t, false, into);
             // City bus: the other stops of this map.
             if (sim.world.IsOnMap(t.placeId))
                 foreach (var stop in sim.world.stops)
@@ -519,24 +522,6 @@ namespace OpwnWorld.Sim
                         enabled = can, progressVerb = "No ônibus", execute = () => sim.travel.RideToStop(to)
                     });
                 }
-            foreach (var district in sim.world.Districts)
-            {
-                if (district.id == here) continue;
-                string to = district.id;
-                bool can = sim.PlayerMoney >= fare;
-                if (ownDef != null)
-                    into.Add(new InteractionOption
-                    {
-                        id = "drive:" + to, label = "Ir " + sim.travel.ModeLabel + ": " + district.name,
-                        detail = ownDef.name + " · " + ownDef.tripMinutes + " min", progressVerb = "A caminho", execute = () => sim.travel.Drive(to)
-                    });
-                into.Add(new InteractionOption
-                {
-                    id = "district:" + to, label = "Ir de ônibus: " + district.name,
-                    detail = can ? "Passagem " + GameCalendar.Money(fare) + " · " + TravelMinutes + " min · você desce no ponto de lá" : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
-                    enabled = can, progressVerb = "Viajando de ônibus", execute = () => sim.travel.Ride(to)
-                });
-            }
             foreach (var place in sim.content.placeList)
             {
                 if (!place.offMap || place.type == "residential") continue;
@@ -548,6 +533,50 @@ namespace OpwnWorld.Sim
                     id = "bus:" + dest.id, label = "Ir para " + dest.name, detail = "Ônibus " + GameCalendar.Money(fare) + " por trecho · " + TravelMinutes + " min",
                     children = () => Wrap(sim.interactions.GetOptions(InteractionTarget.Place(dest.id)))
                 });
+            }
+        }
+
+        static string Hours(int minutes) => minutes < 60 ? minutes + " min" : minutes % 60 == 0 ? minutes / 60 + " h" : minutes / 60 + " h " + minutes % 60 + " min";
+
+        /// <summary>Trips to the other cities: flights at the airport; the coach and the road at the bus terminal.</summary>
+        void Journeys(InteractionTarget t, bool plane, List<InteractionOption> into)
+        {
+            string here = sim.world.DistrictOf(t.placeId) ?? sim.travel.District;
+            if (here != sim.travel.District) return;
+            var ownDef = sim.vehicles.Def(sim.travel.Vehicle);
+            foreach (var district in sim.world.Districts)
+            {
+                if (district.id == here) continue;
+                string to = district.id;
+                if (plane)
+                {
+                    if (sim.travel.PlaceOfType(to, "airport") == null) continue;
+                    double ticket = sim.travel.FlightFare;
+                    bool pays = sim.PlayerMoney >= ticket;
+                    into.Add(new InteractionOption
+                    {
+                        id = "fly:" + to, label = "Voar para " + district.name,
+                        detail = pays ? "Passagem " + GameCalendar.Money(ticket) + " · " + Hours(TravelSystem.FlightMinutes) + " · você desembarca no aeroporto de lá"
+                                      : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(ticket) + ")",
+                        enabled = pays, progressVerb = "Voando", execute = () => sim.travel.Fly(to)
+                    });
+                    continue;
+                }
+                double fare = sim.travel.CoachFare;
+                bool can = sim.PlayerMoney >= fare;
+                into.Add(new InteractionOption
+                {
+                    id = "coach:" + to, label = "Ônibus de viagem para " + district.name,
+                    detail = can ? "Passagem " + GameCalendar.Money(fare) + " · " + Hours(TravelSystem.CoachMinutes) + " · você desce na rodoviária de lá"
+                                 : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
+                    enabled = can, progressVerb = "Na estrada", execute = () => sim.travel.Ride(to)
+                });
+                if (ownDef != null)
+                    into.Add(new InteractionOption
+                    {
+                        id = "drive:" + to, label = "Pegar a estrada " + sim.travel.ModeLabel + ": " + district.name,
+                        detail = ownDef.name + " · " + Hours(TravelSystem.RoadMinutes(ownDef)), progressVerb = "Na estrada", execute = () => sim.travel.Drive(to)
+                    });
             }
         }
 

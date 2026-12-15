@@ -48,16 +48,25 @@ namespace OpwnWorld.SceneExport
                 return 0;
             }
 
-            // SPOTS="name:x,z,radius[:placeId];..." exports only what the streamer keeps around each point of the first layout
-            // (with the named building open, when given). This is how a large city is previewed: never the whole map.
+            // SPOTS="name[@city]:x,z,radius[:placeId];..." exports only what the streamer keeps around each point of a map
+            // (the first one unless a city is named; with the named building open, when given). This is how a large city is previewed: never the whole map.
             string spotsEnv = Environment.GetEnvironmentVariable("SPOTS");
             if (!string.IsNullOrEmpty(spotsEnv))
             {
-                var layout = layouts[0];
                 foreach (string spec in spotsEnv.Split(';'))
                 {
                     var parts = spec.Split(':');
                     if (parts.Length < 2) continue;
+                    // "name@city" picks another map than the first one.
+                    var layout = layouts[0];
+                    int cityAt = parts[0].IndexOf('@');
+                    if (cityAt > 0)
+                    {
+                        string city = parts[0].Substring(cityAt + 1);
+                        parts[0] = parts[0].Substring(0, cityAt);
+                        layout = layouts.Find(l => l.id == city) ?? layout;
+                    }
+                    sim.world.SetDistrict(layout.id);
                     var nums = parts[1].Split(',');
                     var inv = System.Globalization.CultureInfo.InvariantCulture;
                     var at = new Vector3(float.Parse(nums[0], inv), 0f, float.Parse(nums[1], inv));

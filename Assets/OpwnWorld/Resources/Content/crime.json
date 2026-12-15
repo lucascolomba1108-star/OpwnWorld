@@ -23,7 +23,11 @@
   "arredores": 0.5,
   "industrial": 0.4,
   "pobre": 0.35,
-  "gangue": 0.12
+  "gangue": 0.12,
+  "palmar": 0.85,
+  "orla": 0.7,
+  "porto": 0.5,
+  "vila": 0.4
  },
  "ranks": [
   {

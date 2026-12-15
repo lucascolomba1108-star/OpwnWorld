@@ -105,6 +105,16 @@ namespace OpwnWorld.Game
         static readonly Color PoolTile = MaterialCache.Hex("#3A9CC0");
         static readonly Color Coping = MaterialCache.Hex("#F1EEE6");
         static readonly Color RimStone = MaterialCache.Hex("#B9B3A6");
+        // The coast: open sea, the pale water over the sandbank, dry and wet sand, weathered boards.
+        static readonly Color SeaDeep = MaterialCache.Hex("#2F86B5");
+        static readonly Color SeaShallow = MaterialCache.Hex("#62C3CF");
+        static readonly Color Sand = MaterialCache.Hex("#EFDDAE");
+        static readonly Color SandWet = MaterialCache.Hex("#D2B985");
+        static readonly Color Foam = MaterialCache.Hex("#F7FBFA");
+        static readonly Color DeckWood = MaterialCache.Hex("#A98562");
+        /// <summary>Height of the sea: the beach slopes down to it and piers stand above it.</summary>
+        public const float SeaLevel = -0.3f;
+        const float DeckTop = 0.1f;
         /// <summary>Share (0..1] of the ground scatter (grass tufts, clover, pebbles) kept on the map being built: big
         /// districts thin it out so that the whole district stays within the triangle budget.</summary>
         static float scatterDensity = 1f;
@@ -430,6 +440,10 @@ namespace OpwnWorld.Game
                 case "court": return SoftTop + 0.012f;
                 case "water": return 0.012f;
                 case "pool": return 0.02f;
+                case "sea": return SeaLevel;
+                case "shallows": return SeaLevel + 0.004f;
+                case "sand": return SoftTop + 0.004f;
+                case "deck": return DeckTop;
                 default: return SoftTop;
             }
         }
@@ -451,6 +465,10 @@ namespace OpwnWorld.Game
                 case "court": return MaterialCache.Get(CourtGreen, SurfaceKind.Concrete);
                 case "water": return MaterialCache.Get(PondWater, SurfaceKind.Glass);
                 case "pool": return MaterialCache.Get(PoolWater, SurfaceKind.Glass);
+                case "sea": return MaterialCache.Get(SeaDeep, SurfaceKind.Glass);
+                case "shallows": return MaterialCache.Get(SeaShallow, SurfaceKind.Glass);
+                case "sand": return MaterialCache.Get(Sand, SurfaceKind.Dirt);
+                case "deck": return MaterialCache.Get(DeckWood, SurfaceKind.Planks);
                 default: return MaterialCache.Get(Yard, SurfaceKind.Grass);
             }
         }
@@ -466,14 +484,24 @@ namespace OpwnWorld.Game
             view.groundCollider = box;
         }
 
-        /// <summary>The grass under the map and around it, cut to the chunk.</summary>
+        /// <summary>
+        /// The grass under the map and around it, cut to the chunk. In a town by the sea the land begins at the shore:
+        /// south of it there is only water, which goes on beyond the map.
+        /// </summary>
         static void ChunkGround(WorldLayoutDef layout, Rect region, Transform ground)
         {
-            float w = layout.width, d = layout.depth, m = GroundMargin;
-            if (Clip(new Rect(-m, -m, w + m * 2f, d + m * 2f), region, out var outer))
+            float w = layout.width, d = layout.depth, m = GroundMargin, shore = Mathf.Clamp(layout.seaDepth, 0, layout.depth);
+            if (Clip(new Rect(-m, shore > 0f ? shore : -m, w + m * 2f, d + m - (shore > 0f ? shore : -m)), region, out var outer))
                 NoShadowCast(Prims.Cube(ground, "Outer", new Vector3(outer.center.x, -0.27f, outer.center.y), new Vector3(outer.width, 0.5f, outer.height), MaterialCache.Get(GrassOuter, SurfaceKind.Grass)));
-            if (Clip(new Rect(0f, 0f, w, d), region, out var map))
+            if (Clip(new Rect(0f, shore, w, d - shore), region, out var map))
                 NoShadowCast(Prims.Cube(ground, "Map", new Vector3(map.center.x, -0.05f, map.center.y), new Vector3(map.width, 0.1f, map.height), MaterialCache.Get(Grass, SurfaceKind.Grass)));
+            if (shore <= 0f) return;
+            if (Clip(new Rect(-m, -m, w + m * 2f, shore + m), region, out var sea))
+            {
+                NoShadowCast(Prims.Cube(ground, "Sea", new Vector3(sea.center.x, SeaLevel - 0.25f, sea.center.y), new Vector3(sea.width, 0.5f, sea.height), MaterialCache.Get(SeaDeep, SurfaceKind.Glass)));
+                // The seabed keeps the water from showing the void under it where a material lets light through.
+                NoShadowCast(Prims.Cube(ground, "Seabed", new Vector3(sea.center.x, SeaLevel - 0.56f, sea.center.y), new Vector3(sea.width, 0.1f, sea.height), MaterialCache.Get(SandWet, SurfaceKind.Dirt)));
+            }
         }
 
         static bool Clip(Rect a, Rect b, out Rect r)
@@ -626,9 +654,11 @@ namespace OpwnWorld.Game
                 var material = ZoneMaterial(z.kind);
                 if (regionOn) grid.Rects(i, rects, regionX0, regionZ0, regionX1, regionZ1);
                 else grid.Rects(i, rects);
-                for (int r = 0; r + 3 < rects.Count; r += 4)
-                    NoShadowCast(Prims.Cube(zones, z.kind, new Vector3(rects[r] + rects[r + 2] * 0.5f, top * 0.5f, rects[r + 1] + rects[r + 3] * 0.5f),
-                        new Vector3(rects[r + 2], top, rects[r + 3]), material));
+                // The open sea is the slab the ground already has; the shallows are a film over it; a pier is a platform on piles.
+                bool film = z.kind == "shallows", platform = z.kind == "deck";
+                for (int r = 0; r + 3 < rects.Count && z.kind != "sea"; r += 4)
+                    NoShadowCast(Prims.Cube(zones, z.kind, new Vector3(rects[r] + rects[r + 2] * 0.5f, film ? top - 0.002f : platform ? top - 0.06f : top * 0.5f, rects[r + 1] + rects[r + 3] * 0.5f),
+                        new Vector3(rects[r + 2], film ? 0.004f : platform ? 0.12f : top, rects[r + 3]), material));
                 ZoneMarkings(layout, wide, z, i);
             }
             Curbs(grid, zones);
@@ -739,6 +769,8 @@ namespace OpwnWorld.Game
             else if (z.kind == "runway" || z.kind == "taxiway" || z.kind == "apron") AirfieldMarkings(zones, z);
             else if (z.kind == "court") CourtMarkings(zones, z);
             else if (z.kind == "pool") PoolDetails(zones, z);
+            else if (z.kind == "shallows") ShoreDetails(zones, z);
+            else if (z.kind == "deck") DeckDetails(layout, zones, z);
             else if (z.kind == "plaza" && z.w >= 3 && z.d >= 3)
             {
                 // Stone border, and on larger squares an inner inlay with corner medallions.
@@ -921,6 +953,71 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Swimming pool: tiled floor seen through the water, lane ropes, a ladder and steps.</summary>
+        /// <summary>
+        /// Where the sea meets the land (the north edge of the shallows): the wet sand sloping into the water, the line of
+        /// foam where it goes under and a second, broken line of a wave coming in. Cut into pieces, one per stretch.
+        /// </summary>
+        static void ShoreDetails(Transform parent, ZoneDef z)
+        {
+            if (z.w < 4 || z.d < 3) return;
+            float shore = z.z + z.d;
+            var wet = MaterialCache.Get(SandWet, SurfaceKind.Dirt);
+            var foam = MaterialCache.Get(Foam);
+            const float step = 6f, slope = 5.1f, half = 2.1f;
+            float rise = half * Mathf.Sin(slope * Mathf.Deg2Rad);
+            float cy = SoftTop - rise - 0.03f;                       // the top of the slope meets the dry sand at its north edge
+            for (float s = 0f; s < z.w; s += step)
+            {
+                float len = Mathf.Min(step, z.w - s), px = z.x + s + len * 0.5f;
+                if (Away(px, shore)) continue;
+                var ramp = Prims.Cube(parent, "wetSand", new Vector3(px, cy, shore - 0.5f), new Vector3(len, 0.06f, half * 2f), wet);
+                ramp.transform.localRotation = Quaternion.Euler(-slope, 0f, 0f);
+                NoShadowCast(ramp);
+                float h1 = Prims.Hash(px, shore, 411), h2 = Prims.Hash(px * 1.7f, shore, 412);
+                float line = shore - 0.5f - (SoftTop - SeaLevel) / Mathf.Tan(slope * Mathf.Deg2Rad) + half * Mathf.Cos(slope * Mathf.Deg2Rad);   // where the slope goes under
+                NoShadowCast(Prims.Cube(parent, "foam", new Vector3(px, SeaLevel + 0.012f, line + (h1 - 0.5f) * 0.3f), new Vector3(len, 0.01f, 0.32f + h2 * 0.2f), foam));
+                if (h1 > 0.25f)
+                    NoShadowCast(Prims.Cube(parent, "wave", new Vector3(px + (h2 - 0.5f) * 1.5f, SeaLevel + 0.01f, line - 1.4f - h2 * 1.2f), new Vector3(len * (0.45f + h1 * 0.4f), 0.008f, 0.16f), foam));
+                if (h2 > 0.55f && z.d > 5)
+                    NoShadowCast(Prims.Cube(parent, "wave", new Vector3(px + (h1 - 0.5f) * 2f, SeaLevel + 0.01f, line - 3.6f - h1), new Vector3(len * (0.3f + h2 * 0.3f), 0.008f, 0.12f), foam));
+            }
+        }
+
+        /// <summary>A pier or boardwalk: darker beams along its edges and, over the water, piles with rope between them.</summary>
+        static void DeckDetails(WorldLayoutDef layout, Transform parent, ZoneDef z)
+        {
+            var beam = MaterialCache.Get(MaterialCache.Shade(DeckWood, 0.72f), SurfaceKind.Wood);
+            var pile = MaterialCache.Get(MaterialCache.Shade(DeckWood, 0.6f), SurfaceKind.Wood);
+            var rope = MaterialCache.Get(MaterialCache.Hex("#E8DCC0"));
+            bool alongX = z.w >= z.d;
+            float len = alongX ? z.w : z.d, wid = alongX ? z.d : z.w;
+            for (int side = 0; side < 2; side++)
+            {
+                float t = side == 0 ? 0.08f : wid - 0.08f;
+                for (float s = 0f; s < len; s += 3f)
+                {
+                    float seg = Mathf.Min(3f, len - s);
+                    float px = alongX ? z.x + s + seg * 0.5f : z.x + t, pz = alongX ? z.z + t : z.z + s + seg * 0.5f;
+                    if (Away(px, pz)) continue;
+                    // Where another stretch of deck goes on beyond this edge there is neither beam nor pile.
+                    float ox = alongX ? px : px + (side == 0 ? -0.6f : 0.6f), oz = alongX ? pz + (side == 0 ? -0.6f : 0.6f) : pz;
+                    if (OnDeck(layout, z, ox, oz)) continue;
+                    Prims.Cube(parent, "deckBeam", new Vector3(px, DeckTop - 0.05f, pz), alongX ? new Vector3(seg, 0.16f, 0.16f) : new Vector3(0.16f, 0.16f, seg), beam);
+                    if (pz > layout.seaDepth + 1f) continue;            // on the sand a boardwalk lies on the ground
+                    float ex = alongX ? z.x + s + 0.2f : px, ez = alongX ? pz : z.z + s + 0.2f;
+                    Prims.Cylinder(parent, "pile", new Vector3(ex, 0f, ez), 0.24f, 1.5f, pile, 8);
+                    Prims.Cube(parent, "rope", new Vector3(px, 0.62f, pz), alongX ? new Vector3(seg, 0.035f, 0.035f) : new Vector3(0.035f, 0.035f, seg), rope);
+                }
+            }
+        }
+
+        static bool OnDeck(WorldLayoutDef layout, ZoneDef self, float x, float z)
+        {
+            foreach (var o in layout.zones)
+                if (o != self && o.kind == "deck" && x >= o.x && x < o.x + o.w && z >= o.z && z < o.z + o.d) return true;
+            return false;
+        }
+
         static void PoolDetails(Transform parent, ZoneDef z)
         {
             bool alongX = z.w >= z.d;
@@ -1130,7 +1227,7 @@ namespace OpwnWorld.Game
             for (int z = ez0; z < ez1; z++)
                 for (int x = ex0; x < ex1; x++)
                 {
-                    if (!grid.IsGrass(x, z)) continue;
+                    if (!grid.IsGrass(x, z) || z < layout.seaDepth) continue;
                     float y = grid.Top(x, z);
                     for (int dir = 0; dir < 4; dir++)
                     {
@@ -1180,6 +1277,15 @@ namespace OpwnWorld.Game
                     if (NearBuildingOrProp(layout, x, z, 0.35f)) continue;
                     float y = grid.Top(cx, cz);
                     bool outside = !grid.Inside(cx, cz);
+                    if (cz < layout.seaDepth) continue;   // open water
+                    if (grid.Kind(cx, cz) == "sand")
+                    {
+                        // Shells and pebbles left by the tide; tufts of dune grass up by the promenade.
+                        if (h3 < 0.13f) scatter.Put(pebbleB, h1 > 0.6f ? MaterialCache.Get(MaterialCache.Hex("#F6EFE4")) : h1 > 0.3f ? MaterialCache.Get(MaterialCache.Hex("#E9C9B8")) : stoneA,
+                                                    new Vector3(x, y + 0.015f, z), Quaternion.Euler(0f, h2 * 360f, 0f), Vector3.one * (0.6f + h2 * 0.5f));
+                        else if (h3 > 0.9f && cz > layout.seaDepth + 11) Tuft(scatter, x, y, z, 1.1f + h1 * 0.7f, gx + gz);
+                        continue;
+                    }
                     if (grid.Kind(cx, cz) == "dirt")
                     {
                         if (h3 < 0.45f) scatter.Put(h3 < 0.2f ? pebbleA : pebbleB, h1 > 0.5f ? stoneA : stoneB, new Vector3(x, y + 0.02f, z), Quaternion.Euler(0f, h2 * 360f, 0f), Vector3.one);
@@ -1280,7 +1386,9 @@ namespace OpwnWorld.Game
             string style = b.style ?? "";
             // A class style dresses an ordinary house or shop; the rest of the builder treats it as style "".
             string klass = "";
-            if (style == "humble" || style == "rundown" || style == "townhouse" || style == "cottage" || style == "villa" || style == "modern") { klass = style; style = ""; }
+            if (style == "humble" || style == "rundown" || style == "townhouse" || style == "cottage" || style == "villa" || style == "modern" || style == "coastal") { klass = style; style = ""; }
+            // By the sea a block of flats or a hotel keeps the body of an apartment building and takes the resort's dress.
+            if (style == "resort") { klass = style; style = b.floors >= 3 ? "apartment" : ""; }
             bool highRise = style == "tower" || style == "office" || style == "mall" || style == "terminal";
             // Variety: each building picks its own facade colour family, shop-front height and roof surface from its
             // position, so neighbours built from similar layout entries do not look the same.
@@ -1303,6 +1411,7 @@ namespace OpwnWorld.Game
                 : klass == "cottage" ? SurfaceKind.Siding
                 : klass == "villa" ? SurfaceKind.Stucco
                 : klass == "modern" ? (hash < 0.5f ? SurfaceKind.Plaster : SurfaceKind.ConcretePanel)
+                : klass == "coastal" || klass == "resort" ? SurfaceKind.Stucco
                 : style == "tower" || style == "apartment" || style == "office" ? SurfaceKind.ConcretePanel
                 : style == "mall" || style == "terminal" ? SurfaceKind.MetalPanel
                 : look.facade == Facade.Shop ? (hash < 0.34f ? SurfaceKind.Plaster : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Stucco)
@@ -1319,6 +1428,9 @@ namespace OpwnWorld.Game
             look.door = MaterialCache.Shade(roofColor, 0.92f);
             look.curtains = placeType == "home";
             look.shutter = MaterialCache.Shade(roofColor, 0.85f);
+            // Whitewashed walls, and every frame, door and shutter in the house's one bright colour.
+            if (klass == "coastal") { look.shutter = trim; look.door = MaterialCache.Shade(trim, 0.9f); }
+            if (klass == "resort") look.door = MaterialCache.Shade(Wood, 0.95f);
 
             var dyn = Prims.Empty(dynamicParent, "B_" + b.placeId, Vector3.zero);
             var stat = Prims.Empty(staticParent, "B_" + b.placeId, Vector3.zero).transform;
@@ -1841,6 +1953,57 @@ namespace OpwnWorld.Game
                     Quoins(west, sa + 0.02f, wb - 0.02f, H, pale);
                     break;
                 }
+                case "coastal":
+                {
+                    // A dado in the house's colour, a thin band of it under the eaves, and what the sea leaves at the
+                    // door: clay pots, a coil of rope and buoys hung on the side wall.
+                    var paint = MaterialCache.Get(look.trim, SurfaceKind.Plaster);
+                    Band(south, "Dado", true, wz0, sa, sb, ds, g0, g1, 0.4f, 0.8f, 0.03f, paint);
+                    Band(west, "Dado", false, wx0, wa, wb, dw, g0, g1, 0.4f, 0.8f, 0.03f, paint);
+                    Band(south, "Frieze", true, wz0, sa, sb, false, 0f, 0f, H - 0.16f, 0.12f, 0.03f, paint);
+                    Band(west, "Frieze", false, wx0, wa, wb, false, 0f, 0f, H - 0.16f, 0.12f, 0.03f, paint);
+                    var clay = MaterialCache.Get(Terracotta, SurfaceKind.Plaster);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float px = k == 0 ? sa + 0.55f : sb - 0.55f;
+                        if (ds && px > g0 - 0.7f && px < g1 + 0.7f) continue;
+                        float hk = Prims.Hash(b.x + k * 3.7f, b.z, 331);
+                        Prims.Cylinder(south, "Pot", new Vector3(px, 0.2f, wa - 0.34f), 0.4f, 0.4f, clay, 10);
+                        Prims.Sphere(south, "PotPlant", new Vector3(px, 0.58f, wa - 0.34f), new Vector3(0.6f, 0.5f + hk * 0.2f, 0.6f), hk < 0.5f ? Greens[1] : MaterialCache.Hex("#D9567A"));
+                    }
+                    if (h2 < 0.6f)
+                    {
+                        Color[] floats = { MaterialCache.Hex("#E8612C"), MaterialCache.Hex("#F2C230"), MaterialCache.Hex("#F4F1E6") };
+                        float tz = wa + 0.9f + h1 * Mathf.Max(0.1f, wb - wa - 2.6f);
+                        if (!(dw && tz + 1.2f > g0 - 0.3f && tz - 0.2f < g1 + 0.3f))
+                        {
+                            Prims.Cube(west, "NetLine", new Vector3(wx0 - T * 0.5f - 0.03f, 1.7f, tz + 0.5f), new Vector3(0.03f, 0.03f, 1.3f), MaterialCache.Hex("#8A7A62"));
+                            for (int k = 0; k < 3; k++)
+                                Prims.Sphere(west, "Float", new Vector3(wx0 - T * 0.5f - 0.1f, 1.52f - (k % 2) * 0.1f, tz + k * 0.5f), new Vector3(0.2f, 0.26f, 0.2f), floats[(k + (int)(h1 * 9f)) % 3]);
+                        }
+                    }
+                    break;
+                }
+                case "resort":
+                {
+                    // A base of pale sandstone, a stripe of the building's colour under the parapet and planters of
+                    // broad-leaved plants along the front.
+                    var sandstone = MaterialCache.Get(MaterialCache.Hex("#E6D5B0"), SurfaceKind.Stone);
+                    var paint = MaterialCache.Get(look.trim, SurfaceKind.Plaster);
+                    Band(south, "Base", true, wz0, sa, sb, ds, g0, g1, 0.3f, 0.6f, 0.05f, sandstone);
+                    Band(west, "Base", false, wx0, wa, wb, dw, g0, g1, 0.3f, 0.6f, 0.05f, sandstone);
+                    Band(south, "Stripe", true, wz0, sa, sb, false, 0f, 0f, H - 0.2f, 0.22f, 0.04f, paint);
+                    Band(west, "Stripe", false, wx0, wa, wb, false, 0f, 0f, H - 0.2f, 0.22f, 0.04f, paint);
+                    for (float x = sa + 1.1f; x < sb - 0.9f; x += 3.2f)
+                    {
+                        if (ds && x > g0 - 1.3f && x < g1 + 1.3f) continue;
+                        float hk = Prims.Hash(x, b.z, 337);
+                        Prims.RoundedCube(south, "Planter", new Vector3(x, 0.22f, wa - 0.36f), new Vector3(1.5f, 0.44f, 0.5f), 0.04f, sandstone);
+                        for (int k = 0; k < 3; k++)
+                            Prims.Sphere(south, "Leaves", new Vector3(x + (k - 1) * 0.45f, 0.62f + (k % 2) * 0.12f + hk * 0.1f, wa - 0.36f), new Vector3(0.6f, 0.55f, 0.5f), MaterialCache.Shade(Greens[(k + (int)(hk * 4f)) % 4], 0.95f + hk * 0.1f));
+                    }
+                    break;
+                }
                 case "modern":
                 {
                     var dark = MaterialCache.Get(MaterialCache.Hex("#2E3033"));
@@ -1911,6 +2074,47 @@ namespace OpwnWorld.Game
                     {
                         Prims.Sphere(f, "Lantern", new Vector3(s * (half + 0.35f), 2.0f, zf - 0.14f), new Vector3(0.18f, 0.26f, 0.18f), LampGlow);
                         Glow(look, f, new Vector3(s * (half + 0.35f), 2.0f, zf - 0.14f), new Vector3(0.2f, 0.26f, 0.2f));
+                    }
+                    return;
+                }
+                case "coastal":
+                {
+                    // A little porch of clay tiles on two timber posts, and a lantern.
+                    if (H < 2.5f) return;
+                    var timber = MaterialCache.Get(WoodDark, SurfaceKind.Wood);
+                    var tiles = MaterialCache.Get(look.roof, SurfaceKind.RoofTile);
+                    float L = width + 1.3f, depth = 1.2f;
+                    var tilt = Prims.Empty(f, "TilePorch", new Vector3(0f, 2.42f, zf)).transform;
+                    tilt.localRotation = Quaternion.Euler(-14f, 0f, 0f);
+                    Prims.Cube(tilt, "Tiles", new Vector3(0f, 0f, -depth * 0.5f), new Vector3(L, 0.09f, depth), tiles);
+                    Prims.Cube(tilt, "Rafter", new Vector3(0f, -0.08f, -depth * 0.5f), new Vector3(L - 0.2f, 0.07f, depth - 0.1f), timber);
+                    for (int s = -1; s <= 1; s += 2) Prims.Cube(f, "Post", new Vector3(s * (L * 0.5f - 0.1f), 1.02f, zf - depth + 0.14f), new Vector3(0.1f, 2.04f, 0.1f), timber);
+                    Prims.Sphere(f, "Lantern", new Vector3(half + 0.3f, 1.95f, zf - 0.12f), new Vector3(0.16f, 0.22f, 0.16f), LampGlow);
+                    Glow(look, f, new Vector3(half + 0.3f, 1.95f, zf - 0.12f), new Vector3(0.18f, 0.22f, 0.18f));
+                    return;
+                }
+                case "resort":
+                {
+                    // A striped canvas awning on two poles and a palm in a tub on each side of the door.
+                    var canvas = MaterialCache.Get(look.trim);
+                    var white = MaterialCache.Get(MaterialCache.Hex("#FBF8F1"));
+                    float L = width + 1.8f, depth = 1.5f, y = Mathf.Min(H - 0.45f, 2.55f);
+                    var tilt = Prims.Empty(f, "Awning", new Vector3(0f, y, zf)).transform;
+                    tilt.localRotation = Quaternion.Euler(-10f, 0f, 0f);
+                    int stripes = Mathf.Max(4, Mathf.RoundToInt(L / 0.36f));
+                    for (int k = 0; k < stripes; k++)
+                        Prims.Cube(tilt, "Stripe", new Vector3(-L * 0.5f + (k + 0.5f) * L / stripes, 0f, -depth * 0.5f), new Vector3(L / stripes, 0.04f, depth), k % 2 == 0 ? canvas : white);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Prims.Cube(f, "Pole", new Vector3(s * (L * 0.5f - 0.06f), (y - 0.26f) * 0.5f, zf - depth + 0.08f), new Vector3(0.05f, y - 0.26f, 0.05f), Metal);
+                        var tub = new Vector3(s * (half + 0.75f), 0f, zf - 0.45f);
+                        Prims.Cylinder(f, "Tub", tub + Vector3.up * 0.22f, 0.5f, 0.44f, MaterialCache.Get(MaterialCache.Hex("#E6D5B0"), SurfaceKind.Stone), 10);
+                        Prims.Cylinder(f, "Stem", tub + Vector3.up * 0.85f, 0.09f, 0.9f, MaterialCache.Get(WoodDark, SurfaceKind.Wood), 6);
+                        for (int k = 0; k < 5; k++)
+                        {
+                            var frond = Prims.Sphere(f, "Frond", tub + new Vector3(Mathf.Cos(k * 1.257f) * 0.32f, 1.34f, Mathf.Sin(k * 1.257f) * 0.32f), new Vector3(0.8f, 0.1f, 0.22f), Greens[k % 4]);
+                            frond.transform.localRotation = Quaternion.Euler(0f, -k * 72f, -18f);
+                        }
                     }
                     return;
                 }
@@ -2131,6 +2335,8 @@ namespace OpwnWorld.Game
                     : (i + storey / 2) % 3 == 0;                                            // sparse diagonal
                 bool glassRail = (look.variant / 5) % 2 == 0 ? tower : !tower;
                 float hash = Prims.Hash(along + storey * 3.1f, line, 153);
+                // Every room of a seafront block looks at the sea from its own balcony.
+                if (look.klass == "resort") { balcony = true; glassRail = false; }
                 if (balcony) Balcony(f, Mathf.Min(step - 0.2f, 1.9f), fh, look, glassRail, hash);
                 else FlatWindow(f, Mathf.Min(step - 0.5f, 1.3f), 1.35f, 1.55f, look, hash);
             }
@@ -2177,6 +2383,14 @@ namespace OpwnWorld.Game
                 Prims.Cube(f, "RailFront", new Vector3(0f, ry, zf - depth + 0.04f), new Vector3(w - 0.06f, rh, 0.03f), railGlass);
                 Prims.Cube(f, "RailL", new Vector3(-w * 0.5f + 0.03f, ry, zf - depth * 0.5f), new Vector3(0.03f, rh, depth - 0.08f), railGlass);
                 Prims.Cube(f, "RailR", new Vector3(w * 0.5f - 0.03f, ry, zf - depth * 0.5f), new Vector3(0.03f, rh, depth - 0.08f), railGlass);
+            }
+            else if (look.klass == "resort")
+            {
+                // A solid parapet in the building's colour, white on the sides: the stripes of colour that mark a seafront.
+                var front = MaterialCache.Get(look.trim, SurfaceKind.Plaster);
+                Prims.Cube(f, "RailFront", new Vector3(0f, ry - 0.08f, zf - depth + 0.05f), new Vector3(w, rh - 0.16f, 0.08f), front);
+                Prims.Cube(f, "RailL", new Vector3(-w * 0.5f + 0.04f, ry - 0.08f, zf - depth * 0.5f), new Vector3(0.07f, rh - 0.16f, depth - 0.08f), look.wallMat);
+                Prims.Cube(f, "RailR", new Vector3(w * 0.5f - 0.04f, ry - 0.08f, zf - depth * 0.5f), new Vector3(0.07f, rh - 0.16f, depth - 0.08f), look.wallMat);
             }
             else
             {

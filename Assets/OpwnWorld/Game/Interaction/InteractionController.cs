@@ -45,7 +45,7 @@ namespace OpwnWorld.Game
             }
         }
 
-        /// <summary>Also used by the map: walk to a place and open its panel on arrival. Places of another district go by bus.</summary>
+        /// <summary>Also used by the map: walk to a place and open its panel on arrival. Places of another city go by coach.</summary>
         public void GoToPlace(string placeId)
         {
             if (!Sim.world.IsOnMap(placeId)) { GoByBus(placeId); return; }
@@ -63,11 +63,7 @@ namespace OpwnWorld.Game
             else ShowMarker(entry.x, entry.z);
         }
 
-        /// <summary>
-        /// A place in another district: walk to this district's bus stop, ride (fare and time) and then walk to the place.
-        /// Places that are not on any map are reached from the bus stop's own panel, so the player is taken there.
-        /// </summary>
-        /// <summary>Another district with the player's own vehicle: no walk to the bus stop, arrival at the door.</summary>
+        /// <summary>Somewhere far, or another city, with the player's own vehicle: arrival at the door.</summary>
         public void GoByVehicle(string placeId)
         {
             game.Npcs.Engage(null);
@@ -108,7 +104,17 @@ namespace OpwnWorld.Game
             }
         }
 
-        public void GoByBus(string placeId)
+        public void GoByBus(string placeId) => GoFar(placeId, false);
+
+        /// <summary>Another city by air: across town to the airport, the flight, and the rest on foot.</summary>
+        public void GoByPlane(string placeId) => GoFar(placeId, true);
+
+        /// <summary>
+        /// A place far in this city goes by city bus; a place in another city by coach (or by plane): fare and time, then
+        /// the walk to the place. Places that are on no map are reached from the bus stop's own panel, so the player is
+        /// taken there.
+        /// </summary>
+        void GoFar(string placeId, bool plane)
         {
             game.Npcs.Engage(null);
             string district = Sim.world.DistrictOf(placeId);
@@ -121,26 +127,14 @@ namespace OpwnWorld.Game
                 GoToPlace(stopId);
                 return;
             }
-            double fare = Sim.travel.Fare;
+            // Another city: the simulation takes the player across town to the terminal (or the airport), then on the
+            // coach (or the plane). On arrival the other city is already built: the trip ends on foot.
+            double fare = plane ? Sim.travel.FlightFare : Sim.travel.CoachFare;
             if (Sim.PlayerMoney < fare) { game.UI.Toast("Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")."); return; }
-            var stop = Sim.world.BusStop();
-            void Board()
+            game.RunAction(plane ? "Voando" : "Na estrada", () => plane ? Sim.travel.Fly(district) : Sim.travel.Ride(district), result =>
             {
-                game.RunAction("Viajando de ônibus", () => Sim.travel.Ride(district), result =>
-                {
-                    // On arrival the other district is already built: finish the trip on foot.
-                    if (result.success && !game.InputBlocked && Sim.world.IsOnMap(placeId)) GoToPlace(placeId);
-                });
-            }
-            var pos = game.Player.transform.position;
-            float dx = pos.x - stop.x, dz = pos.z - stop.z;
-            if (dx * dx + dz * dz < 2.5f) { Board(); return; }
-            if (!game.Player.MoveTo(stop.x, stop.z, Board)) game.UI.Toast("Não há caminho até o ponto de ônibus.");
-            else
-            {
-                ShowMarker(stop.x, stop.z);
-                game.UI.Toast("Indo até o ponto de ônibus para ir a " + Sim.content.PlaceName(placeId) + ".");
-            }
+                if (result.success && !game.InputBlocked && Sim.world.IsOnMap(placeId)) GoToPlace(placeId);
+            });
         }
 
         /// <summary>A street encounter: walk next to it, face it and open its event.</summary>

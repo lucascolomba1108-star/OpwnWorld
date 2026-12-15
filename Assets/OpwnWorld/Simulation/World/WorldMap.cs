@@ -175,7 +175,9 @@ namespace OpwnWorld.Sim
             {
                 case "road": case "parking": return CostRoad;
                 case "sidewalk": case "plaza": case "crosswalk": case "path": return CostSidewalk;
-                case "water": case "pool": return 0;
+                case "water": case "pool": case "sea": case "shallows": return 0;
+                case "sand": return CostGrass;
+                case "deck": return CostSidewalk;
                 case "airfield": case "runway": case "taxiway": case "apron": return 0;   // airside: nobody walks out onto the field
                 default: return CostDefault;
             }

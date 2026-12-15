@@ -590,7 +590,7 @@ class District:
                 "buildings": self.buildings, "areas": self.areas, "props": self.props, "spawnX": self.spawn[0], "spawnZ": self.spawn[1]}
 
 # ------------------------------------------------------------------ validation (mirrors WorldMap)
-BLOCKING = {"water", "pool", "airfield", "runway", "taxiway", "apron"}
+BLOCKING = {"water", "pool", "airfield", "runway", "taxiway", "apron", "sea", "shallows"}
 
 def validate(dj):
     W, D = dj["width"], dj["depth"]
@@ -640,7 +640,7 @@ def validate(dj):
         else: c = (b["x"] + off, b["z"] - 1)
         assert 0 <= c[0] < W and 0 <= c[1] < D and cost[c[0]][c[1]] > 0 and c not in owner, (dj["id"], b["placeId"], "door opens on nothing", c)
         for z in dj["zones"]:
-            if z["kind"] in ("yard", "dirt", "lawn", "path"): continue
+            if z["kind"] in ("yard", "dirt", "lawn", "path", "sand"): continue
             ov = b["x"] < z["x"] + z["w"] and z["x"] < b["x"] + b["w"] and b["z"] < z["z"] + z["d"] and z["z"] < b["z"] + b["d"]
             assert not ov, (dj["id"], b["placeId"], "stands on", z)
         for a in dj["areas"]:

@@ -317,10 +317,13 @@ namespace OpwnWorld.Sim
             // What the current employer really pays counts: an owner who pays above the market keeps the team.
             var current = c.job != null ? sim.GetBusiness(c.job.businessId) : null;
             if (current != null) minSalary *= current.wageFactor;
+            string homeCity = CityOf(c.homePlaceId);
             foreach (var b in sim.state.businesses)
             {
                 var type = sim.content.TypeOf(b.placeId);
                 if (type == null || (b.manualHiring && sim.business.Managed(b))) continue;   // the owner picks who works there
+                string city = CityOf(b.placeId);
+                if (homeCity != null && city != null && city != homeCity) continue;          // nobody commutes to another city every day
                 foreach (var slot in type.jobs)
                 {
                     var prof = sim.content.professions[slot.profession];

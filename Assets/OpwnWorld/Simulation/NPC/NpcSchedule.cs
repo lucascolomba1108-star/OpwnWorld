@@ -40,6 +40,9 @@ namespace OpwnWorld.Sim
             public readonly Dictionary<string, List<string>> onMap = new Dictionary<string, List<string>>();
             public readonly Dictionary<string, List<string>> offMap = new Dictionary<string, List<string>>();
             public readonly List<string> hiringOnMap = new List<string>(), hiringOffMap = new List<string>();
+            /// <summary>City of each walkable place, and the walkable places of each city by type (key "city|type").</summary>
+            public readonly Dictionary<string, string> city = new Dictionary<string, string>();
+            public readonly Dictionary<string, List<string>> inCity = new Dictionary<string, List<string>>();
             public string plaza, school, college, oddJobs;
             public float meal = BaseMeal, snack = BaseSnack;
         }
@@ -57,6 +60,13 @@ namespace OpwnWorld.Sim
                     var map = p.offMap ? idx.offMap : idx.onMap;
                     if (!map.TryGetValue(p.type, out var list)) map[p.type] = list = new List<string>();
                     list.Add(p.id);
+                    string city = p.offMap ? null : sim.world.DistrictOf(p.id);
+                    if (city != null)
+                    {
+                        idx.city[p.id] = city;
+                        if (!idx.inCity.TryGetValue(city + "|" + p.type, out var local)) idx.inCity[city + "|" + p.type] = local = new List<string>();
+                        local.Add(p.id);
+                    }
                     var meta = new PlaceMeta { onMap = !p.offMap, open = 0, close = DayMinutes };
                     if (sim.content.placeTypes.TryGetValue(p.type, out var type))
                     {
@@ -64,7 +74,15 @@ namespace OpwnWorld.Sim
                         meta.close = type.openTo * 60;
                         meta.servesMeals = type.sells.Contains("refeicao");
                         meta.earlyShift = type.openFrom <= 6 && type.openTo <= 18;   // opens and closes early, like the school
-                        if (type.jobs.Count > 0 && type.openFrom <= 9) (p.offMap ? idx.hiringOffMap : idx.hiringOnMap).Add(p.id);
+                        if (type.jobs.Count > 0 && type.openFrom <= 9)
+                        {
+                            (p.offMap ? idx.hiringOffMap : idx.hiringOnMap).Add(p.id);
+                            if (city != null)
+                            {
+                                if (!idx.inCity.TryGetValue(city + "|hiring", out var hiring)) idx.inCity[city + "|hiring"] = hiring = new List<string>();
+                                hiring.Add(p.id);
+                            }
+                        }
                     }
                     idx.meta[p.id] = meta;
                 }
@@ -85,14 +103,38 @@ namespace OpwnWorld.Sim
 
         bool IsOnMap(string placeId) => placeId != null && Places.meta.TryGetValue(placeId, out var m) && m.onMap;
 
-        /// <summary>A place of a given type, on the preferred side of the map when there is one there.</summary>
-        string PickPlace(string type, bool preferOnMap, float hash, bool strict = false)
+        /// <summary>City (map id) of a walkable place, or null for places that are on no map.</summary>
+        string CityOf(string placeId) => placeId != null && Places.city.TryGetValue(placeId, out var c) ? c : null;
+
+        /// <summary>The walkable places of a type (or "hiring") in the city of <paramref name="near"/>, or null.</summary>
+        List<string> InCityOf(string near, string type)
+        {
+            string city = CityOf(near);
+            return city != null && Places.inCity.TryGetValue(city + "|" + type, out var list) && list.Count > 0 ? list : null;
+        }
+
+        /// <summary>The square people of a home go to: the first one of their own city.</summary>
+        string PlazaNear(string home) => InCityOf(home, "plaza")?[0] ?? Places.plaza;
+
+        /// <summary>
+        /// A place of a given type, on the preferred side of the map when there is one there. With <paramref name="near"/>
+        /// (usually the home) a walkable choice stays in that place's city: nobody crosses to another town for lunch.
+        /// </summary>
+        string PickPlace(string type, bool preferOnMap, float hash, bool strict = false, string near = null)
         {
             var idx = Places;
+            bool walkable = preferOnMap;
             if (!(preferOnMap ? idx.onMap : idx.offMap).TryGetValue(type, out var list) || list.Count == 0)
             {
                 if (strict) return null;
+                walkable = !preferOnMap;
                 if (!(preferOnMap ? idx.offMap : idx.onMap).TryGetValue(type, out list) || list.Count == 0) return null;
+            }
+            if (walkable && CityOf(near) != null)
+            {
+                var local = InCityOf(near, type);
+                if (local != null) list = local;
+                else if (strict) return null;
             }
             return list[Math.Min(list.Count - 1, (int)(hash * list.Count))];
         }
@@ -174,12 +216,12 @@ namespace OpwnWorld.Sim
             bool onMap = IsOnMap(h.homePlaceId);
             if (Rng.Hash01(hs, day * 8 + 2) < 0.4f && h.pocket >= sim.economy.Price(Places.meal) * 1.5 * h.memberIds.Count && !PlayerDependsOn(h))
             {
-                place = PickPlace("restaurant", onMap, Rng.Hash01(hs, day * 8 + 3));
+                place = PickPlace("restaurant", onMap, Rng.Hash01(hs, day * 8 + 3), false, h.homePlaceId);
                 if (place != null && OpenDuring(place, 12 * 60 + 15, 13 * 60 + 45)) { lunch = true; return true; }
             }
             // Only some families from other districts come all the way to the neighbourhood's plaza.
             if (!onMap && Rng.Hash01(hs, day * 8 + 4) >= 0.3f) return false;
-            place = Places.plaza;
+            place = PlazaNear(h.homePlaceId);
             return place != null;
         }
 
@@ -278,12 +320,12 @@ namespace OpwnWorld.Sim
             float price = (float)sim.economy.Price(slot == SlotEvening ? Places.meal : Places.snack);
             if (!minors && hp < 0.3f && Pocket(c) >= price && Pocket(o) >= price)
             {
-                string rest = PickPlace("restaurant", around, Rng.Hash01(key, day * 4 + 3));
+                string rest = PickPlace("restaurant", around, Rng.Hash01(key, day * 4 + 3), false, cOn ? c.homePlaceId : o.homePlaceId);
                 if (rest != null && OpenDuring(rest, start, end)) { other = o; place = rest; activity = NpcActivity.EatOut; cost = price; return true; }
             }
             if (around && Places.plaza != null && hp < 0.65f)
             {
-                other = o; place = Places.plaza;
+                other = o; place = PlazaNear(cOn ? c.homePlaceId : o.homePlaceId);
                 activity = age < 13 && otherAge < 13 ? NpcActivity.Play : NpcActivity.Leisure;
                 if (slot == SlotEvening) end = 20 * 60 + 30;
                 return true;
@@ -374,7 +416,7 @@ namespace OpwnWorld.Sim
             var household = sim.HouseholdOf(c);
             float pocket = household == null ? 0f : (float)household.pocket;
             float meal = (float)sim.economy.Price(idx.meal), snack = (float)sim.economy.Price(idx.snack);
-            string plaza = idx.plaza;
+            string plaza = PlazaNear(home);
 
             bool school = GoesToSchool(c, day, age);
             bool works = ShiftOn(c, day, out string workPlace, out int shiftStart, out int shiftEnd);
@@ -402,13 +444,13 @@ namespace OpwnWorld.Sim
                 else if (age >= 18 && age < 65 && c.job == null && !c.retired && weekday < 5
                          && H(seed, day, 11) < 0.2f + 0.35f * dil + (c.mind != null && c.mind.goal == NpcGoals.Job ? 0.25f : 0f))
                 {
-                    var hiring = homeOnMap || H(seed, day, 19) < 0.6f ? idx.hiringOnMap : idx.hiringOffMap;
+                    var hiring = homeOnMap || H(seed, day, 19) < 0.6f ? InCityOf(home, "hiring") ?? idx.hiringOnMap : idx.hiringOffMap;
                     if (hiring.Count == 0) hiring = idx.hiringOnMap.Count > 0 ? idx.hiringOnMap : idx.hiringOffMap;
                     if (hiring.Count > 0) Out(9 * 60, 11 * 60 + 15, hiring[(int)(H(seed, day, 20) * hiring.Count) % hiring.Count], NpcActivity.JobHunt);
                 }
                 else if (adultErrands)
                 {
-                    string market = PickPlace("supermarket", true, H(seed, day, 21));
+                    string market = PickPlace("supermarket", true, H(seed, day, 21), false, home);
                     if (market != null && OpenDuring(market, 9 * 60 + 30, 10 * 60 + 30))
                         Out(9 * 60 + 30, 10 * 60 + 30, market, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseMarketExtra)));
                 }
@@ -416,7 +458,7 @@ namespace OpwnWorld.Sim
                 {
                     float r = H(seed, day, 12);
                     float pPlaza = age < 13 ? 0.3f + 0.3f * ext : age >= 60 ? 0.3f : 0.1f + 0.2f * ext;
-                    string shop = age >= 16 && r < 0.05f ? PickPlace("shop", homeOnMap, H(seed, day, 22)) : null;
+                    string shop = age >= 16 && r < 0.05f ? PickPlace("shop", homeOnMap, H(seed, day, 22), false, home) : null;
                     if (shop != null && OpenDuring(shop, 10 * 60, 10 * 60 + 50))
                         Out(10 * 60, 10 * 60 + 50, shop, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseShopTrip) * frugal));
                     else if (homeOnMap && plaza != null && r < 0.05f + pPlaza)
@@ -438,7 +480,7 @@ namespace OpwnWorld.Sim
                     bool eatsAtWork = workMeta != null && workMeta.servesMeals;
                     if (!sad && !eatsAtWork && pocket >= meal && H(seed, day, 3) < (0.12f + 0.3f * ext) * frugal)
                     {
-                        eat = PickPlace("restaurant", workOnMap, H(seed, day, 4), true);
+                        eat = PickPlace("restaurant", workOnMap, H(seed, day, 4), true, workPlace);
                         if (eat != null && !OpenDuring(eat, lunch, lunch + 60)) eat = null;
                     }
                     if (eat != null) Out(lunch, lunch + 60, eat, NpcActivity.EatOut, null, false, meal);
@@ -463,7 +505,7 @@ namespace OpwnWorld.Sim
                     }
                     else if (age >= 13 && pocket >= snack && r > 0.7f && r < 0.8f + 0.15f * ext)
                     {
-                        string bar = PickPlace("restaurant", true, H(seed, day, 4), true);
+                        string bar = PickPlace("restaurant", true, H(seed, day, 4), true, home);
                         if (bar != null && OpenDuring(bar, EducationSystem.ClassEnd, 12 * 60 + 50))
                             Out(EducationSystem.ClassEnd + 5, 12 * 60 + 50, bar, NpcActivity.EatOut, null, false, snack);
                     }
@@ -487,7 +529,7 @@ namespace OpwnWorld.Sim
                     else
                     {
                         float pPlaza = age >= 60 ? 0.45f : 0.12f + 0.22f * ext;
-                        string shop = r < 0.06f ? PickPlace("shop", homeOnMap, H(seed, day, 22)) : null;
+                        string shop = r < 0.06f ? PickPlace("shop", homeOnMap, H(seed, day, 22), false, home) : null;
                         if (shop != null && OpenDuring(shop, AfternoonStart, AfternoonStart + 50))
                             Out(AfternoonStart, AfternoonStart + 50, shop, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseShopTrip) * frugal));
                         else if (homeOnMap && plaza != null && r < 0.06f + pPlaza)
@@ -504,19 +546,19 @@ namespace OpwnWorld.Sim
                 int t0 = shiftEnd + 10;
                 if (adultErrands)
                 {
-                    string market = PickPlace("supermarket", around, H(seed, day, 21));
+                    string market = PickPlace("supermarket", around, H(seed, day, 21), false, home);
                     if (market != null && OpenDuring(market, t0, t0 + 45))
                         Out(t0, t0 + 45, market, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseMarketExtra)));
                 }
                 else if (r < 0.04f)
                 {
-                    string shop = PickPlace("shop", around, H(seed, day, 22));
+                    string shop = PickPlace("shop", around, H(seed, day, 22), false, home);
                     if (shop != null && OpenDuring(shop, t0, t0 + 40))
                         Out(t0, t0 + 40, shop, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseShopTrip) * frugal));
                 }
                 else if (pocket >= snack && r < 0.04f + ((weekday == 4 ? 0.12f : 0.04f) + 0.1f * ext) * frugal)
                 {
-                    string bar = PickPlace("restaurant", workOnMap, H(seed, day, 4), true);
+                    string bar = PickPlace("restaurant", workOnMap, H(seed, day, 4), true, workPlace);
                     if (bar != null && OpenDuring(bar, t0, t0 + 70)) Out(t0, t0 + 70, bar, NpcActivity.EatOut, null, false, snack);
                 }
                 else if (around && plaza != null && r > 0.6f && r < 0.68f + 0.2f * ext)
@@ -531,7 +573,7 @@ namespace OpwnWorld.Sim
                 bool lateNight = weekday == 4 || weekday == 5;
                 if (H(seed, day, 17) < (lateNight ? 0.08f + 0.14f * ext : 0.02f + 0.05f * ext) * frugal)
                 {
-                    string rest = age >= 16 && pocket >= meal ? PickPlace("restaurant", homeOnMap || workOnMap, H(seed, day, 18)) : null;
+                    string rest = age >= 16 && pocket >= meal ? PickPlace("restaurant", homeOnMap || workOnMap, H(seed, day, 18), false, homeOnMap ? home : workPlace) : null;
                     if (rest != null && OpenDuring(rest, 19 * 60 + 15, 20 * 60 + 45))
                         Out(19 * 60 + 15, 20 * 60 + 45, rest, NpcActivity.EatOut, null, false, meal);
                     else if (homeOnMap && plaza != null) Out(EveningStart, 20 * 60 + 15, plaza, NpcActivity.Leisure);

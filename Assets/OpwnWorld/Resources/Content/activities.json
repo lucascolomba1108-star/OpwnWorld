@@ -588,7 +588,8 @@
    "places": [
     "bed",
     "yoga_mat",
-    "park"
+    "park",
+    "beach"
    ],
    "minAge": 8,
    "routine": true,
@@ -2147,7 +2148,8 @@
     "plaza",
     "park",
     "plaza",
-    "sports_court"
+    "sports_court",
+    "beach"
    ],
    "minAge": 8,
    "routine": true,
@@ -2454,7 +2456,9 @@
    "places": [
     "park",
     "plaza",
-    "bench"
+    "bench",
+    "beach",
+    "pier"
    ],
    "routine": true,
    "restful": true,
@@ -2806,7 +2810,8 @@
    "places": [
     "park",
     "plaza",
-    "plaza"
+    "plaza",
+    "beach"
    ],
    "minAge": 6,
    "needs": {
@@ -3664,6 +3669,70 @@
     "exames",
     "dentista"
    ]
+  },
+  {
+   "id": "banho_de_mar",
+   "name": "Tomar banho de mar",
+   "verb": "No mar",
+   "minutes": 45,
+   "places": [
+    "beach"
+   ],
+   "minAge": 6,
+   "needs": {
+    "energy": -4.0,
+    "stress": -7.0,
+    "happiness": 4.0
+   },
+   "gains": {
+    "fitness": 0.07
+   },
+   "openFrom": 6,
+   "openTo": 19,
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "tomar_sol",
+   "name": "Tomar sol na areia",
+   "verb": "Tomando sol",
+   "minutes": 60,
+   "places": [
+    "beach"
+   ],
+   "minAge": 6,
+   "restful": true,
+   "needs": {
+    "stress": -8.0,
+    "happiness": 3.0,
+    "energy": 1.0
+   },
+   "openFrom": 7,
+   "openTo": 17,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "pescar",
+   "name": "Pescar",
+   "verb": "Pescando",
+   "minutes": 90,
+   "places": [
+    "pier"
+   ],
+   "minAge": 8,
+   "restful": true,
+   "needs": {
+    "stress": -7.0,
+    "happiness": 2.5
+   },
+   "gains": {
+    "discipline": 0.012
+   },
+   "openFrom": 5,
+   "openTo": 21,
+   "category": "lazer",
+   "frequency": "weekly"
   }
  ]
 }

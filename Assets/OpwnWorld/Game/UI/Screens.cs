@@ -292,6 +292,10 @@ namespace OpwnWorld.Game
                 case "court": return Theme.Hex("#5E9C84");
                 case "water": return Theme.Hex("#8CC7D8");
                 case "pool": return Theme.Hex("#7FD3E8");
+                case "sea": return Theme.Hex("#4E9FCB");
+                case "shallows": return Theme.Hex("#86D2DC");
+                case "sand": return Theme.Hex("#F0E0B4");
+                case "deck": return Theme.Hex("#B8906A");
                 default: return Theme.Hex("#BFE0B0");
             }
         }
@@ -424,6 +428,7 @@ namespace OpwnWorld.Game
             Ui.Label(list, "De ônibus", Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
             string fare = GameCalendar.Money(sim.travel.Fare);
             Ui.Label(list, "A cidade inteira pode ser percorrida a pé. O ônibus liga os pontos dos bairros: " + fare + " por viagem, até " + TravelSystem.BusMinutes + " min."
+                           + (sim.world.Districts.Count > 1 ? " Para outra cidade: ônibus de viagem na rodoviária ou voo no aeroporto." : "")
                            + (away.Count > 0 ? " Do ponto também se chega a: " + string.Join(", ", away.ToArray()) + "." : ""),
                      Theme.FontSmall, Theme.InkSoft);
             if (here && game.Player != null)
@@ -467,21 +472,34 @@ namespace OpwnWorld.Game
                 return;
             }
             // Far away: explain the ways to get there and let the player choose.
-            double fare = sim.travel.Fare;
-            bool can = sim.PlayerMoney >= fare;
             string name = sim.content.PlaceName(placeId);
             var rows = new List<SheetRow>();
             var own = sim.vehicles.Def(sim.travel.Vehicle);
-            int ownMinutes = own == null ? 0 : sameCity ? TravelSystem.VehicleTime(cells, own) : own.tripMinutes;
-            int busMinutes = sameCity ? TravelSystem.BusTime(cells) : TravelSystem.BusMinutes;
+            int ownMinutes = own == null ? 0 : sameCity ? TravelSystem.VehicleTime(cells, own) : TravelSystem.RoadMinutes(own);
             if (own != null)
-                rows.Add(new SheetRow("Ir " + sim.travel.ModeLabel, own.name + " · " + ownMinutes + " min · direto até " + name,
+                rows.Add(new SheetRow(sameCity ? "Ir " + sim.travel.ModeLabel : "Pegar a estrada " + sim.travel.ModeLabel, own.name + " · " + ownMinutes + " min · direto até " + name,
                                       () => { Hide(); game.Interaction.GoByVehicle(placeId); }, true, IconId.Forward));
-            rows.Add(new SheetRow("Ir de ônibus", can ? "Caminhar até o ponto, viajar (" + GameCalendar.Money(fare) + " · " + busMinutes + " min) e seguir a pé até " + name
-                                                      : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
-                                  () => { Hide(); game.Interaction.GoByBus(placeId); }, can, IconId.Forward));
             if (sameCity)
+            {
+                double fare = sim.travel.Fare;
+                bool can = sim.PlayerMoney >= fare;
+                rows.Add(new SheetRow("Ir de ônibus", can ? "Caminhar até o ponto, viajar (" + GameCalendar.Money(fare) + " · " + TravelSystem.BusTime(cells) + " min) e seguir a pé até " + name
+                                                          : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ")",
+                                      () => { Hide(); game.Interaction.GoByBus(placeId); }, can, IconId.Forward));
                 rows.Add(new SheetRow("Ir a pé", "De graça · uns " + TravelSystem.WalkTime(cells) + " min de caminhada", () => { Hide(); game.Interaction.GoToPlace(placeId); }, true, IconId.Forward));
+            }
+            else
+            {
+                double coach = sim.travel.CoachFare, flight = sim.travel.FlightFare;
+                bool canCoach = sim.PlayerMoney >= coach, canFly = sim.PlayerMoney >= flight;
+                rows.Add(new SheetRow("Ir de ônibus de viagem", canCoach ? "Da rodoviária · " + GameCalendar.Money(coach) + " · " + TravelSystem.CoachMinutes + " min de estrada"
+                                                                         : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(coach) + ")",
+                                      () => { Hide(); game.Interaction.GoByBus(placeId); }, canCoach, IconId.Forward));
+                if (sim.travel.Airport != null && sim.travel.PlaceOfType(district, "airport") != null)
+                    rows.Add(new SheetRow("Ir de avião", canFly ? "Do aeroporto · " + GameCalendar.Money(flight) + " · " + TravelSystem.FlightMinutes + " min"
+                                                                : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(flight) + ")",
+                                          () => { Hide(); game.Interaction.GoByPlane(placeId); }, canFly, IconId.Forward));
+            }
             rows.Add(new SheetRow("Ficar por aqui", "", () => ui.Sheet.Hide()));
             ui.Sheet.Show(name, sameCity ? "Fica em " + sim.world.SectorName(sim.world.SectorOf(placeId) ?? "") : "Fica em outra cidade: " + sim.travel.DistrictName(district), rows);
         }

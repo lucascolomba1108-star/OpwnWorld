@@ -249,12 +249,13 @@ namespace OpwnWorld.Sim
         {
             var types = kind == InviteKind.Date ? DatePlaces : youngest < 13 ? KidPlaces : youngest < 18 ? TeenPlaces : AdultPlaces;
             string homeDistrict = sim.world.SectorOf(sim.housing.PlayerHome) ?? sim.world.DistrictOf(sim.housing.PlayerHome);
+            string homeCity = sim.world.DistrictOf(sim.housing.PlayerHome) ?? sim.world.DistrictId;
             var options = new List<string>();
             var near = new List<string>();
             foreach (var p in sim.content.placeList)
             {
                 if (p.offMap || Array.IndexOf(types, p.type) < 0) continue;
-                if (sim.world.DistrictOf(p.id) == null) continue;
+                if (sim.world.DistrictOf(p.id) != homeCity) continue;   // people meet in the city the player lives in
                 string district = sim.world.SectorOf(p.id) ?? sim.world.DistrictOf(p.id);
                 var type = sim.content.TypeOf(p.id);
                 if (type != null && (start < type.openFrom * 60 || end > type.openTo * 60)) continue;

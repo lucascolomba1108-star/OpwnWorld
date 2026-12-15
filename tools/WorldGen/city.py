@@ -140,7 +140,29 @@ STYLE = {
     "arredores": _st(tier=0, sizes=((11, 9), (12, 10)), arch="", kw=dict(roofType="gable", height=2.8, trim="#FFFFFF"), floors=(1, 1),
                      walls=("#EFE6D2", "#DDE6D2", "#E9D9C4"), roofs=("#8C5A3C", "#5F7352", "#70606A"), floor=("#CDB893", "#C4AE8C"),
                      rent=(140, 185), comfort=(0.2, 0.3), ground="yard", green=0.45, cars=0.25, streets=("Estrada do Campo", "Rua da Estação")),
+    # ---- Coral Bay, the town by the sea: whitewash, bright frames and clay tiles in the village; white blocks with
+    # coloured balconies on the seafront; low pale villas with pools under the palms
+    "orla": _st(tier=1, sizes=((12, 11), (13, 12), (13, 11)), arch="resort", kw=dict(roofType="flat", height=3.1), floors=(3, 6), block=True,
+                walls=("#FBF8F1", "#F6F1E6", "#F3F6F7", "#FFF7EC", "#F1F4EE"), roofs=("#D9D2C4", "#C9C3B6", "#E0D6C2"),
+                trims=("#2F9FB0", "#E8795B", "#F0B93A", "#3B7FC4", "#3FA98A"),
+                floor=("#D6C3A2", "#CDB898"), rent=(420, 560), comfort=(0.55, 0.72), ground="path", green=0.2, cars=0.45,
+                streets=("Avenida Beira-Mar", "Edifício Maré Alta", "Edifício Atlântico", "Edifício Coral", "Edifício Brisa", "Edifício Sol Nascente")),
+    "vila": _st(tier=0, sizes=((11, 9), (12, 10), (10, 10), (12, 9)), arch="coastal", kw=dict(roofType="gable", height=2.8), floors=(1, 2),
+                walls=("#FBF7EE", "#F7F1E3", "#FDF3D8", "#F6E3D6", "#E4F1F0", "#FFFDF8", "#F9E9C9"), roofs=("#C7673F", "#B85A3A", "#D0784A", "#A9532F"),
+                trims=("#2F74C0", "#2FA3A0", "#E0A52E", "#D9654A", "#3E9A62", "#7A5AA8"),
+                floor=("#CFAE86", "#D6BC96"), rent=(190, 260), comfort=(0.28, 0.42), ground="yard", green=0.4, cars=0.25,
+                streets=("Rua dos Pescadores", "Rua da Maré", "Travessa das Redes", "Rua do Farol", "Rua das Conchas", "Travessa da Âncora")),
+    "palmar": _st(tier=2, sizes=((17, 13), (16, 13), (18, 13)), arch="resort", kw=dict(roofType="flat", height=3.3), floors=(1, 2),
+                  walls=("#FBF9F3", "#F5F0E4", "#EFF3F2", "#FAF3E6"), roofs=("#E3DCCB", "#D2CCBE", "#C8BFAE"),
+                  trims=("#2F9FB0", "#C98A4B", "#3FA98A", "#E8795B"),
+                  floor=("#D2BE9C", "#C9B48F"), rent=(1300, 1700), comfort=(0.88, 1.0), ground="lawn", green=0.55, cars=0.5, pools=0.85, hedges=True,
+                  streets=("Alameda dos Coqueiros", "Alameda do Coqueiral", "Rua da Enseada", "Alameda Maresia")),
+    "porto": _st(tier=0, sizes=((11, 9), (12, 10)), arch="coastal", kw=dict(roofType="gable", height=2.8), floors=(1, 1),
+                 walls=("#F7F1E3", "#FBF7EE", "#E4F1F0"), roofs=("#B85A3A", "#C7673F"), trims=("#2F74C0", "#2FA3A0", "#E0A52E"),
+                 floor=("#CFAE86", "#D6BC96"), rent=(170, 220), comfort=(0.24, 0.34), ground="yard", green=0.45, cars=0.3,
+                 streets=("Estrada da Baía", "Rua do Porto")),
 }
+COAST = ("orla", "vila", "palmar", "porto")
 COLOR_WORDS = ("bege", "azul", "verde", "rosa", "amarela", "lilás", "creme", "clara", "cinza", "branca", "laranja", "marrom")
 BRANDS = ("Aurora", "Bluebird", "Cedar", "Delta", "Echo", "Falcon", "Garnet", "Harbor", "Iris", "Juniper", "Kestrel", "Lotus", "Meridian", "Nova", "Olive", "Pearl",
           "Quartz", "Raven", "Sage", "Terra", "Umber", "Vista", "Willow", "Zenith", "Amber", "Breeze", "Comet", "Dune", "Ember", "Fern", "Glacier", "Halo", "Indigo",
@@ -182,6 +204,12 @@ MIX = {
                  "bookstore pharmacy convenience gym clinic restaurant cafe tech coworking shop pizzeria supermarket bakery police".split(),
     "industrial": "warehouse factory garage restaurant bar convenience hardware warehouse gas_station".split(),
     "arredores": "gas_station restaurant hotel convenience".split(),
+    "orla": "hotel restaurant bar cafe ice_cream clothing_store nightclub spa shop convenience pharmacy pizzeria gym bakery bank "
+            "hotel restaurant bar cafe ice_cream shop restaurant hotel bookstore salon toy_store pizzeria bar cafe electronics_store".split(),
+    "vila": "bakery convenience bar restaurant greengrocer butcher pharmacy barber shop hardware laundromat cafe health_post community_center police "
+            "bookstore pet_shop supermarket ice_cream post_office".split(),
+    "palmar": "restaurant spa cafe clothing_store gym bank vet salon museum bakery".split(),
+    "porto": "hotel restaurant gas_station convenience garage warehouse".split(),
 }
 COUNT = collections.Counter()
 BRAND_AT = [0]
@@ -214,6 +242,15 @@ def shop_item(sector, ptype):
         kw.update(style="office" if ptype in OFFICE else "", floors=(3 + n % 7) if tall and ptype in OFFICE else (2 + n % 2) if ptype in OFFICE else 1)
         if ptype == "hotel": kw.update(style="tower" if tall else "apartment", floors=8 + n % 6 if tall else 4)
     if ptype in ("factory", "warehouse"): kw.update(height=5.0, style="office", roofType="sawtooth" if ptype == "factory" else "vault")
+    if sector in COAST:
+        # by the sea every front is whitewashed, with frames in one bright colour; the seafront and the villas build flat
+        low = sector in ("vila", "porto")
+        kw.update(wall=st["walls"][n % len(st["walls"])], roof=st["roofs"][n % len(st["roofs"])], trim=st["trims"][n % len(st["trims"])],
+                  roofType="gable" if low else "flat", style="coastal" if low else "resort", height=3.2 if low else 3.5)
+        kw.pop("floors", None)
+        if ptype == "hotel": kw.update(style="resort", roofType="flat", floors=(5 + n % 4) if sector == "orla" else 3)
+        elif ptype in OFFICE: kw.update(floors=2)
+        if ptype == "warehouse": kw.update(style="coastal", roofType="vault", height=4.6)
     if ptype in ("supermarket", "garage", "factory", "warehouse", "hotel", "bank", "clinic", "nightclub", "fire_station"): return Q(pid, w, d, dw=2, **kw)
     return Q(pid, w, d, **kw)
 
@@ -270,8 +307,9 @@ def new_home(city, sector, x, z, w, d, door):
     floors = f0 + int(h01(x, z, 13) * (f1 - f0 + 1)) % (f1 - f0 + 1)
     if floors > 1: kw["floors"] = floors
     number = 10 + n * 2
+    if st.get("trims"): kw["trim"] = st["trims"][int(h01(x, z, 17) * len(st["trims"])) % len(st["trims"])]
     if block:
-        kw["style"] = "tower" if floors >= 8 else "apartment"
+        kw["style"] = st["arch"] or ("tower" if floors >= 8 else "apartment")
         name = ("Apartamento para alugar, " if rentable else "Apartamento, ") + street + " " + str(number)
     else:
         if st["arch"]: kw["style"] = st["arch"]
@@ -390,9 +428,10 @@ def street_trees(city, sectors, step=14):
     share = {"gangue": 0.15, "industrial": 0.3, "comercial": 0.6, "pobre": 0.55}
     def sector_at(i, j):
         for sc in sectors:
-            if sc["id"] != "arredores" and sc["x"] <= i < sc["x"] + sc["w"] and sc["z"] <= j < sc["z"] + sc["d"]: return sc["id"]
-        return "arredores"
-    kinds = {"nobre": "tree_ornamental", "colina": "tree_pine", "lago": "tree_palm", "velha": "tree_shade", "medio": "tree_ipe", "comercial": "tree_ornamental"}
+            if sc["id"] not in ("arredores", "porto") and sc["x"] <= i < sc["x"] + sc["w"] and sc["z"] <= j < sc["z"] + sc["d"]: return sc["id"]
+        return sectors[-1]["id"]
+    kinds = {"nobre": "tree_ornamental", "colina": "tree_pine", "lago": "tree_palm", "velha": "tree_shade", "medio": "tree_ipe", "comercial": "tree_ornamental",
+             "orla": "tree_palm", "vila": "tree_flamboyant", "palmar": "tree_palm", "porto": "tree_palm"}
     for (i, j) in sorted(city.walks):
         if (i, j) in roads or (i, j) in taken: continue
         along_x = i % step == 10 and (i, j - 1) in roads
@@ -745,9 +784,10 @@ def grow(city, sector, region, core, n_shops, parks=(), plazas=(), courts=(), st
     parked_cars(city, cx1, z0, x1, z1, st["cars"], seed)
     parked_cars(city, x0, cz1, cx1, z1, st["cars"], seed + 1)
 
-def fresh(city, sector, ox, oz, hs, vs, queue, n_shops, parks=(), plazas=(), courts=(), stops=(), seed=1, width=4, double=True, row_depth=None, homes=True):
+def fresh(city, sector, ox, oz, hs, vs, queue, n_shops, parks=(), plazas=(), courts=(), stops=(), seed=1, width=4, double=True, row_depth=None, homes=True,
+          w=None, d=None):
     """A neighbourhood with no hand-made core: a street grid, its squares and parks, then shops and houses."""
-    x1, z1 = ox + CW, oz + CD
+    x1, z1 = ox + (w or CW), oz + (d or CD)
     streets(city, ox, oz, x1, z1, [oz + z for z in hs], [ox + x for x in vs], width=width)
     region = (ox, oz, x1, z1)
     for k, (pid, name, w, d) in enumerate(parks): park(city, sector, pid, name, region, w, d, pick=k * 3 + 1, lake=(sector in ("lago", "colina") and k == 0), seed=seed + k)
@@ -892,6 +932,224 @@ def airport(city, ox, oz, w, d):
     city.prop("windsock", mx + 120.5, az + 53.5, solid=False)
     city.prop("floodlight", mx - 90.5, az + 4.5, solid=False)
 
+
+# ------------------------------------------------------------------ Coral Bay, the town by the sea
+COAST_ID, COAST_NAME = "praia", "Coral Bay"
+SEA, SHALLOWS, SAND = 24, 6, 18            # depth of each band, from the south edge of the map
+SHORE = SEA + SHALLOWS                      # where the water ends
+BEACH = SHORE + SAND                        # where the sand ends and the promenade begins
+CB_CW = 190                                 # width of a neighbourhood
+CB_COLS = (A, A + CB_CW + A)                # two columns of neighbourhoods with the middle avenue between them
+CB_W = CB_COLS[1] + CB_CW + A
+CB_ROWS = (BEACH + 12, 114, 264)            # seafront blocks, the town, the arrivals (terminal and airport)
+CB_ARR = 88
+CB_D = CB_ROWS[2] + CB_ARR
+
+def small_airport(city, ox, oz, w, d):
+    """Coral Bay's airfield: a small glass terminal on the avenue, one stand at the bridge, a hangar and one runway."""
+    mx = ox + w // 2
+    land = 20
+    city.zone("lawn", ox, oz, w, land)
+    city.zone("airfield", ox, oz + land, w, d - land)
+    city.zone("plaza", mx - 26, oz, 52, 4)
+    t = Q(gen_place("aeroporto_cb", "Aeroporto de Coral Bay", "airport", "porto"), 44, 14, dw=3, height=6.0, wall="#F4F6F4", roof="#2F9FB0", floor="#DAD6C8",
+          trim="#FFFFFF", roofType="vault", sign="Aeroporto", style="terminal")
+    put(city, "porto", t, mx - 22, oz + 4, 44, 14, "S")
+    car_park(city, mx - 68, oz + 4, 42, 15, seed=411)
+    bus_stop(city, gen_place("bus_stop_cb_ap", "Ponto de ônibus do Aeroporto de Coral Bay", "bus_stop", "porto"), mx + 28, oz + 1, rot=180)
+    for k in (-26, -23, 24, 27): city.prop("tree_palm", mx + k + 0.5, oz + 2.5)
+    for k in range(0, 40, 5): city.prop("tree_palm", mx - 66.5 + k, oz + 1.5)
+    for k in range(0, 36, 6): city.prop("tree_palm", mx + 36.5 + k, oz + 9.5 + (k % 12) * 0.4)
+    city.prop("flagpole", mx - 24.5, oz + 2.5)
+    city.prop("control_tower", mx + 50.5, oz + 6.5)
+    x = ox + 2.0
+    while x < ox + w:
+        if not (mx - 24 < x < mx + 24): city.prop("airfence", x, oz + land + 0.2, solid=False)
+        x += 4
+    for z in range(int(oz + land + 2), int(oz + d), 4):
+        city.prop("airfence", ox + 0.3, z, rot=90, solid=False)
+        city.prop("airfence", ox + w - 0.3, z, rot=270, solid=False)
+    x = ox + 2.0
+    while x < ox + w:
+        city.prop("airfence", x, oz + d - 0.3, rot=180, solid=False); x += 4
+    az = oz + land
+    city.zone("apron", mx - 54, az, 108, 44)
+    city.prop("airliner", mx - 9.5, az + 26.2, rot=180, solid=False)
+    city.prop("jet_bridge", mx - 5.6, oz + 19.9, solid=False)
+    city.prop("baggage_train", mx - 20.5, az + 13.5, rot=270, solid=False)
+    for fx in (mx - 30.5, mx + 16.5): city.prop("floodlight", fx, az + 1.5, solid=False)
+    city.prop("hangar", mx + 38.5, az + 20.5, rot=90, solid=False)
+    for k, (lx, lz) in enumerate(((mx - 46, az + 10), (mx - 44, az + 24), (mx - 34, az + 36))):
+        city.prop("light_plane", lx + 0.5, lz + 0.5, rot=80 + k * 14, solid=False)
+    city.zone("taxiway", ox + 20, az + 44, w - 40, 6)
+    for cx in (ox + 20, mx - 4, ox + w - 28): city.zone("taxiway", cx, az + 50, 8, 3)
+    city.zone("runway", ox + 8, az + 53, w - 16, 12)
+    city.prop("windsock", ox + 12.5, az + 50.5, solid=False)
+    city.prop("windsock", ox + w - 12.5, az + 50.5, solid=False)
+
+def seaside(city):
+    """The beach, from the water up: sea, shallows, sand with parasols, kiosks and lifeguards, the pier with the
+    lighthouse at its head and the marina with its boats."""
+    W = city.w
+    city.zone("sea", 0, 0, W, SEA)
+    city.zone("shallows", 0, SEA, W, SHALLOWS)
+    city.zone("sand", 0, SHORE, W, SAND)
+    # the pier, straight out from the middle avenue, and the round head where the lighthouse stands
+    px = CB_COLS[1] - A // 2 - 2
+    city.zone("deck", px, 6, 4, BEACH - 6)
+    city.zone("deck", px - 6, 2, 16, 10)
+    gen_place("pier_cb", "Píer de Coral Bay", "pier", "orla")
+    city.area("pier_cb", px - 6, 2, 16, 10)
+    city.prop("lighthouse", px + 6.5, 5.5, id="farol_cb", placeId="pier_cb", radius=1.6)
+    for k, (bx, bz) in enumerate(((px - 4.5, 3.5), (px - 4.5, 10.5), (px + 1.5, 10.5))):
+        city.prop("bench", bx, bz, rot=0 if bz > 6 else 180, id="banco_pier_%d" % (k + 1), placeId="pier_cb")
+    for z in range(14, BEACH - 2, 8): city.prop("lamp", px + 0.5, z + 0.5, solid=False)
+    # the marina at the east end: a jetty with two pairs of finger docks
+    mx = W - 52
+    city.zone("deck", mx, 8, 3, BEACH - 8)
+    for fz in (10, 22):
+        city.zone("deck", mx - 14, fz, 31, 2)
+    gen_place("marina_cb", "Marina de Coral Bay", "pier", "orla")
+    city.area("marina_cb", mx - 14, 10, 31, 2)
+    boats = (("sailboat", -10, 15.5, 0), ("fishing_boat", -4, 16.5, 180), ("sailboat", 7, 15.5, 0), ("fishing_boat", 13, 16.5, 0),
+             ("fishing_boat", -10, 27.0, 180), ("sailboat", -4, 6.0, 180), ("sailboat", 12, 6.0, 0), ("fishing_boat", 7, 27.2, 0))
+    for k, (kind, dx, bz, rot) in enumerate(boats):
+        city.prop(kind, mx + 1.5 + dx, bz, rot=rot, solid=False, **({"id": "barco_cb", "placeId": "marina_cb"} if k == 1 else {}))
+    for (bx, bz) in ((34, 9), (88, 13), (212, 11), (118, 5), (60, 18), (190, 19), (236, 4)): city.prop("buoy", bx + 0.5, bz + 0.5, solid=False)
+    for (bx, bz, rot) in ((52, 7, 20), (104, 15, 200), (196, 8, 160)): city.prop("sailboat", bx + 0.5, bz + 0.5, rot=rot, solid=False)
+    # two stretches of beach, west and east of the pier
+    beaches = (("praia_oeste", "Praia do Coral", 14, px - 16), ("praia_leste", "Praia da Enseada", px + 20, mx - 18))
+    for b, (pid, name, x0, x1) in enumerate(beaches):
+        gen_place(pid, name, "beach", "orla")
+        city.area(pid, x0, SHORE + 1, x1 - x0, 7)
+        mid = (x0 + x1) // 2
+        city.prop("lifeguard_tower", mid + 0.5, SHORE + 6.5, id="salva_vidas_" + pid, placeId=pid)
+        # a beach bar on the sand, by the promenade
+        bar = Q(gen_place("quiosque_" + pid, ("Quiosque Maré", "Quiosque Sol")[b], "bar", "orla"), 10, 7, height=3.0, wall="#FBF7EE", roof="#C7673F",
+                floor="#D6BC96", trim=("#2F9FB0", "#E8795B")[b], sign=("Maré", "Sol")[b], roofType="gable", style="coastal")
+        put(city, "orla", bar, mid + 12, BEACH - 9, 10, 7, "S")
+        city.prop("surf_rack", mid + 25.5, BEACH - 4.5, rot=90)
+        city.prop("beach_kiosk", x0 + 9.5, BEACH - 3.5, rot=180)
+        city.prop("beach_kiosk", x1 - 9.5, BEACH - 3.5, rot=180)
+        # beach volleyball
+        gen_place("volei_" + pid, ("Vôlei de praia do Coral", "Vôlei de praia da Enseada")[b], "sports_court", "orla")
+        city.area("volei_" + pid, mid - 34, SHORE + 9, 14, 7)
+        city.prop("volley_net", mid - 26.5, SHORE + 12.5, id="rede_" + pid, placeId="volei_" + pid)
+        # parasols in rows, each with two sunbeds facing the sea
+        taken = [(mid - 36, mid - 18), (mid - 3, mid + 4), (mid + 10, mid + 28)]
+        k = 0
+        for x in range(x0 + 4, x1 - 4, 5):
+            if any(a <= x <= c for (a, c) in taken): continue
+            for row, z in enumerate((SHORE + 3.5, SHORE + 9.5)):
+                if h01(x, row, 517) < 0.22: continue
+                jx = (h01(x, row, 519) - 0.5) * 1.2
+                first = k == 0 and row == 0
+                city.prop("parasol", x + 0.5 + jx, z, solid=False, **({"id": "guarda_sol_" + pid, "placeId": pid} if first else {}))
+                city.prop("lounger", x - 0.45 + jx, z - 1.1, rot=0, solid=False)
+                city.prop("lounger", x + 1.45 + jx, z - 1.1, rot=0, solid=False)
+            k += 1
+    # palms along the promenade, on the edge of the sand
+    for x in range(6, W - 4, 9):
+        if abs(x - px) < 6 or abs(x - mx) < 5: continue
+        cell = (x, BEACH - 1)
+        if any(b["x"] - 1 <= x <= b["x"] + b["w"] and b["z"] - 1 <= BEACH - 1 <= b["z"] + b["d"] for b in city.buildings): continue
+        city.prop("tree_palm", x + 0.5, BEACH - 0.5)
+
+def courtyards(city, x0, z0, x1, z1, seed):
+    """What the seafront blocks keep between their two rows of buildings: a pool, sunbeds, parasols and palms."""
+    taken = set()
+    for b in city.buildings:
+        for i in range(b["x"] - 2, b["x"] + b["w"] + 2):
+            for j in range(b["z"] - 2, b["z"] + b["d"] + 2): taken.add((i, j))
+    for a in city.areas:
+        for i in range(a["x"] - 1, a["x"] + a["w"] + 1):
+            for j in range(a["z"] - 1, a["z"] + a["d"] + 1): taken.add((i, j))
+    taken |= road_cells(city) | set(city.walks)
+    w, d = 12, 8
+    z = z0 + 3
+    while z < z1 - d - 2:
+        x = x0 + 3
+        while x < x1 - 14:
+            if any((i, j) in taken for i in range(x - 1, x + w + 1) for j in range(z - 1, z + d + 1)): x += 2; continue
+            for i in range(x, x + w):
+                for j in range(z, z + d): taken.add((i, j))
+            r = h01(x, z, seed)
+            if r < 0.4:
+                city.zone("pool", x + 2, z + 2, 7, 4)
+                for k in range(3): city.prop("lounger", x + 3.0 + k * 2.2, z + 7.0, rot=0, solid=False)
+                city.prop("parasol", x + 10.5, z + 6.5, solid=False)
+                city.prop("tree_palm", x + 0.5, z + 0.5); city.prop("tree_palm", x + 11.5, z + 0.5)
+            elif r < 0.7:
+                city.zone("lawn", x, z, w, d)
+                for (px, pz) in ((1.5, 1.5), (6.5, 3.5), (10.5, 1.5), (3.5, 6.5), (9.5, 6.5)): city.prop("tree_palm", x + px, z + pz)
+                for (px, pz) in ((4.5, 1.5), (8.5, 5.5), (1.5, 4.5)): city.prop("bush", x + px, z + pz, solid=False)
+                for (px, pz) in ((3.5, 3.5), (7.5, 1.5), (10.5, 4.5), (5.5, 6.5)): city.prop("flower", x + px, z + pz, solid=False)
+            else:
+                city.zone("lawn", x, z, w, 2); city.zone("lawn", x, z + d - 2, w, 2)
+                city.prop("fountain", x + 6.0, z + 4.0)
+                for px in (1.5, 4.5, 7.5, 10.5): city.prop("flower", x + px, z + 0.5, solid=False); city.prop("bush", x + px, z + d - 0.5, solid=False)
+                city.prop("bench", x + 2.5, z + 4.0, rot=90); city.prop("bench", x + 9.5, z + 4.0, rot=270)
+                city.prop("tree_palm", x + 0.5, z + 2.5); city.prop("tree_palm", x + 11.5, z + 5.5)
+            x += w + 3
+        z += 3
+
+def bayport(city, oz, d):
+    """Where people arrive: the coach station on the west side of the avenue and the airfield on the east."""
+    ox = CB_COLS[0]
+    city.zone("parking", ox + 6, oz + 18, 52, 10)
+    for k in range(4): city.zone("path", ox + 12 + k * 12, oz + 18, 2, 10)
+    b = Q(gen_place("rodoviaria_cb", "Rodoviária de Coral Bay", "bus_terminal", "porto"), 30, 12, dw=3, height=4.6, wall="#FBF7EE", roof="#C7673F", floor="#D6CBB8",
+          trim="#2F9FB0", roofType="vault", sign="Rodoviária", style="terminal")
+    put(city, "porto", b, ox + 16, oz + 3, 30, 12, "S")
+    bus_stop(city, gen_place("bus_stop_cb", "Ponto de ônibus da Rodoviária de Coral Bay", "bus_stop", "porto"), ox + 50, oz + 2, rot=180)
+    for k in range(3): city.prop("bench", ox + 18.5 + k * 12, oz + 16.5, rot=0)
+    for k in range(0, 60, 7): city.prop("tree_palm", ox + 4.5 + k, oz + 30.5)
+    city.vstreet(ox + 72, oz - 2, oz + d - 30)
+    left = fill(city, "porto", ox + 78, oz, ox + 146, oz + d - 34, establishments("porto", 4), row_depth=16, double=False)
+    left = fill(city, "porto", ox, oz + 34, ox + 70, oz + d - 4, left, row_depth=14)
+    for q in left: LOG.append("porto: no lot for " + q["pid"])
+    greenery(city, ox, oz + 30, ox + 148, oz + d, seed=433, chance=0.5, kinds=("tree_palm", "bush", "tree_palm", "flower", "tree_flamboyant", "bush"))
+    small_airport(city, ox + 150, oz, CB_W - A - (ox + 150), d)
+
+def build_coast():
+    """Coral Bay: the sea and the beach along the south edge, the seafront behind the promenade, then the fishing
+    village and the villas under the palms, and the arrivals (coach station and airfield) on the far avenue."""
+    city = District(COAST_ID, COAST_NAME, CB_W, CB_D, "bus_stop_cb")
+    seaside_first = len(city.ground)
+    # avenues: the beach avenue with its wide promenade, the cross avenue, the arrivals avenue and three going inland
+    city.hstreet(BEACH + 4, 0, CB_W, walk_s=4, walk_n=2, width=6)
+    for z in (CB_ROWS[1] - A, CB_ROWS[2] - A): city.hstreet(z + 2, 0, CB_W, width=6)
+    for x in (0, CB_COLS[1] - A, CB_W - A): city.vstreet(x + 2, BEACH, CB_ROWS[2] - 2, width=6)
+    sectors = []
+    seaside(city)
+    # the seafront: white blocks with coloured balconies, hotels, bars and restaurants facing the sea
+    for k, ox in enumerate(CB_COLS):
+        fresh(city, "orla", ox, CB_ROWS[0], hs=(), vs=(62, 126), queue=establishments("orla", 15, skip=k * 15), n_shops=0, seed=211 + k, w=CB_CW, d=CB_ROWS[1] - A - CB_ROWS[0],
+              plazas=((("praca_farol", "Praça do Farol", 18, 12),) if k == 0 else (("praca_mare", "Praça da Maré", 16, 12),)))
+        bus_stop(city, gen_place("bus_stop_cb_orla" + ("_2" if k else ""), "Ponto de ônibus Seafront" + (" Leste" if k else ""), "bus_stop", "orla"), ox + 60, BEACH + 10, rot=180)
+        courtyards(city, ox, CB_ROWS[0], ox + CB_CW, CB_ROWS[1] - A, seed=241 + k)
+    sectors.append({"id": "orla", "name": "Seafront", "x": 0, "z": 0, "w": CB_W, "d": CB_ROWS[1] - A // 2})
+    # the fishing village
+    fresh(city, "vila", CB_COLS[0], CB_ROWS[1], hs=(28, 60, 92), vs=(34, 70, 106, 146), queue=[], n_shops=20, seed=223, w=CB_CW, d=CB_ROWS[2] - A - CB_ROWS[1],
+          plazas=(("largo_pescadores", "Largo dos Pescadores", 16, 12),), courts=(("quadra_vila", "Quadra da Vila"),),
+          parks=(("parque_vila", "Jardim das Conchas", 22, 16), ("parque_vila_2", "Bosque da Maré", 26, 20)), stops=(("bus_stop_cb_vila", "Ponto de ônibus Harbor Village"),))
+    sectors.append({"id": "vila", "name": "Harbor Village", "x": 0, "z": CB_ROWS[1] - A // 2, "w": CB_COLS[1] - A // 2, "d": CB_ROWS[2] - CB_ROWS[1]})
+    # the villas under the palms
+    fresh(city, "palmar", CB_COLS[1], CB_ROWS[1], hs=(34, 68, 102), vs=(46, 96, 142), queue=[], n_shops=10, seed=227, width=5, w=CB_CW, d=CB_ROWS[2] - A - CB_ROWS[1],
+          parks=(("parque_palmar", "Jardim dos Coqueiros", 34, 24),), courts=(("quadra_palmar", "Quadras de tênis Palm Heights"),), plazas=(("praca_palmar", "Praça do Coqueiral", 16, 12),),
+          stops=(("bus_stop_cb_palmar", "Ponto de ônibus Palm Heights"),))
+    sectors.append({"id": "palmar", "name": "Palm Heights", "x": CB_COLS[1] - A // 2, "z": CB_ROWS[1] - A // 2, "w": CB_W - CB_COLS[1] + A // 2, "d": CB_ROWS[2] - CB_ROWS[1]})
+    bayport(city, CB_ROWS[2], CB_ARR)
+    sectors.append({"id": "porto", "name": "Bayport", "x": 0, "z": CB_ROWS[2] - A // 2, "w": CB_W, "d": CB_D - CB_ROWS[2] + A // 2})
+    # the shops of the seafront go where the blocks face the sea
+    city.spawn = (CB_COLS[0] + 31.5, CB_ROWS[2] + 1.5)
+    clear_props_on_roads(city)
+    yards(city, sectors)
+    crossings(city)
+    street_lamps(city)
+    street_trees(city, sectors)
+    return city, sectors
+
 # ------------------------------------------------------------------ the city
 def build():
     city = District(CITY_ID, CITY_NAME, W, D, "bus_stop_centro")
@@ -959,9 +1217,17 @@ def build():
 def main():
     for p in list(places.values()):
         if p.get("generated"): del places[p["id"]]
-    city, sectors = build()
-    dj = city.to_json()
-    dj["sectors"] = sectors
+    cities = []
+    for make in (build, build_coast):
+        city, sectors = make()
+        dj = city.to_json()
+        dj["sectors"] = sectors
+        if dj["id"] == COAST_ID: dj["seaDepth"] = SHORE
+        settle(dj)
+        cities.append(dj)
+    finish(cities)
+
+def settle(dj):
     for attempt in range(8):
         # Planting can fence a cell in (a hedge, two trees and a bench around one square of lawn): the plants around
         # it stop blocking, which opens the cell again without moving anything.
@@ -971,17 +1237,22 @@ def main():
             for (cx, cz) in e.args[0][2]:
                 for q in dj["props"]:
                     if q["solid"] and not q.get("id") and abs(int(q["x"]) - cx) <= 1 and abs(int(q["z"]) - cz) <= 1: q["solid"] = False
-    on_map = {b["placeId"] for b in dj["buildings"]} | {a["placeId"] for a in dj["areas"]}
+
+def finish(cities):
+    on_map = {b["placeId"] for dj in cities for b in dj["buildings"]} | {a["placeId"] for dj in cities for a in dj["areas"]}
     for p in places.values():
         if p["id"] in on_map and p.get("offMap"): p["offMap"] = False
     for pid in [p["id"] for p in places.values() if p.get("generated") and p["id"] not in on_map]: del places[pid]
     warn = [l for l in LOG if "no room for" not in l]
     for l in warn: print("WARN", l)
     print(len(LOG) - len(warn), "objects did not fit their rooms")
-    open(WORLD, "w").write(json.dumps({"startDistrict": CITY_ID, "districts": [dj]}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    open(WORLD, "w").write(json.dumps({"startDistrict": CITY_ID, "districts": cities}, separators=(",", ":"), ensure_ascii=False) + "\n")
     doc = json.load(open(PLACES))
     doc["places"] = list(places.values())
     open(PLACES, "w").write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    for dj in cities: report(dj)
+
+def report(dj):
     homes = [b for b in dj["buildings"] if places[b["placeId"]]["type"] == "home"]
     print(dj["id"], dj["width"], "x", dj["depth"], len(dj["buildings"]), "buildings:", len(homes), "homes (" + str(sum(1 for b in homes if b.get("walls"))) + " with rooms),",
           len(dj["areas"]), "areas", len(dj["props"]), "props", sum(len(b["objects"]) for b in dj["buildings"]), "objects,", len(GEN), "generated places")

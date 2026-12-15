@@ -6,7 +6,7 @@
    "name": "Riverside",
    "busStop": "bus_stop",
    "width": 106,
-   "depth": 64,
+   "depth": 90,
    "zones": [
     {
      "kind": "yard",
@@ -198,6 +198,104 @@
      "d": 10
     },
     {
+     "kind": "yard",
+     "x": 0,
+     "z": 72,
+     "w": 25,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 33,
+     "z": 72,
+     "w": 23,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 64,
+     "z": 72,
+     "w": 42,
+     "d": 18
+    },
+    {
+     "kind": "dirt",
+     "x": 5,
+     "z": 72,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "kind": "dirt",
+     "x": 14,
+     "z": 72,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "kind": "dirt",
+     "x": 22,
+     "z": 72,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "kind": "dirt",
+     "x": 89,
+     "z": 72,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "kind": "dirt",
+     "x": 99,
+     "z": 72,
+     "w": 1,
+     "d": 1
+    },
+    {
+     "kind": "lawn",
+     "x": 33,
+     "z": 72,
+     "w": 23,
+     "d": 17
+    },
+    {
+     "kind": "path",
+     "x": 33,
+     "z": 79,
+     "w": 23,
+     "d": 2
+    },
+    {
+     "kind": "path",
+     "x": 43,
+     "z": 72,
+     "w": 2,
+     "d": 17
+    },
+    {
+     "kind": "water",
+     "x": 47,
+     "z": 83,
+     "w": 7,
+     "d": 4
+    },
+    {
+     "kind": "plaza",
+     "x": 35,
+     "z": 82,
+     "w": 6,
+     "d": 5
+    },
+    {
+     "kind": "court",
+     "x": 66,
+     "z": 74,
+     "w": 18,
+     "d": 13
+    },
+    {
      "kind": "sidewalk",
      "x": 0,
      "z": 2,
@@ -370,28 +468,98 @@
      "x": 25,
      "z": 52,
      "w": 2,
-     "d": 12
+     "d": 14
     },
     {
      "kind": "sidewalk",
      "x": 31,
      "z": 52,
      "w": 2,
-     "d": 12
+     "d": 14
     },
     {
      "kind": "sidewalk",
      "x": 56,
      "z": 52,
      "w": 2,
-     "d": 12
+     "d": 14
     },
     {
      "kind": "sidewalk",
      "x": 62,
      "z": 52,
      "w": 2,
-     "d": 12
+     "d": 14
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 64,
+     "w": 25,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 33,
+     "z": 64,
+     "w": 23,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 64,
+     "z": 64,
+     "w": 42,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 70,
+     "w": 27,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 31,
+     "z": 70,
+     "w": 27,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 62,
+     "z": 70,
+     "w": 44,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 25,
+     "z": 72,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 31,
+     "z": 72,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 56,
+     "z": 72,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 62,
+     "z": 72,
+     "w": 2,
+     "d": 18
     },
     {
      "kind": "road",
@@ -416,17 +584,24 @@
     },
     {
      "kind": "road",
+     "x": 0,
+     "z": 66,
+     "w": 106,
+     "d": 4
+    },
+    {
+     "kind": "road",
      "x": 27,
      "z": 3,
      "w": 4,
-     "d": 61
+     "d": 87
     },
     {
      "kind": "road",
      "x": 58,
      "z": 3,
      "w": 4,
-     "d": 61
+     "d": 87
     },
     {
      "kind": "crosswalk",
@@ -579,6 +754,83 @@
      "kind": "crosswalk",
      "x": 62,
      "z": 46,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 27,
+     "z": 64,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 27,
+     "z": 70,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 25,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 31,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 58,
+     "z": 64,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 58,
+     "z": 70,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 56,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 62,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 12,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 44,
+     "z": 66,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 86,
+     "z": 66,
      "w": 2,
      "d": 4
     },
@@ -3102,6 +3354,712 @@
        "d": 1
       }
      ]
+    },
+    {
+     "placeId": "casa_rv_6",
+     "x": 1,
+     "z": 73,
+     "w": 8,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#F3E2A9",
+     "roof": "#B5803C",
+     "floor": "#D9C29C",
+     "trim": "#FFF6E8",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 6,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 1,
+       "z": 7,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 3,
+       "z": 7,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 2,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 6,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 6,
+       "z": 2,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 4,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "clothesline",
+       "x": 3,
+       "z": 5,
+       "w": 2,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_rv_7",
+     "x": 10,
+     "z": 73,
+     "w": 8,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#D9E8D2",
+     "roof": "#4F7F5A",
+     "floor": "#D6C6A6",
+     "trim": "#FFF6E8",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 7,
+       "w": 2,
+       "d": 1,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 7,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 2,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 6,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 6,
+       "z": 2,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_rv_8",
+     "x": 19,
+     "z": 73,
+     "w": 6,
+     "d": 11,
+     "door": {
+      "side": "S",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#EAD3C4",
+     "roof": "#8C5A45",
+     "floor": "#D8C4A4",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 3,
+       "z": 9,
+       "w": 2,
+       "d": 1,
+       "id": "bed_main"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 9,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 1,
+       "z": 2,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 2,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 4,
+       "z": 6,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 4,
+       "z": 2,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 3,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_rv_9",
+     "x": 87,
+     "z": 73,
+     "w": 8,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#F2D0C0",
+     "roof": "#A3553F",
+     "floor": "#DCC3A1",
+     "trim": "#FFF6E8",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 7,
+       "w": 2,
+       "d": 1,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 7,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 6,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 6,
+       "z": 2,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_rv_10",
+     "x": 96,
+     "z": 73,
+     "w": 9,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#C9DCEC",
+     "roof": "#4E6E8E",
+     "floor": "#D9C7A8",
+     "trim": "#FFF6E8",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 6,
+       "z": 6,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 4,
+       "z": 7,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 7,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 2,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 7,
+       "z": 2,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 4,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toy_box",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "clothesline",
+       "x": 7,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      }
+     ]
     }
    ],
    "areas": [
@@ -3125,6 +4083,20 @@
      "z": 52,
      "w": 9,
      "d": 12
+    },
+    {
+     "placeId": "parque_rv",
+     "x": 33,
+     "z": 72,
+     "w": 23,
+     "d": 17
+    },
+    {
+     "placeId": "campo_rv",
+     "x": 64,
+     "z": 72,
+     "w": 22,
+     "d": 17
     }
    ],
    "props": [
@@ -3849,6 +4821,434 @@
      "z": 52.5,
      "rot": 0,
      "solid": true
+    },
+    {
+     "type": "playground",
+     "x": 37.5,
+     "z": 75.5,
+     "rot": 0,
+     "solid": true,
+     "id": "playground_rv2",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "bench",
+     "x": 41.5,
+     "z": 78.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_prv_0",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "bench",
+     "x": 48.5,
+     "z": 78.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_prv_1",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "bench",
+     "x": 46.5,
+     "z": 82.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_prv_2",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "bench",
+     "x": 42.5,
+     "z": 84.5,
+     "rot": 90,
+     "solid": true,
+     "id": "bench_prv_3",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "picnic_table",
+     "x": 48.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_rv_0",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "picnic_table",
+     "x": 52.5,
+     "z": 74.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_rv_1",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "sculpture",
+     "x": 38.0,
+     "z": 84.5,
+     "rot": 0,
+     "solid": true,
+     "id": "sculpture_rv",
+     "placeId": "parque_rv"
+    },
+    {
+     "type": "litter_bin",
+     "x": 45.5,
+     "z": 78.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 42.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 36.5,
+     "z": 78.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 53.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 34.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 41.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 55.0,
+     "z": 77.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 46.5,
+     "z": 76.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 34.5,
+     "z": 88.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 55.0,
+     "z": 88.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 45.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 51.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 39.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 46.0,
+     "z": 81.8,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 50.5,
+     "z": 87.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 35.5,
+     "z": 80.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "goal",
+     "x": 67.0,
+     "z": 80.5,
+     "rot": 90,
+     "solid": true,
+     "id": "goal_rv_1",
+     "placeId": "campo_rv"
+    },
+    {
+     "type": "goal",
+     "x": 83.0,
+     "z": 80.5,
+     "rot": 270,
+     "solid": true,
+     "id": "goal_rv_2",
+     "placeId": "campo_rv"
+    },
+    {
+     "type": "bench",
+     "x": 70.5,
+     "z": 88.0,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_campo_rv",
+     "placeId": "campo_rv"
+    },
+    {
+     "type": "bench",
+     "x": 79.5,
+     "z": 88.0,
+     "rot": 180,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 20.5,
+     "z": 67.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 50.5,
+     "z": 68.5,
+     "rot": 180,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 92.5,
+     "z": 67.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 2.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 16.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 44.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 72.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 86.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 100.5,
+     "z": 71.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 4.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 13.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 6.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 9.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 12.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 15.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 18.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 24.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 7.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 15.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 18.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 90.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 92.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 96.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 98.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 102.5,
+     "z": 84.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 104.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 96.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 98.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 102.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 104.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": false
     }
    ],
    "spawnX": 5.5,
@@ -3859,7 +5259,7 @@
    "name": "Centro",
    "busStop": "bus_stop_centro",
    "width": 144,
-   "depth": 78,
+   "depth": 104,
    "zones": [
     {
      "kind": "yard",
@@ -3972,6 +5372,83 @@
      "z": 31,
      "w": 22,
      "d": 1
+    },
+    {
+     "kind": "yard",
+     "x": 0,
+     "z": 86,
+     "w": 28,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 36,
+     "z": 86,
+     "w": 26,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 70,
+     "z": 86,
+     "w": 22,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 100,
+     "z": 86,
+     "w": 44,
+     "d": 18
+    },
+    {
+     "kind": "plaza",
+     "x": 36,
+     "z": 86,
+     "w": 26,
+     "d": 17
+    },
+    {
+     "kind": "parking",
+     "x": 84,
+     "z": 87,
+     "w": 8,
+     "d": 10
+    },
+    {
+     "kind": "lawn",
+     "x": 100,
+     "z": 86,
+     "w": 43,
+     "d": 17
+    },
+    {
+     "kind": "path",
+     "x": 100,
+     "z": 93,
+     "w": 43,
+     "d": 2
+    },
+    {
+     "kind": "path",
+     "x": 120,
+     "z": 86,
+     "w": 2,
+     "d": 17
+    },
+    {
+     "kind": "water",
+     "x": 104,
+     "z": 97,
+     "w": 12,
+     "d": 5
+    },
+    {
+     "kind": "plaza",
+     "x": 124,
+     "z": 96,
+     "w": 8,
+     "d": 6
     },
     {
      "kind": "sidewalk",
@@ -4209,42 +5686,140 @@
      "x": 28,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
     },
     {
      "kind": "sidewalk",
      "x": 34,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
     },
     {
      "kind": "sidewalk",
      "x": 62,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
     },
     {
      "kind": "sidewalk",
      "x": 68,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
     },
     {
      "kind": "sidewalk",
      "x": 92,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
     },
     {
      "kind": "sidewalk",
      "x": 98,
      "z": 56,
      "w": 2,
-     "d": 22
+     "d": 24
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 78,
+     "w": 28,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 36,
+     "z": 78,
+     "w": 26,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 70,
+     "z": 78,
+     "w": 22,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 100,
+     "z": 78,
+     "w": 44,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 84,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 84,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 68,
+     "z": 84,
+     "w": 26,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 98,
+     "z": 84,
+     "w": 46,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 28,
+     "z": 86,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 86,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 62,
+     "z": 86,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 68,
+     "z": 86,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 92,
+     "z": 86,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 98,
+     "z": 86,
+     "w": 2,
+     "d": 18
     },
     {
      "kind": "road",
@@ -4269,24 +5844,31 @@
     },
     {
      "kind": "road",
+     "x": 0,
+     "z": 80,
+     "w": 144,
+     "d": 4
+    },
+    {
+     "kind": "road",
      "x": 30,
      "z": 4,
      "w": 4,
-     "d": 74
+     "d": 100
     },
     {
      "kind": "road",
      "x": 64,
      "z": 4,
      "w": 4,
-     "d": 74
+     "d": 100
     },
     {
      "kind": "road",
      "x": 94,
      "z": 4,
      "w": 4,
-     "d": 74
+     "d": 100
     },
     {
      "kind": "crosswalk",
@@ -4367,6 +5949,34 @@
     },
     {
      "kind": "crosswalk",
+     "x": 30,
+     "z": 78,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 30,
+     "z": 84,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 28,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 34,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
      "x": 64,
      "z": 11,
      "w": 4,
@@ -4444,6 +6054,34 @@
     },
     {
      "kind": "crosswalk",
+     "x": 64,
+     "z": 78,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 64,
+     "z": 84,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 62,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 68,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
      "x": 94,
      "z": 11,
      "w": 4,
@@ -4516,6 +6154,62 @@
      "kind": "crosswalk",
      "x": 98,
      "z": 50,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 94,
+     "z": 78,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 94,
+     "z": 84,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 92,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 98,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 14,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 48,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 82,
+     "z": 80,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 120,
+     "z": 80,
      "w": 2,
      "d": 4
     },
@@ -8151,6 +9845,555 @@
        "d": 1
       }
      ]
+    },
+    {
+     "placeId": "apto_centro_2",
+     "x": 2,
+     "z": 87,
+     "w": 11,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#E4DCCF",
+     "roof": "#7A6A5C",
+     "floor": "#CDBBA3",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "floors": 6,
+     "style": "apartment",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 8,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 6,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 9,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 2,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 5,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 9,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "apto_centro_3",
+     "x": 15,
+     "z": 87,
+     "w": 11,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#D5DEE6",
+     "roof": "#55606E",
+     "floor": "#C8B79E",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "floors": 7,
+     "style": "apartment",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 8,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 8,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 9,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 7,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 9,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toy_box",
+       "x": 5,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "apto_centro_4",
+     "x": 71,
+     "z": 87,
+     "w": 12,
+     "d": 11,
+     "door": {
+      "side": "S",
+      "offset": 5,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#E9E6E0",
+     "roof": "#4C5560",
+     "floor": "#C9B595",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "floors": 9,
+     "style": "tower",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 9,
+       "z": 8,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 7,
+       "z": 9,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 10,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 10,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 10,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 10,
+       "z": 3,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      }
+     ]
     }
    ],
    "areas": [
@@ -8167,6 +10410,20 @@
      "z": 11,
      "w": 3,
      "d": 2
+    },
+    {
+     "placeId": "praca_sul",
+     "x": 36,
+     "z": 86,
+     "w": 26,
+     "d": 17
+    },
+    {
+     "placeId": "parque_centro",
+     "x": 100,
+     "z": 86,
+     "w": 43,
+     "d": 17
     }
    ],
    "props": [
@@ -8873,6 +11130,627 @@
      "z": 26.5,
      "rot": 0,
      "solid": true
+    },
+    {
+     "type": "fountain",
+     "x": 49.0,
+     "z": 94.5,
+     "rot": 0,
+     "solid": true,
+     "id": "fountain_sul",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 43.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_sul_0",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 54.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_sul_1",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 43.5,
+     "z": 99.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_sul_2",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 54.5,
+     "z": 99.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_sul_3",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 39.5,
+     "z": 95.5,
+     "rot": 270,
+     "solid": true,
+     "id": "bench_sul_4",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "bench",
+     "x": 58.5,
+     "z": 95.5,
+     "rot": 90,
+     "solid": true,
+     "id": "bench_sul_5",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "sculpture",
+     "x": 49.0,
+     "z": 89.0,
+     "rot": 0,
+     "solid": true,
+     "id": "sculpture_sul",
+     "placeId": "praca_sul"
+    },
+    {
+     "type": "flagpole",
+     "x": 49.0,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "planter",
+     "x": 38.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "planter",
+     "x": 59.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "planter",
+     "x": 38.5,
+     "z": 101.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "planter",
+     "x": 59.5,
+     "z": 101.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 41.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 56.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 41.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 56.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 37.5,
+     "z": 94.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 60.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 45.5,
+     "z": 93.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 52.5,
+     "z": 93.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 45.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 52.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "litter_bin",
+     "x": 46.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bike_rack",
+     "x": 52.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 86.0,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 90.0,
+     "z": 93.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "playground",
+     "x": 127.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true,
+     "id": "playground_centro",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "fountain",
+     "x": 128.0,
+     "z": 99.0,
+     "rot": 0,
+     "solid": true,
+     "id": "fountain_parque_centro",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "picnic_table",
+     "x": 104.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_centro_0",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "picnic_table",
+     "x": 108.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_centro_1",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "picnic_table",
+     "x": 112.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_centro_2",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "picnic_table",
+     "x": 136.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_centro_3",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 110.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_pc_0",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 117.5,
+     "z": 95.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_pc_1",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 123.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_pc_2",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 133.5,
+     "z": 95.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_pc_3",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 119.5,
+     "z": 99.5,
+     "rot": 270,
+     "solid": true,
+     "id": "bench_pc_4",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "bench",
+     "x": 140.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_pc_5",
+     "placeId": "parque_centro"
+    },
+    {
+     "type": "tree",
+     "x": 101.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 116.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 101.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 118.0,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 133.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 141.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 141.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 135.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 123.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 106.5,
+     "z": 95.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 113.5,
+     "z": 95.8,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 102.5,
+     "z": 96.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 137.5,
+     "z": 96.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 131.0,
+     "z": 88.0,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 108.5,
+     "z": 95.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 122.5,
+     "z": 95.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 136.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "litter_bin",
+     "x": 122.5,
+     "z": 92.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bike_rack",
+     "x": 102.5,
+     "z": 92.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 20.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 76.5,
+     "z": 82.0,
+     "rot": 180,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 110.5,
+     "z": 81.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 3.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 18.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 48.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 63.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 78.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 93.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 108.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 123.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 138.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 6.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 8.5,
+     "z": 98.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 18.5,
+     "z": 98.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 21.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 24.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 2.5,
+     "z": 102.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 12.5,
+     "z": 102.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 18.5,
+     "z": 103.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 71.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 74.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 78.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 88.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 90.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": true
     }
    ],
    "spawnX": 10.5,
@@ -8883,7 +11761,7 @@
    "name": "Maple Grove",
    "busStop": "bus_stop_mg",
    "width": 96,
-   "depth": 66,
+   "depth": 92,
    "zones": [
     {
      "kind": "yard",
@@ -8960,6 +11838,55 @@
      "x": 17,
      "z": 37,
      "w": 6,
+     "d": 6
+    },
+    {
+     "kind": "yard",
+     "x": 0,
+     "z": 74,
+     "w": 42,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 50,
+     "z": 74,
+     "w": 46,
+     "d": 18
+    },
+    {
+     "kind": "lawn",
+     "x": 63,
+     "z": 74,
+     "w": 32,
+     "d": 17
+    },
+    {
+     "kind": "path",
+     "x": 63,
+     "z": 81,
+     "w": 32,
+     "d": 2
+    },
+    {
+     "kind": "path",
+     "x": 78,
+     "z": 74,
+     "w": 2,
+     "d": 17
+    },
+    {
+     "kind": "water",
+     "x": 66,
+     "z": 84,
+     "w": 10,
+     "d": 5
+    },
+    {
+     "kind": "plaza",
+     "x": 81,
+     "z": 84,
+     "w": 7,
      "d": 6
     },
     {
@@ -9072,14 +11999,56 @@
      "x": 42,
      "z": 51,
      "w": 2,
-     "d": 15
+     "d": 17
     },
     {
      "kind": "sidewalk",
      "x": 48,
      "z": 51,
      "w": 2,
-     "d": 15
+     "d": 17
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 66,
+     "w": 42,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 50,
+     "z": 66,
+     "w": 46,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 72,
+     "w": 44,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 48,
+     "z": 72,
+     "w": 48,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 42,
+     "z": 74,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 48,
+     "z": 74,
+     "w": 2,
+     "d": 18
     },
     {
      "kind": "road",
@@ -9104,10 +12073,17 @@
     },
     {
      "kind": "road",
+     "x": 0,
+     "z": 68,
+     "w": 96,
+     "d": 4
+    },
+    {
+     "kind": "road",
      "x": 44,
      "z": 3,
      "w": 4,
-     "d": 63
+     "d": 89
     },
     {
      "kind": "crosswalk",
@@ -9183,6 +12159,48 @@
      "kind": "crosswalk",
      "x": 48,
      "z": 45,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 44,
+     "z": 66,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 44,
+     "z": 72,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 42,
+     "z": 68,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 48,
+     "z": 68,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 18,
+     "z": 68,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 72,
+     "z": 68,
      "w": 2,
      "d": 4
     },
@@ -11584,6 +14602,735 @@
        "d": 1
       }
      ]
+    },
+    {
+     "placeId": "casa_mg_4",
+     "x": 2,
+     "z": 75,
+     "w": 10,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 2.9,
+     "wall": "#EFE3CF",
+     "roof": "#6B4E3D",
+     "floor": "#C9A27A",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 7,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 5,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 8,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 2,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 6,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 8,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 7,
+       "z": 5,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_mg_5",
+     "x": 14,
+     "z": 75,
+     "w": 11,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 2.9,
+     "wall": "#D9E6DA",
+     "roof": "#3F6B57",
+     "floor": "#C4A57E",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "floors": 2,
+     "objects": [
+      {
+       "type": "bed",
+       "x": 8,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 8,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 9,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 7,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 9,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toy_box",
+       "x": 5,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_mg_6",
+     "x": 27,
+     "z": 75,
+     "w": 11,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 2.9,
+     "wall": "#F1D9CF",
+     "roof": "#8A4B45",
+     "floor": "#BF9C77",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 8,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 5,
+       "z": 8,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 1,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 9,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 7,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 9,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 6,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_mg_7",
+     "x": 51,
+     "z": 75,
+     "w": 10,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 2.9,
+     "wall": "#DDE3F0",
+     "roof": "#4A5878",
+     "floor": "#C9A982",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "floors": 2,
+     "objects": [
+      {
+       "type": "bed",
+       "x": 7,
+       "z": 7,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 5,
+       "z": 8,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 8,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 2,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 3,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 4,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 6,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 8,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 7,
+       "z": 5,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      }
+     ]
     }
    ],
    "areas": [
@@ -11607,6 +15354,13 @@
      "z": 7,
      "w": 3,
      "d": 2
+    },
+    {
+     "placeId": "jardim_mg",
+     "x": 63,
+     "z": 74,
+     "w": 32,
+     "d": 17
     }
    ],
    "props": [
@@ -12415,6 +16169,465 @@
      "z": 18.5,
      "rot": 0,
      "solid": false
+    },
+    {
+     "type": "fountain",
+     "x": 84.5,
+     "z": 87.0,
+     "rot": 0,
+     "solid": true,
+     "id": "fountain_jardim_mg",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "sculpture",
+     "x": 71.5,
+     "z": 77.5,
+     "rot": 0,
+     "solid": true,
+     "id": "sculpture_mg",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "bench",
+     "x": 69.5,
+     "z": 80.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_jmg_0",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "bench",
+     "x": 75.5,
+     "z": 83.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_jmg_1",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "bench",
+     "x": 83.5,
+     "z": 80.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_jmg_2",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "bench",
+     "x": 90.5,
+     "z": 83.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_jmg_3",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "bench",
+     "x": 77.5,
+     "z": 86.5,
+     "rot": 270,
+     "solid": true,
+     "id": "bench_jmg_4",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "picnic_table",
+     "x": 86.5,
+     "z": 76.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_jmg_0",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "picnic_table",
+     "x": 91.5,
+     "z": 76.5,
+     "rot": 0,
+     "solid": true,
+     "id": "picnic_jmg_1",
+     "placeId": "jardim_mg"
+    },
+    {
+     "type": "tree",
+     "x": 64.5,
+     "z": 75.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 76.5,
+     "z": 75.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 81.5,
+     "z": 77.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 94.0,
+     "z": 79.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 64.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 93.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 89.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 77.0,
+     "z": 89.8,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 67.5,
+     "z": 78.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 74.5,
+     "z": 78.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 66.5,
+     "z": 83.4,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 88.5,
+     "z": 79.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 82.5,
+     "z": 76.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 92.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 72.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 80.5,
+     "z": 80.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 88.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "litter_bin",
+     "x": 80.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 12.5,
+     "z": 69.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 62.5,
+     "z": 70.5,
+     "rot": 180,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 3.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 16.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 29.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 42.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 55.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 68.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 81.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 94.5,
+     "z": 73.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 0.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 3.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 13.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 21.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 24.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 27.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 31.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 37.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 40.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 0.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 3.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 7.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 10.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 22.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 24.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 31.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 36.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 40.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 51.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 54.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 60.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 50.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 53.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 56.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 59.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 41.5,
+     "z": 75.5,
+     "rot": 0,
+     "solid": true
     }
    ],
    "spawnX": 36.5,
@@ -12425,7 +16638,7 @@
    "name": "Golden Hills",
    "busStop": "bus_stop_gh",
    "width": 120,
-   "depth": 76,
+   "depth": 102,
    "zones": [
     {
      "kind": "yard",
@@ -12510,6 +16723,62 @@
      "z": 48,
      "w": 9,
      "d": 5
+    },
+    {
+     "kind": "yard",
+     "x": 0,
+     "z": 84,
+     "w": 48,
+     "d": 18
+    },
+    {
+     "kind": "yard",
+     "x": 56,
+     "z": 84,
+     "w": 64,
+     "d": 18
+    },
+    {
+     "kind": "lawn",
+     "x": 71,
+     "z": 84,
+     "w": 33,
+     "d": 17
+    },
+    {
+     "kind": "path",
+     "x": 71,
+     "z": 91,
+     "w": 33,
+     "d": 2
+    },
+    {
+     "kind": "path",
+     "x": 86,
+     "z": 84,
+     "w": 2,
+     "d": 17
+    },
+    {
+     "kind": "water",
+     "x": 74,
+     "z": 94,
+     "w": 10,
+     "d": 5
+    },
+    {
+     "kind": "plaza",
+     "x": 90,
+     "z": 94,
+     "w": 9,
+     "d": 6
+    },
+    {
+     "kind": "court",
+     "x": 107,
+     "z": 86,
+     "w": 11,
+     "d": 14
     },
     {
      "kind": "sidewalk",
@@ -12621,14 +16890,56 @@
      "x": 48,
      "z": 60,
      "w": 2,
-     "d": 16
+     "d": 18
     },
     {
      "kind": "sidewalk",
      "x": 54,
      "z": 60,
      "w": 2,
-     "d": 16
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 76,
+     "w": 48,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 56,
+     "z": 76,
+     "w": 64,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 82,
+     "w": 50,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 54,
+     "z": 82,
+     "w": 66,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 48,
+     "z": 84,
+     "w": 2,
+     "d": 18
+    },
+    {
+     "kind": "sidewalk",
+     "x": 54,
+     "z": 84,
+     "w": 2,
+     "d": 18
     },
     {
      "kind": "road",
@@ -12653,10 +16964,17 @@
     },
     {
      "kind": "road",
+     "x": 0,
+     "z": 78,
+     "w": 120,
+     "d": 4
+    },
+    {
+     "kind": "road",
      "x": 50,
      "z": 3,
      "w": 4,
-     "d": 73
+     "d": 99
     },
     {
      "kind": "crosswalk",
@@ -12732,6 +17050,48 @@
      "kind": "crosswalk",
      "x": 54,
      "z": 54,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 50,
+     "z": 76,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 50,
+     "z": 82,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 48,
+     "z": 78,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 54,
+     "z": 78,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 26,
+     "z": 78,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 88,
+     "z": 78,
      "w": 2,
      "d": 4
     },
@@ -16101,6 +20461,843 @@
        "d": 1
       }
      ]
+    },
+    {
+     "placeId": "casa_gh_2",
+     "x": 2,
+     "z": 85,
+     "w": 14,
+     "d": 11,
+     "door": {
+      "side": "S",
+      "offset": 6,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#F2ECE0",
+     "roof": "#3F4A45",
+     "floor": "#C8A77E",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "floors": 2,
+     "objects": [
+      {
+       "type": "bed",
+       "x": 11,
+       "z": 8,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 9,
+       "z": 9,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 12,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 5,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 12,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 11,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 7,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 9,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 12,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 8,
+       "z": 5,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bathtub",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "computer",
+       "x": 6,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "lamp",
+       "x": 12,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "casa_gh_3",
+     "x": 18,
+     "z": 85,
+     "w": 14,
+     "d": 11,
+     "door": {
+      "side": "S",
+      "offset": 6,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#E9E4EC",
+     "roof": "#5A4A5E",
+     "floor": "#C3A27C",
+     "trim": "#FFFFFF",
+     "roofType": "gable",
+     "floors": 2,
+     "objects": [
+      {
+       "type": "bed",
+       "x": 11,
+       "z": 8,
+       "w": 2,
+       "d": 2,
+       "id": "bed_parents",
+       "owner": "parents"
+      },
+      {
+       "type": "bed",
+       "x": 7,
+       "z": 9,
+       "w": 2,
+       "d": 1,
+       "id": "bed_child"
+      },
+      {
+       "type": "wardrobe",
+       "x": 9,
+       "z": 9,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 12,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 5,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 12,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 11,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 5,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 9,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 12,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 8,
+       "z": 5,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bathtub",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "computer",
+       "x": 5,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "lamp",
+       "x": 12,
+       "z": 6,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 8,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toy_box",
+       "x": 7,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "apto_gh_3",
+     "x": 34,
+     "z": 85,
+     "w": 12,
+     "d": 12,
+     "door": {
+      "side": "S",
+      "offset": 5,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#E6E9EC",
+     "roof": "#46505C",
+     "floor": "#CBB494",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "floors": 11,
+     "style": "tower",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 9,
+       "z": 9,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 7,
+       "z": 10,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 10,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 10,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 10,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 10,
+       "z": 6,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bathtub",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "computer",
+       "x": 5,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "lamp",
+       "x": 10,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      }
+     ]
+    },
+    {
+     "placeId": "apto_gh_4",
+     "x": 57,
+     "z": 85,
+     "w": 12,
+     "d": 12,
+     "door": {
+      "side": "S",
+      "offset": 5,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#EFE8DC",
+     "roof": "#6A5A48",
+     "floor": "#BFA382",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "floors": 14,
+     "style": "tower",
+     "objects": [
+      {
+       "type": "bed",
+       "x": 9,
+       "z": 9,
+       "w": 2,
+       "d": 2,
+       "id": "bed_main",
+       "owner": "player"
+      },
+      {
+       "type": "wardrobe",
+       "x": 7,
+       "z": 10,
+       "w": 2,
+       "d": 1
+      },
+      {
+       "type": "nightstand",
+       "x": 10,
+       "z": 8,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "toilet",
+       "x": 1,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sink",
+       "x": 3,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "shower",
+       "x": 1,
+       "z": 9,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "mirror",
+       "x": 4,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "washer",
+       "x": 1,
+       "z": 7,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "fridge",
+       "x": 1,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "stove",
+       "x": 2,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "kitchen_sink",
+       "x": 3,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "trash_bin",
+       "x": 1,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "table",
+       "x": 4,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "chair",
+       "x": 4,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "sofa",
+       "x": 10,
+       "z": 1,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "tv",
+       "x": 9,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "desk",
+       "x": 6,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "microwave",
+       "x": 4,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "armchair",
+       "x": 7,
+       "z": 3,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 10,
+       "z": 5,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bookshelf",
+       "x": 10,
+       "z": 6,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "chair",
+       "x": 3,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "bathtub",
+       "x": 1,
+       "z": 5,
+       "w": 1,
+       "d": 2
+      },
+      {
+       "type": "computer",
+       "x": 5,
+       "z": 10,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "lamp",
+       "x": 10,
+       "z": 4,
+       "w": 1,
+       "d": 1
+      },
+      {
+       "type": "plant",
+       "x": 7,
+       "z": 1,
+       "w": 1,
+       "d": 1
+      }
+     ]
     }
    ],
    "areas": [
@@ -16117,6 +21314,20 @@
      "z": 8,
      "w": 3,
      "d": 2
+    },
+    {
+     "placeId": "jardins_gh",
+     "x": 71,
+     "z": 84,
+     "w": 33,
+     "d": 17
+    },
+    {
+     "placeId": "quadra_gh",
+     "x": 106,
+     "z": 84,
+     "w": 13,
+     "d": 17
     }
    ],
    "props": [
@@ -16844,6 +22055,416 @@
      "type": "bush",
      "x": 118.5,
      "z": 66.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "fountain",
+     "x": 94.5,
+     "z": 97.0,
+     "rot": 0,
+     "solid": true,
+     "id": "fountain_jardins_gh",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "sculpture",
+     "x": 79.0,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true,
+     "id": "sculpture_jardins_gh",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "sculpture",
+     "x": 100.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bench",
+     "x": 76.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_jgh_0",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "bench",
+     "x": 82.5,
+     "z": 93.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_jgh_1",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "bench",
+     "x": 91.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true,
+     "id": "bench_jgh_2",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "bench",
+     "x": 99.5,
+     "z": 93.5,
+     "rot": 180,
+     "solid": true,
+     "id": "bench_jgh_3",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "bench",
+     "x": 85.5,
+     "z": 96.5,
+     "rot": 270,
+     "solid": true,
+     "id": "bench_jgh_4",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "bench",
+     "x": 89.5,
+     "z": 87.5,
+     "rot": 90,
+     "solid": true,
+     "id": "bench_jgh_5",
+     "placeId": "jardins_gh"
+    },
+    {
+     "type": "tree",
+     "x": 72.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 84.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 95.5,
+     "z": 85.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 103.0,
+     "z": 89.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 72.5,
+     "z": 100.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 102.5,
+     "z": 100.0,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 88.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 73.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 76.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 82.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 91.5,
+     "z": 87.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 97.5,
+     "z": 88.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "hedge",
+     "x": 73.0,
+     "z": 93.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 75.5,
+     "z": 93.4,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 80.5,
+     "z": 93.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 93.5,
+     "z": 93.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 98.5,
+     "z": 89.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "flower",
+     "x": 90.5,
+     "z": 99.6,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 79.5,
+     "z": 93.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 88.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 97.5,
+     "z": 93.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "litter_bin",
+     "x": 85.5,
+     "z": 90.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bench",
+     "x": 106.5,
+     "z": 92.5,
+     "rot": 270,
+     "solid": true,
+     "id": "bench_quadra_gh",
+     "placeId": "quadra_gh"
+    },
+    {
+     "type": "car",
+     "x": 16.5,
+     "z": 79.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 70.5,
+     "z": 80.5,
+     "rot": 180,
+     "solid": true
+    },
+    {
+     "type": "car",
+     "x": 100.5,
+     "z": 79.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "lamp",
+     "x": 3.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 17.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 31.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 45.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 59.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 73.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 87.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 101.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "lamp",
+     "x": 115.5,
+     "z": 83.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 1.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 10.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "tree",
+     "x": 13.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 17.5,
+     "z": 99.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "tree",
+     "x": 22.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 25.5,
+     "z": 97.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 34.5,
+     "z": 98.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 1.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 30.5,
+     "z": 101.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "bush",
+     "x": 47.5,
+     "z": 86.5,
+     "rot": 0,
+     "solid": true
+    },
+    {
+     "type": "flower",
+     "x": 57.5,
+     "z": 100.5,
+     "rot": 0,
+     "solid": false
+    },
+    {
+     "type": "bush",
+     "x": 64.5,
+     "z": 98.5,
      "rot": 0,
      "solid": true
     }

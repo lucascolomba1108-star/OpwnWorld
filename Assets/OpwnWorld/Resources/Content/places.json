@@ -2368,6 +2368,185 @@
    "name": "Concessionária Prestige",
    "type": "car_dealer",
    "district": "nobre"
+  },
+  {
+   "id": "casa_rv_6",
+   "name": "Casa amarela da Rua das Flores",
+   "type": "home",
+   "district": "pobre",
+   "rent": 150,
+   "comfort": 0.22
+  },
+  {
+   "id": "casa_rv_7",
+   "name": "Casa para alugar na Rua das Flores",
+   "type": "home",
+   "district": "pobre",
+   "rent": 170,
+   "comfort": 0.26,
+   "rentable": true
+  },
+  {
+   "id": "casa_rv_8",
+   "name": "Casa de esquina da Rua das Flores",
+   "type": "home",
+   "district": "pobre",
+   "rent": 160,
+   "comfort": 0.24
+  },
+  {
+   "id": "casa_rv_9",
+   "name": "Casa para alugar perto do campo",
+   "type": "home",
+   "district": "pobre",
+   "rent": 180,
+   "comfort": 0.28,
+   "rentable": true
+  },
+  {
+   "id": "casa_rv_10",
+   "name": "Casa azul perto do campo",
+   "type": "home",
+   "district": "pobre",
+   "rent": 165,
+   "comfort": 0.25
+  },
+  {
+   "id": "parque_rv",
+   "name": "Parque Riverside",
+   "type": "park",
+   "district": "pobre"
+  },
+  {
+   "id": "campo_rv",
+   "name": "Campo de futebol Riverside",
+   "type": "sports_court",
+   "district": "pobre"
+  },
+  {
+   "id": "apto_centro_2",
+   "name": "Apartamento para alugar no Edifício Plaza",
+   "type": "home",
+   "district": "comercial",
+   "rent": 250,
+   "comfort": 0.38,
+   "rentable": true
+  },
+  {
+   "id": "apto_centro_3",
+   "name": "Apartamento do Edifício Lincoln",
+   "type": "home",
+   "district": "comercial",
+   "rent": 245,
+   "comfort": 0.36
+  },
+  {
+   "id": "apto_centro_4",
+   "name": "Apartamento para alugar no Edifício Horizon",
+   "type": "home",
+   "district": "comercial",
+   "rent": 300,
+   "comfort": 0.45,
+   "rentable": true
+  },
+  {
+   "id": "praca_sul",
+   "name": "Praça do Relógio",
+   "type": "plaza",
+   "district": "comercial"
+  },
+  {
+   "id": "parque_centro",
+   "name": "Parque Central",
+   "type": "park",
+   "district": "comercial"
+  },
+  {
+   "id": "casa_mg_4",
+   "name": "Casa para alugar na Alameda Birch",
+   "type": "home",
+   "district": "medio",
+   "rent": 360,
+   "comfort": 0.5,
+   "rentable": true
+  },
+  {
+   "id": "casa_mg_5",
+   "name": "Sobrado da Alameda Birch",
+   "type": "home",
+   "district": "medio",
+   "rent": 400,
+   "comfort": 0.56
+  },
+  {
+   "id": "casa_mg_6",
+   "name": "Casa da Alameda Elm",
+   "type": "home",
+   "district": "medio",
+   "rent": 380,
+   "comfort": 0.53
+  },
+  {
+   "id": "casa_mg_7",
+   "name": "Casa para alugar na Alameda Elm",
+   "type": "home",
+   "district": "medio",
+   "rent": 390,
+   "comfort": 0.55,
+   "rentable": true
+  },
+  {
+   "id": "jardim_mg",
+   "name": "Jardim Maple",
+   "type": "park",
+   "district": "medio"
+  },
+  {
+   "id": "casa_gh_2",
+   "name": "Mansão para alugar na Alameda dos Jardins",
+   "type": "home",
+   "district": "nobre",
+   "rent": 1700,
+   "comfort": 0.98,
+   "rentable": true
+  },
+  {
+   "id": "casa_gh_3",
+   "name": "Mansão da Alameda dos Jardins",
+   "type": "home",
+   "district": "nobre",
+   "rent": 1650,
+   "comfort": 0.96
+  },
+  {
+   "id": "apto_gh_3",
+   "name": "Apartamento para alugar no Edifício Aurora",
+   "type": "home",
+   "district": "nobre",
+   "rent": 820,
+   "comfort": 0.78,
+   "rentable": true
+  },
+  {
+   "id": "apto_gh_4",
+   "name": "Apartamento para alugar no Edifício Belvedere",
+   "type": "home",
+   "district": "nobre",
+   "rent": 900,
+   "comfort": 0.82,
+   "rentable": true
+  },
+  {
+   "id": "jardins_gh",
+   "name": "Jardins de Golden Hills",
+   "type": "park",
+   "district": "nobre"
+  },
+  {
+   "id": "quadra_gh",
+   "name": "Quadra de tênis Golden Hills",
+   "type": "sports_court",
+   "district": "nobre"
   }
  ]
 }

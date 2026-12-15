@@ -16,7 +16,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 86 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: 132 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -64,6 +64,16 @@ dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
 ```
 
 Dentro do Unity os mesmos testes aparecem em *Window → General → Test Runner → EditMode*.
+
+Regerar o mapa da cidade (`world.json`) e os eventos de rua (`street.json`) a partir dos scripts que os descrevem:
+
+```bash
+python3 tools/WorldGen/districts.py Assets/OpwnWorld/Resources/Content/world.json Assets/OpwnWorld/Resources/Content/places.json
+```
+
+```bash
+python3 tools/WorldGen/street_gen.py Assets/OpwnWorld/Resources/Content/street.json
+```
 
 Prévia 3D sem Unity (roda os construtores reais do jogo contra um `UnityEngine` falso, exporta a cena e tira
 capturas com three.js; requer também Node.js e `npm install` em `tools/Preview3D`):
@@ -154,13 +164,15 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
 - Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
-- Existem dois bairros em 3D (o bairro inicial e o Centro). A troca de bairro, a tela de diálogo e as luzes
-  noturnas nunca foram vistas rodando no Unity, só na prévia fora dele.
+- Existem quatro bairros em 3D (Riverside, Centro, Maple Grove e Golden Hills). A troca de bairro, a tela de
+  diálogo, as luzes noturnas, as torres translúcidas e os eventos de rua nunca foram vistos rodando no Unity,
+  só na prévia fora dele.
+- Cada bairro inteiro tem de 780 mil a 940 mil triângulos (a câmera mostra só uma parte por vez). O desempenho
+  em celular não foi medido; `PropBuilder.LowDetailTrees` e `WorldBuilder.DetailedFurniture` reduzem a carga.
 - Os moradores só caminham pelas ruas do bairro inicial; no Centro a maioria dos estabelecimentos novos
   ainda não tem funcionários.
 - A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;
   o salvamento do novo estado dos moradores não foi testado.
-- O chão do Centro tem alguns triângulos degenerados em duas malhas (não aparecem, mas estão lá).
 - Poses, roupas por profissão e nível de detalhe dos personagens existem no código, mas nada os aciona ainda.
 - Não há som, nem animação de esqueleto (os bonecos deslizam e balançam).
 - O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.

@@ -68,11 +68,16 @@ namespace OpwnWorld.Game
             return this;
         }
 
-        static float Cr(float a, float b, float c, float d, float t)
+        /// <summary>Cubic Hermite through b..c with slopes taken per unit of height, so unevenly spaced keys leave no kinks.</summary>
+        static float Hm(float a, float b, float c, float d, float ha, float hb, float hc, float t)
         {
-            // Catmull-Rom spline through b..c.
+            float sb = hb > 1e-6f ? (c - b) / hb : 0f;
+            float sa = ha > 1e-6f ? (b - a) / ha : sb;
+            float sc = hc > 1e-6f ? (d - c) / hc : sb;
+            float m1 = ha > 1e-6f ? (sa * hb + sb * ha) / (ha + hb) : sb;
+            float m2 = hc > 1e-6f ? (sb * hc + sc * hb) / (hb + hc) : sb;
             float t2 = t * t, t3 = t2 * t;
-            return 0.5f * ((2f * b) + (-a + c) * t + (2f * a - 5f * b + 4f * c - d) * t2 + (-a + 3f * b - 3f * c + d) * t3);
+            return (2f * t3 - 3f * t2 + 1f) * b + (t3 - 2f * t2 + t) * hb * m1 + (-2f * t3 + 3f * t2) * c + (t3 - t2) * hb * m2;
         }
 
         /// <summary>Ring at a position in key space (0 = first key, Count-1 = last key), smoothly interpolated.</summary>
@@ -84,13 +89,14 @@ namespace OpwnWorld.Game
             float t = u - i1;
             int i0 = Mathf.Max(i1 - 1, 0), i2 = i1 + 1, i3 = Mathf.Min(i1 + 2, Count - 1);
             Ring a = keys[i0], b = keys[i1], c = keys[i2], d = keys[i3];
+            float ha = b.y - a.y, hb = c.y - b.y, hc = d.y - c.y;
             Ring r;
             r.y = Mathf.Lerp(b.y, c.y, t);   // heights stay linear so the profile can be inverted exactly
-            r.cx = Cr(a.cx, b.cx, c.cx, d.cx, t);
-            r.cz = Cr(a.cz, b.cz, c.cz, d.cz, t);
-            r.rx = Mathf.Max(0.0005f, Cr(a.rx, b.rx, c.rx, d.rx, t));
-            r.rzF = Mathf.Max(0.0005f, Cr(a.rzF, b.rzF, c.rzF, d.rzF, t));
-            r.rzB = Mathf.Max(0.0005f, Cr(a.rzB, b.rzB, c.rzB, d.rzB, t));
+            r.cx = Hm(a.cx, b.cx, c.cx, d.cx, ha, hb, hc, t);
+            r.cz = Hm(a.cz, b.cz, c.cz, d.cz, ha, hb, hc, t);
+            r.rx = Mathf.Max(0.0005f, Hm(a.rx, b.rx, c.rx, d.rx, ha, hb, hc, t));
+            r.rzF = Mathf.Max(0.0005f, Hm(a.rzF, b.rzF, c.rzF, d.rzF, ha, hb, hc, t));
+            r.rzB = Mathf.Max(0.0005f, Hm(a.rzB, b.rzB, c.rzB, d.rzB, ha, hb, hc, t));
             r.n = Mathf.Lerp(b.n, c.n, t);
             return r;
         }
@@ -155,6 +161,8 @@ namespace OpwnWorld.Game
         public readonly List<Vector3> Normals = new List<Vector3>(2048);
         public readonly List<Vector2> Uvs = new List<Vector2>(2048);
         public readonly List<int> Triangles = new List<int>(8192);
+        /// <summary>Bone weights of the vertices bound so far (skinned meshes only); see the Bind methods.</summary>
+        public readonly List<BoneWeight> Weights = new List<BoneWeight>(2048);
 
         Matrix4x4 matrix = Matrix4x4.identity;
         readonly Matrix4x4[] stack = new Matrix4x4[8];
@@ -179,7 +187,7 @@ namespace OpwnWorld.Game
 
         public void Clear()
         {
-            Vertices.Clear(); Normals.Clear(); Uvs.Clear(); Triangles.Clear();
+            Vertices.Clear(); Normals.Clear(); Uvs.Clear(); Triangles.Clear(); Weights.Clear();
             matrix = Matrix4x4.identity;
             depth = 0;
             gradient = false;
@@ -417,12 +425,20 @@ namespace OpwnWorld.Game
         public void Loft(LoftProfile profile, int radial, int subdivisions, CapKind bottom, CapKind top, float bottomDome = 0f, float topDome = 0f)
         {
             subdivisions = Mathf.Max(1, subdivisions);
-            int rings = (profile.Count - 1) * subdivisions + 1;
+            int body = (profile.Count - 1) * subdivisions + 1;
+            // Round ends: instead of a cone to the pole, the end ring shrinks along a quarter ellipse (dense meshes only).
+            int domeRows = radial >= 16 ? 3 : radial >= 10 ? 2 : 0;
+            int lo = bottom == CapKind.Apex && bottomDome > 1e-5f ? domeRows : 0;
+            int hi = top == CapKind.Apex && topDome > 1e-5f ? domeRows : 0;
+            int rings = body + lo + hi;
             Begin(rings, radial);
             LoftProfile.Ring r0 = profile.Key(0), r1 = profile.Key(profile.Count - 1);
             for (int j = 0; j < rings; j++)
             {
-                var r = profile.Sample(j / (float)subdivisions);
+                LoftProfile.Ring r;
+                if (j < lo) r = DomeRing(r0, (lo - j) / (float)(lo + 1), -bottomDome);
+                else if (j >= lo + body) r = DomeRing(r1, (j - lo - body + 1) / (float)(hi + 1), topDome);
+                else r = profile.Sample((j - lo) / (float)subdivisions);
                 float e = 2f / r.n;
                 int o = j * radial;
                 for (int i = 0; i < radial; i++)
@@ -434,6 +450,18 @@ namespace OpwnWorld.Game
             }
             Grid(rings, radial, bottom, new Vector3(r0.cx, r0.y - bottomDome, r0.cz + (r0.rzF - r0.rzB) * 0.5f),
                 top, new Vector3(r1.cx, r1.y + topDome, r1.cz + (r1.rzF - r1.rzB) * 0.5f));
+        }
+
+        /// <summary>Ring of a rounded end: <paramref name="t"/> runs from 0 at the end ring to 1 at the pole.</summary>
+        static LoftProfile.Ring DomeRing(LoftProfile.Ring end, float t, float dome)
+        {
+            float a = t * Mathf.PI * 0.5f, k = Mathf.Cos(a);
+            LoftProfile.Ring r = end;
+            r.y = end.y + dome * Mathf.Sin(a);
+            r.cz = end.cz + (end.rzF - end.rzB) * 0.5f * (1f - k);
+            r.rx = end.rx * k; r.rzF = end.rzF * k; r.rzB = end.rzB * k;
+            r.n = Mathf.Lerp(end.n, 2f, t);
+            return r;
         }
 
         /// <summary>Ellipsoid with the given radii.</summary>
@@ -686,6 +714,71 @@ namespace OpwnWorld.Game
             m.SetUVs(0, Uvs);
             m.SetTriangles(Triangles, 0);
             m.RecalculateBounds();
+            return m;
+        }
+
+        // ------------------------------------------------------------------ skinning
+
+        static BoneWeight Two(int a, int b, float wb)
+        {
+            wb = Mathf.Clamp01(wb);
+            var w = new BoneWeight();
+            if (wb <= 0.0005f) { w.boneIndex0 = a; w.weight0 = 1f; }
+            else if (wb >= 0.9995f) { w.boneIndex0 = b; w.weight0 = 1f; }
+            else if (wb > 0.5f) { w.boneIndex0 = b; w.weight0 = wb; w.boneIndex1 = a; w.weight1 = 1f - wb; }
+            else { w.boneIndex0 = a; w.weight0 = 1f - wb; w.boneIndex1 = b; w.weight1 = wb; }
+            return w;
+        }
+
+        static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+
+        /// <summary>Everything added since the last Bind call follows one bone rigidly.</summary>
+        public void BindRigid(int bone)
+        {
+            var w = new BoneWeight { boneIndex0 = bone, weight0 = 1f };
+            for (int i = Weights.Count; i < Vertices.Count; i++) Weights.Add(w);
+        }
+
+        /// <summary>
+        /// Everything added since the last Bind call bends at a joint: vertices above <paramref name="jointY"/> follow
+        /// <paramref name="upper"/>, those below follow <paramref name="lower"/>, blended over ±<paramref name="half"/> metres.
+        /// </summary>
+        public void BindJoint(int upper, int lower, float jointY, float half)
+        {
+            for (int i = Weights.Count; i < Vertices.Count; i++)
+                Weights.Add(Two(upper, lower, Smooth((jointY + half - Vertices[i].y) / (2f * half))));
+        }
+
+        /// <summary>
+        /// Skirt: follows the hips at <paramref name="topY"/> and, towards <paramref name="hemY"/>, increasingly the
+        /// thigh on its side (up to <paramref name="legShare"/>), so it swings with the legs and bends when sitting.
+        /// Above the hips it bends with the waist like the rest of the trunk.
+        /// </summary>
+        public void BindSkirt(int hips, int thighL, int thighR, int spine, float topY, float hemY, float legShare, float waistY, float half)
+        {
+            for (int i = Weights.Count; i < Vertices.Count; i++)
+            {
+                Vector3 p = Vertices[i];
+                if (p.y >= topY) { Weights.Add(Two(spine, hips, Smooth((waistY + half - p.y) / (2f * half)))); continue; }
+                float leg = legShare * Smooth((topY - p.y) / Mathf.Max(0.01f, topY - hemY));
+                float right = Smooth(p.x / 0.16f + 0.5f);
+                float wr = leg * right, wl = leg * (1f - right), wh = 1f - leg;
+                // Sorted by weight, as Unity expects.
+                int b0 = hips, b1 = thighR, b2 = thighL; float w0 = wh, w1 = wr, w2 = wl;
+                if (w1 < w2) { int tb = b1; b1 = b2; b2 = tb; float tw = w1; w1 = w2; w2 = tw; }
+                if (w0 < w1) { int tb = b0; b0 = b1; b1 = tb; float tw = w0; w0 = w1; w1 = tw; }
+                if (w1 < w2) { int tb = b1; b1 = b2; b2 = tb; float tw = w1; w1 = w2; w2 = tw; }
+                Weights.Add(new BoneWeight { boneIndex0 = b0, weight0 = w0, boneIndex1 = b1, weight1 = w1, boneIndex2 = b2, weight2 = w2 });
+            }
+        }
+
+        /// <summary>Skinned mesh: vertices are in the bind pose; unbound vertices follow bone 0.</summary>
+        public Mesh ToSkinnedMesh(string name, Matrix4x4[] bindposes)
+        {
+            BindRigid(0);
+            var m = ToMesh(name);
+            m.boneWeights = Weights.ToArray();
+            m.bindposes = bindposes;
             return m;
         }
     }

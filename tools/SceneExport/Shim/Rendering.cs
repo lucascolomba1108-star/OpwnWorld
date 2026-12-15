@@ -395,6 +395,12 @@ namespace UnityEngine
         public IndexFormat indexFormat = IndexFormat.UInt16;
         public Bounds bounds;
         public bool isReadable = true;
+        BoneWeight[] weights;
+        Matrix4x4[] binds;
+        public BoneWeight[] boneWeights { get => weights != null ? (BoneWeight[])weights.Clone() : new BoneWeight[0]; set => weights = Copy(value); }
+        public Matrix4x4[] bindposes { get => binds != null ? (Matrix4x4[])binds.Clone() : new Matrix4x4[0]; set => binds = Copy(value); }
+        internal BoneWeight[] RawBoneWeights => weights;
+        internal Matrix4x4[] RawBindposes => binds;
 
         public int vertexCount => verts.Length;
         public int subMeshCount
@@ -559,6 +565,7 @@ namespace UnityEngine
         internal Mesh ShimClone()
         {
             var m = new Mesh { name = name, indexFormat = indexFormat, bounds = bounds };
+            m.weights = Copy(weights); m.binds = Copy(binds);
             m.verts = (Vector3[])verts.Clone(); m.norms = Copy(norms); m.tans = Copy(tans); m.cols = Copy(cols);
             for (int i = 0; i < uvs.Length; i++) m.uvs[i] = Copy(uvs[i]);
             m.subs = new List<int[]>();
@@ -645,6 +652,25 @@ namespace UnityEngine
     }
 
     public sealed class MeshRenderer : Renderer { }
+
+    public struct BoneWeight
+    {
+        public int boneIndex0, boneIndex1, boneIndex2, boneIndex3;
+        public float weight0, weight1, weight2, weight3;
+    }
+
+    public enum SkinQuality { Auto = 0, Bone1 = 1, Bone2 = 2, Bone4 = 4 }
+
+    /// <summary>Skinned renderer: the exporter bakes the current pose on the CPU (linear blend skinning).</summary>
+    public sealed class SkinnedMeshRenderer : Renderer
+    {
+        public Mesh sharedMesh;
+        public Transform[] bones = new Transform[0];
+        public Transform rootBone;
+        public bool updateWhenOffscreen;
+        public SkinQuality quality = SkinQuality.Auto;
+        public new Bounds localBounds { get; set; }
+    }
 
     public sealed class Font : Object
     {

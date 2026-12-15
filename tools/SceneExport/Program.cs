@@ -119,6 +119,7 @@ namespace OpwnWorld.SceneExport
                 Settle();
                 var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 26, ["depth"] = 12 };
                 index.Add(Report("elenco", exporter.Export("elenco", new[] { root.gameObject }, extra)));
+                Console.WriteLine("   palette rows used: " + CharPalette.RowCount + " / " + CharPalette.MaxRows);
             }
 
             // ---- showcases of builders that may not be wired into WorldBuilder yet

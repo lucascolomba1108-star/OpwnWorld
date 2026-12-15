@@ -32,7 +32,7 @@ namespace OpwnWorld.Game
         public static CharLod For(int level)
         {
             if (level <= 0)
-                return new CharLod { level = 0, radHead = 24, radTorso = 18, radLimb = 12, radSmall = 8, capRows = 2, sub = 2, fine = true };
+                return new CharLod { level = 0, radHead = 48, radTorso = 24, radLimb = 14, radSmall = 8, capRows = 2, sub = 2, fine = true };
             return new CharLod { level = 1, radHead = 12, radTorso = 10, radLimb = 6, radSmall = 5, capRows = 1, sub = 1, fine = false };
         }
     }
@@ -67,14 +67,14 @@ namespace OpwnWorld.Game
             switch (stage)
             {
                 case AgeStage.Child:
-                    b.height = 1.20f; b.headH = 0.292f; b.neckLen = 0.026f; legFrac = 0.44f; shoulder = 0.120f; g = 0.66f; break;
+                    b.height = 1.20f; b.headH = 0.226f; b.neckLen = 0.036f; legFrac = 0.455f; shoulder = 0.124f; g = 0.66f; break;
                 case AgeStage.PreTeen:
-                    b.height = 1.40f; b.headH = 0.302f; b.neckLen = 0.034f; legFrac = 0.465f; shoulder = 0.142f; g = 0.74f; break;
+                    b.height = 1.40f; b.headH = 0.238f; b.neckLen = 0.044f; legFrac = 0.475f; shoulder = 0.146f; g = 0.74f; break;
                 case AgeStage.Teen:
-                    b.height = f ? 1.61f : 1.66f; b.headH = f ? 0.312f : 0.318f; b.neckLen = 0.044f; legFrac = 0.49f;
+                    b.height = f ? 1.61f : 1.66f; b.headH = f ? 0.246f : 0.254f; b.neckLen = 0.052f; legFrac = 0.495f;
                     shoulder = f ? 0.160f : 0.176f; g = f ? 0.82f : 0.87f; break;
                 default:
-                    b.height = f ? 1.69f : 1.80f; b.headH = f ? 0.322f : 0.332f; b.neckLen = f ? 0.05f : 0.054f; legFrac = f ? 0.505f : 0.50f;
+                    b.height = f ? 1.69f : 1.80f; b.headH = f ? 0.252f : 0.264f; b.neckLen = f ? 0.056f : 0.058f; legFrac = f ? 0.51f : 0.505f;
                     shoulder = f ? 0.170f : 0.200f; g = f ? 0.88f : 1.0f; break;
             }
             float buildGirth = build == 0 ? 0.93f : build == 2 ? 1.08f : 1f;
@@ -92,31 +92,30 @@ namespace OpwnWorld.Game
             float trunk = neckBase - b.hipY;
             b.waistUp = trunk * 0.22f;
             b.torsoLen = trunk - b.waistUp;
-            b.shoulderY = b.torsoLen - 0.058f * s;
+            b.shoulderY = b.torsoLen - 0.070f * s;
             b.shoulderHalf = shoulder;
-            b.neckR = Mathf.Lerp(0.05f, 0.057f, f ? 0f : 1f) * Mathf.Lerp(g, 1f, 0.35f) * (stage <= AgeStage.PreTeen ? 0.92f : 1f);
+            b.neckR = Mathf.Lerp(0.051f, 0.061f, f ? 0f : 1f) * Mathf.Lerp(g, 1f, 0.35f) * (stage <= AgeStage.PreTeen ? 0.92f : 1f);
 
-            float arm = 0.335f * b.height;
-            b.upperArm = arm * 0.45f; b.foreArm = arm * 0.39f; b.hand = arm * 0.17f;
+            b.upperArm = 0.168f * b.height; b.foreArm = 0.146f * b.height; b.hand = 0.100f * b.height;
 
             bool kid = stage <= AgeStage.PreTeen;
-            b.headRx = b.headH * (kid ? 0.445f : 0.43f);
-            b.headRzF = b.headH * 0.44f;
-            b.headRzB = b.headH * 0.47f;
-            b.jawTaper = kid ? 0.10f : f ? 0.17f : 0.04f;
-            b.cheek = kid ? 0.70f : f ? 0.78f : 0.82f;
+            b.headRx = b.headH * (kid ? 0.385f : 0.365f);
+            b.headRzF = b.headH * 0.405f;
+            b.headRzB = b.headH * 0.43f;
+            b.jawTaper = kid ? 0.16f : f ? 0.24f : 0.15f;
+            b.cheek = kid ? 0.62f : f ? 0.70f : 0.66f;
 
-            b.thighR = 0.088f * g; b.kneeR = 0.059f * g; b.calfR = 0.061f * g; b.ankleR = 0.043f * g;
-            b.armR = 0.053f * g; b.elbowR = 0.043f * g; b.wristR = 0.034f * g; b.handW = 0.040f * Mathf.Lerp(g, 1f, 0.3f) * Mathf.Lerp(s, 1f, 0.3f);
+            b.thighR = 0.086f * g; b.kneeR = 0.056f * g; b.calfR = 0.057f * g; b.ankleR = 0.037f * g;
+            b.armR = 0.050f * g; b.elbowR = 0.039f * g; b.wristR = 0.029f * g; b.handW = 0.041f * Mathf.Lerp(g, 1f, 0.3f) * Mathf.Lerp(s, 1f, 0.3f);
 
-            b.chestRx = shoulder * 0.93f * Mathf.Lerp(buildGirth, 1f, 0.5f);
+            b.chestRx = shoulder * 0.86f * Mathf.Lerp(buildGirth, 1f, 0.5f);
             b.chestRz = 0.116f * g;
             b.waistRz = 0.098f * g;
             b.hipRz = 0.108f * g;
             if (kid) { b.waistRx = 0.165f * g; b.hipRx = 0.170f * g; }
             else if (f) { b.waistRx = 0.142f * g; b.hipRx = 0.188f * g; }
             else { b.waistRx = 0.152f * g; b.hipRx = 0.160f * g; }
-            b.hipHalf = b.hipRx * 0.52f;
+            b.hipHalf = b.hipRx * 0.50f;
 
             b.belly = kid ? 0.008f : 0f;
             if (build == 2) b.belly += 0.014f;

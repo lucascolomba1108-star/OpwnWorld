@@ -5,10 +5,11 @@ using OpwnWorld.Sim;
 namespace OpwnWorld.Game
 {
     /// <summary>
-    /// Stylised person generated entirely in code: a jointed body with real proportions per life stage, a sculpted head
-    /// with an expressive face, hair, layered clothing and accessories, animated procedurally (walk cycle with planted
-    /// feet, idle, blinking, callable poses). Used for the player and for every visible NPC.
-    /// One renderer per moving joint, one shared material, meshes shared between look-alike characters.
+    /// Person generated entirely in code: one continuous skinned body (it bends at knees, elbows, waist and neck
+    /// instead of hinging), real proportions per life stage, a sculpted head with an expressive face, hair, layered
+    /// clothing and accessories, animated procedurally (walk cycle with planted feet, idle, blinking, callable poses).
+    /// Used for the player and for every visible NPC. Three renderers per character (body, head, face), one shared
+    /// material, meshes shared between look-alike characters.
     /// The model's forward is +Z of its internal visual root; position the component's transform on the ground.
     /// </summary>
     public class CharacterModel : MonoBehaviour
@@ -41,19 +42,16 @@ namespace OpwnWorld.Game
         /// <summary>Lifts the feet slightly so they sit on sidewalks and floors (which are a few centimeters thick).</summary>
         public const float GroundOffset = 0.05f;
 
-        const int SlotPelvis = 0, SlotTorso = 1, SlotHead = 2, SlotArmL = 3, SlotArmR = 4, SlotForeL = 5, SlotForeR = 6,
-            SlotThighL = 7, SlotThighR = 8, SlotShinL = 9, SlotShinR = 10, SlotFootL = 11, SlotFootR = 12, SlotCount = 13;
 
         /// <summary>After stopping, an idle character turns to roughly face the camera so its face can be seen.</summary>
         public bool faceCameraWhenIdle = true;
 
         Transform visual, body, hips, spine, head, face, shadow;
         Transform armL, armR, foreL, foreR, thighL, thighR, shinL, shinR, footL, footR;
-        readonly MeshFilter[] filters = new MeshFilter[SlotCount];
-        readonly MeshRenderer[] renderers = new MeshRenderer[SlotCount];
-        readonly long[] keys = new long[SlotCount];
-        readonly bool[] held = new bool[SlotCount];
-        MeshFilter faceFilter;
+        SkinnedMeshRenderer skin;
+        MeshFilter headFilter, faceFilter;
+        long bodyKey, headKey;
+        bool bodyHeld, headHeld;
         // Face variants ready to be swapped without building anything: [eyes open/closed, mouth shape].
         readonly Mesh[] faceMeshes = new Mesh[6];
         readonly long[] faceKeys = new long[6];
@@ -104,18 +102,9 @@ namespace OpwnWorld.Game
             return model;
         }
 
-        Transform Joint(Transform parent, string name, int slot)
+        static Transform Joint(Transform parent, string name)
         {
-            var go = Prims.Empty(parent, name, Vector3.zero);
-            if (slot >= 0)
-            {
-                filters[slot] = go.AddComponent<MeshFilter>();
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = CharPalette.Material;
-                r.receiveShadows = false;
-                renderers[slot] = r;
-            }
-            return go.transform;
+            return Prims.Empty(parent, name, Vector3.zero).transform;
         }
 
         void Build(Appearance appearance, Gender g, int ageYears)
@@ -132,14 +121,33 @@ namespace OpwnWorld.Game
             shadow = Prims.Disc(transform, "Shadow", new Vector3(0f, 0.09f, 0f), 0.95f, MaterialCache.BlobShadow).transform;
             visual = Prims.Empty(transform, "Visual", new Vector3(0f, GroundOffset, 0f)).transform;
             body = Prims.Empty(visual, "Body", Vector3.zero).transform;
-            hips = Joint(body, "Hips", SlotPelvis);
-            thighL = Joint(hips, "ThighL", SlotThighL); thighR = Joint(hips, "ThighR", SlotThighR);
-            shinL = Joint(thighL, "ShinL", SlotShinL); shinR = Joint(thighR, "ShinR", SlotShinR);
-            footL = Joint(shinL, "FootL", SlotFootL); footR = Joint(shinR, "FootR", SlotFootR);
-            spine = Joint(hips, "Spine", SlotTorso);
-            armL = Joint(spine, "ArmL", SlotArmL); armR = Joint(spine, "ArmR", SlotArmR);
-            foreL = Joint(armL, "ForearmL", SlotForeL); foreR = Joint(armR, "ForearmR", SlotForeR);
-            head = Joint(spine, "Head", SlotHead);
+            hips = Joint(body, "Hips");
+            thighL = Joint(hips, "ThighL"); thighR = Joint(hips, "ThighR");
+            shinL = Joint(thighL, "ShinL"); shinR = Joint(thighR, "ShinR");
+            footL = Joint(shinL, "FootL"); footR = Joint(shinR, "FootR");
+            spine = Joint(hips, "Spine");
+            armL = Joint(spine, "ArmL"); armR = Joint(spine, "ArmR");
+            foreL = Joint(armL, "ForearmL"); foreR = Joint(armR, "ForearmR");
+            head = Joint(spine, "Head");
+            headFilter = head.gameObject.AddComponent<MeshFilter>();
+            var headRenderer = head.gameObject.AddComponent<MeshRenderer>();
+            headRenderer.sharedMaterial = CharPalette.Material;
+            headRenderer.receiveShadows = false;
+
+            // The body is one skinned mesh driven by the joints above (order as in CharBody's bone indices).
+            var skinGo = Prims.Empty(body, "Skin", Vector3.zero);
+            skin = skinGo.AddComponent<SkinnedMeshRenderer>();
+            skin.sharedMaterial = CharPalette.Material;
+            skin.receiveShadows = false;
+            skin.quality = SkinQuality.Bone4;
+            skin.updateWhenOffscreen = false;
+            var bones = new Transform[CharBody.BoneCount];
+            bones[CharBody.Hips] = hips; bones[CharBody.Spine] = spine; bones[CharBody.Head] = head;
+            bones[CharBody.ArmL] = armL; bones[CharBody.ArmR] = armR; bones[CharBody.ForeL] = foreL; bones[CharBody.ForeR] = foreR;
+            bones[CharBody.ThighL] = thighL; bones[CharBody.ThighR] = thighR; bones[CharBody.ShinL] = shinL; bones[CharBody.ShinR] = shinR;
+            bones[CharBody.FootL] = footL; bones[CharBody.FootR] = footR;
+            skin.bones = bones;
+            skin.rootBone = hips;
             var faceGo = Prims.Empty(head, "Face", Vector3.zero);
             face = faceGo.transform;
             faceFilter = faceGo.AddComponent<MeshFilter>();
@@ -162,18 +170,32 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ meshes
 
-        void Hold(int slot, Mesh mesh, long key)
+        void HoldBody()
         {
-            bool had = held[slot];
-            long old = keys[slot];
-            filters[slot].sharedMesh = mesh;
-            keys[slot] = key; held[slot] = true;
+            var mesh = CharBody.Build(spec, carrying, out long key);
+            bool had = bodyHeld;
+            long old = bodyKey;
+            skin.sharedMesh = mesh;
+            bodyKey = key; bodyHeld = true;
+            if (had) CharMeshCache.Release(old);
+            // Bounds in the hips' space, generous enough for any pose (sitting, lying, arms raised).
+            var b = spec.body;
+            skin.localBounds = new Bounds(new Vector3(0f, b.height * 0.5f - b.hipY, 0f), new Vector3(b.height * 1.3f, b.height * 1.5f, b.height * 1.3f));
+        }
+
+        void HoldHead()
+        {
+            var mesh = CharHead.Head(spec, out long key);
+            bool had = headHeld;
+            long old = headKey;
+            headFilter.sharedMesh = mesh;
+            headKey = key; headHeld = true;
             if (had) CharMeshCache.Release(old);
         }
 
         void HoldFace(int index, bool eyesClosed, MouthShape mouth)
         {
-            var mesh = CharHeadMeshes.Face(spec, moodLevel, eyesClosed, mouth, out long key);
+            var mesh = CharHead.Face(spec, moodLevel, eyesClosed, mouth, out long key);
             bool had = faceHeld[index];
             long old = faceKeys[index];
             faceMeshes[index] = mesh; faceKeys[index] = key; faceHeld[index] = true;
@@ -200,46 +222,14 @@ namespace OpwnWorld.Game
             CharPalette.Flush();
         }
 
-        void RebuildCarried()
-        {
-            Hold(SlotTorso, CharBodyMeshes.Torso(spec, carrying, out long k), k);
-            Hold(SlotForeR, CharBodyMeshes.Forearm(spec, 1, carrying, out k), k);
-        }
-
         /// <summary>Derives the look again and swaps every mesh (meshes shared with other characters are reused).</summary>
         void Rebuild()
         {
             if (!built) return;
             spec = CharacterSpec.Derive(look, gender, age, outfit, detail);
             var b = spec.body;
-            long k;
-            Hold(SlotPelvis, CharBodyMeshes.Pelvis(spec, out k), k);
-            RebuildCarried();
-            Hold(SlotHead, CharHeadMeshes.Head(spec, out k), k);
-            var upper = CharBodyMeshes.UpperArm(spec, out k);
-            Hold(SlotArmL, upper, k);
-            Hold(SlotArmR, CharBodyMeshes.UpperArm(spec, out k), k);
-            Hold(SlotForeL, CharBodyMeshes.Forearm(spec, -1, false, out k), k);
-            Hold(SlotThighL, CharBodyMeshes.Thigh(spec, -1, out k), k);
-            Hold(SlotThighR, CharBodyMeshes.Thigh(spec, 1, out k), k);
-            Hold(SlotShinL, CharBodyMeshes.Shin(spec, out k), k);
-            Hold(SlotShinR, CharBodyMeshes.Shin(spec, out k), k);
-            bool ankles = spec.lod.fine;
-            if (ankles)
-            {
-                Hold(SlotFootL, CharBodyMeshes.Foot(spec, out k), k);
-                Hold(SlotFootR, CharBodyMeshes.Foot(spec, out k), k);
-            }
-            else
-            {
-                for (int s = SlotFootL; s <= SlotFootR; s++)
-                {
-                    if (held[s]) { CharMeshCache.Release(keys[s]); held[s] = false; }
-                    filters[s].sharedMesh = null;
-                }
-            }
-            renderers[SlotFootL].enabled = ankles;
-            renderers[SlotFootR].enabled = ankles;
+            HoldBody();
+            HoldHead();
             RebuildFaces();
 
             // Rest positions of the joints.
@@ -270,7 +260,8 @@ namespace OpwnWorld.Game
 
         void OnDestroy()
         {
-            for (int i = 0; i < SlotCount; i++) if (held[i]) { CharMeshCache.Release(keys[i]); held[i] = false; }
+            if (bodyHeld) { CharMeshCache.Release(bodyKey); bodyHeld = false; }
+            if (headHeld) { CharMeshCache.Release(headKey); headHeld = false; }
             for (int i = 0; i < faceHeld.Length; i++) DropFace(i);
         }
 
@@ -314,7 +305,7 @@ namespace OpwnWorld.Game
             if (carry != carrying)
             {
                 carrying = carry;
-                if (spec.backpack || spec.carry != CarryKind.None) { RebuildCarried(); CharPalette.Flush(); }
+                if (spec.backpack || spec.carry != CarryKind.None) { HoldBody(); CharPalette.Flush(); }
             }
             RebuildFaces();
         }

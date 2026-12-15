@@ -12,7 +12,7 @@ namespace OpwnWorld.Game
     public static class CharPalette
     {
         public const int RampWidth = 16;
-        public const int MaxRows = 1024;
+        public const int MaxRows = 4096;
         /// <summary>Rows of one pattern band (see <see cref="Band"/>).</summary>
         public const int BandRows = 32;
 
@@ -126,7 +126,7 @@ namespace OpwnWorld.Game
                 Color c = color;
                 switch (pattern)
                 {
-                    case 1: c = Scale(color, (i < 2 ? 0.86f : 1f) * (1f + Jitter(i, 1) * 0.06f + ((i & 1) == 0 ? 0.035f : -0.035f))); break;
+                    case 1: c = Scale(color, (i < 2 ? 0.88f : 1f) * (1f + Jitter(i, 1) * 0.03f + ((i & 1) == 0 ? 0.012f : -0.012f))); break;
                     case 2: c = (i / 2) % 2 == 0 ? Scale(color, 1f + Jitter(i, 2) * 0.05f) : second; break;
                     case 3: c = (i / 5) % 2 == 0 ? Scale(color, 1f + Jitter(i, 3) * 0.05f) : second; break;
                     case 4: c = Scale(Color.Lerp(second, color, Mathf.SmoothStep(0f, 1f, t)), 1f + Jitter(i, 4) * 0.05f); break;

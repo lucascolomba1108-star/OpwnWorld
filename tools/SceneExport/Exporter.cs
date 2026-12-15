@@ -25,7 +25,7 @@ namespace OpwnWorld.SceneExport
         readonly string outDir;
         readonly Dictionary<string, int> materialIds = new Dictionary<string, int>();
         readonly List<Dictionary<string, object>> materials = new List<Dictionary<string, object>>();
-        readonly Dictionary<int, int> textureIds = new Dictionary<int, int>();
+        readonly Dictionary<long, int> textureIds = new Dictionary<long, int>();
         readonly List<Dictionary<string, object>> textures = new List<Dictionary<string, object>>();
         long textureBytes;
 
@@ -47,10 +47,14 @@ namespace OpwnWorld.SceneExport
             foreach (var root in roots)
             {
                 if (root == null) continue;
-                foreach (var r in root.GetComponentsInChildren<MeshRenderer>(false))
+                var all = new List<Renderer>();
+                foreach (var mr in root.GetComponentsInChildren<MeshRenderer>(false)) all.Add(mr);
+                foreach (var sr in root.GetComponentsInChildren<SkinnedMeshRenderer>(false)) all.Add(sr);
+                foreach (var r in all)
                 {
                     if (!r.enabled || r.forceRenderingOff) continue;
-                    var tm = r.GetComponent<TextMesh>();
+                    var skinned = r as SkinnedMeshRenderer;
+                    var tm = skinned != null ? null : r.GetComponent<TextMesh>();
                     if (tm != null)
                     {
                         if (string.IsNullOrEmpty(tm.text)) continue;
@@ -64,17 +68,46 @@ namespace OpwnWorld.SceneExport
                         });
                         continue;
                     }
-                    var mf = r.GetComponent<MeshFilter>();
-                    var mesh = mf != null ? mf.sharedMesh : null;
+                    var mf = skinned != null ? null : r.GetComponent<MeshFilter>();
+                    var mesh = skinned != null ? skinned.sharedMesh : mf != null ? mf.sharedMesh : null;
                     if (mesh == null || mesh.vertexCount == 0) continue;
                     renderers++;
                     meshesSeen.Add(mesh.GetInstanceID());
                     if (checkedMeshes.Add(mesh.GetInstanceID())) CheckMesh(mesh, problems);
 
                     var l2w = r.transform.localToWorldMatrix;
+                    var verts = mesh.RawVertices; var norms = mesh.RawNormals; var uvs = mesh.RawUv;
+                    if (skinned != null)
+                    {
+                        // Bake the pose: world position = sum of weight * bone.localToWorld * bindpose * vertex.
+                        var bw = mesh.RawBoneWeights; var bp = mesh.RawBindposes;
+                        if (bw == null || bp == null || bw.Length != verts.Length) { Bump(problems, "skinned mesh without weights/bindposes: " + mesh.name); continue; }
+                        var pal = new Matrix4x4[bp.Length];
+                        bool badBone = false;
+                        for (int i = 0; i < bp.Length; i++)
+                        {
+                            if (i >= skinned.bones.Length || skinned.bones[i] == null) { badBone = true; break; }
+                            pal[i] = skinned.bones[i].localToWorldMatrix * bp[i];
+                        }
+                        if (badBone) { Bump(problems, "skinned renderer with missing bones: " + Path(r.transform)); continue; }
+                        var sv = new Vector3[verts.Length]; var sn = new Vector3[verts.Length];
+                        for (int i = 0; i < verts.Length; i++)
+                        {
+                            var w = bw[i];
+                            float total = w.weight0 + w.weight1 + w.weight2 + w.weight3;
+                            if (total < 0.999f || total > 1.001f) Bump(problems, "bone weights do not sum to 1 in mesh '" + mesh.name + "'");
+                            Vector3 p = Vector3.zero, n = Vector3.zero;
+                            Vector3 n0 = norms != null && i < norms.Length ? norms[i] : Vector3.up;
+                            if (w.weight0 > 0f) { p += pal[w.boneIndex0].MultiplyPoint3x4(verts[i]) * w.weight0; n += pal[w.boneIndex0].MultiplyVector(n0) * w.weight0; }
+                            if (w.weight1 > 0f) { p += pal[w.boneIndex1].MultiplyPoint3x4(verts[i]) * w.weight1; n += pal[w.boneIndex1].MultiplyVector(n0) * w.weight1; }
+                            if (w.weight2 > 0f) { p += pal[w.boneIndex2].MultiplyPoint3x4(verts[i]) * w.weight2; n += pal[w.boneIndex2].MultiplyVector(n0) * w.weight2; }
+                            if (w.weight3 > 0f) { p += pal[w.boneIndex3].MultiplyPoint3x4(verts[i]) * w.weight3; n += pal[w.boneIndex3].MultiplyVector(n0) * w.weight3; }
+                            sv[i] = p; sn[i] = n.sqrMagnitude > 1e-12f ? n.normalized : Vector3.up;
+                        }
+                        verts = sv; norms = sn; l2w = Matrix4x4.identity;
+                    }
                     bool flip = l2w.Determinant3x3 < 0f;
                     var normalMat = l2w.inverse.transpose;
-                    var verts = mesh.RawVertices; var norms = mesh.RawNormals; var uvs = mesh.RawUv;
                     var mats = r.sharedMaterials;
                     var subs = mesh.RawSubMeshes;
                     string category = Category(r.transform);
@@ -214,6 +247,9 @@ namespace OpwnWorld.SceneExport
             {
                 if (block.colors.TryGetValue("_BaseColor", out var bc) || block.colors.TryGetValue("_Color", out bc)) { baseColor = bc; key += "/" + ColorUtility.ToHtmlStringRGBA(bc); }
             }
+            string texProp = m.shader.ShimHasProperty("_BaseMap") && m.textures.ContainsKey("_BaseMap") ? "_BaseMap" : "_MainTex";
+            var tex = m.GetTexture(texProp) as Texture2D;
+            if (tex != null) key += "/t" + tex.version;
             if (materialIds.TryGetValue(key, out int id)) return id;
             id = materials.Count;
             materialIds[key] = id;
@@ -221,8 +257,6 @@ namespace OpwnWorld.SceneExport
             bool urp = shader.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal);
             bool unlit = !urp || shader.EndsWith("Unlit", StringComparison.Ordinal);
             bool transparent = shader == "Sprites/Default" || shader == "UI/Default" || shader == "Unlit/Transparent" || m.GetFloat("_Surface") > 0.5f || m.renderQueue >= 3000;
-            string texProp = m.shader.ShimHasProperty("_BaseMap") && m.textures.ContainsKey("_BaseMap") ? "_BaseMap" : "_MainTex";
-            var tex = m.GetTexture(texProp) as Texture2D;
             var d = new Dictionary<string, object>
             {
                 ["name"] = m.name, ["shader"] = shader, ["color"] = Col(baseColor), ["unlit"] = unlit, ["transparent"] = transparent,
@@ -244,9 +278,11 @@ namespace OpwnWorld.SceneExport
 
         int TextureId(Texture2D t)
         {
-            if (textureIds.TryGetValue(t.GetInstanceID(), out int id)) return id;
+            // Keyed by content version too: the character palette keeps gaining rows between scenes.
+            long key = ((long)t.GetInstanceID() << 32) | (uint)t.version;
+            if (textureIds.TryGetValue(key, out int id)) return id;
             id = textures.Count;
-            textureIds[t.GetInstanceID()] = id;
+            textureIds[key] = id;
             string file = "tex_" + id + ".png";
             File.WriteAllBytes(System.IO.Path.Combine(outDir, file), Png.Encode(t.width, t.height, t.pixels));
             textureBytes += (long)t.width * t.height * 4 * (t.mipChain ? 4 : 3) / 3;

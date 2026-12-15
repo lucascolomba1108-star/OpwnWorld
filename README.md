@@ -145,7 +145,6 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;
   o salvamento do novo estado dos moradores não foi testado.
 - O chão do Centro tem alguns triângulos degenerados em duas malhas (não aparecem, mas estão lá).
-- Os móveis dentro das construções ainda são caixas simples.
 - Poses, roupas por profissão e nível de detalhe dos personagens existem no código, mas nada os aciona ainda.
 - Não há som, nem animação de esqueleto (os bonecos deslizam e balançam).
 - O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.

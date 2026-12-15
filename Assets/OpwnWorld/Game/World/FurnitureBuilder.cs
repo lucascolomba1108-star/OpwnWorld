@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    /// <summary>
+    /// Detailed procedural furniture. One entry point, <see cref="Build"/>, creates the visuals of an object inside its
+    /// footprint (no colliders, no Interactable: WorldBuilder adds those). Each piece is assembled from smooth cached
+    /// meshes (<see cref="DetailMeshes"/>) and merged into one renderer per material (<see cref="MeshBatch"/>).
+    /// The pieces themselves live in the partial files under Furniture/.
+    /// </summary>
+    public static partial class FurnitureBuilder
+    {
+        /// <summary>
+        /// Optional hint: type of the place being furnished ("home", "school", "restaurant"...). Set it before building a
+        /// building's objects; it picks context-dependent styles (a "desk" is a pupil's desk in a school, a "table" has
+        /// place settings in a restaurant). Leave empty for neutral styles.
+        /// </summary>
+        public static string PlaceType = "";
+
+        /// <summary>Margin kept free between the geometry and the edge of the footprint.</summary>
+        public const float Margin = 0.04f;
+
+        sealed class Info
+        {
+            public string name;
+            public float w, d, height;
+            public System.Action<Kit, Ctx> build;
+        }
+
+        /// <summary>What a piece builder gets: footprint, owner, accent colour and place type.</summary>
+        sealed class Ctx
+        {
+            public float w, d;
+            public string owner, place, raw;
+            public Color accent;
+            /// <summary>Longer and shorter side of the footprint.</summary>
+            public float L => Mathf.Max(w, d);
+            public float S => Mathf.Min(w, d);
+            public bool School => place == "school" || place == "college";
+            public bool Eatery => place == "restaurant";
+            public bool Market => place == "supermarket";
+            public bool Medical => place == "hospital" || place == "clinic";
+            public bool Office => place == "office_law" || place == "tech" || place == "transport" || place == "realestate" || place == "bank";
+        }
+
+        static readonly Dictionary<string, Info> Table = new Dictionary<string, Info>();
+        static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>();
+        static readonly List<string> TypeList = new List<string>();
+
+        /// <summary>Every furniture type implemented (canonical names; see <see cref="IsKnown"/> for accepted aliases).</summary>
+        public static readonly string[] Types;
+
+        static void Def(string name, float w, float d, float height, System.Action<Kit, Ctx> build, params string[] aliases)
+        {
+            Table[name] = new Info { name = name, w = w, d = d, height = height, build = build };
+            TypeList.Add(name);
+            Aliases[Squash(name)] = name;
+            foreach (var a in aliases) Aliases[Squash(a)] = name;
+        }
+
+        static FurnitureBuilder()
+        {
+            // The twelve original types.
+            Def("bed", 1, 2, 0.95f, Bed);
+            Def("fridge", 1, 1, 1.85f, Fridge, "refrigerator");
+            Def("table", 1, 1, 0.85f, Table_, "dining_table");
+            Def("shower", 1, 1, 2.05f, Shower);
+            Def("sofa", 2, 1, 0.9f, Sofa, "couch");
+            Def("desk", 1, 1, 1.1f, Desk, "school_desk", "student_desk");
+            Def("stove", 1, 1, 1.95f, Stove, "cooker", "oven");
+            Def("shelf", 2, 1, 1.6f, Gondola, "gondola", "market_shelf");
+            Def("checkout", 1, 2, 1.3f, Checkout, "cashier");
+            Def("counter", 1, 2, 1.3f, Counter, "shop_counter");
+            Def("board", 3, 1, 2.15f, Board, "blackboard", "chalkboard");
+            Def("bookshelf", 1, 2, 1.95f, Bookshelf, "bookcase", "library");
+            // New types.
+            Def("chair", 1, 1, 0.9f, DiningChair, "dining_chair");
+            Def("armchair", 1, 1, 0.95f, Armchair);
+            Def("rug", 2, 2, 0.1f, Rug, "carpet");
+            Def("plant", 1, 1, 1.4f, PlantPot, "potted_plant");
+            Def("lamp", 1, 1, 1.7f, FloorLamp, "floor_lamp");
+            Def("teacher_desk", 2, 1, 0.95f, TeacherDesk);
+            Def("nightstand", 1, 1, 0.95f, Nightstand, "bedside_table");
+            Def("crate", 1, 1, 0.75f, Crates, "box", "boxes");
+            Types = TypeList.ToArray();
+        }
+
+        static string Squash(string type)
+        {
+            if (string.IsNullOrEmpty(type)) return "";
+            var sb = new System.Text.StringBuilder(type.Length);
+            foreach (char c in type)
+                if (c != '_' && c != '-' && c != ' ') sb.Append(char.ToLowerInvariant(c));
+            return sb.ToString();
+        }
+
+        /// <summary>Canonical name of a type or alias ("washing_machine" -> "washer"), or null when unknown.</summary>
+        public static string Canonical(string type) => Aliases.TryGetValue(Squash(type), out var name) ? name : null;
+
+        /// <summary>True when <see cref="Build"/> has a dedicated model for this type (or alias).</summary>
+        public static bool IsKnown(string type) => Canonical(type) != null;
+
+        /// <summary>Height in metres of the tap target for a type (unknown types get the height of the fallback crates).</summary>
+        public static float Height(string type)
+        {
+            string name = Canonical(type);
+            return name != null ? Table[name].height : Table["crate"].height;
+        }
+
+        /// <summary>Usual footprint of a type in cells (x = width, y = depth). Other sizes are accepted by <see cref="Build"/>.</summary>
+        public static Vector2 DefaultSize(string type)
+        {
+            string name = Canonical(type);
+            return name != null ? new Vector2(Table[name].w, Table[name].d) : Vector2.one;
+        }
+
+        /// <summary>
+        /// Builds the visuals of one object under <paramref name="root"/>, which sits on the floor at the centre of the
+        /// object's cells (+Z north, +X east). <paramref name="w"/> x <paramref name="d"/> is the footprint in metres;
+        /// all geometry stays inside it. The seed (use the object's world position) picks colours and variations.
+        /// Unknown types become a small pile of crates.
+        /// </summary>
+        public static void Build(Transform root, string type, float w, float d, string owner, Color accent, float seedX, float seedZ)
+        {
+            if (root == null) return;
+            w = Mathf.Max(0.6f, w); d = Mathf.Max(0.6f, d);
+            string name = Canonical(type) ?? "crate";
+            var batch = new MeshBatch();
+            var kit = new Kit(batch, seedX, seedZ);
+            var ctx = new Ctx { raw = Squash(type), w = w, d = d, owner = owner ?? "", place = PlaceType ?? "", accent = accent };
+            try { Table[name].build(kit, ctx); }
+            catch (System.Exception)
+            {
+                // Never let one odd footprint break the world: fall back to a plain box.
+                batch = new MeshBatch();
+                kit = new Kit(batch, seedX, seedZ);
+                kit.Box(new Vector3(0f, 0f, 0f), w - 0.24f, 0.6f, d - 0.24f, Surfaces.Paper(Pal.Cardboard));
+            }
+            batch.Flush(root, name);
+            kit.FlushTexts(root);
+        }
+
+        /// <summary>
+        /// Enters the usual frame of a piece: its long side along X, its back at +Z. A piece wider than deep keeps its
+        /// back to the north; a deeper one is turned so its back is to the east. Either way the front faces the camera.
+        /// </summary>
+        static Kit.Scope LongFrame(Kit k, Ctx c) => k.At(Vector3.zero, c.w >= c.d ? 0f : 90f);
+
+        /// <summary>Frame for beds: length along Z with the head at +Z (north), or turned so the head is to the east.</summary>
+        static Kit.Scope BedFrame(Kit k, Ctx c) => k.At(Vector3.zero, c.d >= c.w ? 0f : 90f);
+    }
+}

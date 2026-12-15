@@ -27,6 +27,8 @@ namespace OpwnWorld.Game
         public static bool CombineStatic = true;
         /// <summary>Use the detailed props of PropBuilder instead of the simple built-in ones.</summary>
         public static bool DetailedProps = true;
+        public static bool DetailedFurniture = true;
+        static ContentDatabase buildContent;
 
         static readonly Color Grass = MaterialCache.Hex("#B4DBA2");
         static readonly Color GrassOuter = MaterialCache.Hex("#A5CF98");
@@ -61,6 +63,7 @@ namespace OpwnWorld.Game
 
         public static WorldView Build(WorldLayoutDef layout, ContentDatabase content, Transform parent)
         {
+            buildContent = content;
             var view = new WorldView();
             view.root = Prims.Empty(parent, "World", Vector3.zero).transform;
             var resources = view.root.gameObject.AddComponent<WorldResources>();
@@ -1236,7 +1239,14 @@ namespace OpwnWorld.Game
             float L = Mathf.Max(w, d), S = Mathf.Min(w, d);
             float hash = Prims.Hash(center.x, center.z, 7);
 
-            switch (o.type)
+            // Detailed furniture (FurnitureBuilder); the switch below is the simple fallback.
+            if (DetailedFurniture && FurnitureBuilder.IsKnown(o.type))
+            {
+                var place = buildContent != null && buildContent.places.TryGetValue(b.placeId ?? "", out var pd) ? pd.type : "";
+                FurnitureBuilder.PlaceType = place;
+                FurnitureBuilder.Build(t, o.type, w, d, o.owner, accent, center.x, center.z);
+            }
+            else switch (o.type)
             {
                 case "bed":
                 {
@@ -1388,7 +1398,7 @@ namespace OpwnWorld.Game
                     break;
             }
 
-            float oh = ObjectHeight(o.type);
+            float oh = DetailedFurniture && FurnitureBuilder.IsKnown(o.type) ? FurnitureBuilder.Height(o.type) : ObjectHeight(o.type);
             var box = root.AddComponent<BoxCollider>();
             box.center = new Vector3(0f, oh * 0.5f, 0f);
             box.size = new Vector3(w - 0.05f, oh, d - 0.05f);

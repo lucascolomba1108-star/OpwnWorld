@@ -37,6 +37,13 @@ namespace OpwnWorld.SceneExport
 
             var layouts = Layouts(content);
 
+            // TRAFFIC_SIM=1 only runs ten minutes of traffic in every district and prints how it went.
+            if (Environment.GetEnvironmentVariable("TRAFFIC_SIM") == "1")
+            {
+                foreach (var layout in layouts) Console.WriteLine("TRAFFIC " + LayoutId(layout, 0) + ": " + TrafficManager.SelfTest(layout, 600f));
+                return 0;
+            }
+
             // CAST_ONLY=1 exports only the character scenes (use another output folder: texture files are numbered per run).
             bool castOnly = Environment.GetEnvironmentVariable("CAST_ONLY") == "1";
 
@@ -50,6 +57,7 @@ namespace OpwnWorld.SceneExport
                 Optional.StreetDress(layout, view);
                 var people = Prims.Empty(null, "People", Vector3.zero).transform;
                 PlacePeopleOutdoors(sim, layout, people, i == 0);
+                Console.WriteLine("TRAFFIC " + name + " " + TrafficManager.SpawnPreview(layout, view, people) + " cars on " + TrafficNetwork.Build(layout).Count + " lanes");
                 // Today's street encounters of this district (all of them, whatever their hours).
                 string before = sim.world.DistrictId;
                 if (sim.world.SetDistrict(layout.id))

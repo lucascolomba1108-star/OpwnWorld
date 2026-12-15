@@ -100,6 +100,13 @@ cd tools/SceneExport && CAST_ONLY=1 dotnet run -c Release -- ../Preview3D/out/ca
 cd tools/Preview3D && BASE=cast node shots.mjs out r_
 ```
 
+Para testar o trânsito sem abrir o jogo (10 minutos simulados por bairro; imprime carros, curvas, menor distância
+entre carros e filas presas):
+
+```bash
+cd tools/SceneExport && TRAFFIC_SIM=1 dotnet run -c Release -- ../Preview3D/out/scene
+```
+
 A prévia mostra a geometria, as cores e as texturas geradas pelo código do jogo, mas a iluminação é a do
 three.js, não a do URP. Serve para revisar formas e proporções, não o resultado final de render.
 
@@ -161,9 +168,14 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   mais melhora o desempenho, pagar menos faz gente pedir demissão), o nível de divulgação, quanto do lucro é
   distribuído, abrir vagas extras, reformar, colocar e retirar dinheiro do caixa e vender o negócio. Equipe
   incompleta vende menos; equipe bem paga eleva a qualidade
+- Ter veículos (app **Transporte**): tirar a habilitação na autoescola (4 aulas, a partir dos 16), comprar bicicleta,
+  scooter ou carro na concessionária, abastecer, fazer revisão, revender; o veículo ativo encurta o trajeto entre
+  bairros e para o trabalho, gasta combustível, desgasta e pode quebrar se ficar sem manutenção
+- Trânsito nas ruas: carros circulam pelas faixas, viram nas esquinas, dão preferência nos cruzamentos, param para
+  pedestres e ficam mais numerosos nos horários de pico; os carros estacionados ficam junto ao meio-fio
 - Montar a rotina semanal e avançar até o fim do dia, até amanhã, uma semana (estação), um ano, até o aniversário ou até algo importante, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
-- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família)
+- Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família, transporte)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
 - Pegar o ônibus para o Centro (segundo bairro em 3D, com banco, hospital, universidade e comércio) e voltar
 - 55 profissões com ramos de carreira, turnos e bicos; 22 cursos

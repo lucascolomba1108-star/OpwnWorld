@@ -39,6 +39,13 @@ namespace OpwnWorld.Game
             Resync(true);
         }
 
+        /// <summary>Adds where every visible person stands (the traffic stops for them).</summary>
+        public void CollectPositions(List<Vector3> into)
+        {
+            foreach (var kv in avatars)
+                if (kv.Value.go != null && kv.Value.go.activeSelf) into.Add(kv.Value.go.transform.position);
+        }
+
         public Transform AvatarOf(string npcId) => avatars.TryGetValue(npcId, out var a) ? a.go.transform : null;
 
         /// <summary>The NPC the player is talking to stops wandering and faces the player.</summary>

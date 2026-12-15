@@ -22,6 +22,8 @@ namespace OpwnWorld.Game
         public WorldView World { get; private set; }
         public IsoCameraRig Rig { get; private set; }
         public PlayerController Player { get; private set; }
+        /// <summary>Cars driving through the district on screen (rebuilt with it).</summary>
+        public TrafficManager Traffic { get; private set; }
         public NpcVisualManager Npcs { get; private set; }
         public InteractionController Interaction { get; private set; }
         public StreetEventMarkers Street { get; private set; }
@@ -108,6 +110,13 @@ namespace OpwnWorld.Game
             World = WorldBuilder.Build(layout, Content, worldRoot);
             PathMover.Ground = (x, z) => World != null ? World.GroundHeight(x, z) : 0f;
             builtDistrict = layout.id;
+            Traffic = TrafficManager.Create(World, layout,
+                () => Sim != null ? GameCalendar.MinuteOfDay(Sim.Now) / 60f : 12f,
+                list =>
+                {
+                    if (Player != null) list.Add(Player.transform.position);
+                    if (Npcs != null) Npcs.CollectPositions(list);
+                });
             if (Rig != null) Rig.SetBounds(World.bounds);
         }
 

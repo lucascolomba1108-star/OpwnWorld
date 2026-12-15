@@ -4210,43 +4210,43 @@
     {
      "type": "car",
      "x": 18.5,
-     "z": 6.5,
-     "rot": 0,
+     "z": 6.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 45.5,
-     "z": 3.5,
-     "rot": 0,
+     "z": 6.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 16.5,
-     "z": 25.5,
-     "rot": 0,
+     "z": 25.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 70.5,
-     "z": 6.5,
-     "rot": 0,
+     "z": 6.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 90.5,
-     "z": 23.5,
-     "rot": 180,
+     "z": 25.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 40.5,
-     "z": 49.5,
-     "rot": 0,
+     "z": 49.0,
+     "rot": 270,
      "solid": true
     },
     {
@@ -5043,22 +5043,22 @@
     {
      "type": "car",
      "x": 20.5,
-     "z": 67.5,
-     "rot": 0,
+     "z": 67.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 50.5,
-     "z": 68.5,
-     "rot": 180,
+     "z": 67.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 92.5,
-     "z": 67.5,
-     "rot": 0,
+     "z": 67.0,
+     "rot": 90,
      "solid": true
     },
     {
@@ -10542,29 +10542,29 @@
     {
      "type": "car",
      "x": 20.5,
-     "z": 5.5,
-     "rot": 90,
+     "z": 10.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 53.5,
      "z": 35.0,
-     "rot": 90,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 80.5,
-     "z": 9.5,
-     "rot": 90,
+     "z": 10.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 100.5,
-     "z": 52.0,
-     "rot": 90,
+     "z": 53.0,
+     "rot": 270,
      "solid": true
     },
     {
@@ -11580,22 +11580,22 @@
     {
      "type": "car",
      "x": 20.5,
-     "z": 81.5,
-     "rot": 0,
+     "z": 81.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 76.5,
-     "z": 82.0,
-     "rot": 180,
+     "z": 81.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 110.5,
-     "z": 81.5,
-     "rot": 0,
+     "z": 81.0,
+     "rot": 90,
      "solid": true
     },
     {
@@ -15571,36 +15571,36 @@
     {
      "type": "car",
      "x": 10.5,
-     "z": 6.5,
-     "rot": 0,
+     "z": 6.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 60.5,
-     "z": 23.5,
-     "rot": 180,
+     "z": 25.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 80.5,
-     "z": 49.5,
-     "rot": 0,
+     "z": 48.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 30.5,
-     "z": 25.5,
-     "rot": 180,
+     "z": 25.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 88.5,
-     "z": 6.5,
-     "rot": 0,
+     "z": 6.0,
+     "rot": 270,
      "solid": true
     },
     {
@@ -16380,15 +16380,15 @@
     {
      "type": "car",
      "x": 12.5,
-     "z": 69.5,
-     "rot": 0,
+     "z": 71.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 62.5,
-     "z": 70.5,
-     "rot": 180,
+     "z": 71.0,
+     "rot": 270,
      "solid": true
     },
     {
@@ -21613,29 +21613,29 @@
     {
      "type": "car",
      "x": 20.5,
-     "z": 6.5,
-     "rot": 0,
+     "z": 7.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 66.5,
-     "z": 4.5,
-     "rot": 180,
+     "z": 7.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 60.5,
-     "z": 32.5,
-     "rot": 0,
+     "z": 33.0,
+     "rot": 270,
      "solid": true
     },
     {
      "type": "car",
      "x": 40.5,
-     "z": 56.5,
-     "rot": 0,
+     "z": 57.0,
+     "rot": 270,
      "solid": true
     },
     {
@@ -22303,22 +22303,22 @@
     {
      "type": "car",
      "x": 16.5,
-     "z": 79.5,
-     "rot": 0,
+     "z": 79.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 70.5,
-     "z": 80.5,
-     "rot": 180,
+     "z": 79.0,
+     "rot": 90,
      "solid": true
     },
     {
      "type": "car",
      "x": 100.5,
-     "z": 79.5,
-     "rot": 0,
+     "z": 79.0,
+     "rot": 90,
      "solid": true
     },
     {

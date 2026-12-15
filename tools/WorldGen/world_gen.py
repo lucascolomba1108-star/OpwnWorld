@@ -424,7 +424,25 @@ class District:
                 rects.append({"kind": "sidewalk", "x": i, "z": j, "w": w, "d": d})
         return rects
 
+    def park_cars(self):
+        """Cars standing on a street are parked along the kerb, all on the same side of that street, so the other
+        lane stays free for the traffic. They face the way their lane runs (keep right)."""
+        for r in self.roads:
+            horiz = r["w"] >= r["d"]
+            lo, width = (r["z"], r["d"]) if horiz else (r["x"], r["w"])
+            cars = [p for p in self.props if p["type"] == "car"
+                    and r["x"] - 0.5 <= p["x"] <= r["x"] + r["w"] + 0.5 and r["z"] - 0.5 <= p["z"] <= r["z"] + r["d"] + 0.5]
+            if not cars: continue
+            across = "z" if horiz else "x"
+            high = sum(1 for p in cars if p[across] - lo >= width / 2) * 2 >= len(cars)
+            for p in cars:
+                p[across] = lo + width - 1.0 if high else lo + 1.0
+                # +X lanes run along the low-z kerb and +Z lanes along the high-x kerb
+                if horiz: p["rot"] = 270 if high else 90
+                else: p["rot"] = 0 if high else 180
+
     def to_json(self):
+        self.park_cars()
         zones = self.ground + self.sidewalk_rects() + self.roads + self.cross + self.late
         return {"id": self.id, "name": self.name, "busStop": self.bus, "width": self.w, "depth": self.d, "zones": zones,
                 "buildings": self.buildings, "areas": self.areas, "props": self.props, "spawnX": self.spawn[0], "spawnZ": self.spawn[1]}

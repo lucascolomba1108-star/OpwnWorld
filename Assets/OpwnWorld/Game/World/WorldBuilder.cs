@@ -783,7 +783,9 @@ namespace OpwnWorld.Game
             look.facade = commercial || highRise ? Facade.Shop : placeType == "school" || placeType == "private_school" ? Facade.School : Facade.Home;
             // Wall finish: houses alternate lap siding, brick and render; shops are rendered or brick; the school is brick.
             SurfaceKind finish = look.facade == Facade.School ? SurfaceKind.Brick
-                : look.facade == Facade.Shop ? (hash < 0.5f ? SurfaceKind.Plaster : SurfaceKind.Brick)
+                : style == "tower" || style == "apartment" || style == "office" ? SurfaceKind.ConcretePanel
+                : style == "mall" ? SurfaceKind.MetalPanel
+                : look.facade == Facade.Shop ? (hash < 0.34f ? SurfaceKind.Plaster : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Stucco)
                 : hash < 0.34f ? SurfaceKind.Siding : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Plaster;
             look.wallMat = MaterialCache.Get(wall, finish);
             look.baseMat = MaterialCache.Get(MaterialCache.Shade(wall, 0.72f), SurfaceKind.Stone);
@@ -1383,7 +1385,7 @@ namespace OpwnWorld.Game
         static void RoofCrown(Transform top, BuildingDef b, Look look, int floors)
         {
             float rw = b.w - 0.55f, rd = b.d - 0.55f;
-            var clad = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.9f), SurfaceKind.Plaster);
+            var clad = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.9f), SurfaceKind.MetalPanel);
             var room = new Vector3(rw * 0.18f, 0.18f, rd * 0.22f);
             Prims.Cube(top, "PlantRoom", room + new Vector3(0f, 1.1f, 0f), new Vector3(Mathf.Min(4f, rw * 0.4f), 2.2f, Mathf.Min(3f, rd * 0.35f)), clad);
             Prims.RoundedCube(top, "PlantRoomTop", room + new Vector3(0f, 2.25f, 0f), new Vector3(Mathf.Min(4f, rw * 0.4f) + 0.2f, 0.1f, Mathf.Min(3f, rd * 0.35f) + 0.2f), 0.03f, look.trimMat);
@@ -1499,7 +1501,7 @@ namespace OpwnWorld.Game
             float rw = b.w - 0.55f, rd = b.d - 0.55f;
             var trim = look.trimMat;
             var coping = MaterialCache.Get(MaterialCache.Shade(look.trim, 0.9f), SurfaceKind.Concrete);
-            Prims.Cube(roof, "Slab", new Vector3(0f, 0.09f, 0f), new Vector3(rw, 0.18f, rd), MaterialCache.Get(look.roof, SurfaceKind.Concrete));
+            Prims.Cube(roof, "Slab", new Vector3(0f, 0.09f, 0f), new Vector3(rw, 0.18f, rd), MaterialCache.Get(look.roof, SurfaceKind.RoofGravel));
             Prims.Cube(roof, "ParapetS", new Vector3(0f, 0.3f, -rd * 0.5f + 0.08f), new Vector3(rw, 0.28f, 0.16f), trim);
             Prims.Cube(roof, "ParapetN", new Vector3(0f, 0.3f, rd * 0.5f - 0.08f), new Vector3(rw, 0.28f, 0.16f), trim);
             Prims.Cube(roof, "ParapetW", new Vector3(-rw * 0.5f + 0.08f, 0.3f, 0f), new Vector3(0.16f, 0.28f, rd), trim);

@@ -40,6 +40,10 @@ namespace OpwnWorld.Game
                 case SurfaceKind.Wood: return 1f;
                 case SurfaceKind.Planks: return 2f;
                 case SurfaceKind.FloorTiles: return 1f;
+                case SurfaceKind.ConcretePanel: return 3f;
+                case SurfaceKind.Stucco: return 2f;
+                case SurfaceKind.MetalPanel: return 2f;
+                case SurfaceKind.RoofGravel: return 2f;
                 default: return 0f;
             }
         }
@@ -94,7 +98,7 @@ namespace OpwnWorld.Game
         static Pattern GetPattern(SurfaceKind kind)
         {
             if (Patterns.TryGetValue(kind, out var p)) return p;
-            int n = kind == SurfaceKind.Glass ? 64 : 128;
+            int n = kind == SurfaceKind.Glass ? 64 : kind == SurfaceKind.ConcretePanel ? 256 : 128;
             p = new Pattern { size = n, lum = new float[n * n], hue = new float[n * n] };
             double sumL = 0, sumH = 0;
             for (int y = 0; y < n; y++)
@@ -233,10 +237,17 @@ namespace OpwnWorld.Game
                 }
                 case SurfaceKind.Plaster:
                 {
-                    // Trowelled render: broad soft clouds, fine grain and faint horizontal strokes.
-                    l += 0.05f * VN(u * 4f, v * 4f, 4, 4, 71) + 0.035f * VN(u * 12f, v * 12f, 12, 12, 72) + (H(x, y, 73) - 0.5f) * 0.035f
-                        + 0.02f * VN(u * 2f, v * 24f, 2, 24, 74);
-                    hue = 0.3f * VN(u * 3f, v * 3f, 3, 3, 75);
+                    // Trowelled render: broad soft clouds, fine grain, faint horizontal strokes, rain streaks running
+                    // down the wall and a few hairline cracks and chipped specks.
+                    l += 0.07f * VN(u * 4f, v * 4f, 4, 4, 71) + 0.045f * VN(u * 12f, v * 12f, 12, 12, 72) + (H(x, y, 73) - 0.5f) * 0.045f
+                        + 0.025f * VN(u * 2f, v * 24f, 2, 24, 74);
+                    float streak = VN(u * 24f, v * 2f, 24, 2, 76);
+                    if (streak > 0.25f) l -= 0.05f * (streak - 0.25f) * 4f * (0.4f + 0.6f * v);
+                    float crack = VN(u * 3f + 0.35f * VN(u * 9f, v * 9f, 9, 9, 77), v * 3f, 3, 3, 78);
+                    if (Mathf.Abs(crack) < 0.012f) l -= 0.10f;
+                    float chip = H(x / 2, y / 2, 79);
+                    if (chip > 0.992f) l += 0.08f; else if (chip < 0.006f) l -= 0.09f;
+                    hue = 0.45f * VN(u * 3f, v * 3f, 3, 3, 75);
                     break;
                 }
                 case SurfaceKind.Brick:
@@ -246,7 +257,10 @@ namespace OpwnWorld.Game
                     int xo = (x + (row & 1) * 16) % n;
                     int bx = xo % 32, bi = xo / 32;
                     if (ly < 2 || bx < 2) { l = 1.12f; break; }
-                    l += (H(bi, row, 81) - 0.5f) * 0.16f + (H(x, y, 82) - 0.5f) * 0.05f;
+                    l += (H(bi, row, 81) - 0.5f) * 0.22f + (H(x, y, 82) - 0.5f) * 0.06f + 0.04f * VN(u * 3f, v * 3f, 3, 3, 84);
+                    float burnt = H(bi, row, 85);
+                    if (burnt < 0.07f) l -= 0.14f; else if (burnt > 0.95f) l += 0.08f;   // overfired and pale bricks
+                    if (bx == 2 || bx == 31) l -= 0.03f;
                     if (ly == 2) l -= 0.06f;        // shaded underside of the brick (v grows upwards)
                     if (ly == 15) l += 0.04f;
                     hue = (H(bi, row, 83) - 0.5f) * 1.2f;
@@ -302,6 +316,62 @@ namespace OpwnWorld.Game
                     l += (even ? 0.035f : -0.035f) + (H(x, y, 131) - 0.5f) * 0.025f + 0.03f * ((lx + ly) / 126f - 0.5f);
                     if (lx == 2 || ly == 2) l += 0.04f;
                     hue = even ? 0.25f : -0.25f;
+                    break;
+                }
+                case SurfaceKind.ConcretePanel:
+                {
+                    // Precast facade panels (256 px over 3 m): two panels per repeat, each one storey high, with recessed
+                    // joints, four formwork tie holes, a lighter chamfer at the top and dirt washing down from the joint.
+                    int pw = 128, lx = x % pw, col = x / pw;
+                    float fy = y / (float)n;                      // 0 = bottom of the storey
+                    if (lx < 3 || y < 3) { l = 0.70f; break; }
+                    if (lx == 3 || y == 3) { l = 1.10f; break; }
+                    l += (H(col, 0, 141) - 0.5f) * 0.07f + 0.045f * VN(u * 6f, v * 6f, 6, 6, 142) + 0.03f * VN(u * 20f, v * 20f, 20, 20, 143)
+                        + (H(x, y, 144) - 0.5f) * 0.04f;
+                    // Rain marks: darker streaks that start at the top joint and fade on the way down.
+                    float st = VN(u * 32f, v * 1f, 32, 1, 145);
+                    if (st > 0.1f) l -= 0.09f * (st - 0.1f) * fy * fy * 2.2f;
+                    l -= 0.05f * Mathf.Clamp01(1f - fy * 6f);    // splash band just above the joint below
+                    // Tie holes at the quarter points.
+                    int hx = Mathf.Abs(lx - 32) < Mathf.Abs(lx - 96) ? 32 : 96, hy = Mathf.Abs(y - 64) < Mathf.Abs(y - 192) ? 64 : 192;
+                    int dx = lx - hx, dy = y - hy, d2 = dx * dx + dy * dy;
+                    if (d2 <= 9) l -= 0.22f; else if (d2 <= 16) l += 0.05f;
+                    hue = (H(col, 3, 146) - 0.5f) * 0.5f + 0.3f * VN(u * 4f, v * 4f, 4, 4, 147);
+                    break;
+                }
+                case SurfaceKind.Stucco:
+                {
+                    // Rough sprayed render: dense small bumps lit from above, over soft clouds.
+                    float bump = VN(u * 40f, v * 40f, 40, 40, 151), above = VN(u * 40f, v * 40f + 0.35f, 40, 40, 151);
+                    l += 0.16f * (bump - above) + 0.06f * VN(u * 5f, v * 5f, 5, 5, 152) + (H(x, y, 153) - 0.5f) * 0.05f;
+                    float sx = VN(u * 16f, v * 2f, 16, 2, 154);
+                    if (sx > 0.3f) l -= 0.05f * (sx - 0.3f) * 3f;
+                    hue = 0.4f * VN(u * 4f, v * 4f, 4, 4, 155);
+                    break;
+                }
+                case SurfaceKind.MetalPanel:
+                {
+                    // Ribbed metal cladding: 0.25 m vertical ribs with a lit edge and a shadow line, horizontal seams every metre.
+                    int lx = x % 16, ly = y % 64;
+                    l += 0.10f * Mathf.Cos(2f * Mathf.PI * (lx + 0.5f) / 16f) + 0.03f * VN(u * 2f, v * 12f, 2, 12, 161) + (H(x, y, 162) - 0.5f) * 0.02f;
+                    if (lx == 0) l -= 0.16f; else if (lx == 1) l += 0.10f;
+                    if (ly < 2) l -= 0.14f; else if (ly == 2) l += 0.07f;
+                    if (ly >= 2 && ly <= 4 && (x % 32) >= 14 && (x % 32) <= 16) l -= 0.18f;   // rivets under each seam
+                    hue = -0.3f + 0.2f * VN(u * 3f, v * 3f, 3, 3, 163);
+                    break;
+                }
+                case SurfaceKind.RoofGravel:
+                {
+                    // Flat roof membrane: tar sheets one metre wide with lapped seams, covered in loose light and dark gravel.
+                    int ly = y % 64;
+                    l += 0.08f * VN(u * 5f, v * 5f, 5, 5, 171) + 0.05f * VN(u * 18f, v * 18f, 18, 18, 172);
+                    float g = H(x, y, 173);
+                    if (g > 0.80f) l += 0.16f; else if (g < 0.16f) l -= 0.14f;
+                    if (H(x / 2, y / 2, 174) > 0.975f) l += 0.14f;
+                    if (ly < 2) l -= 0.20f; else if (ly < 4) l += 0.06f;
+                    float puddle = VN(u * 3f, v * 3f, 3, 3, 175);
+                    if (puddle > 0.55f) l -= 0.10f;
+                    hue = 0.5f * VN(u * 6f, v * 6f, 6, 6, 176);
                     break;
                 }
                 case SurfaceKind.Glass:

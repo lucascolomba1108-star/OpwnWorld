@@ -46,7 +46,9 @@ def lamps(dist, z, x0, x1, step=12, vertical=False):
 
 def home(dist, pid, x, z, w, d, tier, family=False, player_bed=False, kids=False, door="S", off=None, **kw):
     b = dist.building(pid, x, z, w, d, door=door, off=off, **kw)
-    b["objects"] = furnish(b, home_set(tier, family, player_bed, kids), seed=x * 7 + z, log=LOG)
+    rooms = home_rooms(b, tier, family, player_bed, kids, seed=x * 7 + z)
+    if rooms: b["objects"], b["walls"] = rooms
+    else: b["objects"] = furnish(b, home_set(tier, family, player_bed, kids), seed=x * 7 + z, log=LOG)
     return b
 
 def shop(dist, pid, x, z, w, d, door="S", off=None, dw=1, extra=None, **kw):
@@ -89,7 +91,7 @@ def riverside():
     D.zone("yard", 0, 52, 25, 12)
     D.zone("yard", 33, 52, 23, 12)
     D.zone("yard", 64, 52, 42, 12)
-    for (x, z, w, d) in ((5, 9, 1, 2), (15, 9, 1, 2), (21, 28, 1, 2), (10, 28, 2, 2), (68, 9, 1, 1), (77, 9, 1, 1), (86, 9, 1, 1),
+    for (x, z, w, d) in ((7, 9, 1, 2), (19, 9, 1, 2), (21, 28, 1, 2), (10, 28, 2, 2), (68, 9, 1, 1), (77, 9, 1, 1), (86, 9, 1, 1),
                          (95, 9, 1, 1), (102, 9, 1, 1), (4, 52, 1, 1), (13, 52, 1, 1), (94, 52, 1, 1), (40, 52, 1, 1), (70, 52, 1, 1), (82, 52, 1, 1)):
         D.zone("dirt", x, z, w, d)
     # streets
@@ -104,8 +106,8 @@ def riverside():
     D.zebra(10, 22, 2, 4); D.zebra(42, 22, 2, 4); D.zebra(80, 22, 2, 4); D.zebra(14, 46, 2, 4); D.zebra(84, 46, 2, 4)
 
     warm = dict(roofType="gable", height=2.8, trim="#FFF6E8")
-    home(D, "home_player", 1, 11, 9, 9, 0, family=True, player_bed=True, kids=True, off=4, wall="#F2D9B8", roof="#C96A4A", floor="#D8B894", **warm)
-    home(D, "home_2", 12, 11, 8, 9, 0, family=True, off=3, wall="#BFD8E6", roof="#5E7F99", floor="#D9C7A8", **warm)
+    home(D, "home_player", 1, 11, 13, 9, 0, family=True, player_bed=True, kids=True, off=6, wall="#F2D9B8", roof="#C96A4A", floor="#D8B894", **warm)
+    home(D, "home_2", 16, 11, 8, 9, 0, family=True, off=3, wall="#BFD8E6", roof="#5E7F99", floor="#D9C7A8", **warm)
     home(D, "kitnet", 19, 30, 6, 11, 0, player_bed=True, off=2, wall="#D8E6C3", roof="#6E8F5E", floor="#D6CDB5", roofType="flat", height=2.8, sign="Estúdio")
     classroom(D, "school_public", 4, 30, 14, 11, door="S", off=6, dw=2, height=3.6, wall="#FCE7A2", roof="#E08E45", floor="#E6D9B8", sign="Escola")
     shop(D, "supermarket", 35, 30, 16, 10, off=7, dw=2, height=3.8, wall="#F7F3EA", roof="#3FA7A0", floor="#E4E7E2", trim="#3FA7A0", sign="FreshWay")
@@ -132,7 +134,7 @@ def riverside():
     D.zone("court", 48, 53, 7, 10)
     shop(D, "posto_saude", 65, 53, 11, 9, dw=2, height=3.2, wall="#F2F8F6", roof="#4FA79A", floor="#E1EBE8", sign="Posto de Saúde")
     shop(D, "creche", 77, 53, 11, 9, wall="#FDE8D0", roof="#F29E4C", floor="#EBDCC4", sign="Creche")
-    D.spawn = (5.5, 10.5)
+    D.spawn = (7.5, 10.5)
 
     # props: plaza (kept from the original layout), bus stop, streets and yards
     D.prop("fountain", 40.5, 14.5, id="fountain", placeId="plaza")
@@ -570,4 +572,5 @@ def main():
     for d in out["districts"]:
         print(d["id"], d["width"], "x", d["depth"], len(d["buildings"]), "buildings", len(d["props"]), "props", sum(len(b["objects"]) for b in d["buildings"]), "objects")
 
-main()
+if __name__ == "__main__":
+    main()

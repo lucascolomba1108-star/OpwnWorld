@@ -98,6 +98,7 @@ namespace OpwnWorld.Sim
                         LinkFamily(sim, members[i], defs[i], members[j], defs[j]);
             }
 
+            sim.npcs.SettleEmptyHomes(today);
             sim.npcs.SeedSociety(today);
         }
 

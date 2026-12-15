@@ -3,14 +3,14 @@ using System;
 namespace OpwnWorld.Sim
 {
     /// <summary>
-    /// Moves the player between districts. The city is several walkable districts linked by bus: a ride costs the fare
-    /// and calendar time, switches the active district of the <see cref="WorldMap"/> and leaves the player at the
-    /// destination's bus stop. The automatic routine uses the same rules, so nobody ever "walks" across districts for free
-    /// without it being accounted for.
+    /// Moves the player around. A city is ONE walkable map: every neighbourhood can be reached on foot, and the city bus
+    /// (stop to stop, one fare) only saves the walk. Going to ANOTHER city (another map, called "district" in this code)
+    /// costs the fare and calendar time, switches the active map of the <see cref="WorldMap"/> and leaves the player at
+    /// the destination's arrival point.
     /// </summary>
     public class TravelSystem
     {
-        /// <summary>Length of a bus trip between two districts.</summary>
+        /// <summary>Length of a bus trip between two cities, and the longest ride inside one.</summary>
         public const int BusMinutes = 30;
         /// <summary>Crossing the city on foot, for those who cannot pay the fare.</summary>
         public const int WalkMinutes = 90;
@@ -35,20 +35,54 @@ namespace OpwnWorld.Sim
         /// <summary>District the player is in.</summary>
         public string District => sim.world.DistrictId;
 
+        /// <summary>Neighbourhood of the city the player stands in (null on a map without neighbourhoods).</summary>
+        public string Sector
+        {
+            get
+            {
+                var meta = sim.state.meta;
+                var here = meta.hasPos ? new NavPoint(meta.posX, meta.posZ) : new NavPoint(sim.world.layout.spawnX, sim.world.layout.spawnZ);
+                return sim.world.SectorAt(here.x, here.z)?.id;
+            }
+        }
+
+        /// <summary>Up to this many cells the routine simply walks; farther it takes the vehicle or the bus.</summary>
+        public const int WalkCells = 150;
+        /// <summary>Next door: no time worth counting.</summary>
+        public const int NearCells = 30;
+
+        /// <summary>Cells (metres) between the player and the door of a place of the map they are in, along the street grid.</summary>
+        public int CellsTo(string placeId)
+        {
+            var meta = sim.state.meta;
+            float x = meta.hasPos ? meta.posX : sim.world.layout.spawnX, z = meta.hasPos ? meta.posZ : sim.world.layout.spawnZ;
+            var e = sim.world.Entry(placeId);
+            return (int)(Math.Abs(e.x - x) + Math.Abs(e.z - z));
+        }
+
+        /// <summary>Minutes on foot inside the city.</summary>
+        public static int WalkTime(int cells) => cells <= NearCells ? 0 : Math.Min(WalkMinutes, Math.Max(3, cells / 6));
+        /// <summary>Minutes by city bus, walk to the stop and wait included.</summary>
+        public static int BusTime(int cells) => Math.Max(6, Math.Min(BusMinutes, 4 + cells / 14));
+        /// <summary>Minutes with the player's own vehicle inside the city: its cross-town time scaled by the distance.</summary>
+        public static int VehicleTime(int cells, VehicleDef def) => Math.Max(2, def.tripMinutes * BusTime(cells) / BusMinutes);
+
         /// <summary>One-way fare at today's prices.</summary>
         public double Fare => sim.economy.Price(sim.content.economy.busFare);
 
         public string DistrictName(string districtId) => sim.world.District(districtId)?.name ?? "";
 
-        /// <summary>" (Centro)"-style suffix for a place that is not in the district the player is in; empty when it is.</summary>
+        /// <summary>" (Centro)"-style suffix for a place outside the neighbourhood the player is in; empty when it is near.</summary>
         public string Elsewhere(string placeId)
         {
-            if (sim.world.IsOnMap(placeId)) return "";
+            if (sim.world.IsOnMap(placeId))
+            {
+                string sector = sim.world.SectorOf(placeId);
+                return sector == null || sector == Sector ? "" : " (" + sim.world.SectorName(sector) + ")";
+            }
             string district = sim.world.DistrictOf(placeId);
-            // Off-map places still belong to a district of the city.
-            if (district == null && sim.content.places.TryGetValue(placeId ?? "", out var place)) district = place.district;
-            string name = DistrictName(district);
-            return name == "" || district == District ? " (de ônibus)" : " (" + name + ")";
+            if (district == null) return " (de ônibus)";
+            return " (" + DistrictName(district) + ")";
         }
 
         /// <summary>Takes the bus to another district: pays the fare, spends the trip and arrives at its bus stop.</summary>
@@ -64,6 +98,32 @@ namespace OpwnWorld.Sim
             return ActionResult.Ok("Você desceu do ônibus: " + target.name + ".");
         }
 
+        /// <summary>Minutes of a city bus ride between two stops of the same map: a few minutes plus the distance.</summary>
+        public int StopMinutes(string fromStop, string toStop)
+        {
+            var a = sim.world.Entry(fromStop);
+            var b = sim.world.Entry(toStop);
+            float cells = Math.Abs(a.x - b.x) + Math.Abs(a.z - b.z);
+            return Math.Max(6, Math.Min(BusMinutes, 4 + (int)(cells / 14f)));
+        }
+
+        /// <summary>
+        /// City bus inside the map the player is in: from one stop to another, for one fare. Everything is also reachable
+        /// on foot; the bus only saves the walk.
+        /// </summary>
+        public ActionResult RideToStop(string stopId)
+        {
+            var w = sim.world;
+            if (!w.stops.Contains(stopId)) return ActionResult.Fail("Esse ponto não existe.");
+            string from = w.stops.Contains(sim.state.meta.locationPlaceId) ? sim.state.meta.locationPlaceId : w.NearestStop(sim.state.meta.posX, sim.state.meta.posZ);
+            if (from == stopId) return ActionResult.Fail("Você já está neste ponto.");
+            double fare = Fare;
+            if (!PayFare(fare)) return ActionResult.Fail("Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + ").");
+            sim.time.Advance(StopMinutes(from, stopId));
+            Place(w.Entry(stopId), stopId);
+            return ActionResult.Ok("Você desceu do ônibus: " + sim.content.PlaceName(stopId) + ".");
+        }
+
         /// <summary>The player's own vehicle for a trip now (it runs and the fuel can be paid), or null: then it is the bus.</summary>
         public VehicleState Vehicle => sim.vehicles.ForTrip();
 
@@ -77,28 +137,38 @@ namespace OpwnWorld.Sim
             }
         }
 
-        /// <summary>Minutes of a trip between districts with the player's vehicle, or by bus without one.</summary>
+        /// <summary>Minutes of a trip between cities with the player's vehicle, or by bus without one.</summary>
         public int TripMinutes => sim.vehicles.Def(Vehicle)?.tripMinutes ?? BusMinutes;
 
         /// <summary>
-        /// Goes to another district with the player's own vehicle, straight to the door of <paramref name="placeId"/>
-        /// (or to the district's bus stop when a district id is given). No fare and no walk to the stop: fuel and wear.
+        /// Goes with the player's own vehicle straight to the door of <paramref name="placeId"/>, in this city or another
+        /// (or to another city's arrival stop when a district id is given). No fare and no walk to the stop: fuel and wear.
         /// </summary>
         public ActionResult Drive(string placeOrDistrictId)
         {
             bool toDistrict = sim.world.District(placeOrDistrictId) != null;
             string district = toDistrict ? placeOrDistrictId : sim.world.DistrictOf(placeOrDistrictId);
             if (district == null) return ActionResult.Fail("Não há caminho até lá.");
-            if (district == District) return ActionResult.Fail("Você já está neste bairro.");
+            if (toDistrict && district == District) return ActionResult.Fail("Você já está nesta cidade.");
             var v = Vehicle;
             var def = sim.vehicles.Def(v);
             if (def == null) return ActionResult.Fail("Você não tem um veículo em condições de uso.");
+            string how = def.kind == "bike" ? "de bicicleta" : def.kind == "moped" ? "de scooter" : "de carro";
+            if (district == District)
+            {
+                int cells = CellsTo(placeOrDistrictId);
+                if (cells <= NearCells) return ActionResult.Fail("É aqui do lado: vá a pé.");
+                sim.time.Advance(VehicleTime(cells, def));
+                if (!sim.vehicles.UseForTrip(v)) sim.time.Advance(WalkTime(cells) / 2);   // broke down: the rest of the way on foot
+                Place(sim.world.Entry(placeOrDistrictId), placeOrDistrictId);
+                return ActionResult.Ok("Você chegou " + how + ": " + sim.content.PlaceName(placeOrDistrictId) + ".");
+            }
             sim.time.Advance(def.tripMinutes);
             if (!sim.vehicles.UseForTrip(v)) sim.time.Advance(BusMinutes);   // broke down: the rest of the way takes longer
             Enter(district);
             if (toDistrict || !sim.world.IsOnMap(placeOrDistrictId)) Place(sim.world.BusStop(), sim.world.layout.busStop);
             else Place(sim.world.Entry(placeOrDistrictId), placeOrDistrictId);
-            return ActionResult.Ok("Você chegou " + (def.kind == "bike" ? "de bicicleta" : def.kind == "moped" ? "de scooter" : "de carro") + ": " + DistrictName(district) + ".");
+            return ActionResult.Ok("Você chegou " + how + ": " + DistrictName(district) + ".");
         }
 
         /// <summary>
@@ -114,8 +184,9 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>
-        /// Routine version of going somewhere. When the place is in another district the trip is paid (one fare) and takes
-        /// time, never past <paramref name="deadline"/>. Without money the player walks, which takes longer, unless
+        /// Routine version of going somewhere, never past <paramref name="deadline"/>. Inside the city: next door takes no
+        /// time, a short way is walked, and a long way goes with the player's vehicle, else by bus (one fare), else on foot,
+        /// which takes longer. To another city the trip is paid; without money the player walks the road, unless
         /// <paramref name="mustPay"/> — then the trip is given up. With an appointment (<paramref name="arriveBy"/>) the
         /// player leaves just in time and waits where they already are. Returns false when the player did not get there.
         /// Places that are not walkable anywhere are left to the caller (they are round trips by bus) and return true.
@@ -124,19 +195,38 @@ namespace OpwnWorld.Sim
         {
             string district = sim.world.DistrictOf(placeId);
             if (district == null) return true;
-            var own = district != District ? Vehicle : null;
-            if (own != null)
+            if (district == District)
+            {
+                int cells = CellsTo(placeId);
+                if (cells > NearCells)
+                {
+                    var own = cells > WalkCells ? Vehicle : null;
+                    double fare = Fare;
+                    bool bus = own == null && cells > WalkCells && sim.PlayerMoney >= fare;
+                    int minutes = own != null ? VehicleTime(cells, sim.vehicles.Def(own)) : bus ? BusTime(cells) : WalkTime(cells);
+                    long leave = Math.Min(arriveBy - minutes, deadline);
+                    if (leave > sim.Now) sim.time.Advance((int)(leave - sim.Now), sim.activities.Get("rest"));
+                    if (sim.Now >= deadline) return false;
+                    if (bus && !PayFare(fare)) { bus = false; minutes = WalkTime(cells); }
+                    sim.time.Advance((int)Math.Min(minutes, deadline - sim.Now));
+                    if (own != null && !sim.vehicles.UseForTrip(own)) sim.time.Advance((int)Math.Max(0, Math.Min(WalkTime(cells) / 2, deadline - sim.Now)));
+                }
+                Place(sim.world.Entry(placeId), placeId);
+                return true;
+            }
+            var car = Vehicle;
+            if (car != null)
             {
                 // With a vehicle of their own the player leaves later, pays no fare and arrives at the door.
-                int minutes = sim.vehicles.Def(own).tripMinutes;
+                int minutes = sim.vehicles.Def(car).tripMinutes;
                 long leave = Math.Min(arriveBy - minutes, deadline);
                 if (leave > sim.Now) sim.time.Advance((int)(leave - sim.Now), sim.activities.Get("rest"));
                 if (sim.Now >= deadline) return false;
                 sim.time.Advance((int)Math.Min(minutes, deadline - sim.Now));
-                if (!sim.vehicles.UseForTrip(own)) sim.time.Advance((int)Math.Max(0, Math.Min(BusMinutes, deadline - sim.Now)));
+                if (!sim.vehicles.UseForTrip(car)) sim.time.Advance((int)Math.Max(0, Math.Min(BusMinutes, deadline - sim.Now)));
                 Enter(district);
             }
-            else if (district != District)
+            else
             {
                 double fare = Fare;
                 bool canPay = sim.PlayerMoney >= fare;

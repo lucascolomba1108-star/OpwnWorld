@@ -16,7 +16,7 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         public NpcSystem(Simulation sim) { this.sim = sim; }
 
-        public const int MaxPopulation = 60;
+        public const int MaxPopulation = 130;
 
         // ------------------------------------------------------------------ abstract life simulation
 
@@ -156,6 +156,8 @@ namespace OpwnWorld.Sim
         {
             get
             {
+                int founders = (int)sim.state.meta.Stat("pop.founders");
+                if (founders > 0) return founders;
                 int target = 0;
                 foreach (var hd in sim.content.population.households) target += hd.members.Count;
                 return target;
@@ -206,9 +208,50 @@ namespace OpwnWorld.Sim
             }
             if (living >= MaxPopulation || (living >= target && workers >= target / 2)) return;
 
+            MoveIn(EmptyHome() ?? ElsewhereHome(), day, false);
+        }
+
+        /// <summary>
+        /// The houses of the city that have no family written for them get one when a new life begins, so every
+        /// neighbourhood is lived in from day one. Three in four are settled; the rest fill up over the years.
+        /// </summary>
+        public void SettleEmptyHomes(long day)
+        {
+            int living = Living();
+            var empty = new List<PlaceDef>();
+            foreach (var place in sim.content.placeList)
+            {
+                if (place.type != "home" || place.offMap || place.rentable || !place.generated) continue;
+                bool taken = false;
+                foreach (var h in sim.state.households) if (h.homePlaceId == place.id) { taken = true; break; }
+                if (!taken) empty.Add(place);
+            }
+            // Spread over the whole city: every home has the same chance, sized so the town ends near its limit
+            // (a founding household averages about three people).
+            float chance = empty.Count == 0 ? 0 : Math.Min(0.75f, (MaxPopulation - 6 - living) / 3f / empty.Count);
+            foreach (var place in empty)
+            {
+                if (living >= MaxPopulation - 6) break;
+                if (Rng.Hash01(Rng.StableHash(place.id), 17) >= chance) continue;
+                int before = sim.state.characters.Count;
+                MoveIn(place.id, day, true);
+                living += sim.state.characters.Count - before;
+            }
+            sim.state.meta.stats["pop.founders"] = living;
+        }
+
+        int Living()
+        {
+            int n = 0;
+            foreach (var c in sim.state.characters) if (c.alive) n++;
+            return n;
+        }
+
+        /// <summary>A new household moves into a home. Their savings come from the outside economy account.</summary>
+        void MoveIn(string home, long day, bool founding)
+        {
             var rng = sim.Rng;
             var pop = sim.content.population;
-            string home = EmptyHome() ?? ElsewhereHome();
             if (!sim.content.places.TryGetValue(home, out var place)) return;
             string last = rng.Pick(pop.lastNames);
             var hh = new HouseholdState { id = sim.NewId("hh"), name = "Família " + last, homePlaceId = home, rent = place.rent, foodStock = 40 };
@@ -248,7 +291,7 @@ namespace OpwnWorld.Sim
                     first.partnerSince = c.partnerSince = day - 2 * GameCalendar.DaysPerYear;
                 }
             }
-            if (!place.offMap)
+            if (!place.offMap && !founding)
                 sim.Log(LogKind.Life, "Gente nova no bairro: " + (adults == 2 ? "a " + hh.name + " se mudou" : first.firstName + " " + last + " se mudou") + " para a casa que estava vazia.", true);
         }
 

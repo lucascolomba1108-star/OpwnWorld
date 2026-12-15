@@ -111,13 +111,25 @@ namespace OpwnWorld.Sim
             foreach (var d in world.districts)
             {
                 var here = new List<string>();
-                foreach (var b in d.buildings) here.Add(b.placeId);
-                foreach (var a in d.areas) here.Add(a.placeId);
+                var centre = new Dictionary<string, float[]>();
+                foreach (var b in d.buildings) { here.Add(b.placeId); centre[b.placeId ?? ""] = new[] { b.x + b.w * 0.5f, b.z + b.d * 0.5f }; }
+                foreach (var a in d.areas) { here.Add(a.placeId); centre[a.placeId ?? ""] = new[] { a.x + a.w * 0.5f, a.z + a.d * 0.5f }; }
                 foreach (var id in here)
                 {
                     if (!places.TryGetValue(id ?? "", out var place)) throw new FormatException("District '" + d.id + "' references unknown place '" + id + "'");
                     if (mapped.ContainsKey(id)) throw new FormatException("Place '" + id + "' is laid out twice (" + mapped[id] + " and " + d.id + ")");
-                    if (place.offMap || place.district != d.id) throw new FormatException("Place '" + id + "' is laid out in district '" + d.id + "' but places.json says otherwise");
+                    if (place.offMap) throw new FormatException("Place '" + id + "' is laid out in '" + d.id + "' but places.json says it is off the map");
+                    if (d.sectors.Count == 0)
+                    {
+                        if (place.district != d.id) throw new FormatException("Place '" + id + "' is laid out in district '" + d.id + "' but places.json says otherwise");
+                    }
+                    else
+                    {
+                        // A map with neighbourhoods: the place says which one it is in, and stands inside it.
+                        var sector = d.sectors.Find(s => s.id == place.district);
+                        if (sector == null) throw new FormatException("Place '" + id + "' names neighbourhood '" + place.district + "', which map '" + d.id + "' does not have");
+                        if (!sector.Contains(centre[id][0], centre[id][1])) throw new FormatException("Place '" + id + "' stands outside its neighbourhood '" + place.district + "'");
+                    }
                     mapped[id] = d.id;
                 }
                 if (!here.Contains(d.busStop) || TypeOf(d.busStop)?.id != "bus_stop") throw new FormatException("District '" + d.id + "' has no bus stop");

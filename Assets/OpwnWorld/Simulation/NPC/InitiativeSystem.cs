@@ -248,14 +248,14 @@ namespace OpwnWorld.Sim
         string PickPlace(string kind, int youngest, int start, int end, CharacterState npc)
         {
             var types = kind == InviteKind.Date ? DatePlaces : youngest < 13 ? KidPlaces : youngest < 18 ? TeenPlaces : AdultPlaces;
-            string homeDistrict = sim.world.DistrictOf(sim.housing.PlayerHome);
+            string homeDistrict = sim.world.SectorOf(sim.housing.PlayerHome) ?? sim.world.DistrictOf(sim.housing.PlayerHome);
             var options = new List<string>();
             var near = new List<string>();
             foreach (var p in sim.content.placeList)
             {
                 if (p.offMap || Array.IndexOf(types, p.type) < 0) continue;
-                string district = sim.world.DistrictOf(p.id);
-                if (district == null) continue;
+                if (sim.world.DistrictOf(p.id) == null) continue;
+                string district = sim.world.SectorOf(p.id) ?? sim.world.DistrictOf(p.id);
                 var type = sim.content.TypeOf(p.id);
                 if (type != null && (start < type.openFrom * 60 || end > type.openTo * 60)) continue;
                 options.Add(p.id);

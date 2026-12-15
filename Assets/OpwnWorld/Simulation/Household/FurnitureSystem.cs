@@ -304,6 +304,12 @@ namespace OpwnWorld.Sim
 
         static bool Inside(BuildingDef b, int x, int z) => x >= 1 && z >= 1 && x <= b.w - 2 && z <= b.d - 2;
 
+        /// <summary>Inner walls take their cells for good.</summary>
+        static void MarkWalls(BuildingDef b, bool[] cells)
+        {
+            foreach (var wl in b.walls) Mark(b, cells, wl.x, wl.z, wl.w, wl.d);
+        }
+
         /// <summary>Cells of the room that can be walked to from the door, given the cells taken by furniture.</summary>
         static bool[] Reach(BuildingDef b, bool[] blocked)
         {
@@ -374,7 +380,11 @@ namespace OpwnWorld.Sim
             foreach (var o in others)
                 if (x < o.x + o.w && o.x < x + w && z < o.z + o.d && o.z < z + d) { reason = "Já tem " + o.name.ToLowerInvariant() + " aí."; return false; }
 
+            foreach (var wl in b.walls)
+                if (x < wl.x + wl.w && wl.x < x + w && z < wl.z + wl.d && wl.z < z + d) { reason = "Tem uma parede aí."; return false; }
+
             var before = new bool[b.w * b.d];
+            MarkWalls(b, before);
             foreach (var o in others) if (!WalkOver(o.type)) Mark(b, before, o.x, o.z, o.w, o.d);
             var after = (bool[])before.Clone();
             bool solid = !WalkOver(item.type);
@@ -428,6 +438,7 @@ namespace OpwnWorld.Sim
             var item = Item(key);
             if (b == null || item == null) return false;
             var taken = new bool[b.w * b.d];
+            MarkWalls(b, taken);
             foreach (var o in Layout()) if (o.key != key && !WalkOver(o.type)) Mark(b, taken, o.x, o.z, o.w, o.d);   // a rug is nothing to lean on
             float best = float.MinValue;
             bool found = false;
@@ -581,6 +592,7 @@ namespace OpwnWorld.Sim
             var b = Home;
             if (b == null) return 0;
             var taken = new bool[b.w * b.d];
+            MarkWalls(b, taken);
             foreach (var o in Layout()) Mark(b, taken, o.x, o.z, o.w, o.d);
             int free = 0;
             for (int z = 1; z <= b.d - 2; z++)

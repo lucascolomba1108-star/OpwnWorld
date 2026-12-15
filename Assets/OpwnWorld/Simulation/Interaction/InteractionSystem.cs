@@ -490,6 +490,22 @@ namespace OpwnWorld.Sim
             double fare = sim.economy.Price(sim.content.economy.busFare);
             string here = sim.world.DistrictOf(t.placeId) ?? sim.travel.District;
             var ownDef = sim.vehicles.Def(sim.travel.Vehicle);
+            // City bus: the other stops of this map.
+            if (sim.world.IsOnMap(t.placeId))
+                foreach (var stop in sim.world.stops)
+                {
+                    if (stop == t.placeId) continue;
+                    string to = stop;
+                    bool can = sim.PlayerMoney >= fare;
+                    string sector = sim.world.SectorName(sim.world.SectorOf(stop) ?? "");
+                    into.Add(new InteractionOption
+                    {
+                        id = "stop:" + to, label = "Ônibus para " + (sector != "" ? sector : sim.content.PlaceName(stop)),
+                        detail = can ? sim.content.PlaceName(stop) + " · " + GameCalendar.Money(fare) + " · " + sim.travel.StopMinutes(t.placeId, to) + " min (ou vá a pé, de graça)"
+                                     : "Você não tem dinheiro para a passagem (" + GameCalendar.Money(fare) + "): dá para ir a pé",
+                        enabled = can, progressVerb = "No ônibus", execute = () => sim.travel.RideToStop(to)
+                    });
+                }
             foreach (var district in sim.world.Districts)
             {
                 if (district.id == here) continue;

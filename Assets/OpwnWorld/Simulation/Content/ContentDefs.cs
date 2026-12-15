@@ -76,6 +76,7 @@ namespace OpwnWorld.Sim
         public string id, name, type;
         public string district = "pobre";
         public bool offMap;
+        public bool generated;                 // created by the city generator (tools/WorldGen/city.py), not written by hand
         public float rent;                     // homes: weekly rent at price index 1 (paid once per season)
         public bool rentable;
         public float comfort;                  // homes: 0..1
@@ -271,6 +272,12 @@ namespace OpwnWorld.Sim
         public string color = "#E8DCC8";       // floor inlay and fascia colour
     }
 
+    /// <summary>A piece of inner wall: a rect of cells relative to the building origin. Nobody walks or puts furniture there.</summary>
+    public class WallDef
+    {
+        public int x, z, w, d;
+    }
+
     public class BuildingDef
     {
         public string placeId;
@@ -290,6 +297,8 @@ namespace OpwnWorld.Sim
         public string sign = "";
         public DoorDef door = new DoorDef();
         public List<ObjectDef> objects = new List<ObjectDef>();
+        /// <summary>Inner walls that split the floor into rooms (hall, kitchen, bedrooms, bathroom). Gaps between them are the doorways.</summary>
+        public List<WallDef> walls = new List<WallDef>();
         /// <summary>The objects as authored, kept while the player's furniture layout replaces <see cref="objects"/> (see FurnitureSystem).</summary>
         [System.NonSerialized] public List<ObjectDef> baseObjects;
     }
@@ -311,9 +320,17 @@ namespace OpwnWorld.Sim
     }
 
     /// <summary>Walkable layout of one district.</summary>
+    /// <summary>A named neighbourhood of a map: a rectangle of cells. Everything is walkable from one to the other.</summary>
+    public class SectorDef
+    {
+        public string id = "", name = "";
+        public int x, z, w, d;
+        public bool Contains(float px, float pz) => px >= x && px < x + w && pz >= z && pz < z + d;
+    }
+
     public class WorldLayoutDef
     {
-        public string id = "";                 // district id, the same used by PlaceDef.district
+        public string id = "";                 // id of this map (a whole city); its neighbourhoods are the sectors
         public string name = "";               // shown to the player
         public string busStop = "";            // place id of the district's bus stop: where bus trips arrive
         public int width = 56, depth = 44;
@@ -321,10 +338,11 @@ namespace OpwnWorld.Sim
         public List<BuildingDef> buildings = new List<BuildingDef>();
         public List<AreaDef> areas = new List<AreaDef>();
         public List<PropDef> props = new List<PropDef>();
+        public List<SectorDef> sectors = new List<SectorDef>();   // neighbourhoods of this map (ids match PlaceDef.district)
         public float spawnX, spawnZ;
     }
 
-    /// <summary>The city: one layout per district. Only the district the player is in is turned into a grid and into 3D.</summary>
+    /// <summary>The world: one layout per city ("districts" for historical reasons). Only the city the player is in is turned into a grid and into 3D.</summary>
     public class WorldDef
     {
         public string startDistrict = "";

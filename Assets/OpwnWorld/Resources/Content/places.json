@@ -1620,6 +1620,211 @@
    "supplyRatio": 0.25,
    "canBuy": true,
    "startCash": 2080
+  },
+  {
+   "id": "factory",
+   "name": "Fábrica",
+   "jobs": [
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    },
+    {
+     "profession": "eletricista",
+     "slots": 1
+    },
+    {
+     "profession": "mecanico",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 22,
+   "externalRevenue": 12500,
+   "supplyRatio": 0.5,
+   "canBuy": true,
+   "startCash": 4170
+  },
+  {
+   "id": "warehouse",
+   "name": "Armazém",
+   "jobs": [
+    {
+     "profession": "repositor",
+     "slots": 3
+    },
+    {
+     "profession": "motorista",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 20,
+   "externalRevenue": 7500,
+   "supplyRatio": 0.45,
+   "startCash": 2500
+  },
+  {
+   "id": "internet_cafe",
+   "name": "Cyber café",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_informatica",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 9,
+   "openTo": 24,
+   "externalRevenue": 2750,
+   "supplyRatio": 0.4,
+   "canBuy": true,
+   "startCash": 1000
+  },
+  {
+   "id": "pawn_shop",
+   "name": "Casa de penhores",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 10,
+   "openTo": 20,
+   "externalRevenue": 2500,
+   "supplyRatio": 0.5,
+   "canBuy": true,
+   "startCash": 1670
+  },
+  {
+   "id": "scrapyard",
+   "name": "Ferro-velho",
+   "jobs": [
+    {
+     "profession": "mecanico",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 2500,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 830
+  },
+  {
+   "id": "hideout",
+   "name": "Galpão abandonado",
+   "jobs": [],
+   "sells": []
+  },
+  {
+   "id": "prison",
+   "name": "Presídio",
+   "jobs": [
+    {
+     "profession": "policial",
+     "slots": 3
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "cozinheiro",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 750,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 4170
+  },
+  {
+   "id": "bus_terminal",
+   "name": "Rodoviária",
+   "jobs": [
+    {
+     "profession": "motorista",
+     "slots": 4
+    },
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 6500,
+   "supplyRatio": 0.35,
+   "startCash": 2500
+  },
+  {
+   "id": "airport",
+   "name": "Aeroporto",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 3
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 2
+    },
+    {
+     "profession": "vendedor",
+     "slots": 1
+    }
+   ],
+   "sells": [
+    "comida"
+   ],
+   "openFrom": 0,
+   "openTo": 24,
+   "externalRevenue": 15000,
+   "supplyRatio": 0.4,
+   "startCash": 5000
   }
  ],
  "places": [
@@ -1743,8 +1948,8 @@
    "id": "transportadora",
    "name": "Transportadora RoadLine",
    "type": "transport",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "imobiliaria",
@@ -1815,22 +2020,22 @@
    "id": "construtora",
    "name": "Construtora Keystone",
    "type": "construction",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "confeccao",
    "name": "Confecção Fine Thread",
    "type": "garment",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "entregas",
    "name": "Entregas QuickRun",
    "type": "delivery",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "condominio",
@@ -1843,22 +2048,22 @@
    "id": "seguranca_patrimonial",
    "name": "Segurança Guardian",
    "type": "security",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "contabilidade",
    "name": "Contabilidade Ledger",
    "type": "accounting",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "central_atendimento",
    "name": "Central de atendimento CallOne",
    "type": "callcenter",
-   "district": "comercial",
-   "offMap": true
+   "district": "industrial",
+   "offMap": false
   },
   {
    "id": "agencia",
@@ -1878,8 +2083,8 @@
    "id": "casa_shows",
    "name": "Casa de shows Full Moon",
    "type": "venue",
-   "district": "comercial",
-   "offMap": true
+   "district": "gangue",
+   "offMap": false
   },
   {
    "id": "posto_saude",
@@ -2547,6 +2752,4317 @@
    "name": "Quadra de tênis Golden Hills",
    "type": "sports_court",
    "district": "nobre"
+  },
+  {
+   "id": "parque_mg_2",
+   "name": "Parque das Acácias",
+   "type": "park",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "parque_mg_3",
+   "name": "Bosque Maple",
+   "type": "park",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "praca_mg",
+   "name": "Praça Maple",
+   "type": "plaza",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "quadra_mg_2",
+   "name": "Quadra da Alameda Pine",
+   "type": "sports_court",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_mg_2",
+   "name": "Ponto de ônibus Maple Norte",
+   "type": "bus_stop",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_supermarket_1",
+   "name": "Supermercado Aurora",
+   "type": "supermarket",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_bakery_1",
+   "name": "Padaria Nimbus",
+   "type": "bakery",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_cafe_1",
+   "name": "Café Garnet",
+   "type": "cafe",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_pizzeria_1",
+   "name": "Pizzaria Tide",
+   "type": "pizzeria",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_restaurant_1",
+   "name": "Restaurante Meridian",
+   "type": "restaurant",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_bar_1",
+   "name": "Bar Beacon",
+   "type": "bar",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_pharmacy_1",
+   "name": "Farmácia Sage",
+   "type": "pharmacy",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_gym_1",
+   "name": "Academia Hearth",
+   "type": "gym",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_salon_1",
+   "name": "Salão Amber",
+   "type": "salon",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_barber_1",
+   "name": "Barbearia North",
+   "type": "barber",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_pet_shop_1",
+   "name": "Pet shop Glacier",
+   "type": "pet_shop",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_vet_1",
+   "name": "Veterinária Vale",
+   "type": "vet",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_bookstore_1",
+   "name": "Livraria Mosaic",
+   "type": "bookstore",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_stationery_1",
+   "name": "Papelaria Falcon",
+   "type": "stationery",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_hardware_1",
+   "name": "Ferragens Solstice",
+   "type": "hardware",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_clothing_store_1",
+   "name": "Boutique Lotus",
+   "type": "clothing_store",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_ice_cream_1",
+   "name": "Sorveteria Atlas",
+   "type": "ice_cream",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_bank_1",
+   "name": "Banco Raven",
+   "type": "bank",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_clinic_1",
+   "name": "Clínica Grove",
+   "type": "clinic",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_laundromat_1",
+   "name": "Lavanderia Zenith",
+   "type": "laundromat",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_toy_store_1",
+   "name": "Brinquedos Mint",
+   "type": "toy_store",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_electronics_store_1",
+   "name": "Eletrônicos Fern",
+   "type": "electronics_store",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_coworking_1",
+   "name": "Coworking Thistle",
+   "type": "coworking",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_daycare_1",
+   "name": "Creche Lumen",
+   "type": "daycare",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_police_1",
+   "name": "Posto policial Echo",
+   "type": "police",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_fire_station_1",
+   "name": "Bombeiros Ridge",
+   "type": "fire_station",
+   "district": "medio",
+   "generated": true
+  },
+  {
+   "id": "g_medio_casa_1",
+   "name": "Sobrado, Alameda Oak 12",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 421,
+   "comfort": 0.59
+  },
+  {
+   "id": "g_medio_casa_2",
+   "name": "Casa, Alameda Birch 14",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 381,
+   "comfort": 0.53
+  },
+  {
+   "id": "g_medio_casa_3",
+   "name": "Casa para alugar, Alameda Oak 16",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 386,
+   "comfort": 0.53,
+   "rentable": true
+  },
+  {
+   "id": "g_medio_casa_4",
+   "name": "Casa, Alameda Oak 18",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 359,
+   "comfort": 0.49
+  },
+  {
+   "id": "g_medio_casa_5",
+   "name": "Sobrado, Alameda Pine 20",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 358,
+   "comfort": 0.49
+  },
+  {
+   "id": "g_medio_casa_6",
+   "name": "Casa para alugar, Alameda Oak 22",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 371,
+   "comfort": 0.51,
+   "rentable": true
+  },
+  {
+   "id": "g_medio_casa_7",
+   "name": "Sobrado, Alameda Pine 24",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 426,
+   "comfort": 0.59
+  },
+  {
+   "id": "g_medio_casa_8",
+   "name": "Sobrado, Alameda Pine 26",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 405,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_medio_casa_9",
+   "name": "Sobrado para alugar, Alameda Linden 28",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 418,
+   "comfort": 0.58,
+   "rentable": true
+  },
+  {
+   "id": "g_medio_casa_10",
+   "name": "Sobrado, Alameda Oak 30",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 408,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_medio_casa_11",
+   "name": "Sobrado, Alameda Oak 32",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 352,
+   "comfort": 0.48
+  },
+  {
+   "id": "g_medio_casa_12",
+   "name": "Sobrado para alugar, Alameda Pine 34",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 370,
+   "comfort": 0.51,
+   "rentable": true
+  },
+  {
+   "id": "g_medio_casa_13",
+   "name": "Sobrado, Alameda Pine 36",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 371,
+   "comfort": 0.51
+  },
+  {
+   "id": "g_medio_casa_14",
+   "name": "Sobrado, Alameda Linden 38",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 361,
+   "comfort": 0.5
+  },
+  {
+   "id": "g_medio_casa_15",
+   "name": "Casa para alugar, Alameda Linden 40",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 423,
+   "comfort": 0.59,
+   "rentable": true
+  },
+  {
+   "id": "g_medio_casa_16",
+   "name": "Casa, Alameda Maple 42",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 396,
+   "comfort": 0.55
+  },
+  {
+   "id": "g_medio_casa_17",
+   "name": "Sobrado, Alameda Maple 44",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 384,
+   "comfort": 0.53
+  },
+  {
+   "id": "g_medio_casa_18",
+   "name": "Casa para alugar, Alameda Cedar 46",
+   "type": "home",
+   "district": "medio",
+   "generated": true,
+   "rent": 423,
+   "comfort": 0.59,
+   "rentable": true
+  },
+  {
+   "id": "parque_centro_2",
+   "name": "Jardim do Centro",
+   "type": "park",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "praca_norte",
+   "name": "Praça da Estação",
+   "type": "plaza",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "praca_leste",
+   "name": "Praça do Comércio",
+   "type": "plaza",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_centro_2",
+   "name": "Ponto de ônibus Centro Norte",
+   "type": "bus_stop",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_tech_1",
+   "name": "Estúdio de software Kestrel",
+   "type": "tech",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_office_law_1",
+   "name": "Advocacia Yarrow",
+   "type": "office_law",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_accounting_1",
+   "name": "Contabilidade Quartz",
+   "type": "accounting",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_agency_1",
+   "name": "Agência Flint",
+   "type": "agency",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_newsroom_1",
+   "name": "Jornal Willow",
+   "type": "newsroom",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_realestate_1",
+   "name": "Imobiliária Lark",
+   "type": "realestate",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_coworking_1",
+   "name": "Coworking Ember",
+   "type": "coworking",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_bank_1",
+   "name": "Banco Stone",
+   "type": "bank",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_hotel_1",
+   "name": "Hotel Koi",
+   "type": "hotel",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_restaurant_1",
+   "name": "Restaurante Delta",
+   "type": "restaurant",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_cafe_1",
+   "name": "Café Quill",
+   "type": "cafe",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_bar_1",
+   "name": "Bar Juniper",
+   "type": "bar",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_nightclub_1",
+   "name": "Clube Wren",
+   "type": "nightclub",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_clothing_store_1",
+   "name": "Boutique Pearl",
+   "type": "clothing_store",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_electronics_store_1",
+   "name": "Eletrônicos Elm",
+   "type": "electronics_store",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_bookstore_1",
+   "name": "Livraria Vista",
+   "type": "bookstore",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_pharmacy_1",
+   "name": "Farmácia Kite",
+   "type": "pharmacy",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_convenience_1",
+   "name": "Mercadinho Dune",
+   "type": "convenience",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_gym_1",
+   "name": "Academia Reef",
+   "type": "gym",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_clinic_1",
+   "name": "Clínica Jade",
+   "type": "clinic",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_restaurant_2",
+   "name": "Restaurante Cedar",
+   "type": "restaurant",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_cafe_2",
+   "name": "Café Prism",
+   "type": "cafe",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_tech_2",
+   "name": "Estúdio de software Iris",
+   "type": "tech",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_coworking_2",
+   "name": "Coworking Velvet",
+   "type": "coworking",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_shop_1",
+   "name": "Loja Olive",
+   "type": "shop",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_pizzeria_1",
+   "name": "Pizzaria Drift",
+   "type": "pizzeria",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_supermarket_1",
+   "name": "Supermercado Umber",
+   "type": "supermarket",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_bakery_1",
+   "name": "Padaria Jasper",
+   "type": "bakery",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_police_1",
+   "name": "Posto policial Comet",
+   "type": "police",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "g_comercial_casa_1",
+   "name": "Apartamento para alugar, Edifício Atlas 12",
+   "type": "home",
+   "district": "comercial",
+   "generated": true,
+   "rent": 317,
+   "comfort": 0.48,
+   "rentable": true
+  },
+  {
+   "id": "g_comercial_casa_2",
+   "name": "Apartamento, Edifício Mercury 14",
+   "type": "home",
+   "district": "comercial",
+   "generated": true,
+   "rent": 296,
+   "comfort": 0.45
+  },
+  {
+   "id": "parque_gh_2",
+   "name": "Parque do Mirante",
+   "type": "park",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "parque_gh_3",
+   "name": "Jardim das Palmeiras",
+   "type": "park",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "praca_gh",
+   "name": "Praça Golden",
+   "type": "plaza",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "quadra_gh_2",
+   "name": "Quadras do Mirante",
+   "type": "sports_court",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_gh_2",
+   "name": "Ponto de ônibus Golden Norte",
+   "type": "bus_stop",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_restaurant_1",
+   "name": "Restaurante Pine",
+   "type": "restaurant",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_cafe_1",
+   "name": "Café Indigo",
+   "type": "cafe",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_spa_1",
+   "name": "Spa Bluebird",
+   "type": "spa",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_gym_1",
+   "name": "Academia Onyx",
+   "type": "gym",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_clothing_store_1",
+   "name": "Boutique Harbor",
+   "type": "clothing_store",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_salon_1",
+   "name": "Salão Unity",
+   "type": "salon",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_bookstore_1",
+   "name": "Livraria Nova",
+   "type": "bookstore",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_pharmacy_1",
+   "name": "Farmácia Cobalt",
+   "type": "pharmacy",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_vet_1",
+   "name": "Veterinária Terra",
+   "type": "vet",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_bank_1",
+   "name": "Banco Ivy",
+   "type": "bank",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_agency_1",
+   "name": "Agência Breeze",
+   "type": "agency",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_furniture_store_1",
+   "name": "Móveis Orbit",
+   "type": "furniture_store",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_hotel_1",
+   "name": "Hotel Halo",
+   "type": "hotel",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_clinic_1",
+   "name": "Clínica Aurora Harbor",
+   "type": "clinic",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_museum_1",
+   "name": "Galeria Nimbus Point",
+   "type": "museum",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_restaurant_2",
+   "name": "Restaurante Garnet Bridge",
+   "type": "restaurant",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_cafe_2",
+   "name": "Café Tide House",
+   "type": "cafe",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_bakery_1",
+   "name": "Padaria Meridian Garden",
+   "type": "bakery",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_electronics_store_1",
+   "name": "Eletrônicos Beacon Corner",
+   "type": "electronics_store",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_toy_store_1",
+   "name": "Brinquedos Sage Row",
+   "type": "toy_store",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "g_nobre_casa_1",
+   "name": "Mansão, Alameda dos Jardins 12",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1715,
+   "comfort": 0.97
+  },
+  {
+   "id": "g_nobre_casa_2",
+   "name": "Mansão, Alameda dos Jardins 14",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1530,
+   "comfort": 0.91
+  },
+  {
+   "id": "g_nobre_casa_3",
+   "name": "Mansão para alugar, Alameda das Palmeiras 16",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1563,
+   "comfort": 0.92,
+   "rentable": true
+  },
+  {
+   "id": "g_nobre_casa_4",
+   "name": "Mansão, Alameda das Palmeiras 18",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1685,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_nobre_casa_5",
+   "name": "Mansão, Alameda dos Jardins 20",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1759,
+   "comfort": 0.99
+  },
+  {
+   "id": "g_nobre_casa_6",
+   "name": "Mansão para alugar, Alameda das Palmeiras 22",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1530,
+   "comfort": 0.91,
+   "rentable": true
+  },
+  {
+   "id": "g_nobre_casa_7",
+   "name": "Mansão, Alameda das Palmeiras 24",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1577,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_nobre_casa_8",
+   "name": "Mansão, Alameda das Palmeiras 26",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1781,
+   "comfort": 0.99
+  },
+  {
+   "id": "g_nobre_casa_9",
+   "name": "Mansão para alugar, Rua do Mirante 28",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1555,
+   "comfort": 0.92,
+   "rentable": true
+  },
+  {
+   "id": "g_nobre_casa_10",
+   "name": "Mansão, Alameda Imperial 30",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1580,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_nobre_casa_11",
+   "name": "Mansão, Alameda Imperial 32",
+   "type": "home",
+   "district": "nobre",
+   "generated": true,
+   "rent": 1657,
+   "comfort": 0.95
+  },
+  {
+   "id": "parque_rv_2",
+   "name": "Parque da Ponte",
+   "type": "park",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "praca_rv_2",
+   "name": "Praça do Moinho",
+   "type": "plaza",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "praca_rv_3",
+   "name": "Largo da Feira",
+   "type": "plaza",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "quadra_rv_2",
+   "name": "Quadra do Moinho",
+   "type": "sports_court",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "campo_rv_2",
+   "name": "Campinho da Ponte",
+   "type": "sports_court",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_rv_2",
+   "name": "Ponto de ônibus Riverside Norte",
+   "type": "bus_stop",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_convenience_1",
+   "name": "Mercadinho Hearth Lane",
+   "type": "convenience",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_bakery_1",
+   "name": "Padaria Amber Square",
+   "type": "bakery",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_bar_1",
+   "name": "Bar North Park",
+   "type": "bar",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_pharmacy_1",
+   "name": "Farmácia Glacier Hill",
+   "type": "pharmacy",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_barber_1",
+   "name": "Barbearia Vale Court",
+   "type": "barber",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_laundromat_1",
+   "name": "Lavanderia Mosaic Bay",
+   "type": "laundromat",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_butcher_1",
+   "name": "Açougue Falcon Field",
+   "type": "butcher",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_greengrocer_1",
+   "name": "Hortifruti Solstice Yard",
+   "type": "greengrocer",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_restaurant_1",
+   "name": "Restaurante Lotus Harbor",
+   "type": "restaurant",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_shop_1",
+   "name": "Loja Atlas Point",
+   "type": "shop",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_gym_1",
+   "name": "Academia Raven Bridge",
+   "type": "gym",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_internet_cafe_1",
+   "name": "Cyber café Grove House",
+   "type": "internet_cafe",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_garage_1",
+   "name": "Oficina Zenith Garden",
+   "type": "garage",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_hardware_1",
+   "name": "Ferragens Mint Corner",
+   "type": "hardware",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_ice_cream_1",
+   "name": "Sorveteria Fern Row",
+   "type": "ice_cream",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_pizzeria_1",
+   "name": "Pizzaria Thistle Lane",
+   "type": "pizzeria",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_health_post_1",
+   "name": "Posto de saúde Lumen Square",
+   "type": "health_post",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_community_center_1",
+   "name": "Centro comunitário Echo Park",
+   "type": "community_center",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_daycare_1",
+   "name": "Creche Ridge Hill",
+   "type": "daycare",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_pet_shop_1",
+   "name": "Pet shop Kestrel Court",
+   "type": "pet_shop",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_stationery_1",
+   "name": "Papelaria Yarrow Bay",
+   "type": "stationery",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_bar_2",
+   "name": "Bar Quartz Field",
+   "type": "bar",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_convenience_2",
+   "name": "Mercadinho Flint Yard",
+   "type": "convenience",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_police_1",
+   "name": "Posto policial Willow Harbor",
+   "type": "police",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "g_pobre_casa_1",
+   "name": "Casa, Rua das Flores 12",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 185,
+   "comfort": 0.27
+  },
+  {
+   "id": "g_pobre_casa_2",
+   "name": "Casa, Rua da Ponte 14",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 189,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_pobre_casa_3",
+   "name": "Casa para alugar, Rua do Moinho 16",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 153,
+   "comfort": 0.19,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_4",
+   "name": "Casa, Rua do Moinho 18",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 189,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_pobre_casa_5",
+   "name": "Casa, Travessa Norte 20",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 165,
+   "comfort": 0.22
+  },
+  {
+   "id": "g_pobre_casa_6",
+   "name": "Casa para alugar, Rua das Flores 22",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 185,
+   "comfort": 0.27,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_7",
+   "name": "Casa, Rua das Flores 24",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 164,
+   "comfort": 0.22
+  },
+  {
+   "id": "g_pobre_casa_8",
+   "name": "Casa, Rua das Flores 26",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 155,
+   "comfort": 0.19
+  },
+  {
+   "id": "g_pobre_casa_9",
+   "name": "Casa para alugar, Rua das Flores 28",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 178,
+   "comfort": 0.26,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_10",
+   "name": "Casa, Rua da Ponte 30",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 160,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_pobre_casa_11",
+   "name": "Casa, Rua da Ponte 32",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 167,
+   "comfort": 0.23
+  },
+  {
+   "id": "g_pobre_casa_12",
+   "name": "Casa para alugar, Rua do Moinho 34",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 160,
+   "comfort": 0.21,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_13",
+   "name": "Casa, Rua do Moinho 36",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 170,
+   "comfort": 0.23
+  },
+  {
+   "id": "g_pobre_casa_14",
+   "name": "Casa, Rua da Ponte 38",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 188,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_pobre_casa_15",
+   "name": "Casa para alugar, Rua da Ponte 40",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 194,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_16",
+   "name": "Casa, Rua do Moinho 42",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 178,
+   "comfort": 0.25
+  },
+  {
+   "id": "g_pobre_casa_17",
+   "name": "Casa, Rua do Moinho 44",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 159,
+   "comfort": 0.2
+  },
+  {
+   "id": "g_pobre_casa_18",
+   "name": "Casa para alugar, Travessa Norte 46",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 181,
+   "comfort": 0.26,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_19",
+   "name": "Casa, Travessa Norte 48",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 164,
+   "comfort": 0.22
+  },
+  {
+   "id": "g_pobre_casa_20",
+   "name": "Casa, Rua Nova 50",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 173,
+   "comfort": 0.24
+  },
+  {
+   "id": "g_pobre_casa_21",
+   "name": "Casa para alugar, Travessa Norte 52",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 154,
+   "comfort": 0.19,
+   "rentable": true
+  },
+  {
+   "id": "g_pobre_casa_22",
+   "name": "Casa, Rua Nova 54",
+   "type": "home",
+   "district": "pobre",
+   "generated": true,
+   "rent": 178,
+   "comfort": 0.26
+  },
+  {
+   "id": "fabrica_alimentos",
+   "name": "Fábrica de alimentos Golden Grain",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "fabrica_moveis",
+   "name": "Fábrica de móveis Oakline",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "fabrica_eletronicos",
+   "name": "Fábrica de eletrônicos Voltic",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "fabrica_roupas",
+   "name": "Fábrica de roupas Loomworks",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "fabrica_bebidas",
+   "name": "Fábrica de bebidas Clearspring",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "armazem",
+   "name": "Armazém Harbor Stock",
+   "type": "warehouse",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "praca_fr",
+   "name": "Praça dos Operários",
+   "type": "plaza",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_fr",
+   "name": "Ponto de ônibus Foundry Row",
+   "type": "bus_stop",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_warehouse_1",
+   "name": "Armazém Lark Point",
+   "type": "warehouse",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_factory_1",
+   "name": "Fábrica Ember Bridge",
+   "type": "factory",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_garage_1",
+   "name": "Oficina Stone House",
+   "type": "garage",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_restaurant_1",
+   "name": "Restaurante Koi Garden",
+   "type": "restaurant",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_bar_1",
+   "name": "Bar Delta Corner",
+   "type": "bar",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_convenience_1",
+   "name": "Mercadinho Quill Row",
+   "type": "convenience",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_hardware_1",
+   "name": "Ferragens Juniper Lane",
+   "type": "hardware",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_warehouse_2",
+   "name": "Armazém Wren Square",
+   "type": "warehouse",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_gas_station_1",
+   "name": "Posto Pearl Park",
+   "type": "gas_station",
+   "district": "industrial",
+   "generated": true
+  },
+  {
+   "id": "g_industrial_casa_1",
+   "name": "Casa, Rua do Trilho 12",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 150,
+   "comfort": 0.18
+  },
+  {
+   "id": "g_industrial_casa_2",
+   "name": "Casa, Rua da Fundição 14",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 133,
+   "comfort": 0.15
+  },
+  {
+   "id": "g_industrial_casa_3",
+   "name": "Casa para alugar, Rua da Fundição 16",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 138,
+   "comfort": 0.16,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_4",
+   "name": "Casa, Rua dos Operários 18",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 137,
+   "comfort": 0.15
+  },
+  {
+   "id": "g_industrial_casa_5",
+   "name": "Casa, Rua dos Operários 20",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 143,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_6",
+   "name": "Casa para alugar, Rua dos Operários 22",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 145,
+   "comfort": 0.17,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_7",
+   "name": "Casa, Rua dos Operários 24",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 145,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_8",
+   "name": "Casa, Rua dos Operários 26",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 162,
+   "comfort": 0.2
+  },
+  {
+   "id": "g_industrial_casa_9",
+   "name": "Casa para alugar, Rua do Trilho 28",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 144,
+   "comfort": 0.17,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_10",
+   "name": "Casa, Rua do Trilho 30",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 144,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_11",
+   "name": "Casa, Rua da Fundição 32",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 169,
+   "comfort": 0.22
+  },
+  {
+   "id": "g_industrial_casa_12",
+   "name": "Casa para alugar, Rua da Fundição 34",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 161,
+   "comfort": 0.2,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_13",
+   "name": "Casa, Rua da Fundição 36",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 155,
+   "comfort": 0.19
+  },
+  {
+   "id": "g_industrial_casa_14",
+   "name": "Casa, Rua dos Operários 38",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 159,
+   "comfort": 0.2
+  },
+  {
+   "id": "g_industrial_casa_15",
+   "name": "Casa para alugar, Rua dos Operários 40",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 157,
+   "comfort": 0.19,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_16",
+   "name": "Casa, Rua do Trilho 42",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 163,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_industrial_casa_17",
+   "name": "Casa, Rua do Trilho 44",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 144,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_18",
+   "name": "Casa para alugar, Rua da Fundição 46",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 143,
+   "comfort": 0.17,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_19",
+   "name": "Casa, Rua da Fundição 48",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 134,
+   "comfort": 0.15
+  },
+  {
+   "id": "g_industrial_casa_20",
+   "name": "Casa, Rua da Fundição 50",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 147,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_21",
+   "name": "Casa para alugar, Rua dos Operários 52",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 140,
+   "comfort": 0.16,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_22",
+   "name": "Casa, Rua dos Operários 54",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 148,
+   "comfort": 0.18
+  },
+  {
+   "id": "g_industrial_casa_23",
+   "name": "Casa, Rua do Trilho 56",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 160,
+   "comfort": 0.2
+  },
+  {
+   "id": "g_industrial_casa_24",
+   "name": "Casa para alugar, Rua do Trilho 58",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 152,
+   "comfort": 0.18,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_25",
+   "name": "Casa, Rua do Trilho 60",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 145,
+   "comfort": 0.17
+  },
+  {
+   "id": "g_industrial_casa_26",
+   "name": "Casa, Rua da Fundição 62",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 157,
+   "comfort": 0.19
+  },
+  {
+   "id": "g_industrial_casa_27",
+   "name": "Casa para alugar, Rua da Fundição 64",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 147,
+   "comfort": 0.17,
+   "rentable": true
+  },
+  {
+   "id": "g_industrial_casa_28",
+   "name": "Casa, Rua dos Operários 66",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 164,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_industrial_casa_29",
+   "name": "Casa, Rua dos Operários 68",
+   "type": "home",
+   "district": "industrial",
+   "generated": true,
+   "rent": 133,
+   "comfort": 0.15
+  },
+  {
+   "id": "esconderijo",
+   "name": "Galpão abandonado do Cais",
+   "type": "hideout",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "ferro_velho",
+   "name": "Ferro-velho Rust & Co",
+   "type": "scrapyard",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "penhores",
+   "name": "Casa de penhores Second Chance",
+   "type": "pawn_shop",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "lan_house",
+   "name": "Cyber café Netzone",
+   "type": "internet_cafe",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "bar_bw",
+   "name": "Bar Anchor",
+   "type": "bar",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "praca_bw",
+   "name": "Largo do Cais",
+   "type": "plaza",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "quadra_bw",
+   "name": "Quadra do Cais",
+   "type": "sports_court",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_bw",
+   "name": "Ponto de ônibus Blackwater",
+   "type": "bus_stop",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_bar_1",
+   "name": "Bar Elm Hill",
+   "type": "bar",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_convenience_1",
+   "name": "Mercadinho Vista Court",
+   "type": "convenience",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_pawn_shop_1",
+   "name": "Penhores Kite Bay",
+   "type": "pawn_shop",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_internet_cafe_1",
+   "name": "Cyber café Dune Field",
+   "type": "internet_cafe",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_garage_1",
+   "name": "Oficina Reef Yard",
+   "type": "garage",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_barber_1",
+   "name": "Barbearia Jade Harbor",
+   "type": "barber",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_restaurant_1",
+   "name": "Restaurante Cedar Point",
+   "type": "restaurant",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_shop_1",
+   "name": "Loja Prism Bridge",
+   "type": "shop",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_laundromat_1",
+   "name": "Lavanderia Iris House",
+   "type": "laundromat",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_bar_2",
+   "name": "Bar Velvet Garden",
+   "type": "bar",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_gym_1",
+   "name": "Academia Olive Corner",
+   "type": "gym",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_pizzeria_1",
+   "name": "Pizzaria Drift Row",
+   "type": "pizzeria",
+   "district": "gangue",
+   "generated": true
+  },
+  {
+   "id": "g_gangue_casa_1",
+   "name": "Sobrado, Rua Baixa 12",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 123,
+   "comfort": 0.11
+  },
+  {
+   "id": "g_gangue_casa_2",
+   "name": "Casa, Rua Baixa 14",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 129,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_3",
+   "name": "Sobrado para alugar, Travessa do Porto 16",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 122,
+   "comfort": 0.11,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_4",
+   "name": "Casa, Rua da Maré 18",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 121,
+   "comfort": 0.11
+  },
+  {
+   "id": "g_gangue_casa_5",
+   "name": "Casa, Rua da Maré 20",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 139,
+   "comfort": 0.16
+  },
+  {
+   "id": "g_gangue_casa_6",
+   "name": "Sobrado para alugar, Rua da Maré 22",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 122,
+   "comfort": 0.11,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_7",
+   "name": "Sobrado, Rua do Cais 24",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 108,
+   "comfort": 0.07
+  },
+  {
+   "id": "g_gangue_casa_8",
+   "name": "Sobrado, Rua do Cais 26",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 132,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_9",
+   "name": "Casa para alugar, Beco do Ferro 28",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 108,
+   "comfort": 0.07,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_10",
+   "name": "Casa, Beco do Ferro 30",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 112,
+   "comfort": 0.08
+  },
+  {
+   "id": "g_gangue_casa_11",
+   "name": "Sobrado, Rua Baixa 32",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 130,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_12",
+   "name": "Casa para alugar, Rua Baixa 34",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 139,
+   "comfort": 0.16,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_13",
+   "name": "Sobrado, Rua Baixa 36",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 134,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_14",
+   "name": "Casa, Rua da Maré 38",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 129,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_15",
+   "name": "Casa para alugar, Rua do Cais 40",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 133,
+   "comfort": 0.14,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_16",
+   "name": "Casa, Rua do Cais 42",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 108,
+   "comfort": 0.07
+  },
+  {
+   "id": "g_gangue_casa_17",
+   "name": "Casa, Rua do Cais 44",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 111,
+   "comfort": 0.08
+  },
+  {
+   "id": "g_gangue_casa_18",
+   "name": "Sobrado para alugar, Beco do Ferro 46",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 111,
+   "comfort": 0.08,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_19",
+   "name": "Sobrado, Beco do Ferro 48",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 130,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_20",
+   "name": "Casa, Rua Baixa 50",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 133,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_21",
+   "name": "Sobrado para alugar, Rua Baixa 52",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 113,
+   "comfort": 0.08,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_22",
+   "name": "Sobrado, Travessa do Porto 54",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 125,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_23",
+   "name": "Casa, Travessa do Porto 56",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 101,
+   "comfort": 0.05
+  },
+  {
+   "id": "g_gangue_casa_24",
+   "name": "Casa para alugar, Travessa do Porto 58",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 118,
+   "comfort": 0.1,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_25",
+   "name": "Casa, Rua do Cais 60",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 132,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_26",
+   "name": "Sobrado, Beco do Ferro 62",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 125,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_27",
+   "name": "Sobrado para alugar, Beco do Ferro 64",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 107,
+   "comfort": 0.07,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_28",
+   "name": "Casa, Beco do Ferro 66",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 138,
+   "comfort": 0.15
+  },
+  {
+   "id": "g_gangue_casa_29",
+   "name": "Sobrado, Rua Baixa 68",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 100,
+   "comfort": 0.05
+  },
+  {
+   "id": "g_gangue_casa_30",
+   "name": "Sobrado para alugar, Rua Baixa 70",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 112,
+   "comfort": 0.08,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_31",
+   "name": "Sobrado, Travessa do Porto 72",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 134,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_32",
+   "name": "Sobrado, Travessa do Porto 74",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 125,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_33",
+   "name": "Sobrado para alugar, Rua da Maré 76",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 114,
+   "comfort": 0.09,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_34",
+   "name": "Casa, Rua da Maré 78",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 119,
+   "comfort": 0.1
+  },
+  {
+   "id": "g_gangue_casa_35",
+   "name": "Casa, Rua da Maré 80",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 128,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_36",
+   "name": "Sobrado para alugar, Beco do Ferro 82",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 102,
+   "comfort": 0.06,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_37",
+   "name": "Sobrado, Rua Baixa 84",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 128,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_38",
+   "name": "Casa, Rua Baixa 86",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 140,
+   "comfort": 0.16
+  },
+  {
+   "id": "g_gangue_casa_39",
+   "name": "Casa para alugar, Travessa do Porto 88",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 129,
+   "comfort": 0.13,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_40",
+   "name": "Sobrado, Travessa do Porto 90",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 106,
+   "comfort": 0.07
+  },
+  {
+   "id": "g_gangue_casa_41",
+   "name": "Sobrado, Travessa do Porto 92",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 117,
+   "comfort": 0.1
+  },
+  {
+   "id": "g_gangue_casa_42",
+   "name": "Sobrado para alugar, Rua da Maré 94",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 112,
+   "comfort": 0.08,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_43",
+   "name": "Sobrado, Rua da Maré 96",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 130,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_44",
+   "name": "Sobrado, Rua do Cais 98",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 132,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_45",
+   "name": "Sobrado para alugar, Rua do Cais 100",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 139,
+   "comfort": 0.16,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_46",
+   "name": "Sobrado, Rua do Cais 102",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 131,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_47",
+   "name": "Casa, Rua Baixa 104",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 114,
+   "comfort": 0.09
+  },
+  {
+   "id": "g_gangue_casa_48",
+   "name": "Sobrado para alugar, Rua Baixa 106",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 104,
+   "comfort": 0.06,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_49",
+   "name": "Casa, Travessa do Porto 108",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 123,
+   "comfort": 0.11
+  },
+  {
+   "id": "g_gangue_casa_50",
+   "name": "Sobrado, Travessa do Porto 110",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 127,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_51",
+   "name": "Sobrado para alugar, Travessa do Porto 112",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 103,
+   "comfort": 0.06,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_52",
+   "name": "Casa, Travessa do Porto 114",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 111,
+   "comfort": 0.08
+  },
+  {
+   "id": "g_gangue_casa_53",
+   "name": "Casa, Travessa do Porto 116",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 116,
+   "comfort": 0.09
+  },
+  {
+   "id": "g_gangue_casa_54",
+   "name": "Sobrado para alugar, Travessa do Porto 118",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 138,
+   "comfort": 0.15,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_55",
+   "name": "Sobrado, Rua da Maré 120",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 105,
+   "comfort": 0.06
+  },
+  {
+   "id": "g_gangue_casa_56",
+   "name": "Casa, Rua da Maré 122",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 126,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_57",
+   "name": "Sobrado para alugar, Rua da Maré 124",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 125,
+   "comfort": 0.12,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_58",
+   "name": "Casa, Rua da Maré 126",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 140,
+   "comfort": 0.16
+  },
+  {
+   "id": "g_gangue_casa_59",
+   "name": "Casa, Rua da Maré 128",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 125,
+   "comfort": 0.12
+  },
+  {
+   "id": "g_gangue_casa_60",
+   "name": "Sobrado para alugar, Rua do Cais 130",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 110,
+   "comfort": 0.08,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_61",
+   "name": "Casa, Rua do Cais 132",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 110,
+   "comfort": 0.08
+  },
+  {
+   "id": "g_gangue_casa_62",
+   "name": "Sobrado, Rua do Cais 134",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 133,
+   "comfort": 0.14
+  },
+  {
+   "id": "g_gangue_casa_63",
+   "name": "Sobrado para alugar, Rua do Cais 136",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 130,
+   "comfort": 0.13,
+   "rentable": true
+  },
+  {
+   "id": "g_gangue_casa_64",
+   "name": "Sobrado, Rua do Cais 138",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 130,
+   "comfort": 0.13
+  },
+  {
+   "id": "g_gangue_casa_65",
+   "name": "Sobrado, Rua do Cais 140",
+   "type": "home",
+   "district": "gangue",
+   "generated": true,
+   "rent": 137,
+   "comfort": 0.15
+  },
+  {
+   "id": "parque_lago",
+   "name": "Parque do Lago",
+   "type": "park",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "parque_lago_2",
+   "name": "Bosque das Garças",
+   "type": "park",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "praca_lago",
+   "name": "Praça do Píer",
+   "type": "plaza",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "quadra_lago",
+   "name": "Quadras do Lago",
+   "type": "sports_court",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_lago",
+   "name": "Ponto de ônibus Lakeside",
+   "type": "bus_stop",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_cafe_1",
+   "name": "Café Umber Lane",
+   "type": "cafe",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_restaurant_1",
+   "name": "Restaurante Jasper Square",
+   "type": "restaurant",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_bakery_1",
+   "name": "Padaria Comet Park",
+   "type": "bakery",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_supermarket_1",
+   "name": "Supermercado Pine Hill",
+   "type": "supermarket",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_pharmacy_1",
+   "name": "Farmácia Indigo Court",
+   "type": "pharmacy",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_gym_1",
+   "name": "Academia Bluebird Bay",
+   "type": "gym",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_spa_1",
+   "name": "Spa Onyx Field",
+   "type": "spa",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_salon_1",
+   "name": "Salão Harbor Yard",
+   "type": "salon",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_bookstore_1",
+   "name": "Livraria Unity Harbor",
+   "type": "bookstore",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_pet_shop_1",
+   "name": "Pet shop Nova Point",
+   "type": "pet_shop",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_vet_1",
+   "name": "Veterinária Cobalt Bridge",
+   "type": "vet",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_ice_cream_1",
+   "name": "Sorveteria Terra House",
+   "type": "ice_cream",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_clothing_store_1",
+   "name": "Boutique Ivy Garden",
+   "type": "clothing_store",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_bar_1",
+   "name": "Bar Breeze Corner",
+   "type": "bar",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_pizzeria_1",
+   "name": "Pizzaria Orbit Row",
+   "type": "pizzeria",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_clinic_1",
+   "name": "Clínica Halo Lane",
+   "type": "clinic",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_bank_1",
+   "name": "Banco Aurora Row",
+   "type": "bank",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_library_1",
+   "name": "Biblioteca Nimbus Lane",
+   "type": "library",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "g_lago_casa_1",
+   "name": "Casa, Rua do Píer 12",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 547,
+   "comfort": 0.69
+  },
+  {
+   "id": "g_lago_casa_2",
+   "name": "Casa, Rua do Píer 14",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 536,
+   "comfort": 0.68
+  },
+  {
+   "id": "g_lago_casa_3",
+   "name": "Casa para alugar, Alameda dos Salgueiros 16",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 503,
+   "comfort": 0.64,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_4",
+   "name": "Sobrado, Alameda do Lago 18",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 489,
+   "comfort": 0.63
+  },
+  {
+   "id": "g_lago_casa_5",
+   "name": "Sobrado, Alameda dos Salgueiros 20",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 508,
+   "comfort": 0.65
+  },
+  {
+   "id": "g_lago_casa_6",
+   "name": "Casa para alugar, Rua do Píer 22",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 467,
+   "comfort": 0.61,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_7",
+   "name": "Sobrado, Rua do Píer 24",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 535,
+   "comfort": 0.67
+  },
+  {
+   "id": "g_lago_casa_8",
+   "name": "Sobrado, Alameda dos Salgueiros 26",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 579,
+   "comfort": 0.72
+  },
+  {
+   "id": "g_lago_casa_9",
+   "name": "Sobrado para alugar, Alameda dos Salgueiros 28",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 479,
+   "comfort": 0.62,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_10",
+   "name": "Casa, Alameda do Lago 30",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 526,
+   "comfort": 0.67
+  },
+  {
+   "id": "g_lago_casa_11",
+   "name": "Sobrado, Rua das Garças 32",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 513,
+   "comfort": 0.65
+  },
+  {
+   "id": "g_lago_casa_12",
+   "name": "Sobrado para alugar, Rua das Garças 34",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 535,
+   "comfort": 0.67,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_13",
+   "name": "Sobrado, Alameda das Águas 36",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 511,
+   "comfort": 0.65
+  },
+  {
+   "id": "g_lago_casa_14",
+   "name": "Sobrado, Rua do Píer 38",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 527,
+   "comfort": 0.67
+  },
+  {
+   "id": "g_lago_casa_15",
+   "name": "Casa para alugar, Alameda dos Salgueiros 40",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 487,
+   "comfort": 0.63,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_16",
+   "name": "Casa, Alameda dos Salgueiros 42",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 551,
+   "comfort": 0.69
+  },
+  {
+   "id": "g_lago_casa_17",
+   "name": "Casa, Alameda do Lago 44",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 492,
+   "comfort": 0.63
+  },
+  {
+   "id": "g_lago_casa_18",
+   "name": "Sobrado para alugar, Alameda do Lago 46",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 537,
+   "comfort": 0.68,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_19",
+   "name": "Sobrado, Rua das Garças 48",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 466,
+   "comfort": 0.61
+  },
+  {
+   "id": "g_lago_casa_20",
+   "name": "Casa, Rua das Garças 50",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 484,
+   "comfort": 0.62
+  },
+  {
+   "id": "g_lago_casa_21",
+   "name": "Casa para alugar, Alameda das Águas 52",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 472,
+   "comfort": 0.61,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_22",
+   "name": "Casa, Rua do Píer 54",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 564,
+   "comfort": 0.7
+  },
+  {
+   "id": "g_lago_casa_23",
+   "name": "Casa, Alameda do Lago 56",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 471,
+   "comfort": 0.61
+  },
+  {
+   "id": "g_lago_casa_24",
+   "name": "Sobrado para alugar, Alameda do Lago 58",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 574,
+   "comfort": 0.71,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_25",
+   "name": "Sobrado, Alameda do Lago 60",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 461,
+   "comfort": 0.6
+  },
+  {
+   "id": "g_lago_casa_26",
+   "name": "Casa, Rua das Garças 62",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 553,
+   "comfort": 0.69
+  },
+  {
+   "id": "g_lago_casa_27",
+   "name": "Casa para alugar, Rua das Garças 64",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 464,
+   "comfort": 0.6,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_28",
+   "name": "Casa, Rua das Garças 66",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 492,
+   "comfort": 0.63
+  },
+  {
+   "id": "g_lago_casa_29",
+   "name": "Casa, Alameda das Águas 68",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 578,
+   "comfort": 0.72
+  },
+  {
+   "id": "g_lago_casa_30",
+   "name": "Casa para alugar, Rua das Garças 70",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 474,
+   "comfort": 0.61,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_31",
+   "name": "Casa, Alameda das Águas 72",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 564,
+   "comfort": 0.7
+  },
+  {
+   "id": "g_lago_casa_32",
+   "name": "Casa, Rua do Píer 74",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 526,
+   "comfort": 0.67
+  },
+  {
+   "id": "g_lago_casa_33",
+   "name": "Sobrado para alugar, Alameda das Águas 76",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 472,
+   "comfort": 0.61,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_34",
+   "name": "Sobrado, Rua do Píer 78",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 541,
+   "comfort": 0.68
+  },
+  {
+   "id": "g_lago_casa_35",
+   "name": "Sobrado, Rua do Píer 80",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 510,
+   "comfort": 0.65
+  },
+  {
+   "id": "g_lago_casa_36",
+   "name": "Casa para alugar, Alameda dos Salgueiros 82",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 514,
+   "comfort": 0.65,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_37",
+   "name": "Casa, Alameda dos Salgueiros 84",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 564,
+   "comfort": 0.7
+  },
+  {
+   "id": "g_lago_casa_38",
+   "name": "Sobrado, Rua do Píer 86",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 555,
+   "comfort": 0.69
+  },
+  {
+   "id": "g_lago_casa_39",
+   "name": "Sobrado para alugar, Alameda dos Salgueiros 88",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 559,
+   "comfort": 0.7,
+   "rentable": true
+  },
+  {
+   "id": "g_lago_casa_40",
+   "name": "Sobrado, Alameda dos Salgueiros 90",
+   "type": "home",
+   "district": "lago",
+   "generated": true,
+   "rent": 568,
+   "comfort": 0.71
+  },
+  {
+   "id": "parque_velha",
+   "name": "Jardim da Matriz",
+   "type": "park",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "praca_velha",
+   "name": "Largo Velho",
+   "type": "plaza",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "praca_mercado",
+   "name": "Praça do Mercado",
+   "type": "plaza",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "quadra_velha",
+   "name": "Quadra dos Ofícios",
+   "type": "sports_court",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_velha",
+   "name": "Ponto de ônibus Oldtown",
+   "type": "bus_stop",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_bakery_1",
+   "name": "Padaria Garnet Square",
+   "type": "bakery",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_cafe_1",
+   "name": "Café Tide Park",
+   "type": "cafe",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_restaurant_1",
+   "name": "Restaurante Meridian Hill",
+   "type": "restaurant",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_bar_1",
+   "name": "Bar Beacon Court",
+   "type": "bar",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_bookstore_1",
+   "name": "Livraria Sage Bay",
+   "type": "bookstore",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_pharmacy_1",
+   "name": "Farmácia Hearth Field",
+   "type": "pharmacy",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_shop_1",
+   "name": "Loja Amber Yard",
+   "type": "shop",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_clothing_store_1",
+   "name": "Boutique North Harbor",
+   "type": "clothing_store",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_barber_1",
+   "name": "Barbearia Glacier Point",
+   "type": "barber",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_salon_1",
+   "name": "Salão Vale Bridge",
+   "type": "salon",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_stationery_1",
+   "name": "Papelaria Mosaic House",
+   "type": "stationery",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_hardware_1",
+   "name": "Ferragens Falcon Garden",
+   "type": "hardware",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_museum_1",
+   "name": "Galeria Solstice Corner",
+   "type": "museum",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_library_1",
+   "name": "Biblioteca Lotus Row",
+   "type": "library",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_post_office_1",
+   "name": "Correio Atlas Lane",
+   "type": "post_office",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_pizzeria_1",
+   "name": "Pizzaria Raven Square",
+   "type": "pizzeria",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_greengrocer_1",
+   "name": "Hortifruti Grove Park",
+   "type": "greengrocer",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_butcher_1",
+   "name": "Açougue Zenith Hill",
+   "type": "butcher",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_convenience_1",
+   "name": "Mercadinho Mint Court",
+   "type": "convenience",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_ice_cream_1",
+   "name": "Sorveteria Fern Bay",
+   "type": "ice_cream",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_toy_store_1",
+   "name": "Brinquedos Thistle Field",
+   "type": "toy_store",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_bank_1",
+   "name": "Banco Lumen Yard",
+   "type": "bank",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_community_center_1",
+   "name": "Centro comunitário Echo Harbor",
+   "type": "community_center",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_gym_1",
+   "name": "Academia Ridge Point",
+   "type": "gym",
+   "district": "velha",
+   "generated": true
+  },
+  {
+   "id": "g_velha_casa_1",
+   "name": "Casa, Rua dos Ofícios 12",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 238,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_velha_casa_2",
+   "name": "Casa, Rua dos Ofícios 14",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 240,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_velha_casa_3",
+   "name": "Sobrado para alugar, Rua dos Ofícios 16",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 273,
+   "comfort": 0.4,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_4",
+   "name": "Casa, Travessa do Sino 18",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 268,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_velha_casa_5",
+   "name": "Sobrado, Travessa do Sino 20",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 213,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_velha_casa_6",
+   "name": "Sobrado para alugar, Rua do Mercado 22",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 266,
+   "comfort": 0.38,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_7",
+   "name": "Casa, Rua do Mercado 24",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 215,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_velha_casa_8",
+   "name": "Sobrado, Rua da Matriz 26",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 240,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_velha_casa_9",
+   "name": "Sobrado para alugar, Rua da Matriz 28",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 216,
+   "comfort": 0.31,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_10",
+   "name": "Casa, Rua da Matriz 30",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 257,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_velha_casa_11",
+   "name": "Casa, Largo Velho 32",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 225,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_velha_casa_12",
+   "name": "Sobrado para alugar, Rua dos Ofícios 34",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 236,
+   "comfort": 0.34,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_13",
+   "name": "Casa, Rua dos Ofícios 36",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 264,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_velha_casa_14",
+   "name": "Sobrado, Rua dos Ofícios 38",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 277,
+   "comfort": 0.4
+  },
+  {
+   "id": "g_velha_casa_15",
+   "name": "Sobrado para alugar, Travessa do Sino 40",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 216,
+   "comfort": 0.31,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_16",
+   "name": "Sobrado, Travessa do Sino 42",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_velha_casa_17",
+   "name": "Casa, Travessa do Sino 44",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 281,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_velha_casa_18",
+   "name": "Sobrado para alugar, Rua do Mercado 46",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 238,
+   "comfort": 0.34,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_19",
+   "name": "Casa, Rua do Mercado 48",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 222,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_velha_casa_20",
+   "name": "Sobrado, Rua da Matriz 50",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 256,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_velha_casa_21",
+   "name": "Sobrado para alugar, Rua da Matriz 52",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 285,
+   "comfort": 0.41,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_22",
+   "name": "Casa, Rua da Matriz 54",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_velha_casa_23",
+   "name": "Casa, Travessa do Sino 56",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 236,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_velha_casa_24",
+   "name": "Sobrado para alugar, Travessa do Sino 58",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.38,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_25",
+   "name": "Sobrado, Travessa do Sino 60",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 267,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_velha_casa_26",
+   "name": "Casa, Rua do Mercado 62",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 269,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_velha_casa_27",
+   "name": "Casa para alugar, Rua do Mercado 64",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 249,
+   "comfort": 0.36,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_28",
+   "name": "Sobrado, Rua do Mercado 66",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 217,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_velha_casa_29",
+   "name": "Sobrado, Rua da Matriz 68",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 289,
+   "comfort": 0.42
+  },
+  {
+   "id": "g_velha_casa_30",
+   "name": "Sobrado para alugar, Rua da Matriz 70",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 267,
+   "comfort": 0.39,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_31",
+   "name": "Casa, Largo Velho 72",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 249,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_velha_casa_32",
+   "name": "Sobrado, Largo Velho 74",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 248,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_velha_casa_33",
+   "name": "Casa para alugar, Rua do Mercado 76",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.32,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_34",
+   "name": "Casa, Rua do Mercado 78",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 247,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_velha_casa_35",
+   "name": "Casa, Rua do Mercado 80",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 215,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_velha_casa_36",
+   "name": "Casa para alugar, Rua da Matriz 82",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 285,
+   "comfort": 0.41,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_37",
+   "name": "Casa, Rua da Matriz 84",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 225,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_velha_casa_38",
+   "name": "Casa, Rua da Matriz 86",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 238,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_velha_casa_39",
+   "name": "Casa para alugar, Largo Velho 88",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 238,
+   "comfort": 0.34,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_40",
+   "name": "Casa, Largo Velho 90",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 288,
+   "comfort": 0.42
+  },
+  {
+   "id": "g_velha_casa_41",
+   "name": "Casa, Rua dos Ofícios 92",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 239,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_velha_casa_42",
+   "name": "Sobrado para alugar, Rua dos Ofícios 94",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "g_velha_casa_43",
+   "name": "Sobrado, Rua dos Ofícios 96",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 245,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_velha_casa_44",
+   "name": "Sobrado, Travessa do Sino 98",
+   "type": "home",
+   "district": "velha",
+   "generated": true,
+   "rent": 287,
+   "comfort": 0.42
+  },
+  {
+   "id": "parque_colina",
+   "name": "Parque Panorama",
+   "type": "park",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "parque_colina_2",
+   "name": "Jardim do Alto",
+   "type": "park",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "praca_colina",
+   "name": "Praça do Horizonte",
+   "type": "plaza",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "quadra_colina",
+   "name": "Quadras de tênis Hillcrest",
+   "type": "sports_court",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_colina",
+   "name": "Ponto de ônibus Hillcrest",
+   "type": "bus_stop",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_restaurant_1",
+   "name": "Restaurante Kestrel Bridge",
+   "type": "restaurant",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_cafe_1",
+   "name": "Café Yarrow House",
+   "type": "cafe",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_spa_1",
+   "name": "Spa Quartz Garden",
+   "type": "spa",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_clothing_store_1",
+   "name": "Boutique Flint Corner",
+   "type": "clothing_store",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_gym_1",
+   "name": "Academia Willow Row",
+   "type": "gym",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_bakery_1",
+   "name": "Padaria Lark Lane",
+   "type": "bakery",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_pharmacy_1",
+   "name": "Farmácia Ember Square",
+   "type": "pharmacy",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_bank_1",
+   "name": "Banco Stone Park",
+   "type": "bank",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_museum_1",
+   "name": "Galeria Koi Hill",
+   "type": "museum",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_salon_1",
+   "name": "Salão Delta Court",
+   "type": "salon",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_vet_1",
+   "name": "Veterinária Quill Bay",
+   "type": "vet",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_agency_1",
+   "name": "Agência Juniper Field",
+   "type": "agency",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_hotel_1",
+   "name": "Hotel Wren Yard",
+   "type": "hotel",
+   "district": "colina",
+   "generated": true
+  },
+  {
+   "id": "g_colina_casa_1",
+   "name": "Mansão, Rua das Nuvens 12",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2100,
+   "comfort": 1.0
+  },
+  {
+   "id": "g_colina_casa_2",
+   "name": "Mansão, Rua das Nuvens 14",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1845,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_colina_casa_3",
+   "name": "Mansão para alugar, Alameda Panorama 16",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1673,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_4",
+   "name": "Mansão, Rua do Horizonte 18",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1806,
+   "comfort": 0.95
+  },
+  {
+   "id": "g_colina_casa_5",
+   "name": "Mansão, Rua das Nuvens 20",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1956,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_colina_casa_6",
+   "name": "Mansão para alugar, Rua das Nuvens 22",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1925,
+   "comfort": 0.97,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_7",
+   "name": "Mansão, Alameda Panorama 24",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1859,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_colina_casa_8",
+   "name": "Mansão, Alameda Panorama 26",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2001,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_colina_casa_9",
+   "name": "Mansão para alugar, Rua do Horizonte 28",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1669,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_10",
+   "name": "Mansão, Alameda do Alto 30",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2023,
+   "comfort": 0.99
+  },
+  {
+   "id": "g_colina_casa_11",
+   "name": "Mansão, Rua das Nuvens 32",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1651,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_colina_casa_12",
+   "name": "Mansão para alugar, Rua das Nuvens 34",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2068,
+   "comfort": 0.99,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_13",
+   "name": "Mansão, Alameda Panorama 36",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2039,
+   "comfort": 0.99
+  },
+  {
+   "id": "g_colina_casa_14",
+   "name": "Mansão, Alameda Panorama 38",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1845,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_colina_casa_15",
+   "name": "Mansão para alugar, Rua do Horizonte 40",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1795,
+   "comfort": 0.95,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_16",
+   "name": "Mansão, Alameda do Alto 42",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1653,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_colina_casa_17",
+   "name": "Mansão, Rua das Nuvens 44",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1633,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_colina_casa_18",
+   "name": "Mansão para alugar, Rua das Nuvens 46",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1632,
+   "comfort": 0.93,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_19",
+   "name": "Mansão, Alameda Panorama 48",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1984,
+   "comfort": 0.98
+  },
+  {
+   "id": "g_colina_casa_20",
+   "name": "Mansão, Alameda Panorama 50",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1604,
+   "comfort": 0.92
+  },
+  {
+   "id": "g_colina_casa_21",
+   "name": "Mansão para alugar, Alameda Panorama 52",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1705,
+   "comfort": 0.94,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_22",
+   "name": "Mansão, Rua do Horizonte 54",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1799,
+   "comfort": 0.95
+  },
+  {
+   "id": "g_colina_casa_23",
+   "name": "Mansão, Rua do Horizonte 56",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1693,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_colina_casa_24",
+   "name": "Mansão para alugar, Rua do Horizonte 58",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2017,
+   "comfort": 0.99,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_25",
+   "name": "Mansão, Alameda do Alto 60",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1868,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_colina_casa_26",
+   "name": "Mansão, Rua do Horizonte 62",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1753,
+   "comfort": 0.94
+  },
+  {
+   "id": "g_colina_casa_27",
+   "name": "Mansão para alugar, Alameda do Alto 64",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 2012,
+   "comfort": 0.99,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_28",
+   "name": "Mansão, Alameda do Alto 66",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1654,
+   "comfort": 0.93
+  },
+  {
+   "id": "g_colina_casa_29",
+   "name": "Mansão, Rua das Nuvens 68",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1844,
+   "comfort": 0.96
+  },
+  {
+   "id": "g_colina_casa_30",
+   "name": "Mansão para alugar, Rua das Nuvens 70",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1868,
+   "comfort": 0.96,
+   "rentable": true
+  },
+  {
+   "id": "g_colina_casa_31",
+   "name": "Mansão, Rua das Nuvens 72",
+   "type": "home",
+   "district": "colina",
+   "generated": true,
+   "rent": 1704,
+   "comfort": 0.94
+  },
+  {
+   "id": "aeroporto",
+   "name": "Aeroporto de Northvale",
+   "type": "airport",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_ap",
+   "name": "Ponto de ônibus do Aeroporto",
+   "type": "bus_stop",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "rodoviaria",
+   "name": "Rodoviária de Northvale",
+   "type": "bus_terminal",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_nf",
+   "name": "Ponto de ônibus da Rodoviária",
+   "type": "bus_stop",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "presidio",
+   "name": "Presídio de Northvale",
+   "type": "prison",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "g_arredores_gas_station_1",
+   "name": "Posto Pearl Harbor",
+   "type": "gas_station",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "g_arredores_restaurant_1",
+   "name": "Restaurante Elm Point",
+   "type": "restaurant",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "g_arredores_hotel_1",
+   "name": "Hotel Vista Bridge",
+   "type": "hotel",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "g_arredores_convenience_1",
+   "name": "Mercadinho Kite House",
+   "type": "convenience",
+   "district": "arredores",
+   "generated": true
+  },
+  {
+   "id": "g_arredores_casa_1",
+   "name": "Casa, Rua da Estação 12",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 158,
+   "comfort": 0.24
+  },
+  {
+   "id": "g_arredores_casa_2",
+   "name": "Casa, Rua da Estação 14",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 162,
+   "comfort": 0.25
+  },
+  {
+   "id": "g_arredores_casa_3",
+   "name": "Casa para alugar, Estrada do Campo 16",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 184,
+   "comfort": 0.3,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_4",
+   "name": "Casa, Estrada do Campo 18",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 182,
+   "comfort": 0.29
+  },
+  {
+   "id": "g_arredores_casa_5",
+   "name": "Casa, Estrada do Campo 20",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 184,
+   "comfort": 0.3
+  },
+  {
+   "id": "g_arredores_casa_6",
+   "name": "Casa para alugar, Estrada do Campo 22",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 173,
+   "comfort": 0.27,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_7",
+   "name": "Casa, Rua da Estação 24",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 147,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_arredores_casa_8",
+   "name": "Casa, Estrada do Campo 26",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 150,
+   "comfort": 0.22
+  },
+  {
+   "id": "g_arredores_casa_9",
+   "name": "Casa para alugar, Estrada do Campo 28",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 149,
+   "comfort": 0.22,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_10",
+   "name": "Casa, Estrada do Campo 30",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 163,
+   "comfort": 0.25
+  },
+  {
+   "id": "g_arredores_casa_11",
+   "name": "Casa, Estrada do Campo 32",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 166,
+   "comfort": 0.26
+  },
+  {
+   "id": "g_arredores_casa_12",
+   "name": "Casa para alugar, Rua da Estação 34",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 171,
+   "comfort": 0.27,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_13",
+   "name": "Casa, Rua da Estação 36",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 163,
+   "comfort": 0.25
+  },
+  {
+   "id": "g_arredores_casa_14",
+   "name": "Casa, Rua da Estação 38",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 144,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_arredores_casa_15",
+   "name": "Casa para alugar, Estrada do Campo 40",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 152,
+   "comfort": 0.23,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_16",
+   "name": "Casa, Estrada do Campo 42",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 167,
+   "comfort": 0.26
+  },
+  {
+   "id": "g_arredores_casa_17",
+   "name": "Casa, Rua da Estação 44",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 143,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_arredores_casa_18",
+   "name": "Casa para alugar, Rua da Estação 46",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 171,
+   "comfort": 0.27,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_19",
+   "name": "Casa, Rua da Estação 48",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 173,
+   "comfort": 0.27
+  },
+  {
+   "id": "g_arredores_casa_20",
+   "name": "Casa, Rua da Estação 50",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 145,
+   "comfort": 0.21
+  },
+  {
+   "id": "g_arredores_casa_21",
+   "name": "Casa para alugar, Rua da Estação 52",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 166,
+   "comfort": 0.26,
+   "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_22",
+   "name": "Casa, Estrada do Campo 54",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 156,
+   "comfort": 0.24
+  },
+  {
+   "id": "g_arredores_casa_23",
+   "name": "Casa, Estrada do Campo 56",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 164,
+   "comfort": 0.25
+  },
+  {
+   "id": "g_arredores_casa_24",
+   "name": "Casa para alugar, Estrada do Campo 58",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 143,
+   "comfort": 0.21,
+   "rentable": true
   }
  ]
 }

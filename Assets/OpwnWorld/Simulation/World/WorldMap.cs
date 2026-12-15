@@ -62,6 +62,52 @@ namespace OpwnWorld.Sim
             return true;
         }
 
+        /// <summary>Neighbourhood of the active map at a position (the nearest one when the point is in none), or null.</summary>
+        public SectorDef SectorAt(float x, float z)
+        {
+            SectorDef best = null;
+            float bestDist = float.MaxValue;
+            foreach (var s in layout.sectors)
+            {
+                if (s.Contains(x, z)) return s;
+                float dx = Math.Max(Math.Max(s.x - x, 0), x - (s.x + s.w)), dz = Math.Max(Math.Max(s.z - z, 0), z - (s.z + s.d));
+                float dist = dx * dx + dz * dz;
+                if (dist < bestDist) { bestDist = dist; best = s; }
+            }
+            return best;
+        }
+
+        /// <summary>Neighbourhood id of a place of the active map, or null.</summary>
+        public string SectorOf(string placeId)
+        {
+            if (!IsOnMap(placeId)) return null;
+            var e = Entry(placeId);
+            return SectorAt(e.x, e.z)?.id;
+        }
+
+        public string SectorName(string sectorId)
+        {
+            foreach (var s in layout.sectors) if (s.id == sectorId) return s.name;
+            return "";
+        }
+
+        /// <summary>Bus stops of the active map (place ids), in layout order.</summary>
+        public readonly List<string> stops = new List<string>();
+
+        /// <summary>The bus stop closest to a position, or the map's main one.</summary>
+        public string NearestStop(float x, float z)
+        {
+            string best = layout.busStop;
+            float bestDist = float.MaxValue;
+            foreach (var id in stops)
+            {
+                var e = Entry(id);
+                float dist = (e.x - x) * (e.x - x) + (e.z - z) * (e.z - z);
+                if (dist < bestDist) { bestDist = dist; best = id; }
+            }
+            return best;
+        }
+
         /// <summary>Reads the active district again after its buildings changed (furniture moved or bought).</summary>
         public void Reload() => Load(layout);
 
@@ -71,6 +117,9 @@ namespace OpwnWorld.Sim
             objects.Clear();
             buildings.Clear();
             areas.Clear();
+            stops.Clear();
+            foreach (var p in layout.props)
+                if (p.type == "busstop" && p.placeId != "" && !stops.Contains(p.placeId)) stops.Add(p.placeId);
             grid = new NavGrid(layout.width, layout.depth);
             placeAt = new string[layout.width * layout.depth];
             grid.Fill(0, 0, layout.width, layout.depth, CostGrass);
@@ -94,6 +143,8 @@ namespace OpwnWorld.Sim
             }
             foreach (var p in layout.props)
                 if (p.solid) grid.SetCost((int)Math.Floor(p.x), (int)Math.Floor(p.z), 0);
+            foreach (var b in layout.buildings)
+                foreach (var wl in b.walls) grid.Fill(b.x + wl.x, b.z + wl.z, wl.w, wl.d, 0);
             foreach (var b in layout.buildings)
                 foreach (var o in b.objects)
                 {

@@ -22,11 +22,8 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(sim.vehicles.HasLicense);
         }
 
-        static string OtherDistrict(Simulation sim)
-        {
-            foreach (var d in sim.world.Districts) if (d.id != sim.travel.District) return d.id;
-            return null;
-        }
+        /// <summary>Somewhere across town: too far to simply walk.</summary>
+        const string Far = "banco", FarToo = "fabrica_alimentos";
 
         [Test]
         public void Catalogue_is_consistent()
@@ -70,13 +67,18 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(sim.vehicles.Buy(sim.content.vehicles["bike"]).success);
             Assert.IsNotNull(sim.travel.Vehicle);
             Assert.AreEqual(sim.content.vehicles["bike"].tripMinutes, sim.travel.TripMinutes);
-            string to = OtherDistrict(sim);
             double money = sim.PlayerMoney;
             long now = sim.Now;
-            Assert.IsTrue(sim.travel.Drive(to).success);
-            Assert.AreEqual(to, sim.travel.District);
+            int cells = sim.travel.CellsTo(Far);
+            Assert.Greater(cells, TravelSystem.WalkCells);
+            Assert.IsTrue(sim.travel.Drive(Far).success);
+            Assert.AreEqual(Far, sim.state.meta.locationPlaceId);
+            Assert.AreEqual(sim.world.SectorOf(Far), sim.travel.Sector);
             Assert.AreEqual(money, sim.PlayerMoney, 0.001, "pedalling is free");
-            Assert.AreEqual(sim.content.vehicles["bike"].tripMinutes, sim.Now - now);
+            int minutes = TravelSystem.VehicleTime(cells, sim.content.vehicles["bike"]);
+            Assert.AreEqual(minutes, sim.Now - now);
+            Assert.Less(minutes, TravelSystem.WalkTime(cells), "faster than on foot");
+            Assert.IsFalse(sim.travel.Drive(Far).success, "already there");
             Assert.AreEqual(1, sim.vehicles.Owned[0].trips);
         }
 
@@ -92,20 +94,15 @@ namespace OpwnWorld.Tests
             var car = sim.vehicles.Active;
             Assert.AreEqual(def.id, car.defId);
 
-            // A destination that is walkable in another district.
-            string target = null;
-            foreach (var place in sim.content.placeList)
-            {
-                string d = sim.world.DistrictOf(place.id);
-                if (d != null && d != sim.travel.District && place.type != "home" && place.type != "bus_stop") { target = place.id; break; }
-            }
-            Assert.IsNotNull(target);
+            // A destination across town.
+            string target = Far;
             double money = sim.PlayerMoney;
             long now = sim.Now;
+            int cells = sim.travel.CellsTo(target);
             Assert.IsTrue(sim.travel.Drive(target).success);
-            Assert.AreEqual(sim.world.DistrictOf(target), sim.travel.District);
             Assert.AreEqual(target, sim.state.meta.locationPlaceId, "arrives at the destination, not at the bus stop");
-            Assert.AreEqual(def.tripMinutes, sim.Now - now);
+            Assert.AreEqual(TravelSystem.VehicleTime(cells, def), sim.Now - now);
+            Assert.Less(sim.Now - now, TravelSystem.BusTime(cells), "faster than the bus");
             Assert.AreEqual(sim.vehicles.FuelCost(def), money - sim.PlayerMoney, 0.01);
             Assert.Less(car.condition, 100f);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01);
@@ -113,7 +110,7 @@ namespace OpwnWorld.Tests
             // A full tank pays the next trips in advance.
             sim.vehicles.Refuel();
             money = sim.PlayerMoney;
-            Assert.IsTrue(sim.travel.Drive(OtherDistrict(sim)).success);
+            Assert.IsTrue(sim.travel.Drive(FarToo).success);
             Assert.AreEqual(money, sim.PlayerMoney, 0.001);
             Assert.AreEqual(VehicleSystem.TankTrips - 1, car.fuelTrips);
         }
@@ -123,16 +120,13 @@ namespace OpwnWorld.Tests
         {
             var sim = Adult();
             sim.vehicles.Buy(sim.content.vehicles["ebike"]);
-            string target = null;
-            foreach (var place in sim.content.placeList)
-            {
-                string d = sim.world.DistrictOf(place.id);
-                if (d != null && d != sim.travel.District && place.type != "home") { target = place.id; break; }
-            }
+            string target = Far;
             long now = sim.Now;
             double treasury = sim.economy.Treasury.balance;
+            int cells = sim.travel.CellsTo(target);
             Assert.IsTrue(sim.travel.Commute(target, sim.Now + 600));
-            Assert.AreEqual(sim.content.vehicles["ebike"].tripMinutes, sim.Now - now);
+            Assert.AreEqual(TravelSystem.VehicleTime(cells, sim.content.vehicles["ebike"]), sim.Now - now);
+            Assert.AreEqual(target, sim.state.meta.locationPlaceId);
             Assert.AreEqual(treasury, sim.economy.Treasury.balance, 0.001, "no bus fare was paid");
         }
 

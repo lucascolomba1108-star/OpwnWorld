@@ -6,15 +6,17 @@ using OpwnWorld.Sim;
 namespace OpwnWorld.Tests
 {
     /// <summary>
-    /// The city has several walkable districts linked by bus. These tests cover the layouts themselves (doors reachable,
-    /// nothing overlapping), travelling between districts, saving in another district, what the downtown businesses
-    /// offer and how the automatic routine commutes.
+    /// The city is ONE walkable map made of neighbourhoods (sectors): everything can be reached on foot and the city bus
+    /// only saves the walk. These tests cover the layout itself (doors reachable, nothing overlapping, rooms inside the
+    /// homes), getting around, saving far from home, what the downtown businesses offer and how the routine commutes.
     /// </summary>
     [TestFixture]
     public class DistrictTests
     {
+        const string City = "cidade";
         const string Poor = "pobre", Centro = "comercial", Middle = "medio", Upscale = "nobre";
-        static readonly string[] Residential = { Poor, Middle, Upscale };
+        static readonly string[] Residential = { Poor, Middle, Upscale, "lago", "velha" };
+        static readonly string[] Sectors = { Poor, Centro, Middle, Upscale, "industrial", "gangue", "lago", "velha", "colina", "arredores" };
 
         static readonly string[] CentroBusinesses =
         {
@@ -55,7 +57,8 @@ namespace OpwnWorld.Tests
             "gym", "bar", "cafe", "pizzeria", "ice_cream", "butcher", "greengrocer", "convenience", "barber", "laundromat", "pet_shop", "vet",
             "bookstore", "stationery", "hardware", "gas_station", "post_office", "library", "cinema", "nightclub", "mall", "park", "sports_court",
             "pool_club", "clothing_store", "electronics_store", "furniture_store", "toy_store", "car_dealer", "hotel", "museum", "theater",
-            "private_school", "community_center", "spa", "coworking"
+            "private_school", "community_center", "spa", "coworking",
+            "factory", "warehouse", "internet_cafe", "pawn_shop", "scrapyard", "hideout", "prison", "bus_terminal", "airport"
         };
 
         static bool Overlap(int ax, int az, int aw, int ad, int bx, int bz, int bw, int bd) =>
@@ -79,43 +82,48 @@ namespace OpwnWorld.Tests
         // ------------------------------------------------------------------ layouts
 
         [Test]
-        public void AllDistrictLayoutsLoad()
+        public void TheCityIsOneMapMadeOfNeighbourhoods()
         {
             var world = TestSupport.Content().world;
-            Assert.AreEqual(4, world.districts.Count);
-            Assert.AreEqual(Poor, world.startDistrict);
-            Assert.AreSame(world.District(Poor), world.Start);
+            Assert.AreEqual(1, world.districts.Count, "one city for now");
+            Assert.AreEqual(City, world.startDistrict);
+            var city = world.Start;
+            Assert.AreSame(world.District(City), city);
+            Assert.IsFalse(string.IsNullOrEmpty(city.name));
+            Assert.GreaterOrEqual(city.width, 600);
+            Assert.GreaterOrEqual(city.depth, 600);
+            Assert.GreaterOrEqual(city.buildings.Count, 500);
 
-            var poor = world.District(Poor);
-            Assert.IsNotNull(poor);
-            Assert.AreEqual("Riverside", poor.name);
-            Assert.GreaterOrEqual(poor.width, 56);
-            Assert.GreaterOrEqual(poor.depth, 44);
-            foreach (var id in new[] { "home_player", "home_2", "home_3", "kitnet", "school_public", "supermarket", "bazar", "lanchonete" })
-                Assert.IsTrue(poor.buildings.Exists(b => b.placeId == id), id + " is still in Riverside");
-            Assert.AreEqual("bus_stop", poor.busStop);
-            Assert.AreEqual("Maple Grove", world.District(Middle).name);
-            Assert.AreEqual("Golden Hills", world.District(Upscale).name);
-
-            var centro = world.District(Centro);
-            Assert.IsNotNull(centro);
-            Assert.AreEqual("Centro", centro.name);
-            foreach (var id in CentroBusinesses)
-                Assert.IsTrue(centro.buildings.Exists(b => b.placeId == id), id + " has a building downtown");
-            Assert.IsTrue(centro.zones.Exists(z => z.kind == "crosswalk"), "crosswalks");
-            Assert.IsTrue(centro.zones.Exists(z => z.kind == "parking"), "parking");
-            Assert.IsTrue(centro.zones.Exists(z => z.kind == "plaza"), "a square");
-
-            foreach (var d in world.districts)
+            var map = new WorldMap(world, City);
+            Assert.AreEqual(City, map.DistrictId);
+            Assert.AreSame(city, map.layout);
+            Assert.AreEqual(Sectors.Length, city.sectors.Count);
+            foreach (var id in Sectors)
             {
-                Assert.IsFalse(string.IsNullOrEmpty(d.id));
-                Assert.IsFalse(string.IsNullOrEmpty(d.name), d.id + " needs a name for the interface");
-                var map = new WorldMap(world, d.id);
-                Assert.AreEqual(d.id, map.DistrictId);
-                Assert.AreSame(d, map.layout);
-                Assert.IsTrue(map.IsOnMap(d.busStop), d.id + " has its bus stop on the map");
-                Assert.IsTrue(map.grid.Walkable((int)Math.Floor(d.spawnX), (int)Math.Floor(d.spawnZ)), d.id + " spawn is walkable");
+                var sector = city.sectors.Find(x => x.id == id);
+                Assert.IsNotNull(sector, id);
+                Assert.IsFalse(string.IsNullOrEmpty(sector.name), id + " needs a name for the interface");
+                Assert.AreEqual(sector.name, map.SectorName(id));
+                Assert.IsTrue(map.stops.Exists(stop => map.SectorOf(stop) == id), id + " has a bus stop");
+                int buildings = city.buildings.FindAll(b => map.SectorOf(b.placeId) == id).Count;
+                Assert.GreaterOrEqual(buildings, 25, id + " is a whole neighbourhood");
             }
+            Assert.AreEqual("Riverside", map.SectorName(Poor));
+            Assert.AreEqual("Centro", map.SectorName(Centro));
+            Assert.AreEqual("Maple Grove", map.SectorName(Middle));
+            Assert.AreEqual("Golden Hills", map.SectorName(Upscale));
+
+            foreach (var id in new[] { "home_player", "home_2", "home_3", "kitnet", "school_public", "supermarket", "bazar", "lanchonete" })
+                Assert.AreEqual(Poor, map.SectorOf(id), id + " is still in Riverside");
+            foreach (var id in CentroBusinesses)
+                Assert.AreEqual(Centro, map.SectorOf(id), id + " has a building downtown");
+            Assert.IsTrue(city.zones.Exists(z => z.kind == "crosswalk"), "crosswalks");
+            Assert.IsTrue(city.zones.Exists(z => z.kind == "parking"), "parking");
+            Assert.IsTrue(city.zones.Exists(z => z.kind == "plaza"), "squares");
+
+            Assert.IsTrue(map.IsOnMap(city.busStop));
+            Assert.IsTrue(map.grid.Walkable((int)Math.Floor(city.spawnX), (int)Math.Floor(city.spawnZ)), "spawn is walkable");
+            Assert.AreEqual(Poor, map.SectorAt(city.spawnX, city.spawnZ).id, "a new life starts in the poor neighbourhood");
         }
 
         [Test]
@@ -123,7 +131,7 @@ namespace OpwnWorld.Tests
         {
             var content = TestSupport.Content();
             var map = new WorldMap(content.world);
-            var laidOut = new Dictionary<string, string>();
+            var laidOut = new HashSet<string>();
             foreach (var d in content.world.districts)
             {
                 var ids = new List<string>();
@@ -131,30 +139,31 @@ namespace OpwnWorld.Tests
                 foreach (var a in d.areas) ids.Add(a.placeId);
                 foreach (var id in ids)
                 {
-                    Assert.IsFalse(laidOut.ContainsKey(id), id + " appears in two districts");
-                    laidOut[id] = d.id;
+                    Assert.IsTrue(laidOut.Add(id), id + " is laid out twice");
                     var place = content.places[id];
                     Assert.IsFalse(place.offMap, id + " is walkable, so it cannot be off-map");
-                    Assert.AreEqual(d.id, place.district, id);
                     Assert.AreEqual(d.id, map.DistrictOf(id));
+                    Assert.AreEqual(place.district, map.SectorOf(id), id + ": places.json and the map agree on the neighbourhood");
                 }
             }
             foreach (var place in content.placeList)
             {
                 if (place.offMap) Assert.IsNull(map.DistrictOf(place.id), place.id + " is off-map but has a layout");
-                else Assert.IsTrue(laidOut.ContainsKey(place.id), place.id + " is on-map but no district lays it out");
+                else Assert.IsTrue(laidOut.Contains(place.id), place.id + " is on-map but nothing lays it out");
             }
             foreach (var id in CentroBusinesses)
             {
                 Assert.AreEqual(Centro, content.places[id].district, id);
                 Assert.IsFalse(content.places[id].offMap, id);
             }
-            Assert.IsTrue(content.places["transportadora"].offMap, "the carrier stays a bus-only destination");
+            // Companies that used to be "somewhere else in town" have an address now.
+            Assert.IsFalse(content.places["transportadora"].offMap);
+            Assert.AreEqual("industrial", map.SectorOf("transportadora"));
             Assert.IsTrue(content.places["offmap_residencial"].offMap);
         }
 
         [Test]
-        public void EveryPlaceIsReachableOnFootFromTheBusStopAndTheSpawn()
+        public void EveryPlaceIsReachableOnFootFromTheSpawn()
         {
             var world = TestSupport.Content().world;
             foreach (var d in world.districts)
@@ -162,32 +171,54 @@ namespace OpwnWorld.Tests
                 var map = new WorldMap(world, d.id);
                 var stop = map.BusStop();
                 Assert.AreEqual(d.busStop, map.PlaceAt(stop.x, stop.z), d.id + ": the bus leaves passengers at the stop");
-                var starts = new[] { stop, new NavPoint(d.spawnX, d.spawnZ) };
-                foreach (var from in starts)
+                // The path finder never cuts corners, so a flood fill from the spawn sees exactly what can be walked to.
+                var reached = Flood(map, (int)Math.Floor(d.spawnX), (int)Math.Floor(d.spawnZ));
+                Func<NavPoint, bool> ok = p => reached[(int)Math.Floor(p.z) * d.width + (int)Math.Floor(p.x)];
+                Assert.IsTrue(ok(stop));
+                foreach (var b in d.buildings)
                 {
-                    foreach (var b in d.buildings)
-                    {
-                        var inside = map.Entry(b.placeId);
-                        var outside = map.Outside(b.placeId);
-                        Assert.AreEqual(b.placeId, map.PlaceAt(inside.x, inside.z), "entry of " + b.placeId + " is indoors");
-                        Assert.IsTrue(map.IsIndoors(inside.x, inside.z));
-                        Assert.AreNotEqual(b.placeId, map.PlaceAt(outside.x, outside.z), "outside of " + b.placeId + " is outdoors");
-                        Assert.IsNotNull(map.FindPath(from.x, from.z, inside.x, inside.z), d.id + ": no path into " + b.placeId);
-                        Assert.IsNotNull(map.FindPath(from.x, from.z, outside.x, outside.z), d.id + ": no path to the door of " + b.placeId);
-                    }
-                    foreach (var a in d.areas)
-                    {
-                        var e = map.Entry(a.placeId);
-                        Assert.AreEqual(a.placeId, map.PlaceAt(e.x, e.z), "entry of " + a.placeId);
-                        Assert.IsNotNull(map.FindPath(from.x, from.z, e.x, e.z), d.id + ": no path to " + a.placeId);
-                    }
-                    foreach (var o in map.objects)
-                    {
-                        Assert.IsTrue(map.grid.Walkable((int)Math.Floor(o.standX), (int)Math.Floor(o.standZ)), "nowhere to stand next to " + o.type + " in " + o.placeId);
-                        Assert.IsNotNull(map.FindPath(from.x, from.z, o.standX, o.standZ), d.id + ": cannot reach " + o.type + " in " + o.placeId);
-                    }
+                    var inside = map.Entry(b.placeId);
+                    var outside = map.Outside(b.placeId);
+                    Assert.AreEqual(b.placeId, map.PlaceAt(inside.x, inside.z), "entry of " + b.placeId + " is indoors");
+                    Assert.IsTrue(map.IsIndoors(inside.x, inside.z));
+                    Assert.AreNotEqual(b.placeId, map.PlaceAt(outside.x, outside.z), "outside of " + b.placeId + " is outdoors");
+                    Assert.IsTrue(ok(inside), d.id + ": no way into " + b.placeId);
+                    Assert.IsTrue(ok(outside), d.id + ": no way to the door of " + b.placeId);
+                }
+                foreach (var a in d.areas)
+                {
+                    var e = map.Entry(a.placeId);
+                    Assert.AreEqual(a.placeId, map.PlaceAt(e.x, e.z), "entry of " + a.placeId);
+                    Assert.IsTrue(ok(e), d.id + ": no way to " + a.placeId);
+                }
+                foreach (var o in map.objects)
+                {
+                    Assert.IsTrue(map.grid.Walkable((int)Math.Floor(o.standX), (int)Math.Floor(o.standZ)), "nowhere to stand next to " + o.type + " in " + o.placeId);
+                    Assert.IsTrue(ok(new NavPoint(o.standX, o.standZ)), d.id + ": cannot reach " + o.type + " in " + o.placeId);
                 }
             }
+        }
+
+        [Test]
+        public void ThePlayerCanWalkFromHomeToAnywhereInTown()
+        {
+            // "If I want to walk to the office, I can": real routes from the first home's door to the far ends of the city.
+            var sim = TestSupport.NewGame();
+            var map = sim.world;
+            var home = map.Outside(sim.housing.PlayerHome);
+            foreach (var id in new[] { "tech_company", "banco", "fabrica_alimentos", "esconderijo", "presidio", "aeroporto", "rodoviaria", "shopping" })
+            {
+                Assert.IsTrue(map.IsOnMap(id), id);
+                var door = map.Entry(id);
+                var path = map.FindPath(home.x, home.z, door.x, door.z);
+                Assert.IsNotNull(path, "no way on foot to " + id);
+                Assert.Greater(path.Count, 2);
+                Assert.AreEqual(id, map.PlaceAt(path[path.Count - 1].x, path[path.Count - 1].z));
+            }
+            // Walking costs nothing but the time on the clock; the routine knows how long a way is.
+            Assert.AreEqual(0, TravelSystem.WalkTime(TravelSystem.NearCells));
+            Assert.Greater(TravelSystem.WalkTime(400), TravelSystem.BusTime(400));
+            Assert.LessOrEqual(TravelSystem.WalkTime(5000), TravelSystem.WalkMinutes);
         }
 
         [Test]
@@ -214,7 +245,7 @@ namespace OpwnWorld.Tests
                     }
                     // Streets, sidewalks and squares stay free of buildings.
                     foreach (var z in d.zones)
-                        if (z.kind != "yard" && z.kind != "dirt")
+                        if (z.kind != "yard" && z.kind != "dirt" && z.kind != "lawn" && z.kind != "path")
                             Assert.IsFalse(Overlap(b.x, b.z, b.w, b.d, z.x, z.z, z.w, z.d), b.placeId + " stands on a " + z.kind);
                     foreach (var a in d.areas)
                         Assert.IsFalse(Overlap(b.x, b.z, b.w, b.d, a.x, a.z, a.w, a.d), b.placeId + " overlaps the open area " + a.placeId);
@@ -234,12 +265,16 @@ namespace OpwnWorld.Tests
                         Assert.IsTrue(ObjectTypes.Contains(f.type), b.placeId + ": unknown object type " + f.type);
                         Assert.IsTrue(f.w >= 1 && f.d >= 1 && f.x >= 1 && f.z >= 1 && f.x + f.w <= b.w - 1 && f.z + f.d <= b.d - 1, b.placeId + ": " + f.type + " is inside a wall");
                         Assert.IsFalse(Overlap(b.x + f.x, b.z + f.z, f.w, f.d, (int)Math.Floor(inside.x), (int)Math.Floor(inside.z), 1, 1), b.placeId + ": " + f.type + " blocks the door");
+                        foreach (var wl in b.walls)
+                            Assert.IsFalse(Overlap(f.x, f.z, f.w, f.d, wl.x, wl.z, wl.w, wl.d), b.placeId + ": " + f.type + " is inside an inner wall");
                         for (int m = k + 1; m < b.objects.Count; m++)
                         {
                             var g = b.objects[m];
                             Assert.IsFalse(Overlap(f.x, f.z, f.w, f.d, g.x, g.z, g.w, g.d), b.placeId + ": " + f.type + " overlaps " + g.type);
                         }
                     }
+                    foreach (var wl in b.walls)
+                        Assert.IsTrue(wl.w >= 1 && wl.d >= 1 && wl.x >= 1 && wl.z >= 1 && wl.x + wl.w <= b.w - 1 && wl.z + wl.d <= b.d - 1, b.placeId + ": inner wall outside the floor");
                 }
                 foreach (var a in d.areas)
                     Assert.IsTrue(a.x >= 0 && a.z >= 0 && a.x + a.w <= d.width && a.z + a.d <= d.depth, a.placeId + " leaves the map");
@@ -336,7 +371,7 @@ namespace OpwnWorld.Tests
             foreach (var type in NewPlaceTypes)
             {
                 Assert.IsTrue(content.placeTypes.ContainsKey(type), type + " is a place type");
-                Assert.IsTrue(content.placeList.Exists(p => p.type == type && map.DistrictOf(p.id) != null), "no " + type + " on any district map");
+                Assert.IsTrue(content.placeList.Exists(p => p.type == type && map.DistrictOf(p.id) != null), "no " + type + " anywhere in town");
             }
             // The everyday ones are near home in every residential district.
             string[][] everyday =
@@ -346,8 +381,15 @@ namespace OpwnWorld.Tests
             };
             foreach (var district in Residential)
                 foreach (var kinds in everyday)
-                    Assert.IsTrue(content.placeList.Exists(p => Array.IndexOf(kinds, p.type) >= 0 && map.DistrictOf(p.id) == district),
+                    Assert.IsTrue(content.placeList.Exists(p => Array.IndexOf(kinds, p.type) >= 0 && map.SectorOf(p.id) == district),
                         district + " has no " + string.Join("/", kinds));
+            // Every neighbourhood has variety: many different kinds of places, not rows of the same house.
+            foreach (var sector in Sectors)
+            {
+                var kinds = new HashSet<string>();
+                foreach (var p in content.placeList) if (map.SectorOf(p.id) == sector) kinds.Add(p.type);
+                Assert.GreaterOrEqual(kinds.Count, sector == "arredores" ? 6 : 10, sector + " has little variety");
+            }
         }
 
         [Test]
@@ -360,50 +402,116 @@ namespace OpwnWorld.Tests
             foreach (var p in content.placeList)
             {
                 if (p.type != "home" || !p.rentable) continue;
-                string d = map.DistrictOf(p.id);
+                string d = map.SectorOf(p.id);
                 Assert.IsNotNull(d, p.id + " can be visited before renting");
                 Assert.Greater(p.rent, 0, p.id);
                 Assert.That(p.comfort, Is.InRange(0f, 1f), p.id);
                 if (!cheapest.ContainsKey(d) || p.rent < cheapest[d]) cheapest[d] = p.rent;
                 if (!comfort.ContainsKey(d) || p.comfort > comfort[d]) comfort[d] = p.comfort;
             }
-            foreach (var d in content.world.districts) Assert.IsTrue(cheapest.ContainsKey(d.id), d.id + " has a home for rent");
+            foreach (var sector in Sectors) Assert.IsTrue(cheapest.ContainsKey(sector), sector + " has a home for rent");
+            Assert.Less(cheapest["gangue"], cheapest[Poor]);
             Assert.Less(cheapest[Poor], cheapest[Middle]);
-            Assert.Less(cheapest[Middle], cheapest[Upscale]);
+            Assert.Less(cheapest[Middle], cheapest["lago"]);
+            Assert.Less(cheapest["lago"], cheapest[Upscale]);
             Assert.Less(comfort[Poor], comfort[Middle]);
             Assert.Less(comfort[Middle], comfort[Upscale]);
         }
 
         [Test]
-        public void SidewalksOfTheCentroDoNotRunOverStreets()
+        public void HomesHaveRoomsAndEveryClassBuildsItsOwnWay()
+        {
+            var content = TestSupport.Content();
+            var city = content.world.Start;
+            var map = new WorldMap(content.world);
+            int homes = 0, withRooms = 0;
+            var styles = new Dictionary<string, HashSet<string>>();
+            foreach (var b in city.buildings)
+            {
+                if (content.places[b.placeId].type != "home") continue;
+                homes++;
+                string sector = map.SectorOf(b.placeId);
+                if (!styles.ContainsKey(sector)) styles[sector] = new HashSet<string>();
+                styles[sector].Add(b.style);
+                if (b.walls.Count == 0) continue;
+                withRooms++;
+                // Inner walls leave doorways: every free cell of the floor is still connected to the front door.
+                var blocked = new bool[b.w * b.d];
+                foreach (var wl in b.walls)
+                    for (int z = wl.z; z < wl.z + wl.d; z++)
+                        for (int x = wl.x; x < wl.x + wl.w; x++) blocked[z * b.w + x] = true;
+                var door = map.Entry(b.placeId);
+                var seen = new bool[b.w * b.d];
+                var queue = new Queue<int>();
+                int start = ((int)Math.Floor(door.z) - b.z) * b.w + (int)Math.Floor(door.x) - b.x;
+                seen[start] = true; queue.Enqueue(start);
+                while (queue.Count > 0)
+                {
+                    int c = queue.Dequeue(), x = c % b.w, z = c / b.w;
+                    foreach (var n in new[] { c + 1, c - 1, c + b.w, c - b.w })
+                    {
+                        int nx = n % b.w, nz = n / b.w;
+                        if (nx < 1 || nz < 1 || nx > b.w - 2 || nz > b.d - 2 || Math.Abs(nx - x) + Math.Abs(nz - z) != 1 || blocked[n] || seen[n]) continue;
+                        seen[n] = true; queue.Enqueue(n);
+                    }
+                }
+                for (int z = 1; z <= b.d - 2; z++)
+                    for (int x = 1; x <= b.w - 2; x++)
+                        if (!blocked[z * b.w + x]) Assert.IsTrue(seen[z * b.w + x], b.placeId + ": a room without a doorway");
+                // A bathroom and a bedroom are behind walls, away from the front door.
+                Assert.IsTrue(b.objects.Exists(o => o.type == "toilet"), b.placeId);
+                Assert.IsTrue(b.objects.Exists(o => o.type == "bed"), b.placeId);
+            }
+            Assert.GreaterOrEqual(homes, 250);
+            Assert.GreaterOrEqual(withRooms * 10, homes * 7, "most homes are split into rooms");
+            // The architecture follows the social class of the neighbourhood.
+            Assert.IsTrue(styles[Poor].Contains("humble"));
+            Assert.IsTrue(styles["gangue"].Contains("rundown"));
+            Assert.IsTrue(styles["velha"].Contains("townhouse"));
+            Assert.IsTrue(styles["lago"].Contains("cottage"));
+            Assert.IsTrue(styles[Upscale].Contains("villa"));
+            Assert.IsTrue(styles["colina"].Contains("modern"));
+            Assert.IsTrue(styles[Centro].Contains("apartment") || styles[Centro].Contains("tower"));
+        }
+
+        [Test]
+        public void SidewalksDoNotRunOverStreets()
         {
             // The 3D builder stacks zones by kind (a sidewalk is taller than asphalt), so a sidewalk drawn across a street
-            // would hide its crosswalk. Downtown is authored without such overlaps.
-            var centro = TestSupport.Content().world.District(Centro);
-            foreach (var s in centro.zones)
+            // would hide its crosswalk. The city is authored without such overlaps.
+            var city = TestSupport.Content().world.Start;
+            var road = new bool[city.width * city.depth];
+            foreach (var r in city.zones)
+                if (r.kind == "road" || r.kind == "crosswalk")
+                    for (int z = r.z; z < r.z + r.d; z++)
+                        for (int x = r.x; x < r.x + r.w; x++) road[z * city.width + x] = true;
+            foreach (var s in city.zones)
             {
                 if (s.kind != "sidewalk" && s.kind != "plaza") continue;
-                foreach (var r in centro.zones)
-                    if (r.kind == "road" || r.kind == "crosswalk")
-                        Assert.IsFalse(Overlap(s.x, s.z, s.w, s.d, r.x, r.z, r.w, r.d), s.kind + " at " + s.x + "," + s.z + " crosses a " + r.kind);
+                for (int z = s.z; z < s.z + s.d; z++)
+                    for (int x = s.x; x < s.x + s.w; x++)
+                        Assert.IsFalse(road[z * city.width + x], s.kind + " at " + x + "," + z + " crosses a street");
             }
         }
 
-        // ------------------------------------------------------------------ travel
+        // ------------------------------------------------------------------ getting around
 
         [Test]
-        public void ANewLifeStartsInThePoorDistrict()
+        public void ANewLifeStartsInThePoorNeighbourhood()
         {
             var sim = TestSupport.NewGame();
-            Assert.AreEqual(Poor, sim.travel.District);
-            Assert.AreEqual(Poor, sim.state.meta.districtId);
-            Assert.IsTrue(sim.world.IsOnMap(sim.housing.PlayerHome));
-            Assert.IsFalse(sim.world.IsOnMap("banco"), "downtown is not built while the player is home");
-            Assert.AreEqual(Centro, sim.world.DistrictOf("banco"));
+            Assert.AreEqual(City, sim.travel.District);
+            Assert.AreEqual(City, sim.state.meta.districtId);
+            Assert.AreEqual(Poor, sim.travel.Sector);
+            Assert.AreEqual(Poor, sim.world.SectorOf(sim.housing.PlayerHome));
+            Assert.IsTrue(sim.world.IsOnMap("banco"), "downtown is part of the same map");
+            Assert.AreEqual(Centro, sim.world.SectorOf("banco"));
+            StringAssert.Contains("Centro", sim.travel.Elsewhere("banco"));
+            Assert.AreEqual("", sim.travel.Elsewhere("supermarket"));
         }
 
         [Test]
-        public void BusChangesDistrictChargesTheFareAndTakesTime()
+        public void TheCityBusRidesBetweenStopsForAFare()
         {
             var sim = Game();
             double total = sim.economy.TotalMoney();
@@ -412,161 +520,164 @@ namespace OpwnWorld.Tests
             long before = sim.Now;
             int placement = sim.travel.Placement;
 
-            var ride = Option(sim, "bus_stop", "district:" + Centro);
+            var ride = Option(sim, "bus_stop", "stop:bus_stop_centro");
             Assert.IsNotNull(ride, "the bus stop offers the trip downtown");
             Assert.IsTrue(ride.enabled, ride.detail);
             StringAssert.Contains("Centro", ride.label);
-            Assert.IsNull(Option(sim, "bus_stop", "district:" + Poor), "no trip to where you already are");
+            Assert.IsNull(Option(sim, "bus_stop", "stop:bus_stop"), "no trip to where you already are");
+            int minutes = sim.travel.StopMinutes("bus_stop", "bus_stop_centro");
+            Assert.That(minutes, Is.InRange(6, TravelSystem.BusMinutes));
 
+            sim.travel.Relocate("bus_stop");
+            before = sim.Now;
             var result = ride.execute();
             Assert.IsTrue(result.success, result.message);
-            Assert.AreEqual(Centro, sim.travel.District);
-            Assert.AreEqual(Centro, sim.state.meta.districtId);
-            Assert.AreEqual(Centro, sim.world.DistrictId);
-            Assert.AreEqual(TravelSystem.BusMinutes, sim.Now - before);
+            Assert.AreEqual(City, sim.travel.District, "still the same city, the same map");
+            Assert.AreEqual(Centro, sim.travel.Sector);
+            Assert.AreEqual(minutes, sim.Now - before);
             Assert.AreEqual(money - fare, sim.PlayerMoney, 0.001);
             Assert.AreEqual(treasury + fare, sim.GetAccount(sim.state.economy.treasuryAccountId).balance, 0.001);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.001, "the fare is a transfer, not money destroyed");
             Assert.Greater(sim.travel.Placement, placement, "the visual layer is told the player was moved");
 
-            // The player gets off at the destination's bus stop, and the active map is now downtown.
+            // The player gets off at the destination's stop and walks from there.
             var meta = sim.state.meta;
             Assert.IsTrue(meta.hasPos);
             Assert.AreEqual("bus_stop_centro", meta.locationPlaceId);
             Assert.AreEqual("bus_stop_centro", sim.world.PlaceAt(meta.posX, meta.posZ));
             Assert.IsTrue(sim.world.grid.Walkable((int)Math.Floor(meta.posX), (int)Math.Floor(meta.posZ)));
-            Assert.IsTrue(sim.world.IsOnMap("banco"));
-            Assert.IsFalse(sim.world.IsOnMap(sim.housing.PlayerHome));
             var door = sim.world.Entry("banco");
             Assert.IsNotNull(sim.world.FindPath(meta.posX, meta.posZ, door.x, door.z), "walk from the stop to the bank");
 
             // And back.
-            var back = Option(sim, "bus_stop_centro", "district:" + Poor);
+            var back = Option(sim, "bus_stop_centro", "stop:bus_stop");
             Assert.IsNotNull(back);
             Assert.IsTrue(back.execute().success);
-            Assert.AreEqual(Poor, sim.travel.District);
+            Assert.AreEqual(Poor, sim.travel.Sector);
             Assert.AreEqual("bus_stop", sim.state.meta.locationPlaceId);
             Assert.AreEqual(money - 2 * fare, sim.PlayerMoney, 0.001);
-            Assert.AreEqual(2 * TravelSystem.BusMinutes, sim.Now - before);
+            Assert.AreEqual(2 * minutes, sim.Now - before);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.001);
         }
 
         [Test]
-        public void TheBusReachesEveryDistrictAndBack()
+        public void TheBusReachesEveryNeighbourhood()
         {
-            var sim = Game(500);
+            var sim = Game(2000);
             double total = sim.economy.TotalMoney();
-            foreach (var d in sim.world.Districts)
+            Assert.GreaterOrEqual(sim.world.stops.Count, Sectors.Length);
+            var seen = new HashSet<string>();
+            foreach (var stop in new List<string>(sim.world.stops))
             {
-                if (d.id == sim.travel.District) continue;
-                var ride = Option(sim, sim.world.layout.busStop, "district:" + d.id);
-                Assert.IsNotNull(ride, "a bus to " + d.name);
-                Assert.IsTrue(ride.execute().success);
-                Assert.AreEqual(d.id, sim.travel.District);
-                Assert.AreEqual(d.busStop, sim.state.meta.locationPlaceId);
-                Assert.AreEqual(d.busStop, sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
-                // From the stop, every building of the district is a walk away.
-                foreach (var b in d.buildings)
-                {
-                    var door = sim.world.Entry(b.placeId);
-                    Assert.IsNotNull(sim.world.FindPath(sim.state.meta.posX, sim.state.meta.posZ, door.x, door.z), d.id + ": walk to " + b.placeId);
-                }
+                if (stop == sim.state.meta.locationPlaceId) { seen.Add(sim.travel.Sector); continue; }
+                var here = sim.world.stops.Contains(sim.state.meta.locationPlaceId) ? sim.state.meta.locationPlaceId : "bus_stop";
+                var ride = Option(sim, here, "stop:" + stop);
+                Assert.IsNotNull(ride, "a bus to " + stop);
+                Assert.IsTrue(ride.execute().success, stop);
+                Assert.AreEqual(stop, sim.state.meta.locationPlaceId);
+                Assert.AreEqual(stop, sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
+                seen.Add(sim.travel.Sector);
             }
-            Assert.IsTrue(sim.travel.Ride(Poor).success);
+            foreach (var sector in Sectors) Assert.IsTrue(seen.Contains(sector), "no bus reaches " + sector);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.001);
         }
 
         [Test]
-        public void NoMoneyNoRide()
+        public void NoMoneyNoRideButTheWalkIsFree()
         {
             var sim = Game(0);
             var account = sim.AccountOf(sim.Player);
             if (account.balance > 0) sim.economy.Transfer(account.id, sim.state.economy.worldAccountId, account.balance, "teste");
+            sim.travel.Relocate("bus_stop");
             long before = sim.Now;
-            var ride = Option(sim, "bus_stop", "district:" + Centro);
+            var ride = Option(sim, "bus_stop", "stop:bus_stop_centro");
             Assert.IsNotNull(ride);
             Assert.IsFalse(ride.enabled);
-            var result = sim.travel.Ride(Centro);
-            Assert.IsFalse(result.success);
-            Assert.AreEqual(Poor, sim.travel.District);
+            Assert.IsFalse(sim.travel.RideToStop("bus_stop_centro").success);
+            Assert.AreEqual(Poor, sim.travel.Sector);
             Assert.AreEqual(before, sim.Now);
+            Assert.IsFalse(sim.travel.RideToStop("nowhere").success);
+            Assert.IsFalse(sim.travel.RideToStop("bus_stop").success, "already here");
             Assert.IsFalse(sim.travel.Ride("nowhere").success);
-            Assert.IsFalse(sim.travel.Ride(Poor).success, "already here");
+            Assert.IsFalse(sim.travel.Ride(City).success, "already in this city");
+            var door = sim.world.Entry("banco");
+            Assert.IsNotNull(sim.world.FindPath(sim.state.meta.posX, sim.state.meta.posZ, door.x, door.z), "downtown is a walk away");
         }
 
         [Test]
-        public void OffMapPlacesAreStillReachedFromTheBusStop()
+        public void WalkablePlacesAreNotBusMenus()
         {
             var sim = Game();
             foreach (var stop in new[] { "bus_stop", "bus_stop_centro" })
             {
                 var options = sim.interactions.GetOptions(InteractionTarget.Place(stop));
-                Assert.IsTrue(options.Exists(o => o.id == "bus:transportadora"), stop + ": the carrier is still a bus destination");
                 foreach (var id in CentroBusinesses)
-                    Assert.IsFalse(options.Exists(o => o.id == "bus:" + id), id + " is walkable now, not a menu at the bus stop");
+                    Assert.IsFalse(options.Exists(o => o.id == "bus:" + id), id + " is walkable, not a menu at the bus stop");
+                Assert.IsFalse(options.Exists(o => o.id == "bus:transportadora"), "the carrier has an address now");
             }
         }
 
         [Test]
-        public void SaveAndLoadRestoreDistrictAndPosition()
+        public void SaveAndLoadRestoreThePositionFarFromHome()
         {
             var sim = Game();
-            Assert.IsTrue(sim.travel.Ride(Centro).success);
-            // The player walks into the bank; the visual layer records the position in the save.
+            sim.travel.Relocate("banco");
             var door = sim.world.Entry("banco");
             var meta = sim.state.meta;
-            meta.posX = door.x; meta.posZ = door.z; meta.hasPos = true; meta.locationPlaceId = "banco";
+            Assert.AreEqual(door.x, meta.posX, 0.001);
 
             var storage = new MemoryStorage();
             SaveSerializer.Save(sim, storage);
             var loaded = SaveSerializer.Load(sim.content, storage);
 
-            Assert.AreEqual(Centro, loaded.travel.District);
-            Assert.AreEqual(Centro, loaded.world.DistrictId);
+            Assert.AreEqual(City, loaded.travel.District);
+            Assert.AreEqual(City, loaded.world.DistrictId);
+            Assert.AreEqual(Centro, loaded.travel.Sector);
             Assert.IsTrue(loaded.state.meta.hasPos);
             Assert.AreEqual(door.x, loaded.state.meta.posX, 0.001);
             Assert.AreEqual(door.z, loaded.state.meta.posZ, 0.001);
             Assert.AreEqual("banco", loaded.state.meta.locationPlaceId);
-            Assert.AreEqual("banco", loaded.world.PlaceAt(loaded.state.meta.posX, loaded.state.meta.posZ), "the saved position is read on the saved district's map");
-            Assert.AreEqual(Poor, sim.content.world.startDistrict);
+            Assert.AreEqual("banco", loaded.world.PlaceAt(loaded.state.meta.posX, loaded.state.meta.posZ));
 
-            // A save from before districts existed has no district: it opens in the starting one, where its position was taken.
+            // A save without a district opens in the city, where its position was taken.
             sim = Game();
             sim.state.meta.districtId = "";
-            sim.state.meta.posX = 5.5f; sim.state.meta.posZ = 10.5f; sim.state.meta.hasPos = true;
+            float x = sim.content.world.Start.spawnX, z = sim.content.world.Start.spawnZ;
+            sim.state.meta.posX = x; sim.state.meta.posZ = z; sim.state.meta.hasPos = true;
             SaveSerializer.Save(sim, storage);
             loaded = SaveSerializer.Load(sim.content, storage);
-            Assert.AreEqual(Poor, loaded.travel.District);
+            Assert.AreEqual(City, loaded.travel.District);
             Assert.IsTrue(loaded.state.meta.hasPos);
-            Assert.AreEqual(5.5f, loaded.state.meta.posX, 0.001);
+            Assert.AreEqual(x, loaded.state.meta.posX, 0.001);
 
-            // An unknown district (content changed) falls back to the starting one at its spawn point.
-            sim.state.meta.districtId = "bairro_que_nao_existe";
+            // A save from when the neighbourhoods were separate maps (or any unknown map) starts again at the spawn point.
+            sim.state.meta.districtId = "pobre";
             SaveSerializer.Save(sim, storage);
             loaded = SaveSerializer.Load(sim.content, storage);
-            Assert.AreEqual(Poor, loaded.travel.District);
+            Assert.AreEqual(City, loaded.travel.District);
             Assert.IsFalse(loaded.state.meta.hasPos);
         }
 
         [Test]
-        public void RelocateCarriesThePlayerAcrossDistrictsForFree()
+        public void RelocateCarriesThePlayerForFree()
         {
             var sim = Game();
-            Assert.IsTrue(sim.travel.Ride(Centro).success);
+            sim.travel.Relocate("banco");
+            Assert.AreEqual(Centro, sim.travel.Sector);
             double money = sim.PlayerMoney;
             long now = sim.Now;
             string home = sim.housing.PlayerHome;
             sim.travel.Relocate(home);
-            Assert.AreEqual(Poor, sim.travel.District);
+            Assert.AreEqual(Poor, sim.travel.Sector);
             Assert.AreEqual(home, sim.state.meta.locationPlaceId);
             Assert.AreEqual(home, sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
             Assert.AreEqual(money, sim.PlayerMoney, 0.001);
             Assert.AreEqual(now, sim.Now);
 
-            // A place that is on no map leaves the player at the bus stop of the district they are in.
-            sim.travel.Relocate("transportadora");
-            Assert.AreEqual(Poor, sim.travel.District);
-            Assert.AreEqual("bus_stop", sim.state.meta.locationPlaceId);
+            // A place that is on no map leaves the player at the city's main bus stop.
+            sim.travel.Relocate("offmap_residencial");
+            Assert.AreEqual(City, sim.travel.District);
+            Assert.AreEqual(sim.world.layout.busStop, sim.state.meta.locationPlaceId);
         }
 
         // ------------------------------------------------------------------ downtown businesses
@@ -575,7 +686,7 @@ namespace OpwnWorld.Tests
         public void CentroBusinessesWorkForThePlayer()
         {
             var sim = Game();
-            Assert.IsTrue(sim.travel.Ride(Centro).success);
+            sim.travel.Relocate("praca_centro");
             Assert.That(GameCalendar.MinuteOfDay(sim.Now) / 60, Is.InRange(10, 15), "the test runs while everything is open");
             double total = sim.economy.TotalMoney();
 
@@ -637,7 +748,8 @@ namespace OpwnWorld.Tests
             var biz = sim.BusinessAt("loja_centro");
             sim.career.Hire(p, biz, sim.content.professions["vendedor"], 0, false, false);
             Assert.IsTrue(sim.career.HasShiftJob(p));
-            Assert.IsTrue(sim.travel.Ride(Centro).success || sim.travel.District == Centro);
+            sim.travel.Relocate("loja_centro");
+            Assert.AreEqual(Centro, sim.travel.Sector);
             var options = sim.interactions.GetOptions(InteractionTarget.Place("loja_centro"));
             Assert.IsTrue(options.Exists(o => o.id == "work"), "the employee can work a shift at the store");
             Assert.IsTrue(options.Exists(o => o.id == "boss"));
@@ -668,15 +780,16 @@ namespace OpwnWorld.Tests
             LiveToNextMonday(sim);
             Assert.IsTrue(sim.Player.education.InBasicSchool, "the player starts as a school child");
             double total = sim.economy.TotalMoney();
-            Assert.IsTrue(sim.travel.Ride(Centro).success);
+            sim.travel.Relocate("praca_centro");
+            Assert.Greater(sim.travel.CellsTo("school_public"), TravelSystem.WalkCells, "too far to simply walk");
             double money = sim.PlayerMoney;
             double fare = sim.travel.Fare;
             long start = sim.Now;
             Assert.Less(GameCalendar.MinuteOfDay(start), EducationSystem.ClassEnd - 120, "class is still ahead");
 
-            // Until noon: the child must be back in the poor district for school, by bus.
+            // Until noon: the child must be back in Riverside for school, by bus.
             sim.routine.RunUntil(sim.Today * GameCalendar.MinutesPerDay + 12 * 60);
-            Assert.AreEqual(Poor, sim.travel.District, "school is in the poor district");
+            Assert.AreEqual(Poor, sim.travel.Sector, "school is in Riverside");
             Assert.AreEqual("school_public", sim.state.meta.locationPlaceId);
             Assert.AreEqual("school_public", sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
             Assert.LessOrEqual(sim.PlayerMoney, money - fare + 0.001, "the trip back was paid");
@@ -685,7 +798,7 @@ namespace OpwnWorld.Tests
             // After the rest of the day the avatar is home, in the same district.
             TestSupport.ResolvePending(sim);
             Skip(sim, SkipKind.NextDay);
-            Assert.AreEqual(Poor, sim.travel.District);
+            Assert.AreEqual(Poor, sim.travel.Sector);
             if (!sim.events.HasPending) Assert.AreEqual(sim.housing.PlayerHome, sim.state.meta.locationPlaceId);
         }
 
@@ -704,7 +817,7 @@ namespace OpwnWorld.Tests
             Assert.IsFalse(p.education.InCourse);
             LiveToMondayMorning(sim);
             sim.economy.Transfer(sim.state.economy.worldAccountId, p.accountId, 200, "teste");
-            Assert.AreEqual(Poor, sim.travel.District, "nights are spent at home");
+            Assert.AreEqual(Poor, sim.travel.Sector, "nights are spent at home");
             Assert.AreEqual(sim.housing.PlayerHome, sim.state.meta.locationPlaceId);
 
             double total = sim.economy.TotalMoney();
@@ -714,7 +827,7 @@ namespace OpwnWorld.Tests
             // Mid-morning: at work, downtown, after a paid trip that took time.
             sim.routine.RunUntil(day * GameCalendar.MinutesPerDay + 10 * 60);
             TestSupport.ResolvePending(sim);
-            Assert.AreEqual(Centro, sim.travel.District, "the shift is downtown");
+            Assert.AreEqual(Centro, sim.travel.Sector, "the shift is downtown");
             Assert.AreEqual("loja_centro", sim.state.meta.locationPlaceId);
             Assert.AreEqual("loja_centro", sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
             Assert.Greater(p.job.minutesToday, 0, "the shift is being worked");
@@ -723,7 +836,7 @@ namespace OpwnWorld.Tests
             sim.routine.RunUntil(day * GameCalendar.MinutesPerDay + 20 * 60);
             TestSupport.ResolvePending(sim);
             Assert.AreEqual(day, sim.Today);
-            Assert.AreEqual(Poor, sim.travel.District, "free time is spent around home");
+            Assert.AreEqual(Poor, sim.travel.Sector, "free time is spent around home");
             Assert.AreEqual(sim.housing.PlayerHome, sim.state.meta.locationPlaceId);
 
             foreach (var txn in sim.AccountOf(p).statement) if (txn.day == day && txn.memo == "Ônibus") rides++;
@@ -734,7 +847,7 @@ namespace OpwnWorld.Tests
             Skip(sim, SkipKind.Week);
             TestSupport.ResolvePending(sim);
             Assert.IsNotNull(p.job, "still employed after a week of commuting");
-            Assert.AreEqual(Poor, sim.travel.District);
+            Assert.AreEqual(Poor, sim.travel.Sector);
         }
 
         static void LiveToMondayMorning(Simulation sim)
@@ -752,12 +865,12 @@ namespace OpwnWorld.Tests
             var account = sim.AccountOf(sim.Player);
             // Stranded downtown without a cent.
             sim.travel.Relocate("praca_centro");
-            Assert.AreEqual(Centro, sim.travel.District);
+            Assert.AreEqual(Centro, sim.travel.Sector);
             if (account.balance > 0) sim.economy.Transfer(account.id, sim.state.economy.worldAccountId, account.balance, "teste");
             double total = sim.economy.TotalMoney();
             long start = sim.Now;
             sim.routine.RunUntil(sim.Today * GameCalendar.MinutesPerDay + 12 * 60);
-            Assert.AreEqual(Poor, sim.travel.District, "nobody is left behind in another district");
+            Assert.AreEqual(Poor, sim.travel.Sector, "nobody is left behind across town");
             Assert.GreaterOrEqual(sim.PlayerMoney, -0.001);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01);
             Assert.Greater(sim.Now, start);

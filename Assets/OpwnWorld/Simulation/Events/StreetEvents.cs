@@ -156,7 +156,9 @@ namespace OpwnWorld.Sim
                 if (def.choices.Count == 0 || !Conditions.Check(sim, def.conditions)) continue;
                 pool.Add(def);
             }
-            int count = MinPerDay + (int)(next() * (MaxPerDay - MinPerDay + 1));
+            // A city of several neighbourhoods has something going on in each of them.
+            int count = (MinPerDay + (int)(next() * (MaxPerDay - MinPerDay + 1))) * Math.Max(1, layout.sectors.Count);
+            if (count > 28) count = 28;
             for (int i = 0; i < count && pool.Count > 0; i++)
             {
                 float total = 0;

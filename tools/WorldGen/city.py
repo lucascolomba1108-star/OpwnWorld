@@ -1,0 +1,719 @@
+#!/usr/bin/env python3
+"""The whole city as ONE walkable map. Usage: city.py world.json places.json
+
+The hand-made neighbourhoods (districts.py) are set side by side on one canvas and joined by avenues; their streets
+are extended until they meet the avenues. The land left between them is filled with rows of houses and shops, and
+three new areas are laid out procedurally: the industrial zone, the gang neighbourhood and the outskirts (bus
+terminal, prison, airport). Places created here are written to places.json flagged "generated"."""
+import json, sys, collections
+import districts as DS
+from districts import *
+
+CITY_ID, CITY_NAME = "cidade", "Northvale"
+A = 10                      # corridor between neighbourhoods: 2 sidewalk + 6 avenue + 2 sidewalk
+CW, CD = 200, 170           # size of a neighbourhood
+COLS = (A, A + CW + A, A + 2 * (CW + A))
+ROWS = (A, A + CD + A, A + 2 * (CD + A), A + 3 * (CD + A))      # the last row is the outskirts
+OUT_D = 70
+W, D = COLS[2] + CW + A, ROWS[3] + OUT_D + A
+
+GEN = []                    # places created by this run
+
+def gen_place(pid, name, ptype, sector, **extra):
+    p = {"id": pid, "name": name, "type": ptype, "district": sector, "generated": True}
+    p.update(extra)
+    places[pid] = p
+    GEN.append(p)
+    return pid
+
+# ------------------------------------------------------------------ composing
+def merge(city, sub, ox, oz):
+    """Copies a neighbourhood built on its own grid onto the city canvas. Returns its roads (canvas coordinates)."""
+    def moved(r):
+        r = dict(r); r["x"] += ox; r["z"] += oz
+        return r
+    city.ground += [moved(z) for z in sub.ground]
+    city.late += [moved(z) for z in sub.late]
+    city.cross += [moved(z) for z in sub.cross]
+    roads = [moved(r) for r in sub.roads]
+    city.roads += roads
+    city.walks |= {(x + ox, z + oz) for (x, z) in sub.walks}
+    city.buildings += [moved(b) for b in sub.buildings]
+    city.areas += [moved(a) for a in sub.areas]
+    city.props += [moved(p) for p in sub.props]
+    return roads
+
+def road_cells(city, skip=None):
+    cells = set()
+    for r in city.roads:
+        if r is skip: continue
+        for i in range(r["x"], r["x"] + r["w"]):
+            for j in range(r["z"], r["z"] + r["d"]): cells.add((i, j))
+    return cells
+
+def extend(city, roads, rect, stop=None, reach=8, limit=140):
+    """Streets of a neighbourhood that end at (or near) its border go on until they meet an avenue (`stop` cells),
+    or any other street when no avenues are given."""
+    ox, oz, w, d = rect
+    for r in roads:
+        horiz = r["w"] >= r["d"]
+        others = stop if stop is not None else road_cells(city, skip=r)
+        ends = []
+        if horiz:
+            if r["x"] - ox <= reach: ends.append(-1)
+            if ox + w - (r["x"] + r["w"]) <= reach: ends.append(1)
+        else:
+            if r["z"] - oz <= reach: ends.append(-1)
+            if oz + d - (r["z"] + r["d"]) <= reach: ends.append(1)
+        for sign in ends:
+            n = 0
+            while n < limit:
+                if horiz:
+                    c = r["x"] - 1 - n if sign < 0 else r["x"] + r["w"] + n
+                    if not 0 <= c < city.w or (c, r["z"]) in others: break
+                else:
+                    c = r["z"] - 1 - n if sign < 0 else r["z"] + r["d"] + n
+                    if not 0 <= c < city.d or (r["x"], c) in others: break
+                n += 1
+            if n == 0 or n >= limit: continue
+            if horiz:
+                x0 = r["x"] - n if sign < 0 else r["x"] + r["w"]
+                city.walk(x0, r["z"] - 2, n, 2); city.walk(x0, r["z"] + r["d"], n, 2)
+                # where the street cuts the avenue's sidewalk people cross on a zebra
+                city.zebra(x0 if sign < 0 else x0 + n - 2, r["z"], 2, r["d"])
+                if sign < 0: r["x"] -= n
+                r["w"] += n
+            else:
+                z0 = r["z"] - n if sign < 0 else r["z"] + r["d"]
+                city.walk(r["x"] - 2, z0, 2, n); city.walk(r["x"] + r["w"], z0, 2, n)
+                city.zebra(r["x"], z0 if sign < 0 else z0 + n - 2, r["w"], 2)
+                if sign < 0: r["z"] -= n
+                r["d"] += n
+
+def clear_props_on_roads(city):
+    cells = road_cells(city)
+    for c in city.cross:
+        for i in range(c["x"], c["x"] + c["w"]):
+            for j in range(c["z"], c["z"] + c["d"]): cells.add((i, j))
+    city.props = [p for p in city.props if p["type"] == "car" or (int(p["x"]), int(p["z"])) not in cells]
+
+# ------------------------------------------------------------------ what each social class builds
+# tier: comfort of the furniture; sizes: house footprints; arch: facade family drawn by the 3D builder;
+# ground: what the lots are made of; green: how many trees; cars: parked cars per block; extras: pools, hedges...
+def _st(**kw): return kw
+STYLE = {
+    "pobre": _st(tier=0, sizes=((11, 9), (12, 9), (10, 10)), arch="humble", kw=dict(roofType="gable", height=2.7, trim="#FFF6E8"), floors=(1, 1),
+                 walls=("#F2D9B8", "#BFD8E6", "#D8E6C3", "#F3C9C0", "#F4E3A3", "#D9CBE8", "#F0D2A8"), roofs=("#C96A4A", "#5E7F99", "#6E8F5E", "#B5654A", "#8C6B4F"),
+                 floor=("#D8B894", "#D9C7A8", "#D6CDB5"), rent=(150, 195), comfort=(0.18, 0.3), ground="yard", green=0.25, cars=0.25,
+                 streets=("Rua da Ponte", "Rua do Moinho", "Travessa Norte", "Rua Nova", "Rua do Rio", "Rua das Flores")),
+    "gangue": _st(tier=0, sizes=((10, 9), (11, 9), (10, 10)), arch="rundown", kw=dict(roofType="flat", height=2.6, trim="#C8C0B4"), floors=(1, 2),
+                  walls=("#B9B2A6", "#A9B4B8", "#C7B29A", "#9FA89A", "#BFA6A0", "#C9C3B6", "#8E9AA6"), roofs=("#5A5550", "#6B5A4E", "#4E5A5E", "#7A6654"),
+                  floor=("#B8A78E", "#A99C88", "#BDB09A"), rent=(100, 140), comfort=(0.05, 0.16), ground="dirt", green=0.08, cars=0.35,
+                  streets=("Rua do Cais", "Beco do Ferro", "Rua Baixa", "Travessa do Porto", "Rua da Maré")),
+    "velha": _st(tier=0, sizes=((11, 10), (12, 10), (11, 9)), arch="townhouse", kw=dict(roofType="gable", height=3.0, trim="#F3E9D2"), floors=(1, 2),
+                 walls=("#D9B48A", "#C9A07A", "#E3C9A0", "#B9886A", "#D8C3A8", "#C2A890"), roofs=("#8A4A32", "#7A3E2E", "#6B4A3A", "#9A5A3E"),
+                 floor=("#B8946E", "#C4A27C"), rent=(210, 290), comfort=(0.3, 0.42), ground="yard", green=0.2, cars=0.3,
+                 streets=("Rua do Mercado", "Rua da Matriz", "Largo Velho", "Rua dos Ofícios", "Travessa do Sino")),
+    "medio": _st(tier=1, sizes=((13, 11), (15, 11), (14, 12)), arch="", kw=dict(roofType="gable", height=2.9, trim="#FFFFFF"), floors=(1, 2),
+                 walls=("#F6EBD9", "#DCE8F0", "#F3E0C9", "#EFE3CF", "#D9E6DA", "#F1D9CF", "#DDE3F0"), roofs=("#8C4B3A", "#46576B", "#7E5A3B", "#3F6B57", "#8A4B45"),
+                 floor=("#C9A27A", "#C9A982", "#BF9C77"), rent=(350, 430), comfort=(0.48, 0.6), ground="yard", green=0.4, cars=0.4,
+                 streets=("Alameda Oak", "Alameda Pine", "Alameda Linden", "Alameda Maple", "Alameda Cedar", "Alameda Birch")),
+    "lago": _st(tier=1, sizes=((14, 12), (15, 11), (13, 12)), arch="cottage", kw=dict(roofType="gable", height=3.0, trim="#F7F4EC"), floors=(1, 2),
+                walls=("#E7EEF0", "#DCE9E2", "#F2EAD8", "#E9DFD0", "#D5E3EA", "#EDE6DA"), roofs=("#3E5F6E", "#4A6B5A", "#5A5F6B", "#6E5A4A"),
+                floor=("#CDB08A", "#C4A882"), rent=(460, 580), comfort=(0.6, 0.72), ground="lawn", green=0.5, cars=0.4,
+                streets=("Alameda do Lago", "Rua das Garças", "Alameda das Águas", "Rua do Píer", "Alameda dos Salgueiros")),
+    "nobre": _st(tier=2, sizes=((17, 13), (16, 13), (18, 14)), arch="villa", kw=dict(roofType="gable", height=3.2, trim="#FFFFFF"), floors=(2, 2),
+                 walls=("#F7F3EA", "#F2ECE0", "#E9E4EC", "#EDEBE6", "#E8E2D6", "#F1EEE8"), roofs=("#4A4F57", "#3F4A45", "#5A4A5E", "#6B5B4B", "#3D4652"),
+                 floor=("#C8A77E", "#C3A27C"), rent=(1500, 1800), comfort=(0.9, 1.0), ground="lawn", green=0.55, cars=0.5, pools=0.5, hedges=True,
+                 streets=("Avenida Golden", "Alameda dos Jardins", "Alameda das Palmeiras", "Rua do Mirante", "Alameda Imperial")),
+    "colina": _st(tier=2, sizes=((18, 13), (17, 14), (16, 13)), arch="modern", kw=dict(roofType="flat", height=3.3, trim="#2E2E2E"), floors=(2, 3),
+                  walls=("#FAFAF7", "#ECEEF0", "#E6E1D8", "#DADFE2", "#F3F1EC"), roofs=("#2F3438", "#3A3F44", "#4A4640"),
+                  floor=("#BFA98A", "#C9B79A"), rent=(1600, 2100), comfort=(0.92, 1.0), ground="lawn", green=0.45, cars=0.5, pools=0.7, hedges=True,
+                  streets=("Rua do Horizonte", "Alameda do Alto", "Rua das Nuvens", "Alameda Panorama")),
+    "comercial": _st(tier=1, sizes=((12, 11), (13, 12)), arch="apartment", kw=dict(roofType="flat", height=3.0), floors=(5, 10), block=True,
+                     walls=("#E8E1D8", "#E4DCCF", "#D5DEE6", "#E9E6E0", "#DDD6CC"), roofs=("#6F6A66", "#7A6A5C", "#55606E", "#4C5560"),
+                     floor=("#CDBBA3", "#C8B79E"), rent=(240, 330), comfort=(0.36, 0.5), ground="path", green=0.12, cars=0.5,
+                     streets=("Edifício Metro", "Edifício Plaza", "Edifício Lincoln", "Edifício Horizon", "Edifício Union", "Edifício Atlas", "Edifício Mercury")),
+    "industrial": _st(tier=0, sizes=((11, 9), (12, 9)), arch="humble", kw=dict(roofType="flat", height=2.8, trim="#E6E0D4"), floors=(1, 1),
+                      walls=("#D6CFC2", "#C4CBD0", "#D9C9B0"), roofs=("#6A6560", "#59636B", "#7B6A58"), floor=("#C2B299", "#B9AD98"),
+                      rent=(130, 170), comfort=(0.14, 0.22), ground="dirt", green=0.12, cars=0.3, streets=("Rua da Fundição", "Rua dos Operários", "Rua do Trilho")),
+    "arredores": _st(tier=0, sizes=((11, 9), (12, 10)), arch="", kw=dict(roofType="gable", height=2.8, trim="#FFFFFF"), floors=(1, 1),
+                     walls=("#EFE6D2", "#DDE6D2", "#E9D9C4"), roofs=("#8C5A3C", "#5F7352", "#70606A"), floor=("#CDB893", "#C4AE8C"),
+                     rent=(140, 185), comfort=(0.2, 0.3), ground="yard", green=0.45, cars=0.25, streets=("Estrada do Campo", "Rua da Estação")),
+}
+COLOR_WORDS = ("bege", "azul", "verde", "rosa", "amarela", "lilás", "creme", "clara", "cinza", "branca", "laranja", "marrom")
+BRANDS = ("Aurora", "Bluebird", "Cedar", "Delta", "Echo", "Falcon", "Garnet", "Harbor", "Iris", "Juniper", "Kestrel", "Lotus", "Meridian", "Nova", "Olive", "Pearl",
+          "Quartz", "Raven", "Sage", "Terra", "Umber", "Vista", "Willow", "Zenith", "Amber", "Breeze", "Comet", "Dune", "Ember", "Fern", "Glacier", "Halo", "Indigo",
+          "Jade", "Koi", "Lumen", "Mosaic", "Nimbus", "Onyx", "Prism", "Quill", "Ridge", "Solstice", "Tide", "Unity", "Velvet", "Wren", "Yarrow", "Atlas", "Beacon",
+          "Cobalt", "Drift", "Elm", "Flint", "Grove", "Hearth", "Ivy", "Jasper", "Kite", "Lark", "Mint", "North", "Orbit", "Pine", "Reef", "Stone", "Thistle", "Vale")
+# type -> (name prefix, footprint, facade args)
+KIND = {
+    "bakery": ("Padaria", (10, 9)), "pharmacy": ("Farmácia", (10, 9)), "supermarket": ("Supermercado", (16, 11)), "convenience": ("Mercadinho", (11, 9)),
+    "bar": ("Bar", (11, 9)), "cafe": ("Café", (10, 9)), "restaurant": ("Restaurante", (12, 10)), "pizzeria": ("Pizzaria", (12, 10)), "ice_cream": ("Sorveteria", (9, 8)),
+    "gym": ("Academia", (13, 10)), "barber": ("Barbearia", (9, 8)), "salon": ("Salão", (10, 9)), "laundromat": ("Lavanderia", (9, 8)), "shop": ("Loja", (11, 9)),
+    "clothing_store": ("Boutique", (11, 9)), "bookstore": ("Livraria", (11, 9)), "hardware": ("Ferragens", (11, 9)), "pet_shop": ("Pet shop", (10, 9)),
+    "butcher": ("Açougue", (9, 8)), "greengrocer": ("Hortifruti", (9, 8)), "stationery": ("Papelaria", (10, 8)), "electronics_store": ("Eletrônicos", (12, 9)),
+    "toy_store": ("Brinquedos", (11, 9)), "furniture_store": ("Móveis", (14, 10)), "vet": ("Veterinária", (11, 9)), "health_post": ("Posto de saúde", (12, 10)),
+    "clinic": ("Clínica", (13, 11)), "bank": ("Banco", (13, 10)), "tech": ("Estúdio de software", (13, 11)), "coworking": ("Coworking", (13, 11)),
+    "office_law": ("Advocacia", (12, 10)), "accounting": ("Contabilidade", (12, 10)), "agency": ("Agência", (12, 10)), "realestate": ("Imobiliária", (11, 9)),
+    "newsroom": ("Jornal", (13, 11)), "hotel": ("Hotel", (15, 12)), "gas_station": ("Posto", (11, 8)), "internet_cafe": ("Cyber café", (11, 9)),
+    "garage": ("Oficina", (13, 10)), "spa": ("Spa", (13, 10)), "community_center": ("Centro comunitário", (13, 10)), "daycare": ("Creche", (12, 10)),
+    "library": ("Biblioteca", (14, 11)), "museum": ("Galeria", (14, 11)), "police": ("Posto policial", (12, 10)), "fire_station": ("Bombeiros", (14, 11)),
+    "post_office": ("Correio", (11, 9)), "nightclub": ("Clube", (14, 11)), "pawn_shop": ("Penhores", (10, 9)), "warehouse": ("Armazém", (20, 14)),
+    "factory": ("Fábrica", (22, 15)), "scrapyard": ("Ferro-velho", (14, 11)),
+}
+OFFICE = {"tech", "coworking", "office_law", "accounting", "agency", "newsroom", "bank", "hotel", "clinic"}
+SHOP_COLORS = (("#F6E2C0", "#B5743E"), ("#E3F2E6", "#3E9C6A"), ("#DDE6F0", "#3B5B8C"), ("#F5DCDC", "#A33B3B"), ("#E9F3D6", "#6E9E3A"), ("#FFD1A6", "#D9534F"),
+               ("#E3D0F2", "#8667A8"), ("#F7F3EA", "#3FA7A0"), ("#E7C9A9", "#7A4A2E"), ("#D7ECF5", "#4A9CC2"), ("#F4EFE4", "#3E4A3D"), ("#EFE3CF", "#C58A2A"))
+# what a neighbourhood of each class has besides houses (in order of importance)
+MIX = {
+    "pobre": "convenience bakery bar pharmacy barber laundromat butcher greengrocer restaurant shop gym internet_cafe garage hardware ice_cream pizzeria "
+             "health_post community_center daycare pet_shop stationery bar convenience police".split(),
+    "gangue": "bar convenience pawn_shop internet_cafe garage barber restaurant shop laundromat bar gym pizzeria hardware pharmacy".split(),
+    "velha": "bakery cafe restaurant bar bookstore pharmacy shop clothing_store barber salon stationery hardware museum library post_office pizzeria "
+             "greengrocer butcher convenience ice_cream toy_store bank community_center gym".split(),
+    "medio": "supermarket bakery cafe pizzeria restaurant bar pharmacy gym salon barber pet_shop vet bookstore stationery hardware clothing_store ice_cream bank "
+             "clinic laundromat toy_store electronics_store coworking daycare police fire_station".split(),
+    "lago": "cafe restaurant bakery supermarket pharmacy gym spa salon bookstore pet_shop vet ice_cream clothing_store bar pizzeria clinic bank library".split(),
+    "nobre": "restaurant cafe spa gym clothing_store salon bookstore pharmacy vet bank agency furniture_store hotel clinic museum restaurant cafe bakery "
+             "electronics_store toy_store".split(),
+    "colina": "restaurant cafe spa clothing_store gym bakery pharmacy bank museum salon vet agency hotel".split(),
+    "comercial": "tech office_law accounting agency newsroom realestate coworking bank hotel restaurant cafe bar nightclub clothing_store electronics_store "
+                 "bookstore pharmacy convenience gym clinic restaurant cafe tech coworking shop pizzeria supermarket bakery police".split(),
+    "industrial": "warehouse factory garage restaurant bar convenience hardware warehouse gas_station".split(),
+    "arredores": "gas_station restaurant hotel convenience".split(),
+}
+COUNT = collections.Counter()
+BRAND_AT = [0]
+
+BRAND_TAILS = ("Lane", "Corner", "House", "Point", "Yard", "Bay", "Hill", "Square", "Row", "Garden", "Bridge", "Harbor", "Field", "Court", "Park")
+
+def brand():
+    """A name no other establishment has: single words first, then two-word names."""
+    BRAND_AT[0] += 1
+    n = BRAND_AT[0] - 1
+    word = BRANDS[(n * 37) % len(BRANDS)]
+    if n < len(BRANDS): return word
+    return word + " " + BRAND_TAILS[(n // len(BRANDS) - 1 + n * 7) % len(BRAND_TAILS)]
+
+def shop_item(sector, ptype):
+    """A new establishment of the given kind, dressed for the neighbourhood's class."""
+    prefix, (w, d) = KIND[ptype]
+    COUNT[sector + ptype] += 1
+    st = STYLE[sector]
+    b = brand()
+    pid = gen_place("g_%s_%s_%d" % (sector, ptype, COUNT[sector + ptype]), prefix + " " + b, ptype, sector)
+    n = BRAND_AT[0]
+    wall, roof = SHOP_COLORS[n % len(SHOP_COLORS)]
+    kw = dict(height=3.3, wall=wall, roof=roof, floor="#D9CDB8", sign=b, roofType="flat")
+    if sector in ("gangue", "industrial"): kw.update(wall=st["walls"][n % len(st["walls"])], roof=st["roofs"][n % len(st["roofs"])], trim="#BDB6AA")
+    if sector in ("nobre", "colina", "lago"): kw.update(wall=("#F4EFE4", "#EDEBE6", "#2E2B2A", "#F1EEE8")[n % 4], roof=("#3E4A3D", "#B08D57", "#B23A3A", "#4A4F57")[n % 4], trim="#C9A45C", height=3.6)
+    if sector == "velha": kw.update(wall=st["walls"][n % len(st["walls"])], roof=st["roofs"][n % len(st["roofs"])], roofType="gable", trim="#F3E9D2")
+    if ptype in OFFICE or sector == "comercial":
+        tall = sector == "comercial"
+        kw.update(style="office" if ptype in OFFICE else "", floors=(3 + n % 7) if tall and ptype in OFFICE else (2 + n % 2) if ptype in OFFICE else 1)
+        if ptype == "hotel": kw.update(style="tower" if tall else "apartment", floors=8 + n % 6 if tall else 4)
+    if ptype in ("factory", "warehouse"): kw.update(height=5.0, style="office")
+    if ptype in ("supermarket", "garage", "factory", "warehouse", "hotel", "bank", "clinic", "nightclub", "fire_station"): return Q(pid, w, d, dw=2, **kw)
+    return Q(pid, w, d, **kw)
+
+def occupied(city):
+    """Cells already taken by anything painted or built."""
+    cells = road_cells(city) | set(city.walks)
+    for group in (city.ground, city.cross, city.late, city.buildings, city.areas):
+        for r in group:
+            for i in range(r["x"], r["x"] + r["w"]):
+                for j in range(r["z"], r["z"] + r["d"]): cells.add((i, j))
+    return cells
+
+def free_rects(city, x0, z0, x1, z1, min_w=9, min_d=9):
+    """Empty land inside a region, as rectangles."""
+    taken = occupied(city)
+    used, rects = set(), []
+    for j in range(z0, z1):
+        for i in range(x0, x1):
+            if (i, j) in taken or (i, j) in used: continue
+            w = 1
+            while i + w < x1 and (i + w, j) not in taken and (i + w, j) not in used: w += 1
+            d = 1
+            while j + d < z1 and all((i + k, j + d) not in taken and (i + k, j + d) not in used for k in range(w)): d += 1
+            for a in range(w):
+                for c in range(d): used.add((i + a, j + c))
+            if w >= min_w and d >= min_d: rects.append((i, j, w, d))
+    return rects
+
+def street_sides(city, x, z, w, d):
+    """How much of each side of a block runs along a sidewalk."""
+    s = {}
+    s["S"] = sum(1 for i in range(x, x + w) if (i, z - 1) in city.walks) / w
+    s["N"] = sum(1 for i in range(x, x + w) if (i, z + d) in city.walks) / w
+    s["W"] = sum(1 for j in range(z, z + d) if (x - 1, j) in city.walks) / d
+    s["E"] = sum(1 for j in range(z, z + d) if (x + w, j) in city.walks) / d
+    return s
+
+def new_home(city, sector, x, z, w, d, door):
+    st = STYLE[sector]
+    COUNT[sector] += 1
+    n = COUNT[sector]
+    wi = int(h01(x, z, 3) * len(st["walls"])) % len(st["walls"])
+    wall = st["walls"][wi]
+    roof = st["roofs"][int(h01(x, z, 5) * len(st["roofs"])) % len(st["roofs"])]
+    floor = st["floor"][n % len(st["floor"])]
+    street = st["streets"][(z // 28 + x // 44) % len(st["streets"])]
+    block = st.get("block", False)
+    rentable = n % 3 == 0 or (block and n % 3 == 1)
+    family = not rentable and h01(x, z, 9) < 0.7
+    rent = round(st["rent"][0] + (st["rent"][1] - st["rent"][0]) * h01(x, z, 11))
+    comfort = round(st["comfort"][0] + (st["comfort"][1] - st["comfort"][0]) * h01(x, z, 11), 2)
+    kw = dict(st["kw"])
+    f0, f1 = st["floors"]
+    floors = f0 + int(h01(x, z, 13) * (f1 - f0 + 1)) % (f1 - f0 + 1)
+    if floors > 1: kw["floors"] = floors
+    number = 10 + n * 2
+    if block:
+        kw["style"] = "tower" if floors >= 8 else "apartment"
+        name = ("Apartamento para alugar, " if rentable else "Apartamento, ") + street + " " + str(number)
+    else:
+        if st["arch"]: kw["style"] = st["arch"]
+        big = "Mansão" if st["tier"] >= 2 else "Sobrado" if floors > 1 else "Casa"
+        name = big + (" para alugar, " if rentable else ", ") + street + " " + str(number)
+    pid = gen_place("g_%s_casa_%d" % (sector, n), name, "home", sector, rent=rent, comfort=comfort, **({"rentable": True} if rentable else {}))
+    return home(city, pid, x, z, w, d, st["tier"], family=family, player_bed=rentable, kids=family and h01(x, z, 15) < 0.6, door=door,
+                dw=2 if st["tier"] >= 2 else 1, wall=wall, roof=roof, floor=floor, **kw)
+
+def put(city, sector, item, x, z, w, d, door):
+    """Builds one queued establishment on its lot."""
+    kw = dict(item.get("kw", {}))
+    places[item["pid"]]["district"] = sector      # companies that used to be "elsewhere in town" now have an address
+    return shop(city, item["pid"], x, z, w, d, door=door, dw=item.get("dw", 1), **kw)
+
+def dress_lot(city, sector, bx, bz, bw, bd, door, lot):
+    """What stands around a house says who lives there: pool and hedges uptown, a car in front, bare yards downhill."""
+    st = STYLE[sector]
+    lx, lz, lw, ld = lot
+    h = h01(bx, bz, 31)
+    if st.get("pools") and h < st["pools"]:
+        # the pool goes behind the house, where the lot has room
+        if door in "SN" and ld - bd >= 6:
+            pz = bz + bd + 1 if door == "S" else lz + 1
+            if pz + 3 <= lz + ld and pz >= lz: city.zone("pool", bx + 2, pz, min(5, bw - 4), 3)
+        elif door in "WE" and lw - bd >= 6:
+            px = bx + bw + 1 if door == "W" else lx + 1
+            if px + 3 <= lx + lw and px >= lx: city.zone("pool", px, bz + 2, 3, min(5, bd - 4))
+    if st.get("hedges"):
+        for k in range(0, (lw if door in "SN" else ld), 2):
+            if door == "S": city.prop("hedge", lx + k + 0.5, lz + ld - 0.5)
+            elif door == "N": city.prop("hedge", lx + k + 0.5, lz + 0.5)
+            elif door == "W": city.prop("hedge", lx + lw - 0.5, lz + k + 0.5)
+            else: city.prop("hedge", lx + 0.5, lz + k + 0.5)
+
+def lot_row(city, sector, x0, z0, length, depth, door, queue, homes=True):
+    """One row of lots along a street. (x0, z0) is the corner of the strip; `length` runs along the street."""
+    t = 1
+    gap = 3 if STYLE[sector]["tier"] >= 2 else 2
+    while t < length - 8:
+        room = length - 1 - t
+        item = next((q for q in queue if q["w"] <= room and q["d"] <= depth - 2), None)
+        if item is not None:
+            queue.remove(item)
+            w, d = item["w"], item["d"]
+        elif homes:
+            sizes = STYLE[sector]["sizes"]
+            fits = [sz for sz in sizes if sz[0] <= room and sz[1] <= depth - 2]
+            if not fits: break
+            w, d = fits[int(h01(x0 + t, z0, 21) * len(fits)) % len(fits)]
+        else: break
+        # the building stands one cell back from the sidewalk; the rest of the lot is its yard
+        if door == "S": bx, bz, bw, bd, lot = x0 + t, z0 + 1, w, d, (x0 + t - 1, z0, w + 2, depth)
+        elif door == "N": bx, bz, bw, bd, lot = x0 + t, z0 + depth - 1 - d, w, d, (x0 + t - 1, z0, w + 2, depth)
+        elif door == "W": bx, bz, bw, bd, lot = x0 + 1, z0 + t, d, w, (x0, z0 + t - 1, depth, w + 2)
+        else: bx, bz, bw, bd, lot = x0 + depth - 1 - d, z0 + t, d, w, (x0, z0 + t - 1, depth, w + 2)
+        if item is not None: put(city, sector, item, bx, bz, bw, bd, door)
+        else:
+            new_home(city, sector, bx, bz, bw, bd, door)
+            dress_lot(city, sector, bx, bz, bw, bd, door, lot)
+        t += w + (gap if item is None else 3)
+
+def fill(city, sector, x0, z0, x1, z1, queue=None, homes=True, row_depth=None, double=True):
+    """Fills the empty land of a region with rows of lots facing its streets; `queue` holds what must be built first."""
+    queue = queue if queue is not None else []
+    st = STYLE[sector]
+    need = max(s[1] for s in st["sizes"]) + 3
+    row_depth = row_depth or need
+    for (x, z, w, d) in free_rects(city, x0, z0, x1, z1):
+        sides = street_sides(city, x, z, w, d)
+        city.zone(st["ground"], x, z, w, d)
+        horiz = [s for s in "SN" if sides[s] >= 0.6]
+        vert = [s for s in "WE" if sides[s] >= 0.6]
+        if horiz and (w >= d or not vert):
+            if double and len(horiz) == 2 and d >= 2 * (need - 1):
+                half = min(row_depth, d // 2)
+                lot_row(city, sector, x, z, w, half, "S", queue, homes)
+                lot_row(city, sector, x, z + d - half, w, half, "N", queue, homes)
+            else:
+                door = horiz[0] if len(horiz) == 1 else ("S" if sides["S"] >= sides["N"] else "N")
+                dep = min(d, row_depth + 6)
+                lot_row(city, sector, x, z if door == "S" else z + d - dep, w, dep, door, queue, homes)
+        elif vert:
+            if double and len(vert) == 2 and w >= 2 * (need - 1):
+                half = min(row_depth, w // 2)
+                lot_row(city, sector, x, z, d, half, "W", queue, homes)
+                lot_row(city, sector, x + w - half, z, d, half, "E", queue, homes)
+            else:
+                door = vert[0] if len(vert) == 1 else ("W" if sides["W"] >= sides["E"] else "E")
+                dep = min(w, row_depth + 6)
+                lot_row(city, sector, x if door == "W" else x + w - dep, z, d, dep, door, queue, homes)
+    return queue
+
+def Q(pid, w, d, **kw):
+    item = {"pid": pid, "w": w, "d": d}
+    if "dw" in kw: item["dw"] = kw.pop("dw")
+    item["kw"] = kw
+    return item
+
+def greenery(city, x0, z0, x1, z1, seed, kinds=("tree", "bush", "tree", "flower"), chance=0.5, step=5):
+    trees(city, x0, z0, x1, z1, step=step, kinds=kinds, chance=chance, seed=seed)
+
+def street_lamps(city, step=14):
+    """Lamps along the kerbs, at regular steps."""
+    roads = road_cells(city)
+    taken = set()
+    for b in city.buildings:
+        for i in range(b["x"] - 1, b["x"] + b["w"] + 1):
+            for j in range(b["z"] - 1, b["z"] + b["d"] + 1): taken.add((i, j))
+    for a in city.areas:
+        for i in range(a["x"], a["x"] + a["w"]):
+            for j in range(a["z"], a["z"] + a["d"]): taken.add((i, j))
+    for p in city.props: taken.add((int(p["x"]), int(p["z"])))
+    for (i, j) in sorted(city.walks):
+        if (i, j) in roads or (i, j) in taken: continue
+        if (i % step == 3 and (i, j - 1) in roads) or (j % step == 3 and (i - 1, j) in roads):
+            city.prop("lamp", i + 0.5, j + 0.5, solid=False)
+            taken.add((i, j))
+
+def parked_cars(city, x0, z0, x1, z1, share, seed):
+    """Cars standing by the kerb of the streets of a region (park_cars lines them up on one side)."""
+    for r in city.roads:
+        if r["w"] > 6 and r["d"] > 6: continue
+        horiz = r["w"] >= r["d"]
+        if (r["d"] if horiz else r["w"]) != 4: continue     # avenues stay clear
+        a0, a1 = (max(r["x"], x0), min(r["x"] + r["w"], x1)) if horiz else (max(r["z"], z0), min(r["z"] + r["d"], z1))
+        if horiz and not (z0 <= r["z"] < z1): continue
+        if not horiz and not (x0 <= r["x"] < x1): continue
+        for t in range(a0 + 9, a1 - 9, 11):
+            if h01(t, r["x"] + r["z"], seed) < share:
+                if horiz: city.prop("car", t + 0.5, r["z"] + 1.0, rot=90)
+                else: city.prop("car", r["x"] + 1.0, t + 0.5, rot=0)
+
+def crossings(city):
+    """Zebra crossings at every corner where two streets meet (the hand-made cores already have theirs)."""
+    have = {(c["x"], c["z"], c["w"], c["d"]) for c in city.cross}
+    hs = [r for r in city.roads if r["w"] >= r["d"]]
+    vs = [r for r in city.roads if r["w"] < r["d"]]
+    for h in hs:
+        for v in vs:
+            if not (h["x"] <= v["x"] and v["x"] + v["w"] <= h["x"] + h["w"] and v["z"] <= h["z"] and h["z"] + h["d"] <= v["z"] + v["d"]): continue
+            before = len(city.cross)
+            city.crossing(v["x"], h["z"], w=v["w"], d=h["d"])
+            fresh = [c for c in city.cross[before:] if (c["x"], c["z"], c["w"], c["d"]) not in have]
+            del city.cross[before:]
+            for c in fresh:
+                city.cross.append(c); have.add((c["x"], c["z"], c["w"], c["d"]))
+
+# ------------------------------------------------------------------ pieces of a neighbourhood
+def take(city, x0, z0, x1, z1, w, d, pick=0):
+    """A w x d piece of empty land next to a sidewalk inside a region (the pick-th that fits), or None."""
+    fits = []
+    for (x, z, rw, rd) in free_rects(city, x0, z0, x1, z1, min_w=w, min_d=d):
+        sides = street_sides(city, x, z, rw, rd)
+        if max(sides.values()) < 0.5: continue
+        fits.append((x, z, rw, rd))
+    if not fits: return None
+    x, z, rw, rd = fits[pick % len(fits)]
+    return x, z
+
+def park(city, sector, pid, name, region, w, d, pick=0, lake=False, playground=True, seed=1):
+    spot = take(city, *region, w, d, pick)
+    if spot is None: LOG.append(sector + ": no land for " + pid); return
+    x, z = spot
+    gen_place(pid, name, "park", sector)
+    city.area(pid, x, z, w, d)
+    city.zone("lawn", x, z, w, d)
+    city.zone("path", x, z + d // 2, w, 1); city.zone("path", x + w // 2, z, 1, d)
+    if lake: city.zone("water", x + w // 2 + 3, z + d // 2 + 3, w // 2 - 6, d // 2 - 6)
+    for k, (px, pz, r) in enumerate(((2.5, d // 2 + 1.5, 0), (w - 3.5, d // 2 - 0.5, 180), (w // 2 - 1.5, 2.5, 90), (w // 2 + 1.5, d - 3.5, 270))):
+        city.prop("bench", x + px, z + pz, rot=r, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
+    if playground: city.prop("playground", x + 4.5, z + 4.5, id="playground_" + pid, placeId=pid)
+    city.prop("picnic_table", x + w // 4 + 0.5, z + d - 4.5, id="picnic_" + pid, placeId=pid)
+    city.prop("litter_bin", x + w // 2 + 1.5, z + d // 2 + 1.5)
+    trees(city, x + 1, z + 1, x + w - 1, z + d - 1, step=4, kinds=("tree", "bush", "flower", "tree"), chance=0.55, seed=seed)
+
+def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
+    spot = take(city, *region, w, d, pick)
+    if spot is None: LOG.append(sector + ": no land for " + pid); return
+    x, z = spot
+    gen_place(pid, name, "plaza", sector)
+    city.area(pid, x, z, w, d)
+    city.zone("plaza", x, z, w, d)
+    for k, (px, pz, r) in enumerate(((1.5, 1.5, 0), (w - 2.5, 1.5, 0), (1.5, d - 2.5, 180), (w - 2.5, d - 2.5, 180))):
+        city.prop("bench", x + px, z + pz, rot=r, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
+    city.prop("fountain" if fountain else "sculpture", x + w // 2 + 0.5, z + d // 2 + 0.5, id="centro_" + pid, placeId=pid)
+    for (px, pz) in ((w // 2 - 2.5, 1.5), (w // 2 + 3.5, d - 2.5)): city.prop("planter", x + px, z + pz)
+    city.prop("litter_bin", x + 3.5, z + d // 2 + 0.5)
+
+def court(city, sector, pid, name, region, pick=0, w=16, d=12):
+    spot = take(city, *region, w, d, pick)
+    if spot is None: LOG.append(sector + ": no land for " + pid); return
+    x, z = spot
+    gen_place(pid, name, "sports_court", sector)
+    city.area(pid, x, z, w, d)
+    city.zone("court", x, z, w, d)
+    city.prop("hoop", x + 1.5, z + d // 2 + 0.5, rot=90, id="hoop_" + pid, placeId=pid)
+    city.prop("hoop", x + w - 1.5, z + d // 2 + 0.5, rot=270)
+
+def stop(city, sector, pid, name, region):
+    """A bus stop on the first long sidewalk of the region."""
+    x0, z0, x1, z1 = region
+    roads = road_cells(city)
+    taken = {(i, j) for a in city.areas for i in range(a["x"], a["x"] + a["w"]) for j in range(a["z"], a["z"] + a["d"])}
+    for z in range(z0 + 4, z1 - 4):
+        for x in range((x0 + x1) // 2 - 30, x1 - 6):
+            cells = [(x + i, z + j) for i in range(3) for j in range(2)]
+            if all(c in city.walks and c not in roads and c not in taken for c in cells) and all((x + i, z - 1) in roads for i in range(3)):
+                bus_stop(city, gen_place(pid, name, "bus_stop", sector), x, z)
+                return
+    LOG.append(sector + ": no sidewalk for " + pid)
+
+def streets(city, x0, z0, x1, z1, hs, vs, width=4, walk=2):
+    for z in hs: city.hstreet(z, x0 - 2, x1 + 2, walk, walk, width)
+    for x in vs: city.vstreet(x, z0 - 2, z1 + 2, walk, walk, width)
+
+def establishments(sector, n, skip=0):
+    return [shop_item(sector, t) for t in MIX[sector][skip:skip + n]]
+
+# ------------------------------------------------------------------ the neighbourhoods
+def classic(city, sector, make, ox, oz, avenues, spacing, extra):
+    """A hand-made core in the south-west corner of its neighbourhood, grown east and north with new blocks."""
+    sub = make()
+    roads = merge(city, sub, ox, oz)
+    cx1, cz1 = ox + sub.w, oz + sub.d
+    x1, z1 = ox + CW, oz + CD
+    sx, sz = spacing
+    vs = list(range(cx1 + sx - 6, x1 - 16, sx))
+    hs = list(range(cz1 + sz - 6, z1 - 16, sz))
+    width = 5 if STYLE[sector]["tier"] >= 2 else 4
+    streets(city, ox, oz, x1, z1, hs, vs, width=width)
+    extend(city, roads, (ox, oz, sub.w, sub.d), stop=avenues)
+    return sub, (ox, oz, x1, z1), (cx1, cz1)
+
+def grow(city, sector, region, core, n_shops, parks=(), plazas=(), courts=(), stops=(), seed=1):
+    """Fills what a neighbourhood has outside its hand-made core: squares, parks, courts, shops and houses."""
+    x0, z0, x1, z1 = region
+    cx1, cz1 = core
+    east = (cx1, z0, x1, z1)
+    north = (x0, cz1, x1, z1)
+    for k, (pid, name, w, d, where) in enumerate(parks):
+        park(city, sector, pid, name, east if where == "E" else north, w, d, pick=k + 1, lake=(sector in ("nobre", "lago") and k == 0), seed=seed + k)
+    for k, (pid, name, w, d, where) in enumerate(plazas):
+        plaza(city, sector, pid, name, east if where == "E" else north, w, d, pick=k + 2)
+    for k, (pid, name, where) in enumerate(courts):
+        court(city, sector, pid, name, east if where == "E" else north, pick=k + 3)
+    for (pid, name, where) in stops:
+        stop(city, sector, pid, name, east if where == "E" else north)
+    queue = establishments(sector, n_shops)
+    half = len(queue) // 2
+    left = fill(city, sector, cx1, z0, x1, cz1, queue[:half]) + queue[half:]
+    left = fill(city, sector, x0, cz1, x1, z1, left)
+    for q in left: LOG.append(sector + ": no lot for " + q["pid"])
+    st = STYLE[sector]
+    greenery(city, cx1, z0, x1, cz1, seed=seed * 7 + 1, chance=st["green"])
+    greenery(city, x0, cz1, x1, z1, seed=seed * 7 + 2, chance=st["green"])
+    parked_cars(city, cx1, z0, x1, z1, st["cars"], seed)
+    parked_cars(city, x0, cz1, cx1, z1, st["cars"], seed + 1)
+
+def fresh(city, sector, ox, oz, hs, vs, queue, n_shops, parks=(), plazas=(), courts=(), stops=(), seed=1, width=4, double=True, row_depth=None, homes=True):
+    """A neighbourhood with no hand-made core: a street grid, its squares and parks, then shops and houses."""
+    x1, z1 = ox + CW, oz + CD
+    streets(city, ox, oz, x1, z1, [oz + z for z in hs], [ox + x for x in vs], width=width)
+    region = (ox, oz, x1, z1)
+    for k, (pid, name, w, d) in enumerate(parks): park(city, sector, pid, name, region, w, d, pick=k * 3 + 1, lake=(sector in ("lago", "colina") and k == 0), seed=seed + k)
+    for k, (pid, name, w, d) in enumerate(plazas): plaza(city, sector, pid, name, region, w, d, pick=k * 2 + 4)
+    for k, (pid, name) in enumerate(courts): court(city, sector, pid, name, region, pick=k * 2 + 7)
+    for (pid, name) in stops: stop(city, sector, pid, name, region)
+    left = fill(city, sector, ox, oz, x1, z1, queue + establishments(sector, n_shops), homes=homes, double=double, row_depth=row_depth)
+    for q in left: LOG.append(sector + ": no lot for " + q["pid"])
+    st = STYLE[sector]
+    greenery(city, ox, oz, x1, z1, seed=seed * 7 + 3, chance=st["green"])
+    parked_cars(city, ox, oz, x1, z1, st["cars"], seed)
+
+def foundry_row(city, ox, oz):
+    """Foundry Row: factories, warehouses and the companies that used to be "somewhere else in town"."""
+    ind = dict(roofType="flat", trim="#D9D4C8")
+    queue = [
+        Q(gen_place("fabrica_alimentos", "Fábrica de alimentos Golden Grain", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#D8CDB8", roof="#7A6A58", floor="#B9B0A2", sign="Golden Grain", style="office", **ind),
+        Q(gen_place("fabrica_moveis", "Fábrica de móveis Oakline", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#C9B79C", roof="#5E4E40", floor="#B4A894", sign="Oakline", style="office", **ind),
+        Q(gen_place("fabrica_eletronicos", "Fábrica de eletrônicos Voltic", "factory", "industrial"), 24, 16, dw=2, height=5.2, wall="#C8D0D6", roof="#4E5A66", floor="#B6BCC0", sign="Voltic", style="office", **ind),
+        Q(gen_place("fabrica_roupas", "Fábrica de roupas Loomworks", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#D6C6CE", roof="#6A4E5C", floor="#B8ACA6", sign="Loomworks", style="office", **ind),
+        Q(gen_place("fabrica_bebidas", "Fábrica de bebidas Clearspring", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#C6D6D0", roof="#3E6A5E", floor="#AEB8B2", sign="Clearspring", style="office", **ind),
+        Q(gen_place("armazem", "Armazém Harbor Stock", "warehouse", "industrial"), 20, 14, dw=2, height=5.0, wall="#BFC4BE", roof="#59605A", floor="#A9A99E", sign="Harbor Stock", **ind),
+        Q("confeccao", 16, 12, dw=2, height=4.2, wall="#E2D3D6", roof="#7A5A66", floor="#C4B7A6", sign="Fine Thread", style="office", **ind),
+        Q("transportadora", 16, 12, dw=2, height=4.4, wall="#D3D9DE", roof="#4A5868", floor="#B8B4AA", sign="RoadLine", **ind),
+        Q("construtora", 14, 12, height=4.0, wall="#E6DCC4", roof="#8A6A3C", floor="#C2B49A", sign="Keystone", style="office", **ind),
+        Q("central_atendimento", 14, 11, height=3.6, floors=3, wall="#DCE4EA", roof="#55657A", floor="#C4C0B6", sign="CallOne", style="office"),
+        Q("entregas", 12, 10, height=3.6, wall="#F0DDB4", roof="#B5762C", floor="#C6B8A0", sign="QuickRun", **ind),
+        Q("contabilidade", 12, 10, height=3.4, floors=2, wall="#E8E4DA", roof="#5F5A52", floor="#C9BDA8", sign="Ledger", style="office"),
+        Q("seguranca_patrimonial", 12, 10, height=3.4, wall="#CFD3D8", roof="#3E4652", floor="#BDB6A8", sign="Guardian", style="office"),
+    ]
+    fresh(city, "industrial", ox, oz, hs=(30, 62, 96, 132), vs=(46, 96, 148), queue=queue, n_shops=9,
+          plazas=(("praca_fr", "Praça dos Operários", 14, 10),), stops=(("bus_stop_fr", "Ponto de ônibus Foundry Row"),), seed=71, double=False, row_depth=18)
+    # the harbour basin at the far end, with the quay
+    return
+
+def blackwater(city, ox, oz):
+    """Blackwater: the run-down neighbourhood by the old docks, where the gang rules the corners."""
+    dark = dict(roofType="flat", trim="#BDB6AA")
+    city.zone("water", ox + 150, oz + 140, 50, 30)
+    city.zone("dirt", ox + 150, oz + 136, 50, 4)
+    queue = [
+        Q(gen_place("esconderijo", "Galpão abandonado do Cais", "hideout", "gangue"), 18, 13, dw=2, height=4.6, wall="#8C8478", roof="#4A4640", floor="#8E8676", style="rundown", **dark),
+        Q("casa_shows", 16, 12, dw=2, height=4.4, wall="#2C2A33", roof="#5A2A4A", floor="#6E6258", sign="Full Moon", **dark),
+        Q(gen_place("ferro_velho", "Ferro-velho Rust & Co", "scrapyard", "gangue"), 14, 11, dw=2, height=3.6, wall="#A39484", roof="#5E5248", floor="#948A7C", sign="Rust & Co", **dark),
+        Q(gen_place("penhores", "Casa de penhores Second Chance", "pawn_shop", "gangue"), 10, 9, height=3.2, wall="#C9B98C", roof="#5A4A30", floor="#A8987C", sign="Second Chance", **dark),
+        Q(gen_place("lan_house", "Cyber café Netzone", "internet_cafe", "gangue"), 11, 9, height=3.2, wall="#39465A", roof="#232C3A", floor="#8C8C92", sign="Netzone", **dark),
+        Q(gen_place("bar_bw", "Bar Anchor", "bar", "gangue"), 11, 9, height=3.2, wall="#5A3A32", roof="#2E2220", floor="#7E6A58", sign="Anchor", **dark),
+    ]
+    fresh(city, "gangue", ox, oz, hs=(18, 40, 62, 84, 106, 128), vs=(34, 72, 110, 148), queue=queue, n_shops=12,
+          plazas=(("praca_bw", "Largo do Cais", 14, 10),), courts=(("quadra_bw", "Quadra do Cais"),), stops=(("bus_stop_bw", "Ponto de ônibus Blackwater"),), seed=97)
+
+def outskirts(city, ox, oz, w, d):
+    """Northfield, east side: the bus terminal on the avenue and the prison at the end of the road."""
+    city.vstreet(ox + 58, oz - 2, oz + d + 2)
+    city.hstreet(oz + 30, ox - 2, ox + w + 2)
+    # bus terminal with its platforms
+    city.zone("parking", ox + 2, oz + 16, 52, 10)
+    for k in range(4): city.zone("path", ox + 8 + k * 12, oz + 16, 2, 10)
+    b = Q(gen_place("rodoviaria", "Rodoviária de Northvale", "bus_terminal", "arredores"), 30, 12, dw=3, height=4.6, wall="#E4E0D6", roof="#3F5A78", floor="#C8C2B4",
+          trim="#F4F1EA", roofType="flat", sign="Rodoviária", style="office")
+    put(city, "arredores", b, ox + 12, oz + 2, 30, 12, "S")
+    bus_stop(city, gen_place("bus_stop_nf", "Ponto de ônibus da Rodoviária", "bus_stop", "arredores"), ox + 46, oz + 2, rot=180)
+    for k in range(3): city.prop("bench", ox + 14.5 + k * 12, oz + 15.5, rot=0)
+    # prison: one building inside a walled yard of bare ground
+    city.zone("dirt", ox + 66, oz + 38, 50, 30)
+    p = Q(gen_place("presidio", "Presídio de Northvale", "prison", "arredores"), 30, 18, dw=2, height=4.8, wall="#B8B4AC", roof="#5A5852", floor="#A8A49A",
+          trim="#8E8A82", roofType="flat", sign="Presídio", style="office")
+    put(city, "arredores", p, ox + 76, oz + 44, 30, 18, "S")
+    for i in range(0, 50, 5):
+        if not 12 <= i <= 28: city.prop("hedge", ox + 66.5 + i, oz + 38.5)
+        city.prop("hedge", ox + 66.5 + i, oz + 67.5)
+    left = fill(city, "arredores", ox, oz, ox + w, oz + 28, establishments("arredores", 4), row_depth=14, double=False)
+    left = fill(city, "arredores", ox, oz + 36, ox + 56, oz + d, left, row_depth=14)
+    left = fill(city, "arredores", ox + 120, oz + 36, ox + w, oz + d, left, row_depth=14)
+    for q in left: LOG.append("arredores: no lot for " + q["pid"])
+    greenery(city, ox, oz, ox + w, oz + d, seed=131, chance=0.4)
+
+def airport(city, ox, oz, w, d):
+    """Northfield, west side: the airport. Terminal on the avenue, apron and runway behind it."""
+    city.zone("lawn", ox, oz, w, d)
+    mx = ox + w // 2
+    city.zone("parking", mx - 70, oz + 2, 44, 10)                 # car park
+    for k in range(8): city.prop("car", mx - 66.5 + k * 5, oz + 6.5, rot=0 if k % 2 else 180)
+    t = Q(gen_place("aeroporto", "Aeroporto de Northvale", "airport", "arredores"), 44, 14, dw=4, height=6.0, wall="#E9EEF2", roof="#4A6A8A", floor="#D0D4D8",
+          trim="#FFFFFF", roofType="flat", sign="Aeroporto", style="office")
+    put(city, "arredores", t, mx - 22, oz + 2, 44, 14, "S")
+    city.zone("plaza", mx - 24, oz, 48, 2)
+    city.zone("parking", mx - 40, oz + 18, 80, 14)                # apron
+    city.zone("parking", ox + 30, oz + 42, w - 60, 12)            # runway
+    for k in range(0, w - 80, 16): city.zone("crosswalk", ox + 38 + k, oz + 47, 8, 2)   # centre line
+    city.zone("parking", mx - 4, oz + 32, 8, 10)                  # taxiway
+    bus_stop(city, gen_place("bus_stop_ap", "Ponto de ônibus do Aeroporto", "bus_stop", "arredores"), mx + 28, oz + 2, rot=180)
+    for x in (mx - 20.5, mx + 20.5): city.prop("flagpole", x, oz + 1.5)
+    greenery(city, ox, oz, mx - 74, oz + 38, seed=151, chance=0.45)
+    greenery(city, mx + 44, oz, ox + w, oz + 38, seed=157, chance=0.45)
+    greenery(city, ox, oz + 58, ox + w, oz + d, seed=163, chance=0.4, step=6)
+
+# ------------------------------------------------------------------ the city
+def build():
+    city = District(CITY_ID, CITY_NAME, W, D, "bus_stop_centro")
+    xs = (0, COLS[1] - A, COLS[2] - A, W - A)
+    zs = (0, ROWS[1] - A, ROWS[2] - A, ROWS[3] - A, D - A)
+    # the avenue between the first two columns ends at the airport, which spans both
+    for x in xs: city.vstreet(x + 2, 0, ROWS[3] if x == xs[1] else D, width=6)
+    for z in zs: city.hstreet(z + 2, 0, W, width=6)
+    avenues = road_cells(city)
+    sectors = []
+    def sector(sid, name, col, row): sectors.append({"id": sid, "name": name, "x": COLS[col] - A // 2, "z": ROWS[row] - A // 2, "w": CW + A, "d": CD + A})
+
+    # middle row: the classic neighbourhoods, each grown to four times its old size
+    cores = {}
+    for sid, make, col, row, spacing in (("medio", DS.maple, 0, 1, (34, 32)), ("comercial", DS.centro, 1, 1, (30, 30)), ("nobre", DS.golden, 2, 1, (40, 38)),
+                                         ("pobre", DS.riverside, 1, 2, (30, 28))):
+        sub, region, core = classic(city, sid, make, COLS[col], ROWS[row], avenues, spacing, None)
+        cores[sid] = (region, core)
+        sector(sid, sub.name, col, row)
+        if sid == "pobre": city.spawn = (sub.spawn[0] + COLS[col], sub.spawn[1] + ROWS[row])
+    clear_props_on_roads(city)
+    grow(city, "medio", *cores["medio"], n_shops=26, seed=11,
+         parks=(("parque_mg_2", "Parque das Acácias", 30, 22, "E"), ("parque_mg_3", "Bosque Maple", 26, 20, "N")),
+         plazas=(("praca_mg", "Praça Maple", 16, 12, "N"),), courts=(("quadra_mg_2", "Quadra da Alameda Pine", "E"),),
+         stops=(("bus_stop_mg_2", "Ponto de ônibus Maple Norte", "N"),))
+    grow(city, "comercial", *cores["comercial"], n_shops=31, seed=13,
+         parks=(("parque_centro_2", "Jardim do Centro", 22, 18, "N"),), plazas=(("praca_norte", "Praça da Estação", 18, 12, "N"), ("praca_leste", "Praça do Comércio", 16, 12, "E")),
+         stops=(("bus_stop_centro_2", "Ponto de ônibus Centro Norte", "N"),))
+    grow(city, "nobre", *cores["nobre"], n_shops=20, seed=17,
+         parks=(("parque_gh_2", "Parque do Mirante", 34, 26, "N"), ("parque_gh_3", "Jardim das Palmeiras", 24, 18, "E")),
+         plazas=(("praca_gh", "Praça Golden", 16, 12, "N"),), courts=(("quadra_gh_2", "Quadras do Mirante", "N"),),
+         stops=(("bus_stop_gh_2", "Ponto de ônibus Golden Norte", "N"),))
+    grow(city, "pobre", *cores["pobre"], n_shops=24, seed=19,
+         parks=(("parque_rv_2", "Parque da Ponte", 24, 18, "N"),), plazas=(("praca_rv_2", "Praça do Moinho", 14, 10, "E"), ("praca_rv_3", "Largo da Feira", 16, 12, "N")),
+         courts=(("quadra_rv_2", "Quadra do Moinho", "N"), ("campo_rv_2", "Campinho da Ponte", "E")), stops=(("bus_stop_rv_2", "Ponto de ônibus Riverside Norte", "N"),))
+
+    foundry_row(city, COLS[0], ROWS[2]); sector("industrial", "Foundry Row", 0, 2)
+    blackwater(city, COLS[2], ROWS[2]); sector("gangue", "Blackwater", 2, 2)
+    fresh(city, "lago", COLS[0], ROWS[0], hs=(34, 68, 102, 136), vs=(48, 98, 148), queue=[], n_shops=18, seed=23,
+          parks=(("parque_lago", "Parque do Lago", 44, 30), ("parque_lago_2", "Bosque das Garças", 26, 20)), plazas=(("praca_lago", "Praça do Píer", 16, 12),),
+          courts=(("quadra_lago", "Quadras do Lago"),), stops=(("bus_stop_lago", "Ponto de ônibus Lakeside"),))
+    sector("lago", "Lakeside", 0, 0)
+    fresh(city, "velha", COLS[1], ROWS[0], hs=(22, 46, 70, 94, 118, 142), vs=(32, 66, 100, 134, 168), queue=[], n_shops=24, seed=29,
+          parks=(("parque_velha", "Jardim da Matriz", 22, 16),), plazas=(("praca_velha", "Largo Velho", 20, 14), ("praca_mercado", "Praça do Mercado", 16, 12)),
+          courts=(("quadra_velha", "Quadra dos Ofícios"),), stops=(("bus_stop_velha", "Ponto de ônibus Oldtown"),))
+    sector("velha", "Oldtown", 1, 0)
+    fresh(city, "colina", COLS[2], ROWS[0], hs=(38, 78, 118), vs=(50, 104, 156), queue=[], n_shops=13, seed=31, width=5,
+          parks=(("parque_colina", "Parque Panorama", 40, 28), ("parque_colina_2", "Jardim do Alto", 24, 18)), plazas=(("praca_colina", "Praça do Horizonte", 16, 12),),
+          courts=(("quadra_colina", "Quadras de tênis Hillcrest"),), stops=(("bus_stop_colina", "Ponto de ônibus Hillcrest"),))
+    sector("colina", "Hillcrest", 2, 0)
+
+    airport(city, COLS[0], ROWS[3], COLS[1] + CW - COLS[0], OUT_D)
+    outskirts(city, COLS[2], ROWS[3], CW, OUT_D)
+    sectors.append({"id": "arredores", "name": "Northfield", "x": 0, "z": ROWS[3] - A // 2, "w": W, "d": D - ROWS[3] + A // 2})
+
+    clear_props_on_roads(city)
+    crossings(city)
+    street_lamps(city)
+    return city, sectors
+
+def main():
+    for p in list(places.values()):
+        if p.get("generated"): del places[p["id"]]
+    city, sectors = build()
+    dj = city.to_json()
+    dj["sectors"] = sectors
+    validate(dj)
+    on_map = {b["placeId"] for b in dj["buildings"]} | {a["placeId"] for a in dj["areas"]}
+    for p in places.values():
+        if p["id"] in on_map and p.get("offMap"): p["offMap"] = False
+    for pid in [p["id"] for p in places.values() if p.get("generated") and p["id"] not in on_map]: del places[pid]
+    warn = [l for l in LOG if "no room for" not in l]
+    for l in warn: print("WARN", l)
+    print(len(LOG) - len(warn), "objects did not fit their rooms")
+    open(WORLD, "w").write(json.dumps({"startDistrict": CITY_ID, "districts": [dj]}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    doc = json.load(open(PLACES))
+    doc["places"] = list(places.values())
+    open(PLACES, "w").write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    homes = [b for b in dj["buildings"] if places[b["placeId"]]["type"] == "home"]
+    print(dj["id"], dj["width"], "x", dj["depth"], len(dj["buildings"]), "buildings:", len(homes), "homes (" + str(sum(1 for b in homes if b.get("walls"))) + " with rooms),",
+          len(dj["areas"]), "areas", len(dj["props"]), "props", sum(len(b["objects"]) for b in dj["buildings"]), "objects,", len(GEN), "generated places")
+    by = collections.Counter(places[b["placeId"]]["district"] for b in dj["buildings"])
+    print("  per neighbourhood:", dict(by))
+
+if __name__ == "__main__":
+    main()

@@ -66,6 +66,105 @@ def home_set(tier, family, player_bed=False, kids=False, id_prefix=""):
         L += [O("clothesline", 0.0, 0.5, 3)]
     return [o for o in L if o]
 
+# ------------------------------------------------------------------ homes with rooms
+ESSENTIAL_HOME = ("bed", "wardrobe", "sofa", "tv", "table", "chair", "fridge", "stove", "kitchen_sink", "toilet", "sink", "shower", "washer", "mirror", "trash_bin", "desk")
+
+def _xf(side, cw, cd, r):
+    """Canonical rect (seen with the front door on the south wall) -> the building's own cells."""
+    x, z, w, d = r
+    if side == "S": return x, z, w, d
+    if side == "N": return cw - x - w, cd - z - d, w, d
+    if side == "W": return z, cw - x - w, d, w
+    return cd - z - d, x, d, w
+
+def home_rooms(b, tier, family, player_bed=False, kids=False, id_prefix="", seed=0):
+    """A home divided into rooms: living room and kitchen at the front, bathroom and bedrooms at the back, each behind
+    its own doorway. Returns (objects, walls) in building cells, or None when the house is too small for walls or
+    something essential did not fit (the caller then furnishes it as one open room)."""
+    door = b["door"]
+    side, dw, off = door["side"], max(1, door["width"]), door["offset"]
+    cw, cd = (b["w"], b["d"]) if side in "SN" else (b["d"], b["w"])
+    c_off = off if side in "SE" else cw - off - dw
+    iw, idd = cw - 2, cd - 2
+    bd = 3 if idd < 9 else 4 if idd < 12 else 5        # depth of the back rooms
+    hall_d = idd - bd - 1
+    if iw < 9 or hall_d < 3: return None
+    zp = 1 + hall_d                                     # the partition row
+    bath_w = 3 if iw < 14 else 4
+    rest_w = iw - bath_w - 1
+    beds = 3 if tier >= 2 and rest_w >= 15 else 2 if (family or tier >= 1) and rest_w >= 9 else 1
+    rooms = [("bath", 1, bath_w)]
+    x = 1 + bath_w + 1
+    left = rest_w - (beds - 1)
+    for k in range(beds):
+        w = left // (beds - k)
+        rooms.append(("bed%d" % (k + 1), x, w))
+        x += w + 1
+        left -= w
+    gaps = {name: x0 + w // 2 for (name, x0, w) in rooms}
+    walls, run = [], None
+    for x in range(1, iw + 2):
+        solid = x <= iw and x not in gaps.values()
+        if solid and run is None: run = x
+        if not solid and run is not None:
+            walls.append((run, zp, x - run, 1)); run = None
+    for (name, x0, w) in rooms[1:]: walls.append((x0 - 1, zp + 1, 1, bd))
+
+    owner = "player" if player_bed else ""
+    sets = {name: [] for (name, _, _) in rooms}
+    sets["bath"] = [O("toilet", 0.0, 1.0, 3), O("shower", 1.0, 1.0, 3), O("sink", 0.0, 0.3, 3), O("mirror", 1.0, 0.3, 3)]
+    hall = [O("fridge", 0.0, 0.9, 3), O("stove", 0.12, 1.0, 3), O("kitchen_sink", 0.25, 1.0, 3), O("trash_bin", 0.0, 0.45, 2), O("table", 0.22, 0.5, -1),
+            O("chair", 0.32, 0.4, -1), O("sofa", 0.8, 0.75, 1), O("tv", 0.85, 0.0, 3)]
+    if tier >= 1 and bd >= 4: sets["bath"].append(O("washer", 0.5, 1.0, 3))
+    else: hall.append(O("washer", 0.0, 0.15, 3))
+    if tier >= 2 and bath_w >= 4: sets["bath"].append(O("bathtub", 0.5, 1.0, 3))
+    main = sets["bed1"]
+    if family:
+        main.append(O("bed2", 0.9, 1.0, 2, owner="parents", id=id_prefix + "bed_parents"))
+        child = O("bed", 0.5, 1.0, 2, owner=owner, id=id_prefix + ("bed_player" if player_bed else "bed_child"))
+        (sets["bed2"] if beds >= 2 else main).append(child)
+    else:
+        main.append(O("bed2" if tier >= 1 else "bed", 0.9, 1.0, 2, owner=owner, id=id_prefix + "bed_main"))
+    main += [O("wardrobe", 0.1, 1.0, 3), O("nightstand" if tier >= 1 else "lamp", 1.0, 0.5, 2)]
+    desk = O("desk", 0.0, 0.6, 2)
+    if beds >= 2:
+        second = sets["bed2"]
+        second.append(desk)
+        if family:
+            second.append(O("wardrobe", 1.0, 1.0, 3))
+            if kids: second.append(O("toy_box", 1.0, 0.4, 2))
+        else: second += [O("bookshelf", 1.0, 1.0, 3), O("armchair", 0.9, 0.3, 1)]
+        if tier >= 2: second.append(O("computer", 0.0, 0.9, 2))
+    else: hall.append(O("desk", 0.55, 0.0, 2))
+    if beds >= 3: sets["bed3"] += [O("bed", 0.9, 1.0, 2), O("wardrobe", 0.1, 1.0, 3), O("desk", 0.0, 0.4, 2), O("lamp", 1.0, 0.4, 2)]
+    if tier >= 1: hall += [O("microwave", 0.38, 1.0, 3), O("armchair", 0.65, 0.5, 1), O("plant", 1.0, 0.4, 2), O("bookshelf", 0.62, 1.0, 3), O("chair", 0.14, 0.4, -1)]
+    if tier >= 2: hall += [O("lamp", 1.0, 0.9, 2), O("plant", 0.45, 0.0, 2), O("rug", 0.8, 0.45, -2)]
+    if kids and beds < 2: hall.append(O("toy_box", 0.5, 0.6, 2))
+    if tier == 0 and family: hall.append(O("clothesline", 0.4, 0.0, 3))
+
+    out = []
+    def furnish_room(pb, origin, objs, reserve=()):
+        room = Room(pb)
+        for c in reserve: room.reserved.add(c)
+        for o in objs:
+            r = room.place(o, seed)
+            if r is None: continue
+            r["x"] += origin[0]; r["z"] += origin[1]
+            out.append(r)
+    pid = b["placeId"]
+    furnish_room({"placeId": pid, "w": cw, "d": hall_d + 2, "door": {"side": "S", "offset": c_off, "width": dw}}, (0, 0), hall,
+                 reserve=[(g, hall_d) for g in gaps.values()])
+    for (name, x0, w) in rooms:
+        furnish_room({"placeId": pid, "w": w + 2, "d": bd + 2, "door": {"side": "S", "offset": gaps[name] - (x0 - 1), "width": 1}}, (x0 - 1, zp), sets[name])
+    have = {o["type"] for o in out}
+    if any(t not in have for t in ESSENTIAL_HOME): return None
+    objects = []
+    for o in out:
+        o["x"], o["z"], o["w"], o["d"] = _xf(side, cw, cd, (o["x"], o["z"], o["w"], o["d"]))
+        objects.append(o)
+    real_walls = [dict(zip(("x", "z", "w", "d"), _xf(side, cw, cd, w))) for w in walls]
+    return objects, real_walls
+
 def shop_counter(u=0.85, v=0.15, kind="counter", work=True, id=""):
     return O(kind, u, v, 2, work=work, id=id)
 
@@ -202,6 +301,47 @@ def template(ptype, w, d, pid):
               O("fridge", 1.0, 0.8, 3), O("vending_machine", 0.0, 0.0, 3), O("atm", 0.0, 0.3, 3), O("table", 0.8, 0.6, -1), O("trash_bin", 1.0, 0.0, 3)]
     elif ptype == "mall":
         pass   # laid out by units (see mall_units)
+    elif ptype == "factory":
+        # production line: benches where people work, stock at the back, lockers by the door
+        k = min(8, n(22))
+        L += [O("table2", 0.12 + 0.25 * (i % 4), 0.4 + 0.22 * (i // 4), -2, work=True, id=pid + "_bancada_" + str(i + 1)) for i in range(k)]
+        L += [O("counter", 0.9, 0.1, 1, work=True, id=pid + "_expedicao"), O("desk", 0.1, 0.1, 2, work=True, id=pid + "_supervisao"), O("computer", 0.2, 0.1, 2)]
+        L += [O("crate", 0.05 + 0.1 * i, 1.0, 3) for i in range(min(8, w // 2 - 2))]
+        L += [O("shelf4" if w >= 14 else "shelf", 1.0, 0.75, 3), O("shelf", 1.0, 0.5, 3), O("locker", 0.0, 0.35, 3), O("locker", 0.0, 0.6, 3),
+              O("vending_machine", 0.0, 0.85, 3), O("trash_bin", 0.5, 0.0, 3), O("board", 0.5, 1.0, 3)]
+    elif ptype == "warehouse":
+        L += [O("counter", 0.85, 0.12, 1, work=True, id=pid + "_balcao"), O("desk", 0.12, 0.12, 2, work=True), O("computer", 0.22, 0.12, 2)]
+        L += [O("shelf4" if w >= 12 else "shelf", 0.2 + 0.6 * (i % 2), 0.4 + 0.2 * (i // 2), -2, work=(i == 0)) for i in range(min(6, n(18)))]
+        L += [O("crate", 0.05 + 0.1 * i, 1.0, 3) for i in range(min(8, w // 2 - 2))] + [O("locker", 0.0, 0.5, 3), O("trash_bin", 1.0, 0.0, 3)]
+    elif ptype == "internet_cafe":
+        k = min(8, n(7))
+        L += [O("counter", 0.85, 0.15, 1, work=True, id=pid + "_balcao"), O("vending_machine", 0.0, 0.0, 3), O("fridge", 1.0, 0.4, 3)]
+        L += [O("desk", 0.1 + 0.25 * (i % 4), 0.55 + 0.3 * (i // 4), 1, id=pid + "_pc_" + str(i + 1)) for i in range(k)]
+        L += [O("computer", 0.15 + 0.25 * (i % 4), 0.6 + 0.3 * (i // 4), 1) for i in range(k)]
+        L += [O("arcade", 1.0, 0.8, 3), O("trash_bin", 0.3, 0.0, 3)]
+    elif ptype == "pawn_shop":
+        L += [O("counter", 0.5, 0.6, 0, work=True, id=pid + "_balcao"), O("display_case", 0.2, 0.75, 0), O("display_case", 0.8, 0.75, 0),
+              O("shelf", 0.0, 0.5, 3), O("shelf", 1.0, 0.5, 3), O("locker", 0.5, 1.0, 3), O("tv", 0.2, 1.0, 3), O("crate", 0.85, 1.0, 3), O("trash_bin", 1.0, 0.0, 3)]
+    elif ptype == "scrapyard":
+        L += [O("counter", 0.85, 0.2, 1, work=True, id=pid + "_balcao"), O("table2", 0.2, 0.6, -1, work=True), O("shelf", 0.0, 0.85, 3)]
+        L += [O("crate", 0.1 + 0.12 * i, 1.0, 3) for i in range(min(6, w // 2 - 1))] + [O("locker", 1.0, 0.7, 3), O("trash_bin", 0.4, 0.0, 3)]
+    elif ptype == "hideout":
+        L += [O("sofa", 0.2, 0.3, 1), O("armchair", 0.45, 0.3, 0), O("tv", 0.3, 0.0, 3), O("table2", 0.7, 0.55, -2), O("chair", 0.6, 0.5, -1), O("chair", 0.8, 0.5, -1),
+              O("pool_table", 0.3, 0.7, -2), O("arcade", 0.0, 0.6, 3), O("fridge", 1.0, 0.2, 3), O("locker", 1.0, 0.8, 3), O("bed", 0.05, 1.0, 3)]
+        L += [O("crate", 0.4 + 0.1 * i, 1.0, 3) for i in range(min(5, w // 3))] + [O("desk", 0.9, 1.0, 2, id=pid + "_mesa"), O("computer", 0.8, 1.0, 2)]
+    elif ptype == "prison":
+        L += [O("counter3", 0.5, 0.15, 0, work=True, id=pid + "_recepcao"), O("desk", 0.15, 0.3, 1, work=True), O("computer", 0.25, 0.3, 1), O("locker", 1.0, 0.2, 3)]
+        L += [O("bed", 0.04 + 0.13 * i, 1.0, 3, id=pid + "_cela_" + str(i + 1)) for i in range(min(7, (w - 2) // 2))]
+        L += [O("toilet", 1.0, 1.0, 3), O("sink", 1.0, 0.85, 3), O("shower", 1.0, 0.7, 3), O("table2", 0.3, 0.6, -2), O("table2", 0.6, 0.6, -2),
+              O("chair", 0.25, 0.52, -1), O("chair", 0.55, 0.52, -1), O("weights", 0.0, 0.7, 3), O("bookshelf", 0.0, 0.5, 3), O("stove", 0.85, 0.45, 2, work=True)]
+    elif ptype in ("bus_terminal", "airport"):
+        k = 3 if ptype == "airport" else 2
+        L += [O("counter", 0.15 + 0.3 * i, 1.0, 3, work=True, id=pid + "_guiche_" + str(i + 1)) for i in range(k)]
+        L += [O("chair", 0.15 + 0.1 * (i % 6), 0.35 + 0.18 * (i // 6), -2) for i in range(min(18 if ptype == "airport" else 12, n(6)))]
+        L += [O("vending_machine", 0.0, 0.0, 3), O("atm", 0.0, 0.3, 3), O("trash_bin", 1.0, 0.0, 3), O("plant", 1.0, 0.5, 3), O("board", 0.9, 1.0, 3),
+              O("locker", 0.0, 0.7, 3)]
+        if ptype == "airport":
+            L += [O("display_case", 0.85, 0.3, 0), O("counter", 0.9, 0.55, 1, work=True, id=pid + "_cafe"), O("sofa", 0.5, 0.1, -1), O("plant", 0.0, 0.5, 3)]
     else:
         L += [O("counter", 0.5, 0.4, 0, work=True, id=pid + "_balcao"), O("plant", 0.0, 0.0, 3), O("trash_bin", 1.0, 0.0, 3)]
     return [o for o in L if o]
@@ -475,7 +615,8 @@ def validate(dj):
             elif s == "E": c, o = (b["x"] + b["w"] - 1, b["z"] + off + k), (1, 0)
             else: c, o = (b["x"] + off + k, b["z"]), (0, -1)
             cost[c[0]][c[1]] = 8
-        for o in b["objects"]:
+        for o in b["objects"] + b.get("walls", []):
+            if o.get("type") == "rug": continue
             for i in range(o["x"], o["x"] + o["w"]):
                 for j in range(o["z"], o["z"] + o["d"]):
                     cost[b["x"] + i][b["z"] + j] = 0

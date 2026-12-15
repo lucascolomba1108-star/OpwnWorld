@@ -40,3 +40,4 @@ Thumbs.db
 
 # Pastas de trabalho temporárias de agentes
 .claude/worktrees/
+__pycache__/

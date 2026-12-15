@@ -16,6 +16,7 @@ namespace OpwnWorld.Game
             public int size;
             public float[] lum;   // multiplier around 1 (mean 1)
             public float[] hue;   // -1 (cooler) .. +1 (warmer), mean 0
+            public float peak;    // brightest channel multiplier, computed on first use
         }
 
         static readonly Dictionary<SurfaceKind, Pattern> Patterns = new Dictionary<SurfaceKind, Pattern>();
@@ -66,11 +67,7 @@ namespace OpwnWorld.Game
             bool linear = LinearColorSpace();
             float r = baseColor.r, g = baseColor.g, b = baseColor.b;
             if (linear) { r = ToLinear(r); g = ToLinear(g); b = ToLinear(b); }
-            if (gammaLut == null)
-            {
-                gammaLut = new byte[4096];
-                for (int i = 0; i < gammaLut.Length; i++) gammaLut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(ToGamma(i / 4095f) * 255f), 0, 255);
-            }
+            EnsureGammaLut();
             var px = new Color32[n * n];
             for (int i = 0; i < px.Length; i++)
             {
@@ -87,6 +84,67 @@ namespace OpwnWorld.Game
             tex.SetPixels32(px);
             tex.Apply(true, true);   // build mip maps and release the CPU copy
             return tex;
+        }
+
+        /// <summary>
+        /// The texture of a surface kind without any color: the pattern divided by its brightest value (so it fits in
+        /// 8 bits). Multiplied by <see cref="Tint"/> on the material it gives exactly the texture <see cref="Create"/>
+        /// paints for that color, so every color of a kind shares one texture (sRGB, mip-mapped). The caller owns it.
+        /// </summary>
+        public static Texture2D CreateShared(SurfaceKind kind)
+        {
+            var p = GetPattern(kind);
+            int n = p.size;
+            bool linear = LinearColorSpace();
+            EnsureGammaLut();
+            float inv = 1f / Peak(kind);
+            var px = new Color32[n * n];
+            for (int i = 0; i < px.Length; i++)
+            {
+                float l = p.lum[i] * inv, h = p.hue[i] * 0.05f;
+                px[i] = new Color32(Encode(l * (1f + h), linear), Encode(l * (1f + h * 0.2f), linear), Encode(l * (1f - h), linear), 255);
+            }
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            {
+                name = "Opwn_" + kind,
+                wrapMode = TileMeters(kind) > 0f ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4
+            };
+            tex.SetPixels32(px);
+            tex.Apply(true, true);   // build mip maps and release the CPU copy
+            return tex;
+        }
+
+        /// <summary>Material color that turns the shared texture of a kind into the one painted around <paramref name="color"/>.</summary>
+        public static Color Tint(SurfaceKind kind, Color color)
+        {
+            float peak = Peak(kind);
+            if (!LinearColorSpace()) return new Color(color.r * peak, color.g * peak, color.b * peak, 1f);
+            // Lighting happens in linear space: scale the linear color, then express it again as the (gamma) material color.
+            return new Color(ToGamma(ToLinear(color.r) * peak), ToGamma(ToLinear(color.g) * peak), ToGamma(ToLinear(color.b) * peak), 1f);
+        }
+
+        /// <summary>Brightest channel value of a kind's pattern (warm/cool shift included); 1 or more.</summary>
+        static float Peak(SurfaceKind kind)
+        {
+            var p = GetPattern(kind);
+            if (p.peak > 0f) return p.peak;
+            float peak = 1f;
+            for (int i = 0; i < p.lum.Length; i++)
+            {
+                float h = p.hue[i] * 0.05f;
+                peak = Mathf.Max(peak, p.lum[i] * Mathf.Max(1f + h, 1f - h));
+            }
+            p.peak = peak;
+            return peak;
+        }
+
+        static void EnsureGammaLut()
+        {
+            if (gammaLut != null) return;
+            gammaLut = new byte[4096];
+            for (int i = 0; i < gammaLut.Length; i++) gammaLut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(ToGamma(i / 4095f) * 255f), 0, 255);
         }
 
         static byte Encode(float value, bool linear)

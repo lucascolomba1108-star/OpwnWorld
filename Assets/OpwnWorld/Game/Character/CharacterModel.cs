@@ -370,10 +370,22 @@ namespace OpwnWorld.Game
             return (rng & 0xFFFFFF) / (float)0x1000000;
         }
 
+        float hiddenTime;
+
         void Update()
         {
             if (!built) return;
-            Animate(Time.deltaTime);
+            float dt = Time.deltaTime;
+            // Off screen (and out of the shadow map) nobody sees the pose: keep the walk cycle, turns and blinks going
+            // at a few updates per second instead of every frame.
+            if (skin != null && !skin.isVisible)
+            {
+                hiddenTime += dt;
+                if (hiddenTime < 0.2f) return;
+                dt = hiddenTime;
+            }
+            hiddenTime = 0f;
+            Animate(dt);
         }
 
         void Animate(float dt)

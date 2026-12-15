@@ -133,5 +133,29 @@ namespace OpwnWorld.Game
             }
             return inside;
         }
+
+        static readonly Vector3[] OcclusionProbes =
+        {
+            new Vector3(0f, 0.9f, 0f), new Vector3(2.5f, 0.9f, 0f), new Vector3(-2.5f, 0.9f, 0f),
+            new Vector3(0f, 0.9f, 2.5f), new Vector3(0f, 0.9f, -2.5f)
+        };
+
+        /// <summary>
+        /// Makes every tall building that stands between the camera and the focus point (the player and a small area
+        /// around it) see-through, and restores the others. Cheap: a few ray/box tests per tall building.
+        /// </summary>
+        public void UpdateOcclusion(Vector3 focus, Vector3 toCamera)
+        {
+            for (int i = 0; i < buildingList.Count; i++)
+            {
+                var b = buildingList[i];
+                if (b == null || !b.Tall) continue;
+                bool hide = false;
+                if (!b.Cutaway)
+                    for (int k = 0; k < OcclusionProbes.Length && !hide; k++)
+                        hide = b.Occludes(focus + OcclusionProbes[k], toCamera);
+                if (b.Ghost != hide) b.SetGhost(hide);
+            }
+        }
     }
 }

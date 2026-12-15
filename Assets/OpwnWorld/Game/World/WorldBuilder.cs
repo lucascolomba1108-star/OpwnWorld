@@ -923,6 +923,7 @@ namespace OpwnWorld.Game
             float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
             if (upper > 0f && b.roofType == "flat" && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
+            bv.topHeight = H + roofTop;
             bv.southParts = new[] { pivotS };
             bv.westParts = new[] { pivotW };
             bv.details = details.ToArray();

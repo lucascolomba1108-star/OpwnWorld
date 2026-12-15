@@ -247,6 +247,13 @@ namespace OpwnWorld.Game
             if (Sim.Player.alive && Sim.Player.needs.energy <= 1.5f) StartCoroutine(Collapse());
         }
 
+        void LateUpdate()
+        {
+            // Towers between the camera and the player become see-through so the street behind them stays visible.
+            if (World != null && Player != null && Rig != null && Rig.Cam != null)
+                World.UpdateOcclusion(Player.transform.position, -Rig.Cam.transform.forward);
+        }
+
         /// <summary>Refreshes everything that depends on simulation time. <paramref name="jumped"/> = more than a few minutes passed at once.</summary>
         public void AfterTimeChanged(bool jumped)
         {

@@ -50,6 +50,7 @@ const shots = [
   ['24_maple_rua', phone, 'scene=bairro_medio&hour=11&fx=22&fz=16&zoom=12'],
   ['25_golden_rua', phone, 'scene=bairro_nobre&hour=11&fx=78&fz=16&zoom=13'],
   ['26_shopping_fora', { width: 1200, height: 900 }, 'scene=bairro_nobre&view=wide&hour=11&fx=16&fz=17&zoom=12'],
+  ['25b_golden_rua_fantasma', phone, 'scene=bairro_nobre_fantasma&hour=11&fx=78&fz=16&zoom=13'],
   ['27_torre', { width: 1200, height: 900 }, 'scene=bairro_nobre&view=wide&hour=11&fx=78&fz=18&zoom=16'],
   ['28_parque_golden', { width: 1200, height: 900 }, 'scene=bairro_nobre&view=wide&hour=11&fx=17&fz=45&zoom=12'],
   ['29_parque_maple', { width: 1200, height: 900 }, 'scene=bairro_medio&view=wide&hour=11&fx=18&fz=36&zoom=12'],

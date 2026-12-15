@@ -30,6 +30,85 @@ namespace OpwnWorld.Game
         public BoxCollider footprintCollider;
         public Interactable interactable;
         public Vector3 doorOutside, doorInside;
+        /// <summary>Height of the highest point of the building (roof included), in meters.</summary>
+        public float topHeight;
+
+        /// <summary>True for buildings with storeys above the ground floor: they can hide the street behind them.</summary>
+        public bool Tall => roof != null && topHeight > wallHeight + 2.5f;
+        public bool Ghost => ghost;
+
+        bool ghost;
+        Renderer[] ghostRenderers;
+        Material[][] ghostOriginal;
+        UnityEngine.Rendering.ShadowCastingMode[] ghostShadows;
+        bool[] ghostIsText;
+        static readonly Color GhostColor = new Color(0.72f, 0.82f, 0.92f, 0.10f);
+
+        /// <summary>
+        /// Draws everything above the ground floor as a faint see-through silhouette (or restores it). Used while the
+        /// building stands between the camera and the player, so the street behind a tower stays visible and tappable.
+        /// </summary>
+        public void SetGhost(bool on)
+        {
+            if (on == ghost || roof == null) return;
+            ghost = on;
+            if (ghostRenderers == null)
+            {
+                ghostRenderers = roof.GetComponentsInChildren<Renderer>(true);
+                ghostOriginal = new Material[ghostRenderers.Length][];
+                ghostShadows = new UnityEngine.Rendering.ShadowCastingMode[ghostRenderers.Length];
+                ghostIsText = new bool[ghostRenderers.Length];
+                for (int i = 0; i < ghostRenderers.Length; i++)
+                {
+                    ghostOriginal[i] = ghostRenderers[i].sharedMaterials;
+                    ghostShadows[i] = ghostRenderers[i].shadowCastingMode;
+                    ghostIsText[i] = ghostRenderers[i].GetComponent<TextMesh>() != null;
+                }
+            }
+            var mat = MaterialCache.GetTransparent(GhostColor);
+            for (int i = 0; i < ghostRenderers.Length; i++)
+            {
+                var r = ghostRenderers[i];
+                if (r == null) continue;
+                if (ghostIsText[i]) { r.enabled = !on; continue; }   // font materials cannot be swapped: just hide the text
+                if (on)
+                {
+                    var mats = new Material[ghostOriginal[i].Length];
+                    for (int k = 0; k < mats.Length; k++) mats[k] = mat;
+                    r.sharedMaterials = mats;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                else
+                {
+                    r.sharedMaterials = ghostOriginal[i];
+                    r.shadowCastingMode = ghostShadows[i];
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when the part of the building above the ground floor crosses the line of sight from a ground point to the
+        /// camera. <paramref name="toCamera"/> points from the scene towards the camera.
+        /// </summary>
+        public bool Occludes(Vector3 point, Vector3 toCamera)
+        {
+            if (!Tall) return false;
+            float tMin = 0f, tMax = 400f;
+            if (!Slab(point.x, toCamera.x, footprint.xMin, footprint.xMax, ref tMin, ref tMax)) return false;
+            if (!Slab(point.y, toCamera.y, wallHeight, topHeight, ref tMin, ref tMax)) return false;
+            if (!Slab(point.z, toCamera.z, footprint.yMin, footprint.yMax, ref tMin, ref tMax)) return false;
+            return tMax > tMin;
+        }
+
+        static bool Slab(float origin, float dir, float min, float max, ref float tMin, ref float tMax)
+        {
+            if (Mathf.Abs(dir) < 1e-5f) return origin >= min && origin <= max;
+            float a = (min - origin) / dir, b = (max - origin) / dir;
+            if (a > b) { float tmp = a; a = b; b = tmp; }
+            if (a > tMin) tMin = a;
+            if (b < tMax) tMax = b;
+            return tMax >= tMin;
+        }
 
         bool cutaway;
         float t;                 // 0 = closed, 1 = fully cut away

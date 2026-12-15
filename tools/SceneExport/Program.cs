@@ -50,6 +50,16 @@ namespace OpwnWorld.SceneExport
                 Settle();
                 index.Add(Report(name, exporter.Export(name, Roots(view, people), Meta(layout, null))));
                 if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Breakdown(view.root);
+                // Towers that hide the street become see-through: export one view with the effect on (focus of shot 25).
+                var occl = view.GetType().GetMethod("UpdateOcclusion");
+                if (occl != null && LayoutId(layout, i) == "nobre")
+                {
+                    float yaw = 45f * Mathf.Deg2Rad, pitch = 50f * Mathf.Deg2Rad;
+                    var fwd = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), -Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
+                    occl.Invoke(view, new object[] { new Vector3(78f, 0f, 16f), -fwd });
+                    Settle();
+                    index.Add(Report(name + "_fantasma", exporter.Export(name + "_fantasma", Roots(view, people), Meta(layout, null))));
+                }
                 var setNight = view.GetType().GetMethod("SetNight");
                 if (i == 0 && setNight != null)
                 {

@@ -126,18 +126,20 @@ namespace OpwnWorld.Game
                 Color c = color;
                 switch (pattern)
                 {
-                    case 1: c = Scale(color, 1f + Jitter(i, 1) * 0.14f + ((i & 1) == 0 ? 0.04f : -0.04f)); break;
+                    case 1: c = Scale(color, (i < 2 ? 0.86f : 1f) * (1f + Jitter(i, 1) * 0.06f + ((i & 1) == 0 ? 0.035f : -0.035f))); break;
                     case 2: c = (i / 2) % 2 == 0 ? Scale(color, 1f + Jitter(i, 2) * 0.05f) : second; break;
                     case 3: c = (i / 5) % 2 == 0 ? Scale(color, 1f + Jitter(i, 3) * 0.05f) : second; break;
                     case 4: c = Scale(Color.Lerp(second, color, Mathf.SmoothStep(0f, 1f, t)), 1f + Jitter(i, 4) * 0.05f); break;
                     case 5:
                     {
                         float wear = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.25f) / 0.6f));
-                        c = Scale(Color.Lerp(color, Color.white, 0.34f * wear * wear), 1f + Jitter(i, 5) * 0.16f);
+                        // Washed thighs and knees, darker hem and waistband, only a faint weave between rows.
+                        float edge = i < 2 || i > BandRows - 3 ? 0.84f : 1f;
+                        c = Scale(Color.Lerp(color, Color.white, 0.30f * wear * wear), edge * (1f + Jitter(i, 5) * 0.045f));
                         break;
                     }
                     case 6: c = i >= 21 ? second : i == 20 ? Color.Lerp(second, Color.white, 0.8f) : Scale(color, 1f + Jitter(i, 6) * 0.06f); break;
-                    case 7: c = Scale(color, Mathf.Lerp(1.30f, 0.80f, t) + Jitter(i, 7) * 0.14f); break;
+                    case 7: c = Scale(color, Mathf.Lerp(1.26f, 0.82f, Mathf.SmoothStep(0f, 1f, t)) + Jitter(i, 7) * 0.07f); break;
                     case 8: c = Scale(color, 1f + Jitter(i, 8) * 0.022f + 0.05f * (t - 0.5f)); break;
                     case 9: c = i % 8 == 0 ? second : i % 8 == 1 ? Scale(color, 0.84f) : Scale(color, 1f + Jitter(i, 9) * 0.05f); break;
                 }

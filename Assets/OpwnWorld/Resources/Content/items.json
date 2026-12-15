@@ -27,8 +27,8 @@
   },
   {
    "id": "pf",
-   "name": "Prato feito",
-   "desc": "Arroz, feijão, carne e salada.",
+   "name": "Prato do dia",
+   "desc": "Arroz, legumes, carne e salada.",
    "price": 18,
    "category": "refeicao",
    "consumable": true,
@@ -54,7 +54,7 @@
   },
   {
    "id": "cesta",
-   "name": "Cesta básica",
+   "name": "Compras do mês",
    "desc": "60 refeições para a despensa de casa.",
    "price": 180,
    "category": "mercado",

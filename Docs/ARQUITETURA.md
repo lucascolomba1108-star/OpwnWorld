@@ -71,7 +71,7 @@ revisar em diff e de editar por qualquer ferramenta. A serialização usa um lei
 | Economy | `EconomySystem` | Contas, transferências, ciclo macroeconômico, contas da casa, orçamento pessoal |
 | Business | `BusinessSystem` | Receita, folha, fornecedores, lucro, compra de estabelecimentos |
 | Career | `CareerSystem` | Motor genérico de profissões: vagas, entrevista, turnos, avaliação, promoção, demissão |
-| Education | `EducationSystem` | Escola básica, provas, aprovação, vestibular, cursos |
+| Education | `EducationSystem` | Escola básica, provas, aprovação, exame de admissão, cursos |
 | Relationships | `RelationshipSystem` | Afinidade, tipos de vínculo, ações sociais, namoro e casamento |
 | NPC | `WorldGenerator`, `NpcSystem` | Geração da população e vida abstrata dos vizinhos (emprego, formatura, casal, filhos, aposentadoria, morte) e chegada de novos moradores quando a população encolhe |
 | Events | `EventSystem`, `Effects` | Sorteio de eventos pelo contexto do jogador; vocabulário de condições e efeitos |

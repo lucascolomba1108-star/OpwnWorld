@@ -2812,7 +2812,7 @@
      "minSkill": 0
     },
     {
-     "title": "Juiz de direito",
+     "title": "Juiz",
      "salary": 28000,
      "minExperience": 72,
      "minSkill": 62
@@ -2824,7 +2824,7 @@
      "minSkill": 74
     },
     {
-     "title": "Desembargador",
+     "title": "Juiz de apelação",
      "salary": 39000,
      "minExperience": 216,
      "minSkill": 84,
@@ -2840,7 +2840,7 @@
   },
   {
    "id": "funcionario_publico",
-   "name": "Servidor público",
+   "name": "Funcionário público",
    "employerType": "city_hall",
    "requiredEducation": "Medio",
    "requiredCourse": "",
@@ -2896,7 +2896,7 @@
   },
   {
    "id": "policial",
-   "name": "Policial militar",
+   "name": "Policial",
    "employerType": "police",
    "requiredEducation": "Medio",
    "requiredCourse": "formacao_militar",
@@ -2912,13 +2912,13 @@
    "difficulty": 60,
    "levels": [
     {
-     "title": "Soldado",
+     "title": "Agente",
      "salary": 3200,
      "minExperience": 0,
      "minSkill": 0
     },
     {
-     "title": "Cabo",
+     "title": "Agente sênior",
      "salary": 3900,
      "minExperience": 24,
      "minSkill": 30
@@ -3042,7 +3042,7 @@
   },
   {
    "id": "gari",
-   "name": "Gari",
+   "name": "Agente de limpeza urbana",
    "employerType": "city_hall",
    "requiredEducation": "None",
    "requiredCourse": "",
@@ -3057,7 +3057,7 @@
    "difficulty": 34,
    "levels": [
     {
-     "title": "Gari",
+     "title": "Agente de limpeza urbana",
      "salary": 1500,
      "minExperience": 0,
      "minSkill": 0
@@ -3299,7 +3299,7 @@
   },
   {
    "id": "diarista",
-   "name": "Diarista",
+   "name": "Faxineiro autônomo",
    "employerType": "",
    "requiredEducation": "None",
    "requiredCourse": "",
@@ -3314,19 +3314,19 @@
    "difficulty": 30,
    "levels": [
     {
-     "title": "Diarista iniciante",
+     "title": "Faxineiro iniciante",
      "salary": 1500,
      "minExperience": 0,
      "minSkill": 0
     },
     {
-     "title": "Diarista",
+     "title": "Faxineiro autônomo",
      "salary": 1900,
      "minExperience": 12,
      "minSkill": 20
     },
     {
-     "title": "Diarista de confiança",
+     "title": "Faxineiro de confiança",
      "salary": 2500,
      "minExperience": 36,
      "minSkill": 38
@@ -3377,7 +3377,7 @@
      "minSkill": 0
     },
     {
-     "title": "Camelô",
+     "title": "Vendedor de rua",
      "salary": 1900,
      "minExperience": 12,
      "minSkill": 22
@@ -3403,7 +3403,7 @@
    "shifts": [
     {
      "id": "fds",
-     "name": "Feira de fim de semana",
+     "name": "Mercado de rua de fim de semana",
      "start": 8,
      "end": 16,
      "pay": 0.5,
@@ -3569,7 +3569,7 @@
      "minSkill": 45
     },
     {
-     "title": "Dono de cursinho",
+     "title": "Dono de centro de estudos",
      "salary": 5200,
      "minExperience": 84,
      "minSkill": 60

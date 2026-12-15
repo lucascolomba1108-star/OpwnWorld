@@ -189,7 +189,7 @@ namespace OpwnWorld.Sim
                     if (!cd.TryGetValue("nofood", out long last) || sim.Today - last >= 7)
                     {
                         cd["nofood"] = sim.Today;
-                        sim.Log(LogKind.Health, "Não há comida em casa nem dinheiro para comer fora. Você tem se virado com um prato por dia no restaurante popular.", true);
+                        sim.Log(LogKind.Health, "Não há comida em casa nem dinheiro para comer fora. Você tem se virado com um prato por dia num refeitório comunitário.", true);
                     }
                 }
             }

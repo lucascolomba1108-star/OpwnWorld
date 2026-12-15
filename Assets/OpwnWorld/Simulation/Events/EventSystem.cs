@@ -101,7 +101,10 @@ namespace OpwnWorld.Sim
         {
             if (string.IsNullOrEmpty(text)) return "";
             var npc = sim.GetCharacter(npcId);
-            return text.Replace("{npc}", npc != null ? npc.firstName : "alguém").Replace("{player}", sim.Player.firstName);
+            text = text.Replace("{npc}", npc != null ? npc.firstName : "alguém").Replace("{player}", sim.Player.firstName);
+            // {money:N} is rendered with the shared currency format so content never hardcodes a symbol.
+            return System.Text.RegularExpressions.Regex.Replace(text, @"\{money:(\d+)\}",
+                m => GameCalendar.Money(double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         public EventView GetPending()

@@ -374,7 +374,7 @@
       },
       {
        "id": "l2",
-       "text": "Que gracinha. Pode me chamar de {n:seu|dona} {npc}.",
+       "text": "Que gracinha. Pode me chamar de {n:senhor|senhora} {npc}.",
        "when": {
         "npcAgeMin": 60
        }
@@ -655,7 +655,7 @@
    "replies": [
     {
      "id": "r1",
-     "text": "{greeting}, {n:seu|dona} {npc}! Tudo bem!",
+     "text": "{greeting}, {n:senhor|senhora} {npc}! Tudo bem!",
      "affinity": 1.5,
      "reactions": [
       {
@@ -1348,7 +1348,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Tudo na mesma, graças a Deus."
+       "text": "Tudo na mesma, ainda bem."
       },
       {
        "id": "l2",
@@ -2636,7 +2636,7 @@
    "lines": [
     {
      "id": "l1",
-     "text": "O salgado daqui é o melhor da região. Não conta pra ninguém, senão acaba."
+     "text": "O lanche daqui é o melhor da região. Não conta pra ninguém, senão acaba."
     },
     {
      "id": "l2",
@@ -2672,7 +2672,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "A coxinha. Sempre a coxinha."
+       "text": "O sanduíche de frango. Sempre ele."
       }
      ]
     },
@@ -2866,7 +2866,7 @@
     },
     {
      "id": "l2",
-     "text": "Noite boa pra uma resenha, hein? Pena que amanhã tem batente.",
+     "text": "Noite boa pra um bate-papo, hein? Pena que amanhã tem trabalho.",
      "when": {
       "traitMin": {
        "extroversion": 0.65
@@ -3300,7 +3300,7 @@
     },
     {
      "id": "l2",
-     "text": "Eu preciso passar no vestibular. Não tem plano B.",
+     "text": "Eu preciso passar no exame de admissão. Não tem plano B.",
      "when": {
       "traitMin": {
        "ambition": 0.65
@@ -3637,7 +3637,7 @@
     },
     {
      "id": "l2",
-     "text": "Tô estudando pro vestibular. Quero entrar na faculdade pública.",
+     "text": "Tô estudando pro exame de admissão. Quero entrar na universidade pública.",
      "when": {
       "traitMin": {
        "ambition": 0.65
@@ -3710,7 +3710,7 @@
     },
     {
      "id": "l2",
-     "text": "Você prefere esconde-esconde ou pique-bandeira?"
+     "text": "Você prefere esconde-esconde ou amarelinha?"
     },
     {
      "id": "l3",
@@ -3732,7 +3732,7 @@
     },
     {
      "id": "l5",
-     "text": "Quem chegar por último no escorregador é a mulher do padre!",
+     "text": "Quem chegar por último no escorregador perde!",
      "when": {
       "places": [
        "plaza"
@@ -4516,7 +4516,7 @@
     },
     {
      "id": "l3",
-     "text": "Já dirigi por tanta estrada que perdi a conta. Uma vez vi o sol nascer no meio de um canavial.",
+     "text": "Já dirigi por tanta estrada que perdi a conta. Uma vez vi o sol nascer no meio de um milharal.",
      "when": {
       "npcJob": "motorista"
      }
@@ -4719,7 +4719,7 @@
     },
     {
      "id": "r2",
-     "text": "Obrigad{p:o|a}! Vou comprar bala.",
+     "text": "Obrigad{p:o|a}! Vou comprar chiclete.",
      "affinity": 1.5,
      "action": "tip",
      "reactions": [
@@ -6137,7 +6137,7 @@
     },
     {
      "id": "l3",
-     "text": "Enquanto não aparece coisa fixa, eu faço bico. Parad{n:o|a} eu não fico.",
+     "text": "Enquanto não aparece coisa fixa, eu faço uns serviços avulsos. Parad{n:o|a} eu não fico.",
      "when": {
       "traitMin": {
        "diligence": 0.65
@@ -6160,7 +6160,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Deus te ouça."
+       "text": "Tomara que sim."
       }
      ]
     },
@@ -6485,7 +6485,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Amém! Obrigad{n:o|a}."
+       "text": "Muito obrigad{n:o|a}!"
       }
      ]
     },
@@ -6717,7 +6717,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Mereço mesmo. Mas dá uma saudade do batente..."
+       "text": "Mereço mesmo. Mas dá uma saudade do trabalho..."
       }
      ]
     },
@@ -7378,7 +7378,7 @@
     },
     {
      "id": "l4",
-     "text": "Mais um aninho! Que Deus te dê muita saúde.",
+     "text": "Mais um aninho! Que você tenha muita saúde.",
      "when": {
       "npcAgeMin": 60
      }
@@ -7744,7 +7744,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Boleto não perdoa, né? Mas você se acostuma."
+       "text": "Conta não perdoa, né? Mas você se acostuma."
       }
      ]
     },
@@ -9029,7 +9029,7 @@
     },
     {
      "id": "l2",
-     "text": "Dinheiro parado não cresce. Guarda um pouco e bota pra render na poupança.",
+     "text": "Dinheiro parado não cresce. Guarda um pouco e bota pra render numa conta de poupança.",
      "when": {
       "traitMin": {
        "ambition": 0.65
@@ -9990,7 +9990,7 @@
      "reactions": [
       {
        "id": "l1",
-       "text": "Deus te pague! Gente assim tá em falta."
+       "text": "Que alívio! Gente assim tá em falta."
       }
      ]
     },
@@ -10854,7 +10854,7 @@
     },
     {
      "id": "l3",
-     "text": "Vai com Deus, {p:meu filho|minha filha}.",
+     "text": "Vai com cuidado, {p:meu filho|minha filha}.",
      "when": {
       "npcAgeMin": 60
      }
@@ -10981,7 +10981,7 @@
     },
     {
      "id": "l2",
-     "text": "Preciso voltar pro batente. Até mais.",
+     "text": "Preciso voltar pro trabalho. Até mais.",
      "when": {
       "npcAtWork": "yes"
      }

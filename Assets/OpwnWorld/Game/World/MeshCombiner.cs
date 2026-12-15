@@ -70,8 +70,20 @@ namespace OpwnWorld.Game
             }
         }
 
+        /// <summary>
+        /// Direction the isometric camera looks along (pitch 50, yaw 45, as in IsoCameraRig) and direction the sun's light
+        /// travels (rotation 52, 22). Both are fixed for the whole game, which is what makes hidden faces removable.
+        /// </summary>
+        public static readonly Vector3 ViewDirection = Quaternion.Euler(50f, 45f, 0f) * Vector3.forward;
+        public static readonly Vector3 SunDirection = Quaternion.Euler(52f, 22f, 0f) * Vector3.forward;
+        /// <summary>Faces turned away from the camera by more than this (cosine) are dropped; edge-on faces are kept.</summary>
+        const float HiddenMargin = 0.05f;
+
         readonly ColorAtlas atlas;
         readonly BuildStats stats;
+        bool dropHidden;
+        Vector3 toCameraLocal, toSunLocal;
+        int[] keepRemap = new int[0];
         readonly List<Source> sources = new List<Source>();
         readonly Dictionary<Mesh, MeshArrays> arrays = new Dictionary<Mesh, MeshArrays>();
         readonly HashSet<GameObject> taken = new HashSet<GameObject>();
@@ -218,10 +230,21 @@ namespace OpwnWorld.Game
         /// later move, scale or be hidden as a whole). With <paramref name="chunkSize"/> &gt; 0 the pieces are split into
         /// square map tiles of that size so the camera can cull what is off screen. Returns the renderers created.
         /// </summary>
-        public int Build(Transform target, string name, float chunkSize = 0f)
+        public int Build(Transform target, string name, float chunkSize = 0f) => Build(target, name, chunkSize, false);
+
+        /// <summary>
+        /// As <see cref="Build(Transform, string, float)"/>; with <paramref name="dropHiddenFaces"/> the opaque lit faces
+        /// that can never be seen are left out: turned away from the fixed camera and, for shadow casters, also away
+        /// from the sun (back faces are culled by the GPU in both passes anyway, so the picture does not change).
+        /// Only for geometry that is never rotated or scaled after baking (not the cutaway walls or the roofs).
+        /// </summary>
+        public int Build(Transform target, string name, float chunkSize, bool dropHiddenFaces)
         {
             if (sources.Count == 0 || target == null) { sources.Clear(); return 0; }
             Matrix4x4 toLocal = target.worldToLocalMatrix;
+            dropHidden = dropHiddenFaces;
+            toCameraLocal = toLocal.MultiplyVector(-ViewDirection).normalized;
+            toSunLocal = toLocal.MultiplyVector(-SunDirection).normalized;
             groups.Clear();
             groupOrder.Clear();
             for (int i = 0; i < sources.Count; i++)
@@ -323,6 +346,8 @@ namespace OpwnWorld.Game
             }
             var tris = g.Triangles(material);
             Matrix4x4 m = toLocal * s.world;
+            // Only materials of this game's lit shader cull back faces; anything else (sprites, glow) is kept whole.
+            bool cull = dropHidden && (flat || MaterialCache.TryGetInfo(s.material, out _, out _));
 
             // Normals go through the cofactor matrix (inverse transpose up to a factor), which keeps them right under non-uniform scale.
             float c00 = m.m11 * m.m22 - m.m12 * m.m21, c01 = m.m12 * m.m20 - m.m10 * m.m22, c02 = m.m10 * m.m21 - m.m11 * m.m20;
@@ -336,19 +361,28 @@ namespace OpwnWorld.Game
             int[] t = a.t;
             if (!box)
             {
-                int first = g.v.Count;
-                for (int i = 0; i < count; i++)
+                if (!cull)
                 {
-                    g.v.Add(m.MultiplyPoint3x4(a.v[i]));
-                    Vector3 nn = a.n != null ? a.n[i] : Vector3.up;
-                    g.n.Add(new Vector3((c00 * nn.x + c01 * nn.y + c02 * nn.z) * sign, (c10 * nn.x + c11 * nn.y + c12 * nn.z) * sign, (c20 * nn.x + c21 * nn.y + c22 * nn.z) * sign).normalized);
-                    g.uv.Add(flat ? flatUv : a.uv != null ? a.uv[i] : Vector2.zero);
+                    int first = g.v.Count;
+                    for (int i = 0; i < count; i++) AddVertex(g, a, i, m, flat, flatUv, c00, c01, c02, c10, c11, c12, c20, c21, c22, sign);
+                    for (int i = 0; i + 2 < t.Length; i += 3)
+                    {
+                        tris.Add(first + t[i]);
+                        if (mirrored) { tris.Add(first + t[i + 2]); tris.Add(first + t[i + 1]); }
+                        else { tris.Add(first + t[i + 1]); tris.Add(first + t[i + 2]); }
+                    }
+                    return;
                 }
+                // Only the vertices of the faces that stay are copied.
+                if (keepRemap.Length < count) keepRemap = new int[count];
+                for (int i = 0; i < count; i++) keepRemap[i] = -1;
                 for (int i = 0; i + 2 < t.Length; i += 3)
                 {
-                    tris.Add(first + t[i]);
-                    if (mirrored) { tris.Add(first + t[i + 2]); tris.Add(first + t[i + 1]); }
-                    else { tris.Add(first + t[i + 1]); tris.Add(first + t[i + 2]); }
+                    int i0 = t[i], i1 = mirrored ? t[i + 2] : t[i + 1], i2 = mirrored ? t[i + 1] : t[i + 2];
+                    if (Hidden(m.MultiplyPoint3x4(a.v[i0]), m.MultiplyPoint3x4(a.v[i1]), m.MultiplyPoint3x4(a.v[i2]), s.cast)) continue;
+                    tris.Add(Kept(g, a, i0, m, flat, flatUv, c00, c01, c02, c10, c11, c12, c20, c21, c22, sign));
+                    tris.Add(Kept(g, a, i1, m, flat, flatUv, c00, c01, c02, c10, c11, c12, c20, c21, c22, sign));
+                    tris.Add(Kept(g, a, i2, m, flat, flatUv, c00, c01, c02, c10, c11, c12, c20, c21, c22, sign));
                 }
                 return;
             }
@@ -385,6 +419,7 @@ namespace OpwnWorld.Game
             for (int i = 0; i + 2 < t.Length; i += 3)
             {
                 int i0 = t[i], i1 = t[i + 1], i2 = t[i + 2];
+                if (cull && (mirrored ? Hidden(localPos[i0], localPos[i2], localPos[i1], s.cast) : Hidden(localPos[i0], localPos[i1], localPos[i2], s.cast))) continue;
                 Vector3 fn = Vector3.Cross(worldPos[i1] - worldPos[i0], worldPos[i2] - worldPos[i0]);
                 float fx = Mathf.Abs(Vector3.Dot(fn, ax)), fy = Mathf.Abs(Vector3.Dot(fn, ay)), fz = Mathf.Abs(Vector3.Dot(fn, az));
                 int axis = fy >= fx && fy >= fz ? 1 : fx >= fz ? 0 : 2;
@@ -395,6 +430,34 @@ namespace OpwnWorld.Game
                 if (mirrored) { tris.Add(n2); tris.Add(n1); }
                 else { tris.Add(n1); tris.Add(n2); }
             }
+        }
+
+        /// <summary>True when a triangle (as drawn, clockwise = front) faces away from the camera and, if it casts shadows, from the sun.</summary>
+        bool Hidden(Vector3 p0, Vector3 p1, Vector3 p2, bool castsShadow)
+        {
+            Vector3 fn = Vector3.Cross(p1 - p0, p2 - p0);
+            float len = fn.magnitude;
+            if (len < 1e-9f) return false;
+            if (Vector3.Dot(fn, toCameraLocal) > -HiddenMargin * len) return false;
+            return !castsShadow || Vector3.Dot(fn, toSunLocal) <= -HiddenMargin * len;
+        }
+
+        void AddVertex(Group g, MeshArrays a, int i, Matrix4x4 m, bool flat, Vector2 flatUv,
+            float c00, float c01, float c02, float c10, float c11, float c12, float c20, float c21, float c22, float sign)
+        {
+            g.v.Add(m.MultiplyPoint3x4(a.v[i]));
+            Vector3 nn = a.n != null ? a.n[i] : Vector3.up;
+            g.n.Add(new Vector3((c00 * nn.x + c01 * nn.y + c02 * nn.z) * sign, (c10 * nn.x + c11 * nn.y + c12 * nn.z) * sign, (c20 * nn.x + c21 * nn.y + c22 * nn.z) * sign).normalized);
+            g.uv.Add(flat ? flatUv : a.uv != null ? a.uv[i] : Vector2.zero);
+        }
+
+        int Kept(Group g, MeshArrays a, int i, Matrix4x4 m, bool flat, Vector2 flatUv,
+            float c00, float c01, float c02, float c10, float c11, float c12, float c20, float c21, float c22, float sign)
+        {
+            if (keepRemap[i] >= 0) return keepRemap[i];
+            keepRemap[i] = g.v.Count;
+            AddVertex(g, a, i, m, flat, flatUv, c00, c01, c02, c10, c11, c12, c20, c21, c22, sign);
+            return keepRemap[i];
         }
 
         int Mapped(Group g, int vertex, int axis, int count, Vector3 ax, Vector3 ay, Vector3 az, float inv)

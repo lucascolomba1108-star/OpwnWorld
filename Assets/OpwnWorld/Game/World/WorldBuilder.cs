@@ -133,7 +133,7 @@ namespace OpwnWorld.Game
             if (combiner != null)
             {
                 combiner.Collect(ground);
-                combiner.Build(ground, "Ground", ChunkSize);
+                combiner.Build(ground, "Ground", ChunkSize, true);
             }
 
             var buildingsStatic = Prims.Empty(view.staticRoot, "Buildings", Vector3.zero).transform;
@@ -149,7 +149,7 @@ namespace OpwnWorld.Game
             if (combiner != null)
             {
                 combiner.Collect(props);
-                combiner.Build(props, "Props", ChunkSize);
+                combiner.Build(props, "Props", ChunkSize, true);
             }
 
             resources.atlas.Apply();
@@ -835,11 +835,12 @@ namespace OpwnWorld.Game
             return t;
         }
 
-        static void Bake(MeshCombiner combiner, Transform group, string name)
+        /// <param name="dropHidden">Leave out faces the fixed camera can never see (only for groups that never rotate or scale).</param>
+        static void Bake(MeshCombiner combiner, Transform group, string name, bool dropHidden = false)
         {
             if (combiner == null) return;
             combiner.Collect(group);
-            combiner.Build(group, name);
+            combiner.Build(group, name, 0f, dropHidden);
         }
 
         static void BuildBuilding(WorldView view, BuildingDef b, ContentDatabase content, Transform staticParent, Transform dynamicParent, MeshCombiner combiner)
@@ -1039,9 +1040,9 @@ namespace OpwnWorld.Game
                 Bake(combiner, pivotS, "WallS");
                 Bake(combiner, pivotW, "WallW");
                 if (look.glowRoot != null) Bake(combiner, look.glowRoot, "Glow");
-                Bake(combiner, detailRoot, "Details");
+                Bake(combiner, detailRoot, "Details", true);
                 Bake(combiner, roof, "Roof");
-                Bake(combiner, shell, "Shell");
+                Bake(combiner, shell, "Shell", true);
             }
 
             // Everything only seen from inside (the room side of the two back walls, furniture and its tap targets, home
@@ -1063,7 +1064,7 @@ namespace OpwnWorld.Game
                 var late = new MeshCombiner(resources != null ? resources.atlas : null, view.stats);
                 var interior = Prims.Empty(stat, "Interior", Vector3.zero);
                 late.Collect(furniture);
-                bool made = late.Build(interior.transform, "Interior") > 0;
+                bool made = late.Build(interior.transform, "Interior", 0f, true) > 0;
                 if (resources != null && resources.atlas != null) resources.atlas.Apply();
                 if (made) return interior;
                 Object.Destroy(interior);

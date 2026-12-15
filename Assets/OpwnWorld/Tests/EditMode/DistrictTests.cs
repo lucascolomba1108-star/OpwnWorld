@@ -717,7 +717,7 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(Centro, sim.travel.District, "the shift is downtown");
             Assert.AreEqual("loja_centro", sim.state.meta.locationPlaceId);
             Assert.AreEqual("loja_centro", sim.world.PlaceAt(sim.state.meta.posX, sim.state.meta.posZ));
-            Assert.Greater(p.job.monthMinutesToday, 0, "the shift is being worked");
+            Assert.Greater(p.job.minutesToday, 0, "the shift is being worked");
 
             // Evening: back home, in the poor district.
             sim.routine.RunUntil(day * GameCalendar.MinutesPerDay + 20 * 60);

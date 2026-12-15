@@ -109,6 +109,20 @@ Docs/                Arquitetura e roadmap
 tools/               Projetos .NET para testar e compilar fora do Unity
 ```
 
+## Como o tempo passa
+
+- **Um ano tem 28 dias:** quatro estações (Primavera, Verão, Outono, Inverno) de sete dias cada. Cada estação é
+  uma semana, de segunda a domingo; o aniversário chega a cada 28 dias. Uma vida dos 6 aos 80 anos tem uns 2.000 dias.
+- **Todo dia conta.** Dormir passa uma noite e só. "Avançar o tempo" pula trechos quando você quiser.
+- **Dinheiro por semana:** salário, aluguel, contas, mesada, cursos, aposentadoria, juros e lucro das empresas caem
+  uma vez por semana, na segunda-feira que abre a estação. Os preços do dia a dia (lanche, mercado, ônibus,
+  academia) são os mesmos de sempre.
+- **A vida anda mais rápido por dia:** aprender, a escola, a carreira, o envelhecimento e a vida dos vizinhos
+  rendem 12 vezes mais por dia que num ano de 336 dias, para que cada idade chegue com o mesmo nível.
+- **O corpo não mudou:** fome, sono, higiene, humor e estresse por hora; a duração das atividades; o horário das
+  lojas; a arrumação da casa, que se desgasta dia a dia.
+- Detalhes em `Docs/ARQUITETURA.md` (seção 4) e `Docs/ROTINAS.md`.
+
 ## O que já dá para fazer no jogo
 
 - Andar pelo bairro por toque, entrar em casa, na escola, no supermercado, na loja e na lanchonete
@@ -117,7 +131,7 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Conversar, fazer amigos, namorar, casar
 - Entrar no programa de aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
 - Receber mesada e salário, ajudar em casa, poupar, alugar a própria moradia, comprar um estabelecimento
-- Montar a rotina semanal e avançar um dia, uma semana, um mês, três meses ou um ano de uma vez, com resumo
+- Montar a rotina semanal e avançar até o fim do dia, até amanhã, uma semana (estação), um ano, até o aniversário ou até algo importante, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar

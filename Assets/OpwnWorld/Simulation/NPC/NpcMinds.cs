@@ -229,7 +229,7 @@ namespace OpwnWorld.Sim
                 {
                     if (course.kind == "superior" || e.completedCourses.Contains(course.id) || age < course.minAge || e.level < course.RequiredLevel) continue;
                     if (course.grants != "" && (EducationLevel)Enum.Parse(typeof(EducationLevel), course.grants, true) <= e.level) continue;
-                    if (course.tuition > 0 && wealth < sim.economy.Price(course.tuition) * 4) continue;
+                    if (course.tuition > 0 && wealth < sim.economy.Price(course.tuition) * ShortCourseFees) continue;
                     float want = (course.grants != "" ? 3f : 1f) * (0.5f + rng.Value());
                     if (want > best) { best = want; pick = course; free = course.tuition <= 0; }
                 }
@@ -264,7 +264,7 @@ namespace OpwnWorld.Sim
             {
                 var dream = examOptions[Math.Min(examOptions.Count - 1, (int)(Rng.Hash01(Rng.StableHash(c.id), 77) * examOptions.Count))];
                 if (dream.cutoff >= 0 && score >= dream.cutoff) { free = true; return dream; }
-                if (wealth >= sim.economy.Price(dream.tuition) * PaidDegreeMonths) return dream;
+                if (wealth >= sim.economy.Price(dream.tuition) * PaidDegreeFees) return dream;
                 mind.examTries++;
                 mind.examDay = day + GameCalendar.DaysPerYear;
                 mind.moodPending -= 5;
@@ -277,7 +277,7 @@ namespace OpwnWorld.Sim
             foreach (var course in examOptions)
             {
                 bool passed = course.cutoff >= 0 && score >= course.cutoff;
-                if (!passed && wealth < sim.economy.Price(course.tuition) * PaidDegreeMonths) continue;
+                if (!passed && wealth < sim.economy.Price(course.tuition) * PaidDegreeFees) continue;
                 float want = 0.5f + rng.Value();
                 if (want > best) { best = want; pick = course; free = passed; }
             }
@@ -291,21 +291,31 @@ namespace OpwnWorld.Sim
         /// <summary>Base of the entrance exam score (0–10 scale, like the cutoffs of courses.json).</summary>
         const float ExamBase = 5.7f;
         const int MaxExamTries = 3;
-        /// <summary>A family only pays for a private degree when it holds this many monthly fees.</summary>
-        const int PaidDegreeMonths = 10;
+        /// <summary>
+        /// A family only pays for a private degree when it holds this many weekly fees (formerly ten monthly fees: savings
+        /// are a twelfth and fees a quarter of what they were, hence a third as many fees).
+        /// </summary>
+        const float PaidDegreeFees = 10f / GameCalendar.MonthsPerSeason;
+        /// <summary>Weekly fees a family must hold to pay for a short course (formerly four monthly fees).</summary>
+        const float ShortCourseFees = 4f / GameCalendar.MonthsPerSeason;
 
-        /// <summary>Monthly progress of a neighbour's course: tuition is a real payment to the college.</summary>
-        void Study(CharacterState c, NpcMind mind, int age, long day)
+        /// <summary>
+        /// Monthly progress of a neighbour's course. The weekly fee is a real payment to the college, made once per season
+        /// (on <paramref name="payDay"/>); a season that is not paid does not count.
+        /// </summary>
+        void Study(CharacterState c, NpcMind mind, int age, long day, bool payDay)
         {
             var e = c.education;
             if (!e.InCourse) return;
             if (!sim.content.courses.TryGetValue(e.courseId, out var course)) { e.courseId = ""; return; }
-            if (!e.scholarship && course.tuition > 0)
+            if (unpaidThisSeason.Contains(c.id)) return;
+            if (payDay && !e.scholarship && course.tuition > 0)
             {
-                if (PayFromHousehold(c, sim.economy.Price(course.tuition), Places.college, "Mensalidade: " + course.name)) e.courseLatePayments = 0;
+                if (PayFromHousehold(c, sim.economy.Price(course.tuition), Places.college, "Curso: " + course.name)) e.courseLatePayments = 0;
                 else
                 {
-                    if (++e.courseLatePayments < 3) return;   // the month does not count until it is paid
+                    unpaidThisSeason.Add(c.id);
+                    if (++e.courseLatePayments < 2) return;   // the season does not count until it is paid
                     e.courseId = "";
                     e.courseLatePayments = 0;
                     Notable(c, "trancou " + course.name + " por falta de dinheiro");
@@ -337,14 +347,14 @@ namespace OpwnWorld.Sim
 
         // ------------------------------------------------------------------ mood, health, illness
 
-        /// <summary>Monthly drift of mood and health towards what the NPC's situation justifies, plus the month's illness.</summary>
+        /// <summary>Monthly drift of mood and health towards what the NPC's situation justifies.</summary>
         void Wellbeing(CharacterState c, NpcMind mind, int age, long day)
         {
             var rng = sim.Rng;
             var h = sim.HouseholdOf(c);
             float target = 52f + (c.personality.kindness - 0.5f) * 8f + (c.personality.extroversion - 0.5f) * 4f;
             if (age >= 18 && age < 65 && !c.retired) target += c.job != null ? 6f : -10f;
-            if (h != null) target += h.debt > 0 ? -10f : h.pocket > sim.economy.Price(60) ? 4f : 0f;
+            if (h != null) target += h.debt > 0 ? -10f : h.pocket > sim.economy.Price(15) ? 4f : 0f;
             int friends = 0, rivals = 0;
             foreach (var r in c.relationships)
             {
@@ -360,14 +370,27 @@ namespace OpwnWorld.Sim
 
             float healthTarget = 92f - Math.Max(0, age - 45) * 0.9f - (c.needs.happiness < SadMood ? 5f : 0f);
             c.needs.health = MathUtil.Clamp100(MathUtil.Lerp(c.needs.health, healthTarget, 0.2f) + rng.Noise(3f));
+        }
 
-            // At most one illness a month: a few days in bed, more often for small children, elders and in winter.
-            int month = GameCalendar.MonthOf(day);
-            float pSick = 0.05f + (100f - c.needs.health) / 300f + (age < 10 ? 0.04f : 0f) + (month >= 6 && month <= 8 ? 0.04f : 0f);
-            if (day > mind.sickUntil && rng.Chance(pSick))
+        /// <summary>
+        /// Once per season (a week): a few days in bed now and then, more often for small children, elders and in Inverno.
+        /// Illness is part of daily life, so the share of sick days stays what it was: the former monthly chance, per week.
+        /// </summary>
+        void Illnesses(long day)
+        {
+            var rng = sim.Rng;
+            bool winter = GameCalendar.SeasonOf(day) == GameCalendar.SeasonsPerYear;
+            foreach (var c in sim.state.characters)
             {
-                mind.sickFrom = day + rng.Range(1, GameCalendar.DaysPerMonth - 8);
-                mind.sickUntil = mind.sickFrom + rng.Range(1, age >= 65 ? 7 : 4);
+                if (IsPlayer(c) || !c.alive || c.mind == null) continue;
+                var mind = c.mind;
+                int age = c.AgeYears(day);
+                float pSick = 0.05f + (100f - c.needs.health) / 300f + (age < 10 ? 0.04f : 0f) + (winter ? 0.04f : 0f);
+                if (day > mind.sickUntil && rng.Chance(pSick * GameCalendar.DaysPerSeason / 28f))
+                {
+                    mind.sickFrom = day + rng.Range(0, GameCalendar.DaysPerSeason - 2);
+                    mind.sickUntil = mind.sickFrom + rng.Range(1, age >= 65 ? 7 : 4);
+                }
             }
         }
 

@@ -65,7 +65,7 @@ revisar em diff e de editar por qualquer ferramenta. A serialização usa um lei
 | Módulo | Arquivos | Responsabilidade |
 |---|---|---|
 | Core | `Simulation`, `GameState`, `Json`, `Rng` | Composição, estado serializável, JSON, aleatoriedade determinística |
-| Time | `GameCalendar`, `TimeSystem` | Calendário, relógio e a virada de dia/mês/ano |
+| Time | `GameCalendar`, `TimeSystem` | Calendário de ano curto (4 estações de 7 dias), relógio e a virada de dia/estação/ano |
 | Character | `CharacterState`, `CharacterPages` | Atributos, necessidades, aparência, histórico; página do personagem |
 | Health | `NeedsSystem` | Fome, energia, higiene, estresse, bem-estar, saúde e envelhecimento |
 | Economy | `EconomySystem` | Contas, transferências, ciclo macroeconômico, contas da casa, orçamento pessoal |
@@ -73,7 +73,7 @@ revisar em diff e de editar por qualquer ferramenta. A serialização usa um lei
 | Career | `CareerSystem` | Motor genérico de profissões: vagas, entrevista, turnos, avaliação, promoção, demissão |
 | Education | `EducationSystem` | Escola básica, provas, aprovação, exame de admissão, cursos |
 | Relationships | `RelationshipSystem` | Afinidade, tipos de vínculo, ações sociais, namoro e casamento |
-| NPC | `WorldGenerator`, `NpcSystem` | Geração da população e vida abstrata dos vizinhos (emprego, formatura, casal, filhos, aposentadoria, morte) e chegada de novos moradores quando a população encolhe |
+| NPC | `WorldGenerator`, `NpcSystem` | Geração da população e vida abstrata dos vizinhos (por estação) (emprego, formatura, casal, filhos, aposentadoria, morte) e chegada de novos moradores quando a população encolhe |
 | Events | `EventSystem`, `Effects` | Sorteio de eventos pelo contexto do jogador; vocabulário de condições e efeitos |
 | Interaction | `InteractionSystem`, `ActivitySystem`, `InteractionTypes` | Opções contextuais de lugares, pessoas e objetos |
 | Inventory | `InventorySystem` | Compras, itens, melhorias da casa |
@@ -98,25 +98,61 @@ Referências entre objetos são sempre por ID, o que mantém o save simples e es
 
 ## 4. Tempo
 
-- O relógio é um `long` de minutos desde 01/jan/2026. O jogo começa em 01/fev/2026 às 06:30.
-- **Calendário simplificado:** 12 meses de 28 dias (336 dias por ano), todo mês começa na segunda-feira.
-  Isso torna a rotina semanal e o avanço por mês exatos e fáceis de entender.
+### Como o tempo passa (resumo para quem não programa)
+
+- **Um ano tem 28 dias.** São quatro estações — Primavera, Verão, Outono e Inverno — de sete dias cada. Cada estação
+  é exatamente uma semana, de segunda a domingo, e toda estação começa numa segunda-feira. O aniversário volta a cada
+  28 dias. Uma vida dos 6 aos 80 anos tem cerca de 2.000 dias, e a ideia é que **cada dia seja jogado**.
+- **Datas** aparecem como "Seg, dia 3 da Primavera de 2026". Não existe mês em nenhum texto do jogo: durações
+  aparecem em dias, estações e anos ("2 anos e 1 estação").
+- **Dormir passa uma noite e só.** "Avançar o tempo" continua existindo para pular trechos: até o fim do dia, amanhã,
+  próxima semana (estação), próximo ano, até o meu aniversário e até algo importante.
+- **Dinheiro recorrente cai uma vez por semana**, na segunda-feira que abre a estação: salário, aluguel, contas da
+  casa, aposentadoria e bicos, mesada, curso, juros da poupança, receita e folha das empresas. Uma semana de salário é
+  um quarto do antigo salário mensal, então o poder de compra no dia a dia é o mesmo: **os preços do dia a dia não
+  mudaram** (lanche, mercado, academia, ônibus, roupas, custo das atividades).
+- **Patrimônio que precisa caber numa vida foi dividido por 12** (uma vida tem 12 vezes menos dias): bens duráveis
+  (bicicleta, celular, computador, móveis, reforma), preço de compra e caixa inicial das empresas, economias iniciais
+  das famílias, heranças (que são o saldo de quem morre), metas de poupança e limites de dinheiro do código.
+- **A vida anda 12 vezes mais rápido por dia** para que cada idade chegue com o mesmo nível de antes: aprender
+  atributos e habilidades, a escola, a carreira (experiência, promoções, aumentos), cursos e faculdade (o conteúdo
+  continua em meses; cada estação de aulas conta três meses), o envelhecimento e a mortalidade por ano, a vida dos
+  vizinhos (empregos, namoros, casamentos, nascimentos, mudanças, mortes), seguidores e empresas.
+- **O corpo não mudou:** fome, energia, higiene, humor e estresse por hora; a duração das atividades em minutos; o
+  horário dos lugares; e o desgaste diário dos medidores da casa (as taxas e prazos da casa acompanham a cobrança
+  semanal).
+- **Escola:** o ano letivo é o ano do jogo, com 20 dias de aula (segunda a sexta das quatro estações, sem férias).
+  Há uma prova na sexta-feira de cada estação e o boletim fecha o ano na sexta-feira do Inverno.
+- **Eventos:** em média um a cada dois dias, nunca mais de uma decisão por dia. Os intervalos mínimos entre eventos
+  da vida foram divididos por 12, então eventos anuais ou de uma fase da vida mantêm a chance por ano.
+
+### Detalhes técnicos
+
+- O relógio é um `long` de minutos desde o dia 1 da Primavera de 2026. O jogo começa nesse dia, às 06:30.
+- `GameCalendar` guarda as constantes: `DaysPerSeason = 7`, `SeasonsPerYear = 4`, `DaysPerYear = 28`,
+  `MonthsPerSeason = 3` (quanto uma estação avança o que o conteúdo mede em meses) e `LifePace = 12` (quanto um dia
+  rende de aprendizado em relação a um dia do ano antigo de 336 dias). `PerSeason(p)` converte uma chance mensal em
+  chance por estação.
 - **Todo tempo passa por `TimeSystem.Advance(minutos, atividade)`**. Não existe outro caminho.
 - Ações consomem tempo de calendário, não tempo real: dormir 8 h é uma animação curta e um salto do relógio.
 - Enquanto o jogador só passeia, 1 segundo real = 1 minuto de jogo (controlado pelo `GameController`,
   usando `Time.unscaledDeltaTime`; `Time.timeScale` nunca é alterado).
+- Vizinhos e carreira avançam por estação em três passos mensais (`NpcSystem.SeasonTick`, `CareerSystem.Payroll`),
+  o que mantém as taxas por ano; o dinheiro desses passos se move uma vez só.
+- O save tem versão 2. Um save da versão 1 (calendário de 336 dias) é recusado com uma mensagem, em vez de abrir com
+  datas e valores errados.
 
-Ordem da virada de dia: escola → trabalho → (se virou o mês) macroeconomia → receita das empresas → folha de
+Ordem da virada de dia: escola → trabalho → (se começou uma estação) macroeconomia → receita das empresas → folha de
 pagamento → aposentadorias e bicos → contas das casas → orçamento pessoal → fechamento das empresas → juros da
-poupança → mensalidades → vida dos vizinhos → celular; depois relações (semanal), aniversário, saúde e sorteio
+poupança → curso → vida dos vizinhos → celular; depois relações (toda segunda-feira), aniversário, saúde e sorteio
 de evento.
 
 ### Avançar a vida
 
-`LifeSkipper` executa a rotina semanal dia a dia até o destino (resto do dia, próximo dia, semana, mês, três
-meses, ano, próximo aniversário ou "até algo acontecer", com limite máximo). Ele **para sozinho** quando um
-evento exige decisão, e ao final entrega um resumo (dinheiro que entrou e saiu, mudanças de atributos,
-acontecimentos importantes). A interface chama `Step` em fatias para mostrar progresso sem travar.
+`LifeSkipper` executa a rotina semanal dia a dia até o destino (fim do dia, amanhã, próxima semana, próximo ano,
+próximo aniversário ou "até algo acontecer", com limite de um ano). Ele **para sozinho** quando um evento exige
+decisão, e ao final entrega um resumo (dinheiro que entrou e saiu, mudanças de atributos, acontecimentos
+importantes). A interface chama `Step` em fatias para mostrar progresso sem travar.
 
 ### Rede de proteção
 
@@ -177,22 +213,22 @@ visíveis e as portas ficam nelas. Dentro de um prédio, paredes da frente baixa
 |---|---|
 | Unity 6 (6000.0 LTS) + URP | LTS atual com suporte a Android e iOS |
 | Simulação em C# puro, sem `UnityEngine` | Testável fora do editor; regras independentes de quadro e física |
-| Meses de 28 dias | Rotina semanal e avanço mensal exatos |
+| Ano curto: 4 estações de 7 dias | Cada dia é jogado; a estação é uma semana, então rotina, pagamento e escola se alinham |
 | JSON em vez de ScriptableObjects | Conteúdo legível, versionável e carregável fora do Unity |
 | Interface em uGUI criada por código | Sem prefabs para manter; uma única `PageView` desenha todas as páginas de dados |
 | Configuração do URP por reflexão no script de editor | Não quebra a compilação se a API do URP mudar entre versões |
 | Entrada pelo Input clássico (toque + mouse) | Funciona no editor e no aparelho sem pacote extra |
 | Aleatoriedade com semente salva no estado | Mesma semente, mesma vida: testes reproduzíveis |
-| Vizinhos distantes simulados de forma abstrata (mensal) | Custo baixo; só quem está no mesmo lugar ganha corpo 3D |
+| Vizinhos distantes simulados de forma abstrata (por estação, em passos mensais) | Custo baixo; só quem está no mesmo lugar ganha corpo 3D |
 | Outros bairros acessíveis pelo ponto de ônibus, fora do mapa | Mantém o MVP no bairro pobre sem bloquear carreira e faculdade |
 
 ## 9. Testes e verificação
 
 | Verificação | Comando | O que prova |
 |---|---|---|
-| Testes da simulação (NUnit) | `dotnet test tools/SimTests/SimTests.csproj` | Regras: calendário, necessidades, escola, economia, progressão, save |
+| Testes da simulação (NUnit) | `dotnet test tools/SimTests/SimTests.csproj` | Regras: calendário (ano curto), necessidades, escola, economia, progressão, eventos, save |
 | Partidas aleatórias (dentro dos testes) | `dotnet test tools/SimTests/SimTests.csproj --filter FullyQualifiedName~Fuzz` | Décadas de toques aleatórios em lugares, objetos, pessoas, celular, agenda e avanço de tempo sem exceção e com dinheiro conservado |
-| Vida inteira em linha de comando | `dotnet run --project tools/SimRunner 2026 40` | Balanceamento e conservação de dinheiro |
+| Vida inteira em linha de comando | `dotnet run --project tools/SimRunner 2026 40` | Balanceamento (linhas `SNAP` aos 12, 18, 25, 40, 60 anos e na morte) e conservação de dinheiro |
 | Compilação da camada Unity | `dotnet build tools/UnityCompileCheck` | O C# compila contra DLLs de referência do Unity (não substitui abrir no editor) |
 
 Os mesmos testes aparecem no Test Runner do Unity (EditMode) pela pasta `Assets/OpwnWorld/Tests/EditMode`.

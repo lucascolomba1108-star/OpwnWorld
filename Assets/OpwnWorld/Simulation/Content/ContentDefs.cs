@@ -43,7 +43,7 @@ namespace OpwnWorld.Sim
 
         // Household routines (all optional: an entry without them behaves exactly as before).
         public string category = "";           // area of life, groups the options of a place (see ActivityCategories)
-        public string frequency = "";          // several_daily | daily | weekly | monthly | yearly | occasional (documentation and agenda hints)
+        public string frequency = "";          // several_daily | daily | weekly | yearly | occasional (documentation and agenda hints)
         public List<string> bundle = new List<string>();   // not empty: this entry is a bundle that runs these activities in order
         public Dictionary<string, float> household = new Dictionary<string, float>();   // upkeep meter -> change on completion (see HouseholdSystem.Meters)
         public string autopilotFor = "";       // upkeep meter this activity looks after when the autopilot handles the chore
@@ -63,11 +63,11 @@ namespace OpwnWorld.Sim
         public List<JobSlotDef> jobs = new List<JobSlotDef>();
         public List<string> sells = new List<string>();    // item categories
         public int openFrom = 0, openTo = 24;
-        public float externalRevenue;          // monthly revenue from the rest of the city, at price index 1
+        public float externalRevenue;          // weekly revenue from the rest of the city, at price index 1 (collected once per season)
         public float supplyRatio = 0.5f;       // share of revenue spent on suppliers
         public bool publicFunded;
         public bool canBuy;
-        public float startCash = 20000;
+        public float startCash = 1670;         // opening cash (a stock), at price index 1
     }
 
     public class PlaceDef
@@ -75,7 +75,7 @@ namespace OpwnWorld.Sim
         public string id, name, type;
         public string district = "pobre";
         public bool offMap;
-        public float rent;                     // homes: monthly rent at price index 1
+        public float rent;                     // homes: weekly rent at price index 1 (paid once per season)
         public bool rentable;
         public float comfort;                  // homes: 0..1
     }
@@ -83,8 +83,8 @@ namespace OpwnWorld.Sim
     public class LevelDef
     {
         public string title;
-        public float salary;                   // monthly, full time, at wage index 1
-        public float minExperience;            // months in the profession
+        public float salary;                   // weekly, full time, at wage index 1 (paid once per season); owners: net-worth threshold
+        public float minExperience;            // months in the profession (a season of work counts three)
         public float minSkill;
         public bool managerial;
         public string track = "";              // "" = main ladder; other values name an alternative ladder of the same profession
@@ -129,8 +129,8 @@ namespace OpwnWorld.Sim
     {
         public string id, name;
         public string kind = "curso";          // "superior" | "curso"
-        public int months = 6;
-        public float tuition;                  // monthly at price index 1 (private)
+        public int months = 6;                 // duration in months of study: a season of classes counts three
+        public float tuition;                  // weekly fee at price index 1 (private), paid once per season
         public float cutoff = -1;              // public entrance exam cutoff (0..10); -1 = no public option
         public int minAge = 14;
         public string requiredEducation = "None";
@@ -192,11 +192,11 @@ namespace OpwnWorld.Sim
         public string first, last;
         public string gender = "Female";
         public int age;
-        public int birthMonth = 1, birthDay = 1;
+        public int birthSeason = 1, birthDay = 1;   // season 1-4 and day of the season 1-7
         public string profession = "";
         public int level;
         public string workplace = "";          // place id
-        public float oddJobs;                  // informal monthly income at index 1
+        public float oddJobs;                  // informal weekly income at index 1
         public Dictionary<string, float> attr = new Dictionary<string, float>();
         public Personality personality = new Personality();
         public string goal = "";

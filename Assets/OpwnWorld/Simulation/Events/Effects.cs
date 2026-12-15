@@ -38,7 +38,7 @@ namespace OpwnWorld.Sim
                 case "shift": return p.job != null && p.job.shift == c.key;
                 case "managerial": return sim.career.IsManager(p) == (c.value != 0);
                 case "dependent": return sim.PlayerIsDependent == (c.value != 0);
-                case "familyArrears": { var h = sim.HouseholdOf(p); return h != null && h.monthsInArrears >= c.value; }
+                case "familyArrears": { var h = sim.HouseholdOf(p); return h != null && h.weeksInArrears >= c.value; }
                 case "hasFriend": return sim.relationships.CountOfKind(RelationKind.Friend, RelationKind.BestFriend) >= Math.Max(1, c.value);
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
@@ -82,8 +82,8 @@ namespace OpwnWorld.Sim
                         if (b == null) break;
                         double amount = sim.economy.Price(Math.Abs(v));
                         string world = sim.state.economy.worldAccountId;
-                        if (v < 0) b.monthCosts += sim.economy.TransferUpTo(b.accountId, world, amount, "Investimento");
-                        else if (sim.economy.Transfer(world, b.accountId, amount, "Vendas extras")) b.monthRevenue += amount;
+                        if (v < 0) b.weekCosts += sim.economy.TransferUpTo(b.accountId, world, amount, "Investimento");
+                        else if (sim.economy.Transfer(world, b.accountId, amount, "Vendas extras")) b.weekRevenue += amount;
                         break;
                     }
                     case "job":
@@ -121,7 +121,7 @@ namespace OpwnWorld.Sim
             else if (counterpart == "employer" && p.job != null)
             {
                 var b = sim.GetBusiness(p.job.businessId);
-                if (b != null) { other = b.accountId; if (value > 0) b.monthCosts += amount; }
+                if (b != null) { other = b.accountId; if (value > 0) b.weekCosts += amount; }
             }
             if (value > 0) sim.economy.TransferUpTo(other, p.accountId, amount, "Recebido");
             else sim.economy.TransferUpTo(p.accountId, other, amount, "Pago");

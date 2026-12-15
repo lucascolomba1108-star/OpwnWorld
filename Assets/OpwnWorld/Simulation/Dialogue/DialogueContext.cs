@@ -170,7 +170,7 @@ namespace OpwnWorld.Sim
             long day = sim.Today;
             int age = npc.AgeYears(day);
             var home = sim.HouseholdOf(npc);
-            if (age >= AdultAge && home != null && home.monthsInArrears > 0) return "stressed";
+            if (age >= AdultAge && home != null && home.weeksInArrears > 0) return "stressed";
             float roll = Rng.Hash01(Rng.StableHash(npc.id) + 7919, day);
             float gloom = 0.10f + (1f - npc.personality.kindness) * 0.06f + (age >= AdultAge && sim.state.economy.phase == 2 ? 0.08f : 0f);
             float cheer = 0.18f + npc.personality.extroversion * 0.15f + npc.personality.kindness * 0.07f;

@@ -2456,7 +2456,7 @@
     },
     {
      "id": "l3",
-     "text": "Pelo menos esse mês deu pra comprar umas coisinhas a mais.",
+     "text": "Pelo menos essa semana deu pra comprar umas coisinhas a mais.",
      "when": {
       "economy": "expansion"
      }
@@ -5016,7 +5016,7 @@
     },
     {
      "id": "l2",
-     "text": "As contas esse mês vieram pesadas. Mas isso é preocupação minha, não sua.",
+     "text": "As contas dessa semana vieram pesadas. Mas isso é preocupação minha, não sua.",
      "when": {
       "npcMood": [
        "stressed"
@@ -9038,7 +9038,7 @@
     },
     {
      "id": "l3",
-     "text": "Anota tudo que você gasta. No fim do mês você leva um susto, mas aprende.",
+     "text": "Anota tudo que você gasta. No fim da semana você leva um susto, mas aprende.",
      "when": {
       "traitMin": {
        "diligence": 0.65
@@ -9072,7 +9072,7 @@
    "replies": [
     {
      "id": "r1",
-     "text": "Vou começar a guardar um pouco todo mês.",
+     "text": "Vou começar a guardar um pouco toda semana.",
      "affinity": 2,
      "effects": [
       {
@@ -9674,7 +9674,7 @@
     },
     {
      "id": "r3",
-     "text": "Cada mês sobra um pouquinho mais.",
+     "text": "Cada semana sobra um pouquinho mais.",
      "requires": {
       "attr": {
        "discipline": 40
@@ -9782,7 +9782,7 @@
    "lines": [
     {
      "id": "l1",
-     "text": "Tô sem jeito de pedir, mas... você me empresta {amount} até o fim do mês?"
+     "text": "Tô sem jeito de pedir, mas... você me empresta {amount} até o fim da semana?"
     },
     {
      "id": "l2",

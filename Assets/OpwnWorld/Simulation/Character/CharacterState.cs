@@ -164,7 +164,7 @@ namespace OpwnWorld.Sim
         public List<float> exams = new List<float>();
         public float lastFinalGrade = -1;
         public bool attendedToday, courseAttendedToday;
-        public int monthAttended, monthSchoolDays;
+        public int weekAttended, weekSchoolDays;
         public List<string> completedCourses = new List<string>();
         public List<YearResult> transcript = new List<YearResult>();
 
@@ -183,8 +183,8 @@ namespace OpwnWorld.Sim
         public float monthsInLevel;
         public long startDay;
         public WorkMode mode = WorkMode.Auto;
-        public int monthWorked, monthWorkdays, monthManual;
-        public float monthMinutesToday;
+        public int weekWorked, weekWorkdays, weekManual;
+        public float minutesToday;
         public bool workedToday;
         public int warnings;
         public double lastPay;
@@ -213,7 +213,7 @@ namespace OpwnWorld.Sim
         public Needs needs = new Needs();
         public Attributes attr = new Attributes();
         public Dictionary<string, float> skills = new Dictionary<string, float>();
-        public Dictionary<string, float> experience = new Dictionary<string, float>(); // months per profession
+        public Dictionary<string, float> experience = new Dictionary<string, float>(); // months per profession (three per season worked)
         public EducationRecord education = new EducationRecord();
         public JobState job;
         public string householdId;
@@ -226,7 +226,7 @@ namespace OpwnWorld.Sim
         public string partnerId = "";
         public long partnerSince;
         public bool retired;
-        public float informalIncome;      // monthly odd-job income at wage index 1 (NPCs)
+        public float informalIncome;      // weekly odd-job income at wage index 1 (NPCs)
         public NpcMind mind;              // NPCs only: goal, illness, memories of the player (see NPC/NpcState.cs)
 
         public string FullName => firstName + " " + lastName;

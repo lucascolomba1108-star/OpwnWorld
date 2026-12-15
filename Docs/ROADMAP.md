@@ -11,7 +11,7 @@ execução em linha de comando ou uma tela jogável.
 
 ## Etapa 1 — Simulação do MVP (feita, coberta por testes)
 
-- [x] Calendário, relógio e virada de dia/mês/ano
+- [x] Calendário de ano curto (4 estações de 7 dias), relógio e virada de dia/estação/ano
 - [x] Personagem com atributos, necessidades, habilidades, histórico e envelhecimento
 - [x] Necessidades (saúde, energia, alimentação, higiene, bem-estar, estresse)
 - [x] Dinheiro e despesas: contas da casa, mesada, orçamento pessoal, poupança

@@ -40,7 +40,7 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
-        public void AnEmployeeIsRetiredAtSeventyFiveOnTheMonthlyReview()
+        public void AnEmployeeIsRetiredAtSeventyFiveOnTheWeeklyPayroll()
         {
             var sim = TestSupport.NewGame();
             var p = sim.Player;
@@ -48,7 +48,7 @@ namespace OpwnWorld.Tests
             var market = sim.BusinessAt("supermarket");
             var prof = sim.content.professions[sim.content.TypeOf("supermarket").jobs[0].profession];
             sim.career.Hire(p, market, prof, 0, false, false);
-            sim.career.MonthlyPayroll(sim.Today);
+            sim.career.Payroll(sim.Today);
             Assert.IsTrue(p.retired);
             Assert.IsNull(p.job);
         }

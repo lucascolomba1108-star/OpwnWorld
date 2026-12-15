@@ -203,6 +203,16 @@ namespace OpwnWorld.Sim
             }
         }
 
+        /// <summary>Days without contact after which a bond starts to cool. One contact a week keeps any bond steady.</summary>
+        public const int NeglectGraceDays = 9;
+        /// <summary>Weekly loss of affinity of a neglected friendship (romance cools twice as fast).</summary>
+        public const float NeglectDecay = 2f;
+
+        /// <summary>
+        /// Every Monday: family ties mend a little on their own, and bonds without contact for more than
+        /// <see cref="NeglectGraceDays"/> days cool down. A friend (55) left without any contact drops back to an
+        /// acquaintance (below 40) after about nine weeks.
+        /// </summary>
         public void WeekTick(long day)
         {
             var p = sim.Player;
@@ -213,12 +223,12 @@ namespace OpwnWorld.Sim
                 if (npc == null || !npc.alive) continue;
                 if (IsFamily(r.kind))
                 {
-                    if (r.affinity < 55) r.affinity += 0.3f;
+                    if (r.affinity < 55) r.affinity += 1f;
                     continue;
                 }
-                if (day - r.lastDay > 21 && r.affinity > 20)
+                if (day - r.lastDay > NeglectGraceDays && r.affinity > 20)
                 {
-                    r.affinity -= r.kind == RelationKind.Partner || r.kind == RelationKind.Spouse ? 1.2f : 0.6f;
+                    r.affinity -= r.kind == RelationKind.Partner || r.kind == RelationKind.Spouse ? 2f * NeglectDecay : NeglectDecay;
                     UpdateKind(r, npc);
                 }
             }
@@ -248,6 +258,9 @@ namespace OpwnWorld.Sim
         }
 
         // ------------------------------------------------------------------ direct social actions
+
+        /// <summary>Dating time before a proposal can be made (half a year).</summary>
+        public const int MinDatingDays = GameCalendar.DaysPerYear / 2;
 
         bool CanRomance(CharacterState npc, Relationship r)
         {
@@ -316,11 +329,11 @@ namespace OpwnWorld.Sim
                 bool cooled = sim.state.meta.cooldowns.TryGetValue("askmoney", out long until) && until > sim.Today;
                 var opt = Social("ask_money", "Pedir um dinheirinho", cooled ? "Você pediu há pouco tempo" : "5 min", "Pedindo", 5, () =>
                 {
-                    sim.state.meta.cooldowns["askmoney"] = sim.Today + 10;
+                    sim.state.meta.cooldowns["askmoney"] = sim.Today + GameCalendar.DaysPerWeek;
                     var h = sim.HouseholdOf(p);
                     var acc = h != null ? sim.GetAccount(h.accountId) : null;
                     double amount = sim.economy.Price(4 + pa);
-                    if (acc != null && acc.balance > sim.economy.Price(350) && r.affinity > 35 && sim.economy.Transfer(acc.id, p.accountId, amount, "Presente da família"))
+                    if (acc != null && acc.balance > sim.economy.Price(30) && r.affinity > 35 && sim.economy.Transfer(acc.id, p.accountId, amount, "Presente da família"))
                     {
                         Change(npc, -1f);
                         return npc.firstName + " te deu " + GameCalendar.Money(amount) + ".";
@@ -363,8 +376,8 @@ namespace OpwnWorld.Sim
                 }
                 else if (r.kind == RelationKind.Partner)
                 {
-                    bool canMarry = pa >= 18 && na >= 18 && r.affinity >= 85 && sim.Today - p.partnerSince >= 168;
-                    var marry = Social("propose", "Pedir em casamento", canMarry ? "30 min" : "Exige 18 anos, 6 meses de namoro e muita afinidade", "Pedindo a mão", 30, () =>
+                    bool canMarry = pa >= 18 && na >= 18 && r.affinity >= 85 && sim.Today - p.partnerSince >= MinDatingDays;
+                    var marry = Social("propose", "Pedir em casamento", canMarry ? "30 min" : "Exige 18 anos, " + GameCalendar.FormatDays(MinDatingDays) + " de namoro e muita afinidade", "Pedindo a mão", 30, () =>
                     {
                         Link(p, npc, RelationKind.Spouse, RelationKind.Spouse, Math.Max(r.affinity, 90));
                         p.needs.Add("happiness", 25);

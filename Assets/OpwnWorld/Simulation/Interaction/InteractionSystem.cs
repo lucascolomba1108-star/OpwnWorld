@@ -235,7 +235,7 @@ namespace OpwnWorld.Sim
                     execute = () => owner && !worksHere ? ManageAsOwner(biz) : WithDeltas(() => sim.career.Manage())
                 });
             if (owner)
-                into.Add(InteractionOption.Disabled("Resultado do último mês", "Receita " + GameCalendar.MoneyShort(biz.lastRevenue) + " · lucro " + GameCalendar.MoneyShort(biz.lastProfit)));
+                into.Add(InteractionOption.Disabled("Resultado da última semana", "Receita " + GameCalendar.MoneyShort(biz.lastRevenue) + " · lucro " + GameCalendar.MoneyShort(biz.lastProfit)));
 
             var openings = sim.career.GetOpenings(p, t.placeId);
             if (openings.Count > 0)
@@ -250,7 +250,7 @@ namespace OpwnWorld.Sim
                             var opening = o;
                             list.Add(new InteractionOption
                             {
-                                id = "apply:" + o.professionId, label = o.title + " — " + GameCalendar.Money(o.salary) + "/mês",
+                                id = "apply:" + o.professionId, label = o.title + " — " + GameCalendar.Money(o.salary) + " por semana",
                                 detail = o.eligible ? (o.partTime ? "Meio período · entrevista de 1 h" : "Período integral · entrevista de 1 h") : o.reason,
                                 enabled = o.eligible, progressVerb = "Em entrevista", execute = () => sim.career.Apply(opening)
                             });
@@ -340,7 +340,7 @@ namespace OpwnWorld.Sim
             {
                 var course = c;
                 bool can = sim.education.CanEnroll(course, out string reason);
-                string length = course.months >= 12 ? (course.months / 10) + " anos" : course.months + " meses";
+                string length = GameCalendar.FormatMonths(course.months);
                 if (course.cutoff >= 0)
                     list.Add(new InteractionOption
                     {
@@ -350,7 +350,7 @@ namespace OpwnWorld.Sim
                     });
                 list.Add(new InteractionOption
                 {
-                    id = "enroll:" + course.id, label = course.name + (course.tuition > 0 ? " — " + GameCalendar.Money(sim.economy.Price(course.tuition)) + "/mês" : " — gratuito"),
+                    id = "enroll:" + course.id, label = course.name + (course.tuition > 0 ? " — " + GameCalendar.Money(sim.economy.Price(course.tuition)) + " por semana" : " — gratuito"),
                     detail = can ? length + " · aulas à noite" : reason, enabled = can, progressVerb = "Fazendo matrícula", execute = () => sim.education.EnrollPrivate(course)
                 });
             }
@@ -386,7 +386,7 @@ namespace OpwnWorld.Sim
                         children = () =>
                         {
                             var list = new List<InteractionOption>();
-                            foreach (double v in new[] { 50.0, 200.0, 500.0 })
+                            foreach (double v in new[] { 15.0, 50.0, 125.0 })
                             {
                                 double amount = v;
                                 bool can = sim.PlayerMoney >= sim.economy.Price(amount);
@@ -405,7 +405,7 @@ namespace OpwnWorld.Sim
                 bool can = sim.housing.CanRent(place, out string reason);
                 into.Add(new InteractionOption
                 {
-                    id = "rent", label = "Alugar este imóvel", detail = can ? GameCalendar.Money(sim.economy.Price(place.rent)) + "/mês + caução" : reason, enabled = can,
+                    id = "rent", label = "Alugar este imóvel", detail = can ? GameCalendar.Money(sim.economy.Price(place.rent)) + " por semana + caução" : reason, enabled = can,
                     progressVerb = "Assinando contrato", execute = () => sim.housing.Rent(place)
                 });
             }

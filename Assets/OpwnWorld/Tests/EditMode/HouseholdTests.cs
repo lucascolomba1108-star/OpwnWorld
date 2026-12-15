@@ -33,7 +33,7 @@ namespace OpwnWorld.Tests
             "furniture_store", "toy_store", "car_dealer", "hotel", "museum", "theater", "private_school", "community_center", "spa", "coworking"
         };
 
-        static readonly string[] Frequencies = { "", "several_daily", "daily", "weekly", "monthly", "yearly", "occasional" };
+        static readonly string[] Frequencies = { "", "several_daily", "daily", "weekly", "yearly", "occasional" };   // no months in the short year
 
         // ------------------------------------------------------------------------------------------------ content
 
@@ -247,7 +247,7 @@ namespace OpwnWorld.Tests
         static long NextDayOf(Simulation sim, int weekday)
         {
             long d = sim.Today + 1;
-            while (GameCalendar.Weekday(d) != weekday || GameCalendar.DayOfMonth(d) == 1) d++;
+            while (GameCalendar.Weekday(d) != weekday || GameCalendar.IsSeasonStart(d)) d++;
             return d;
         }
 
@@ -261,7 +261,7 @@ namespace OpwnWorld.Tests
             n.hygiene = 80; n.happiness = 80; n.stress = 10; n.health = 90;
             foreach (var m in HouseholdSystem.Meters) u.Set(m, 0);
             long day = NextDayOf(sim, 2);
-            for (int i = 0; i < 10; i++) sim.household.DayEnded(day + i * 28);   // Wednesdays: no visitors, never the first of the month
+            for (int i = 0; i < 10; i++) sim.household.DayEnded(day + i * 28);   // Wednesdays: no visitors, never the first day of a season
             Assert.Less(n.hygiene, 60f, "no clean clothes, no soap, a dirty bathroom");
             Assert.Less(n.happiness, 70f);
             Assert.Greater(n.stress, 15f);
@@ -293,8 +293,8 @@ namespace OpwnWorld.Tests
             double total = sim.economy.TotalMoney();
             double money = sim.PlayerMoney;
             u.paperwork = 5;
-            long firstOfMonth = (sim.Today / GameCalendar.DaysPerMonth + 2) * GameCalendar.DaysPerMonth;
-            sim.household.DayEnded(firstOfMonth);
+            long seasonStart = (sim.Today / GameCalendar.DaysPerSeason + 2) * GameCalendar.DaysPerSeason;
+            sim.household.DayEnded(seasonStart);
             Assert.Less(sim.PlayerMoney, money, "late fee");
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01);
         }
@@ -307,10 +307,10 @@ namespace OpwnWorld.Tests
             var u = sim.household.OfPlayer();
             double total = sim.economy.TotalMoney();
             double money = sim.PlayerMoney;
-            for (int month = 2; month < 40 && sim.PlayerMoney >= money; month++)
+            for (int week = 2; week < 40 && sim.PlayerMoney >= money; week++)
             {
                 u.maintenance = 5;
-                sim.household.DayEnded((sim.Today / GameCalendar.DaysPerMonth + month) * GameCalendar.DaysPerMonth);
+                sim.household.DayEnded((sim.Today / GameCalendar.DaysPerSeason + week) * GameCalendar.DaysPerSeason);
             }
             Assert.Less(sim.PlayerMoney, money, "an emergency repair eventually costs money");
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01);
@@ -422,8 +422,9 @@ namespace OpwnWorld.Tests
             long wednesday = 2;
             while (GameCalendar.Weekday(wednesday) != 2 || wednesday < sim.Today) wednesday++;
             long at = wednesday * GameCalendar.MinutesPerDay + 18 * 60;
-            sim.routine.RunUntil(at);
-            sim.routine.RunUntil(wednesday * GameCalendar.MinutesPerDay + 22 * 60);
+            // Life events are frequent in the short year: answer them so the routine can go on.
+            for (int i = 0; i < 20 && sim.Now < at; i++) { sim.routine.RunUntil(at); TestSupport.ResolvePending(sim); }
+            for (int i = 0; i < 20 && sim.Now < at + 4 * 60; i++) { sim.routine.RunUntil(at + 4 * 60); TestSupport.ResolvePending(sim); }
             Assert.AreEqual(wednesday * GameCalendar.MinutesPerDay + 22 * 60, sim.Now);
         }
 

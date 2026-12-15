@@ -144,7 +144,7 @@ namespace OpwnWorld.Sim
             return g == NpcGoals.Save || g == NpcGoals.Move || g == NpcGoals.Retire;
         }
 
-        /// <summary>Money the household set aside this month for eating out and small purchases.</summary>
+        /// <summary>Money the household set aside this week for eating out and small purchases.</summary>
         float Pocket(CharacterState c)
         {
             var h = sim.HouseholdOf(c);

@@ -4,8 +4,10 @@ using System.Collections.Generic;
 namespace OpwnWorld.Sim
 {
     /// <summary>
-    /// Basic school (9 years of Fundamental + 3 of Médio), exams, report cards, and data-driven courses
+    /// Basic school (9 years of primary + 3 of secondary), exams, report cards, and data-driven courses
     /// (college, technical courses, adult education) with tuition, scholarships and entrance exams.
+    /// A school year is one game year: 20 school days (Monday to Friday of the four seasons). There is an exam on the
+    /// last school day (Friday) of every season, and the report card closes the year on the Friday of Inverno.
     /// </summary>
     public class EducationSystem
     {
@@ -28,12 +30,23 @@ namespace OpwnWorld.Sim
 
         public static string StageName(string stage) => stage == "fundamental" ? "escola primária" : stage == "medio" ? "escola secundária" : "";
 
-        /// <summary>School terms: Feb-Jun and Aug-Nov. January, July and December are holidays.</summary>
-        public bool InTerm(long day)
-        {
-            int m = GameCalendar.MonthOf(day);
-            return m >= 2 && m <= 11 && m != 7;
-        }
+        /// <summary>School runs all year: with only 28 days a year, every weekday is a school day (no holiday season).</summary>
+        public bool InTerm(long day) => true;
+
+        /// <summary>School days in a school year (5 per season).</summary>
+        public const int SchoolDaysPerYear = 5 * GameCalendar.SeasonsPerYear;
+
+        /// <summary>
+        /// How much more a school day teaches than in the former long year (180 school days a year then, 20 now),
+        /// so a pupil reaches each grade with the same attributes as before.
+        /// </summary>
+        public const float SchoolPace = 180f / SchoolDaysPerYear;
+
+        /// <summary>Evening course classes per month of course content (a season of 5 class days stands for 3 months).</summary>
+        public const float CourseDaysPerMonth = 5f / GameCalendar.MonthsPerSeason;
+
+        /// <summary>True on the Friday that closes a season: exam day.</summary>
+        public static bool IsExamDay(long day) => GameCalendar.DayOfSeason(day) == 5;
 
         public bool IsSchoolDay(long day) => GameCalendar.Weekday(day) < 5 && InTerm(day);
 
@@ -61,7 +74,7 @@ namespace OpwnWorld.Sim
             reason = "";
             var p = sim.Player;
             if (!p.education.InBasicSchool) { reason = "Você não está matriculado"; return false; }
-            if (!IsSchoolDay(sim.Today)) { reason = InTerm(sim.Today) ? "Não há aula no fim de semana" : "Período de férias"; return false; }
+            if (!IsSchoolDay(sim.Today)) { reason = "Não há aula no fim de semana"; return false; }
             if (p.education.attendedToday) { reason = "Você já assistiu à aula de hoje"; return false; }
             int mod = GameCalendar.MinuteOfDay(sim.Now);
             if (mod < 5 * 60) { reason = "A escola ainda está fechada"; return false; }
@@ -90,11 +103,11 @@ namespace OpwnWorld.Sim
             e.knowledge += LearnRate(p) * share;
             sim.time.Advance(minutes, sim.content.activities["attend_class"]);
             p.needs.Add("satiety", 22 * share);   // school lunch
-            p.attr.Add("intelligence", 0.035f * share);
-            p.attr.Add("discipline", 0.02f * share);
-            p.attr.Add("communication", 0.012f * share);
+            p.attr.Add("intelligence", 0.035f * share * SchoolPace);
+            p.attr.Add("discipline", 0.02f * share * SchoolPace);
+            p.attr.Add("communication", 0.012f * share * SchoolPace);
             if (minutes >= 180) e.attendedToday = true;
-            sim.relationships.PassiveContact("classmate", 0.25f);
+            sim.relationships.PassiveContact("classmate", 0.25f * SchoolPace);
         }
 
         /// <summary>Extra study (homework, library): counts towards the next exam while enrolled.</summary>
@@ -116,15 +129,14 @@ namespace OpwnWorld.Sim
                 e.periodSchoolDays++;
                 e.yearSchoolDays++;
                 if (e.attendedToday) e.yearAttended++;
-                int month = GameCalendar.MonthOf(day), dom = GameCalendar.DayOfMonth(day);
-                // Exams on the last school day of Apr, Jun, Sep and Nov (day 26 is the last Friday of a month).
-                if (dom == 26 && (month == 4 || month == 6 || month == 9 || month == 11)) RunExam(day);
-                if (dom == 26 && month == 11) YearEnd(day);
+                // One exam per season, on its Friday; the year closes after the Inverno exam.
+                if (IsExamDay(day)) RunExam(day);
+                if (IsExamDay(day) && GameCalendar.SeasonOf(day) == GameCalendar.SeasonsPerYear) YearEnd(day);
             }
             if (e.InCourse && schoolDay)
             {
-                e.monthSchoolDays++;
-                if (e.courseAttendedToday) e.monthAttended++;
+                e.weekSchoolDays++;
+                if (e.courseAttendedToday) e.weekAttended++;
             }
             e.attendedToday = false;
             e.courseAttendedToday = false;
@@ -142,7 +154,7 @@ namespace OpwnWorld.Sim
             e.periodSchoolDays = 0;
             p.needs.Add("happiness", (grade - 6f) * 2f);
             p.needs.Add("stress", grade < 5 ? 8 : -3);
-            sim.Log(LogKind.Education, "Prova do bimestre: nota " + grade.ToString("0.0") + ".", grade < 5 || grade >= 9);
+            sim.Log(LogKind.Education, "Prova da estação: nota " + grade.ToString("0.0") + ".", grade < 5 || grade >= 9);
             sim.relationships.FamilyReaction(grade >= 7 ? 2 : grade < 5 ? -3 : 0);
         }
 
@@ -262,7 +274,7 @@ namespace OpwnWorld.Sim
         {
             if (!CanEnroll(course, out string reason)) return ActionResult.Fail(reason);
             double tuition = sim.economy.Price(course.tuition);
-            if (tuition > 0 && sim.PlayerMoney < tuition) return ActionResult.Fail("Você precisa de " + GameCalendar.Money(tuition) + " para a primeira mensalidade.");
+            if (tuition > 0 && sim.PlayerMoney < tuition) return ActionResult.Fail("Você precisa de " + GameCalendar.Money(tuition) + " para a primeira semana do curso.");
             if (tuition > 0) sim.economy.PlayerPay(tuition, "faculdade", "Matrícula: " + course.name);
             Enroll(course, false);
             return ActionResult.Ok("Matrícula feita em " + course.name + ". Aulas de segunda a sexta, das 19h às 22h.");
@@ -275,8 +287,8 @@ namespace OpwnWorld.Sim
             e.scholarship = scholarship;
             e.courseMonthsDone = 0;
             e.courseLatePayments = 0;
-            e.monthAttended = 0;
-            e.monthSchoolDays = 0;
+            e.weekAttended = 0;
+            e.weekSchoolDays = 0;
             sim.Log(LogKind.Education, "Você começou " + course.name + (scholarship ? " com vaga gratuita." : "."), true);
         }
 
@@ -312,27 +324,28 @@ namespace OpwnWorld.Sim
             float share = minutes / 180f;
             sim.time.Advance(minutes, sim.content.activities["attend_class"]);
             if (!e.InCourse) return;
-            p.AddSkill(course.skill, course.skillGain / (course.months * 20f) * share * 1.6f);
-            p.attr.Add("intelligence", 0.03f * share);
+            p.AddSkill(course.skill, course.skillGain / (course.months * CourseDaysPerMonth) * share * 1.6f);
+            p.attr.Add("intelligence", 0.03f * share * GameCalendar.LifePace);
             if (minutes >= 100) e.courseAttendedToday = true;
         }
 
-        public void MonthTick(long day)
+        /// <summary>Once per season: the course advances three months (fewer with absences) and the weekly fee is paid.</summary>
+        public void SeasonTick(long day)
         {
             var p = sim.Player;
             if (p == null || !p.alive) return;
             var e = p.education;
             if (!e.InCourse) return;
             var course = sim.content.courses[e.courseId];
-            if (e.monthSchoolDays > 0)
+            if (e.weekSchoolDays > 0)
             {
-                float ratio = e.monthAttended / (float)e.monthSchoolDays;
-                e.courseMonthsDone += ratio >= 0.75f ? 1f : ratio;
-                if (ratio < 0.5f) sim.Log(LogKind.Education, "Você faltou a muitas aulas de " + course.name + " neste mês; o curso vai demorar mais.");
+                float ratio = e.weekAttended / (float)e.weekSchoolDays;
+                e.courseMonthsDone += (ratio >= 0.75f ? 1f : ratio) * GameCalendar.MonthsPerSeason;
+                if (ratio < 0.5f) sim.Log(LogKind.Education, "Você faltou a muitas aulas de " + course.name + " nesta semana; o curso vai demorar mais.");
                 if (!e.scholarship && course.tuition > 0)
                 {
                     double tuition = sim.economy.Price(course.tuition);
-                    if (sim.economy.PlayerPay(tuition, "faculdade", "Mensalidade: " + course.name)) e.courseLatePayments = 0;
+                    if (sim.economy.PlayerPay(tuition, "faculdade", "Curso: " + course.name)) e.courseLatePayments = 0;
                     else
                     {
                         e.courseLatePayments++;
@@ -342,12 +355,12 @@ namespace OpwnWorld.Sim
                             e.courseId = "";
                             return;
                         }
-                        sim.Log(LogKind.Education, "Mensalidade de " + course.name + " atrasada (" + GameCalendar.Money(tuition) + "). Regularize ou a matrícula será trancada.", true);
+                        sim.Log(LogKind.Education, "Pagamento semanal de " + course.name + " atrasado (" + GameCalendar.Money(tuition) + "). Regularize ou a matrícula será trancada.", true);
                     }
                 }
             }
-            e.monthAttended = 0;
-            e.monthSchoolDays = 0;
+            e.weekAttended = 0;
+            e.weekSchoolDays = 0;
             if (e.courseMonthsDone >= course.months) Complete(course);
         }
 

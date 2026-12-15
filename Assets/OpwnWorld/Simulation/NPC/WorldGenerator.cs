@@ -56,9 +56,9 @@ namespace OpwnWorld.Sim
                     }
                     else c.accountId = h.accountId;
 
-                    // Birthday on the configured month/day, with the configured age today.
+                    // Birthday on the configured season/day, with the configured age today.
                     int year = GameCalendar.YearOf(today) - md.age;
-                    long birth = GameCalendar.ToDayIndex(year, md.birthMonth, md.birthDay);
+                    long birth = GameCalendar.ToDayIndex(year, md.birthSeason, md.birthDay);
                     if ((today - birth) < (long)md.age * GameCalendar.DaysPerYear) birth -= GameCalendar.DaysPerYear;
                     c.birthDay = birth;
 
@@ -110,7 +110,7 @@ namespace OpwnWorld.Sim
             {
                 sim.relationships.Link(a, b, RelationKind.Spouse, RelationKind.Spouse, 70);
                 a.partnerId = b.id; b.partnerId = a.id;
-                a.partnerSince = b.partnerSince = sim.Today - 3000;
+                a.partnerSince = b.partnerSince = sim.Today - 9L * GameCalendar.DaysPerYear;
             }
             else if (IsParent(da) && IsChild(db))
                 sim.relationships.Link(a, b, RelationKind.Child, da.role == "mother" ? RelationKind.Mother : RelationKind.Father, 68);

@@ -62,7 +62,8 @@ namespace OpwnWorld.Tests
         public static void LiveUntilAge(Simulation sim, int age, Action<Simulation> everyMorning = null)
         {
             int guard = 0;
-            while (sim.PlayerAge < age && !sim.state.meta.gameOver && guard++ < 200) LiveDays(sim, 84, everyMorning);
+            // A week at a time: with 28-day years a bigger step would overshoot the target age.
+            while (sim.PlayerAge < age && !sim.state.meta.gameOver && guard++ < 2000) LiveDays(sim, GameCalendar.DaysPerSeason, everyMorning);
         }
     }
 }

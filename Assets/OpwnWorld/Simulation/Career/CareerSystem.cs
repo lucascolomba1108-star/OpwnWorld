@@ -19,7 +19,7 @@ namespace OpwnWorld.Sim
 
     /// <summary>
     /// Generic professional engine. Every profession is data (requirements, levels, salaries, skill, attribute weights);
-    /// hiring, shifts, monthly reviews, promotions, dismissals and payroll are the same code for all of them,
+    /// hiring, shifts, reviews (once per season), promotions, dismissals and payroll are the same code for all of them,
     /// and for NPCs and the player alike. Ladders may fork into tracks (management or specialist), experience in
     /// related professions is partly reused, and working hours come from the profession's shift variants.
     /// </summary>
@@ -60,8 +60,8 @@ namespace OpwnWorld.Sim
             return null;
         }
 
-        /// <summary>Monthly pay for a full month of work: the employer's salary, or what a freelancer expects from clients.</summary>
-        public double MonthlyGross(CharacterState c)
+        /// <summary>Pay for a full week of work (paid once per season): the employer's salary, or what a freelancer expects from clients.</summary>
+        public double WeeklyGross(CharacterState c)
         {
             var p = Prof(c);
             if (p == null || (p.selfEmployed && !IsFreelance(p))) return 0;
@@ -213,7 +213,7 @@ namespace OpwnWorld.Sim
             c.job.shift = shiftId;
             // Students on standard hours work the afternoon half day; a chosen variant has its own hours and pay.
             c.job.partTime = shiftId == "" && (c.job.apprentice || c.education.InBasicSchool);
-            if (c == sim.Player) sim.Log(LogKind.Career, "Novo horário de trabalho: " + ShiftLabel(c) + ". Salário: " + GameCalendar.Money(MonthlyGross(c)) + ".");
+            if (c == sim.Player) sim.Log(LogKind.Career, "Novo horário de trabalho: " + ShiftLabel(c) + ". Salário: " + GameCalendar.Money(WeeklyGross(c)) + " por semana.");
             return true;
         }
 
@@ -268,7 +268,7 @@ namespace OpwnWorld.Sim
             if (c.job != null) c.job.path = track ?? "";
         }
 
-        /// <summary>Months of experience that count for a profession: its own plus a share of related professions.</summary>
+        /// <summary>Months of experience that count for a profession (a season of work counts three): its own plus a share of related professions.</summary>
         public float EffectiveExperience(CharacterState c, ProfessionDef prof)
         {
             float exp = c.experience.TryGetValue(prof.id, out var own) ? own : 0;
@@ -304,7 +304,7 @@ namespace OpwnWorld.Sim
             }
             if (prof.requiredExperience > 0 && EffectiveExperience(c, prof) < prof.requiredExperience)
             {
-                reason = "Exige " + prof.requiredExperience.ToString("0") + " meses de experiência na área";
+                reason = "Exige " + GameCalendar.FormatMonths(prof.requiredExperience) + " de experiência na área";
                 return false;
             }
             return true;
@@ -324,7 +324,7 @@ namespace OpwnWorld.Sim
         public List<JobOpening> GetOpenings(CharacterState c, string placeId = null)
         {
             var list = new List<JobOpening>();
-            long month = GameCalendar.MonthIndex(sim.Today);
+            long season = GameCalendar.SeasonIndex(sim.Today);
             foreach (var b in sim.state.businesses)
             {
                 if (placeId != null && b.placeId != placeId) continue;
@@ -338,7 +338,7 @@ namespace OpwnWorld.Sim
                     // A vacancy exists when a slot is free, or through normal turnover (scarcer when unemployment is high).
                     bool free = CountInProfession(b, prof.id) < slot.slots;
                     float turnover = 0.55f - sim.state.economy.unemployment * 2.2f;
-                    if (!free && Rng.Hash01(month, Rng.StableHash(b.id + prof.id)) > turnover) continue;
+                    if (!free && Rng.Hash01(season, Rng.StableHash(b.id + prof.id)) > turnover) continue;
                     AddOpenings(list, c, prof, b.id, b.name);
                 }
             }
@@ -412,6 +412,11 @@ namespace OpwnWorld.Sim
             + c.attr.discipline * 0.1f + WeightedAttributes(c, prof) * 0.2f - sim.state.economy.unemployment * 60f
             + Math.Min(8f, EffectiveExperience(c, prof) / 6f);
 
+        /// <summary>Days before the player may apply again to the same vacancy after a rejected interview.</summary>
+        public const int ReapplyDays = GameCalendar.DaysPerSeason;
+        /// <summary>Days between two requests for a raise (half a year).</summary>
+        public const int RaiseCooldownDays = GameCalendar.DaysPerYear / 2;
+
         /// <summary>The player applies: a one-hour interview whose outcome depends on attributes, skill and the job market.</summary>
         public ActionResult Apply(JobOpening o)
         {
@@ -423,7 +428,7 @@ namespace OpwnWorld.Sim
             {
                 // No interview: the first hour goes into getting organized and spreading the word.
                 Hire(p, null, prof, o.level, o.partTime, false, o.shiftId);
-                string started = "Você começou a trabalhar por conta própria como " + o.title + " (em torno de " + GameCalendar.Money(MonthlyGross(p)) + "/mês, conforme o movimento).";
+                string started = "Você começou a trabalhar por conta própria como " + o.title + " (em torno de " + GameCalendar.Money(WeeklyGross(p)) + " por semana, conforme o movimento).";
                 sim.Log(LogKind.Career, started, true);
                 return ActionResult.Ok(started);
             }
@@ -433,11 +438,11 @@ namespace OpwnWorld.Sim
             {
                 Hire(p, sim.GetBusiness(o.businessId), prof, o.level, o.partTime, o.apprentice, o.shiftId);
                 p.needs.Add("happiness", 12);
-                string msg = "Contratado! Você agora é " + o.title + " em " + o.placeName + " (" + GameCalendar.Money(o.salary) + "/mês, " + ShiftLabel(p).ToLowerInvariant() + ").";
+                string msg = "Contratado! Você agora é " + o.title + " em " + o.placeName + " (" + GameCalendar.Money(o.salary) + " por semana, " + ShiftLabel(p).ToLowerInvariant() + ").";
                 sim.Log(LogKind.Career, msg, true);
                 return ActionResult.Ok(msg);
             }
-            sim.state.meta.cooldowns[CooldownKey(o)] = sim.Today + 28;
+            sim.state.meta.cooldowns[CooldownKey(o)] = sim.Today + ReapplyDays;
             p.needs.Add("happiness", -5);
             p.attr.Add("communication", 0.4f);
             string fail = "Não foi dessa vez: " + o.placeName + " escolheu outro candidato para " + o.title + ".";
@@ -487,7 +492,7 @@ namespace OpwnWorld.Sim
             c.needs.Add("happiness", 8);
             c.needs.Add("stress", -15);
             sim.Log(LogKind.Career, (title != "" ? "Você se aposentou do cargo de " + title : "Você se aposentou")
-                + ". A aposentadoria de " + GameCalendar.Money(sim.economy.Wage(sim.content.economy.pension)) + " cai todo mês.", true);
+                + ". A aposentadoria de " + GameCalendar.Money(sim.economy.Wage(sim.content.economy.pension)) + " cai toda semana.", true);
         }
 
         /// <summary>Old age catches up with the player too: employees are retired at 75, and whoever is out of work at 65 gets the pension.</summary>
@@ -561,12 +566,12 @@ namespace OpwnWorld.Sim
             if (prof == null || minutes <= 0) return;
             var act = sim.content.activities["work_shift"];
             // Presence is noted before the clock moves: a shift that runs until midnight closes its day inside the advance.
-            p.job.monthMinutesToday += minutes;
-            if (p.job.monthMinutesToday >= ShiftMinutes(p) * 0.6f) p.job.workedToday = true;
+            p.job.minutesToday += minutes;
+            if (p.job.minutesToday >= ShiftMinutes(p) * 0.6f) p.job.workedToday = true;
             sim.time.Advance(minutes, act);
             float h = minutes / 60f;
-            p.AddSkill(prof.mainSkill, (manual ? 0.02f : 0.013f) * h);
-            p.attr.Add("discipline", 0.004f * h);
+            p.AddSkill(prof.mainSkill, (manual ? 0.02f : 0.013f) * h * GameCalendar.LifePace);
+            p.attr.Add("discipline", 0.004f * h * GameCalendar.LifePace);
         }
 
         /// <summary>Manual path: the player goes to work now and stays until the end of the shift. Triggers a work decision.</summary>
@@ -599,7 +604,7 @@ namespace OpwnWorld.Sim
             if (sim.Now < end && sim.Today * GameCalendar.MinutesPerDay == dayStart) WorkBlock((int)(end - sim.Now), true);
             if (p.job != null)
             {
-                p.job.monthManual++;
+                p.job.weekManual++;
                 p.job.performance = MathUtil.Clamp100(p.job.performance + 0.6f);
             }
             sim.events.TriggerContext(IsManager(p) ? "manager" : "work");
@@ -612,8 +617,8 @@ namespace OpwnWorld.Sim
             var p = sim.Player;
             if (!IsManager(p)) return ActionResult.Fail("Disponível para cargos de gestão");
             sim.time.Advance(120, sim.content.activities["work_shift"]);
-            p.AddSkill("gestao", 0.5f);
-            if (p.job != null) { p.job.monthManual++; p.job.mode = WorkMode.Managerial; }
+            p.AddSkill("gestao", 0.5f * GameCalendar.LifePace);
+            if (p.job != null) { p.job.weekManual++; p.job.mode = WorkMode.Managerial; }
             if (!sim.events.TriggerContext("manager")) return ActionResult.Ok("Reunião de gestão concluída sem novidades.");
             return ActionResult.Ok("Reunião de gestão concluída.");
         }
@@ -626,12 +631,12 @@ namespace OpwnWorld.Sim
             if (sim.state.meta.cooldowns.TryGetValue("raise", out long until) && until > sim.Today)
                 return ActionResult.Fail("Você pediu aumento há pouco tempo. Aguarde " + (until - sim.Today) + " dias.");
             sim.time.Advance(15);
-            sim.state.meta.cooldowns["raise"] = sim.Today + 168;
+            sim.state.meta.cooldowns["raise"] = sim.Today + RaiseCooldownDays;
             float chance = (p.job.performance - 55) / 40f + (p.attr.communication - 50) / 200f;
             if (sim.Rng.Value() < chance)
             {
                 p.job.raise *= 1.06f;
-                string msg = "Aumento concedido! Seu salário passou para " + GameCalendar.Money(MonthlyGross(p)) + ".";
+                string msg = "Aumento concedido! Seu salário passou para " + GameCalendar.Money(WeeklyGross(p)) + ".";
                 sim.Log(LogKind.Career, msg, true);
                 return ActionResult.Ok(msg);
             }
@@ -645,16 +650,21 @@ namespace OpwnWorld.Sim
             if (p?.job == null || !p.alive) return;
             if (HasShiftJob(p) && IsWorkday(p, day))
             {
-                p.job.monthWorkdays++;
-                if (p.job.workedToday) p.job.monthWorked++;
+                p.job.weekWorkdays++;
+                if (p.job.workedToday) p.job.weekWorked++;
             }
             p.job.workedToday = false;
-            p.job.monthMinutesToday = 0;
+            p.job.minutesToday = 0;
         }
 
-        // ------------------------------------------------------------------ monthly
+        // ------------------------------------------------------------------ once per season (weekly pay)
 
-        public void MonthlyPayroll(long day)
+        /// <summary>
+        /// Weekly payroll, run when a season starts. Pay is one week of salary; the career clock (experience, time in the
+        /// level, reviews and promotions) advances by <see cref="GameCalendar.MonthsPerSeason"/> months, so careers keep
+        /// their pace per year of age.
+        /// </summary>
+        public void Payroll(long day)
         {
             PlayerRetirementCheck(day);
             var chars = sim.state.characters;
@@ -664,12 +674,12 @@ namespace OpwnWorld.Sim
                 if (!c.alive || c.job == null) continue;
                 var prof = Prof(c);
                 if (prof == null) { c.job = null; continue; }
-                if (prof.selfEmployed && !IsFreelance(prof)) { SelfEmployedMonth(c, prof); continue; }
+                if (prof.selfEmployed && !IsFreelance(prof)) { SelfEmployedSeason(c, prof); continue; }
                 bool isPlayer = c == sim.Player;
                 bool freelance = IsFreelance(prof);
                 var biz = freelance ? null : sim.GetBusiness(c.job.businessId);
-                float ratio = isPlayer ? (c.job.monthWorkdays > 0 ? c.job.monthWorked / (float)c.job.monthWorkdays : 1f) : 0.97f;
-                double gross = Math.Round(MonthlyGross(c) * ratio);
+                float ratio = isPlayer ? (c.job.weekWorkdays > 0 ? c.job.weekWorked / (float)c.job.weekWorkdays : 1f) : 0.97f;
+                double gross = Math.Round(WeeklyGross(c) * ratio);
                 double paid = 0;
                 if (freelance) paid = FreelanceIncome(c, prof, gross);
                 else if (biz != null && gross > 0)
@@ -686,7 +696,7 @@ namespace OpwnWorld.Sim
                     {
                         paid = sim.economy.TransferUpTo(biz.accountId, c.accountId, gross - tax, "Salário parcial: " + biz.name);
                     }
-                    biz.monthCosts += paid + (paid >= gross - tax ? tax : 0);
+                    biz.weekCosts += paid + (paid >= gross - tax ? tax : 0);
                     if (paid < gross - tax - 1)
                     {
                         // The employer cannot make payroll: it lets people go.
@@ -696,8 +706,8 @@ namespace OpwnWorld.Sim
                 }
                 c.job.lastPay = paid;
                 if (isPlayer) sim.economy.NoteEarned(paid);
-                // Experience is counted in full-time months: a part-time or apprentice month is worth half.
-                float months = ratio * Math.Min(1f, PayFactor(c));
+                // Experience is counted in full-time months: a part-time or apprentice season is worth half.
+                float months = ratio * Math.Min(1f, PayFactor(c)) * GameCalendar.MonthsPerSeason;
                 c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + months;
                 c.job.monthsInLevel += months;
                 if (isPlayer)
@@ -706,19 +716,19 @@ namespace OpwnWorld.Sim
                     ReviewPlayer(c, prof, biz, ratio);
                 }
                 else ReviewNpc(c, prof);
-                if (c.job != null) { c.job.monthWorked = 0; c.job.monthWorkdays = 0; c.job.monthManual = 0; }
+                if (c.job != null) { c.job.weekWorked = 0; c.job.weekWorkdays = 0; c.job.weekManual = 0; }
             }
         }
 
         /// <summary>
-        /// A freelancer's month: what the clients paid depends on the days worked, on the quality of the work and on how
+        /// A freelancer's week: what the clients paid depends on the days worked, on the quality of the work and on how
         /// the economy is doing. The money comes from the rest of the city (world account); income tax goes to the treasury.
         /// </summary>
-        double FreelanceIncome(CharacterState c, ProfessionDef prof, double fullMonth)
+        double FreelanceIncome(CharacterState c, ProfessionDef prof, double fullWeek)
         {
             var eco = sim.state.economy;
             float demand = (eco.phase == 2 ? 0.8f : eco.phase == 0 ? 1.1f : 1f) * sim.Rng.Range(0.8f, 1.2f) * (0.6f + c.job.performance / 125f);
-            double gross = Math.Round(fullMonth * demand);
+            double gross = Math.Round(fullWeek * demand);
             if (gross <= 0) return 0;
             double tax = Math.Round(Math.Max(0, gross - sim.economy.Wage(sim.content.economy.taxFreeLimit)) * sim.content.economy.incomeTaxRate);
             sim.economy.Transfer(eco.worldAccountId, c.accountId, gross - tax, "Clientes: " + prof.name);
@@ -740,15 +750,16 @@ namespace OpwnWorld.Sim
             if (job.partTime && !job.apprentice && !c.education.InBasicSchool)
             {
                 job.partTime = false;
-                sim.Log(LogKind.Career, "Você passou a trabalhar em período integral. Novo salário: " + GameCalendar.Money(MonthlyGross(c)) + ".", true);
+                sim.Log(LogKind.Career, "Você passou a trabalhar em período integral. Novo salário: " + GameCalendar.Money(WeeklyGross(c)) + ".", true);
             }
 
             float target = 22 + WeightedAttributes(c, prof) * 0.4f + c.Skill(prof.mainSkill) * 0.3f + (c.needs.energy - 50) * 0.1f
-                           - c.needs.stress * 0.1f + Math.Min(15, job.monthManual * 3) + (ratio - 0.9f) * 60f;
-            job.performance = MathUtil.Clamp100(MathUtil.Lerp(job.performance, target, 0.4f) + sim.Rng.Noise(4));
+                           - c.needs.stress * 0.1f + Math.Min(15, job.weekManual * 3) + (ratio - 0.9f) * 60f;
+            // A season's review weighs as much as three monthly ones did.
+            job.performance = MathUtil.Clamp100(MathUtil.Lerp(job.performance, target, GameCalendar.PerSeason(0.4f)) + sim.Rng.Noise(4));
 
-            if (!hasBoss) { TryPromote(c, prof, null, true); return; }   // nobody to warn or dismiss a freelancer
-            if (job.monthWorkdays >= 5 && ratio < 0.6f)
+            if (!hasBoss) { TryPromoteSeason(c, prof, null, true); return; }   // nobody to warn or dismiss a freelancer
+            if (job.weekWorkdays >= 5 && ratio < 0.6f)
             {
                 job.warnings++;
                 sim.Log(LogKind.Career, "Advertência por faltas no trabalho (" + job.warnings + "/2).", true);
@@ -761,12 +772,23 @@ namespace OpwnWorld.Sim
             else if (job.performance > 55 && job.warnings > 0 && job.monthsInLevel > 3) job.warnings = 0;
 
             if (job.warnings >= 2) { Fire(c, "Advertências acumuladas."); return; }
-            if (sim.state.economy.phase == 2 && job.performance < 45 && sim.Rng.Chance(sim.state.economy.unemployment * 0.35f))
+            if (sim.state.economy.phase == 2 && job.performance < 45 && sim.Rng.Chance(GameCalendar.PerSeason(sim.state.economy.unemployment * 0.35f)))
             {
                 Fire(c, "Corte de pessoal por causa da recessão.");
                 return;
             }
-            TryPromote(c, prof, biz, true);
+            TryPromoteSeason(c, prof, biz, true);
+        }
+
+        /// <summary>A season gives a promotion the same chances three monthly reviews used to.</summary>
+        void TryPromoteSeason(CharacterState c, ProfessionDef prof, BusinessState biz, bool isPlayer)
+        {
+            for (int m = 0; m < GameCalendar.MonthsPerSeason && c.job != null; m++)
+            {
+                int level = c.job.level;
+                TryPromote(c, prof, biz, isPlayer);
+                if (c.job.level != level) return;
+            }
         }
 
         void TryPromote(CharacterState c, ProfessionDef prof, BusinessState biz, bool isPlayer)
@@ -803,11 +825,17 @@ namespace OpwnWorld.Sim
             {
                 c.attr.Add("reputation", 3);
                 c.needs.Add("happiness", 12);
-                sim.Log(LogKind.Career, "Promoção! Você agora é " + next.title + ", com salário de " + GameCalendar.Money(MonthlyGross(c)) + ".", true);
+                sim.Log(LogKind.Career, "Promoção! Você agora é " + next.title + ", com salário de " + GameCalendar.Money(WeeklyGross(c)) + " por semana.", true);
             }
         }
 
+        /// <summary>A neighbour's season at work: three monthly reviews (performance, skill, a chance of promotion).</summary>
         void ReviewNpc(CharacterState c, ProfessionDef prof)
+        {
+            for (int m = 0; m < GameCalendar.MonthsPerSeason && c.job != null; m++) ReviewNpcMonth(c, prof);
+        }
+
+        void ReviewNpcMonth(CharacterState c, ProfessionDef prof)
         {
             var job = c.job;
             float target = 35 + WeightedAttributes(c, prof) * 0.35f + c.personality.diligence * 25f;
@@ -857,7 +885,7 @@ namespace OpwnWorld.Sim
             return false;
         }
 
-        void SelfEmployedMonth(CharacterState c, ProfessionDef prof)
+        void SelfEmployedSeason(CharacterState c, ProfessionDef prof)
         {
             if (c != sim.Player) return;
             if (prof.incomeModel == "followers")
@@ -866,14 +894,14 @@ namespace OpwnWorld.Sim
                 int level = 0;
                 for (int i = 0; i < prof.levels.Count; i++) if (followers >= prof.levels[i].minExperience * 1000f) level = i;
                 c.job.level = level;
-                double income = Math.Round(followers * 0.03 * sim.state.economy.priceIndex);
+                double income = Math.Round(followers * AdIncomePerFollower * sim.state.economy.priceIndex);
                 if (income > 0 && sim.economy.Transfer(sim.state.economy.worldAccountId, c.accountId, income, "Publicidade"))
                 {
                     sim.economy.NoteEarned(income);
                     sim.Log(LogKind.Money, "Receita de publicidade nas redes: " + GameCalendar.Money(income) + ".");
                 }
                 c.job.lastPay = income;
-                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + 1;
+                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + GameCalendar.MonthsPerSeason;
             }
             else if (prof.incomeModel == "owner")
             {
@@ -881,10 +909,13 @@ namespace OpwnWorld.Sim
                 int level = 0;
                 for (int i = 0; i < prof.levels.Count; i++) if (worth >= prof.levels[i].salary) level = i;
                 c.job.level = level; // for owners, "salary" in data is the net-worth threshold of each title
-                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + 1;
+                c.experience[prof.id] = (c.experience.TryGetValue(prof.id, out var ex) ? ex : 0) + GameCalendar.MonthsPerSeason;
                 if (sim.business.OwnedBy(c.id).Count == 0) c.job = null;
             }
         }
+
+        /// <summary>Weekly advertising income per follower (at price index 1).</summary>
+        public const double AdIncomePerFollower = 0.0075;
 
         /// <summary>Called when the player's follower count changes: becoming an influencer is automatic and data-driven.</summary>
         public void UpdateInfluencer()

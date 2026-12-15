@@ -804,13 +804,13 @@
     {
      "type": "attr",
      "key": "charisma",
-     "value": 0.05
+     "value": 0.6
     }
    ],
    "openFrom": 9,
    "openTo": 19,
    "category": "higiene",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "tratamento_cabelo",
@@ -832,7 +832,7 @@
     {
      "type": "attr",
      "key": "charisma",
-     "value": 0.08
+     "value": 0.96
     }
    ],
    "openFrom": 9,
@@ -866,7 +866,7 @@
    "openFrom": 9,
    "openTo": 19,
    "category": "higiene",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "dia_de_spa",
@@ -993,7 +993,7 @@
     {
      "type": "attr",
      "key": "charisma",
-     "value": 0.1
+     "value": 1.2
     },
     {
      "type": "need",
@@ -1004,7 +1004,7 @@
    "openFrom": 10,
    "openTo": 21,
    "category": "roupas",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "laundry": 15.0
    }
@@ -1380,7 +1380,7 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 0.6
+     "value": 2.4
     }
    ],
    "category": "comida",
@@ -1568,7 +1568,7 @@
     "fitness": 0.01
    },
    "category": "casa",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "cleanliness": 45.0,
     "trash": 10.0,
@@ -1594,7 +1594,7 @@
     "fitness": 0.015
    },
    "category": "casa",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "cleanliness": 70.0,
     "supplies": -10.0
@@ -1964,7 +1964,7 @@
     "fitness": 0.01
    },
    "category": "manutencao",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "plants": 45.0,
     "cleanliness": -3.0
@@ -2012,7 +2012,7 @@
     "discipline": 0.01
    },
    "category": "dinheiro",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "paperwork": 30.0
    },
@@ -2020,7 +2020,7 @@
   },
   {
    "id": "conferir_orcamento",
-   "name": "Fazer o orçamento do mês",
+   "name": "Fazer o orçamento da semana",
    "verb": "Fazendo o orçamento",
    "minutes": 30,
    "places": [
@@ -2038,7 +2038,7 @@
     "discipline": 0.012
    },
    "category": "dinheiro",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "paperwork": 12.0
    }
@@ -2105,7 +2105,7 @@
     "stress": -0.5
    },
    "category": "dinheiro",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "paperwork": 20.0
    }
@@ -2255,7 +2255,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.3
+     "value": 1.2
     }
    ],
    "openFrom": 7,
@@ -2310,7 +2310,7 @@
    "openFrom": 8,
    "openTo": 22,
    "category": "saude",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "exames",
@@ -2418,7 +2418,7 @@
     }
    ],
    "category": "saude",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "terapia",
@@ -2562,7 +2562,7 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 0.3
+     "value": 1.2
     }
    ],
    "category": "estudo",
@@ -2588,7 +2588,7 @@
     {
      "type": "attr",
      "key": "reputation",
-     "value": 0.05
+     "value": 0.6
     }
    ],
    "openFrom": 17,
@@ -2670,13 +2670,13 @@
     {
      "type": "attr",
      "key": "reputation",
-     "value": 0.08
+     "value": 0.96
     }
    ],
    "openFrom": 8,
    "openTo": 20,
    "category": "trabalho",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "brincar_com_crianca",
@@ -2703,7 +2703,7 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 0.1
+     "value": 0.4
     }
    ],
    "category": "filhos",
@@ -2729,7 +2729,7 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 0.1
+     "value": 0.4
     }
    ],
    "openFrom": 6,
@@ -2758,7 +2758,7 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 1.2
+     "value": 4.8
     }
    ],
    "category": "idosos",
@@ -2785,13 +2785,13 @@
     {
      "type": "rel",
      "key": "parents",
-     "value": 1.0
+     "value": 4.0
     }
    ],
    "openFrom": 8,
    "openTo": 17,
    "category": "idosos",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "passear_cachorro",
@@ -2864,7 +2864,7 @@
    "openFrom": 8,
    "openTo": 20,
    "category": "pets",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "plants": 35.0,
     "supplies": -2.0
@@ -2894,7 +2894,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.8
+     "value": 3.2
     }
    ],
    "category": "social",
@@ -2930,7 +2930,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.6
+     "value": 2.4
     }
    ],
    "openFrom": 17,
@@ -2961,13 +2961,13 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.6
+     "value": 2.4
     }
    ],
    "openFrom": 20,
    "openTo": 24,
    "category": "social",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "jogos_amigos",
@@ -2993,7 +2993,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.5
+     "value": 2.0
     }
    ],
    "category": "social",
@@ -3019,13 +3019,13 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.4
+     "value": 1.6
     }
    ],
    "openFrom": 9,
    "openTo": 21,
    "category": "social",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "tempo_a_dois",
@@ -3072,7 +3072,7 @@
    "openFrom": 12,
    "openTo": 24,
    "category": "parceria",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "assistir_tv",
@@ -3159,7 +3159,7 @@
    "openFrom": 9,
    "openTo": 18,
    "category": "lazer",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "ir_ao_show",
@@ -3184,7 +3184,7 @@
    "openFrom": 18,
    "openTo": 24,
    "category": "lazer",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "passear_shopping",
@@ -3205,7 +3205,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.2
+     "value": 0.8
     }
    ],
    "openFrom": 10,
@@ -3263,7 +3263,7 @@
     {
      "type": "rel",
      "key": "friends",
-     "value": 0.3
+     "value": 1.2
     }
    ],
    "openFrom": 8,
@@ -3313,7 +3313,7 @@
    "openFrom": 7,
    "openTo": 19,
    "category": "transporte",
-   "frequency": "monthly"
+   "frequency": "weekly"
   },
   {
    "id": "revisao_carro",
@@ -3424,7 +3424,7 @@
    "openFrom": 8,
    "openTo": 17,
    "category": "compras",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "household": {
     "paperwork": 6.0
    }
@@ -3592,7 +3592,7 @@
    "minAge": 16,
    "routine": true,
    "category": "rotinas",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "bundle": [
     "separar_correspondencia",
     "pagar_contas",
@@ -3611,7 +3611,7 @@
    "minAge": 12,
    "routine": true,
    "category": "rotinas",
-   "frequency": "monthly",
+   "frequency": "weekly",
    "bundle": [
     "checar_casa",
     "home_repairs",

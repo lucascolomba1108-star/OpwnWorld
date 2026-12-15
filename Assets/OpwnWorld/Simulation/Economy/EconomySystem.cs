@@ -90,7 +90,7 @@ namespace OpwnWorld.Sim
             var biz = sim.BusinessAt(placeId);
             string to = biz != null ? biz.accountId : Eco.worldAccountId;
             if (!Transfer(sim.Player.accountId, to, amount, memo)) return false;
-            if (biz != null) biz.monthRevenue += amount;
+            if (biz != null) biz.weekRevenue += amount;
             return true;
         }
 
@@ -125,8 +125,8 @@ namespace OpwnWorld.Sim
             return true;
         }
 
-        /// <summary>Registers recurring income of the player (wages, allowance, pension, profit) for the monthly personal budget.</summary>
-        public void NoteEarned(double amount) { if (amount > 0) sim.state.meta.earnedThisMonth += amount; }
+        /// <summary>Registers recurring income of the player (wages, allowance, pension, profit) for the weekly personal budget.</summary>
+        public void NoteEarned(double amount) { if (amount > 0) sim.state.meta.earnedThisWeek += amount; }
 
         public static readonly string[] LifestyleNames = { "Econômico", "Normal", "Confortável" };
         public static readonly float[] HomeShareOptions = { 0f, 0.15f, 0.3f, 0.5f };
@@ -138,15 +138,15 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>
-        /// Once a month the player's own cost of living leaves the account automatically: personal spending in local
+        /// Once a week (at the start of each season) the player's own cost of living leaves the account automatically: personal spending in local
         /// businesses (according to the chosen lifestyle) and, while living with the family, a share for the house.
         /// </summary>
         public void PlayerBudget(long day)
         {
             var p = sim.Player;
             var meta = sim.state.meta;
-            double earned = meta.earnedThisMonth;
-            meta.earnedThisMonth = 0;
+            double earned = meta.earnedThisWeek;
+            meta.earnedThisWeek = 0;
             if (p == null || !p.alive || earned <= 0) return;
             int age = p.AgeYears(day);
             var h = sim.HouseholdOf(p);
@@ -167,9 +167,9 @@ namespace OpwnWorld.Sim
             if (personal >= 1)
             {
                 string[] spots = { "bazar", "lanchonete", "loja_centro", "restaurante_centro" };
-                var spot = sim.BusinessAt(spots[(int)((day / GameCalendar.DaysPerMonth) & 3)]);
+                var spot = sim.BusinessAt(spots[(int)(GameCalendar.SeasonIndex(day) & 3)]);
                 double paid = TransferUpTo(p.accountId, spot != null ? spot.accountId : Eco.worldAccountId, personal, age < 14 ? "Doces e passeios" : "Gastos pessoais");
-                if (spot != null) spot.monthRevenue += paid;
+                if (spot != null) spot.weekRevenue += paid;
             }
             if (meta.lifestyle == 0) p.needs.Add("happiness", -3);
             else if (meta.lifestyle >= 2) { p.needs.Add("happiness", 4); p.needs.Add("stress", -4); }
@@ -177,11 +177,30 @@ namespace OpwnWorld.Sim
 
         public float SavingsYearlyYield => Eco.interestRate * Cfg.savingsSpread;
 
-        // ------------------------------------------------------------------ monthly
+        /// <summary>Cash a household keeps untouched before spending on leisure (at price index 1; a stock, sized for the short year).</summary>
+        public const float HouseholdReserve = 35;
+        /// <summary>A family pays the allowance only while it holds at least this much (at price index 1).</summary>
+        public const float AllowanceFloor = 20;
+
+        // ------------------------------------------------------------------ once per season
 
         public static string PhaseName(int phase) => phase == 0 ? "Expansão" : phase == 2 ? "Recessão" : "Estabilidade";
 
+        /// <summary>
+        /// The macro cycle keeps its pace per YEAR: a season advances it by three monthly steps (phases, inflation, wages),
+        /// so prices and wages at a given age are the same as with the former long year.
+        /// </summary>
         public void MacroTick(long day)
+        {
+            for (int m = 0; m < GameCalendar.MonthsPerSeason; m++) MacroMonth();
+            if (GameCalendar.SeasonOf(day) == 1)
+            {
+                var e = Eco;
+                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".");
+            }
+        }
+
+        void MacroMonth()
         {
             var e = Eco;
             var rng = sim.Rng;
@@ -215,9 +234,6 @@ namespace OpwnWorld.Sim
             e.priceIndex *= 1.0 + e.inflation / 12.0;
             // Nominal wages follow inflation plus half of real growth: in recessions real wages fall.
             e.wageIndex *= 1.0 + (e.inflation + e.growth * 0.5) / 12.0;
-
-            if (GameCalendar.MonthOf(day) == 1)
-                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".");
         }
 
         public static string Pct(float v) => (v * 100f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + "%";
@@ -254,21 +270,21 @@ namespace OpwnWorld.Sim
                     double rent = Price(h.rent);
                     var landlord = sim.BusinessAt("imobiliaria");
                     double paid = TransferUpTo(h.accountId, landlord != null ? landlord.accountId : Eco.worldAccountId, rent, "Aluguel");
-                    if (landlord != null) landlord.monthRevenue += paid;
+                    if (landlord != null) landlord.weekRevenue += paid;
                     unpaid += rent - paid;
                 }
-                // 2. Groceries: what the relatives ate last month leaves the pantry (the player's own meals are counted
-                //    one by one as they happen), then the family restocks up to one month of meals.
+                // 2. Groceries: what the relatives ate last week leaves the pantry (the player's own meals are counted
+                //    one by one as they happen), then the family restocks up to one week of meals.
                 int others = members - (h.memberIds.Contains(player.id) && player.alive ? 1 : 0);
-                h.foodStock = Math.Max(0, h.foodStock - others * 3 * GameCalendar.DaysPerMonth);
-                float target = members * 3 * GameCalendar.DaysPerMonth;
+                h.foodStock = Math.Max(0, h.foodStock - others * 3 * GameCalendar.DaysPerSeason);
+                float target = members * 3 * GameCalendar.DaysPerSeason;
                 float missing = Math.Max(0, target - h.foodStock);
                 if (missing > 0)
                 {
                     double mealPrice = Cfg.mealCost * Eco.priceIndex * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
                     var market = sim.BusinessAt("supermarket");
-                    double paid = TransferUpTo(h.accountId, market != null ? market.accountId : Eco.worldAccountId, missing * mealPrice, "Compras do mês");
-                    if (market != null) market.monthRevenue += paid;
+                    double paid = TransferUpTo(h.accountId, market != null ? market.accountId : Eco.worldAccountId, missing * mealPrice, "Compras da semana");
+                    if (market != null) market.weekRevenue += paid;
                     h.foodStock += (float)(paid / mealPrice);
                 }
                 // 3. Utilities
@@ -282,29 +298,29 @@ namespace OpwnWorld.Sim
                     h.debt = MathUtil.Round2(h.debt - pd);
                 }
                 var acc = sim.GetAccount(h.accountId);
-                if (!isPlayers && acc != null && acc.balance > Price(400))
+                if (!isPlayers && acc != null && acc.balance > Price(HouseholdReserve))
                 {
-                    double leisure = (acc.balance - Price(400)) * Cfg.leisureShare;
+                    double leisure = (acc.balance - Price(HouseholdReserve)) * Cfg.leisureShare;
                     string[] spots = { "bazar", "lanchonete", "loja_centro", "restaurante_centro" };
-                    var spot = sim.BusinessAt(spots[(int)((day / GameCalendar.DaysPerMonth + Rng.StableHash(h.id)) & 3)]);
-                    if (spot != null && Transfer(h.accountId, spot.accountId, leisure, "Lazer")) spot.monthRevenue += leisure;
+                    var spot = sim.BusinessAt(spots[(int)((GameCalendar.SeasonIndex(day) + Rng.StableHash(h.id)) & 3)]);
+                    if (spot != null && Transfer(h.accountId, spot.accountId, leisure, "Lazer")) spot.weekRevenue += leisure;
                 }
 
                 if (unpaid > 0.5)
                 {
                     h.debt = MathUtil.Round2(h.debt + unpaid);
-                    h.monthsInArrears++;
+                    h.weeksInArrears++;
                     if (h.id == player.householdId)
                         sim.Log(LogKind.Money, "Faltou dinheiro em casa: " + GameCalendar.Money(unpaid) + " em contas ficaram atrasadas.", true);
                 }
-                else if (h.debt <= 0) h.monthsInArrears = 0;
+                else if (h.debt <= 0) h.weeksInArrears = 0;
 
                 // 5. Allowance for the player while a dependent child.
                 if (h.id == player.householdId && !isPlayers && player.alive)
                 {
                     int age = player.AgeYears(day);
                     var list = Cfg.allowanceByAge;
-                    if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(250) && h.debt <= 0)
+                    if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(AllowanceFloor) && h.debt <= 0)
                         if (Transfer(h.accountId, player.accountId, Price(list[age]), "Mesada"))
                         {
                             NoteEarned(Price(list[age]));
@@ -318,17 +334,17 @@ namespace OpwnWorld.Sim
         public void SavingsInterest(long day)
         {
             var bank = sim.BusinessAt("banco");
-            double monthly = SavingsYearlyYield / 12.0;
+            double rate = SavingsYearlyYield / GameCalendar.SeasonsPerYear;
             foreach (var a in sim.state.accounts)
             {
                 if (a.savings <= 0) continue;
-                double interest = MathUtil.Round2(a.savings * monthly);
+                double interest = MathUtil.Round2(a.savings * rate);
                 if (interest <= 0) continue;
                 var payer = bank != null ? sim.GetAccount(bank.accountId) : World;
                 if (payer.balance < interest) payer = World;
                 payer.balance = MathUtil.Round2(payer.balance - interest);
                 a.savings = MathUtil.Round2(a.savings + interest);
-                if (bank != null && payer.id == bank.accountId) bank.monthCosts += interest;
+                if (bank != null && payer.id == bank.accountId) bank.weekCosts += interest;
                 if (a.id == sim.Player.accountId)
                 {
                     playerIncome += interest;

@@ -7,7 +7,7 @@ namespace OpwnWorld.Tests
     public class SafetyAndBudgetTests
     {
         [Test]
-        public void MonthlyBudgetSpendsAShareOfWhatWasEarned()
+        public void WeeklyBudgetSpendsAShareOfWhatWasEarned()
         {
             var sim = TestSupport.NewGame();
             var p = sim.Player;
@@ -23,7 +23,7 @@ namespace OpwnWorld.Tests
 
             double share = sim.economy.LifestyleShare(1);
             Assert.AreEqual(before - System.Math.Round(100 * share), acc.balance, 0.01, "personal spending leaves the account");
-            Assert.AreEqual(0, sim.state.meta.earnedThisMonth, 1e-9, "the monthly counter is reset");
+            Assert.AreEqual(0, sim.state.meta.earnedThisWeek, 1e-9, "the weekly counter is reset");
             Assert.AreEqual(total, sim.economy.TotalMoney(), 0.01, "spending is a transfer, not destruction");
 
             // Nothing earned, nothing charged.
@@ -74,7 +74,7 @@ namespace OpwnWorld.Tests
             var sim = TestSupport.NewGame();
             var p = sim.Player;
             var home = sim.HouseholdOf(p);
-            // The family goes broke and the pantry is empty for three months.
+            // The family goes broke and the pantry is empty for two weeks.
             var acc = sim.GetAccount(home.accountId);
             sim.economy.Transfer(acc.id, sim.state.economy.worldAccountId, acc.balance, "Teste");
             sim.economy.Transfer(p.accountId, sim.state.economy.worldAccountId, sim.PlayerMoney, "Teste");

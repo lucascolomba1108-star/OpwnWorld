@@ -42,8 +42,8 @@ namespace OpwnWorld.Sim
         public float foodStock;           // meals available at home
         public List<string> upgrades = new List<string>();
         public double debt;               // unpaid bills
-        public int monthsInArrears;
-        public double pocket;             // NPC households: what is left this month for eating out and small purchases
+        public int weeksInArrears;        // consecutive weekly settlements with unpaid bills
+        public double pocket;             // NPC households: what is left this week for eating out and small purchases
     }
 
     public class BusinessState
@@ -55,9 +55,9 @@ namespace OpwnWorld.Sim
         /// <summary>Character id, "gov" (public institution) or "corp" (anonymous shareholders).</summary>
         public string ownerId = "corp";
         public List<string> employeeIds = new List<string>();
-        public double monthRevenue, monthCosts;
+        public double weekRevenue, weekCosts;
         public double lastRevenue, lastCosts, lastProfit;
-        public double trailingProfit;     // smoothed monthly profit, used for valuation
+        public double trailingProfit;     // smoothed weekly profit, used for valuation
         public float quality = 1f;        // affected by managerial decisions
     }
 
@@ -71,7 +71,7 @@ namespace OpwnWorld.Sim
         public float growth = 0.02f;         // yearly
         /// <summary>0 = expansion, 1 = stable, 2 = recession.</summary>
         public int phase = 1;
-        public int phaseMonthsLeft = 10;
+        public int phaseMonthsLeft = 10;     // the cycle runs in months: a season advances it by three
         public string treasuryAccountId;
         public string worldAccountId;
     }
@@ -93,6 +93,7 @@ namespace OpwnWorld.Sim
     {
         public PendingEvent pending;
         public Dictionary<string, long> lastFired = new Dictionary<string, long>();
+        public long lastDecisionDay = -1;          // day of the last event that waited for a decision (at most one per day)
     }
 
     public class PhoneMessage
@@ -129,7 +130,7 @@ namespace OpwnWorld.Sim
         public bool hasPos;
         public int lifestyle = 1;              // 0 frugal, 1 normal, 2 comfortable: share of income spent on oneself
         public float homeShare = 0.3f;         // share of income handed to the family while living with them
-        public double earnedThisMonth;         // wages, allowance, pension... (not windfalls or asset sales)
+        public double earnedThisWeek;         // wages, allowance, pension... (not windfalls or asset sales)
 
         public float Stat(string key) => stats.TryGetValue(key, out var v) ? v : 0f;
         public void AddStat(string key, float d) => stats[key] = Stat(key) + d;
@@ -138,7 +139,7 @@ namespace OpwnWorld.Sim
     /// <summary>Root of all mutable state of a playthrough. Everything here is serialized by the SaveSystem.</summary>
     public class GameState
     {
-        public int version = 1;
+        public int version = SaveSerializer.Version;
         public long clock;
         public Rng rng = new Rng();
         public int nextId = 1;

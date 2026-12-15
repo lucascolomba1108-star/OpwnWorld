@@ -25,6 +25,12 @@ namespace OpwnWorld.Game
         public GameObject[] details = new GameObject[0];
         /// <summary>Merged furniture meshes (not their colliders): only shown while the building is open, the roof hides them otherwise.</summary>
         public GameObject interior;
+        /// <summary>
+        /// Builds the interior (room side of the back walls, furniture, dressing) and returns its merged meshes, or null.
+        /// Run once, the first time the building opens; null afterwards.
+        /// </summary>
+        public System.Func<GameObject> interiorBuilder;
+        public bool InteriorBuilt => interiorBuilder == null;
         /// <summary>Set to false to keep interiors rendered under closed roofs (debugging).</summary>
         public static bool CullInterior = true;
         public BoxCollider footprintCollider;
@@ -136,9 +142,20 @@ namespace OpwnWorld.Game
 
         public void SetCutaway(bool on) => SetCutaway(on, false);
 
+        /// <summary>Builds the interior now if it has not been built yet (it is built on the first opening otherwise).</summary>
+        public void EnsureInterior()
+        {
+            if (interiorBuilder == null) return;
+            var build = interiorBuilder;
+            interiorBuilder = null;
+            interior = build();
+            if (interior != null) interior.SetActive(!CullInterior || t > 0.001f || cutaway);
+        }
+
         public void SetCutaway(bool on, bool instant)
         {
             Init();
+            if (on) EnsureInterior();
             if (footprintCollider != null) footprintCollider.enabled = !on;
             if (on == cutaway && !instant) return;
             cutaway = on;

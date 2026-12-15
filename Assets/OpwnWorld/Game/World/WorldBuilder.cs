@@ -927,11 +927,6 @@ namespace OpwnWorld.Game
             Prims.RoundedCube(pivotS, "Frieze", new Vector3(cx, H - 0.08f, wz0 - T * 0.5f - 0.01f), new Vector3(wx1 - wx0 + T, 0.16f, 0.07f), 0.02f, look.trimMat);
             Prims.RoundedCube(pivotW, "Frieze", new Vector3(wx0 - T * 0.5f - 0.01f, H - 0.08f, cz), new Vector3(0.07f, 0.16f, wz1 - wz0 + T), 0.02f, look.trimMat);
 
-            // Inside faces of the two back walls (seen in cutaway): light render, a skirting board and windows.
-            InnerWall(shell, "S", wz1 - T * 0.5f, wx0 + T * 0.5f, wx1 - T * 0.5f, look, side == "N", g0, g1);
-            InnerWall(shell, "W", wx1 - T * 0.5f, wz0 + T * 0.5f, wz1 - T * 0.5f, look, side == "E", g0, g1);
-            Windows(shell, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
-            Windows(shell, "W", wx1, b.z, b.d, side == "E", g0, g1, look, false);
 
             // Windows on the two visible faces (a mall gets a glazed shop front on its entrance side instead).
             if (style == "mall" && side == "S") MallFront(detailRoot, wz0, wx0, wx1, g0, g1, look);
@@ -1038,11 +1033,7 @@ namespace OpwnWorld.Game
             view.interactables.Add(it);
             view.placeInteractables.Add(it);
 
-            // Furniture (its colliders stay on the object roots; only the meshes are merged).
-            foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
-            if (placeType == "home") DressHome(furniture, shell, b, look);
-
-            // Bake: each moving group keeps its own mesh, the interior can be switched off as a whole.
+            // Bake: each moving group keeps its own mesh.
             if (combiner != null)
             {
                 Bake(combiner, pivotS, "WallS");
@@ -1051,11 +1042,33 @@ namespace OpwnWorld.Game
                 Bake(combiner, detailRoot, "Details");
                 Bake(combiner, roof, "Roof");
                 Bake(combiner, shell, "Shell");
-                var interior = Prims.Empty(stat, "Interior", Vector3.zero);
-                combiner.Collect(furniture);
-                if (combiner.Build(interior.transform, "Interior") > 0) bv.interior = interior;
-                else Object.Destroy(interior);
             }
+
+            // Everything only seen from inside (the room side of the two back walls, furniture and its tap targets, home
+            // dressing) is built the first time the building opens: under a closed roof it would only cost memory and
+            // loading time. The interior can then be switched off as a whole.
+            float innerS = wz1 - T * 0.5f, innerW = wx1 - T * 0.5f, innerX0 = wx0 + T * 0.5f, innerZ0 = wz0 + T * 0.5f;
+            bv.interiorBuilder = () =>
+            {
+                var room = Prims.Empty(furniture, "Room", Vector3.zero).transform;
+                InnerWall(room, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
+                InnerWall(room, "W", innerW, innerZ0, innerS, look, side == "E", g0, g1);
+                Windows(room, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
+                Windows(room, "W", wx1, b.z, b.d, side == "E", g0, g1, look, false);
+                // Furniture (its colliders stay on the object roots; only the meshes are merged).
+                foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
+                if (placeType == "home") DressHome(furniture, room, b, look);
+                if (!CombineStatic) return null;
+                var resources = view.root != null ? view.root.GetComponent<WorldResources>() : null;
+                var late = new MeshCombiner(resources != null ? resources.atlas : null, view.stats);
+                var interior = Prims.Empty(stat, "Interior", Vector3.zero);
+                late.Collect(furniture);
+                bool made = late.Build(interior.transform, "Interior") > 0;
+                if (resources != null && resources.atlas != null) resources.atlas.Apply();
+                if (made) return interior;
+                Object.Destroy(interior);
+                return null;
+            };
 
             if (look.glowRoot != null) view.AddGlow(look.glowRoot.gameObject);
             view.buildings[b.placeId] = bv;

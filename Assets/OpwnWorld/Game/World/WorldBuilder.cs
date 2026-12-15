@@ -15,7 +15,7 @@ namespace OpwnWorld.Game
     /// the two cutaway walls, facade details, roof). Colliders and <see cref="Interactable"/>s stay on their own objects.
     /// Everything created here lives under <see cref="WorldView.root"/>; destroying that root frees it all.
     /// </summary>
-    public static class WorldBuilder
+    public static partial class WorldBuilder
     {
         public const float WallThickness = 0.25f;
         public const float DoorHeight = 2.05f;
@@ -763,6 +763,8 @@ namespace OpwnWorld.Game
             public Color roofSurface;
             /// <summary>Per-building number that picks balcony layouts, glass tints and what stands on the roof.</summary>
             public int variant;
+            /// <summary>Homes: curtains on the windows seen from inside.</summary>
+            public bool curtains;
             /// <summary>Unlit "lights on" overlays (windows, lamps); hidden by day. Null when the unlit shader is missing.</summary>
             public Transform glowRoot;
             public Material glowMat, glowSoft;
@@ -835,12 +837,14 @@ namespace OpwnWorld.Game
             look.wallMat = MaterialCache.Get(wall, finish);
             look.baseMat = MaterialCache.Get(MaterialCache.Shade(wall, 0.72f), SurfaceKind.Stone);
             look.innerMat = MaterialCache.Get(Color.Lerp(wall, Color.white, 0.55f), SurfaceKind.Plaster);
+            if (placeType == "home" && VaryBuildings) look.innerMat = MaterialCache.Get(InteriorPaint[(int)(v2 * 997f) % InteriorPaint.Length], SurfaceKind.Plaster);
             look.floorMat = MaterialCache.Get(floorColor, look.facade == Facade.Home ? SurfaceKind.Planks : SurfaceKind.FloorTiles);
             look.trimMat = MaterialCache.Get(trim);
             look.glassMat = MaterialCache.Get(Glass, SurfaceKind.Glass);
             look.roofSurface = VaryBuildings && v2 < 0.55f ? RoofNeutrals[Mathf.Min(RoofNeutrals.Length - 1, (int)(v2 / 0.55f * RoofNeutrals.Length))] : roofColor;
             look.variant = VaryBuildings ? (int)(v3 * 997f) : 0;
             look.door = MaterialCache.Shade(roofColor, 0.92f);
+            look.curtains = placeType == "home";
             look.shutter = MaterialCache.Shade(roofColor, 0.85f);
 
             var dyn = Prims.Empty(dynamicParent, "B_" + b.placeId, Vector3.zero);
@@ -998,6 +1002,7 @@ namespace OpwnWorld.Game
 
             // Furniture (its colliders stay on the object roots; only the meshes are merged).
             foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
+            if (placeType == "home") DressHome(furniture, shell, b, look);
 
             // Bake: each moving group keeps its own mesh, the interior can be switched off as a whole.
             if (combiner != null)
@@ -1103,6 +1108,7 @@ namespace OpwnWorld.Game
                 if (c + w * 0.5f > origin + cells - 0.9f) continue;
                 var frame = WallFrame(parent, "Window", frameSide, c, line);
                 Window(frame, w, h, cy, look, exterior, Prims.Hash(c, line, 91));
+                if (!exterior && look.curtains) Curtains(frame, w, h, cy, look);
             }
         }
 

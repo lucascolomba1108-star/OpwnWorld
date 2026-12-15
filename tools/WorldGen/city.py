@@ -125,7 +125,7 @@ STYLE = {
     "nobre": _st(tier=2, sizes=((17, 13), (16, 13), (18, 14)), arch="villa", kw=dict(roofType="gable", height=3.2, trim="#FFFFFF"), floors=(2, 2),
                  walls=("#F7F3EA", "#F2ECE0", "#E9E4EC", "#EDEBE6", "#E8E2D6", "#F1EEE8"), roofs=("#4A4F57", "#3F4A45", "#5A4A5E", "#6B5B4B", "#3D4652"),
                  floor=("#C8A77E", "#C3A27C"), rent=(1500, 1800), comfort=(0.9, 1.0), ground="lawn", green=0.55, cars=0.5, pools=0.5, hedges=True,
-                 streets=("Avenida Golden", "Alameda dos Jardins", "Alameda das Palmeiras", "Rua do Mirante", "Alameda Imperial")),
+                 streets=("Avenida Golden", "Alameda dos Jardins", "Alameda das Magnólias", "Rua do Mirante", "Alameda Imperial")),
     "colina": _st(tier=2, sizes=((18, 13), (17, 14), (16, 13)), arch="modern", kw=dict(roofType="flat", height=3.3, trim="#2E2E2E"), floors=(2, 3),
                   walls=("#FAFAF7", "#ECEEF0", "#E6E1D8", "#DADFE2", "#F3F1EC"), roofs=("#2F3438", "#3A3F44", "#4A4640"),
                   floor=("#BFA98A", "#C9B79A"), rent=(1600, 2100), comfort=(0.92, 1.0), ground="lawn", green=0.45, cars=0.5, pools=0.7, hedges=True,
@@ -660,7 +660,7 @@ def build():
          parks=(("parque_centro_2", "Jardim do Centro", 22, 18, "N"),), plazas=(("praca_norte", "Praça da Estação", 18, 12, "N"), ("praca_leste", "Praça do Comércio", 16, 12, "E")),
          stops=(("bus_stop_centro_2", "Ponto de ônibus Centro Norte", "N"),))
     grow(city, "nobre", *cores["nobre"], n_shops=20, seed=17,
-         parks=(("parque_gh_2", "Parque do Mirante", 34, 26, "N"), ("parque_gh_3", "Jardim das Palmeiras", 24, 18, "E")),
+         parks=(("parque_gh_2", "Parque do Mirante", 34, 26, "N"), ("parque_gh_3", "Jardim das Magnólias", 24, 18, "E")),
          plazas=(("praca_gh", "Praça Golden", 16, 12, "N"),), courts=(("quadra_gh_2", "Quadras do Mirante", "N"),),
          stops=(("bus_stop_gh_2", "Ponto de ônibus Golden Norte", "N"),))
     grow(city, "pobre", *cores["pobre"], n_shops=24, seed=19,

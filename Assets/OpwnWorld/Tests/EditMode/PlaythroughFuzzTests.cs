@@ -18,11 +18,12 @@ namespace OpwnWorld.Tests
         static List<InteractionTarget> Targets(Simulation sim)
         {
             var list = new List<InteractionTarget>();
+            var where = sim.npcs.Whereabouts(sim.Now);
             foreach (var place in sim.content.placeList)
             {
                 list.Add(InteractionTarget.Place(place.id));
-                foreach (var npc in sim.npcs.PeopleAt(place.id, sim.Now))
-                    list.Add(InteractionTarget.Npc(npc.id, place.id));
+                if (where.TryGetValue(place.id, out var people))
+                    foreach (var npc in people) list.Add(InteractionTarget.Npc(npc.id, place.id));
             }
             foreach (var o in sim.world.objects)
                 list.Add(InteractionTarget.Object(o.placeId, o.type, o.owner ?? ""));

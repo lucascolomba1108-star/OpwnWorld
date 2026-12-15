@@ -33,8 +33,8 @@ namespace OpwnWorld.Sim
     }
 
     /// <summary>
-    /// Random encounters on the streets of the district the player is in. What appears each day, and where, comes from
-    /// the day, the district and the character alone (its own generator, so the simulation's random stream is never
+    /// Random encounters on the streets of the neighbourhood the player is in (of the whole map when it has no
+    /// neighbourhoods). What appears each day, and where, comes from the day, the neighbourhood and the character alone (its own generator, so the simulation's random stream is never
     /// touched and skipping time gives the same life with or without anyone looking at the street).
     /// The only thing stored is which of today's spots were already answered, in the meta stats.
     /// </summary>
@@ -53,6 +53,9 @@ namespace OpwnWorld.Sim
 
         public StreetEventSystem(Simulation sim) { this.sim = sim; }
 
+        /// <summary>The part of town whose streets the player sees: the neighbourhood they stand in, or the whole map.</summary>
+        public string Area => (sim.travel != null ? sim.travel.Sector : null) ?? sim.world.DistrictId;
+
         /// <summary>Changes whenever the markers in the world need to be rebuilt.</summary>
         public string StateKey
         {
@@ -60,7 +63,7 @@ namespace OpwnWorld.Sim
             {
                 int visible = 0;
                 foreach (var s in Spots()) if (IsVisible(s)) visible |= 1 << s.index;
-                return sim.Today + "|" + sim.world.DistrictId + "|" + visible;
+                return sim.Today + "|" + Area + "|" + visible;
             }
         }
 
@@ -75,7 +78,7 @@ namespace OpwnWorld.Sim
         public List<StreetSpot> Spots()
         {
             long day = sim.Today;
-            string district = sim.world.DistrictId;
+            string district = Area;
             if (day != cachedDay || district != cachedDistrict)
             {
                 cachedDay = day;
@@ -112,7 +115,7 @@ namespace OpwnWorld.Sim
                 foreach (var k in old) meta.stats.Remove(k);
                 meta.stats[DayKey] = day;
             }
-            string key = MaskPrefix + sim.world.DistrictId;
+            string key = MaskPrefix + Area;
             meta.stats[key] = (int)meta.Stat(key) | (1 << index);
             meta.AddStat(CountKey, 1);
             spot.done = true;
@@ -156,9 +159,7 @@ namespace OpwnWorld.Sim
                 if (def.choices.Count == 0 || !Conditions.Check(sim, def.conditions)) continue;
                 pool.Add(def);
             }
-            // A city of several neighbourhoods has something going on in each of them.
-            int count = (MinPerDay + (int)(next() * (MaxPerDay - MinPerDay + 1))) * Math.Max(1, layout.sectors.Count);
-            if (count > 28) count = 28;
+            int count = MinPerDay + (int)(next() * (MaxPerDay - MinPerDay + 1));
             for (int i = 0; i < count && pool.Count > 0; i++)
             {
                 float total = 0;
@@ -211,6 +212,14 @@ namespace OpwnWorld.Sim
             var layout = sim.world.layout;
             var grid = sim.world.grid;
             int w = layout.width, d = layout.depth;
+            // Only the streets of the neighbourhood itself.
+            int ax0 = 1, az0 = 1, ax1 = w - 1, az1 = d - 1;
+            var sector = layout.sectors.Find(x => x.id == district);
+            if (sector != null)
+            {
+                ax0 = Math.Max(ax0, sector.x); az0 = Math.Max(az0, sector.z);
+                ax1 = Math.Min(ax1, sector.x + sector.w); az1 = Math.Min(az1, sector.z + sector.d);
+            }
             var kindAt = new byte[w * d];   // 1 sidewalk, 2 plaza, 3 park, 255 blocked
             foreach (var zone in layout.zones)
             {
@@ -240,8 +249,8 @@ namespace OpwnWorld.Sim
 
             string[] names = { "", "sidewalk", "plaza", "park" };
             for (int i = 1; i < names.Length; i++) cells[names[i]] = new List<int>();
-            for (int z = 1; z < d - 1; z++)
-                for (int x = 1; x < w - 1; x++)
+            for (int z = az0; z < az1; z++)
+                for (int x = ax0; x < ax1; x++)
                 {
                     int i = z * w + x;
                     byte k = kindAt[i];

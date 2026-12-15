@@ -213,7 +213,9 @@ namespace OpwnWorld.Tests
             TestSupport.LiveDays(sim, GameCalendar.DaysPerYear * 3);
             Assert.AreEqual(total, sim.economy.TotalMoney(), 1.0, "money only moves between accounts");
             Assert.Greater(biz.lastRevenue, 0);
-            if (sim.business.Managed(biz)) Assert.Greater(biz.lastMarketing, 0, "publicity is paid every week");
+            // Publicity comes out of the till every week; a shop that spends all it earns on wages has nothing left for it.
+            if (sim.business.Managed(biz))
+                Assert.IsTrue(biz.lastMarketing > 0 || sim.GetAccount(biz.accountId).balance < 1, "publicity is paid whenever there is cash: " + biz.name);
             foreach (var a in sim.state.accounts)
                 if (a.id != sim.state.economy.worldAccountId) Assert.GreaterOrEqual(a.balance, -0.01, a.name);
         }

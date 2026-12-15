@@ -608,6 +608,21 @@ namespace OpwnWorld.Sim
             return list;
         }
 
+        /// <summary>Everybody's whereabouts in one pass (place id -> people there): use it instead of asking place by place.</summary>
+        public Dictionary<string, List<CharacterState>> Whereabouts(long clock)
+        {
+            var map = new Dictionary<string, List<CharacterState>>();
+            foreach (var c in sim.state.characters)
+            {
+                if (c == sim.Player || !c.alive) continue;
+                string at = PlaceAt(c, clock);
+                if (at == null) continue;
+                if (!map.TryGetValue(at, out var list)) map[at] = list = new List<CharacterState>();
+                list.Add(c);
+            }
+            return map;
+        }
+
         public NpcActivity ActivityKindAt(CharacterState c, long clock) => SegmentAt(c, clock).activity;
 
         public bool IsAsleep(CharacterState c, long clock)

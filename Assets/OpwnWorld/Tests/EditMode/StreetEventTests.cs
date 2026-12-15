@@ -50,27 +50,35 @@ namespace OpwnWorld.Tests
         {
             var sim = TestSupport.NewGame();
             var street = new StreetEventSystem(sim);
-            foreach (var district in sim.world.Districts)
+            var visited = new HashSet<string>();
+            foreach (var stop in new List<string>(sim.world.stops))
             {
-                Assert.IsTrue(sim.world.SetDistrict(district.id), district.id);
+                // Standing at each neighbourhood's bus stop: the encounters are the ones of that neighbourhood.
+                sim.travel.Relocate(stop);
+                string sector = sim.travel.Sector;
+                if (!visited.Add(sector)) continue;
+                Assert.AreEqual(sector, street.Area);
+                var rect = sim.world.layout.sectors.Find(x => x.id == sector);
                 for (int day = 0; day < 6; day++)
                 {
                     sim.state.clock = (sim.Today + 1) * GameCalendar.MinutesPerDay + 12 * 60;
                     var spots = street.Spots();
-                    Assert.GreaterOrEqual(spots.Count, StreetEventSystem.MinPerDay - 1, district.id + " day " + day);
-                    Assert.LessOrEqual(spots.Count, StreetEventSystem.MaxPerDay, district.id);
+                    Assert.GreaterOrEqual(spots.Count, StreetEventSystem.MinPerDay - 1, sector + " day " + day);
+                    Assert.LessOrEqual(spots.Count, StreetEventSystem.MaxPerDay, sector);
                     var seen = new HashSet<string>();
                     foreach (var s in spots)
                     {
                         Assert.IsTrue(seen.Add(s.def.id), "repeated encounter in one day");
                         int x = (int)Math.Floor(s.x), z = (int)Math.Floor(s.z);
-                        Assert.IsTrue(sim.world.grid.Walkable(x, z), district.id + ": " + s.def.id + " on a blocked cell");
-                        Assert.IsFalse(sim.world.IsIndoors(s.x, s.z), district.id + ": " + s.def.id + " inside a building");
-                        var from = sim.world.BusStop();
-                        Assert.IsNotNull(sim.world.FindPath(from.x, from.z, s.x, s.z), district.id + ": " + s.def.id + " cannot be reached");
+                        Assert.IsTrue(rect.Contains(s.x, s.z), sector + ": " + s.def.id + " outside the neighbourhood");
+                        Assert.IsTrue(sim.world.grid.Walkable(x, z), sector + ": " + s.def.id + " on a blocked cell");
+                        Assert.IsFalse(sim.world.IsIndoors(s.x, s.z), sector + ": " + s.def.id + " inside a building");
+                        var from = sim.world.Entry(stop);
+                        Assert.IsNotNull(sim.world.FindPath(from.x, from.z, s.x, s.z), sector + ": " + s.def.id + " cannot be reached");
                     }
                 }
             }
+            Assert.AreEqual(sim.world.layout.sectors.Count, visited.Count, "every neighbourhood has its own street life");
         }
 
         [Test]

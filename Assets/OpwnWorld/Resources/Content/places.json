@@ -3397,7 +3397,7 @@
   },
   {
    "id": "parque_gh_3",
-   "name": "Jardim das Palmeiras",
+   "name": "Jardim das Magnólias",
    "type": "park",
    "district": "nobre",
    "generated": true
@@ -3583,7 +3583,7 @@
   },
   {
    "id": "g_nobre_casa_3",
-   "name": "Mansão para alugar, Alameda das Palmeiras 16",
+   "name": "Mansão para alugar, Alameda das Magnólias 16",
    "type": "home",
    "district": "nobre",
    "generated": true,
@@ -3593,7 +3593,7 @@
   },
   {
    "id": "g_nobre_casa_4",
-   "name": "Mansão, Alameda das Palmeiras 18",
+   "name": "Mansão, Alameda das Magnólias 18",
    "type": "home",
    "district": "nobre",
    "generated": true,
@@ -3611,7 +3611,7 @@
   },
   {
    "id": "g_nobre_casa_6",
-   "name": "Mansão para alugar, Alameda das Palmeiras 22",
+   "name": "Mansão para alugar, Alameda das Magnólias 22",
    "type": "home",
    "district": "nobre",
    "generated": true,
@@ -3621,7 +3621,7 @@
   },
   {
    "id": "g_nobre_casa_7",
-   "name": "Mansão, Alameda das Palmeiras 24",
+   "name": "Mansão, Alameda das Magnólias 24",
    "type": "home",
    "district": "nobre",
    "generated": true,
@@ -3630,7 +3630,7 @@
   },
   {
    "id": "g_nobre_casa_8",
-   "name": "Mansão, Alameda das Palmeiras 26",
+   "name": "Mansão, Alameda das Magnólias 26",
    "type": "home",
    "district": "nobre",
    "generated": true,

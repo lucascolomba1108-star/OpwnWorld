@@ -50,6 +50,39 @@ namespace OpwnWorld.Game
         static readonly Color Cream = MaterialCache.Hex("#EDE7DA");
         static readonly Color[] Greens = { MaterialCache.Hex("#8CCB8A"), MaterialCache.Hex("#77BD83"), MaterialCache.Hex("#A3D59A"), MaterialCache.Hex("#6FB07C") };
         static readonly Color[] Accents = { MaterialCache.Hex("#EF6F6C"), MaterialCache.Hex("#F2A65A"), MaterialCache.Hex("#F7D460"), MaterialCache.Hex("#7CC68D"), MaterialCache.Hex("#5BB5C5"), MaterialCache.Hex("#5C8DD6"), MaterialCache.Hex("#9B7EDE"), MaterialCache.Hex("#F29BC1") };
+        /// <summary>Set to false to build every building exactly as the layout file describes it (no per-building variation).</summary>
+        public static bool VaryBuildings = true;
+        // Deeper facade colours: about two thirds of the low buildings move towards one of these, the rest keep their pastel.
+        static readonly Color[] FacadeDeep =
+        {
+            MaterialCache.Hex("#C8755A"), MaterialCache.Hex("#A8523F"), MaterialCache.Hex("#D9A441"), MaterialCache.Hex("#8FAE8B"),
+            MaterialCache.Hex("#6F8FAF"), MaterialCache.Hex("#4F8A8B"), MaterialCache.Hex("#5A5F69"), MaterialCache.Hex("#D99A9A"),
+            MaterialCache.Hex("#8C8F5A"), MaterialCache.Hex("#3F5673"), MaterialCache.Hex("#B89A7A"), MaterialCache.Hex("#7A6A8F")
+        };
+        static readonly Color[] TowerTones =
+        {
+            MaterialCache.Hex("#BDB6AA"), MaterialCache.Hex("#D8C7A8"), MaterialCache.Hex("#C98A6B"), MaterialCache.Hex("#9FA8B0"),
+            MaterialCache.Hex("#F2F0EA"), MaterialCache.Hex("#5B6068"), MaterialCache.Hex("#A9B8A0"), MaterialCache.Hex("#8E6F5E")
+        };
+        static readonly Color[] RoofNeutrals =
+        {
+            MaterialCache.Hex("#8E9499"), MaterialCache.Hex("#D2CEC4"), MaterialCache.Hex("#5A5F66"), MaterialCache.Hex("#9C6B52"), MaterialCache.Hex("#6E7F6A")
+        };
+        static readonly Color[] GlassTints =
+        {
+            MaterialCache.Hex("#6C8FA8"), MaterialCache.Hex("#5E9C8F"), MaterialCache.Hex("#A8875E"), MaterialCache.Hex("#4A5B70"), MaterialCache.Hex("#8FB4C8")
+        };
+
+        static Color VaryWall(Color wall, string style, float v)
+        {
+            if (style == "mall") return wall;
+            if (style == "tower" || style == "apartment" || style == "office")
+                return Color.Lerp(wall, TowerTones[Mathf.Min(TowerTones.Length - 1, (int)(v * TowerTones.Length))], 0.85f);
+            if (v < 0.34f) return wall;
+            int i = Mathf.Min(FacadeDeep.Length - 1, (int)((v - 0.34f) / 0.66f * FacadeDeep.Length));
+            return Color.Lerp(wall, FacadeDeep[i], 0.8f);
+        }
+
         static readonly Color[] CarColors = { MaterialCache.Hex("#EF6F6C"), MaterialCache.Hex("#5C8DD6"), MaterialCache.Hex("#F7D460"), MaterialCache.Hex("#F4F1E6"), MaterialCache.Hex("#7CC68D") };
         // Extra tones for the detailed shells and streets.
         static readonly Color Curb = MaterialCache.Hex("#D3CFC5");
@@ -726,6 +759,10 @@ namespace OpwnWorld.Game
             public Color wall, roof, trim, floor, door, shutter;
             public Material wallMat, baseMat, innerMat, floorMat, trimMat, glassMat;
             public float height, hash;
+            /// <summary>Colour of the flat roof surface (the accent colour `roof` stays on signs, doors and awnings).</summary>
+            public Color roofSurface;
+            /// <summary>Per-building number that picks balcony layouts, glass tints and what stands on the roof.</summary>
+            public int variant;
             /// <summary>Unlit "lights on" overlays (windows, lamps); hidden by day. Null when the unlit shader is missing.</summary>
             public Transform glowRoot;
             public Material glowMat, glowSoft;
@@ -779,6 +816,14 @@ namespace OpwnWorld.Game
 
             string style = b.style ?? "";
             bool highRise = style == "tower" || style == "office" || style == "mall";
+            // Variety: each building picks its own facade colour family, shop-front height and roof surface from its
+            // position, so neighbours built from similar layout entries do not look the same.
+            float v1 = Prims.Hash(b.x * 1.7f + 3f, b.z * 2.3f, 211), v2 = Prims.Hash(b.z * 1.3f, b.x * 0.7f + 5f, 212), v3 = Prims.Hash(b.x + b.w, b.z + b.d, 213);
+            if (VaryBuildings)
+            {
+                wall = VaryWall(wall, style, v1);
+                if (b.floors <= 1 && style == "" && b.placeId != "home_player") H *= Mathf.Lerp(0.96f, 1.30f, v3 * v3);
+            }
             var look = new Look { wall = wall, roof = roofColor, trim = trim, floor = floorColor, height = H, hash = hash, style = style };
             look.facade = commercial || highRise ? Facade.Shop : placeType == "school" || placeType == "private_school" ? Facade.School : Facade.Home;
             // Wall finish: houses alternate lap siding, brick and render; shops are rendered or brick; the school is brick.
@@ -793,6 +838,8 @@ namespace OpwnWorld.Game
             look.floorMat = MaterialCache.Get(floorColor, look.facade == Facade.Home ? SurfaceKind.Planks : SurfaceKind.FloorTiles);
             look.trimMat = MaterialCache.Get(trim);
             look.glassMat = MaterialCache.Get(Glass, SurfaceKind.Glass);
+            look.roofSurface = VaryBuildings && v2 < 0.55f ? RoofNeutrals[Mathf.Min(RoofNeutrals.Length - 1, (int)(v2 / 0.55f * RoofNeutrals.Length))] : roofColor;
+            look.variant = VaryBuildings ? (int)(v3 * 997f) : 0;
             look.door = MaterialCache.Shade(roofColor, 0.92f);
             look.shutter = MaterialCache.Shade(roofColor, 0.85f);
 
@@ -920,6 +967,7 @@ namespace OpwnWorld.Game
             // so everything above it disappears together with the roof in cutaway.
             var roof = Prims.Empty(dyn.transform, "Roof", new Vector3(cx, H, cz)).transform;
             int floors = Mathf.Max(1, b.floors);
+            if (VaryBuildings && floors >= 4) floors += look.variant % 4 - 1;   // skyline: towers lose a storey or gain up to two
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
             float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
@@ -1253,7 +1301,7 @@ namespace OpwnWorld.Game
             if (office)
             {
                 // Curtain wall: a glass band per storey on every face, a dark spandrel at each slab and full-height mullions.
-                var glass = MaterialCache.Get(Color.Lerp(Glass, MaterialCache.Hex("#6C8FA8"), 0.35f), SurfaceKind.Glass);
+                var glass = MaterialCache.Get(Color.Lerp(Glass, GlassTints[look.variant % GlassTints.Length], 0.55f), SurfaceKind.Glass);
                 var mullion = MaterialCache.Get(MaterialCache.Shade(look.roof, 0.7f));
                 for (int k = 0; k < count; k++)
                 {
@@ -1313,9 +1361,15 @@ namespace OpwnWorld.Game
             {
                 float along = a + 0.3f + (i + 0.5f) * step;
                 var f = WallFrame(lvl, "Bay", side, along, line);
-                bool balcony = tower ? (i + storey) % 2 == 0 : i % 2 == 1;
+                int layout = look.variant % 5;
+                bool balcony = layout == 0 ? (tower ? (i + storey) % 2 == 0 : i % 2 == 1)   // checker / alternate bays
+                    : layout == 1 ? i % 2 == 0                                              // full-height balcony columns
+                    : layout == 2 ? storey % 2 == 0                                         // a balcony band every other storey
+                    : layout == 3 ? i == bays / 2                                           // one central column only
+                    : (i + storey / 2) % 3 == 0;                                            // sparse diagonal
+                bool glassRail = (look.variant / 5) % 2 == 0 ? tower : !tower;
                 float hash = Prims.Hash(along + storey * 3.1f, line, 153);
-                if (balcony) Balcony(f, Mathf.Min(step - 0.2f, 1.9f), fh, look, tower, hash);
+                if (balcony) Balcony(f, Mathf.Min(step - 0.2f, 1.9f), fh, look, glassRail, hash);
                 else FlatWindow(f, Mathf.Min(step - 0.5f, 1.3f), 1.35f, 1.55f, look, hash);
             }
         }
@@ -1501,7 +1555,7 @@ namespace OpwnWorld.Game
             float rw = b.w - 0.55f, rd = b.d - 0.55f;
             var trim = look.trimMat;
             var coping = MaterialCache.Get(MaterialCache.Shade(look.trim, 0.9f), SurfaceKind.Concrete);
-            Prims.Cube(roof, "Slab", new Vector3(0f, 0.09f, 0f), new Vector3(rw, 0.18f, rd), MaterialCache.Get(look.roof, SurfaceKind.RoofGravel));
+            Prims.Cube(roof, "Slab", new Vector3(0f, 0.09f, 0f), new Vector3(rw, 0.18f, rd), MaterialCache.Get(look.roofSurface, SurfaceKind.RoofGravel));
             Prims.Cube(roof, "ParapetS", new Vector3(0f, 0.3f, -rd * 0.5f + 0.08f), new Vector3(rw, 0.28f, 0.16f), trim);
             Prims.Cube(roof, "ParapetN", new Vector3(0f, 0.3f, rd * 0.5f - 0.08f), new Vector3(rw, 0.28f, 0.16f), trim);
             Prims.Cube(roof, "ParapetW", new Vector3(-rw * 0.5f + 0.08f, 0.3f, 0f), new Vector3(0.16f, 0.28f, rd), trim);
@@ -1512,8 +1566,11 @@ namespace OpwnWorld.Game
             Prims.RoundedCube(roof, "CopingE", new Vector3(rw * 0.5f - 0.08f, 0.47f, 0f), new Vector3(0.24f, 0.06f, rd + 0.06f), 0.02f, coping);
 
             // Roofing membrane: lapped sheets every 2 m, a darker gutter channel inside the parapet and two outlets.
-            var seam = MaterialCache.Get(MaterialCache.Shade(look.roof, 0.86f), SurfaceKind.Concrete);
-            var channel = MaterialCache.Get(MaterialCache.Shade(look.roof, 0.76f), SurfaceKind.Concrete);
+            var seam = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.86f), SurfaceKind.Concrete);
+            var channel = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.76f), SurfaceKind.Concrete);
+            // What stands on the roof: 0 plain, 1 terrace with tables, 2 planted roof, 3 billboard, 4 satellite dish.
+            int program = !VaryBuildings || b.floors > 1 || b.w < 7 || b.d < 6 || b.w >= 12 ? 0 : (look.variant / 7) % 5;
+            bool leisure = program == 1 || program == 2;
             float ix = rw - 0.32f, iz = rd - 0.32f;
             for (float sx = -ix * 0.5f + 2f; sx < ix * 0.5f - 0.6f; sx += 2f)
                 NoShadowCast(Prims.Cube(roof, "Seam", new Vector3(sx, 0.183f, 0f), new Vector3(0.07f, 0.008f, iz - 0.5f), seam));
@@ -1537,7 +1594,7 @@ namespace OpwnWorld.Game
                     NoShadowCast(Prims.RoundedCube(roof, "Paver", new Vector3(hp.x, 0.2f, pz), new Vector3(0.5f, 0.04f, 0.5f), 0.012f, slab));
             }
             // Ducts from the air conditioners down through the roof.
-            if (b.w >= 8 && b.d >= 6)
+            if (b.w >= 8 && b.d >= 6 && !leisure)
             {
                 var d0 = new Vector3(rw * 0.22f, 0.18f, rd * 0.18f);
                 Prims.RoundedCube(roof, "Duct", d0 + new Vector3(-1.5f, 0.2f, 0f), new Vector3(2.0f, 0.3f, 0.34f), 0.03f, Steel);
@@ -1560,7 +1617,8 @@ namespace OpwnWorld.Game
                 }
             }
 
-            if (b.w >= 5 && b.d >= 5) AirConditioner(roof, new Vector3(rw * 0.22f, 0.18f, rd * 0.18f));
+            if (b.w >= 5 && b.d >= 5 && !leisure) AirConditioner(roof, new Vector3(rw * 0.22f, 0.18f, rd * 0.18f));
+            if (program != 0) RoofProgram(roof, look, program, rw, rd);
             if (b.w >= 12) AirConditioner(roof, new Vector3(rw * 0.36f, 0.18f, -rd * 0.2f));
             // Vent pipes with rain caps.
             for (int k = 0; k < 2; k++)
@@ -1591,6 +1649,80 @@ namespace OpwnWorld.Game
                 }
             }
             return 0.45f;
+        }
+
+        /// <summary>Extra life on some flat roofs (terrace, planted beds, billboard, dish), east of the water tank.</summary>
+        static void RoofProgram(Transform roof, Look look, int program, float rw, float rd)
+        {
+            float y = 0.18f;
+            Color accent = look.roof;
+            if (program == 1)
+            {
+                // Terrace: timber deck, two tables with stools and parasols, a planter along the parapet.
+                var deck = MaterialCache.Get(MaterialCache.Hex("#B98A5E"), SurfaceKind.Planks);
+                float dw = rw * 0.46f, dd = rd * 0.52f, dx = rw * 0.2f, dz = rd * 0.12f;
+                NoShadowCast(Prims.Cube(roof, "Deck", new Vector3(dx, y + 0.03f, dz), new Vector3(dw, 0.06f, dd), deck));
+                for (int k = 0; k < 2; k++)
+                {
+                    var p = new Vector3(dx + (k == 0 ? -dw * 0.24f : dw * 0.24f), y + 0.06f, dz + (k == 0 ? dd * 0.18f : -dd * 0.16f));
+                    Prims.Cylinder(roof, "TableLeg", p + Vector3.up * 0.34f, 0.08f, 0.68f, MetalDark, false, 8);
+                    Prims.Cylinder(roof, "TableTop", p + Vector3.up * 0.7f, 0.8f, 0.05f, White, false, 14);
+                    Prims.Cylinder(roof, "ParasolPole", p + Vector3.up * 1.2f, 0.05f, 2.2f, Metal, false, 6);
+                    Prims.Cone(roof, "Parasol", p + Vector3.up * 2.0f, 2.0f, 0.5f, k == 0 ? accent : Color.Lerp(accent, Color.white, 0.6f), 10);
+                    for (int q = 0; q < 3; q++)
+                    {
+                        float a = q * 2.1f + k;
+                        Prims.Cylinder(roof, "Stool", p + new Vector3(Mathf.Cos(a) * 0.62f, 0.22f, Mathf.Sin(a) * 0.62f), 0.3f, 0.44f, MaterialCache.Shade(accent, 0.8f), false, 8);
+                    }
+                }
+                var box = new Vector3(dx, y + 0.2f, dz + dd * 0.5f + 0.25f);
+                Prims.RoundedCube(roof, "Planter", box, new Vector3(dw, 0.4f, 0.4f), 0.04f, MaterialCache.Hex("#8A8D91"));
+                for (float px = -dw * 0.42f; px <= dw * 0.42f; px += 0.55f)
+                    Prims.Sphere(roof, "Shrub", box + new Vector3(px, 0.32f, 0f), new Vector3(0.55f, 0.5f, 0.45f), px > 0 ? MaterialCache.Hex("#5E9B5A") : MaterialCache.Hex("#7CB56B"));
+            }
+            else if (program == 2)
+            {
+                // Planted roof: raised beds with grass, shrubs and a gravel path between them.
+                var soil = MaterialCache.Get(MaterialCache.Hex("#6FA460"), SurfaceKind.Grass);
+                var edge = MaterialCache.Get(MaterialCache.Hex("#9A7B5C"), SurfaceKind.Wood);
+                for (int k = 0; k < 3; k++)
+                {
+                    var p = new Vector3(rw * (0.02f + k * 0.17f), y, rd * 0.14f);
+                    float bw = rw * 0.13f, bd = rd * 0.5f;
+                    Prims.RoundedCube(roof, "Bed", p + Vector3.up * 0.13f, new Vector3(bw + 0.1f, 0.26f, bd + 0.1f), 0.03f, edge);
+                    NoShadowCast(Prims.Cube(roof, "BedGrass", p + Vector3.up * 0.265f, new Vector3(bw, 0.02f, bd), soil));
+                    for (int q = 0; q < 3; q++)
+                    {
+                        float h = Prims.Hash(k * 3.1f + q, rw, 233);
+                        Prims.Sphere(roof, "Shrub", p + new Vector3((h - 0.5f) * bw * 0.4f, 0.42f + h * 0.12f, (q - 1) * bd * 0.3f), new Vector3(0.5f + h * 0.3f, 0.45f + h * 0.35f, 0.5f + h * 0.3f),
+                            q == 1 ? MaterialCache.Hex("#E58FA6") : h > 0.5f ? MaterialCache.Hex("#4F8F4F") : MaterialCache.Hex("#7CB56B"));
+                    }
+                }
+            }
+            else if (program == 3)
+            {
+                // Billboard on a steel frame along the back of the roof, facing the street.
+                float bw = Mathf.Min(rw * 0.6f, 5.5f), bz = rd * 0.5f - 0.5f, bx = rw * 0.12f;
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    Prims.Cube(roof, "BillboardPost", new Vector3(bx + k * bw * 0.36f, y + 1.0f, bz), new Vector3(0.12f, 2.0f, 0.12f), MetalDark);
+                    Prims.Cube(roof, "BillboardBrace", new Vector3(bx + k * bw * 0.36f, y + 0.5f, bz + 0.3f), new Vector3(0.08f, 1.0f, 0.08f), MetalDark);
+                }
+                Prims.RoundedCube(roof, "BillboardFrame", new Vector3(bx, y + 1.9f, bz - 0.05f), new Vector3(bw + 0.16f, 1.9f, 0.1f), 0.03f, Steel);
+                Prims.Cube(roof, "BillboardPanel", new Vector3(bx, y + 1.9f, bz - 0.11f), new Vector3(bw, 1.74f, 0.03f), accent);
+                Prims.Cube(roof, "BillboardBand", new Vector3(bx, y + 1.45f, bz - 0.13f), new Vector3(bw, 0.5f, 0.02f), Color.Lerp(accent, Color.white, 0.75f));
+                Prims.Sphere(roof, "BillboardSun", new Vector3(bx - bw * 0.28f, y + 2.2f, bz - 0.13f), new Vector3(0.7f, 0.7f, 0.06f), MaterialCache.Hex("#F7D460"));
+            }
+            else
+            {
+                // Satellite dish on a short mast.
+                var p = new Vector3(rw * 0.3f, y, -rd * 0.25f);
+                Prims.Cylinder(roof, "DishMast", p + Vector3.up * 0.45f, 0.08f, 0.9f, Metal, false, 8);
+                var tilt = Prims.Empty(roof, "Dish", p + Vector3.up * 0.95f).transform;
+                tilt.localRotation = Quaternion.Euler(-55f, 30f, 0f);
+                Prims.Cone(tilt, "DishBowl", Vector3.zero, 1.1f, 0.22f, White, 14);
+                Prims.Cylinder(tilt, "DishArm", new Vector3(0f, 0.3f, 0f), 0.04f, 0.5f, MetalDark, false, 6);
+            }
         }
 
         static void AirConditioner(Transform roof, Vector3 at)

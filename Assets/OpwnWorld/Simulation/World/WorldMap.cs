@@ -220,6 +220,17 @@ namespace OpwnWorld.Sim
                                   + (j < o.z ? -0.2f : 0);   // slight preference for standing on the camera side
                     if (score < best) { best = score; o.standX = i + 0.5f; o.standZ = j + 0.5f; }
                 }
+            if (best < float.MaxValue) return;
+            // Wide things (a fountain and its basin, a bandstand) block the cells around them: stand at their edge.
+            for (int ring = 2; ring <= 8 && best == float.MaxValue; ring++)
+                for (int j = o.z - ring; j <= o.z + o.d - 1 + ring; j++)
+                    for (int i = o.x - ring; i <= o.x + o.w - 1 + ring; i++)
+                    {
+                        if (!grid.Walkable(i, j)) continue;
+                        float dx = i + 0.5f - o.CenterX, dz = j + 0.5f - o.CenterZ;
+                        float score = dx * dx + dz * dz + (PlaceAt(i + 0.5f, j + 0.5f) == o.placeId ? 0 : 4) + (j < o.z ? -0.2f : 0);
+                        if (score < best) { best = score; o.standX = i + 0.5f; o.standZ = j + 0.5f; }
+                    }
         }
 
         /// <summary>True when the place is walkable in the active district.</summary>

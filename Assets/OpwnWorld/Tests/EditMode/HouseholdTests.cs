@@ -19,7 +19,7 @@ namespace OpwnWorld.Tests
             "weights", "exercise_bike", "yoga_mat", "bar_counter", "bar_stool", "pool_table", "arcade", "stage", "salon_chair",
             "hospital_bed", "exam_table", "atm", "vending_machine", "display_case", "clothes_rack", "cinema_seat", "cinema_screen", "locker",
             // outdoor props of the original city that older activities already use
-            "bench", "fountain", "playground", "busstop"
+            "bench", "fountain", "playground", "busstop", "fountain_grand", "gazebo"
         };
 
         static readonly HashSet<string> PlaceTypes = new HashSet<string>

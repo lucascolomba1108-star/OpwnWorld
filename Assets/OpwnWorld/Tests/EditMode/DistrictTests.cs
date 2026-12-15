@@ -51,7 +51,8 @@ namespace OpwnWorld.Tests
 
         static readonly HashSet<string> ZoneKinds = new HashSet<string>
         {
-            "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool"
+            "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool",
+            "airfield", "runway", "taxiway", "apron"
         };
 
         /// <summary>Place types that must exist at least once somewhere a player can walk into.</summary>

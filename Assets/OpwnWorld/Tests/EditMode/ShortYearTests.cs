@@ -184,8 +184,9 @@ namespace OpwnWorld.Tests
             double perYear = fired / (days / (double)GameCalendar.DaysPerYear);
             Assert.AreEqual(0, decisionDaysWithTwo, "never more than one decision event per day");
             Assert.That(perDay, Is.InRange(0.3, 0.7), "about one event every two days (measured " + perDay.ToString("0.00") + ")");
-            // The former calendar had about 11 life events per year (measured over 60 years, 3 seeds).
-            Assert.That(perYear, Is.InRange(8.0, 18.0), "yearly odds of life events kept (measured " + perYear.ToString("0.0") + ")");
+            // The former calendar had about 11 life events per year (measured over 60 years, 3 seeds); with the street
+            // events added since, five seeds measure 17.2 to 18.1. The ceiling is the daily one above (0.7 x 28 days).
+            Assert.That(perYear, Is.InRange(8.0, 19.6), "yearly odds of life events kept (measured " + perYear.ToString("0.0") + ")");
         }
 
         [Test]

@@ -287,6 +287,19 @@
    "grants": ""
   },
   {
+   "id": "producao_industrial",
+   "name": "Produção Industrial",
+   "kind": "curso",
+   "months": 6,
+   "tuition": 50,
+   "cutoff": -1,
+   "minAge": 16,
+   "requiredEducation": "None",
+   "skill": "producao",
+   "skillGain": 30,
+   "grants": ""
+  },
+  {
    "id": "construcao",
    "name": "Pedreiro e Acabamento",
    "kind": "curso",

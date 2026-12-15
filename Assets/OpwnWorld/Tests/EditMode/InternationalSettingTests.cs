@@ -38,7 +38,7 @@ namespace OpwnWorld.Tests
         /// TEMPORARY exclusion list: these files belong to other workstreams (districts and routines) and are renamed there.
         /// Remove an entry as soon as that file is clean; the list must stay empty in the final state.
         /// </summary>
-        static readonly string[] TemporarilyExcludedFiles = { "places.json", "world.json", "activities.json" };
+        static readonly string[] TemporarilyExcludedFiles = { "places.json", "world.json" };
 
         static string AssetsRoot() => Path.GetFullPath(Path.Combine(TestSupport.ContentDir(), "..", ".."));
 

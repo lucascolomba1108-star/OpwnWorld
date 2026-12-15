@@ -266,8 +266,8 @@
   },
   {
    "id": "odd_job",
-   "name": "Fazer bicos",
-   "verb": "Fazendo bicos",
+   "name": "Fazer serviços avulsos",
+   "verb": "Fazendo serviços avulsos",
    "minutes": 120,
    "places": [
     "plaza",

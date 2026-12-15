@@ -81,7 +81,7 @@ namespace OpwnWorld.Game
 
         readonly ColorAtlas atlas;
         readonly BuildStats stats;
-        bool dropHidden;
+        bool dropHidden, keepUpFacing;
         Vector3 toCameraLocal, toSunLocal;
         int[] keepRemap = new int[0];
         readonly List<Source> sources = new List<Source>();
@@ -238,8 +238,16 @@ namespace OpwnWorld.Game
         /// from the sun (back faces are culled by the GPU in both passes anyway, so the picture does not change).
         /// Only for geometry that is never rotated or scaled after baking (not the cutaway walls or the roofs).
         /// </summary>
-        public int Build(Transform target, string name, float chunkSize, bool dropHiddenFaces)
+        public int Build(Transform target, string name, float chunkSize, bool dropHiddenFaces) => Build(target, name, chunkSize, dropHiddenFaces, false);
+
+        /// <summary>
+        /// As above. <paramref name="squashed"/>: the group may later be scaled down in Y (cutaway walls, roofs shrinking
+        /// away). Such a scale can turn an upward-tilted face towards the camera, so only hidden faces that do not point
+        /// up are dropped: those stay hidden at any Y scale.
+        /// </summary>
+        public int Build(Transform target, string name, float chunkSize, bool dropHiddenFaces, bool squashed)
         {
+            keepUpFacing = squashed;
             if (sources.Count == 0 || target == null) { sources.Clear(); return 0; }
             Matrix4x4 toLocal = target.worldToLocalMatrix;
             dropHidden = dropHiddenFaces;
@@ -438,6 +446,7 @@ namespace OpwnWorld.Game
             Vector3 fn = Vector3.Cross(p1 - p0, p2 - p0);
             float len = fn.magnitude;
             if (len < 1e-9f) return false;
+            if (keepUpFacing && fn.y > 1e-6f * len) return false;
             if (Vector3.Dot(fn, toCameraLocal) > -HiddenMargin * len) return false;
             return !castsShadow || Vector3.Dot(fn, toSunLocal) <= -HiddenMargin * len;
         }

@@ -1086,11 +1086,12 @@ namespace OpwnWorld.Game
         }
 
         /// <param name="dropHidden">Leave out faces the fixed camera can never see (only for groups that never rotate or scale).</param>
-        static void Bake(MeshCombiner combiner, Transform group, string name, bool dropHidden = false)
+        /// <param name="squashed">The group is scaled in Y later (cutaway): keep hidden faces that point up.</param>
+        static void Bake(MeshCombiner combiner, Transform group, string name, bool dropHidden = false, bool squashed = false)
         {
             if (combiner == null) return;
             combiner.Collect(group);
-            combiner.Build(group, name, 0f, dropHidden);
+            combiner.Build(group, name, 0f, dropHidden, squashed);
         }
 
         static void BuildBuilding(WorldView view, BuildingDef b, ContentDatabase content, Transform staticParent, Transform dynamicParent, MeshCombiner combiner)
@@ -1288,11 +1289,11 @@ namespace OpwnWorld.Game
             // Bake: each moving group keeps its own mesh.
             if (combiner != null)
             {
-                Bake(combiner, pivotS, "WallS");
-                Bake(combiner, pivotW, "WallW");
+                Bake(combiner, pivotS, "WallS", true, true);
+                Bake(combiner, pivotW, "WallW", true, true);
                 if (look.glowRoot != null) Bake(combiner, look.glowRoot, "Glow");
                 Bake(combiner, detailRoot, "Details", true);
-                Bake(combiner, roof, "Roof");
+                Bake(combiner, roof, "Roof", true, true);
                 Bake(combiner, shell, "Shell", true);
             }
 

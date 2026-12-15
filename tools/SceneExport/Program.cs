@@ -297,6 +297,10 @@ namespace OpwnWorld.SceneExport
         {
             Console.WriteLine("== " + name + ": " + stats["triangles"] + " triangles, " + stats["renderers"] + " renderers (" + stats["uniqueMeshes"] + " meshes), "
                 + stats["batches"] + " material batches, " + stats["textures"] + " textures, " + stats["texts"] + " texts, " + stats["lights"] + " lights");
+            Console.WriteLine("   COST " + name + ": draw calls " + stats["drawCalls"] + " (+" + stats["shadowDrawCalls"] + " shadow, " + stats["shadowTriangles"] + " shadow triangles)"
+                + ", hidden triangles " + stats["hiddenTriangles"] + ", mesh MB " + ((long)stats["meshBytes"] / 1048576.0).ToString("0.0")
+                + ", scene textures " + stats["sceneTextures"] + " (" + ((long)stats["sceneTextureBytes"] / 1048576.0).ToString("0.0") + " MB)"
+                + (stats.ContainsKey("viewTriangles9") ? ", on screen at zoom 9: " + stats["viewTriangles9"] + " triangles / " + stats["viewDrawCalls9"] + " draws, zoom 16: " + stats["viewTriangles16"] + " / " + stats["viewDrawCalls16"] : ""));
             foreach (var kv in (SortedDictionary<string, long>)stats["trianglesByCategory"]) Console.WriteLine("   " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key);
             var problems = (SortedDictionary<string, int>)stats["problems"];
             int shown = 0;

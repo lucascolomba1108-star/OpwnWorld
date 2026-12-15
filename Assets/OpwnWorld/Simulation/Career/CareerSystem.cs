@@ -65,7 +65,8 @@ namespace OpwnWorld.Sim
         {
             var p = Prof(c);
             if (p == null || (p.selfEmployed && !IsFreelance(p))) return 0;
-            return Math.Round(sim.economy.Wage(Level(c).salary * c.job.raise) * PayFactor(c));
+            var b = sim.GetBusiness(c.job.businessId);
+            return Math.Round(sim.economy.Wage(Level(c).salary * c.job.raise) * PayFactor(c) * (b != null ? b.wageFactor : 1f));
         }
 
         public bool HasShiftJob(CharacterState c)
@@ -336,7 +337,7 @@ namespace OpwnWorld.Sim
                     if (prof.selfEmployed) continue;
                     if (c.job != null && c.job.businessId == b.id && c.job.professionId == prof.id) continue;
                     // A vacancy exists when a slot is free, or through normal turnover (scarcer when unemployment is high).
-                    bool free = CountInProfession(b, prof.id) < slot.slots;
+                    bool free = CountInProfession(b, prof.id) < sim.business.Slots(b, slot);
                     float turnover = 0.55f - sim.state.economy.unemployment * 2.2f;
                     if (!free && Rng.Hash01(season, Rng.StableHash(b.id + prof.id)) > turnover) continue;
                     AddOpenings(list, c, prof, b.id, b.name);
@@ -517,6 +518,18 @@ namespace OpwnWorld.Sim
                 c.attr.Add("reputation", -3);
                 sim.Log(LogKind.Career, "Você foi demitido do cargo de " + title + ". " + reason, true);
             }
+        }
+
+        /// <summary>After selling a business: the owner's occupation moves to another business they own, or ends.</summary>
+        public void StopOwning(BusinessState b)
+        {
+            var p = sim.Player;
+            if (p.job == null || p.job.businessId != b.id) return;
+            var prof = Prof(p);
+            if (prof == null || prof.incomeModel != "owner") return;
+            Leave(p);
+            var others = sim.business.OwnedBy(p.id);
+            if (others.Count > 0) BecomeOwner(others[0]);
         }
 
         public void BecomeOwner(BusinessState b)

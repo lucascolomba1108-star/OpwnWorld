@@ -156,6 +156,11 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   ou tudo em comum); crianças têm custo semanal próprio (creche, material, roupas)
 - Entrar no programa de aprendiz, conseguir emprego, ser promovido, pedir aumento, ser demitido
 - Receber mesada e salário, ajudar em casa, poupar, alugar a própria moradia, comprar um estabelecimento
+- Administrar a empresa que você comprou (app **Empresas**): ver receita, custos, lucro e caixa da semana; contratar
+  entre os candidatos disponíveis, promover, dar bônus e demitir (com rescisão); escolher a política salarial (pagar
+  mais melhora o desempenho, pagar menos faz gente pedir demissão), o nível de divulgação, quanto do lucro é
+  distribuído, abrir vagas extras, reformar, colocar e retirar dinheiro do caixa e vender o negócio. Equipe
+  incompleta vende menos; equipe bem paga eleva a qualidade
 - Montar a rotina semanal e avançar até o fim do dia, até amanhã, uma semana (estação), um ano, até o aniversário ou até algo importante, com resumo
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família)

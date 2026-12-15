@@ -7,7 +7,7 @@ namespace OpwnWorld.Sim
     /// Establishments as economic agents: revenue from customers, costs with staff and suppliers, taxes and profit.
     /// A business can be owned by a character (including the player), by the government or by anonymous shareholders.
     /// </summary>
-    public class BusinessSystem
+    public partial class BusinessSystem
     {
         readonly Simulation sim;
         public BusinessSystem(Simulation sim) { this.sim = sim; }
@@ -52,6 +52,7 @@ namespace OpwnWorld.Sim
                 }
                 // Outside customers spend out of their income, so sales follow nominal wages rather than prices alone.
                 double rev = type.externalRevenue * Eco.wageIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
+                if (Managed(b)) rev *= DemandFactor(b);   // the owner's team, publicity and renovations
                 rev = Math.Round(rev);
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;
@@ -69,6 +70,7 @@ namespace OpwnWorld.Sim
                 double supplies = type.publicFunded ? 0 : Math.Round(b.weekRevenue * type.supplyRatio);
                 supplies = sim.economy.TransferUpTo(b.accountId, Eco.worldAccountId, supplies, "Fornecedores");
                 b.weekCosts += supplies;
+                PayMarketing(b);
                 double profit = b.weekRevenue - b.weekCosts;
                 if (!type.publicFunded && profit > 0)
                 {
@@ -79,7 +81,7 @@ namespace OpwnWorld.Sim
                 var owner = sim.GetCharacter(b.ownerId);
                 if (owner != null && owner.alive && profit > 0)
                 {
-                    double payout = sim.economy.TransferUpTo(b.accountId, owner.accountId, profit * 0.7, "Lucro: " + b.name);
+                    double payout = sim.economy.TransferUpTo(b.accountId, owner.accountId, profit * b.payoutShare, "Lucro: " + b.name);
                     if (owner == sim.Player && payout > 0)
                         sim.Log(LogKind.Money, b.name + " distribuiu " + GameCalendar.Money(payout) + " de lucro para você.");
                 }
@@ -96,7 +98,8 @@ namespace OpwnWorld.Sim
                 b.trailingProfit = b.trailingProfit == 0 ? profit : b.trailingProfit * 0.8 + profit * 0.2;
                 b.weekRevenue = 0;
                 b.weekCosts = 0;
-                b.quality = MathUtil.Lerp(b.quality, 1f, 0.05f);
+                if (Managed(b)) TeamWeek(b);
+                else b.quality = MathUtil.Lerp(b.quality, 1f, 0.05f);
             }
         }
 

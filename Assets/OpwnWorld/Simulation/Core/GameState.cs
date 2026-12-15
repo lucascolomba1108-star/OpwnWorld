@@ -59,6 +59,14 @@ namespace OpwnWorld.Sim
         public double lastRevenue, lastCosts, lastProfit;
         public double trailingProfit;     // smoothed weekly profit, used for valuation
         public float quality = 1f;        // affected by managerial decisions
+        // Decisions of the player as owner (see Business/BusinessManagement).
+        public float wageFactor = 1f;     // pay policy for the staff: 0.9 below market .. 1.25 the best pay in town
+        public int marketing;             // 0..3 weekly publicity level
+        public int upgradeLevel;          // 0..3 renovations
+        public bool manualHiring;         // true: vacancies wait for the owner instead of filling by themselves
+        public float payoutShare = 0.7f;  // share of the weekly profit paid to the owner
+        public Dictionary<string, int> extraSlots = new Dictionary<string, int>();   // posts opened by the owner, by profession
+        public double lastMarketing;
     }
 
     public class EconomyState

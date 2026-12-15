@@ -484,7 +484,10 @@ namespace OpwnWorld.Sim
             if (owned.Count == 0) page.Text("Você ainda não é dono de nenhum negócio. Visite um estabelecimento e escolha \"Comprar estabelecimento\".");
             foreach (var b in owned)
             {
-                page.Row(b.name, GameCalendar.MoneyShort(sim.business.Valuation(b)), b.employeeIds.Count + " funcionários");
+                var biz = b;
+                int staff = sim.business.Staff(biz).Count, open = sim.business.Vacancies(biz);
+                page.Button(biz.name + " — " + GameCalendar.MoneyShort(sim.business.Valuation(biz)),
+                    staff + (staff == 1 ? " funcionário" : " funcionários") + (open > 0 ? " · " + open + (open == 1 ? " vaga aberta" : " vagas abertas") : "") + " · toque para administrar", () => sim.business.ManagePage(biz));
                 page.Row("  Receita / lucro da semana", GameCalendar.MoneyShort(b.lastRevenue) + " / " + GameCalendar.MoneyShort(b.lastProfit));
                 page.Stat("  Qualidade", (b.quality - 0.6f) / 0.9f);
             }

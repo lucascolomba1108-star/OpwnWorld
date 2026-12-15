@@ -270,18 +270,23 @@ namespace OpwnWorld.Sim
         bool SeekJob(CharacterState c, float minSalary)
         {
             BusinessState bestBiz = null; ProfessionDef bestProf = null;
+            float bestPay = 0;
+            // What the current employer really pays counts: an owner who pays above the market keeps the team.
+            var current = c.job != null ? sim.GetBusiness(c.job.businessId) : null;
+            if (current != null) minSalary *= current.wageFactor;
             foreach (var b in sim.state.businesses)
             {
                 var type = sim.content.TypeOf(b.placeId);
-                if (type == null) continue;
+                if (type == null || (b.manualHiring && sim.business.Managed(b))) continue;   // the owner picks who works there
                 foreach (var slot in type.jobs)
                 {
                     var prof = sim.content.professions[slot.profession];
                     if (prof.selfEmployed || !sim.career.CheckRequirements(c, prof, out _, out bool apprentice) || apprentice) continue;
                     int filled = 0;
                     foreach (var id in b.employeeIds) { var e = sim.GetCharacter(id); if (e?.job != null && e.job.professionId == prof.id) filled++; }
-                    if (filled >= slot.slots || prof.levels[0].salary <= minSalary) continue;
-                    if (bestProf == null || prof.levels[0].salary > bestProf.levels[0].salary) { bestBiz = b; bestProf = prof; }
+                    float pay = prof.levels[0].salary * b.wageFactor;
+                    if (filled >= sim.business.Slots(b, slot) || pay <= minSalary) continue;
+                    if (bestProf == null || pay > bestPay) { bestBiz = b; bestProf = prof; bestPay = pay; }
                 }
             }
             if (bestProf == null) return false;

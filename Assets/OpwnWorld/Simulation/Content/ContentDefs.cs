@@ -290,6 +290,8 @@ namespace OpwnWorld.Sim
         public string sign = "";
         public DoorDef door = new DoorDef();
         public List<ObjectDef> objects = new List<ObjectDef>();
+        /// <summary>The objects as authored, kept while the player's furniture layout replaces <see cref="objects"/> (see FurnitureSystem).</summary>
+        [System.NonSerialized] public List<ObjectDef> baseObjects;
     }
 
     public class PropDef

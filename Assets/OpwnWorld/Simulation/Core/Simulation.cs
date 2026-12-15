@@ -41,6 +41,7 @@ namespace OpwnWorld.Sim
         public readonly HouseholdSystem household;
         public readonly FamilySystem family;
         public readonly VehicleSystem vehicles;
+        public readonly FurnitureSystem furniture;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -79,6 +80,8 @@ namespace OpwnWorld.Sim
             phone = new PhoneSystem(this);
             skipper = new LifeSkipper(this);
             housing = new HousingSystem(this);
+            furniture = new FurnitureSystem(this);
+            furniture.Restore();   // before the map is read: the home's furniture is part of it
             world = new WorldMap(content.world, state.meta.districtId);
             travel = new TravelSystem(this);
             dialogue = new DialogueSystem(this);

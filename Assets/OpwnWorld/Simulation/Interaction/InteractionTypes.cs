@@ -24,11 +24,13 @@ namespace OpwnWorld.Sim
         public string npcId = "";
         public string objectType = "";
         public string objectOwner = "";
+        /// <summary>Map cell of the tapped object (-1 when unknown): tells apart two objects of the same type.</summary>
+        public int objectX = -1, objectZ = -1;
 
         public static InteractionTarget Place(string placeId) => new InteractionTarget { kind = TargetKind.Place, placeId = placeId };
         public static InteractionTarget Npc(string npcId, string placeId = "") => new InteractionTarget { kind = TargetKind.Npc, npcId = npcId, placeId = placeId };
-        public static InteractionTarget Object(string placeId, string objectType, string owner = "") =>
-            new InteractionTarget { kind = TargetKind.Object, placeId = placeId, objectType = objectType, objectOwner = owner };
+        public static InteractionTarget Object(string placeId, string objectType, string owner = "", int cellX = -1, int cellZ = -1) =>
+            new InteractionTarget { kind = TargetKind.Object, placeId = placeId, objectType = objectType, objectOwner = owner, objectX = cellX, objectZ = cellZ };
     }
 
     /// <summary>One entry of the contextual panel. Either executes an action or opens a nested list.</summary>
@@ -43,6 +45,8 @@ namespace OpwnWorld.Sim
         public Func<List<InteractionOption>> children;
         /// <summary>Set on "talk" options: the interface opens a conversation with this NPC instead of running <see cref="execute"/>.</summary>
         public string dialogueNpcId = "";
+        /// <summary>Runs at once, without the "doing it" moment and without time passing (opening a mode, not an activity).</summary>
+        public bool instant;
 
         public static InteractionOption Disabled(string label, string reason) => new InteractionOption { label = label, detail = reason, enabled = false };
     }

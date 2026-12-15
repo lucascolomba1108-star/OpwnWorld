@@ -22,6 +22,7 @@ namespace OpwnWorld.Sim
             Register(new HomeInteractions(sim));
             Register(new SocialInteractions(sim));
             Register(new TransportInteractions(sim));
+            Register(new FurnitureInteractions(sim));
         }
 
         public void Register(IInteractionProvider provider) => providers.Add(provider);
@@ -37,6 +38,7 @@ namespace OpwnWorld.Sim
         {
             if (t.kind == TargetKind.Npc) return sim.GetCharacter(t.npcId)?.FullName ?? "";
             if (t.kind == TargetKind.Object && ObjectNames.TryGetValue(t.objectType, out var n)) return n;
+            if (t.kind == TargetKind.Object && FurnitureSystem.TypeName(t.objectType) != null) return FurnitureSystem.TypeName(t.objectType);
             return sim.content.PlaceName(t.placeId);
         }
 
@@ -84,6 +86,26 @@ namespace OpwnWorld.Sim
 
         protected bool PlayerLivesAt(string placeId) => sim.housing.PlayerHome == placeId;
         protected string TypeId(string placeId) => sim.content.TypeOf(placeId)?.id ?? "";
+    }
+
+    /// <summary>Furniture of the player's home: any piece can be picked up and moved from its own panel.</summary>
+    class FurnitureInteractions : ProviderBase
+    {
+        public FurnitureInteractions(Simulation sim) : base(sim) { }
+
+        public override void Collect(InteractionTarget t, List<InteractionOption> into)
+        {
+            if (t.kind != TargetKind.Object || t.objectX < 0 || !PlayerLivesAt(t.placeId) || sim.PlayerAge < FurnitureSystem.MinAge) return;
+            string key = sim.furniture.KeyAt(t.placeId, t.objectX, t.objectZ);
+            var item = sim.furniture.Item(key);
+            if (item == null) return;
+            if (item.fixture && sim.PlayerIsDependent) return;
+            into.Add(new InteractionOption
+            {
+                id = "move_furniture", label = "Mudar de lugar", detail = "Arrumar a casa: mover, girar ou guardar", instant = true,
+                execute = () => sim.furniture.RequestEdit(key),
+            });
+        }
     }
 
     /// <summary>Data-defined activities offered by a place type or by an object inside it.</summary>

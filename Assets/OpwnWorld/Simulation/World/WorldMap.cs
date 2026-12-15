@@ -62,6 +62,9 @@ namespace OpwnWorld.Sim
             return true;
         }
 
+        /// <summary>Reads the active district again after its buildings changed (furniture moved or bought).</summary>
+        public void Reload() => Load(layout);
+
         void Load(WorldLayoutDef layout)
         {
             this.layout = layout;
@@ -94,7 +97,7 @@ namespace OpwnWorld.Sim
             foreach (var b in layout.buildings)
                 foreach (var o in b.objects)
                 {
-                    grid.Fill(b.x + o.x, b.z + o.z, o.w, o.d, 0);
+                    if (!FurnitureSystem.WalkOver(o.type)) grid.Fill(b.x + o.x, b.z + o.z, o.w, o.d, 0);
                     objects.Add(new PlacedObject { placeId = b.placeId, type = o.type, id = o.id, owner = o.owner, work = o.work, x = b.x + o.x, z = b.z + o.z, w = o.w, d = o.d });
                 }
             foreach (var p in layout.props)

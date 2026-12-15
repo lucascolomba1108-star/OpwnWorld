@@ -90,6 +90,7 @@ namespace OpwnWorld.Sim
             float comfort = sim.content.places.TryGetValue(h.homePlaceId, out var p) ? p.comfort : 0f;
             foreach (var up in h.upgrades)
                 if (sim.content.items.TryGetValue(up, out var item) && item.gains.TryGetValue("comfort", out var g)) comfort += g;
+            if (sim.Player != null && h.id == sim.Player.householdId) comfort += sim.furniture.ComfortBonus();
             // A tidy home is more comfortable (better sleep, better mood); a neglected one is not.
             comfort += (sim.household.TidyOf(c) - 50f) / 50f * 0.08f;
             return MathUtil.Clamp01(comfort);

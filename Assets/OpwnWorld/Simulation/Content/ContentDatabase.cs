@@ -14,7 +14,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street", "vehicles" };
+        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -42,6 +42,8 @@ namespace OpwnWorld.Sim
         public DialogueFile dialogues = new DialogueFile();
         public readonly Dictionary<string, VehicleDef> vehicles = new Dictionary<string, VehicleDef>();
         public readonly List<VehicleDef> vehicleList = new List<VehicleDef>();
+        public readonly Dictionary<string, FurnitureDef> furniture = new Dictionary<string, FurnitureDef>();
+        public readonly List<FurnitureDef> furnitureList = new List<FurnitureDef>();
 
         /// <param name="loader">Returns the JSON text for a content file name (without extension).</param>
         public static ContentDatabase Load(Func<string, string> loader)
@@ -65,6 +67,7 @@ namespace OpwnWorld.Sim
             db.dialogues = Json.Deserialize<DialogueFile>(loader("dialogues"));
             foreach (var e in Json.Deserialize<StreetEventFile>(loader("street")).events) { db.events[e.id] = e; db.streetEvents.Add(e); }
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
+            foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
             db.Validate();
             return db;
         }

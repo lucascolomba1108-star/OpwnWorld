@@ -104,6 +104,13 @@
    "soon": true
   },
   {
+   "id": "casa",
+   "name": "Casa e móveis",
+   "minAge": 10,
+   "color": "#B8864B",
+   "glyph": "M"
+  },
+  {
    "id": "transporte",
    "name": "Transporte",
    "minAge": 8,

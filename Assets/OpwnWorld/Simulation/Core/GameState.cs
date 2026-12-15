@@ -166,6 +166,7 @@ namespace OpwnWorld.Sim
         public List<LogEntry> log = new List<LogEntry>();
         public List<UpkeepState> upkeep = new List<UpkeepState>();   // household chores (see Simulation/Household)
         public GarageState garage = new GarageState();               // the player's vehicles and licence (see Vehicles/VehicleSystem)
+        public FurnitureState furniture = new FurnitureState();      // bought furniture and the layout of the home (see Household/FurnitureSystem)
         public FamilyState family = new FamilyState();               // the player's own family (see Relationships/FamilySystem)
     }
 }

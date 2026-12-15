@@ -114,9 +114,17 @@ namespace OpwnWorld.SceneExport
                         var c = CharacterModel.Create(root, look, row == 0 ? Gender.Female : Gender.Male, ages[i]);
                         c.transform.localPosition = new Vector3((i - (ages.Length - 1) * 0.5f) * 1.35f, 0f, row == 0 ? -1.2f : 1.4f);
                         c.SetMood(i / (float)(ages.Length - 1));
+                        if (int.TryParse(Environment.GetEnvironmentVariable("ELENCO_LOD"), out int lodLevel)) c.SetDetail(lodLevel);
                         if (i % 3 == 1) { c.SetMoving(true, 1.6f); c.Face(new Vector3(1f, 0f, -0.4f)); }
                     }
                 Settle();
+                if (Environment.GetEnvironmentVariable("ELENCO_STATS") != null)
+                    foreach (int ci in new[] { 5, 15 })
+                    {
+                        var ch = root.GetChild(ci);
+                        foreach (var smr in ch.GetComponentsInChildren<SkinnedMeshRenderer>()) Console.WriteLine("   STAT body " + smr.sharedMesh.triangles.Length / 3);
+                        foreach (var mf in ch.GetComponentsInChildren<MeshFilter>()) if (mf.sharedMesh != null) Console.WriteLine("   STAT " + mf.gameObject.name + " " + mf.sharedMesh.triangles.Length / 3);
+                    }
                 var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 26, ["depth"] = 12 };
                 index.Add(Report("elenco", exporter.Export("elenco", new[] { root.gameObject }, extra)));
                 Console.WriteLine("   palette rows used: " + CharPalette.RowCount + " / " + CharPalette.MaxRows);
@@ -240,7 +248,9 @@ namespace OpwnWorld.SceneExport
 
         static CharacterModel Spawn(Simulation sim, CharacterState c, Transform parent, Vector3 pos, int n)
         {
+            CharacterModel.DefaultDetail = 1;      // what the game shows at its normal zoom (see NpcVisualManager)
             var m = CharacterModel.Create(parent, c.appearance, c.gender, c.AgeYears(sim.Today));
+            CharacterModel.DefaultDetail = 0;
             m.transform.position = pos;
             m.SetMood(Mathf.Clamp01(c.needs.happiness / 100f));
             if (n % 3 == 0)

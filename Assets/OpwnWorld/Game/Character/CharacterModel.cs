@@ -34,7 +34,7 @@ namespace OpwnWorld.Game
 
         /// <summary>Rotation that makes emote bubbles face the isometric camera (pitch 50, yaw 45).</summary>
         public static Quaternion BillboardRotation = Quaternion.Euler(50f, 45f, 0f);
-        /// <summary>Level of detail given to newly created characters (0 = full, 1 = cheap).</summary>
+        /// <summary>Level of detail given to newly created characters (0 = full, 1 = medium, 2 = cheap).</summary>
         public static int DefaultDetail = 0;
 
         public const float TurnSpeed = 720f;       // degrees per second
@@ -284,10 +284,10 @@ namespace OpwnWorld.Game
             Rebuild();
         }
 
-        /// <summary>Level of detail: 0 = full (ankle joints, fine details), 1 = cheap (about a quarter of the triangles).</summary>
+        /// <summary>Level of detail: 0 = full, 1 = medium (same details on fewer segments), 2 = cheap (no fingers or small details).</summary>
         public void SetDetail(int level)
         {
-            level = Mathf.Clamp(level, 0, 1);
+            level = Mathf.Clamp(level, 0, 2);
             if (level == detail) return;
             detail = level;
             Rebuild();

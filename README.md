@@ -150,7 +150,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si
 - Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;
-  personagens com rosto, cabelo e roupa; janelas e postes acendem à noite
+  personagens com corpo contínuo (malha única com esqueleto de 13 ossos), mãos com dedos, rosto esculpido,
+  cabelo modelado e roupas; janelas e postes acendem à noite
 - Bairro que se renova: quando moradores morrem, novas famílias se mudam (com economias vindas de fora, sem criar dinheiro)
 
 ## Limitações conhecidas
@@ -167,14 +168,21 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Existem quatro bairros em 3D (Riverside, Centro, Maple Grove e Golden Hills). A troca de bairro, a tela de
   diálogo, as luzes noturnas, as torres translúcidas e os eventos de rua nunca foram vistos rodando no Unity,
   só na prévia fora dele.
-- Cada bairro inteiro tem de 780 mil a 940 mil triângulos (a câmera mostra só uma parte por vez). O desempenho
-  em celular não foi medido; `PropBuilder.LowDetailTrees` e `WorldBuilder.DetailedFurniture` reduzem a carga.
+- Cada bairro inteiro tem de 840 mil a 1,02 milhão de triângulos (a câmera mostra só uma parte por vez). O
+  desempenho em celular não foi medido; `PropBuilder.LowDetailTrees` e `WorldBuilder.DetailedFurniture` reduzem
+  a carga.
+- Cada personagem tem cerca de 14 mil triângulos no detalhe máximo (zoom próximo), 8 mil no zoom normal e
+  2,6 mil com a câmera afastada; a troca segue o zoom (`NpcVisualManager.UpdateDetail`) e, como o resto da
+  camada visual, só foi vista na prévia fora do Unity. A pele da malha (`SkinnedMeshRenderer`) também nunca
+  rodou no Unity. No nível mais barato a prévia acusa 18 triângulos invertidos na cabeça.
 - Os moradores só caminham pelas ruas do bairro inicial; no Centro a maioria dos estabelecimentos novos
   ainda não tem funcionários.
 - A IA dos moradores não tem testes próprios e deixou a simulação de uma vida inteira cerca de 3x mais lenta;
   o salvamento do novo estado dos moradores não foi testado.
-- Poses, roupas por profissão e nível de detalhe dos personagens existem no código, mas nada os aciona ainda.
-- Não há som, nem animação de esqueleto (os bonecos deslizam e balançam).
+- Poses e roupas por profissão existem no código, mas só os eventos de rua usam poses; os moradores ainda
+  não sentam, comem nem trabalham em pose.
+- Não há som. A animação é procedural (caminhar, acenar, sentar etc. calculados em código), sem clipes
+  feitos por animador.
 - O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.
 - Um único slot de save.
 

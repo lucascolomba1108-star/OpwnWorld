@@ -133,7 +133,7 @@ namespace OpwnWorld.Game
         static void Skull(CharLod lod)
         {
             // Rows: sparse over the chin tip and the cranium, dense between chin and brow.
-            int chin = lod.fine ? 6 : 2, face = lod.fine ? 27 : 9, top = lod.fine ? 7 : 4, rows = 0;
+            int chin = lod.level == 0 ? 6 : lod.fine ? 4 : 2, face = lod.level == 0 ? 27 : lod.fine ? 18 : 9, top = lod.level == 0 ? 7 : lod.fine ? 6 : 4, rows = 0;
             float faceLow = -0.87f, faceHigh = Mathf.Min(0.5f, browY / ry + 0.2f);
             for (int i = 0; i < chin; i++) Rows[rows++] = -Mathf.Cos(Mathf.Lerp(0.16f, Mathf.Acos(-faceLow), i / (float)chin));
             for (int i = 0; i < face; i++) Rows[rows++] = Mathf.Lerp(faceLow, faceHigh, i / (float)face);
@@ -255,7 +255,7 @@ namespace OpwnWorld.Game
         static void AddHair(CharacterSpec s)
         {
             var lod = s.lod; var b = s.body;
-            int radial = lod.fine ? 48 : 14, rows = lod.fine ? 9 : 4;
+            int radial = lod.level == 0 ? 48 : lod.fine ? 26 : 14, rows = lod.level == 0 ? 9 : lod.fine ? 6 : 4;
             float browLine = browY / ry + 0.07f, sc = b.height / 1.8f;
             var h = new HairStyle { ridge = lod.fine ? 0.16f : 0f };
             float cy = SkullCenter(b).y;
@@ -330,7 +330,7 @@ namespace OpwnWorld.Game
             if (s.cap) { h.thTop = Mathf.Min(h.thTop, 0.018f * hs); h.thFront = Mathf.Min(h.thFront, 0.016f * hs); h.lift = 0f; h.curl = 0f; }
             HairCap(ref h, radial, rows);
 
-            int arc = lod.fine ? 14 : 6, crings = lod.fine ? 8 : 3, tube = lod.fine ? 8 : 4;
+            int arc = lod.level == 0 ? 14 : lod.fine ? 9 : 6, crings = lod.level == 0 ? 8 : lod.fine ? 5 : 3, tube = lod.level == 0 ? 8 : lod.fine ? 6 : 4;
             float rzB = rzB0;
             switch (s.hair)
             {
@@ -397,7 +397,7 @@ namespace OpwnWorld.Game
         /// <summary>Hair that hugs the scalp in a band around the back of the head (balding).</summary>
         static void HairBand(CharLod lod, float top, float bottom, float half, float thick)
         {
-            int arc = lod.fine ? 20 : 8, rings = lod.fine ? 7 : 3, n = arc * 2;
+            int arc = lod.level == 0 ? 20 : lod.fine ? 12 : 8, rings = lod.level == 0 ? 7 : lod.fine ? 4 : 3, n = arc * 2;
             var pts = B.Begin(rings, n);
             for (int j = 0; j < rings; j++)
             {
@@ -550,7 +550,7 @@ namespace OpwnWorld.Game
                 float capTh = 0.034f * hs;
                 c.thFront = c.thSide = c.thBack = capTh; c.thTop = capTh;
                 B.Paint(s.capRow, 0.75f, 0.16f);
-                HairCap(ref c, lod.fine ? 32 : 12, lod.fine ? 7 : 3);
+                HairCap(ref c, lod.level == 0 ? 32 : lod.fine ? 20 : 12, lod.level == 0 ? 7 : lod.fine ? 5 : 3);
                 B.Push(new Vector3(0f, 0.2f * ry, -(rzB0 * 0.95f + 0.05f * hs)), new Vector3(14f, 0f, 0f));
                 B.Ellipsoid(Vector3.zero, new Vector3(0.085f, 0.007f, 0.07f) * hs, lod.fine ? 16 : 6, lod.fine ? 5 : 2);
                 B.Pop();

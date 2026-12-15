@@ -31,6 +31,7 @@ namespace OpwnWorld.Game
         float timer;
         string playerBuilding = "";
         string engagedNpc = "";
+        int detailTier = 1;
 
         public void Init(GameController controller)
         {
@@ -59,9 +60,38 @@ namespace OpwnWorld.Game
             if (game != null) UpdateVisibility();   // before Init (loading a save indoors) Resync applies it
         }
 
+        /// <summary>
+        /// Character detail follows the camera zoom: full meshes when zoomed in, medium at the normal play distance and
+        /// cheap ones when the whole block is on screen. The band between two levels avoids flickering at the limits.
+        /// </summary>
+        int DetailFor(float orthoSize)
+        {
+            if (detailTier == 0) return orthoSize > 7.5f ? 1 : 0;
+            if (detailTier == 1) return orthoSize < 6.8f ? 0 : orthoSize > 13f ? 2 : 1;
+            return orthoSize < 12.2f ? 1 : 2;
+        }
+
+        void UpdateDetail()
+        {
+            if (game.Rig == null || game.Rig.Cam == null) return;
+            detailTier = DetailFor(game.Rig.Cam.orthographicSize);
+            // The player is always one step better than the crowd.
+            if (game.Player != null && game.Player.Model != null) game.Player.Model.SetDetail(Mathf.Max(0, detailTier - 1));
+            // Rebuilding a mesh is not free: at most two characters change per frame.
+            int budget = 2;
+            foreach (var kv in avatars)
+            {
+                var a = kv.Value;
+                if (a.model == null || a.model.Detail == detailTier || !a.go.activeSelf) continue;
+                a.model.SetDetail(detailTier);
+                if (--budget <= 0) break;
+            }
+        }
+
         void Update()
         {
             if (game == null || game.Sim == null) return;
+            UpdateDetail();
             timer += Time.deltaTime;
             if (timer < SyncInterval) return;
             timer = 0f;
@@ -180,7 +210,10 @@ namespace OpwnWorld.Game
             go.transform.SetParent(transform, false);
             var a = new Avatar { npc = c, go = go };
             a.age = c.AgeYears(sim.Today);
+            int before = CharacterModel.DefaultDetail;
+            CharacterModel.DefaultDetail = detailTier;      // built once, already at the level the camera asks for
             a.model = CharacterModel.Create(go.transform, c.appearance, c.gender, a.age);
+            CharacterModel.DefaultDetail = before;
             a.mover = go.AddComponent<PathMover>();
             a.mover.model = a.model;
             a.mover.speed = (a.age < 12 ? 2.2f : a.age < 60 ? 2.6f : 2.0f) * (0.9f + Rng.Hash01(Rng.StableHash(c.id), 7) * 0.25f);

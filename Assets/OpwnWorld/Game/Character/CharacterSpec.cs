@@ -22,7 +22,7 @@ namespace OpwnWorld.Game
     public enum ShoeKind { Sneaker, Dress, Flat, Slipper }
     public enum CarryKind { None, Handbag, Briefcase }
 
-    /// <summary>Segment counts for a level of detail (0 = full, 1 = cheap).</summary>
+    /// <summary>Segment counts for a level of detail (0 = full, close-ups; 1 = medium, normal play; 2 = cheap, zoomed out).</summary>
     public struct CharLod
     {
         public int level;
@@ -33,7 +33,9 @@ namespace OpwnWorld.Game
         {
             if (level <= 0)
                 return new CharLod { level = 0, radHead = 48, radTorso = 24, radLimb = 14, radSmall = 8, capRows = 2, sub = 2, fine = true };
-            return new CharLod { level = 1, radHead = 12, radTorso = 10, radLimb = 6, radSmall = 5, capRows = 1, sub = 1, fine = false };
+            if (level == 1)
+                return new CharLod { level = 1, radHead = 26, radTorso = 16, radLimb = 10, radSmall = 5, capRows = 1, sub = 1, fine = true };
+            return new CharLod { level = 2, radHead = 12, radTorso = 10, radLimb = 6, radSmall = 5, capRows = 1, sub = 1, fine = false };
         }
     }
 

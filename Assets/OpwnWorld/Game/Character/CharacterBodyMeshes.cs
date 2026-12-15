@@ -21,7 +21,7 @@ namespace OpwnWorld.Game
 
         static MeshKey BodyKey(int part, CharacterSpec s)
         {
-            return MeshKey.Begin(part).Add(s.lod.level).Add((int)s.stage).Add((int)s.gender).Add(s.build);
+            return MeshKey.Begin(part).Add(s.lod.level).Add((int)s.stage).Add((int)s.gender).Add(s.build).Add(s.topBand).Add(s.bottomBand);
         }
 
         static float TopThickness(TopKind top)
@@ -81,6 +81,8 @@ namespace OpwnWorld.Game
             TorsoProfile(s, P, out float hemY);
             SurfaceFn front = P.Front, back = P.Back;
 
+            B.SetBand(s.topRow, s.topBand, hemY, 0.6f);
+            B.SetBand(s.bottomRow, s.bottomBand, hemY - 0.3f, 0.6f);
             B.Paint(s.topRow, 0.75f, 0.10f);
             B.Gradient(hemY, -0.07f, T * 0.45f, 0f);
             B.Loft(P, lod.radTorso, lod.sub, CapKind.Flat, CapKind.Flat);
@@ -296,6 +298,8 @@ namespace OpwnWorld.Game
             float sc = b.height / 1.8f;
             float crotch = -b.thighR * 0.95f;
             B.Clear();
+            B.SetBand(s.bottomRow, s.bottomBand, -0.45f, 0.6f);
+            B.SetBand(s.topRow, s.topBand, -0.25f, 0.6f);
             P.Clear();
             P.Add(crotch, b.hipRx * 0.60f, b.hipRz * 0.62f, b.hipRz * 0.66f, 2.3f);
             P.Add(crotch * 0.45f, b.hipRx * 0.95f, b.hipRz * 0.94f, b.hipRz * 1.0f, 2.4f);
@@ -363,6 +367,7 @@ namespace OpwnWorld.Game
             var b = s.body; var lod = s.lod;
             float U = b.upperArm, th = TopThickness(s.top);
             B.Clear();
+            B.SetBand(s.topRow, s.topBand, -0.45f, 0.6f);
             P.Clear();
             P.Add(-U - b.elbowR * 0.3f, b.elbowR * 0.8f, b.elbowR * 0.8f);
             P.Add(-U, b.elbowR, b.elbowR);
@@ -412,6 +417,7 @@ namespace OpwnWorld.Game
             var b = s.body; var lod = s.lod;
             float F = b.foreArm, th = TopThickness(s.top), sc = b.height / 1.8f;
             B.Clear();
+            B.SetBand(s.topRow, s.topBand, -0.45f, 0.6f);
             P.Clear();
             P.Add(-F, b.wristR * 0.86f, b.wristR * 1.05f);
             P.Add(-F * 0.42f, Mathf.Lerp(b.wristR, b.elbowR, 0.85f), Mathf.Lerp(b.wristR, b.elbowR, 0.9f));
@@ -494,6 +500,7 @@ namespace OpwnWorld.Game
             float L = b.thighLen, sc = b.height / 1.8f;
             bool longLegs = LongLegs(s);
             B.Clear();
+            B.SetBand(s.bottomRow, s.bottomBand, -0.45f, 0.6f);
             P.Clear();
             P.Add(-L - b.kneeR * 0.35f, b.kneeR * 0.82f, b.kneeR * 0.86f, b.kneeR * 0.8f);
             P.Add(-L, b.kneeR, b.kneeR * 1.03f, b.kneeR * 0.98f);
@@ -556,6 +563,7 @@ namespace OpwnWorld.Game
             float S = b.shinLen, sc = b.height / 1.8f;
             bool longLegs = LongLegs(s);
             B.Clear();
+            B.SetBand(s.bottomRow, s.bottomBand, -0.45f, 0.6f);
             P.Clear();
             P.Add(-S - 0.012f * sc, b.ankleR * 0.95f, b.ankleR * 0.95f, b.ankleR * 0.98f);
             P.Add(-S * 0.86f, b.ankleR, b.ankleR * 0.95f, b.ankleR * 1.05f);

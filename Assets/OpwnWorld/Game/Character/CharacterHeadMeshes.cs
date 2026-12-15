@@ -362,7 +362,7 @@ namespace OpwnWorld.Game
 
         static MeshKey HeadKey(int part, CharacterSpec s)
         {
-            return MeshKey.Begin(part).Add(s.lod.level).Add((int)s.stage).Add((int)s.gender).Add(s.build).Add(s.skinRow).Add(s.hairRow).Add(s.browRow);
+            return MeshKey.Begin(part).Add(s.lod.level).Add((int)s.stage).Add((int)s.gender).Add(s.build).Add(s.skinRow).Add(s.hairRow).Add(s.browRow).Add(s.hairBand);
         }
 
         public static Mesh Head(CharacterSpec s, out long key)
@@ -377,6 +377,7 @@ namespace OpwnWorld.Game
             float hs = f.hs, ry = f.ry;
             bool female = s.gender == Gender.Female, kid = s.stage <= AgeStage.PreTeen;
             B.Clear();
+            B.SetBand(s.hairRow, s.hairBand, 0.05f, 0.33f);
             SkullProfile(b, Skull);
             B.Push(SkullCenter(b));
 

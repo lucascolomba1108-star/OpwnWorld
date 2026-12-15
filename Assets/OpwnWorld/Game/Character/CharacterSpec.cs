@@ -164,6 +164,8 @@ namespace OpwnWorld.Game
 
         public Color skin, hairColor;
         public int skinRow, blushRow, lipRow, hairRow, browRow, irisRow, whiteRow, darkRow, mouthRow, tongueRow;
+        /// <summary>First rows of the fabric and hair pattern bands (CharPalette.Band), or -1.</summary>
+        public int topBand = -1, bottomBand = -1, hairBand = -1;
         public int topRow, topTrimRow, bottomRow, bottomTrimRow, shoeRow, soleRow, sockRow, beltRow, metalRow;
         public int shirtRow, tieRow, capRow, bagRow, bagTrimRow, glassesRow, tieHairRow;
         public int hash;
@@ -293,6 +295,7 @@ namespace OpwnWorld.Game
             s.skinRow = CharPalette.Tone(s.skin);
             s.blushRow = CharPalette.Blend(s.skin, blush);
             s.hairRow = CharPalette.Tone(s.hairColor);
+            s.hairBand = CharPalette.Band(s.hairColor, 7, s.hairColor);
             s.browRow = CharPalette.Tone(MaterialCache.Shade(s.hairColor, s.greyLevel >= 3 ? 0.78f : 0.7f));
             int skinIndex = ((look.skin % 5) + 5) % 5;
             int iris = skinIndex >= 3 ? s.Pick(2, 3) : s.Pick(2, 6);
@@ -416,6 +419,25 @@ namespace OpwnWorld.Game
             s.topRow = CharPalette.Tone(top);
             s.topTrimRow = CharPalette.Tone(s.outfit == OutfitKind.SchoolUniform ? MaterialCache.Hex("#34466B") : MaterialCache.Shade(top, 0.8f));
             s.bottomRow = CharPalette.Tone(bottom);
+            // Fabric patterns along the height of each garment (knit, stripes, colour blocks, faded denim...).
+            {
+                int tp;
+                switch (s.top)
+                {
+                    case TopKind.TShirt: tp = new[] { 1, 2, 3, 2, 6, 4, 3 }[s.Pick(31, 7)]; break;
+                    case TopKind.Polo: tp = new[] { 1, 3, 6 }[s.Pick(31, 3)]; break;
+                    case TopKind.Hoodie: tp = new[] { 1, 6, 4 }[s.Pick(31, 3)]; break;
+                    case TopKind.Shirt: tp = new[] { 8, 2, 9 }[s.Pick(31, 3)]; break;
+                    case TopKind.Pajama: tp = 2; break;
+                    default: tp = 8; break;
+                }
+                if (s.outfit != OutfitKind.Casual && tp != 8) tp = 1;
+                Color topSecond = s.Pick(32, 2) == 0 ? Color.Lerp(top, Color.white, 0.78f) : MaterialCache.Shade(top, 0.58f);
+                s.topBand = CharPalette.Band(top, tp, topSecond);
+                int bp = s.bottom == BottomKind.Jeans ? 5 : s.bottom == BottomKind.Dress ? tp
+                    : s.bottom == BottomKind.Skirt ? new[] { 1, 9, 3 }[s.Pick(33, 3)] : 8;
+                s.bottomBand = CharPalette.Band(bottom, bp, s.bottom == BottomKind.Dress ? topSecond : MaterialCache.Shade(bottom, 0.62f));
+            }
             s.bottomTrimRow = CharPalette.Tone(s.bottom == BottomKind.Jeans ? Color.Lerp(bottom, Color.white, 0.35f) : MaterialCache.Shade(bottom, 0.8f));
             s.beltRow = CharPalette.Tone(MaterialCache.Hex(s.Pick(21, 2) == 0 ? "#3B2A22" : "#26262B"));
             if (s.shirtRow == 0 && s.top != TopKind.Blazer) s.shirtRow = s.whiteRow;

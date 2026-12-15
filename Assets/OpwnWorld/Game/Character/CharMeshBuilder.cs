@@ -163,6 +163,10 @@ namespace OpwnWorld.Game
         float rowV = 0.5f / CharPalette.MaxRows;
         float shade = 0.75f, sky = 0.12f;
         bool gradient;
+        // Pattern bands (CharPalette.Band) registered for tone rows: a painted row with a band varies along the height.
+        readonly int[] bandTone = new int[4], bandFirst = new int[4];
+        readonly float[] bandY0 = new float[4], bandSpan = new float[4];
+        int bandCount, band = -1;
         float gradY0, gradY1, gradS0, gradS1;
         Vector3 decalOut = Vector3.forward;
 
@@ -179,6 +183,7 @@ namespace OpwnWorld.Game
             matrix = Matrix4x4.identity;
             depth = 0;
             gradient = false;
+            bandCount = 0; band = -1;
             shade = 0.75f; sky = 0.12f;
             decalOut = Vector3.forward;
         }
@@ -208,6 +213,28 @@ namespace OpwnWorld.Game
             shade = baseShade;
             sky = skyAmount;
             gradient = false;
+            band = -1;
+            for (int i = 0; i < bandCount; i++) if (bandTone[i] == paletteRow) { band = i; break; }
+        }
+
+        /// <summary>
+        /// From now on, anything painted with <paramref name="toneRow"/> uses the pattern band starting at
+        /// <paramref name="firstBandRow"/>, laid along the height from <paramref name="y0"/> (in the builder's output
+        /// space) over <paramref name="span"/> metres. Ignored when the band is -1. Cleared by <see cref="Clear"/>.
+        /// </summary>
+        public void SetBand(int toneRow, int firstBandRow, float y0, float span)
+        {
+            if (firstBandRow < 0 || bandCount >= bandTone.Length) return;
+            for (int i = 0; i < bandCount; i++) if (bandTone[i] == toneRow) return;
+            bandTone[bandCount] = toneRow; bandFirst[bandCount] = firstBandRow; bandY0[bandCount] = y0; bandSpan[bandCount] = Mathf.Max(0.01f, span);
+            bandCount++;
+        }
+
+        float RowAt(Vector3 position)
+        {
+            if (band < 0) return rowV;
+            float t = Mathf.Clamp01((position.y - bandY0[band]) / bandSpan[band]);
+            return (bandFirst[band] + t * (CharPalette.BandRows - 1) + 0.5f) / CharPalette.MaxRows;
         }
 
         /// <summary>Adds a vertical shade ramp (in the builder's output space) on top of the current paint.</summary>
@@ -224,7 +251,7 @@ namespace OpwnWorld.Game
         {
             float s = shadeValue + sky * normal.y;
             if (gradient) s += Mathf.Lerp(gradS0, gradS1, Mathf.InverseLerp(gradY0, gradY1, position.y));
-            return new Vector2(CharPalette.ShadeU(s), rowV);
+            return new Vector2(CharPalette.ShadeU(s), RowAt(position));
         }
 
         int AddVertex(Vector3 position, Vector3 normal)
@@ -239,7 +266,7 @@ namespace OpwnWorld.Game
         {
             Vertices.Add(position);
             Normals.Add(normal);
-            Uvs.Add(new Vector2(CharPalette.ShadeU(shadeValue), rowV));
+            Uvs.Add(new Vector2(CharPalette.ShadeU(shadeValue), RowAt(position)));
             return Vertices.Count - 1;
         }
 

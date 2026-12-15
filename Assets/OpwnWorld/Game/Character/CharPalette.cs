@@ -12,7 +12,9 @@ namespace OpwnWorld.Game
     public static class CharPalette
     {
         public const int RampWidth = 16;
-        public const int MaxRows = 256;
+        public const int MaxRows = 1024;
+        /// <summary>Rows of one pattern band (see <see cref="Band"/>).</summary>
+        public const int BandRows = 32;
 
         static Texture2D texture;
         static Color32[] pixels;
@@ -76,6 +78,74 @@ namespace OpwnWorld.Game
             }
             dirty = true;
             return row;
+        }
+
+        static void FillTone(int row, Color color)
+        {
+            var dark = new Color(color.r * 0.52f, color.g * 0.49f, color.b * 0.58f, 1f);
+            var light = Color.Lerp(color, Color.white, 0.22f);
+            for (int x = 0; x < RampWidth; x++)
+            {
+                float t = x / (float)(RampWidth - 1);
+                Color c = t <= 0.75f ? Color.Lerp(dark, color, t / 0.75f) : Color.Lerp(color, light, (t - 0.75f) / 0.25f);
+                c.a = 1f;
+                pixels[row * RampWidth + x] = c;
+            }
+        }
+
+        static float Jitter(int i, int seed)
+        {
+            uint h = (uint)(i * 374761393 + seed * 668265263);
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return ((h ^ (h >> 16)) & 0xFFFF) / 65535f - 0.5f;
+        }
+
+        static Color Scale(Color c, float k) => new Color(Mathf.Clamp01(c.r * k), Mathf.Clamp01(c.g * k), Mathf.Clamp01(c.b * k), 1f);
+
+        /// <summary>
+        /// A fabric pattern: <see cref="BandRows"/> consecutive tone rows whose colour changes from row to row. A mesh
+        /// maps the band along its height (see MeshBuilder.SetBand), which gives knit ribbing, stripes, colour blocks,
+        /// dye gradients, faded denim or lighter hair tips while everything stays on the single palette material.
+        /// Patterns: 1 knit, 2 thin stripes, 3 wide stripes, 4 ombre, 5 denim, 6 colour block, 7 hair, 8 fine weave,
+        /// 9 check lines. Returns the first row, or -1 when the palette is full or the pattern is 0.
+        /// </summary>
+        public static int Band(Color color, int pattern, Color second)
+        {
+            if (pattern <= 0) return -1;
+            Color32 a = color, b = second;
+            long key = Key(a, b, 100 + pattern);
+            if (Rows.TryGetValue(key, out int first)) return first;
+            Ensure();
+            if (rowCount + BandRows > MaxRows) return -1;
+            first = rowCount;
+            Rows[key] = first;
+            rowCount += BandRows;
+            for (int i = 0; i < BandRows; i++)
+            {
+                float t = i / (float)(BandRows - 1);   // 0 = bottom of the garment
+                Color c = color;
+                switch (pattern)
+                {
+                    case 1: c = Scale(color, 1f + Jitter(i, 1) * 0.14f + ((i & 1) == 0 ? 0.04f : -0.04f)); break;
+                    case 2: c = (i / 2) % 2 == 0 ? Scale(color, 1f + Jitter(i, 2) * 0.05f) : second; break;
+                    case 3: c = (i / 5) % 2 == 0 ? Scale(color, 1f + Jitter(i, 3) * 0.05f) : second; break;
+                    case 4: c = Scale(Color.Lerp(second, color, Mathf.SmoothStep(0f, 1f, t)), 1f + Jitter(i, 4) * 0.05f); break;
+                    case 5:
+                    {
+                        float wear = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.25f) / 0.6f));
+                        c = Scale(Color.Lerp(color, Color.white, 0.34f * wear * wear), 1f + Jitter(i, 5) * 0.16f);
+                        break;
+                    }
+                    case 6: c = i >= 21 ? second : i == 20 ? Color.Lerp(second, Color.white, 0.8f) : Scale(color, 1f + Jitter(i, 6) * 0.06f); break;
+                    case 7: c = Scale(color, Mathf.Lerp(1.30f, 0.80f, t) + Jitter(i, 7) * 0.14f); break;
+                    case 8: c = Scale(color, 1f + Jitter(i, 8) * 0.022f + 0.05f * (t - 0.5f)); break;
+                    case 9: c = i % 8 == 0 ? second : i % 8 == 1 ? Scale(color, 0.84f) : Scale(color, 1f + Jitter(i, 9) * 0.05f); break;
+                }
+                c.a = 1f;
+                FillTone(first + i, c);
+            }
+            dirty = true;
+            return first;
         }
 
         /// <summary>Linear ramp between two colours (shade 0 = <paramref name="from"/>, 1 = <paramref name="to"/>).</summary>

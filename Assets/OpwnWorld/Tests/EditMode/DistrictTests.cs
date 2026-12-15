@@ -43,7 +43,10 @@ namespace OpwnWorld.Tests
         static readonly HashSet<string> PropTypes = new HashSet<string>
         {
             "tree", "bush", "lamp", "bench", "car", "flower", "busstop", "fountain", "playground",
-            "picnic_table", "litter_bin", "hoop", "goal", "lounger", "parasol", "fuel_pump", "fuel_canopy", "hedge", "planter", "bike_rack", "sculpture", "flagpole"
+            "picnic_table", "litter_bin", "hoop", "goal", "lounger", "parasol", "fuel_pump", "fuel_canopy", "hedge", "planter", "bike_rack", "sculpture", "flagpole",
+            "tree_shade", "tree_ipe", "tree_palm", "tree_mango", "tree_ornamental", "tree_pine", "tree_flamboyant",
+            "airliner", "light_plane", "control_tower", "jet_bridge", "hangar", "windsock", "floodlight", "radar", "baggage_train", "airfence",
+            "fountain_grand", "gazebo", "rose_bed", "bush_big", "reeds", "rock", "pond"
         };
 
         static readonly HashSet<string> ZoneKinds = new HashSet<string>

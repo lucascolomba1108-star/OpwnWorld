@@ -32,9 +32,18 @@ const shots = [
   ['cid_04_velha', sq, 'scene=velha&view=wide&hour=11&fx=226&fz=130&zoom=14'],
   ['cid_05_gangue', sq, 'scene=gangue&view=wide&hour=17&fx=514&fz=477&zoom=14'],
   ['cid_06_operario', sq, 'scene=operario&view=wide&hour=11&fx=170&fz=469&zoom=14'],
-  ['cid_07_fabrica', sq, 'scene=fabrica&view=wide&hour=11&fx=30&fz=372&zoom=17'],
+  ['cid_07_fabrica', sq, 'scene=fabrica&view=wide&hour=11&fx=30&fz=376&zoom=17'],
   ['cid_08_ribeira', sq, 'scene=ribeira&view=wide&hour=11&fx=245&fz=511&zoom=14'],
-  ['cid_09_aeroporto', sq, 'scene=aeroporto&view=wide&hour=11&fx=215&fz=556&zoom=24'],
+  ['cid_09_aeroporto', sq, 'scene=aeroporto&view=wide&hour=11&fx=215&fz=572&zoom=34'],
+  ['cid_14_aero_terminal', sq, 'scene=aeroporto&view=wide&hour=11&fx=212&fz=560&zoom=17'],
+  ['cid_15_aero_patio', sq, 'scene=aeroporto&view=wide&hour=16&fx=205&fz=592&zoom=22'],
+  ['cid_16_aero_pista', sq, 'scene=pista&view=wide&hour=11&fx=60&fz=628&zoom=24'],
+  ['cid_17_parque', sq, 'scene=parque&view=wide&hour=11&fx=189&fz=325&zoom=17'],
+  ['cid_18_parque_fonte', sq, 'scene=parque&view=wide&hour=16&fx=189&fz=325&zoom=8'],
+  ['cid_19_parque_lago', sq, 'scene=parque_lago&view=wide&hour=11&fx=186&fz=25&zoom=22'],
+  ['cid_20_parque_lago_perto', sq, 'scene=parque_lago&view=wide&hour=16&fx=198&fz=30&zoom=11'],
+  ['cid_21_parque_antigo', sq, 'scene=parque_antigo&view=wide&hour=11&fx=26&fz=226&zoom=15'],
+  ['cid_22_rodoviaria', sq, 'scene=rodov&view=wide&hour=11&fx=457&fz=560&zoom=17'],
   ['cid_10_presidio', sq, 'scene=presidio&view=wide&hour=11&fx=521&fz=598&zoom=18'],
   ['cid_11_casa_quartos', sq, 'scene=casa_quartos&view=wide&hour=11&fx=227.5&fz=385.5&zoom=6.5'],
   ['cid_12_mansao_quartos', sq, 'scene=mansao_quartos&view=wide&hour=11&fx=495.5&fz=338.5&zoom=8'],
@@ -117,7 +126,7 @@ if (fs.existsSync(castFile)) {
 const extra = (process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '') + (base !== 'scene' ? '&base=' + base : '');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [name, viewport, query] of shots) {
-  if (filter && !name.includes(filter)) continue;
+  if (filter && !filter.split(',').some(f => name.includes(f))) continue;
   const scene = new URLSearchParams(query).get('scene');
   if (!fs.existsSync(path.join(root, base, scene + '.json'))) { console.log(name, 'pulado (cena ' + scene + ' não exportada)'); continue; }
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2 });

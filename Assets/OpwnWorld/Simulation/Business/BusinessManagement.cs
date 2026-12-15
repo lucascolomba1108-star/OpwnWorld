@@ -366,6 +366,8 @@ namespace OpwnWorld.Sim
                     page.Button("Abrir vaga: " + prof.levels[0].title, can ? CountIn(b, pid) + " de " + Slots(b, slot) + " · custa " + GameCalendar.MoneyShort(ExtraSlotCost(b)) + " do caixa" : why, () => { sim.Notify(AddSlot(b, pid).message); return null; }, can);
                 }
 
+            if (IsFactory(b)) ProductionSection(page, b);
+
             page.Header("Gestão");
             int w = Array.IndexOf(WageOptions, b.wageFactor); if (w < 0) w = 1;
             page.Button("Salários: " + WageNames[w], "Pagar mais melhora o desempenho; pagar menos faz gente sair. Toque para mudar.", () => { b.wageFactor = WageOptions[(w + 1) % WageOptions.Length]; return null; });

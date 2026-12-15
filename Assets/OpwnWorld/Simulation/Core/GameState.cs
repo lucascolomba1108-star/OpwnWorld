@@ -67,6 +67,26 @@ namespace OpwnWorld.Sim
         public float payoutShare = 0.7f;  // share of the weekly profit paid to the owner
         public Dictionary<string, int> extraSlots = new Dictionary<string, int>();   // posts opened by the owner, by profession
         public double lastMarketing;
+        // Factories (see Business/Production).
+        public List<ProductState> products = new List<ProductState>();
+        public double weekProductRevenue;  // part of weekRevenue that came from own products (their materials are paid apart)
+        public double lastProductRevenue, lastMaterials;
+        public float lastCapacityUse;      // 0..1+: labour hours the orders asked for, over the hours the line has
+        public int productSeq;
+    }
+
+    /// <summary>A product a factory developed and sells every week.</summary>
+    public class ProductState
+    {
+        public string id, name;
+        public string line, kind, standard;
+        public int priceLevel = 2;         // index into BusinessSystem.PriceSteps
+        public int improvements;           // rounds of redesign, each lifts quality
+        public long createdDay, launchDay; // sells from launchDay on
+        public long refreshDay;            // last redesign: the product is news again from here
+        public bool active = true;
+        public double lastUnits, lastRevenue, lastMaterials;
+        public double totalUnits, totalRevenue;
     }
 
     public class EconomyState

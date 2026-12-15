@@ -30,14 +30,14 @@ namespace OpwnWorld.Game
         public static bool DetailedFurniture = true;
         static ContentDatabase buildContent;
 
-        static readonly Color Grass = MaterialCache.Hex("#B4DBA2");
-        static readonly Color GrassOuter = MaterialCache.Hex("#A5CF98");
+        static readonly Color Grass = MaterialCache.Hex("#A9D796");   // one green for all grass: lawns, yards and open land meet without a seam
+        static readonly Color GrassOuter = Grass;
         static readonly Color Road = MaterialCache.Hex("#8A93A1");
         static readonly Color RoadMark = MaterialCache.Hex("#F4F1E6");
         static readonly Color Sidewalk = MaterialCache.Hex("#E3DED2");
         static readonly Color Plaza = MaterialCache.Hex("#EDDDBB");
         static readonly Color PlazaTrim = MaterialCache.Hex("#DCC79E");
-        static readonly Color Yard = MaterialCache.Hex("#C6E4B0");
+        static readonly Color Yard = Grass;
         static readonly Color Dirt = MaterialCache.Hex("#D8BE96");
         static readonly Color Parking = MaterialCache.Hex("#A2AAB6");
         static readonly Color Glass = MaterialCache.Hex("#BFE4F0");
@@ -95,7 +95,8 @@ namespace OpwnWorld.Game
         static readonly Color SolarBlue = MaterialCache.Hex("#34506E");
         // Parks, courts, ponds and pools.
         static readonly Color PathGravel = MaterialCache.Hex("#E2D3B3");
-        static readonly Color Lawn = MaterialCache.Hex("#9ED08C");
+        static readonly Color Lawn = Grass;
+        static readonly Color Runway = MaterialCache.Hex("#5F6772"), Taxiway = MaterialCache.Hex("#767E8A"), Apron = MaterialCache.Hex("#B9BDC1"), TaxiYellow = MaterialCache.Hex("#F2C230");
         static readonly Color CourtGreen = MaterialCache.Hex("#3F7F6A");
         static readonly Color CourtBand = MaterialCache.Hex("#B5563F");
         static readonly Color PondWater = MaterialCache.Hex("#6FAFC2");
@@ -368,10 +369,10 @@ namespace OpwnWorld.Game
             public bool Inside(int x, int z) => x >= 0 && z >= 0 && x < width && z < depth;
             public int Zone(int x, int z) => Inside(x, z) ? zone[z * width + x] : -1;
             public string Kind(int x, int z) { int i = Zone(x, z); return i < 0 ? null : layout.zones[i].kind; }
-            public bool IsRoad(int x, int z) { var k = Kind(x, z); return k == "road" || k == "crosswalk" || k == "parking"; }
+            public bool IsRoad(int x, int z) { var k = Kind(x, z); return k == "road" || k == "crosswalk" || k == "parking" || k == "runway" || k == "taxiway" || k == "apron"; }
             public bool IsRaised(int x, int z) { var k = Kind(x, z); return k == "sidewalk" || k == "plaza"; }
             /// <summary>Lawn, yard or anything outside the map.</summary>
-            public bool IsGrass(int x, int z) { var k = Kind(x, z); return k == null || k == "yard" || k == "lawn"; }
+            public bool IsGrass(int x, int z) { var k = Kind(x, z); return k == null || k == "yard" || k == "lawn" || k == "airfield"; }
             public bool IsWater(int x, int z) { var k = Kind(x, z); return k == "water" || k == "pool"; }
             public float Top(int x, int z) { var k = Kind(x, z); return !Inside(x, z) ? -0.02f : k == null ? 0f : TopOf(k); }
 
@@ -422,7 +423,7 @@ namespace OpwnWorld.Game
         {
             switch (kind)
             {
-                case "road": case "crosswalk": case "parking": return RoadTop;
+                case "road": case "crosswalk": case "parking": case "runway": case "taxiway": case "apron": return RoadTop;
                 case "sidewalk": return SidewalkTop;
                 case "plaza": return PlazaTop;
                 case "path": return SoftTop + 0.006f;
@@ -439,6 +440,9 @@ namespace OpwnWorld.Game
             {
                 case "road": case "crosswalk": return MaterialCache.Get(Road, SurfaceKind.Asphalt);
                 case "parking": return MaterialCache.Get(Parking, SurfaceKind.Asphalt);
+                case "runway": return MaterialCache.Get(Runway, SurfaceKind.Asphalt);
+                case "taxiway": return MaterialCache.Get(Taxiway, SurfaceKind.Asphalt);
+                case "apron": return MaterialCache.Get(Apron, SurfaceKind.Concrete);
                 case "sidewalk": return MaterialCache.Get(Sidewalk, SurfaceKind.Paving);
                 case "plaza": return MaterialCache.Get(Plaza, SurfaceKind.PlazaTiles);
                 case "dirt": return MaterialCache.Get(Dirt, SurfaceKind.Dirt);
@@ -499,7 +503,10 @@ namespace OpwnWorld.Game
             foreach (var b in layout.buildings)
                 if (b.x < r.xMax + 2f && b.x + b.w > r.xMin - 2f && b.z < r.yMax + 2f && b.z + b.d > r.yMin - 2f) regionBuildings.Add(b);
             foreach (var p in layout.props)
-                if (p.x < r.xMax + 2f && p.x > r.xMin - 2f && p.z < r.yMax + 2f && p.z > r.yMin - 2f) regionProps.Add(p);
+            {
+                float reach = Covers(p.type, out float rx, out float rz) ? Mathf.Max(rx, rz) + 2f : 2f;
+                if (p.x < r.xMax + reach && p.x > r.xMin - reach && p.z < r.yMax + reach && p.z > r.yMin - reach) regionProps.Add(p);
+            }
             regionOn = true;
             regionRect = r;
             regionX0 = Mathf.RoundToInt(r.xMin); regionZ0 = Mathf.RoundToInt(r.yMin);
@@ -581,8 +588,29 @@ namespace OpwnWorld.Game
             foreach (var b in buildings)
                 if (x > b.x + 0.2f - margin && x < b.x + b.w - 0.2f + margin && z > b.z + 0.2f - margin && z < b.z + b.d - 0.2f + margin) return true;
             foreach (var p in props)
+            {
                 if (Mathf.Abs(p.x - x) < 0.55f && Mathf.Abs(p.z - z) < 0.55f) return true;
+                if (Covers(p.type, out float rx, out float rz))
+                {
+                    float dx = (p.x - x) / (rx + margin), dz = (p.z - z) / (rz + margin);
+                    if (dx * dx + dz * dz < 1f) return true;
+                }
+            }
             return false;
+        }
+
+        /// <summary>Props that cover the ground around them (a fountain's court, a pond): nothing is scattered on that oval.</summary>
+        static bool Covers(string type, out float rx, out float rz)
+        {
+            switch (type)
+            {
+                case "fountain_grand": rx = rz = 5.45f; return true;
+                case "pond": rx = 5.75f; rz = 3.98f; return true;
+                case "gazebo": rx = rz = 2.9f; return true;
+                case "fountain": rx = rz = 1.45f; return true;
+                case "rose_bed": rx = rz = 1.3f; return true;
+                default: rx = rz = 0f; return false;
+            }
         }
 
         static void BuildZones(WorldLayoutDef layout, GroundGrid grid, Transform zones, Scatter scatter)
@@ -672,19 +700,43 @@ namespace OpwnWorld.Game
             }
             else if (z.kind == "parking")
             {
+                // Stalls 2.5 m wide: against both long edges with a driving aisle between when the yard is wide enough,
+                // otherwise one row. A wheel stop closes each stall.
                 var stop = MaterialCache.Get(Curb, SurfaceKind.Concrete);
-                for (float s = 0f; s <= len + 0.01f; s += 2.5f)
+                bool twoRows = wid >= 11f;
+                float depth = twoRows ? Mathf.Min(5f, wid * 0.36f) : wid - 0.3f;
+                for (int row = 0; row < (twoRows ? 2 : 1); row++)
                 {
-                    float px = alongX ? z.x + s : cx, pz = alongX ? cz : z.z + s;
-                    if (Away(px, pz)) continue;
-                    NoShadowCast(Prims.Cube(zones, "stall", new Vector3(px, markY, pz),
-                        alongX ? new Vector3(0.1f, 0.006f, wid - 0.3f) : new Vector3(wid - 0.3f, 0.006f, 0.1f), RoadMark));
-                    if (s + 2.5f > len + 0.01f) continue;
-                    // Wheel stop at the far end of each stall.
-                    float mx = alongX ? z.x + s + 1.25f : z.x + z.w - 0.35f, mz = alongX ? z.z + z.d - 0.35f : z.z + s + 1.25f;
-                    Prims.RoundedCube(zones, "wheelStop", new Vector3(mx, RoadTop + 0.05f, mz), alongX ? new Vector3(1.5f, 0.1f, 0.17f) : new Vector3(0.17f, 0.1f, 1.5f), 0.035f, stop);
+                    float t0 = row == 0 ? (twoRows ? 0.15f : 0.15f) : wid - 0.15f - depth, t1 = t0 + depth;
+                    float edge = row == 0 && twoRows ? t0 + 0.35f : t1 - 0.35f;
+                    for (float s = 0f; s <= len + 0.01f; s += 2.5f)
+                    {
+                        float tm = (t0 + t1) * 0.5f;
+                        float px = alongX ? z.x + s : z.x + tm, pz = alongX ? z.z + tm : z.z + s;
+                        if (!Away(px, pz))
+                            NoShadowCast(Prims.Cube(zones, "stall", new Vector3(px, markY, pz),
+                                alongX ? new Vector3(0.1f, 0.006f, depth) : new Vector3(depth, 0.006f, 0.1f), RoadMark));
+                        if (s + 2.5f > len + 0.01f) continue;
+                        float mx = alongX ? z.x + s + 1.25f : z.x + edge, mz = alongX ? z.z + edge : z.z + s + 1.25f;
+                        if (!Away(mx, mz))
+                            Prims.RoundedCube(zones, "wheelStop", new Vector3(mx, RoadTop + 0.05f, mz), alongX ? new Vector3(1.5f, 0.1f, 0.17f) : new Vector3(0.17f, 0.1f, 1.5f), 0.035f, stop);
+                    }
+                }
+                if (twoRows && len >= 12f)
+                {
+                    // Arrows down the aisle.
+                    for (float s = 5f; s < len - 3f; s += 12f)
+                    {
+                        float px = alongX ? z.x + s : cx, pz = alongX ? cz : z.z + s;
+                        if (Away(px, pz)) continue;
+                        NoShadowCast(Prims.Cube(zones, "arrow", new Vector3(px, markY, pz), alongX ? new Vector3(1.6f, 0.006f, 0.14f) : new Vector3(0.14f, 0.006f, 1.6f), RoadMark));
+                        var head = Prims.Cube(zones, "arrowHead", new Vector3(alongX ? px + 0.95f : px, markY, alongX ? pz : pz + 0.95f), new Vector3(0.5f, 0.006f, 0.5f), RoadMark);
+                        head.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+                        NoShadowCast(head);
+                    }
                 }
             }
+            else if (z.kind == "runway" || z.kind == "taxiway" || z.kind == "apron") AirfieldMarkings(zones, z);
             else if (z.kind == "court") CourtMarkings(zones, z);
             else if (z.kind == "pool") PoolDetails(zones, z);
             else if (z.kind == "plaza" && z.w >= 3 && z.d >= 3)
@@ -700,6 +752,119 @@ namespace OpwnWorld.Game
                     for (int sx = 0; sx < 2; sx++)
                         for (int sz = 0; sz < 2; sz++)
                             NoShadowCast(Prims.Cylinder(zones, "medallion", new Vector3(z.x + inset + sx * (z.w - inset * 2f), y + 0.001f, z.z + inset + sz * (z.d - inset * 2f)), 0.62f, 0.01f, stone, 16));
+                }
+            }
+        }
+
+        /// <summary>
+        /// A painted rectangle on the ground, given along (s) and across (t) a zone. Long strokes are cut into pieces so
+        /// every chunk keeps the part that lies on it.
+        /// </summary>
+        static void Paint(Transform zones, ZoneDef z, float s0, float t0, float s1, float t1, Color color, float lift = 0.004f)
+        {
+            bool alongX = z.w >= z.d;
+            float len = s1 - s0;
+            int parts = Mathf.Max(1, Mathf.CeilToInt(len / 6f));
+            for (int k = 0; k < parts; k++)
+            {
+                float a = s0 + len * k / parts, b = s0 + len * (k + 1) / parts;
+                float px = alongX ? z.x + (a + b) * 0.5f : z.x + (t0 + t1) * 0.5f, pz = alongX ? z.z + (t0 + t1) * 0.5f : z.z + (a + b) * 0.5f;
+                if (Away(px, pz)) continue;
+                NoShadowCast(Prims.Cube(zones, "paint", new Vector3(px, RoadTop + lift, pz),
+                    alongX ? new Vector3(b - a, 0.006f, t1 - t0) : new Vector3(t1 - t0, 0.006f, b - a), color));
+            }
+        }
+
+        /// <summary>Runway, taxiway and apron paint: thresholds, centre lines, touchdown marks, numbers, edge lights and slab joints.</summary>
+        static void AirfieldMarkings(Transform zones, ZoneDef z)
+        {
+            bool alongX = z.w >= z.d;
+            float len = alongX ? z.w : z.d, wid = alongX ? z.d : z.w, mid = wid * 0.5f;
+            Vector3 At(float s, float t, float y) => alongX ? new Vector3(z.x + s, y, z.z + t) : new Vector3(z.x + t, y, z.z + s);
+            if (z.kind == "runway")
+            {
+                if (len < 60f || wid < 8f) return;
+                Color white = RoadMark, rubber = MaterialCache.Shade(Runway, 0.74f);
+                // Tyre rubber where the aircraft touch down, under the paint.
+                for (int end = 0; end < 2; end++)
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float h = Prims.Hash(z.x + k * 3.1f, z.z + end * 7f, 41), off = (k % 2 == 0 ? -1f : 1f) * (1.2f + h * 2.4f), s0 = 24f + h * 14f, l = 16f + h * 18f;
+                        if (end == 1) s0 = len - s0 - l;
+                        Paint(zones, z, s0, mid + off - 0.5f, s0 + l, mid + off + 0.5f, rubber, 0.0015f);
+                    }
+                Paint(zones, z, 0f, 0.7f, len, 1.05f, white);
+                Paint(zones, z, 0f, wid - 1.05f, len, wid - 0.7f, white);
+                for (float s = 22f; s + 8f < len - 22f; s += 14f) Paint(zones, z, s, mid - 0.22f, s + 8f, mid + 0.22f, white);
+                int bars = Mathf.Max(2, Mathf.FloorToInt((wid - 4f) / 1.3f) / 2);
+                for (int end = 0; end < 2; end++)
+                {
+                    float dir = end == 0 ? 1f : -1f, o = end == 0 ? 0f : len;
+                    float S(float s) => o + dir * s;
+                    void Bar(float sa, float sb, float ta, float tb) => Paint(zones, z, Mathf.Min(S(sa), S(sb)), ta, Mathf.Max(S(sa), S(sb)), tb, white);
+                    // Threshold: a bar across and the "piano keys".
+                    Bar(2.2f, 2.9f, 1.4f, wid - 1.4f);
+                    for (int k = 0; k < bars; k++)
+                    {
+                        float t = 1.0f + k * 1.3f;
+                        Bar(4f, 11f, mid + t, mid + t + 0.7f);
+                        Bar(4f, 11f, mid - t - 0.7f, mid - t);
+                    }
+                    // Touchdown zone bars and the aiming point blocks.
+                    for (int row = 0; row < 3; row++)
+                        for (int k = 0; k < 3 - row; k++)
+                        {
+                            float t = 2.2f + k * 0.95f;
+                            Bar(26f + row * 14f, 31f + row * 14f, mid + t, mid + t + 0.5f);
+                            Bar(26f + row * 14f, 31f + row * 14f, mid - t - 0.5f, mid - t);
+                        }
+                    Bar(72f, 82f, mid + 2.4f, mid + 4.0f);
+                    Bar(72f, 82f, mid - 4.0f, mid - 2.4f);
+                    // Designation number, read on approach.
+                    var at = At(S(16f), mid, RoadTop + 0.012f);
+                    if (!Away(at.x, at.z))
+                    {
+                        float yaw = alongX ? (end == 0 ? 90f : -90f) : (end == 0 ? 0f : 180f);
+                        string number = alongX ? (end == 0 ? "09" : "27") : (end == 0 ? "36" : "18");
+                        Prims.Text(zones, "RunwayNumber", number, at, Quaternion.Euler(90f, yaw, 0f), 5.2f, white);
+                    }
+                }
+                // Edge lights.
+                for (float s = 5f; s < len; s += 10f)
+                    for (int side = 0; side < 2; side++)
+                    {
+                        var p = At(s, side == 0 ? 0.3f : wid - 0.3f, RoadTop + 0.05f);
+                        if (Away(p.x, p.z)) continue;
+                        NoShadowCast(Prims.Cylinder(zones, "edgeLight", p, 0.26f, 0.1f, s < 30f || s > len - 30f ? Accents[0] : LampGlow, false, 8));
+                    }
+            }
+            else if (z.kind == "taxiway")
+            {
+                Paint(zones, z, 0f, mid - 0.13f, len, mid + 0.13f, TaxiYellow);
+                if (wid >= 6f)
+                {
+                    Paint(zones, z, 0f, 0.45f, len, 0.57f, TaxiYellow);
+                    Paint(zones, z, 0f, wid - 0.57f, len, wid - 0.45f, TaxiYellow);
+                }
+                for (float s = 4f; s < len; s += 9f)
+                    for (int side = 0; side < 2; side++)
+                    {
+                        var p = At(s, side == 0 ? 0.18f : wid - 0.18f, RoadTop + 0.04f);
+                        if (Away(p.x, p.z)) continue;
+                        NoShadowCast(Prims.Cylinder(zones, "taxiLight", p, 0.2f, 0.08f, Accents[5 % Accents.Length], false, 8));
+                    }
+            }
+            else
+            {
+                // Apron: faint slab joints, the service road along the terminal side and the red clearance line.
+                Color joint = MaterialCache.Shade(Apron, 0.9f);
+                for (float s = 9f; s < len - 1f; s += 9f) Paint(zones, z, s - 0.04f, 0f, s + 0.04f, wid, joint, 0.001f);
+                for (float t = 9f; t < wid - 1f; t += 9f) Paint(zones, z, 0f, t - 0.04f, len, t + 0.04f, joint, 0.001f);
+                if (wid >= 14f && len >= 30f)
+                {
+                    Paint(zones, z, 1f, 0.9f, len - 1f, 1.05f, RoadMark);
+                    for (float s = 2f; s + 2f < len - 1f; s += 4.5f) Paint(zones, z, s, 4.7f, s + 2f, 4.85f, RoadMark);
+                    Paint(zones, z, 1f, wid - 1.2f, len - 1f, wid - 1.0f, TaxiYellow);
                 }
             }
         }
@@ -1116,7 +1281,7 @@ namespace OpwnWorld.Game
             // A class style dresses an ordinary house or shop; the rest of the builder treats it as style "".
             string klass = "";
             if (style == "humble" || style == "rundown" || style == "townhouse" || style == "cottage" || style == "villa" || style == "modern") { klass = style; style = ""; }
-            bool highRise = style == "tower" || style == "office" || style == "mall";
+            bool highRise = style == "tower" || style == "office" || style == "mall" || style == "terminal";
             // Variety: each building picks its own facade colour family, shop-front height and roof surface from its
             // position, so neighbours built from similar layout entries do not look the same.
             float v1 = Prims.Hash(b.x * 1.7f + 3f, b.z * 2.3f, 211), v2 = Prims.Hash(b.z * 1.3f, b.x * 0.7f + 5f, 212), v3 = Prims.Hash(b.x + b.w, b.z + b.d, 213);
@@ -1139,7 +1304,7 @@ namespace OpwnWorld.Game
                 : klass == "villa" ? SurfaceKind.Stucco
                 : klass == "modern" ? (hash < 0.5f ? SurfaceKind.Plaster : SurfaceKind.ConcretePanel)
                 : style == "tower" || style == "apartment" || style == "office" ? SurfaceKind.ConcretePanel
-                : style == "mall" ? SurfaceKind.MetalPanel
+                : style == "mall" || style == "terminal" ? SurfaceKind.MetalPanel
                 : look.facade == Facade.Shop ? (hash < 0.34f ? SurfaceKind.Plaster : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Stucco)
                 : hash < 0.34f ? SurfaceKind.Siding : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Plaster;
             look.wallMat = MaterialCache.Get(wall, finish);
@@ -1200,10 +1365,19 @@ namespace OpwnWorld.Game
 
 
             // Windows on the two visible faces (a mall gets a glazed shop front on its entrance side instead).
-            if (style == "mall" && side == "S") MallFront(detailRoot, wz0, wx0, wx1, g0, g1, look);
-            else Windows(detailRoot, "S", wz0, b.x, b.w, side == "S", g0, g1, look, true);
-            if (style == "mall" && side == "W") MallFront(detailRoot, wx0, wz0, wz1, g0, g1, look, true);
-            else Windows(detailRoot, "W", wx0, b.z, b.d, side == "W", g0, g1, look, true);
+            if (style == "terminal")
+            {
+                // A terminal is glass from floor to eaves on both faces the camera sees.
+                MallFront(detailRoot, wz0, wx0, wx1, side == "S" ? g0 : -99f, side == "S" ? g1 : -98f, look, false, true);
+                MallFront(detailRoot, wx0, wz0, wz1, side == "W" ? g0 : -99f, side == "W" ? g1 : -98f, look, true, true);
+            }
+            else
+            {
+                if (style == "mall" && side == "S") MallFront(detailRoot, wz0, wx0, wx1, g0, g1, look);
+                else Windows(detailRoot, "S", wz0, b.x, b.w, side == "S", g0, g1, look, true);
+                if (style == "mall" && side == "W") MallFront(detailRoot, wx0, wz0, wz1, g0, g1, look, true);
+                else Windows(detailRoot, "W", wx0, b.z, b.d, side == "W", g0, g1, look, true);
+            }
             if (b.units != null && b.units.Count > 0) Units(shell, b, look);
             if (klass != "") ClassDetails(pivotS, pivotW, b, look, wx0, wx1, wz0, wz1, side, g0, g1);
 
@@ -1220,7 +1394,8 @@ namespace OpwnWorld.Game
             bool doorVisible = side == "S" || side == "W";
             var doorFrame = WallFrame(detailRoot, "Door", side, doorMid, doorLine);
             Door(doorFrame, doorWidth, look);
-            if (doorVisible) DoorDressing(doorFrame, doorWidth, look, commercial, b);
+            if (doorVisible && style == "terminal") TerminalCanopy(doorFrame, Mathf.Min((doorOnX ? b.w : b.d) - 6f, 34f), look);
+            else if (doorVisible) DoorDressing(doorFrame, doorWidth, look, commercial, b);
 
             // Soft dark strip on the ground along the two visible walls (cheap ambient occlusion).
             var contact = MaterialCache.ContactShadow;
@@ -1254,9 +1429,9 @@ namespace OpwnWorld.Game
                 along = lo <= hi ? Mathf.Clamp(along, lo, hi) : (lo + hi) * 0.5f;
                 var frame = WallFrame(detailRoot, "Sign", onSouth ? "S" : "W", along, onSouth ? wz0 : wx0);
                 float zf = -T * 0.5f;
-                if (b.floors > 1)
+                if (b.floors > 1 || b.roofType == "vault" || b.roofType == "sawtooth")
                 {
-                    // Storeys above: a slim fascia board on the ground floor, under the first slab, instead of a roof sign.
+                    // Storeys above (or a shaped roof): a slim fascia board under the eaves instead of a roof sign.
                     float y = H - 0.3f, len = Mathf.Min(boardLen * 0.7f, wallLen - 0.4f);
                     Prims.RoundedCube(frame, "SignBoard", new Vector3(0f, y, zf - 0.06f), new Vector3(len, 0.42f, 0.08f), 0.03f, MaterialCache.Shade(roofColor, 0.78f));
                     Prims.Text(frame, "SignText", b.sign, new Vector3(0f, y, zf - 0.11f), Quaternion.identity, Mathf.Min(0.36f, textHeight * 0.55f), Color.white);
@@ -1279,7 +1454,8 @@ namespace OpwnWorld.Game
             if (VaryBuildings && floors >= 4) floors += look.variant % 4 - 1;   // skyline: towers lose a storey or gain up to two
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
-            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
+            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : b.roofType == "vault" ? VaultRoof(top, b, look)
+                : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
             if (upper > 0f && b.roofType == "flat" && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
             bv.topHeight = H + roofTop;
@@ -2060,10 +2236,10 @@ namespace OpwnWorld.Game
         /// columns at the bay ends and the entrance left free (its doors and canopy are added with the door).
         /// <paramref name="line"/> is the wall line, a..b its extent along the wall.
         /// </summary>
-        static void MallFront(Transform parent, float line, float a, float b, float g0, float g1, Look look, bool west = false)
+        static void MallFront(Transform parent, float line, float a, float b, float g0, float g1, Look look, bool west = false, bool terminal = false)
         {
             string side = west ? "W" : "S";
-            float H = look.height, zf = -WallThickness * 0.5f, top = H - 0.85f, bottom = 0.3f;
+            float H = look.height, zf = -WallThickness * 0.5f, top = H - (terminal ? 0.3f : 0.85f), bottom = terminal ? 0.2f : 0.3f;
             var glass = MaterialCache.Get(Color.Lerp(Glass, MaterialCache.Hex("#7FA6BF"), 0.25f), SurfaceKind.Glass);
             var frame = MaterialCache.Get(MetalDark);
             var stone = MaterialCache.Get(MaterialCache.Shade(look.trim, 0.95f), SurfaceKind.Stone);
@@ -2075,11 +2251,30 @@ namespace OpwnWorld.Game
                 Prims.Cube(f, "Glass", new Vector3(0f, (top + bottom) * 0.5f, zf - 0.02f), new Vector3(bay - 0.08f, top - bottom, 0.04f), glass);
                 Prims.Cube(f, "Mullion", new Vector3(bay * 0.5f, (top + bottom) * 0.5f, zf - 0.05f), new Vector3(0.07f, top - bottom, 0.08f), frame);
                 Prims.Cube(f, "Transom", new Vector3(0f, 2.5f, zf - 0.05f), new Vector3(bay, 0.06f, 0.07f), frame);
+                if (terminal && top > 5f) Prims.Cube(f, "Transom2", new Vector3(0f, 4.6f, zf - 0.05f), new Vector3(bay, 0.06f, 0.07f), frame);
                 Prims.Cube(f, "Kick", new Vector3(0f, bottom * 0.5f, zf - 0.03f), new Vector3(bay, bottom, 0.06f), stone);
                 Glow(look, f, new Vector3(0f, (top + bottom) * 0.5f, zf - 0.045f), new Vector3(bay - 0.1f, top - bottom, 0.004f));
             }
-            // Stone band with a cornice over the glazing, and columns flanking the entrance.
             float mid = (a + b) * 0.5f;
+            if (terminal)
+            {
+                // A slim white eaves beam, and raking steel struts every few bays carrying the roof edge.
+                var eaves = WallFrame(parent, "Eaves", side, mid, line);
+                Prims.RoundedCube(eaves, "Beam", new Vector3(0f, H - 0.14f, zf - 0.1f), new Vector3(b - a + 0.5f, 0.3f, 0.3f), 0.05f, look.trimMat);
+                for (float c = a + 2.4f; c < b - 1.5f; c += 4.8f)
+                {
+                    if (c > g0 - 1.2f && c < g1 + 1.2f) continue;
+                    var f = WallFrame(parent, "Strut", side, c, line);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        var strut = Prims.Cylinder(f, "Strut", new Vector3(k * 0.55f, H * 0.5f, zf - 0.75f), 0.14f, H + 0.2f, look.trim, false, 8);
+                        strut.transform.localRotation = Quaternion.Euler(-9f, 0f, -k * 12f);
+                    }
+                    Prims.RoundedCube(f, "Foot", new Vector3(0f, 0.14f, zf - 1.35f), new Vector3(0.7f, 0.28f, 0.7f), 0.05f, stone);
+                }
+                return;
+            }
+            // Stone band with a cornice over the glazing, and columns flanking the entrance.
             var band = WallFrame(parent, "Band", side, mid, line);
             Prims.Cube(band, "Band", new Vector3(0f, H - 0.42f, zf - 0.06f), new Vector3(b - a + 0.2f, 0.84f, 0.12f), stone);
             Prims.RoundedCube(band, "Cornice", new Vector3(0f, H - 0.02f, zf - 0.12f), new Vector3(b - a + 0.4f, 0.12f, 0.26f), 0.03f, look.trimMat);
@@ -2235,6 +2430,121 @@ namespace OpwnWorld.Game
                 }
             }
             return 0.45f;
+        }
+
+        /// <summary>The long glass canopy over a terminal's forecourt, on slim columns with tie rods back to the wall.</summary>
+        static void TerminalCanopy(Transform f, float length, Look look)
+        {
+            float zf = -WallThickness * 0.5f, y = 4.3f, depth = 5.4f;
+            length = Mathf.Max(8f, length);
+            var steel = MaterialCache.Get(look.trim);
+            var glass = MaterialCache.Get(Color.Lerp(Glass, Color.white, 0.25f), SurfaceKind.Glass);
+            var tilt = Prims.Empty(f, "Canopy", new Vector3(0f, y, zf - depth * 0.5f)).transform;
+            tilt.localRotation = Quaternion.Euler(5f, 0f, 0f);
+            Prims.Cube(tilt, "Glass", Vector3.zero, new Vector3(length, 0.05f, depth), glass);
+            Prims.RoundedCube(tilt, "EdgeFront", new Vector3(0f, 0f, -depth * 0.5f), new Vector3(length + 0.2f, 0.2f, 0.2f), 0.05f, steel);
+            Prims.RoundedCube(tilt, "EdgeBack", new Vector3(0f, 0f, depth * 0.5f), new Vector3(length + 0.2f, 0.2f, 0.2f), 0.05f, steel);
+            int bays = Mathf.Max(2, Mathf.RoundToInt(length / 5f));
+            for (int k = 0; k <= bays; k++)
+            {
+                float x = -length * 0.5f + length * k / bays;
+                Prims.Cube(tilt, "Purlin", new Vector3(x, -0.07f, 0f), new Vector3(0.14f, 0.14f, depth), steel);
+                Prims.Cylinder(f, "Column", new Vector3(x, (y + 0.2f) * 0.5f, zf - depth + 0.6f), 0.2f, y + 0.2f, look.trim, false, 10);
+                var rod = Prims.Cylinder(f, "Tie", new Vector3(x, y + 1.0f, zf - depth * 0.42f), 0.05f, depth * 0.95f, look.trim, false, 5);
+                rod.transform.localRotation = Quaternion.Euler(66f, 0f, 0f);
+            }
+        }
+
+        /// <summary>
+        /// Barrel vault over the short span (terminals, stations): white standing-seam metal on steel ribs, a rooflight
+        /// along the crown and glazed lunettes at both ends.
+        /// </summary>
+        static float VaultRoof(Transform roof, BuildingDef b, Look look)
+        {
+            bool alongX = b.w >= b.d;
+            float len = (alongX ? b.w : b.d) + 0.4f, span = (alongX ? b.d : b.w) + 1.0f;
+            float rise = Mathf.Clamp(span * 0.24f, 1.6f, 4.6f);
+            var holder = Prims.Empty(roof, "Vault", Vector3.zero).transform;
+            if (!alongX) holder.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            var skin = MaterialCache.Get(Color.Lerp(look.roof, Color.white, 0.72f), SurfaceKind.MetalPanel);
+            var rib = MaterialCache.Get(Steel);
+            var glass = MaterialCache.Get(Color.Lerp(Glass, MaterialCache.Hex("#7FA6BF"), 0.2f), SurfaceKind.Glass);
+            const int n = 14;
+            int ribs = Mathf.Max(2, Mathf.RoundToInt(len / 6f));
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = Mathf.PI * i / n, a1 = Mathf.PI * (i + 1) / n;
+                float z0 = -Mathf.Cos(a0) * span * 0.5f, y0 = Mathf.Sin(a0) * rise, z1 = -Mathf.Cos(a1) * span * 0.5f, y1 = Mathf.Sin(a1) * rise;
+                float l = Mathf.Sqrt((z1 - z0) * (z1 - z0) + (y1 - y0) * (y1 - y0)), pitch = -Mathf.Atan2(y1 - y0, z1 - z0) * Mathf.Rad2Deg;
+                var rot = Quaternion.Euler(pitch, 0f, 0f);
+                var mid = new Vector3(0f, (y0 + y1) * 0.5f + 0.12f, (z0 + z1) * 0.5f);
+                bool crown = i == n / 2 - 1 || i == n / 2;
+                Prims.Cube(holder, "Skin", mid, new Vector3(len, 0.1f, l + 0.04f), skin).transform.localRotation = rot;
+                if (crown) Prims.Cube(holder, "Rooflight", mid + Vector3.up * 0.07f, new Vector3(len - 3f, 0.05f, l * 0.8f), glass).transform.localRotation = rot;
+                for (int k = 0; k <= ribs; k++)
+                    Prims.Cube(holder, "Rib", mid + new Vector3(-len * 0.5f + len * k / ribs, 0.06f, 0f), new Vector3(0.2f, 0.2f, l + 0.06f), rib).transform.localRotation = rot;
+                // Lunettes: the wall under the arch at both ends, glazed between slim mullions.
+                float h = (y0 + y1) * 0.5f;
+                if (h > 0.15f)
+                    for (int end = -1; end <= 1; end += 2)
+                    {
+                        Prims.Cube(holder, "Lunette", new Vector3(end * (len * 0.5f - 0.45f), h * 0.5f, (z0 + z1) * 0.5f), new Vector3(0.08f, h, z1 - z0), glass);
+                        Prims.Cube(holder, "Mullion", new Vector3(end * (len * 0.5f - 0.5f), h * 0.5f, z0), new Vector3(0.12f, h, 0.1f), rib);
+                    }
+            }
+            for (int side = -1; side <= 1; side += 2)
+                Prims.RoundedCube(holder, "Gutter", new Vector3(0f, 0.1f, side * span * 0.5f), new Vector3(len + 0.2f, 0.26f, 0.4f), 0.06f, look.trimMat);
+            return rise + 0.3f;
+        }
+
+        /// <summary>
+        /// Factory roof: a row of north-light teeth (glazed upright face, sheet-metal slope) and two brick-red chimney
+        /// stacks with white bands.
+        /// </summary>
+        static float SawtoothRoof(Transform roof, BuildingDef b, Look look)
+        {
+            bool alongX = b.w >= b.d;
+            float len = (alongX ? b.w : b.d) - 0.2f, span = (alongX ? b.d : b.w) - 0.2f;
+            var holder = Prims.Empty(roof, "Sawtooth", Vector3.zero).transform;
+            if (!alongX) holder.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            int teeth = Mathf.Max(2, Mathf.RoundToInt(len / 5.2f));
+            float tooth = len / teeth, h = Mathf.Min(2.1f, tooth * 0.42f);
+            var sheet = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 1.05f), SurfaceKind.MetalPanel);
+            var glass = MaterialCache.Get(Color.Lerp(Glass, MaterialCache.Hex("#7FA6BF"), 0.3f), SurfaceKind.Glass);
+            var frame = MaterialCache.Get(MetalDark);
+            float slope = Mathf.Sqrt(tooth * tooth + h * h), pitch = Mathf.Atan2(h, tooth) * Mathf.Rad2Deg;
+            Prims.Cube(holder, "Deck", new Vector3(0f, 0.04f, 0f), new Vector3(len, 0.08f, span), look.wallMat);
+            for (int k = 0; k < teeth; k++)
+            {
+                float x0 = -len * 0.5f + k * tooth, x1 = x0 + tooth;
+                Prims.Cube(holder, "Light", new Vector3(x0 + 0.06f, h * 0.5f + 0.06f, 0f), new Vector3(0.08f, h - 0.12f, span - 0.5f), glass);
+                Prims.Cube(holder, "Sill", new Vector3(x0 + 0.08f, 0.1f, 0f), new Vector3(0.2f, 0.2f, span), frame);
+                Prims.Cube(holder, "Head", new Vector3(x0 + 0.08f, h + 0.02f, 0f), new Vector3(0.24f, 0.12f, span + 0.1f), frame);
+                int mullions = Mathf.Max(2, Mathf.RoundToInt(span / 2.4f));
+                for (int m = 0; m <= mullions; m++)
+                    Prims.Cube(holder, "Mullion", new Vector3(x0 + 0.04f, h * 0.5f, -span * 0.5f + 0.25f + (span - 0.5f) * m / mullions), new Vector3(0.1f, h, 0.08f), frame);
+                var slab = Prims.Cube(holder, "Slope", new Vector3((x0 + x1) * 0.5f, h * 0.5f + 0.03f, 0f), new Vector3(slope, 0.1f, span + 0.16f), sheet);
+                slab.transform.localRotation = Quaternion.Euler(0f, 0f, -pitch);
+                // Gable ends of the tooth, stepped under the slope.
+                for (int end = -1; end <= 1; end += 2)
+                    for (int st = 0; st < 5; st++)
+                    {
+                        float f0 = st / 5f, f1 = (st + 1) / 5f, hh = h * (1f - (f0 + f1) * 0.5f);
+                        Prims.Cube(holder, "Cheek", new Vector3(x0 + tooth * (f0 + f1) * 0.5f, hh * 0.5f, end * (span * 0.5f - 0.06f)), new Vector3(tooth / 5f, hh, 0.1f), look.wallMat);
+                    }
+            }
+            // Chimney stacks at the back.
+            var brick = MaterialCache.Get(Terracotta, SurfaceKind.Brick);
+            for (int k = 0; k < 2; k++)
+            {
+                var p = new Vector3(len * 0.5f - 1.6f - k * 2.6f, 0f, span * 0.5f - 1.5f);
+                float sh = 6.4f - k * 1.3f;
+                Prims.Cylinder(holder, "Stack", p + Vector3.up * sh * 0.5f, 0.95f - k * 0.1f, sh, brick, 14);
+                Prims.Cylinder(holder, "BandLow", p + Vector3.up * (sh - 1.5f), 1.0f - k * 0.1f, 0.4f, White, false, 14);
+                Prims.Cylinder(holder, "BandTop", p + Vector3.up * (sh - 0.5f), 1.0f - k * 0.1f, 0.4f, White, false, 14);
+                Prims.Cylinder(holder, "Rim", p + Vector3.up * (sh + 0.06f), 1.06f - k * 0.1f, 0.12f, MetalDark, false, 14);
+            }
+            return h + 0.3f;
         }
 
         /// <summary>Extra life on some flat roofs (terrace, planted beds, billboard, dish), east of the water tank.</summary>

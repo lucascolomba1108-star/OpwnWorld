@@ -78,7 +78,8 @@
    "minutes": 60,
    "places": [
     "sofa",
-    "bench"
+    "bench",
+    "gazebo"
    ],
    "routine": true,
    "restful": true,
@@ -140,7 +141,8 @@
    "places": [
     "sofa",
     "bookshelf",
-    "bench"
+    "bench",
+    "gazebo"
    ],
    "routine": true,
    "needs": {
@@ -184,7 +186,9 @@
    "minutes": 120,
    "places": [
     "bench",
-    "fountain"
+    "fountain",
+    "fountain_grand",
+    "gazebo"
    ],
    "minAge": 13,
    "routine": true,
@@ -458,7 +462,8 @@
    "minutes": 60,
    "places": [
     "sofa",
-    "bench"
+    "bench",
+    "gazebo"
    ],
    "minAge": 8,
    "routine": true,

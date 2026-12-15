@@ -1626,15 +1626,11 @@
    "name": "Fábrica",
    "jobs": [
     {
-     "profession": "auxiliar_limpeza",
-     "slots": 1
+     "profession": "operario",
+     "slots": 4
     },
     {
-     "profession": "assistente_administrativo",
-     "slots": 1
-    },
-    {
-     "profession": "eletricista",
+     "profession": "almoxarife",
      "slots": 1
     },
     {
@@ -1642,7 +1638,15 @@
      "slots": 1
     },
     {
+     "profession": "assistente_administrativo",
+     "slots": 1
+    },
+    {
      "profession": "seguranca",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
      "slots": 1
     }
    ],
@@ -1659,8 +1663,12 @@
    "name": "Armazém",
    "jobs": [
     {
+     "profession": "almoxarife",
+     "slots": 2
+    },
+    {
      "profession": "repositor",
-     "slots": 3
+     "slots": 2
     },
     {
      "profession": "motorista",
@@ -6911,8 +6919,8 @@
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 150,
-   "comfort": 0.22
+   "rent": 176,
+   "comfort": 0.28
   },
   {
    "id": "g_arredores_casa_9",
@@ -6920,18 +6928,18 @@
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 149,
-   "comfort": 0.22,
+   "rent": 176,
+   "comfort": 0.28,
    "rentable": true
   },
   {
    "id": "g_arredores_casa_10",
-   "name": "Casa, Estrada do Campo 30",
+   "name": "Casa, Rua da Estação 30",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 163,
-   "comfort": 0.25
+   "rent": 155,
+   "comfort": 0.23
   },
   {
    "id": "g_arredores_casa_11",
@@ -6939,8 +6947,8 @@
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 166,
-   "comfort": 0.26
+   "rent": 143,
+   "comfort": 0.21
   },
   {
    "id": "g_arredores_casa_12",
@@ -6948,8 +6956,8 @@
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 171,
-   "comfort": 0.27,
+   "rent": 151,
+   "comfort": 0.22,
    "rentable": true
   },
   {
@@ -6958,17 +6966,17 @@
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 163,
-   "comfort": 0.25
+   "rent": 143,
+   "comfort": 0.21
   },
   {
    "id": "g_arredores_casa_14",
-   "name": "Casa, Rua da Estação 38",
+   "name": "Casa, Estrada do Campo 38",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 144,
-   "comfort": 0.21
+   "rent": 155,
+   "comfort": 0.23
   },
   {
    "id": "g_arredores_casa_15",
@@ -7019,16 +7027,16 @@
   },
   {
    "id": "g_arredores_casa_20",
-   "name": "Casa, Rua da Estação 50",
+   "name": "Casa, Estrada do Campo 50",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 145,
-   "comfort": 0.21
+   "rent": 174,
+   "comfort": 0.28
   },
   {
    "id": "g_arredores_casa_21",
-   "name": "Casa para alugar, Rua da Estação 52",
+   "name": "Casa para alugar, Estrada do Campo 52",
    "type": "home",
    "district": "arredores",
    "generated": true,
@@ -7038,31 +7046,40 @@
   },
   {
    "id": "g_arredores_casa_22",
-   "name": "Casa, Estrada do Campo 54",
+   "name": "Casa, Rua da Estação 54",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 156,
-   "comfort": 0.24
+   "rent": 144,
+   "comfort": 0.21
   },
   {
    "id": "g_arredores_casa_23",
-   "name": "Casa, Estrada do Campo 56",
+   "name": "Casa, Rua da Estação 56",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 164,
-   "comfort": 0.25
+   "rent": 144,
+   "comfort": 0.21
   },
   {
    "id": "g_arredores_casa_24",
-   "name": "Casa para alugar, Estrada do Campo 58",
+   "name": "Casa para alugar, Rua da Estação 58",
    "type": "home",
    "district": "arredores",
    "generated": true,
-   "rent": 143,
-   "comfort": 0.21,
+   "rent": 150,
+   "comfort": 0.22,
    "rentable": true
+  },
+  {
+   "id": "g_arredores_casa_25",
+   "name": "Casa, Estrada do Campo 60",
+   "type": "home",
+   "district": "arredores",
+   "generated": true,
+   "rent": 167,
+   "comfort": 0.26
   }
  ]
 }

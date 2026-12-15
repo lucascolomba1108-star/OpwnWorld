@@ -281,6 +281,10 @@ namespace OpwnWorld.Game
                 case "sidewalk": return Theme.Hex("#E4E0DA");
                 case "plaza": return Theme.Hex("#EAD9B8");
                 case "parking": return Theme.Hex("#C9CED4");
+                case "runway": return Theme.Hex("#8E96A0");
+                case "taxiway": return Theme.Hex("#A9B0B8");
+                case "apron": return Theme.Hex("#D2D5D8");
+                case "airfield": return Theme.Hex("#A9D39B");
                 case "dirt": return Theme.Hex("#D8C3A0");
                 case "yard": return Theme.Hex("#A9D39B");
                 case "lawn": return Theme.Hex("#9ED08C");

@@ -1,0 +1,312 @@
+{
+ "standards": [
+  {
+   "id": "popular",
+   "name": "Popular",
+   "suffix": "Dia a Dia",
+   "cost": 0.7,
+   "price": 0.75,
+   "demand": 1.5,
+   "quality": 0.35,
+   "work": 0.8,
+   "minUpgrade": 0
+  },
+  {
+   "id": "padrao",
+   "name": "Padrão",
+   "suffix": "",
+   "cost": 1.0,
+   "price": 1.0,
+   "demand": 1.0,
+   "quality": 0.55,
+   "work": 1.0,
+   "minUpgrade": 0
+  },
+  {
+   "id": "premium",
+   "name": "Premium",
+   "suffix": "Reserva",
+   "cost": 1.5,
+   "price": 1.9,
+   "demand": 0.45,
+   "quality": 0.8,
+   "work": 1.4,
+   "minUpgrade": 1
+  }
+ ],
+ "lines": [
+  {
+   "id": "alimentos",
+   "name": "Alimentos",
+   "kinds": [
+    {
+     "id": "biscoitos",
+     "name": "Biscoitos",
+     "price": 3,
+     "cost": 1.35,
+     "work": 0.067,
+     "demand": 1133
+    },
+    {
+     "id": "cereal",
+     "name": "Cereal matinal",
+     "price": 5,
+     "cost": 2.25,
+     "work": 0.111,
+     "demand": 680
+    },
+    {
+     "id": "massas",
+     "name": "Massas",
+     "price": 2.5,
+     "cost": 1.12,
+     "work": 0.056,
+     "demand": 1360
+    },
+    {
+     "id": "refeicao",
+     "name": "Refeição pronta",
+     "price": 9,
+     "cost": 4.05,
+     "work": 0.2,
+     "demand": 378
+    }
+   ]
+  },
+  {
+   "id": "moveis",
+   "name": "Móveis",
+   "kinds": [
+    {
+     "id": "cadeira",
+     "name": "Cadeira",
+     "price": 60,
+     "cost": 27.0,
+     "work": 1.333,
+     "demand": 57
+    },
+    {
+     "id": "mesa",
+     "name": "Mesa de jantar",
+     "price": 240,
+     "cost": 108.0,
+     "work": 5.333,
+     "demand": 14
+    },
+    {
+     "id": "sofa",
+     "name": "Sofá",
+     "price": 420,
+     "cost": 189.0,
+     "work": 9.333,
+     "demand": 8
+    },
+    {
+     "id": "guarda_roupa",
+     "name": "Guarda-roupa",
+     "price": 380,
+     "cost": 171.0,
+     "work": 8.444,
+     "demand": 9
+    }
+   ]
+  },
+  {
+   "id": "eletronicos",
+   "name": "Eletrônicos",
+   "kinds": [
+    {
+     "id": "fone",
+     "name": "Fone de ouvido",
+     "price": 45,
+     "cost": 20.25,
+     "work": 1.0,
+     "demand": 76
+    },
+    {
+     "id": "celular",
+     "name": "Celular",
+     "price": 520,
+     "cost": 234.0,
+     "work": 11.556,
+     "demand": 7
+    },
+    {
+     "id": "tv",
+     "name": "Televisão",
+     "price": 780,
+     "cost": 351.0,
+     "work": 17.333,
+     "demand": 4
+    },
+    {
+     "id": "notebook",
+     "name": "Notebook",
+     "price": 1100,
+     "cost": 495.0,
+     "work": 24.444,
+     "demand": 3
+    }
+   ]
+  },
+  {
+   "id": "roupas",
+   "name": "Roupas",
+   "kinds": [
+    {
+     "id": "camiseta",
+     "name": "Camiseta",
+     "price": 18,
+     "cost": 8.1,
+     "work": 0.4,
+     "demand": 189
+    },
+    {
+     "id": "jeans",
+     "name": "Calça jeans",
+     "price": 48,
+     "cost": 21.6,
+     "work": 1.067,
+     "demand": 71
+    },
+    {
+     "id": "tenis",
+     "name": "Tênis",
+     "price": 85,
+     "cost": 38.25,
+     "work": 1.889,
+     "demand": 40
+    },
+    {
+     "id": "casaco",
+     "name": "Casaco",
+     "price": 120,
+     "cost": 54.0,
+     "work": 2.667,
+     "demand": 28
+    }
+   ]
+  },
+  {
+   "id": "bebidas",
+   "name": "Bebidas",
+   "kinds": [
+    {
+     "id": "agua",
+     "name": "Água mineral",
+     "price": 1.5,
+     "cost": 0.68,
+     "work": 0.033,
+     "demand": 2267
+    },
+    {
+     "id": "suco",
+     "name": "Suco",
+     "price": 3.5,
+     "cost": 1.57,
+     "work": 0.078,
+     "demand": 971
+    },
+    {
+     "id": "refrigerante",
+     "name": "Refrigerante",
+     "price": 2.8,
+     "cost": 1.26,
+     "work": 0.062,
+     "demand": 1214
+    },
+    {
+     "id": "energetico",
+     "name": "Energético",
+     "price": 6,
+     "cost": 2.7,
+     "work": 0.133,
+     "demand": 567
+    }
+   ]
+  },
+  {
+   "id": "utilidades",
+   "name": "Utilidades domésticas",
+   "kinds": [
+    {
+     "id": "utensilios",
+     "name": "Utensílios de cozinha",
+     "price": 22,
+     "cost": 9.9,
+     "work": 0.489,
+     "demand": 155
+    },
+    {
+     "id": "brinquedos",
+     "name": "Brinquedos",
+     "price": 30,
+     "cost": 13.5,
+     "work": 0.667,
+     "demand": 113
+    },
+    {
+     "id": "limpeza",
+     "name": "Produtos de limpeza",
+     "price": 6,
+     "cost": 2.7,
+     "work": 0.133,
+     "demand": 567
+    }
+   ]
+  }
+ ],
+ "factories": [
+  {
+   "place": "fabrica_alimentos",
+   "line": "alimentos",
+   "brand": "Golden Grain",
+   "starts": [
+    "biscoitos",
+    "massas"
+   ]
+  },
+  {
+   "place": "fabrica_moveis",
+   "line": "moveis",
+   "brand": "Oakline",
+   "starts": [
+    "cadeira",
+    "mesa"
+   ]
+  },
+  {
+   "place": "fabrica_eletronicos",
+   "line": "eletronicos",
+   "brand": "Voltic",
+   "starts": [
+    "fone",
+    "tv"
+   ]
+  },
+  {
+   "place": "fabrica_roupas",
+   "line": "roupas",
+   "brand": "Loomworks",
+   "starts": [
+    "camiseta",
+    "jeans"
+   ]
+  },
+  {
+   "place": "fabrica_bebidas",
+   "line": "bebidas",
+   "brand": "Clearspring",
+   "starts": [
+    "agua",
+    "suco"
+   ]
+  }
+ ],
+ "defaultLine": "utilidades",
+ "supplier": "armazem",
+ "hoursPerWorker": 40,
+ "maxProducts": 4,
+ "developWeeksOfSales": 1.5,
+ "developDays": 5
+}

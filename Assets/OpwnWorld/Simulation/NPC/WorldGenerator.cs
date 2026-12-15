@@ -20,6 +20,7 @@ namespace OpwnWorld.Sim
                 var type = content.placeTypes[place.type];
                 if (type.jobs.Count > 0 || type.sells.Count > 0 || type.externalRevenue > 0 || type.publicFunded) sim.business.Create(place, type);
             }
+            foreach (var b in st.businesses) sim.business.SeedProducts(b);
 
             long today = sim.Today;
             int npcIndex = 0;

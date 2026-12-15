@@ -33,7 +33,7 @@ def trees(dist, x0, z0, x1, z1, step=4, kinds=("tree",), chance=0.75, seed=1):
             px = x + int(h01(x, z, seed + 1) * (step - 1))
             pz = z + int(h01(x, z, seed + 2) * (step - 1))
             if not (0 <= px < dist.w and 0 <= pz < dist.d): continue
-            if zone_at(dist, px, pz) not in (None, "yard", "lawn"): continue
+            if zone_at(dist, px, pz) not in (None, "yard", "lawn", "dirt"): continue
             if not cell_free(dist, px, pz): continue
             kind = kinds[int(h01(px, pz, seed + 3) * len(kinds)) % len(kinds)]
             dist.prop(kind, px + 0.5, pz + 0.5, rot=0, solid=kind not in ("flower",))

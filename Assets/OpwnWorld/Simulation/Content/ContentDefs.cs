@@ -293,7 +293,7 @@ namespace OpwnWorld.Sim
         public string style = "";
         public List<UnitDef> units = new List<UnitDef>();
         public string wall = "#F2E3C6", roof = "#C8553D", floor = "#D9C3A5", trim = "#FFFFFF";
-        public string roofType = "gable";      // gable | flat
+        public string roofType = "gable";      // gable | flat | vault | sawtooth
         public string sign = "";
         public DoorDef door = new DoorDef();
         public List<ObjectDef> objects = new List<ObjectDef>();
@@ -311,6 +311,8 @@ namespace OpwnWorld.Sim
         public float x, z;
         public float rot;
         public bool solid = true;
+        public float radius;                   // a solid prop wider than one cell blocks every cell within this distance (along Z)
+        public float radiusX;                  // ... and this far along X when its footprint is an oval (0: same as radius)
     }
 
     public class AreaDef
@@ -356,5 +358,47 @@ namespace OpwnWorld.Sim
 
         /// <summary>District where a new life begins.</summary>
         public WorldLayoutDef Start => District(startDistrict) ?? (districts.Count > 0 ? districts[0] : null);
+    }
+    // ------------------------------------------------------------------ products.json
+
+    /// <summary>A kind of product a factory line can make. Money at price index 1; work in labour hours per unit.</summary>
+    public class ProductKindDef
+    {
+        public string id, name;
+        public float price, cost, work;
+        public float demand;                   // units a week the market takes at the standard grade and the suggested price
+    }
+
+    public class ProductLineDef
+    {
+        public string id, name;
+        public List<ProductKindDef> kinds = new List<ProductKindDef>();
+    }
+
+    /// <summary>Grade of a product: cheap and plentiful, regular, or premium.</summary>
+    public class ProductStandardDef
+    {
+        public string id, name, suffix = "";
+        public float cost = 1f, price = 1f, demand = 1f, quality = 0.5f, work = 1f;
+        public int minUpgrade;                 // renovations the factory needs before it can make this grade
+    }
+
+    public class FactoryDef
+    {
+        public string place, line, brand;
+        public List<string> starts = new List<string>();   // kinds already in production when the game begins
+    }
+
+    public class ProductFile
+    {
+        public List<ProductStandardDef> standards = new List<ProductStandardDef>();
+        public List<ProductLineDef> lines = new List<ProductLineDef>();
+        public List<FactoryDef> factories = new List<FactoryDef>();
+        public string defaultLine = "";
+        public string supplier = "";           // place whose business sells the raw materials
+        public float hoursPerWorker = 40;
+        public int maxProducts = 4;
+        public float developWeeksOfSales = 1.5f;
+        public int developDays = 5;
     }
 }

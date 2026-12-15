@@ -72,7 +72,7 @@ namespace OpwnWorld.Sim
             { "bed", "Cama" }, { "fridge", "Geladeira" }, { "table", "Mesa" }, { "shower", "Chuveiro" }, { "sofa", "Sofá" },
             { "desk", "Escrivaninha" }, { "stove", "Fogão" }, { "shelf", "Prateleira" }, { "checkout", "Caixa" }, { "counter", "Balcão" },
             { "board", "Quadro" }, { "bookshelf", "Biblioteca" }, { "playground", "Parquinho" }, { "bench", "Banco da praça" },
-            { "fountain", "Chafariz" }, { "busstop", "Ponto de ônibus" }
+            { "fountain", "Chafariz" }, { "fountain_grand", "Chafariz" }, { "gazebo", "Coreto" }, { "busstop", "Ponto de ônibus" }
         };
     }
 
@@ -258,6 +258,19 @@ namespace OpwnWorld.Sim
                 });
             if (owner)
                 into.Add(InteractionOption.Disabled("Resultado da última semana", "Receita " + GameCalendar.MoneyShort(biz.lastRevenue) + " · lucro " + GameCalendar.MoneyShort(biz.lastProfit)));
+
+            if (sim.business.IsFactory(biz) && t.kind == TargetKind.Place)
+                into.Add(new InteractionOption
+                {
+                    id = "products", label = "Produtos fabricados aqui", detail = owner ? "Crie produtos e mude preços no app Empresas" : sim.business.ActiveProducts(biz).Count + " no catálogo",
+                    children = () =>
+                    {
+                        var list = new List<InteractionOption>();
+                        foreach (var row in sim.business.Catalogue(biz)) list.Add(InteractionOption.Disabled(row[0], row[1]));
+                        if (list.Count == 0) list.Add(InteractionOption.Disabled("Nada em produção", "A fábrica só atende encomendas"));
+                        return list;
+                    }
+                });
 
             var openings = sim.career.GetOpenings(p, t.placeId);
             if (openings.Count > 0)

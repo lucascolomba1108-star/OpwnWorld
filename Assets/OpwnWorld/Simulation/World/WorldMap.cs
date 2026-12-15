@@ -142,7 +142,18 @@ namespace OpwnWorld.Sim
                 Mark(b.x, b.z, b.w, b.d, b.placeId);
             }
             foreach (var p in layout.props)
-                if (p.solid) grid.SetCost((int)Math.Floor(p.x), (int)Math.Floor(p.z), 0);
+            {
+                if (!p.solid) continue;
+                int px = (int)Math.Floor(p.x), pz = (int)Math.Floor(p.z);
+                float rz = p.radius, rx = p.radiusX > 0f ? p.radiusX : p.radius;
+                int reachX = (int)Math.Ceiling(rx), reachZ = (int)Math.Ceiling(rz);
+                for (int dz = -reachZ; dz <= reachZ; dz++)
+                    for (int dx = -reachX; dx <= reachX; dx++)
+                    {
+                        float cx = px + dx + 0.5f - p.x, cz = pz + dz + 0.5f - p.z;
+                        if ((dx == 0 && dz == 0) || (rz > 0f && cx * cx / (rx * rx) + cz * cz / (rz * rz) <= 1f)) grid.SetCost(px + dx, pz + dz, 0);
+                    }
+            }
             foreach (var b in layout.buildings)
                 foreach (var wl in b.walls) grid.Fill(b.x + wl.x, b.z + wl.z, wl.w, wl.d, 0);
             foreach (var b in layout.buildings)
@@ -165,6 +176,7 @@ namespace OpwnWorld.Sim
                 case "road": case "parking": return CostRoad;
                 case "sidewalk": case "plaza": case "crosswalk": case "path": return CostSidewalk;
                 case "water": case "pool": return 0;
+                case "airfield": case "runway": case "taxiway": case "apron": return 0;   // airside: nobody walks out onto the field
                 default: return CostDefault;
             }
         }

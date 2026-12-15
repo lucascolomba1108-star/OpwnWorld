@@ -56,6 +56,7 @@ namespace OpwnWorld.Sim
                 rev = Math.Round(rev);
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;
+                SellProducts(b, day);
             }
         }
 
@@ -67,7 +68,7 @@ namespace OpwnWorld.Sim
                 var type = sim.content.TypeOf(b.placeId);
                 if (type == null) continue;
                 var acc = sim.GetAccount(b.accountId);
-                double supplies = type.publicFunded ? 0 : Math.Round(b.weekRevenue * type.supplyRatio);
+                double supplies = type.publicFunded ? 0 : Math.Round(Math.Max(0, b.weekRevenue - b.weekProductRevenue) * type.supplyRatio);   // products pay for their own materials
                 supplies = sim.economy.TransferUpTo(b.accountId, Eco.worldAccountId, supplies, "Fornecedores");
                 b.weekCosts += supplies;
                 PayMarketing(b);
@@ -96,6 +97,8 @@ namespace OpwnWorld.Sim
                 b.lastCosts = b.weekCosts;
                 b.lastProfit = profit;
                 b.trailingProfit = b.trailingProfit == 0 ? profit : b.trailingProfit * 0.8 + profit * 0.2;
+                b.lastProductRevenue = b.weekProductRevenue;
+                b.weekProductRevenue = 0;
                 b.weekRevenue = 0;
                 b.weekCosts = 0;
                 if (Managed(b)) TeamWeek(b);

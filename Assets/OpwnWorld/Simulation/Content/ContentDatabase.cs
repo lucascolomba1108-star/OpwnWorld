@@ -45,6 +45,18 @@ namespace OpwnWorld.Sim
         public readonly Dictionary<string, FurnitureDef> furniture = new Dictionary<string, FurnitureDef>();
         public readonly List<FurnitureDef> furnitureList = new List<FurnitureDef>();
 
+        /// <summary>What factories can make (products.json).</summary>
+        public ProductFile products = new ProductFile();
+
+        public ProductLineDef ProductLine(string id) { foreach (var l in products.lines) if (l.id == id) return l; return null; }
+        public ProductStandardDef ProductStandard(string id) { foreach (var s in products.standards) if (s.id == id) return s; return null; }
+        public ProductKindDef ProductKind(string lineId, string kindId)
+        {
+            var line = ProductLine(lineId);
+            if (line != null) foreach (var k in line.kinds) if (k.id == kindId) return k;
+            return null;
+        }
+
         /// <param name="loader">Returns the JSON text for a content file name (without extension).</param>
         public static ContentDatabase Load(Func<string, string> loader)
         {
@@ -68,6 +80,7 @@ namespace OpwnWorld.Sim
             foreach (var e in Json.Deserialize<StreetEventFile>(loader("street")).events) { db.events[e.id] = e; db.streetEvents.Add(e); }
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
+            db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.Validate();
             return db;
         }
@@ -84,6 +97,18 @@ namespace OpwnWorld.Sim
         /// <summary>Fails fast on broken cross references so content mistakes surface at load time, not mid-game.</summary>
         void Validate()
         {
+            if (products.lines.Count > 0)
+            {
+                if (ProductLine(products.defaultLine) == null) throw new FormatException("products.json: unknown default line '" + products.defaultLine + "'");
+                if (products.supplier != "" && !places.ContainsKey(products.supplier)) throw new FormatException("products.json: unknown supplier place '" + products.supplier + "'");
+                foreach (var f in products.factories)
+                {
+                    if (!places.ContainsKey(f.place)) throw new FormatException("products.json: unknown factory place '" + f.place + "'");
+                    if (ProductLine(f.line) == null) throw new FormatException("products.json: factory '" + f.place + "' has unknown line '" + f.line + "'");
+                    foreach (var k in f.starts)
+                        if (ProductKind(f.line, k) == null) throw new FormatException("products.json: factory '" + f.place + "' starts with unknown product '" + k + "'");
+                }
+            }
             foreach (var p in placeList)
                 if (!placeTypes.ContainsKey(p.type)) throw new FormatException("Place '" + p.id + "' has unknown type '" + p.type + "'");
             foreach (var t in placeTypes.Values)

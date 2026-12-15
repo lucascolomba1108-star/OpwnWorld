@@ -538,8 +538,10 @@ class District:
         if pid not in places: raise SystemExit("unknown place " + pid)
         self.areas.append({"placeId": pid, "x": x, "z": z, "w": w, "d": d})
 
-    def prop(self, type, x, z, rot=0, solid=True, id="", placeId=""):
+    def prop(self, type, x, z, rot=0, solid=True, id="", placeId="", radius=0, radiusX=0):
         p = {"type": type, "x": x, "z": z, "rot": rot, "solid": solid}
+        if radius: p["radius"] = radius
+        if radiusX: p["radiusX"] = radiusX
         if id: p["id"] = id
         if placeId: p["placeId"] = placeId
         self.props.append(p)
@@ -588,7 +590,7 @@ class District:
                 "buildings": self.buildings, "areas": self.areas, "props": self.props, "spawnX": self.spawn[0], "spawnZ": self.spawn[1]}
 
 # ------------------------------------------------------------------ validation (mirrors WorldMap)
-BLOCKING = {"water", "pool"}
+BLOCKING = {"water", "pool", "airfield", "runway", "taxiway", "apron"}
 
 def validate(dj):
     W, D = dj["width"], dj["depth"]
@@ -621,7 +623,14 @@ def validate(dj):
                 for j in range(o["z"], o["z"] + o["d"]):
                     cost[b["x"] + i][b["z"] + j] = 0
     for p in dj["props"]:
-        if p["solid"]: cost[int(math.floor(p["x"]))][int(math.floor(p["z"]))] = 0
+        if p["solid"]:
+            px, pz = int(math.floor(p["x"])), int(math.floor(p["z"]))
+            cost[px][pz] = 0
+            rz = p.get("radius", 0); rx = p.get("radiusX", 0) or rz
+            if rz:      # wide props (a fountain's basin, a pond) block an oval of cells, as WorldMap does
+                for i in range(px - int(math.ceil(rx)), px + int(math.ceil(rx)) + 1):
+                    for j in range(pz - int(math.ceil(rz)), pz + int(math.ceil(rz)) + 1):
+                        if 0 <= i < len(cost) and 0 <= j < len(cost[0]) and ((i + 0.5 - p["x"]) / rx) ** 2 + ((j + 0.5 - p["z"]) / rz) ** 2 <= 1: cost[i][j] = 0
         assert (int(p["x"]), int(p["z"])) not in owner, (dj["id"], "prop inside", owner.get((int(p["x"]), int(p["z"]))), p)
     for b in dj["buildings"]:
         s, off, dw = b["door"]["side"], b["door"]["offset"], b["door"]["width"]

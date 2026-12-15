@@ -3600,6 +3600,148 @@
     }
    ],
    "incomeModel": "clients"
+  },
+  {
+   "id": "operario",
+   "name": "Operário",
+   "employerType": "factory",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 16,
+   "mainSkill": "producao",
+   "weights": {
+    "discipline": 1.2,
+    "fitness": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 36,
+   "levels": [
+    {
+     "title": "Auxiliar de produção",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Operador de máquinas",
+     "salary": 500,
+     "minExperience": 12,
+     "minSkill": 20
+    },
+    {
+     "title": "Operador especializado",
+     "salary": 650,
+     "minExperience": 30,
+     "minSkill": 38,
+     "branches": [
+      "qualidade"
+     ]
+    },
+    {
+     "title": "Líder de linha",
+     "salary": 900,
+     "minExperience": 60,
+     "minSkill": 52,
+     "managerial": true
+    },
+    {
+     "title": "Supervisor de produção",
+     "salary": 1300,
+     "minExperience": 96,
+     "minSkill": 64,
+     "managerial": true
+    },
+    {
+     "title": "Inspetor de qualidade",
+     "salary": 800,
+     "minExperience": 48,
+     "minSkill": 50,
+     "track": "qualidade"
+    },
+    {
+     "title": "Coordenador de qualidade",
+     "salary": 1150,
+     "minExperience": 84,
+     "minSkill": 64,
+     "track": "qualidade"
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "mecanico": 0.3,
+    "repositor": 0.3,
+    "pedreiro": 0.2
+   },
+   "workStart": 6,
+   "workEnd": 14,
+   "shifts": [
+    {
+     "id": "tarde",
+     "name": "Turno da tarde",
+     "start": 14,
+     "end": 22,
+     "pay": 1.1
+    }
+   ]
+  },
+  {
+   "id": "almoxarife",
+   "name": "Almoxarife",
+   "employerType": "warehouse",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 16,
+   "mainSkill": "organizacao",
+   "weights": {
+    "discipline": 1.2,
+    "intelligence": 0.6
+   },
+   "selfEmployed": false,
+   "difficulty": 38,
+   "levels": [
+    {
+     "title": "Auxiliar de almoxarifado",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Almoxarife",
+     "salary": 520,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Conferente de cargas",
+     "salary": 680,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Encarregado de expedição",
+     "salary": 900,
+     "minExperience": 60,
+     "minSkill": 52,
+     "managerial": true
+    },
+    {
+     "title": "Gerente de logística",
+     "salary": 1350,
+     "minExperience": 96,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "repositor": 0.5,
+    "assistente_administrativo": 0.3,
+    "operario": 0.3
+   },
+   "workStart": 7,
+   "workEnd": 16
   }
  ],
  "skills": {
@@ -3628,7 +3770,8 @@
   "suporte": "Suporte técnico",
   "design": "Design e imagem",
   "musica": "Música",
-  "redacao": "Redação"
+  "redacao": "Redação",
+  "producao": "Produção industrial"
  },
  "areas": {
   "comercio": "Comércio e vendas",

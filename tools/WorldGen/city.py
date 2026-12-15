@@ -5,7 +5,7 @@ The hand-made neighbourhoods (districts.py) are set side by side on one canvas a
 are extended until they meet the avenues. The land left between them is filled with rows of houses and shops, and
 three new areas are laid out procedurally: the industrial zone, the gang neighbourhood and the outskirts (bus
 terminal, prison, airport). Places created here are written to places.json flagged "generated"."""
-import json, sys, collections
+import json, sys, collections, math
 import districts as DS
 from districts import *
 
@@ -14,7 +14,7 @@ A = 10                      # corridor between neighbourhoods: 2 sidewalk + 6 av
 CW, CD = 200, 170           # size of a neighbourhood
 COLS = (A, A + CW + A, A + 2 * (CW + A))
 ROWS = (A, A + CD + A, A + 2 * (CD + A), A + 3 * (CD + A))      # the last row is the outskirts
-OUT_D = 70
+OUT_D = 96
 W, D = COLS[2] + CW + A, ROWS[3] + OUT_D + A
 
 GEN = []                    # places created by this run
@@ -213,7 +213,7 @@ def shop_item(sector, ptype):
         tall = sector == "comercial"
         kw.update(style="office" if ptype in OFFICE else "", floors=(3 + n % 7) if tall and ptype in OFFICE else (2 + n % 2) if ptype in OFFICE else 1)
         if ptype == "hotel": kw.update(style="tower" if tall else "apartment", floors=8 + n % 6 if tall else 4)
-    if ptype in ("factory", "warehouse"): kw.update(height=5.0, style="office")
+    if ptype in ("factory", "warehouse"): kw.update(height=5.0, style="office", roofType="sawtooth" if ptype == "factory" else "vault")
     if ptype in ("supermarket", "garage", "factory", "warehouse", "hotel", "bank", "clinic", "nightclub", "fire_station"): return Q(pid, w, d, dw=2, **kw)
     return Q(pid, w, d, **kw)
 
@@ -371,8 +371,40 @@ def Q(pid, w, d, **kw):
     item["kw"] = kw
     return item
 
-def greenery(city, x0, z0, x1, z1, seed, kinds=("tree", "bush", "tree", "flower"), chance=0.5, step=5):
-    trees(city, x0, z0, x1, z1, step=step, kinds=kinds, chance=chance, seed=seed)
+def greenery(city, x0, z0, x1, z1, seed, kinds=("tree", "bush", "tree", "flower", "tree", "bush"), chance=0.5, step=4):
+    trees(city, x0, z0, x1, z1, step=step, kinds=kinds, chance=min(0.9, chance + 0.12), seed=seed)
+
+def street_trees(city, sectors, step=14):
+    """Trees in the pavement, between the lamps. Run-down and factory streets get few."""
+    roads = road_cells(city)
+    taken = set()
+    for b in city.buildings:
+        for i in range(b["x"] - 1, b["x"] + b["w"] + 1):
+            for j in range(b["z"] - 1, b["z"] + b["d"] + 1): taken.add((i, j))
+    for a in city.areas:
+        for i in range(a["x"], a["x"] + a["w"]):
+            for j in range(a["z"], a["z"] + a["d"]): taken.add((i, j))
+    for p in city.props:
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1): taken.add((int(p["x"]) + di, int(p["z"]) + dj))
+    share = {"gangue": 0.15, "industrial": 0.3, "comercial": 0.6, "pobre": 0.55}
+    def sector_at(i, j):
+        for sc in sectors:
+            if sc["id"] != "arredores" and sc["x"] <= i < sc["x"] + sc["w"] and sc["z"] <= j < sc["z"] + sc["d"]: return sc["id"]
+        return "arredores"
+    kinds = {"nobre": "tree_ornamental", "colina": "tree_pine", "lago": "tree_palm", "velha": "tree_shade", "medio": "tree_ipe", "comercial": "tree_ornamental"}
+    for (i, j) in sorted(city.walks):
+        if (i, j) in roads or (i, j) in taken: continue
+        along_x = i % step == 10 and (i, j - 1) in roads
+        along_z = j % step == 10 and (i - 1, j) in roads
+        if not (along_x or along_z): continue
+        # keep a walking lane: the pavement must continue behind the tree
+        if along_x and (i, j + 1) not in city.walks: continue
+        if along_z and (i + 1, j) not in city.walks: continue
+        sid = sector_at(i, j)
+        if h01(i, j, 977) > share.get(sid, 0.75): continue
+        city.prop(kinds.get(sid, "tree"), i + 0.5, j + 0.5)
+        taken.add((i, j))
 
 def street_lamps(city, step=14):
     """Lamps along the kerbs, at regular steps."""
@@ -432,21 +464,139 @@ def take(city, x0, z0, x1, z1, w, d, pick=0):
     x, z, rw, rd = fits[pick % len(fits)]
     return x, z
 
+# How much room each thing in a park takes (metres around its centre; a pair is an oval, X then Z).
+ROOM = {"fountain_grand": 5.5, "fountain": 1.7, "playground": 2.7, "gazebo": 3.0, "pond": (6.0, 4.2), "picnic_table": 1.3, "rose_bed": 1.35,
+        "bush_big": 1.0, "bench": 0.8, "sculpture": 1.0, "hoop": 1.5, "goal": 1.8}
+AVENUE_TREES = ("tree_ipe", "tree_flamboyant", "tree_shade", "tree_ornamental", "tree_mango")
+
+HAND_PARKS = ("parque_mg", "jardim_mg", "parque_centro", "parque_gh", "jardins_gh", "parque_rv")
+
+def room_of(kind, other=""):
+    # trees keep their distance from each other; anything else only has to clear the trunk
+    if kind.startswith("tree"): return (1.35, 1.35) if other.startswith("tree") else (0.5, 0.5)
+    r = ROOM.get(kind, 0.55)
+    return r if isinstance(r, tuple) else (r, r)
+
+def roomy(city, px, pz, kind):
+    """True when a thing of this kind fits at (px, pz) without touching what is already there."""
+    for p in city.props:
+        if abs(p["x"] - px) > 14 or abs(p["z"] - pz) > 14: continue
+        rx, rz = room_of(kind, p["type"])
+        ox, oz = room_of(p["type"], kind)
+        dx, dz = (p["x"] - px) / (rx + ox), (p["z"] - pz) / (rz + oz)
+        if dx * dx + dz * dz < 1: return False
+    return True
+
+def on_grass(city, px, pz, margin=0):
+    """The cell is lawn, and so is everything within the margin (keeps plants off the paths and out of the water)."""
+    for dx in range(-margin, margin + 1):
+        for dz in range(-margin, margin + 1):
+            if zone_at(city, int(px) + dx, int(pz) + dz) not in ("lawn", "yard"): return False
+    return True
+
+def plant(city, kind, px, pz, margin=0, x0=None, z0=None, x1=None, z1=None, **kw):
+    if x0 is not None and not (x0 + 0.4 <= px <= x1 - 0.4 and z0 + 0.4 <= pz <= z1 - 0.4): return False
+    if not on_grass(city, px, pz, margin) or not roomy(city, px, pz, kind): return False
+    city.prop(kind, px, pz, **kw)
+    return True
+
 def park(city, sector, pid, name, region, w, d, pick=0, lake=False, playground=True, seed=1):
+    """A park laid out around a fountain: two gravel walks crossing at its round court, lined with trees, benches and
+    lamps; rose beds; a playground, a bandstand, a picnic lawn and (in the best ones) a pond; hedges all around and
+    the rest of the lawn planted thick."""
     spot = take(city, *region, w, d, pick)
     if spot is None: LOG.append(sector + ": no land for " + pid); return
     x, z = spot
     gen_place(pid, name, "park", sector)
     city.area(pid, x, z, w, d)
     city.zone("lawn", x, z, w, d)
-    city.zone("path", x, z + d // 2, w, 1); city.zone("path", x + w // 2, z, 1, d)
-    if lake: city.zone("water", x + w // 2 + 3, z + d // 2 + 3, w // 2 - 6, d // 2 - 6)
-    for k, (px, pz, r) in enumerate(((2.5, d // 2 + 1.5, 0), (w - 3.5, d // 2 - 0.5, 180), (w // 2 - 1.5, 2.5, 90), (w // 2 + 1.5, d - 3.5, 270))):
-        city.prop("bench", x + px, z + pz, rot=r, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
-    if playground: city.prop("playground", x + 4.5, z + 4.5, id="playground_" + pid, placeId=pid)
-    city.prop("picnic_table", x + w // 4 + 0.5, z + d - 4.5, id="picnic_" + pid, placeId=pid)
-    city.prop("litter_bin", x + w // 2 + 1.5, z + d // 2 + 1.5)
-    trees(city, x + 1, z + 1, x + w - 1, z + d - 1, step=4, kinds=("tree", "bush", "flower", "tree"), chance=0.55, seed=seed)
+    big = w >= 28 and d >= 22
+    grand = big
+    pw = 2 if min(w, d) >= 18 else 1
+    cx, cz = x + w // 2, z + d // 2
+    fx, fz = (cx, cz) if pw == 2 else (cx + 0.5, cz + 0.5)          # a 2-wide walk is centred on a cell corner
+    z_lo, z_hi = cz - (pw - 1), cz + 1                               # the rows / columns of lawn beside the walks
+    x_lo, x_hi = cx - (pw - 1), cx + 1
+    city.zone("path", x, z_lo, w, pw); city.zone("path", x_lo, z, pw, d)
+    if big:
+        for (px, pz, a, b) in ((x + 2, z + 2, w - 4, 1), (x + 2, z + d - 3, w - 4, 1), (x + 2, z + 2, 1, d - 4), (x + w - 3, z + 2, 1, d - 4)):
+            city.zone("path", px, pz, a, b)
+    box = dict(x0=x, z0=z, x1=x + w, z1=z + d)
+    R = 5.4 if grand else 1.5
+    pond = lake and w >= 40 and d >= 28
+    if pond:
+        px, pz = x + w - 9.5, z + d - 8.0
+        if plant(city, "pond", px, pz, margin=1, radius=3.5, radiusX=5.1, **box):
+            for k in range(8):
+                a = k * 0.8 + 0.4
+                plant(city, "reeds" if k % 3 else "rock", px + math.cos(a) * 6.2, pz + math.sin(a) * 4.4, solid=False, **box)
+    if grand: city.prop("fountain_grand", fx, fz, id="fountain_" + pid, placeId=pid, radius=2.9)
+    else: city.prop("fountain", fx, fz, id="fountain_" + pid, placeId=pid, radius=1.3)
+
+    # What each quarter of the park is for.
+    if big: qx0, qx1, qz0, qz1 = x + 6.5, x + w - 6.5, z + 6.0, z + d - 6.0
+    else: qx0, qx1, qz0, qz1 = x + 5.5, x + w - 5.5, z + 4.5, z + d - 4.5
+    if playground: plant(city, "playground", qx0, qz0, id="playground_" + pid, placeId=pid, **box)
+    if big: plant(city, "gazebo", qx1, qz0, rot=180, id="gazebo_" + pid, placeId=pid, radius=2.7, **box)
+    else: plant(city, "picnic_table", qx1, qz0, id="picnic2_" + pid, placeId=pid, **box)
+    plant(city, "picnic_table", qx0, qz1, id="picnic_" + pid, placeId=pid, **box)
+    if big: plant(city, "picnic_table", qx0 + 3, qz1 + 1, rot=90, id="picnic3_" + pid, placeId=pid, **box)
+    if big and not pond: plant(city, "sculpture", qx1, qz1, **box)
+
+    q = 5.5 if grand else 3.0
+    for sx in (-1, 1):
+        for sz in (-1, 1): plant(city, "rose_bed", fx + sx * q, fz + sz * q, solid=False, **box)
+
+    # Benches and lamps along the walks, then an avenue of one kind of tree behind them.
+    n = 0
+    for t in range(3, w - 3, 6):
+        px = x + t + 0.5
+        if abs(px - fx) < R + 1.5: continue
+        up = (t // 6) % 2 == 0
+        n += 1
+        plant(city, "bench", px, z_hi + 0.5 if up else z_lo - 0.5, rot=0 if up else 180, id="bench_%s_%d" % (pid, n), placeId=pid, **box)
+        plant(city, "lamp", px + 2, z_lo - 0.5 if up else z_hi + 0.5, solid=False, **box)
+    for t in range(3, d - 3, 6):
+        pz = z + t + 0.5
+        if abs(pz - fz) < R + 1.5: continue
+        right = (t // 6) % 2 == 0
+        n += 1
+        plant(city, "bench", x_hi + 0.5 if right else x_lo - 0.5, pz, rot=90 if right else 270, id="bench_%s_%d" % (pid, n), placeId=pid, **box)
+        plant(city, "lamp", x_lo - 0.5 if right else x_hi + 0.5, pz + 2, solid=False, **box)
+    spec = AVENUE_TREES[seed % len(AVENUE_TREES)]
+    for t in range(2, w - 1, 5):
+        px = x + t + 0.5
+        if abs(px - fx) < R + 2: continue
+        for pz in (z_lo - 2.5, z_hi + 2.5): plant(city, spec, px, pz, **box)
+    for t in range(2, d - 1, 5):
+        pz = z + t + 0.5
+        if abs(pz - fz) < R + 2: continue
+        for px in (x_lo - 2.5, x_hi + 2.5): plant(city, spec, px, pz, **box)
+    park_fill(city, x, z, w, d, seed)
+
+def park_fill(city, x, z, w, d, seed, share=0.62):
+    """Clipped hedges around a park (open wherever a walk or anything else reaches the edge) and the lawn planted
+    thick with trees, big shrubs, flowers and a few boulders, clear of the walks and of everything people use."""
+    box = dict(x0=x, z0=z, x1=x + w, z1=z + d)
+    for i in range(0, w - 1, 2):
+        for hz in (z, z + d - 1):
+            if on_grass(city, x + i, hz) and on_grass(city, x + i + 1, hz): plant(city, "hedge", x + i + 1.0, hz + 0.5, **box)
+    for j in range(1, d - 2, 2):
+        for hx in (x, x + w - 1):
+            if on_grass(city, hx, z + j) and on_grass(city, hx, z + j + 1): plant(city, "hedge", hx + 0.5, z + j + 1.0, rot=90, **box)
+    trees = ("tree", "tree", "tree", "tree_shade", "tree_ipe", "tree_mango", "tree_ornamental")
+    for j in range(z + 1, z + d - 2, 3):
+        for i in range(x + 1, x + w - 2, 3):
+            if h01(i, j, seed) > share + 0.1: continue
+            px, pz = i + int(h01(i, j, seed + 1) * 3) + 0.5, j + int(h01(i, j, seed + 2) * 3) + 0.5
+            plant(city, trees[int(h01(px, pz, seed + 3) * len(trees)) % len(trees)], px, pz, margin=1, **box)
+    under = ("bush_big", "bush_big", "bush_big", "bush", "bush", "flower", "flower", "flower", "rock")
+    for j in range(z + 1, z + d - 2, 2):
+        for i in range(x + 1, x + w - 2, 2):
+            if h01(i, j, seed + 4) > share - 0.12: continue
+            px, pz = i + int(h01(i, j, seed + 5) * 2) + 0.5, j + int(h01(i, j, seed + 6) * 2) + 0.5
+            kind = under[int(h01(px, pz, seed + 7) * len(under)) % len(under)]
+            plant(city, kind, px, pz, margin=1 if kind == "bush_big" else 0, solid=kind not in ("flower", "rock"), **box)
 
 def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
     spot = take(city, *region, w, d, pick)
@@ -458,7 +608,10 @@ def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
     for k, (px, pz, r) in enumerate(((1.5, 1.5, 0), (w - 2.5, 1.5, 0), (1.5, d - 2.5, 180), (w - 2.5, d - 2.5, 180))):
         city.prop("bench", x + px, z + pz, rot=r, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
     city.prop("fountain" if fountain else "sculpture", x + w // 2 + 0.5, z + d // 2 + 0.5, id="centro_" + pid, placeId=pid)
-    for (px, pz) in ((w // 2 - 2.5, 1.5), (w // 2 + 3.5, d - 2.5)): city.prop("planter", x + px, z + pz)
+    for (px, pz) in ((w // 2 - 2.5, 1.5), (w // 2 + 3.5, d - 2.5), (1.5, d // 2 + 0.5), (w - 2.5, d // 2 + 0.5)): city.prop("planter", x + px, z + pz)
+    for (px, pz) in ((4.5, 1.5), (w - 5.5, 1.5), (4.5, d - 2.5), (w - 5.5, d - 2.5)): city.prop("tree_ornamental", x + px, z + pz)
+    if w >= 16 and d >= 12:
+        for (px, pz) in ((-3.6, -2.8), (3.6, -2.8), (-3.6, 2.8), (3.6, 2.8)): city.prop("rose_bed", x + w // 2 + 0.5 + px, z + d // 2 + 0.5 + pz, solid=False)
     city.prop("litter_bin", x + 3.5, z + d // 2 + 0.5)
 
 def court(city, sector, pid, name, region, pick=0, w=16, d=12):
@@ -549,13 +702,14 @@ def fresh(city, sector, ox, oz, hs, vs, queue, n_shops, parks=(), plazas=(), cou
 def foundry_row(city, ox, oz):
     """Foundry Row: factories, warehouses and the companies that used to be "somewhere else in town"."""
     ind = dict(roofType="flat", trim="#D9D4C8")
+    fac = dict(roofType="sawtooth", trim="#D9D4C8")
     queue = [
-        Q(gen_place("fabrica_alimentos", "Fábrica de alimentos Golden Grain", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#D8CDB8", roof="#7A6A58", floor="#B9B0A2", sign="Golden Grain", style="office", **ind),
-        Q(gen_place("fabrica_moveis", "Fábrica de móveis Oakline", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#C9B79C", roof="#5E4E40", floor="#B4A894", sign="Oakline", style="office", **ind),
-        Q(gen_place("fabrica_eletronicos", "Fábrica de eletrônicos Voltic", "factory", "industrial"), 24, 16, dw=2, height=5.2, wall="#C8D0D6", roof="#4E5A66", floor="#B6BCC0", sign="Voltic", style="office", **ind),
-        Q(gen_place("fabrica_roupas", "Fábrica de roupas Loomworks", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#D6C6CE", roof="#6A4E5C", floor="#B8ACA6", sign="Loomworks", style="office", **ind),
-        Q(gen_place("fabrica_bebidas", "Fábrica de bebidas Clearspring", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#C6D6D0", roof="#3E6A5E", floor="#AEB8B2", sign="Clearspring", style="office", **ind),
-        Q(gen_place("armazem", "Armazém Harbor Stock", "warehouse", "industrial"), 20, 14, dw=2, height=5.0, wall="#BFC4BE", roof="#59605A", floor="#A9A99E", sign="Harbor Stock", **ind),
+        Q(gen_place("fabrica_alimentos", "Fábrica de alimentos Golden Grain", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#D8CDB8", roof="#7A6A58", floor="#B9B0A2", sign="Golden Grain", style="office", **fac),
+        Q(gen_place("fabrica_moveis", "Fábrica de móveis Oakline", "factory", "industrial"), 24, 16, dw=2, height=5.0, wall="#C9B79C", roof="#5E4E40", floor="#B4A894", sign="Oakline", style="office", **fac),
+        Q(gen_place("fabrica_eletronicos", "Fábrica de eletrônicos Voltic", "factory", "industrial"), 24, 16, dw=2, height=5.2, wall="#C8D0D6", roof="#4E5A66", floor="#B6BCC0", sign="Voltic", style="office", **fac),
+        Q(gen_place("fabrica_roupas", "Fábrica de roupas Loomworks", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#D6C6CE", roof="#6A4E5C", floor="#B8ACA6", sign="Loomworks", style="office", **fac),
+        Q(gen_place("fabrica_bebidas", "Fábrica de bebidas Clearspring", "factory", "industrial"), 22, 15, dw=2, height=5.0, wall="#C6D6D0", roof="#3E6A5E", floor="#AEB8B2", sign="Clearspring", style="office", **fac),
+        Q(gen_place("armazem", "Armazém Harbor Stock", "warehouse", "industrial"), 20, 14, dw=2, height=5.0, wall="#BFC4BE", roof="#59605A", floor="#A9A99E", sign="Harbor Stock", roofType="vault", trim="#D9D4C8"),
         Q("confeccao", 16, 12, dw=2, height=4.2, wall="#E2D3D6", roof="#7A5A66", floor="#C4B7A6", sign="Fine Thread", style="office", **ind),
         Q("transportadora", 16, 12, dw=2, height=4.4, wall="#D3D9DE", roof="#4A5868", floor="#B8B4AA", sign="RoadLine", **ind),
         Q("construtora", 14, 12, height=4.0, wall="#E6DCC4", roof="#8A6A3C", floor="#C2B49A", sign="Keystone", style="office", **ind),
@@ -593,7 +747,7 @@ def outskirts(city, ox, oz, w, d):
     city.zone("parking", ox + 2, oz + 16, 52, 10)
     for k in range(4): city.zone("path", ox + 8 + k * 12, oz + 16, 2, 10)
     b = Q(gen_place("rodoviaria", "Rodoviária de Northvale", "bus_terminal", "arredores"), 30, 12, dw=3, height=4.6, wall="#E4E0D6", roof="#3F5A78", floor="#C8C2B4",
-          trim="#F4F1EA", roofType="flat", sign="Rodoviária", style="office")
+          trim="#F4F1EA", roofType="vault", sign="Rodoviária", style="terminal")
     put(city, "arredores", b, ox + 12, oz + 2, 30, 12, "S")
     bus_stop(city, gen_place("bus_stop_nf", "Ponto de ônibus da Rodoviária", "bus_stop", "arredores"), ox + 46, oz + 2, rot=180)
     for k in range(3): city.prop("bench", ox + 14.5 + k * 12, oz + 15.5, rot=0)
@@ -611,25 +765,71 @@ def outskirts(city, ox, oz, w, d):
     for q in left: LOG.append("arredores: no lot for " + q["pid"])
     greenery(city, ox, oz, ox + w, oz + d, seed=131, chance=0.4)
 
+def car_park(city, x, z, w, d, seed, share=0.55):
+    """A car park with two rows of stalls facing a middle aisle (the builder paints the stalls the same way)."""
+    city.zone("parking", x, z, w, d)
+    k = 0
+    t = x + 1.25
+    while t < x + w - 1:
+        for row, (cz, rot) in enumerate(((z + 2.4, 180), (z + d - 2.4, 0))):
+            if h01(k, row, seed) < share: city.prop("car", t, cz, rot=rot)
+        t += 2.5; k += 1
+
 def airport(city, ox, oz, w, d):
-    """Northfield, west side: the airport. Terminal on the avenue, apron and runway behind it."""
-    city.zone("lawn", ox, oz, w, d)
+    """Northfield, west side: the airport. Glass terminal and car parks on the avenue; behind the fence the apron with
+    the aircraft at their bridges, the hangar, the taxiway and the runway."""
     mx = ox + w // 2
-    city.zone("parking", mx - 70, oz + 2, 44, 10)                 # car park
-    for k in range(8): city.prop("car", mx - 66.5 + k * 5, oz + 6.5, rot=0 if k % 2 else 180)
-    t = Q(gen_place("aeroporto", "Aeroporto de Northvale", "airport", "arredores"), 44, 14, dw=4, height=6.0, wall="#E9EEF2", roof="#4A6A8A", floor="#D0D4D8",
-          trim="#FFFFFF", roofType="flat", sign="Aeroporto", style="office")
-    put(city, "arredores", t, mx - 22, oz + 2, 44, 14, "S")
-    city.zone("plaza", mx - 24, oz, 48, 2)
-    city.zone("parking", mx - 40, oz + 18, 80, 14)                # apron
-    city.zone("parking", ox + 30, oz + 42, w - 60, 12)            # runway
-    for k in range(0, w - 80, 16): city.zone("crosswalk", ox + 38 + k, oz + 47, 8, 2)   # centre line
-    city.zone("parking", mx - 4, oz + 32, 8, 10)                  # taxiway
-    bus_stop(city, gen_place("bus_stop_ap", "Ponto de ônibus do Aeroporto", "bus_stop", "arredores"), mx + 28, oz + 2, rot=180)
-    for x in (mx - 20.5, mx + 20.5): city.prop("flagpole", x, oz + 1.5)
-    greenery(city, ox, oz, mx - 74, oz + 38, seed=151, chance=0.45)
-    greenery(city, mx + 44, oz, ox + w, oz + 38, seed=157, chance=0.45)
-    greenery(city, ox, oz + 58, ox + w, oz + d, seed=163, chance=0.4, step=6)
+    land = 22
+    city.zone("lawn", ox, oz, w, land)
+    city.zone("airfield", ox, oz + land, w, d - land)
+    # landside
+    city.zone("plaza", mx - 40, oz, 80, 4)
+    t = Q(gen_place("aeroporto", "Aeroporto de Northvale", "airport", "arredores"), 68, 16, dw=4, height=7.0, wall="#EEF1F4", roof="#3E6A92", floor="#D6DADE",
+          trim="#FFFFFF", roofType="vault", sign="Aeroporto", style="terminal")
+    put(city, "arredores", t, mx - 34, oz + 4, 68, 16, "S")
+    car_park(city, mx - 98, oz + 5, 60, 15, seed=311)
+    car_park(city, mx + 38, oz + 5, 45, 15, seed=313, share=0.45)
+    bus_stop(city, gen_place("bus_stop_ap", "Ponto de ônibus do Aeroporto", "bus_stop", "arredores"), mx + 44, oz + 1, rot=180)
+    for k in (-40, -36, 35, 39): city.prop("tree_palm", mx + k + 0.5, oz + 0.5)      # clear of the glass canopy
+    for x in (mx - 38.5, mx + 38.5): city.prop("flagpole", x, oz + 2.5)
+    for k in range(-30, 31, 12):
+        if abs(k) > 6: city.prop("planter", mx + k + 0.5, oz + 3.5)
+    for k in range(0, 60, 6): city.prop("tree_shade", mx - 96.5 + k, oz + 2.5)
+    for k in range(0, 44, 6): city.prop("tree_shade", mx + 52.5 + k, oz + 2.5)
+    city.prop("control_tower", mx + 94.5, oz + 11.5)
+    city.prop("radar", mx + 108.5, oz + 8.5)
+    for (hx, hz) in ((mx + 88, oz + 5), (mx + 88, oz + 17), (mx + 100, oz + 17)): city.prop("hedge", hx + 0.5, hz + 0.5)
+    greenery(city, ox, oz + 1, mx - 100, oz + land - 2, seed=151, chance=0.6, step=4)
+    greenery(city, mx + 114, oz + 1, ox + w, oz + land - 2, seed=157, chance=0.6, step=4)
+    # the fence between town and airfield
+    x = ox + 2.0
+    while x < ox + w:
+        if not (mx - 36 < x < mx + 36): city.prop("airfence", x, oz + land + 0.2, solid=False)
+        x += 4
+    for z in range(int(oz + land + 2), int(oz + d), 4):
+        city.prop("airfence", ox + 0.3, z, rot=90, solid=False)
+        city.prop("airfence", ox + w - 0.3, z, rot=270, solid=False)
+    x = ox + 2.0
+    while x < ox + w:
+        city.prop("airfence", x, oz + d - 0.3, rot=180, solid=False); x += 4
+    # airside
+    az = oz + land
+    city.zone("apron", mx - 72, az, 152, 44)
+    for k, px in enumerate((mx - 36, mx - 4, mx + 28)):
+        city.prop("airliner", px + 0.5, az + 24.2, rot=180, solid=False)
+        city.prop("jet_bridge", px + 4.4, oz + 21.9, solid=False)
+        city.prop("baggage_train", px - 8.5, az + 12.5 + k * 2, rot=90 if k % 2 else 270, solid=False)
+        city.prop("floodlight", px - 16.5, az + 1.5, solid=False)
+    city.prop("floodlight", mx + 46.5, az + 1.5, solid=False)
+    city.prop("hangar", mx + 64.5, az + 20.5, rot=90, solid=False)
+    for k, (lx, lz) in enumerate(((mx - 62, az + 9), (mx - 62, az + 21), (mx - 60, az + 33))):
+        city.prop("light_plane", lx + 0.5, lz + 0.5, rot=90 + k * 12, solid=False)
+    city.zone("taxiway", ox + 26, az + 44, w - 52, 8)
+    for cx in (ox + 26, mx - 4, ox + w - 34): city.zone("taxiway", cx, az + 52, 8, 4)
+    city.zone("runway", ox + 12, az + 56, w - 24, 16)
+    city.prop("windsock", mx - 110.5, az + 53.5, solid=False)
+    city.prop("windsock", mx + 120.5, az + 53.5, solid=False)
+    city.prop("floodlight", mx - 90.5, az + 4.5, solid=False)
 
 # ------------------------------------------------------------------ the city
 def build():
@@ -687,8 +887,11 @@ def build():
     sectors.append({"id": "arredores", "name": "Northfield", "x": 0, "z": ROWS[3] - A // 2, "w": W, "d": D - ROWS[3] + A // 2})
 
     clear_props_on_roads(city)
+    for a in city.areas:
+        if a["placeId"] in HAND_PARKS: park_fill(city, a["x"], a["z"], a["w"], a["d"], seed=a["x"] + a["z"], share=0.7)
     crossings(city)
     street_lamps(city)
+    street_trees(city, sectors)
     return city, sectors
 
 def main():
@@ -697,7 +900,15 @@ def main():
     city, sectors = build()
     dj = city.to_json()
     dj["sectors"] = sectors
-    validate(dj)
+    for attempt in range(8):
+        # Planting can fence a cell in (a hedge, two trees and a bench around one square of lawn): the plants around
+        # it stop blocking, which opens the cell again without moving anything.
+        try: validate(dj); break
+        except AssertionError as e:
+            if len(e.args[0]) < 3 or e.args[0][1] != "cut off cells" or attempt == 7: raise
+            for (cx, cz) in e.args[0][2]:
+                for q in dj["props"]:
+                    if q["solid"] and not q.get("id") and abs(int(q["x"]) - cx) <= 1 and abs(int(q["z"]) - cz) <= 1: q["solid"] = False
     on_map = {b["placeId"] for b in dj["buildings"]} | {a["placeId"] for a in dj["areas"]}
     for p in places.values():
         if p["id"] in on_map and p.get("offMap"): p["offMap"] = False

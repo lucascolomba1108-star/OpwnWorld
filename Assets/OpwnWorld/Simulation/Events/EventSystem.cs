@@ -140,7 +140,7 @@ namespace OpwnWorld.Sim
             Effects.Apply(sim, choice.effects, pe.npcId);
             sim.npcs.OnEventChoice(choice, pe.npcId);
             string result = Format(choice.result, pe.npcId);
-            sim.Log(ev.context == "life" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
+            sim.Log(ev.context == "life" || ev.context == "street" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
             return result;
         }
     }

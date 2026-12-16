@@ -211,6 +211,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   Dá para esquiar, descer de trenó, patinar, colher frutas e ajudar na colheita; a fazenda emprega agricultores.
   Em Silverpine todo mundo anda de manga comprida e calça; a praça de Willow Creek tem barracas de feira. A base
   da pista e as fazendas têm ponto de ônibus.
+  O lago congelado e o lago das fazendas têm margem irregular: no mapa, zonas do tipo `none` devolvem ao chão
+  comum as células que a margem tira do retângulo do lago (`lake` em `tools/WorldGen/city.py`).
   Não há aeroporto nem escola nelas. Um emprego só pode ser assumido na cidade onde se mora: as vagas das outras
   cidades aparecem com o aviso de que é preciso se mudar (alugando uma casa lá)
 - Crime e polícia (a partir dos 18 anos): furtos, arrombamento, assalto e golpes virtuais com chance de dar certo,

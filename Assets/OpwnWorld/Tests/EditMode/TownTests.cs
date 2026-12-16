@@ -191,6 +191,56 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
+        public void TheLakesHaveANaturalShore()
+        {
+            var world = TestSupport.Content().world;
+            foreach (var (town, kind, place) in new[] { (Snow, "ice", "lago_gelado_sp"), (Farm, "water", "acude_wc") })
+            {
+                var d = world.District(town);
+                int at = d.zones.FindIndex(z => z.kind == kind);
+                Assert.GreaterOrEqual(at, 0, kind);
+                var lake = d.zones[at];
+                // What the shore takes from the rectangle is plain ground again: "none" zones laid over the lake.
+                var land = new bool[lake.w, lake.d];
+                int cut = 0;
+                for (int i = at + 1; i < d.zones.Count; i++)
+                {
+                    var z = d.zones[i];
+                    if (z.kind != "none") continue;
+                    for (int x = Math.Max(z.x, lake.x); x < Math.Min(z.x + z.w, lake.x + lake.w); x++)
+                        for (int y = Math.Max(z.z, lake.z); y < Math.Min(z.z + z.d, lake.z + lake.d); y++)
+                            if (!land[x - lake.x, y - lake.z]) { land[x - lake.x, y - lake.z] = true; cut++; }
+                }
+                int cells = lake.w * lake.d;
+                Assert.Greater(cut, cells / 12, town + ": the corners are bitten off");
+                Assert.Less(cut, cells / 3, town + ": it is still a lake");
+                Assert.IsTrue(land[0, 0] && land[lake.w - 1, 0] && land[0, lake.d - 1] && land[lake.w - 1, lake.d - 1], town + ": no square corners");
+                Assert.IsFalse(land[lake.w / 2, lake.d / 2], town + ": the middle is lake");
+
+                var map = new WorldMap(world, town);
+                Assert.AreEqual(kind == "ice", map.grid.Walkable(lake.x + lake.w / 2, lake.z + lake.d / 2), town + ": ice is walked on, water is not");
+                if (kind == "ice")
+                {
+                    // Skaters stay on the ice: the place people go to is inside the shore.
+                    var area = d.areas.Find(a => a.placeId == place);
+                    Assert.IsNotNull(area);
+                    for (int x = area.x; x < area.x + area.w; x++)
+                        for (int y = area.z; y < area.z + area.d; y++)
+                            Assert.IsFalse(land[x - lake.x, y - lake.z], "the rink reaches the bank at " + x + "," + y);
+                }
+                else
+                {
+                    int walkable = 0;
+                    for (int x = 0; x < lake.w; x++)
+                        for (int y = 0; y < lake.d; y++)
+                            if (land[x, y] && map.grid.Walkable(lake.x + x, lake.z + y)) walkable++;
+                    Assert.Greater(walkable, cut / 2, "the bank round the pond can be walked");
+                }
+            }
+            Assert.AreEqual(WorldMap.CostGrass, WorldMap.ZoneCost("none"));
+        }
+
+        [Test]
         public void AJobInAnotherTownAsksYouToMoveThere()
         {
             var sim = TestSupport.NewGame(11);

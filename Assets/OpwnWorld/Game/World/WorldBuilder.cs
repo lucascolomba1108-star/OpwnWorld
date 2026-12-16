@@ -383,9 +383,11 @@ namespace OpwnWorld.Game
                 for (int i = 0; i < layout.zones.Count; i++)
                 {
                     var z = layout.zones[i];
+                    // A "none" zone gives its cells back to the plain ground: that is how a lake gets a natural shore.
+                    int mark = z.kind == "none" ? -1 : i;
                     for (int cz = Mathf.Max(0, z.z); cz < Mathf.Min(depth, z.z + z.d); cz++)
                         for (int cx = Mathf.Max(0, z.x); cx < Mathf.Min(width, z.x + z.w); cx++)
-                            zone[cz * width + cx] = i;
+                            zone[cz * width + cx] = mark;
                 }
             }
 
@@ -669,10 +671,11 @@ namespace OpwnWorld.Game
             // Surfaces: every zone only where it is the top one, merged into few slabs. Raised paving shows its edge.
             var rects = new List<int>();
             var wide = regionOn ? Prims.Empty(zones, "ZoneWide", Vector3.zero).transform : zones;
+            iceGrid = grid;
             for (int i = 0; i < layout.zones.Count; i++)
             {
                 var z = layout.zones[i];
-                if (z.w <= 0 || z.d <= 0 || !ZoneTouchesRegion(z)) continue;
+                if (z.w <= 0 || z.d <= 0 || z.kind == "none" || !ZoneTouchesRegion(z)) continue;
                 float top = TopOf(z.kind);
                 var material = ZoneMaterial(z.kind);
                 if (regionOn) grid.Rects(i, rects, regionX0, regionZ0, regionX1, regionZ1);
@@ -683,6 +686,7 @@ namespace OpwnWorld.Game
                     NoShadowCast(Prims.Cube(zones, z.kind, new Vector3(rects[r] + rects[r + 2] * 0.5f, film ? top - 0.002f : platform ? top - 0.06f : top * 0.5f, rects[r + 1] + rects[r + 3] * 0.5f),
                         new Vector3(rects[r + 2], film ? 0.004f : platform ? 0.12f : top, rects[r + 3]), material));
                 ZoneMarkings(layout, wide, z, i);
+                if (z.kind == "ice") IceShore(grid, zones, z);
             }
             Curbs(grid, zones);
             WaterEdges(layout, grid, zones, wide, scatter);
@@ -798,7 +802,7 @@ namespace OpwnWorld.Game
             else if (z.kind == "crop") FieldRows(zones, z, 1f, 0.36f, 0.24f, MaterialCache.Get(CropGreen, SurfaceKind.Grass), 0.5f);
             else if (z.kind == "wheat") FieldRows(zones, z, 1f, 0.72f, 0.42f, MaterialCache.Get(Wheat, SurfaceKind.Grass), 0.5f);
             else if (z.kind == "piste") PisteDetails(zones, z);
-            else if (z.kind == "ice") IceDetails(zones, z);
+            else if (z.kind == "ice") IceDetails(zones, z, index);
             else if (z.kind == "track" && wid >= 3f)
             {
                 // Two wheel ruts worn into the dirt.
@@ -896,34 +900,53 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>The frozen lake: the curved scratches skates leave on it and a bank of shovelled snow all round.</summary>
-        static void IceDetails(Transform zones, ZoneDef z)
+        static void IceDetails(Transform zones, ZoneDef z, int index)
         {
             var scratch = MaterialCache.Get(IceScratch);
-            var bank = MaterialCache.Get(Snow, SurfaceKind.Plaster);
             float y = SoftTop + 0.005f;
             int n = Mathf.Max(6, z.w * z.d / 22);
+            var grid = iceGrid;
             for (int k = 0; k < n; k++)
             {
                 float h1 = Prims.Hash(z.x + k * 1.7f, z.z, 141), h2 = Prims.Hash(z.x, z.z + k * 2.3f, 142), h3 = Prims.Hash(z.x + k, z.z + k, 143);
                 float px = z.x + 1.5f + h1 * (z.w - 3f), pz = z.z + 1.5f + h2 * (z.d - 3f);
                 if (Away(px, pz)) continue;
-                var mark = Prims.Cube(zones, "scratch", new Vector3(px, y, pz), new Vector3(1.2f + h3 * 2.6f, 0.003f, 0.035f), scratch);
+                // Skate marks stay on the ice: the shore bites into the rectangle.
+                float len = 1.2f + h3 * 2.6f, a = h3 * Mathf.PI * 2f, ex = Mathf.Cos(a) * len * 0.5f, ez = -Mathf.Sin(a) * len * 0.5f;
+                if (grid != null && (grid.Zone(Mathf.FloorToInt(px + ex), Mathf.FloorToInt(pz + ez)) != index || grid.Zone(Mathf.FloorToInt(px - ex), Mathf.FloorToInt(pz - ez)) != index)) continue;
+                var mark = Prims.Cube(zones, "scratch", new Vector3(px, y, pz), new Vector3(len, 0.003f, 0.035f), scratch);
                 mark.transform.localRotation = Quaternion.Euler(0f, h3 * 360f, 0f);
                 NoShadowCast(mark);
             }
-            const float piece = 7f;
-            for (int side = 0; side < 4; side++)
-            {
-                bool alongX = side < 2;
-                float len = alongX ? z.w : z.d;
-                for (float s0 = 0f; s0 < len - 0.01f; s0 += piece)
+        }
+
+        static GroundGrid iceGrid;
+
+        /// <summary>The bank of snow round a frozen lake: an uneven drift on every cell of the shore, inside the chunk.</summary>
+        static void IceShore(GroundGrid grid, Transform zones, ZoneDef z)
+        {
+            var bank = MaterialCache.Get(Snow, SurfaceKind.Plaster);
+            CellRange(true, z.x, z.x + z.w, out int x0, out int x1);
+            CellRange(false, z.z, z.z + z.d, out int z0, out int z1);
+            for (int cz = z0; cz < z1; cz++)
+                for (int cx = x0; cx < x1; cx++)
                 {
-                    float l = Mathf.Min(piece, len - s0), sm = s0 + l * 0.5f;
-                    float px = alongX ? z.x + sm : side == 2 ? z.x - 0.35f : z.x + z.w + 0.35f, pz = alongX ? (side == 0 ? z.z - 0.35f : z.z + z.d + 0.35f) : z.z + sm;
-                    if (Away(px, pz)) continue;
-                    NoShadowCast(Prims.RoundedCube(zones, "bank", new Vector3(px, 0.1f, pz), alongX ? new Vector3(l, 0.3f, 1.1f) : new Vector3(1.1f, 0.3f, l), 0.14f, bank, 2));
+                    if (grid.Kind(cx, cz) != "ice") continue;
+                    for (int dir = 0; dir < 4; dir++)
+                    {
+                        int nx = dir == 2 ? -1 : dir == 3 ? 1 : 0, nz = dir == 0 ? -1 : dir == 1 ? 1 : 0;
+                        if (grid.Kind(cx + nx, cz + nz) == "ice") continue;
+                        bool alongX = nz != 0;
+                        float h = Prims.Hash(cx * 2.3f + dir, cz * 1.9f, 145), g = Prims.Hash(cx * 1.3f, cz * 2.7f + dir, 146);
+                        // A few sizes only, so the drifts share their meshes.
+                        h = Mathf.Floor(h * 4f) / 4f; g = Mathf.Floor(g * 3f) / 3f;
+                        float wide = 0.95f + h * 0.7f, tall = 0.2f + g * 0.22f, along = 1.25f + g * 0.3f;
+                        var p = new Vector3(cx + 0.5f + nx * (0.5f + wide * 0.22f), tall * 0.5f - 0.06f, cz + 0.5f + nz * (0.5f + wide * 0.22f));
+                        // Soft drifts on strong phones; a chamfered block (a fifth of the triangles) on the others.
+                        bool soft = GraphicsQuality.PropDetail == 0;
+                        NoShadowCast(Prims.RoundedCube(zones, "bank", p, alongX ? new Vector3(along, tall, wide) : new Vector3(wide, tall, along), soft ? Mathf.Min(0.14f, tall * 0.45f) : 0.06f, bank, soft ? 2 : 1));
+                    }
                 }
-            }
         }
 
         /// <summary>
@@ -1295,6 +1318,14 @@ namespace OpwnWorld.Game
             }
         }
 
+        static bool DeepWater(GroundGrid grid, int x, int z)
+        {
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (grid.Kind(x + dx, z + dz) != "water") return false;
+            return true;
+        }
+
         /// <summary>Stone rims around ponds (with reeds and lily pads) and white coping around pools.</summary>
         static void WaterEdges(WorldLayoutDef layout, GroundGrid grid, Transform parent, Transform wide, Scatter scatter)
         {
@@ -1304,17 +1335,25 @@ namespace OpwnWorld.Game
             var reedTip = MaterialCache.Get(MaterialCache.Hex("#7A5A3E"));
             var padGreen = MaterialCache.Get(MaterialCache.Hex("#4F9A5A"));
             var lily = MaterialCache.Get(MaterialCache.Hex("#F7C6D9"));
-            var deep = MaterialCache.Get(PondDeep, SurfaceKind.Glass);
+            // Plain colour: the deep water is laid in rows that follow the shore, and a sheen per row would show as stripes.
+            var deep = MaterialCache.Get(PondDeep);
             foreach (var z in layout.zones)
             {
                 if (z.kind != "water" && z.kind != "pool") continue;
                 if (!ZoneTouchesRegion(z)) continue;
                 bool pool = z.kind == "pool";
                 var stone = pool ? MaterialCache.Get(Coping, SurfaceKind.Stone) : MaterialCache.Get(RimStone, SurfaceKind.Stone);
-                if (!pool)
-                    NoShadowCast(Prims.Cube(wide, "deep", new Vector3(z.x + z.w * 0.5f, 0.014f, z.z + z.d * 0.5f), new Vector3(Mathf.Max(0.5f, z.w - 2.4f), 0.004f, Mathf.Max(0.5f, z.d - 2.4f)), deep));
                 CellRange(true, z.x, z.x + z.w, out int wx0, out int wx1);
                 CellRange(false, z.z, z.z + z.d, out int wz0, out int wz1);
+                // The deep water follows the shore: per row, the run of cells with water all round them.
+                for (int cz = wz0; cz < wz1 && !pool; cz++)
+                    for (int cx = wx0; cx < wx1; cx++)
+                    {
+                        if (!DeepWater(grid, cx, cz)) continue;
+                        int from = cx;
+                        while (cx + 1 < wx1 && DeepWater(grid, cx + 1, cz)) cx++;
+                        NoShadowCast(Prims.Cube(parent, "deep", new Vector3((from + cx + 1) * 0.5f, 0.014f, cz + 0.5f), new Vector3(cx + 1 - from, 0.004f, 1f), deep));
+                    }
                 for (int cz = wz0; cz < wz1; cz++)
                     for (int cx = wx0; cx < wx1; cx++)
                     {

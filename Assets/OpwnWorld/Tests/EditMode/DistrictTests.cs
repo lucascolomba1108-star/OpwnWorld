@@ -57,7 +57,7 @@ namespace OpwnWorld.Tests
         {
             "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool",
             "airfield", "runway", "taxiway", "apron", "sea", "shallows", "sand", "deck",
-            "piste", "ice", "track", "crop", "wheat", "pasture"
+            "piste", "ice", "track", "crop", "wheat", "pasture", "none"
         };
 
         /// <summary>Place types that must exist at least once somewhere a player can walk into.</summary>

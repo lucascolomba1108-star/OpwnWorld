@@ -1261,6 +1261,36 @@ def snow_park(city, sector, pid, name, region, w, d, pick=0, at=None):
             if not cell_free(city, i, j): continue
             city.prop("tree_fir_snow" if h01(i, j, 617) < 0.8 else "bush_snow", i + 0.5, j + 0.5)
 
+def lake(city, kind, x, z, w, d, seed, keep=()):
+    """A lake with a natural shore: the zone is its bounding box, and "none" zones (plain ground again) bite the
+    corners and the edges off it row by row. Cells of the `keep` rectangles (x, z, w, d) stay lake. Returns the shore
+    cells: (i, j, nx, nz), a lake cell and the direction of the land beside it."""
+    import math
+    city.zone(kind, x, z, w, d)
+    p1, p2 = h01(seed, 1, 701) * 6.283, h01(seed, 2, 703) * 6.283
+    def inside(i, j):
+        if not (x <= i < x + w and z <= j < z + d): return False
+        for (kx, kz, kw, kd) in keep:
+            if kx <= i < kx + kw and kz <= j < kz + kd: return True
+        u, v = (i + 0.5 - x - w / 2.0) / (w / 2.0), (j + 0.5 - z - d / 2.0) / (d / 2.0)
+        t = math.atan2(v, u)
+        reach = 0.93 + 0.05 * math.sin(3 * t + p1) + 0.035 * math.sin(5 * t + p2)
+        return (abs(u) ** 2.6 + abs(v) ** 2.6) ** (1 / 2.6) <= reach
+    for j in range(z, z + d):
+        i = x
+        while i < x + w:
+            if inside(i, j): i += 1; continue
+            i0 = i
+            while i < x + w and not inside(i, j): i += 1
+            city.zone("none", i0, j, i - i0, 1)
+    shore = []
+    for j in range(z, z + d):
+        for i in range(x, x + w):
+            if not inside(i, j): continue
+            for (nx, nz) in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                if not inside(i + nx, j + nz): shore.append((i, j, nx, nz)); break
+    return shore
+
 def mountain_foot(city, oz, d):
     """Where the town meets the mountain: the lodge and the square of the lift on the avenue, the groomed slope with its
     lift going up to the north edge, the frozen lake where people skate, and firs everywhere else."""
@@ -1303,9 +1333,9 @@ def mountain_foot(city, oz, d):
     for q in left: LOG.append("pico: no lot for " + q["pid"])
     # the frozen lake
     ix, iz, iw, idp = px1 + 16, oz + 30, 50, 30
-    city.zone("ice", ix, iz, iw, idp)
+    lake(city, "ice", ix, iz, iw, idp, 643, keep=((ix + 5, iz + 5, iw - 10, idp - 10),))
     gen_place("lago_gelado_sp", "Lago Gelado", "ice_rink", "pico")
-    city.area("lago_gelado_sp", ix + 4, iz + 4, iw - 8, idp - 8)
+    city.area("lago_gelado_sp", ix + 5, iz + 5, iw - 10, idp - 10)
     for k, bx in enumerate((ix + 8.5, ix + 24.5, ix + 40.5)):
         city.prop("bench", bx, iz - 1.5, rot=180, id="banco_lago_sp_%d" % (k + 1), placeId="lago_gelado_sp")
     for bx in (ix + 2.5, ix + iw - 2.5): city.prop("lamp", bx, iz - 1.5, solid=False)
@@ -1416,12 +1446,14 @@ def farmland(city, oz, d):
     wx = 4 + 3 * (fw + 6)
     if W - wx > 16:
         pw = W - wx - 4
-        city.zone("water", wx + 1, oz + 30, pw - 2, 26)
+        shore = lake(city, "water", wx + 1, oz + 30, pw - 2, 26, 665)
         city.zone("deck", wx + pw // 2, oz + 24, 2, 12)
         gen_place("acude_wc", "Lago de Willow Creek", "pier", "fazendas")
         city.area("acude_wc", wx + pw // 2, oz + 24, 2, 6)
         city.prop("bench", wx + pw // 2 - 2.5, oz + 23.5, rot=0, id="banco_acude", placeId="acude_wc")
-        for n in range(8): city.prop("reeds", wx + 1.5 + int(h01(n, 3, 667) * (pw - 3)), oz + (29.5 if n % 2 else 56.5), solid=False)
+        for n in range(8):
+            i, j, nx, nz = shore[int(h01(n, 3, 667) * len(shore)) % len(shore)]
+            if abs(i - (wx + pw // 2)) > 3: city.prop("reeds", i + 0.5 + nx, j + 0.5 + nz, solid=False)
     trees(city, 2, oz + 22, W - 2, oz + d - 1, step=7, kinds=("tree_shade", "bush", "tree_mango", "bush_big", "tree", "flower"), chance=0.35, seed=669)
 
 def build_farm():

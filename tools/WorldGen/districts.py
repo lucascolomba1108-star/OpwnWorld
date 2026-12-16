@@ -18,7 +18,7 @@ def cell_free(dist, x, z):
 def zone_at(dist, x, z):
     k = None
     for zz in dist.ground:
-        if zz["x"] <= x < zz["x"] + zz["w"] and zz["z"] <= z < zz["z"] + zz["d"]: k = zz["kind"]
+        if zz["x"] <= x < zz["x"] + zz["w"] and zz["z"] <= z < zz["z"] + zz["d"]: k = None if zz["kind"] == "none" else zz["kind"]
     if (x, z) in dist.walks: k = "sidewalk"
     for r in dist.roads + dist.cross:
         if r["x"] <= x < r["x"] + r["w"] and r["z"] <= z < r["z"] + r["d"]: k = r["kind"]

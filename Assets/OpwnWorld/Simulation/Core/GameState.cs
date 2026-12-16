@@ -117,8 +117,18 @@ namespace OpwnWorld.Sim
         public long day;
     }
 
+    /// <summary>A consequence on its way: an event a past choice set in motion.</summary>
+    public class ScheduledEvent
+    {
+        public string eventId = "", npcId = "";
+        public long dueDay;
+    }
+
     public class EventsState
     {
+        /// <summary>Life marks the player carries, with the day each was earned (see MarkDef).</summary>
+        public Dictionary<string, long> flags = new Dictionary<string, long>();
+        public List<ScheduledEvent> scheduled = new List<ScheduledEvent>();
         public PendingEvent pending;
         public Dictionary<string, long> lastFired = new Dictionary<string, long>();
         public long lastDecisionDay = -1;          // day of the last event that waited for a decision (at most one per day)

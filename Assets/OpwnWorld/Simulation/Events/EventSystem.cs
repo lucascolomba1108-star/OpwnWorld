@@ -39,6 +39,8 @@ namespace OpwnWorld.Sim
         public void DailyRoll(long day)
         {
             if (HasPending || sim.state.meta.gameOver || DecidedToday(day)) return;
+            // What past choices set in motion comes first: a consequence does not depend on the luck of the day.
+            if (FireScheduled(day)) return;
             if (!sim.Rng.Chance(DailyChance)) return;
             var ev = Pick("life", day, out string npcId);
             if (ev != null) Fire(ev, npcId, day);
@@ -64,7 +66,7 @@ namespace OpwnWorld.Sim
             foreach (var ev in sim.content.eventList)
             {
                 if (ev.context != context) continue;
-                if (sim.state.events.lastFired.TryGetValue(ev.id, out long last) && day - last < ev.cooldownDays) continue;
+                if (sim.state.events.lastFired.TryGetValue(ev.id, out long last) && (ev.once || day - last < ev.cooldownDays)) continue;
                 if (!Conditions.Check(sim, ev.conditions)) continue;
                 string npc = null;
                 if (ev.npcRole != "")
@@ -72,13 +74,7 @@ namespace OpwnWorld.Sim
                     npc = sim.relationships.PickByRole(ev.npcRole);
                     if (npc == null) continue;
                 }
-                float w = ev.weight;
-                if (ev.weightKey != "")
-                {
-                    float v = ev.weightKey.StartsWith("need.") ? sim.Player.needs.Get(ev.weightKey.Substring(5))
-                            : ev.weightKey.StartsWith("attr.") ? sim.Player.attr.Get(ev.weightKey.Substring(5)) : 50;
-                    w *= (ev.weightInvert ? 100 - v : v) / 50f;
-                }
+                float w = ev.weight * Scale(ev.weightKey, ev.weightInvert);
                 if (w <= 0) continue;
                 candidates.Add(ev); npcs.Add(npc); weights.Add(w); total += w;
             }
@@ -91,6 +87,98 @@ namespace OpwnWorld.Sim
             }
             npcId = npcs[candidates.Count - 1];
             return candidates[candidates.Count - 1];
+        }
+
+        /// <summary>
+        /// How much a quality of the player pulls a weight: 1 at the middle of the scale, 0 at one end and 2 at the other.
+        /// The key is "need.x", "attr.x", "skill.x" or "trait.x"; an empty key leaves the weight alone.
+        /// </summary>
+        float Scale(string key, bool invert)
+        {
+            if (string.IsNullOrEmpty(key)) return 1f;
+            var p = sim.Player;
+            float v = key.StartsWith("need.") ? p.needs.Get(key.Substring(5))
+                    : key.StartsWith("attr.") ? p.attr.Get(key.Substring(5))
+                    : key.StartsWith("skill.") ? p.Skill(key.Substring(6))
+                    : key.StartsWith("trait.") ? Conditions.Trait(p, key.Substring(6)) : 50f;
+            v = MathUtil.Clamp100(v);
+            return (invert ? 100 - v : v) / 50f;
+        }
+
+        // ------------------------------------------------------------------ life marks and consequences
+
+        public bool HasMark(string id) => id != null && sim.state.events.flags.ContainsKey(id);
+
+        /// <summary>The marks the player carries, oldest first.</summary>
+        public List<MarkDef> Marks()
+        {
+            var list = new List<MarkDef>();
+            foreach (var kv in sim.state.events.flags)
+                if (sim.content.marks.TryGetValue(kv.Key, out var m)) list.Add(m);
+            list.Sort((a, b) => sim.state.events.flags[a.id].CompareTo(sim.state.events.flags[b.id]));
+            return list;
+        }
+
+        public void SetMark(string id)
+        {
+            if (string.IsNullOrEmpty(id) || HasMark(id)) return;
+            sim.state.events.flags[id] = sim.Today;
+            if (sim.content.marks.TryGetValue(id, out var m) && !m.hidden)
+                sim.Log(LogKind.Life, "Marca da vida: " + m.name + (m.desc != "" ? " — " + m.desc : ""), true);
+        }
+
+        public void ClearMark(string id)
+        {
+            if (id != null) sim.state.events.flags.Remove(id);
+        }
+
+        /// <summary>Sets a follow-up event in motion: it comes by itself in <paramref name="days"/> days, with the same person.</summary>
+        public void Schedule(string eventId, string npcId, int days)
+        {
+            if (!sim.content.events.TryGetValue(eventId ?? "", out var ev)) return;
+            var list = sim.state.events.scheduled;
+            // The same consequence is not queued twice.
+            foreach (var s in list) if (s.eventId == eventId) return;
+            if (list.Count >= MaxScheduled) return;
+            list.Add(new ScheduledEvent { eventId = ev.id, npcId = npcId ?? "", dueDay = sim.Today + Math.Max(1, days) });
+        }
+
+        public const int MaxScheduled = 24;
+        /// <summary>A consequence whose moment passed (its conditions never held) is dropped after this many days.</summary>
+        public const int ScheduledGraceDays = 28;
+
+        bool FireScheduled(long day)
+        {
+            var list = sim.state.events.scheduled;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var s = list[i];
+                if (s.dueDay > day) continue;
+                bool known = sim.content.events.TryGetValue(s.eventId, out var ev);
+                var npc = s.npcId != "" ? sim.GetCharacter(s.npcId) : null;
+                bool personGone = s.npcId != "" && (npc == null || !npc.alive);
+                if (!known || personGone || day - s.dueDay > ScheduledGraceDays) { list.RemoveAt(i--); continue; }
+                if (!Conditions.Check(sim, ev.conditions)) continue;
+                list.RemoveAt(i);
+                Fire(ev, s.npcId, day);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Start of a season: lasting marks weigh on the player (or help), and the passing ones wear off.</summary>
+        public void SeasonTick(long day)
+        {
+            var flags = sim.state.events.flags;
+            if (flags.Count == 0 || sim.Player == null || !sim.Player.alive) return;
+            List<string> faded = null;
+            foreach (var kv in flags)
+            {
+                if (!sim.content.marks.TryGetValue(kv.Key, out var m)) continue;
+                if (m.fadeDays > 0 && day - kv.Value >= m.fadeDays) { (faded ?? (faded = new List<string>())).Add(kv.Key); continue; }
+                if (m.seasonal.Count > 0) Effects.Apply(sim, m.seasonal, null);
+            }
+            if (faded != null) foreach (var id in faded) flags.Remove(id);
         }
 
         void Fire(EventDef ev, string npcId, long day)
@@ -126,6 +214,29 @@ namespace OpwnWorld.Sim
             return view;
         }
 
+        /// <summary>Draws how a risky choice turns out: one of its outcomes, by weight, among those that are possible now.</summary>
+        OutcomeDef Draw(ChoiceDef choice)
+        {
+            if (choice.outcomes == null || choice.outcomes.Count == 0) return null;
+            float total = 0;
+            var weights = new float[choice.outcomes.Count];
+            for (int i = 0; i < weights.Length; i++)
+            {
+                var o = choice.outcomes[i];
+                weights[i] = Conditions.Check(sim, o.conditions) ? Math.Max(0f, o.weight * Scale(o.weightKey, o.weightInvert)) : 0f;
+                total += weights[i];
+            }
+            if (total <= 0) return null;
+            float r = sim.Rng.Value() * total;
+            for (int i = 0; i < weights.Length; i++)
+            {
+                r -= weights[i];
+                if (r <= 0 && weights[i] > 0) return choice.outcomes[i];
+            }
+            for (int i = weights.Length - 1; i >= 0; i--) if (weights[i] > 0) return choice.outcomes[i];
+            return null;
+        }
+
         /// <summary>Applies the chosen option and returns the narrated outcome.</summary>
         public string Resolve(int choiceIndex)
         {
@@ -139,8 +250,16 @@ namespace OpwnWorld.Sim
             }
             var choice = ev.choices[Math.Min(Math.Max(0, choiceIndex), ev.choices.Count - 1)];
             Effects.Apply(sim, choice.effects, pe.npcId);
-            sim.npcs.OnEventChoice(choice, pe.npcId);
+            sim.npcs.OnEventEffects(choice.effects, pe.npcId);
             string result = Format(choice.result, pe.npcId);
+            var outcome = Draw(choice);
+            if (outcome != null)
+            {
+                Effects.Apply(sim, outcome.effects, pe.npcId);
+                sim.npcs.OnEventEffects(outcome.effects, pe.npcId);
+                string more = Format(outcome.result, pe.npcId);
+                if (more != "") result = result != "" ? result + " " + more : more;
+            }
             sim.Log(ev.context == "life" || ev.context == "street" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
             return result;
         }

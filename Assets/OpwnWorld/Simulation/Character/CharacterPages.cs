@@ -33,6 +33,37 @@ namespace OpwnWorld.Sim
             page.Button("Relacionamentos", p.relationships.Count == 1 ? "1 pessoa" : p.relationships.Count + " pessoas", () => Relationships(sim));
             page.Button("Bens", Possessions(sim).items.Count > 0 ? "Itens e melhorias da casa" : "", () => Possessions(sim));
             page.Button("Histórico", p.history.Count == 1 ? "1 acontecimento" : p.history.Count + " acontecimentos", () => History(sim));
+            int marks = sim.events.Marks().FindAll(m => !m.hidden).Count;
+            page.Button("Marcas da vida", marks == 0 ? "O que suas escolhas deixaram em você" : marks == 1 ? "1 marca" : marks + " marcas", () => Marks(sim));
+            return page;
+        }
+
+        static readonly string[] TraitLabels = { "Extroversão", "Ambição", "Gentileza", "Dedicação" };
+
+        /// <summary>What the player's choices left behind: the temperament they shaped and the marks still carried.</summary>
+        static UiPage Marks(Simulation sim)
+        {
+            var p = sim.Player;
+            var page = new UiPage { title = "Marcas da vida", subtitle = "Escolhas que ficaram" };
+            page.rebuild = () => Marks(sim);
+            page.Header("Jeito de ser");
+            for (int i = 0; i < Effects.Traits.Length; i++)
+            {
+                float v = Conditions.Trait(p, Effects.Traits[i]);
+                page.Stat(TraitLabels[i], v / 100f, v.ToString("0"));
+            }
+            page.Header("Marcas");
+            int shown = 0;
+            foreach (var m in sim.events.Marks())
+            {
+                if (m.hidden) continue;
+                long since = sim.Today - sim.state.events.flags[m.id];
+                string when = since <= 0 ? "hoje" : "há " + GameCalendar.FormatDays(since);
+                string left = m.fadeDays > 0 ? " · passa em " + GameCalendar.FormatDays(Math.Max(1, m.fadeDays - since)) : "";
+                page.Row((m.tone == "good" ? "▲ " : m.tone == "bad" ? "▼ " : "• ") + m.name, when + left, m.desc);
+                shown++;
+            }
+            if (shown == 0) page.Text("Nada ainda. Decisões importantes deixam marcas que voltam anos depois.");
             return page;
         }
 

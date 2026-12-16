@@ -29,6 +29,13 @@ namespace OpwnWorld.Tests
             return cached;
         }
 
+        /// <summary>A copy of the content that a test may add to (test-only events, marks) without touching the shared one.</summary>
+        public static ContentDatabase FreshContent()
+        {
+            string root = ContentDir();
+            return ContentDatabase.Load(name => File.ReadAllText(Path.Combine(root, name + ".json")));
+        }
+
         public static Simulation NewGame(long seed = 42) => Simulation.NewGame(Content(), new NewGameOptions { seed = seed, firstName = "Lucas", gender = Gender.Male });
 
         /// <summary>Lives the routine for a number of days, answering any decision with its first available choice.</summary>

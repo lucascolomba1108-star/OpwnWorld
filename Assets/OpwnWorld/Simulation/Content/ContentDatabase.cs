@@ -8,13 +8,19 @@ namespace OpwnWorld.Sim
     class ProfessionFile { public List<ProfessionDef> professions = new List<ProfessionDef>(); public Dictionary<string, string> skills = new Dictionary<string, string>(); public Dictionary<string, string> areas = new Dictionary<string, string>(); }
     class CourseFile { public List<CourseDef> courses = new List<CourseDef>(); }
     class ItemFile { public List<ItemDef> items = new List<ItemDef>(); }
-    class EventFile { public List<EventDef> events = new List<EventDef>(); }
+    class EventFile { public List<EventDef> events = new List<EventDef>(); public List<MarkDef> marks = new List<MarkDef>(); }
+    class MarkFile { public List<MarkDef> marks = new List<MarkDef>(); }
     class AppFile { public List<PhoneAppDef> apps = new List<PhoneAppDef>(); }
 
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "places", "professions", "courses", "items", "events", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
+
+        /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
+        /// can write content at the same time. Every part has the same shape as the first.</summary>
+        public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -32,6 +38,9 @@ namespace OpwnWorld.Sim
         public readonly List<ItemDef> itemList = new List<ItemDef>();
         public readonly Dictionary<string, EventDef> events = new Dictionary<string, EventDef>();
         public readonly List<EventDef> eventList = new List<EventDef>();
+        /// <summary>Life marks (marks.json).</summary>
+        public readonly Dictionary<string, MarkDef> marks = new Dictionary<string, MarkDef>();
+        public readonly List<MarkDef> markList = new List<MarkDef>();
         /// <summary>Encounters on the street (street.json). They are also in <see cref="events"/> so the event dialog can resolve them,
         /// but not in <see cref="eventList"/>: the daily roll never picks them.</summary>
         public readonly List<StreetEventDef> streetEvents = new List<StreetEventDef>();
@@ -64,7 +73,12 @@ namespace OpwnWorld.Sim
         public static ContentDatabase Load(Func<string, string> loader)
         {
             var db = new ContentDatabase();
-            foreach (var a in Json.Deserialize<ActivityFile>(loader("activities")).activities) { db.activities[a.id] = a; db.activityList.Add(a); }
+            foreach (string part in ActivityParts)
+                foreach (var a in Json.Deserialize<ActivityFile>(loader(part)).activities)
+                {
+                    if (db.activities.ContainsKey(a.id)) throw new FormatException(part + ".json: activity '" + a.id + "' is defined twice");
+                    db.activities[a.id] = a; db.activityList.Add(a);
+                }
             var pf = Json.Deserialize<PlaceFile>(loader("places"));
             foreach (var t in pf.types) db.placeTypes[t.id] = t;
             foreach (var p in pf.places) { db.places[p.id] = p; db.placeList.Add(p); }
@@ -74,19 +88,80 @@ namespace OpwnWorld.Sim
             foreach (var kv in prof.areas) { db.areaNames[kv.Key] = kv.Value; db.areaList.Add(kv.Key); }
             foreach (var c in Json.Deserialize<CourseFile>(loader("courses")).courses) { db.courses[c.id] = c; db.courseList.Add(c); }
             foreach (var i in Json.Deserialize<ItemFile>(loader("items")).items) { db.items[i.id] = i; db.itemList.Add(i); }
-            foreach (var e in Json.Deserialize<EventFile>(loader("events")).events) { db.events[e.id] = e; db.eventList.Add(e); }
+            // Each part of the events may bring the life marks its own events use; marks.json holds the shared ones.
+            var markParts = new List<KeyValuePair<string, List<MarkDef>>>();
+            foreach (string part in EventParts)
+            {
+                var file = Json.Deserialize<EventFile>(loader(part));
+                foreach (var e in file.events)
+                {
+                    if (db.events.ContainsKey(e.id)) throw new FormatException(part + ".json: event '" + e.id + "' is defined twice");
+                    db.events[e.id] = e; db.eventList.Add(e);
+                }
+                markParts.Add(new KeyValuePair<string, List<MarkDef>>(part, file.marks));
+            }
+            markParts.Add(new KeyValuePair<string, List<MarkDef>>("marks", Json.Deserialize<MarkFile>(loader("marks")).marks));
+            foreach (var kv in markParts)
+                foreach (var m in kv.Value)
+                {
+                    if (db.marks.ContainsKey(m.id)) throw new FormatException(kv.Key + ".json: life mark '" + m.id + "' is defined twice");
+                    db.marks[m.id] = m; db.markList.Add(m);
+                }
             db.apps.AddRange(Json.Deserialize<AppFile>(loader("apps")).apps);
             db.population = Json.Deserialize<PopulationDef>(loader("population"));
             db.economy = Json.Deserialize<EconomyConfig>(loader("economy"));
             db.world = Json.Deserialize<WorldDef>(loader("world"));
             db.dialogues = Json.Deserialize<DialogueFile>(loader("dialogues"));
-            foreach (var e in Json.Deserialize<StreetEventFile>(loader("street")).events) { db.events[e.id] = e; db.streetEvents.Add(e); }
+            foreach (var e in Json.Deserialize<StreetEventFile>(loader("street")).events)
+            {
+                if (db.events.ContainsKey(e.id)) throw new FormatException("street.json: event '" + e.id + "' is defined twice");
+                db.events[e.id] = e; db.streetEvents.Add(e);
+            }
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
             db.Validate();
             return db;
+        }
+
+        /// <summary>Marks and follow-ups named by events must exist: a consequence that points nowhere is a silent bug.</summary>
+        void ValidateEvents()
+        {
+            foreach (var m in markList)
+                CheckEffects("marks.json: mark '" + m.id + "'", m.seasonal);
+            foreach (var e in events.Values)
+            {
+                string who = "event '" + e.id + "'";
+                CheckConditions(who, e.conditions);
+                foreach (var c in e.choices)
+                {
+                    CheckConditions(who, c.conditions);
+                    CheckEffects(who, c.effects);
+                    foreach (var o in c.outcomes) { CheckConditions(who, o.conditions); CheckEffects(who, o.effects); }
+                }
+            }
+            foreach (var a in activityList) CheckEffects("activity '" + a.id + "'", a.effects);
+        }
+
+        void CheckConditions(string who, List<ConditionDef> list)
+        {
+            foreach (var c in list)
+            {
+                if (Array.IndexOf(Conditions.Known, c.type) < 0) throw new FormatException(who + " uses unknown condition '" + c.type + "'");
+                if ((c.type == "flag" || c.type == "flagDays") && !marks.ContainsKey(c.key)) throw new FormatException(who + " asks for unknown life mark '" + c.key + "'");
+            }
+        }
+
+        void CheckEffects(string who, List<EffectDef> list)
+        {
+            foreach (var e in list)
+            {
+                if (Array.IndexOf(Effects.Known, e.type) < 0) throw new FormatException(who + " uses unknown effect '" + e.type + "'");
+                if (e.type == "flag" && !marks.ContainsKey(e.key)) throw new FormatException(who + " sets unknown life mark '" + e.key + "'");
+                if (e.type == "later" && !(events.TryGetValue(e.key, out var next) && next.context == "followup"))
+                    throw new FormatException(who + " schedules '" + e.key + "', which is not a follow-up event");
+            }
         }
 
         public PlaceTypeDef TypeOf(string placeId) =>
@@ -186,6 +261,7 @@ namespace OpwnWorld.Sim
                     if (m.workplace != "" && !places.ContainsKey(m.workplace)) throw new FormatException("Member '" + m.first + "' has unknown workplace '" + m.workplace + "'");
                 }
             }
+            ValidateEvents();
             DialogueValidator.Validate(this);
         }
     }

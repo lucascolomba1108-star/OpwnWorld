@@ -6,6 +6,16 @@ namespace OpwnWorld.Sim
     /// <summary>Data-driven conditions: the vocabulary events, choices and content use to query the world.</summary>
     public static class Conditions
     {
+        /// <summary>Every condition type content may use (checked when the content loads).</summary>
+        public static readonly string[] Known =
+        {
+            "ageMin", "ageMax", "employed", "student", "inCourse", "inTerm", "hasItem", "needBelow", "needAbove", "attrBelow", "attrAbove",
+            "moneyAbove", "moneyBelow", "statAbove", "statBelow", "profession", "area", "shift", "managerial", "dependent", "familyArrears",
+            "hasFriend", "hasPartner", "crime", "recession",
+            "flag", "flagDays", "skillAbove", "skillBelow", "educationMin", "married", "hasChild", "hasVehicle", "ownsBusiness", "retired",
+            "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove"
+        };
+
         public static bool Check(Simulation sim, List<ConditionDef> list)
         {
             if (list == null) return true;
@@ -43,14 +53,74 @@ namespace OpwnWorld.Sim
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
                 case "crime": return sim.crime.Check(c.key, c.value);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
+                case "flag": return sim.events.HasMark(c.key) == (c.value != 0);
+                case "flagDays": return sim.events.HasMark(c.key) && sim.Today - sim.state.events.flags[c.key] >= c.value;
+                case "statBelow": return sim.state.meta.Stat(c.key) < c.value;
+                case "skillAbove": return p.Skill(c.key) > c.value;
+                case "skillBelow": return p.Skill(c.key) < c.value;
+                case "educationMin": return Enum.TryParse(c.key, true, out EducationLevel level) && p.education.level >= level;
+                case "married": return sim.family.IsSpouse(sim.family.Partner) == (c.value != 0);
+                case "hasChild": return sim.family.Children().Count >= Math.Max(1, (int)c.value);
+                case "hasVehicle": return sim.vehicles.Meets(c.key == "" ? "any" : c.key) == (c.value != 0);
+                case "ownsBusiness": return sim.state.businesses.Exists(b => b.ownerId == p.id) == (c.value != 0);
+                case "retired": return p.retired == (c.value != 0);
+                case "hasJob": return (p.job != null) == (c.value != 0);
+                case "weekend": return GameCalendar.IsWeekend(sim.Today) == (c.value != 0);
+                case "season": return GameCalendar.SeasonOf(sim.Today) == (int)c.value;
+                case "city":
+                {
+                    string here = sim.state.meta.districtId != "" ? sim.state.meta.districtId : sim.content.world.startDistrict;
+                    return (here == c.key) == (c.value != 0);
+                }
+                case "hasRival": return (sim.relationships.CountOfKind(RelationKind.Rival, RelationKind.Rival) >= 1) == (c.value != 0);
+                case "traitAbove": return Trait(p, c.key) > c.value;
+                case "traitBelow": return Trait(p, c.key) < c.value;
+                case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;
+        }
+
+        /// <summary>A personality trait of the player on the 0..100 scale content uses (stored as 0..1).</summary>
+        public static float Trait(CharacterState c, string key)
+        {
+            var per = c.personality;
+            switch (key)
+            {
+                case "extroversion": return per.extroversion * 100f;
+                case "ambition": return per.ambition * 100f;
+                case "kindness": return per.kindness * 100f;
+                case "diligence": return per.diligence * 100f;
+            }
+            return 50f;
+        }
+
+        /// <summary>Upbringing and choices bend the personality slowly: <paramref name="delta"/> is in the stored 0..1 scale.</summary>
+        public static void AddTrait(CharacterState c, string key, float delta)
+        {
+            var per = c.personality;
+            switch (key)
+            {
+                case "extroversion": per.extroversion = MathUtil.Clamp01(per.extroversion + delta); break;
+                case "ambition": per.ambition = MathUtil.Clamp01(per.ambition + delta); break;
+                case "kindness": per.kindness = MathUtil.Clamp01(per.kindness + delta); break;
+                case "diligence": per.diligence = MathUtil.Clamp01(per.diligence + delta); break;
+            }
         }
     }
 
     /// <summary>Data-driven effects applied to the player and the world by activities, events and decisions.</summary>
     public static class Effects
     {
+        /// <summary>Every effect type content may use (checked when the content loads). The three "npc" ones are applied by
+        /// the NPC system to the person of the event.</summary>
+        public static readonly string[] Known =
+        {
+            "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
+            "job", "fire", "log", "crime", "flag", "later", "personality", "npcMood", "npcMemory", "npcMoney"
+        };
+
+        public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
+
         public static void Apply(Simulation sim, List<EffectDef> effects, string npcId, float scale = 1f)
         {
             if (effects == null) return;
@@ -105,6 +175,9 @@ namespace OpwnWorld.Sim
                     case "fire": sim.career.Fire(p, e.text); break;
                     case "log": sim.Log(LogKind.Life, e.text, true); break;
                     case "crime": sim.crime.Resolve(e.key); break;
+                    case "flag": if (e.value < 0) sim.events.ClearMark(e.key); else sim.events.SetMark(e.key); break;
+                    case "later": sim.events.Schedule(e.key, npcId, (int)Math.Max(1, e.value)); break;
+                    case "personality": Conditions.AddTrait(p, e.key, v / 100f); break;
                 }
             }
         }

@@ -637,12 +637,14 @@ namespace OpwnWorld.Sim
         /// "npcMood" (value), "npcMemory" (text + value as impact) and "npcMoney" (negative: the player pays the NPC's
         /// household; positive: the NPC's household pays the player). Amounts are at price index 1.
         /// </summary>
-        public void OnEventChoice(ChoiceDef choice, string npcId)
+        public void OnEventChoice(ChoiceDef choice, string npcId) => OnEventEffects(choice?.effects, npcId);
+
+        public void OnEventEffects(List<EffectDef> effects, string npcId)
         {
-            if (choice == null || choice.effects == null) return;
+            if (effects == null) return;
             var npc = sim.GetCharacter(npcId);
             if (npc == null || !npc.alive || IsPlayer(npc)) return;
-            foreach (var e in choice.effects)
+            foreach (var e in effects)
             {
                 switch (e.type)
                 {

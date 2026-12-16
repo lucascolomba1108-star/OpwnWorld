@@ -8,7 +8,10 @@ namespace OpwnWorld.Sim
 
     public class EffectDef
     {
-        /// <summary>need | attr | skill | money | rel | perf | knowledge | stat | food | item | job | log | crime</summary>
+        /// <summary>need | attr | skill | jobskill | money | rel | perf | knowledge | stat | food | item | job | fire | log | crime |
+        /// quality | bizcash | flag (key: life mark; value below zero removes it) | later (key: follow-up event; value: days from
+        /// now) | personality (key: trait; value in hundredths) | npcMood | npcMemory | npcMoney. The whole list is
+        /// <see cref="Effects.Known"/>.</summary>
         public string type;
         public string key = "";
         public float value;
@@ -18,7 +21,9 @@ namespace OpwnWorld.Sim
     public class ConditionDef
     {
         /// <summary>ageMin | ageMax | employed | student | inTerm | hasItem | needBelow | needAbove | attrBelow | attrAbove |
-        /// moneyAbove | moneyBelow | statAbove | profession | familyPoor | managerial | hasFriend | hasPartner | atHomeWithParents</summary>
+        /// moneyAbove | moneyBelow | statAbove | profession | managerial | hasFriend | hasPartner | flag (key: life mark; value 1
+        /// has it, 0 does not) | flagDays (has had the mark for at least value days) | ... The whole list is
+        /// <see cref="Conditions.Known"/>.</summary>
         public string type;
         public string key = "";
         public float value;
@@ -157,18 +162,49 @@ namespace OpwnWorld.Sim
         public Dictionary<string, float> gains = new Dictionary<string, float>();
     }
 
+    /// <summary>
+    /// One of the ways a choice can turn out. When a choice lists outcomes, exactly one is drawn (among those whose
+    /// conditions hold) and its effects come on top of the choice's own: this is how a risk is written.
+    /// </summary>
+    public class OutcomeDef
+    {
+        public float weight = 1;
+        /// <summary>"attr.x", "need.x", "skill.x" or "trait.x": scales the weight like <see cref="EventDef.weightKey"/>.</summary>
+        public string weightKey = "";
+        public bool weightInvert;
+        public string result = "";
+        public List<ConditionDef> conditions = new List<ConditionDef>();
+        public List<EffectDef> effects = new List<EffectDef>();
+    }
+
     public class ChoiceDef
     {
         public string label;
         public string result = "";
         public List<ConditionDef> conditions = new List<ConditionDef>();
         public List<EffectDef> effects = new List<EffectDef>();
+        public List<OutcomeDef> outcomes = new List<OutcomeDef>();
+    }
+
+    /// <summary>
+    /// A life mark: something a choice left on the player for a long time (a habit, a debt of honour, a title, a scar).
+    /// Events and choices ask for marks in their conditions, so a decision taken at ten can come back at thirty.
+    /// </summary>
+    public class MarkDef
+    {
+        public string id, name;
+        public string desc = "";
+        public string tone = "";               // good | bad | "" (neutral): only colours the character sheet
+        public bool hidden;                    // kept out of the character sheet (bookkeeping between events)
+        public int fadeDays;                   // 0 = for life; otherwise it wears off after this many days
+        public List<EffectDef> seasonal = new List<EffectDef>();   // applied at the start of every season while the mark lasts
     }
 
     public class EventDef
     {
         public string id, title, text;
-        public string context = "life";        // life | work | manager | arrest
+        public string context = "life";        // life | work | manager | arrest | followup (only comes through a "later" effect)
+        public bool once;                      // happens at most once in a life
         public List<ConditionDef> conditions = new List<ConditionDef>();
         public float weight = 1;
         public string weightKey = "";          // e.g. "need.health" or "attr.charisma": scales the weight

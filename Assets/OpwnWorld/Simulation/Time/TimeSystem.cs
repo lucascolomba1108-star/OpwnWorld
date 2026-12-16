@@ -78,6 +78,7 @@ namespace OpwnWorld.Sim
             sim.npcs.SeasonTick(newDay);
             sim.phone.SeasonTick(newDay);
             sim.crime.SeasonTick(newDay);
+            sim.events.SeasonTick(newDay);
         }
 
         void CheckBirthday(long day)

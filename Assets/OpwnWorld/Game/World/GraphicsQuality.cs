@@ -59,6 +59,7 @@ namespace OpwnWorld.Game
         public static void Set(QualityTier tier)
         {
             Tier = tier;
+            Relief = 0;
             switch (tier)
             {
                 case QualityTier.Low:
@@ -79,6 +80,42 @@ namespace OpwnWorld.Game
                     Shadows = true; ShadowResolution = 2048; ShadowDistance = 60f; Msaa = 2; RenderScale = 1f; TargetFrameRate = 60;
                     MaxZoom = 16f; BuildBudgetMs = 6f;
                     break;
+            }
+        }
+
+        /// <summary>How many times the tier was lightened since it was set (<see cref="Lighten"/>).</summary>
+        public static int Relief { get; private set; }
+
+        /// <summary>
+        /// One step lighter, for a device that does not hold the frame rate with the current settings: first what is
+        /// seen least (frame rate above 30, resolution, shadow reach), then the next tier down, and below the lowest
+        /// tier a smaller world with fewer people. With <paramref name="keepTier"/> (the player picked the tier) only
+        /// the steps inside the tier are taken. Returns what was done, for the log; "" when nothing lighter is left.
+        /// </summary>
+        public static string Lighten(bool keepTier)
+        {
+            switch (Tier)
+            {
+                case QualityTier.High:
+                    if (Relief == 0) { Relief = 1; TargetFrameRate = 30; return "30 quadros por segundo"; }
+                    if (Relief == 1) { Relief = 2; RenderScale = 0.85f; ShadowResolution = 1024; ShadowDistance = 45f; Msaa = 1; return "resolução 85% e sombras mais curtas"; }
+                    if (keepTier) return "";
+                    Set(QualityTier.Medium);
+                    return "qualidade Média";
+                case QualityTier.Medium:
+                    if (Relief == 0) { Relief = 1; RenderScale = 0.8f; ShadowDistance = 30f; return "resolução 80% e sombras mais curtas"; }
+                    if (keepTier) return "";
+                    Set(QualityTier.Low);
+                    return "qualidade Baixa";
+                default:
+                    if (Relief == 0) { Relief = 1; RenderScale = 0.7f; MaxPeople = 10; MaxCars = 3; return "resolução 70% e menos gente na rua"; }
+                    if (Relief == 1)
+                    {
+                        Relief = 2;
+                        RenderScale = 0.6f; StreamRadius = 30f; PeopleRadius = 22f; MaxPeople = 8; MaxCars = 2; MaxZoom = 10f;
+                        return "resolução 60% e mundo menor ao redor";
+                    }
+                    return "";
             }
         }
 

@@ -64,7 +64,7 @@ namespace OpwnWorld.Game
                 + "\nMemória " + Megabytes(systemMemory, 0) + " sistema, " + Megabytes(gcMemory, System.GC.GetTotalMemory(false)) + " C#"
                 + (world != null ? "\nMundo: " + world.ChunkCount + " pedaços de " + world.ChunkSize.ToString("0") + " m, " + world.buildings.Count + " prédios"
                     + (world.streamer != null && world.streamer.Busy ? " (carregando)" : "") : "")
-                + "\nQualidade " + GraphicsQuality.Label(GraphicsQuality.Tier) + (QualityManager.Chosen ? " (escolhida)" : " (automática: " + GraphicsQuality.Label(QualityManager.Detected) + ")")
+                + "\nQualidade " + GraphicsQuality.Label(GraphicsQuality.Tier) + (GraphicsQuality.Relief > 0 ? " aliviada " + GraphicsQuality.Relief + "x" : "") + (QualityManager.Chosen ? " (escolhida)" : " (automática: " + GraphicsQuality.Label(QualityManager.Detected) + ")")
                 + "\n" + SystemInfo.graphicsDeviceName + ", " + SystemInfo.systemMemorySize + " MB, " + Screen.width + "x" + Screen.height;
             frames = 0; accum = 0f; worst = 0f;
         }

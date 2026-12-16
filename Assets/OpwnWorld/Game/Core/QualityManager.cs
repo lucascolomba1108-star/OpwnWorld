@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using OpwnWorld.Sim;
 
 namespace OpwnWorld.Game
 {
@@ -12,6 +13,9 @@ namespace OpwnWorld.Game
     public class QualityManager : MonoBehaviour
     {
         const string PrefKey = "opwn.quality";
+        /// <summary>Lowest tier the automatic choice came down to on this device (kept between sessions).</summary>
+        const string AutoKey = "opwn.quality.auto";
+        readonly FrameGovernor governor = new FrameGovernor();
         public static QualityManager Instance { get; private set; }
         /// <summary>True when the player picked the tier (false: automatic).</summary>
         public static bool Chosen { get; private set; }
@@ -32,6 +36,8 @@ namespace OpwnWorld.Game
             var tier = Detected;
             Chosen = PlayerPrefs.HasKey(PrefKey);
             if (Chosen) tier = (QualityTier)Mathf.Clamp(PlayerPrefs.GetInt(PrefKey), 0, 2);
+            // What this device showed it can hold last time counts for more than the guess from its specs.
+            else if (PlayerPrefs.HasKey(AutoKey)) tier = (QualityTier)Mathf.Clamp(Mathf.Min((int)tier, PlayerPrefs.GetInt(AutoKey)), 0, 2);
             GraphicsQuality.Set(tier);
             ApplyRendering();
             Debug.Log("[OpwnWorld] Qualidade " + GraphicsQuality.Label(tier) + (Chosen ? " (escolhida)" : " (automática)")
@@ -42,13 +48,42 @@ namespace OpwnWorld.Game
         public void Choose(QualityTier? tier)
         {
             if (tier.HasValue) { PlayerPrefs.SetInt(PrefKey, (int)tier.Value); Chosen = true; }
-            else { PlayerPrefs.DeleteKey(PrefKey); Chosen = false; }
+            // Back to automatic: the device is judged afresh, from its specs and then from its frame rate.
+            else { PlayerPrefs.DeleteKey(PrefKey); PlayerPrefs.DeleteKey(AutoKey); Chosen = false; }
             PlayerPrefs.Save();
             GraphicsQuality.Set(tier ?? Detected);
             ApplyRendering();
+            governor.Rest();
             litSun = null;
             // World content (textures, scatter, radius) belongs to the chunks: rebuild them around the player.
             if (game != null && game.World != null && game.World.streamer != null) game.World.streamer.RebuildAll();
+        }
+
+        /// <summary>
+        /// The device decides in the end: when the frame rate stays below the target for several seconds, the game takes
+        /// one step lighter (see <see cref="GraphicsQuality.Lighten"/>), and again later if that was not enough. It never
+        /// climbs back by itself, so the picture does not swing; "Automática" in the overlay starts the judging afresh.
+        /// </summary>
+        void Update()
+        {
+            if (!governor.Tick(Time.unscaledDeltaTime, GraphicsQuality.TargetFrameRate)) return;
+            var before = GraphicsQuality.Tier;
+            float average = governor.LastAverageMs;
+            string done = GraphicsQuality.Lighten(Chosen);
+            if (done == "") return;
+            ApplyRendering();
+            litSun = null;
+            if (GraphicsQuality.Tier != before)
+            {
+                // Remembered on the phone, not in the editor (a busy development machine says nothing about the game).
+                if (!Application.isEditor)
+                {
+                    PlayerPrefs.SetInt(AutoKey, (int)GraphicsQuality.Tier);
+                    PlayerPrefs.Save();
+                }
+                if (game != null && game.World != null && game.World.streamer != null) game.World.streamer.RebuildAll();
+            }
+            Debug.Log("[OpwnWorld] Quadros lentos (" + average.ToString("0.0") + " ms em média): " + done);
         }
 
         void ApplyRendering()

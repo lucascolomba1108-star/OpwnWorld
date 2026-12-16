@@ -148,6 +148,15 @@ cada fusão das suas malhas (paredes, detalhes, telhado, casca), os objetos de d
 qualidade Baixa, medido num servidor e sem o Unity, o passo típico leva 0,5 ms e o mais longo de 8 a 13 ms (antes
 da divisão eram 2,5 ms e de 10 a 30 ms); o custo real num celular nunca foi medido.
 
+Durante o jogo, um regulador (`FrameGovernor`) observa o tempo real de cada quadro. Se três janelas seguidas de
+2,5 s ficarem mais de 22% acima da meta (30 ou 60 fps), o jogo alivia um degrau: na Alta, primeiro 30 fps, depois
+resolução e sombras menores, depois o nível Média; na Média, resolução e sombras, depois a Baixa; na Baixa,
+resolução 70% e menos gente na rua, por fim resolução 60% e um raio de mundo menor. Engasgos isolados e quadros
+longos (carregar um lugar, voltar do segundo plano) não contam, e nada acontece nos primeiros segundos. O jogo
+nunca sobe de volta sozinho: o nível a que chegou fica salvo para a próxima abertura, e "Automática" no painel
+volta a julgar o aparelho do zero. Se o jogador escolheu um nível, o regulador só mexe em resolução e sombras
+dentro dele. O painel mostra "aliviada Nx". A lógica tem testes (`FrameGovernorTests`); nunca rodou num aparelho.
+
 Para medir cada nível sem o Unity, a exportação aceita `QUALITY=low|medium|high` (padrão: high). `CHUNKS=1` lista os
 triângulos de cada pedaço e `BREAKDOWN=1` os soma por tipo de objeto (com `NOCOMBINE=1`, peça por peça); as cenas
 `*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido. `STEPS=1` (com `SPOTS`) mede quanto dura cada

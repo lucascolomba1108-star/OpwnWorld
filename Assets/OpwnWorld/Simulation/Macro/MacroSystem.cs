@@ -93,7 +93,7 @@ namespace OpwnWorld.Sim
                 long salt = Rng.StableHash("fx:" + c.id);
                 float noise = (Rng.Hash01(day, salt) + Rng.Hash01(day, salt + 7919) - 1f) * M.fxNoise * def.vol;
                 double fair = FairFx(def, c);
-                double target = fair * Math.Exp(home - Level("fx:" + c.id));
+                double target = fair * Math.Exp(home + 0.1f * sim.politics.Deficit - Level("fx:" + c.id));   // public accounts in the red weigh on the currency
                 double carry = M.fxCarry * (c.rate - Eco.interestRate) / GameCalendar.DaysPerYear;
                 c.fx *= Math.Exp(carry + M.fxReversion * Math.Log(target / c.fx) + noise);
                 index += def.weight * c.fx / def.fx;
@@ -164,7 +164,7 @@ namespace OpwnWorld.Sim
             {
                 if (!Enabled) return 0f;
                 Ensure();
-                float push = 0.25f * (ForeignDemandGap + 0.3f * Competitiveness) - 0.5f * (RealRate - M.neutralReal) - 0.15f * WorldRateGap + Level("growth") - 0.1f * Level("tariff");
+                float push = 0.25f * (ForeignDemandGap + 0.3f * Competitiveness) - 0.5f * (RealRate - M.neutralReal) - 0.15f * WorldRateGap + Level("growth") - 0.1f * Level("tariff") + 0.02f * sim.politics.Deficit;
                 return MathUtil.Clamp(push, -0.05f, 0.04f);
             }
         }
@@ -178,7 +178,8 @@ namespace OpwnWorld.Sim
                 Ensure();
                 float basket = 0;
                 foreach (var g in M.groups) basket += g.basket * (Group(g.id) - 1f);
-                float push = M.passThrough * basket * 2f - 0.3f * (RealRate - M.neutralReal) + Level("inflation");
+                // A government that spends more than it collects heats prices; one that collects more cools them.
+                float push = M.passThrough * basket * 2f - 0.3f * (RealRate - M.neutralReal) + Level("inflation") + 0.03f * sim.politics.Deficit;
                 return MathUtil.Clamp(push, -0.03f, 0.10f);
             }
         }
@@ -257,7 +258,7 @@ namespace OpwnWorld.Sim
             float slide = (float)Math.Max(0, S.fxIndex / Math.Max(0.01, S.fxSeasonAgo) - 1.03);
             float cycle = Eco.phase == 2 ? -0.01f : Eco.phase == 0 ? 0.005f : 0f;
             // Rates abroad count too: when the big economies pay more, holding the rate here means watching money leave.
-            return Eco.inflation + M.neutralReal + (Eco.inflation - M.goal) + cycle + 0.25f * slide + 0.4f * WorldRateGap + Level("rate");
+            return Eco.inflation + M.neutralReal + (Eco.inflation - M.goal) + cycle + 0.25f * slide + 0.4f * WorldRateGap + 0.02f * sim.politics.Deficit + Level("rate");
         }
 
         /// <summary>The committee meets: the rate goes up, down or stays, half the way to where it would like it, a quarter point at a time.</summary>
@@ -303,6 +304,55 @@ namespace OpwnWorld.Sim
             if (Math.Abs(step) >= 0.0075f) sim.Log(LogKind.Economy, title + ". " + why, false);
             // Dearer money takes air out of the market at once; cheaper money puts it back.
             if (step != 0) Push("sentiment", -step * 4f, 7);
+        }
+
+        // ------------------------------------------------------------------ what the government does
+
+        /// <summary>A law moved taxes or public spending for the whole country: the market reads it the same day.</summary>
+        public void PolicyMoved(string lever, float moved)
+        {
+            if (!Enabled || Math.Abs(moved) < 0.001f) return;
+            Ensure();
+            bool up = moved > 0;
+            switch (lever)
+            {
+                case "businessTax":
+                    Push("sentiment", -moved * 0.4f, 21);
+                    sim.phone.AddNews(up ? "Bolsa recua com imposto maior sobre empresas" : "Bolsa sobe com imposto menor sobre empresas",
+                        up ? "Com mais imposto sobre o lucro, sobra menos para os acionistas e para novos investimentos." : "Com menos imposto sobre o lucro, as empresas prometem investir e contratar.");
+                    break;
+                case "incomeTax":
+                    Push("sector:varejo", -moved * 0.3f, 28);
+                    Push("sector:lazer", -moved * 0.2f, 28);
+                    sim.phone.AddNews(up ? "Imposto de renda maior esfria o comércio" : "Imposto de renda menor anima o comércio",
+                        up ? "Com menos dinheiro no bolso, as famílias adiam compras. As contas públicas melhoram." : "Com mais dinheiro no bolso, as famílias voltam às lojas. As contas públicas pioram.");
+                    break;
+                case "spending":
+                    Push("sector:construcao", moved * 0.4f, 42);
+                    Push("growth", moved * 0.02f, 42);
+                    sim.phone.AddNews(up ? "Governo abre os cofres" : "Governo corta gastos",
+                        up ? "Mais obras e mais contratos públicos aquecem a economia. Economistas alertam para a inflação e para o câmbio." : "Menos obras e contratos esfriam a economia agora. Economistas veem alívio para a inflação e para os juros.");
+                    break;
+            }
+        }
+
+        /// <summary>A year in which the country chooses who governs: until it is decided, money waits.</summary>
+        public void ElectionAhead()
+        {
+            if (!Enabled) return;
+            Ensure();
+            Push("sentiment", -0.03f, 20);
+            Push("fx", 0.02f, 20);
+            sim.phone.AddNews("Incerteza eleitoral segura os investimentos", "Sem saber quem vai governar, empresas adiam planos e parte do dinheiro espera fora do país.");
+        }
+
+        /// <summary>The country has a president: whoever it is, the doubt is over.</summary>
+        public void ElectionDecided()
+        {
+            if (!Enabled) return;
+            Ensure();
+            Push("sentiment", 0.03f, 14);
+            sim.phone.AddNews("Mercado respira depois da eleição", "Com o resultado conhecido, as empresas voltam a fazer planos.");
         }
 
         // ------------------------------------------------------------------ the clock

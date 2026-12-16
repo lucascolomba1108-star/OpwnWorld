@@ -110,7 +110,7 @@ namespace OpwnWorld.Sim
         public void AddNews(string title, string body)
         {
             Phone.news.Add(new NewsItem { day = sim.Today, title = title, body = body });
-            if (Phone.news.Count > 40) Phone.news.RemoveAt(0);
+            if (Phone.news.Count > 150) Phone.news.RemoveAt(0);   // about two years of headlines, now that the world makes news too
         }
 
         public void SeasonTick(long day)

@@ -853,7 +853,8 @@ namespace OpwnWorld.Sim
         void Enact(BillDef bill, string scope)
         {
             if (bill.lever == "") return;
-            MoveLever(bill.lever, LeverScope(bill.lever, scope), bill.delta);
+            float moved = MoveLever(bill.lever, LeverScope(bill.lever, scope), bill.delta);
+            sim.macro.PolicyMoved(bill.lever, moved);   // taxes and public spending are read by the market the same day
         }
 
         bool Movable(BillDef bill, string scope)

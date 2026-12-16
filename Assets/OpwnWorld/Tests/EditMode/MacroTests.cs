@@ -326,6 +326,43 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
+        public void WhatTheGovernmentDoesIsReadByTheMarket()
+        {
+            var sim = Adult();
+            sim.state.macro.shocks.Clear();
+            sim.macro.DayStart(sim.Today);
+            var policy = sim.state.politics.policy;
+            policy.spending = 0; policy.incomeTax = 0; policy.businessTax = 0;
+            float prices = sim.macro.InflationPush, rate = sim.macro.RateTarget(), growth = sim.macro.GrowthPush;
+            policy.spending = PoliticsSystem.SpendingLimit;
+            Assert.Greater(sim.politics.Deficit, 0);
+            Assert.Greater(sim.macro.InflationPush, prices, "spending above what is collected heats prices");
+            Assert.Greater(sim.macro.RateTarget(), rate, "and the committee answers");
+            Assert.Greater(sim.macro.GrowthPush, growth);
+            policy.spending = 0; policy.incomeTax = PoliticsSystem.TaxLimit;
+            Assert.Less(sim.macro.InflationPush, prices, "collecting more cools them");
+            policy.incomeTax = 0;
+
+            int news = sim.state.phone.news.Count;
+            sim.macro.PolicyMoved("businessTax", 0.1f);
+            Assert.Less(sim.macro.Level("sentiment"), 0);
+            StringAssert.Contains("imposto maior", sim.state.phone.news[sim.state.phone.news.Count - 1].title);
+            sim.macro.PolicyMoved("spending", 0.1f);
+            Assert.Greater(sim.macro.Level("sector:construcao"), 0);
+            sim.macro.PolicyMoved("incomeTax", -0.1f);
+            Assert.Greater(sim.macro.Level("sector:varejo"), 0);
+            sim.macro.PolicyMoved("police", 1f);
+            Assert.AreEqual(news + 3, sim.state.phone.news.Count, "a town's police is not the market's business");
+
+            float before = sim.macro.Level("fx");
+            sim.macro.ElectionAhead();
+            Assert.Greater(sim.macro.Level("fx"), before, "until the country knows who governs, money waits outside");
+            float mood = sim.macro.Level("sentiment");
+            sim.macro.ElectionDecided();
+            Assert.Greater(sim.macro.Level("sentiment"), mood);
+        }
+
+        [Test]
         public void NewsOnlyComeUpWhenTheMomentAllowsThem()
         {
             var sim = Adult();

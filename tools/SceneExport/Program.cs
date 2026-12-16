@@ -76,6 +76,7 @@ namespace OpwnWorld.SceneExport
                     Shim.Reset();
                     var view = WorldBuilder.Begin(layout, content, Prims.Empty(null, "WorldRoot", Vector3.zero).transform);
                     var streamer = WorldStreamer.Attach(view, () => at);
+                    if (Environment.GetEnvironmentVariable("STEPS") == "1") Steps(view, at, radius, parts[0]);
                     streamer.LoadAround(at, radius);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;
                     BuildingDef inside = null;
@@ -456,6 +457,57 @@ namespace OpwnWorld.SceneExport
         }
 
         /// <summary>The player at the spawn point and neighbours spread over sidewalks and plazas (deterministic).</summary>
+        /// <summary>
+        /// STEPS=1: how long each step of building the chunks round a point takes (ground, one building, the props of a
+        /// chunk). A step runs inside one frame of the game, so the longest one is the worst hitch while walking. Built
+        /// twice: the first time also bakes the shared models, the second is what walking back and forth costs.
+        /// </summary>
+        static void Steps(WorldView view, Vector3 at, float radius, string name)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var times = new List<KeyValuePair<double, string>>();
+                var cells = new List<KeyValuePair<int, int>>();
+                view.ForEachChunk((cx, cz) =>
+                {
+                    float s = view.ChunkSize;
+                    float dx = Mathf.Max(0f, Mathf.Max(cx * s - at.x, at.x - (cx + 1) * s)), dz = Mathf.Max(0f, Mathf.Max(cz * s - at.z, at.z - (cz + 1) * s));
+                    if (Mathf.Sqrt(dx * dx + dz * dz) <= radius) cells.Add(new KeyValuePair<int, int>(cx, cz));
+                });
+                double total = 0;
+                foreach (var c in cells)
+                {
+                    var steps = WorldBuilder.BuildChunk(view, c.Key, c.Value);
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    int k = 0;
+                    while (true)
+                    {
+                        clock.Restart();
+                        bool more = steps.MoveNext();
+                        double ms = clock.Elapsed.TotalMilliseconds;
+                        string kind = WorldBuilder.StepLabel;
+                        times.Add(new KeyValuePair<double, string>(ms, kind + " (chunk " + c.Key + "," + c.Value + ")"));
+                        total += ms;
+                        k++;
+                        if (!more) break;
+                    }
+                }
+                times.Sort((x, y) => y.Key.CompareTo(x.Key));
+                Console.WriteLine("   STEPS " + name + (pass == 0 ? " first build" : " built again") + ": " + cells.Count + " chunks, " + times.Count + " steps, " + total.ToString("0") + " ms in all, median "
+                    + times[times.Count / 2].Key.ToString("0.0") + " ms, over 8 ms: " + times.FindAll(t => t.Key > 8).Count + ", over 16 ms: " + times.FindAll(t => t.Key > 16).Count);
+                for (int i = 0; i < Math.Min(6, times.Count); i++) Console.WriteLine("        " + times[i].Key.ToString("0.0") + " ms  " + times[i].Value);
+                if (pass == 0) foreach (var c in cells) WorldBuilder.ReleaseChunk(view, c.Key, c.Value);
+                else foreach (var c in cells) WorldBuilder.ReleaseChunk(view, c.Key, c.Value);
+            }
+        }
+
+        static string LastBuilding(WorldView view)
+        {
+            string last = "";
+            foreach (var id in view.buildings.Keys) last = id;
+            return last;
+        }
+
         static void PlacePeopleOutdoors(Simulation sim, WorldLayoutDef layout, Transform parent, bool withPlayer)
             => PlacePeopleOutdoors(sim, layout, parent, withPlayer, Vector3.zero, -1f);
 

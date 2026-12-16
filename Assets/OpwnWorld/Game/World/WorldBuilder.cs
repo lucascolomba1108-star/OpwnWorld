@@ -169,6 +169,11 @@ namespace OpwnWorld.Game
             return view;
         }
 
+        const int PropsPerStep = 12;
+
+        /// <summary>What the step of <see cref="BuildChunk"/> that just ran did (for measuring).</summary>
+        public static string StepLabel = "";
+
         /// <summary>Builds one chunk to the end right away.</summary>
         public static void BuildChunkNow(WorldView view, int cx, int cz)
         {
@@ -213,8 +218,12 @@ namespace OpwnWorld.Game
                     BuildZones(layout, grid, ground, new Scatter(combiner, ground));
                 }
                 finally { ClearRegion(); }
+                // Laying the ground and merging it are two steps: each one fits a frame on a weak phone more easily.
+                StepLabel = "ground";
                 if (combiner != null)
                 {
+                    yield return null;
+                    StepLabel = "ground merge";
                     combiner.Collect(ground);
                     combiner.Build(ground, "Ground", ChunkSize, true);
                 }
@@ -238,8 +247,18 @@ namespace OpwnWorld.Game
                 buildContent = content;
                 climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
                 var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
-                BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner);
+                // The walls go up in one step; merging them (walls, details, roof) and opening the door to the player
+                // are steps of their own, so no single one holds a frame for long.
+                var later = new List<System.Action>();
+                BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner, later);
                 chunk.buildings.Add(b.placeId);
+                StepLabel = "building " + b.placeId;
+                for (int k = 0; k < later.Count; k++)
+                {
+                    yield return null;
+                    StepLabel = "building " + b.placeId + " merge " + (k + 1);
+                    later[k]();
+                }
                 resources.atlas.Apply();
                 yield return null;
             }
@@ -248,8 +267,17 @@ namespace OpwnWorld.Game
             {
                 var props = Prims.Empty(stat, "Props", Vector3.zero).transform;
                 int lamps = PropBuilder.Lamps.Count;
+                int placed = 0;
                 foreach (var p in layout.props)
-                    if (region.Contains(new Vector2(p.x, p.z))) BuildProp(view, p, props);
+                {
+                    if (!region.Contains(new Vector2(p.x, p.z))) continue;
+                    BuildProp(view, p, props);
+                    // A dozen props a step, then the merge as a step of its own.
+                    StepLabel = "props";
+                    if (++placed % PropsPerStep == 0) yield return null;
+                }
+                if (placed % PropsPerStep != 0) yield return null;
+                StepLabel = "props merge";
                 // Parts that sway (canopies, water) leave the static tree before it is baked.
                 if (DetailedProps) PropBuilder.ExtractDynamic(props, Prims.Empty(dyn, "Props", Vector3.zero).transform);
                 if (CombineStatic)
@@ -1687,7 +1715,12 @@ namespace OpwnWorld.Game
             combiner.Build(group, name, 0f, dropHidden, squashed);
         }
 
-        static void BuildBuilding(WorldView view, BuildingDef b, ContentDatabase content, Transform staticParent, Transform dynamicParent, MeshCombiner combiner)
+        /// <summary>
+        /// Builds a building. With <paramref name="later"/>, the merging of its meshes and its registration (tap target,
+        /// lights, cutaway) are not done here but queued there, in order, for the caller to run over the next frames.
+        /// </summary>
+        static void BuildBuilding(WorldView view, BuildingDef b, ContentDatabase content, Transform staticParent, Transform dynamicParent, MeshCombiner combiner,
+            List<System.Action> later = null)
         {
             Color wall = MaterialCache.Hex(b.wall, Cream), roofColor = MaterialCache.Hex(b.roof, Accents[0]);
             Color floorColor = MaterialCache.Hex(b.floor, WoodLight), trim = MaterialCache.Hex(b.trim, White);
@@ -1926,11 +1959,21 @@ namespace OpwnWorld.Game
             it.placeId = b.placeId;
             it.focusPoint = bv.doorOutside;
             bv.interactable = it;
-            view.interactables.Add(it);
-            view.placeInteractables.Add(it);
 
             // Bake: each moving group keeps its own mesh.
-            if (combiner != null)
+            if (combiner != null && later != null)
+            {
+                later.Add(() =>
+                {
+                    Bake(combiner, pivotS, "WallS", true, true);
+                    Bake(combiner, pivotW, "WallW", true, true);
+                    if (look.glowRoot != null) Bake(combiner, look.glowRoot, "Glow");
+                });
+                later.Add(() => Bake(combiner, detailRoot, "Details", true));
+                later.Add(() => Bake(combiner, roof, "Roof", true, true));
+                later.Add(() => Bake(combiner, shell, "Shell", true));
+            }
+            else if (combiner != null)
             {
                 Bake(combiner, pivotS, "WallS", true, true);
                 Bake(combiner, pivotW, "WallW", true, true);
@@ -1967,10 +2010,19 @@ namespace OpwnWorld.Game
                 return null;
             };
 
-            if (look.glowRoot != null) view.AddGlow(look.glowRoot.gameObject);
-            view.buildings[b.placeId] = bv;
-            view.buildingList.Add(bv);
-            bv.SetCutaway(false, true);
+            // The building answers taps and takes part in the night lights and the cutaway only once its meshes are
+            // the final ones (the view keeps hold of them).
+            System.Action register = () =>
+            {
+                view.interactables.Add(it);
+                view.placeInteractables.Add(it);
+                if (look.glowRoot != null) view.AddGlow(look.glowRoot.gameObject);
+                view.buildings[b.placeId] = bv;
+                view.buildingList.Add(bv);
+                bv.SetCutaway(false, true);
+            };
+            if (later != null && later.Count > 0) later[later.Count - 1] += register;
+            else register();
         }
 
         /// <summary>

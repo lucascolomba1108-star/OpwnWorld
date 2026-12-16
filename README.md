@@ -143,9 +143,15 @@ com menos folhas soltas na Média; as árvores simplificadas na Baixa, onde nada
 funde nas malhas de cada pedaço (uma chamada de desenho por material, não por planta). O relevo dos telhados
 (telhas em meia-cana, costuras do metal) só existe na Alta.
 
+Um pedaço do mundo é construído em passos pequenos, alguns por quadro: o chão e a fusão do chão, cada prédio e
+cada fusão das suas malhas (paredes, detalhes, telhado, casca), os objetos de doze em doze e a fusão deles. Na
+qualidade Baixa, medido num servidor e sem o Unity, o passo típico leva 0,5 ms e o mais longo de 8 a 13 ms (antes
+da divisão eram 2,5 ms e de 10 a 30 ms); o custo real num celular nunca foi medido.
+
 Para medir cada nível sem o Unity, a exportação aceita `QUALITY=low|medium|high` (padrão: high). `CHUNKS=1` lista os
 triângulos de cada pedaço e `BREAKDOWN=1` os soma por tipo de objeto (com `NOCOMBINE=1`, peça por peça); as cenas
-`*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido:
+`*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido. `STEPS=1` (com `SPOTS`) mede quanto dura cada
+passo da construção dos pedaços ao redor de um ponto, na primeira vez e de novo:
 
 ```bash
 cd tools/SceneExport && QUALITY=low CHUNKS=1 dotnet run -c Release -- ../Preview3D/out/scene

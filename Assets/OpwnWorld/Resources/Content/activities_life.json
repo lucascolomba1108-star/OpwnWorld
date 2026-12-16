@@ -1,1 +1,1829 @@
-{"activities": []}
+{
+ "activities": [
+  {
+   "id": "musica_compor",
+   "name": "Compor uma canção",
+   "verb": "Compondo",
+   "minutes": 90,
+   "places": [
+    "desk",
+    "table",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "musica": 0.05,
+    "creativity": 0.05,
+    "redacao": 0.03
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "musica_em_familia",
+   "name": "Tocar e cantar em família",
+   "verb": "Fazendo música juntos",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "home"
+   ],
+   "minAge": 6,
+   "special": "family",
+   "needs": {
+    "happiness": 3.5,
+    "stress": -4
+   },
+   "gains": {
+    "musica": 0.04,
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.2
+    }
+   ],
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "pintar_quadro",
+   "name": "Pintar um quadro",
+   "verb": "Pintando",
+   "minutes": 90,
+   "places": [
+    "desk",
+    "table",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": -4,
+    "happiness": 2
+   },
+   "gains": {
+    "design": 0.08,
+    "creativity": 0.04
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "montar_maquete",
+   "name": "Montar uma maquete",
+   "verb": "Montando a maquete",
+   "minutes": 120,
+   "places": [
+    "table",
+    "desk",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "construcao": 0.06,
+    "creativity": 0.03,
+    "discipline": 0.02
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "pao_fermentacao",
+   "name": "Fazer pão de fermentação natural",
+   "verb": "Sovando a massa",
+   "minutes": 120,
+   "places": [
+    "stove",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": -3,
+    "energy": -1
+   },
+   "gains": {
+    "culinaria": 0.08,
+    "discipline": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 12
+    }
+   ],
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -18
+   }
+  },
+  {
+   "id": "fazer_conservas",
+   "name": "Fazer conservas e geleias",
+   "verb": "Fervendo as frutas",
+   "minutes": 90,
+   "places": [
+    "stove",
+    "kitchen_sink",
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": -2,
+    "energy": -1.5
+   },
+   "gains": {
+    "culinaria": 0.07,
+    "organizacao": 0.02
+   },
+   "category": "comida",
+   "frequency": "yearly",
+   "household": {
+    "supplies": 10,
+    "dishes": -15
+   }
+  },
+  {
+   "id": "preparar_refeicoes_semana",
+   "name": "Preparar as refeições da semana",
+   "verb": "Cozinhando em lote",
+   "minutes": 120,
+   "places": [
+    "stove",
+    "counter",
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -2.5,
+    "stress": -0.5
+   },
+   "gains": {
+    "culinaria": 0.06,
+    "organizacao": 0.05
+   },
+   "category": "comida",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -30,
+    "trash": -5,
+    "supplies": 8
+   }
+  },
+  {
+   "id": "compostagem",
+   "name": "Fazer compostagem",
+   "verb": "Cuidando da composteira",
+   "minutes": 25,
+   "places": [
+    "plant",
+    "trash_bin",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -1.5,
+    "hygiene": -1
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "category": "manutencao",
+   "frequency": "weekly",
+   "household": {
+    "trash": -15,
+    "plants": 25,
+    "cleanliness": -3
+   }
+  },
+  {
+   "id": "colher_temperos",
+   "name": "Colher temperos da horta",
+   "verb": "Colhendo temperos",
+   "minutes": 15,
+   "places": [
+    "plant",
+    "home"
+   ],
+   "minAge": 6,
+   "needs": {
+    "stress": -1.5
+   },
+   "gains": {
+    "culinaria": 0.03
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 5
+    }
+   ],
+   "category": "comida",
+   "frequency": "daily",
+   "household": {
+    "plants": 10
+   }
+  },
+  {
+   "id": "costurar_peca_nova",
+   "name": "Costurar uma peça nova",
+   "verb": "Costurando",
+   "minutes": 120,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": -2,
+    "energy": -0.5
+   },
+   "gains": {
+    "costura": 0.1,
+    "creativity": 0.03,
+    "design": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.3
+    }
+   ],
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "tricotar_bordar",
+   "name": "Tricotar ou bordar",
+   "verb": "Tricotando",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "armchair",
+    "home"
+   ],
+   "minAge": 8,
+   "restful": true,
+   "needs": {
+    "stress": -5,
+    "happiness": 1.5
+   },
+   "gains": {
+    "costura": 0.05,
+    "creativity": 0.015
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "consertar_eletrodomestico",
+   "name": "Consertar um eletrodoméstico",
+   "verb": "Consertando",
+   "minutes": 60,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 1,
+    "energy": -1
+   },
+   "gains": {
+    "eletrica": 0.08,
+    "construcao": 0.02
+   },
+   "category": "manutencao",
+   "frequency": "occasional",
+   "household": {
+    "maintenance": 10
+   }
+  },
+  {
+   "id": "escrever_diario",
+   "name": "Escrever no diário",
+   "verb": "Escrevendo",
+   "minutes": 20,
+   "places": [
+    "desk",
+    "nightstand",
+    "bed",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": -4,
+    "happiness": 1
+   },
+   "gains": {
+    "redacao": 0.08,
+    "creativity": 0.02
+   },
+   "category": "lazer",
+   "frequency": "daily"
+  },
+  {
+   "id": "escrever_conto",
+   "name": "Escrever um conto",
+   "verb": "Escrevendo o conto",
+   "minutes": 90,
+   "places": [
+    "desk",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -1,
+    "energy": -0.5
+   },
+   "gains": {
+    "redacao": 0.1,
+    "creativity": 0.04
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "montar_quebra_cabeca",
+   "name": "Montar um quebra-cabeça",
+   "verb": "Montando as peças",
+   "minutes": 60,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 5,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 1.5
+   },
+   "gains": {
+    "intelligence": 0.02,
+    "discipline": 0.015
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "jogo_tabuleiro_familia",
+   "name": "Jogo de tabuleiro em família",
+   "verb": "Jogando em família",
+   "minutes": 75,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 5,
+   "special": "family",
+   "needs": {
+    "happiness": 4.5,
+    "stress": -5
+   },
+   "gains": {
+    "intelligence": 0.015,
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.5
+    }
+   ],
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "jogo_cartas_amigos",
+   "name": "Jogo de cartas com amigos",
+   "verb": "Jogando cartas",
+   "minutes": 90,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 10,
+   "special": "social",
+   "needs": {
+    "happiness": 3.5,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.02,
+    "intelligence": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1.5
+    }
+   ],
+   "category": "social",
+   "frequency": "occasional"
+  },
+  {
+   "id": "noite_filme_familia",
+   "name": "Noite de filme em família",
+   "verb": "Assistindo juntos",
+   "minutes": 120,
+   "places": [
+    "tv",
+    "sofa",
+    "home"
+   ],
+   "minAge": 3,
+   "restful": true,
+   "special": "family",
+   "needs": {
+    "happiness": 3.5,
+    "stress": -5,
+    "energy": 0.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.5
+    }
+   ],
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "album_fotos",
+   "name": "Montar um álbum de fotos",
+   "verb": "Colando fotos",
+   "minutes": 60,
+   "places": [
+    "table",
+    "desk",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": -3,
+    "happiness": 2.5
+   },
+   "gains": {
+    "creativity": 0.04,
+    "design": 0.04
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "treino_em_casa",
+   "name": "Treino em casa",
+   "verb": "Treinando em casa",
+   "minutes": 30,
+   "places": [
+    "yoga_mat",
+    "home"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -4,
+    "hygiene": -3,
+    "stress": -4
+   },
+   "gains": {
+    "fitness": 0.06,
+    "discipline": 0.02
+   },
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "dancar_na_sala",
+   "name": "Dançar na sala",
+   "verb": "Dançando",
+   "minutes": 20,
+   "places": [
+    "rug",
+    "home"
+   ],
+   "minAge": 4,
+   "needs": {
+    "happiness": 3,
+    "stress": -4,
+    "energy": -2.5
+   },
+   "gains": {
+    "fitness": 0.02,
+    "creativity": 0.01
+   },
+   "category": "lazer",
+   "frequency": "occasional"
+  },
+  {
+   "id": "festa_aniversario_casa",
+   "name": "Festa de aniversário em casa",
+   "verb": "Recebendo os convidados",
+   "minutes": 120,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 10,
+   "cost": 8,
+   "needs": {
+    "happiness": 4.5,
+    "stress": -1,
+    "energy": -2.5
+   },
+   "gains": {
+    "creativity": 0.04,
+    "culinaria": 0.05
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 2.5
+    },
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1
+    }
+   ],
+   "category": "social",
+   "frequency": "yearly",
+   "household": {
+    "dishes": -25,
+    "cleanliness": -10
+   }
+  },
+  {
+   "id": "curso_online",
+   "name": "Fazer um curso online",
+   "verb": "Assistindo às aulas",
+   "minutes": 60,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 12,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.8
+   },
+   "gains": {
+    "intelligence": 0.03,
+    "discipline": 0.025
+   },
+   "category": "digital",
+   "frequency": "weekly"
+  },
+  {
+   "id": "vender_usados_online",
+   "name": "Vender coisas usadas na internet",
+   "verb": "Anunciando",
+   "minutes": 40,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 16,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "vendas": 0.08,
+    "negociacao": 0.04
+   },
+   "effects": [
+    {
+     "type": "money",
+     "key": "",
+     "value": 25
+    }
+   ],
+   "category": "digital",
+   "frequency": "occasional",
+   "household": {
+    "cleanliness": 3
+   }
+  },
+  {
+   "id": "videochamada_parentes",
+   "name": "Videochamada com parentes",
+   "verb": "Conversando por vídeo",
+   "minutes": 40,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 6,
+   "requiresItem": "computador",
+   "needs": {
+    "happiness": 3.5,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2.5
+    }
+   ],
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "revisar_assinaturas",
+   "name": "Revisar assinaturas e senhas",
+   "verb": "Organizando contas",
+   "minutes": 20,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "organizacao": 0.03,
+    "suporte": 0.03
+   },
+   "category": "digital",
+   "frequency": "yearly",
+   "household": {
+    "paperwork": 8
+   }
+  },
+  {
+   "id": "projeto_programacao",
+   "name": "Projeto de programação",
+   "verb": "Programando um projeto",
+   "minutes": 90,
+   "places": [
+    "computer",
+    "home"
+   ],
+   "minAge": 12,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": 2,
+    "energy": -1
+   },
+   "gains": {
+    "programacao": 0.11,
+    "discipline": 0.02,
+    "creativity": 0.02
+   },
+   "category": "digital",
+   "frequency": "occasional"
+  },
+  {
+   "id": "editar_fotos",
+   "name": "Editar fotos",
+   "verb": "Editando fotos",
+   "minutes": 60,
+   "places": [
+    "computer",
+    "home"
+   ],
+   "minAge": 10,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": -1.5,
+    "happiness": 1
+   },
+   "gains": {
+    "design": 0.09,
+    "midia": 0.04,
+    "creativity": 0.03
+   },
+   "category": "digital",
+   "frequency": "occasional"
+  },
+  {
+   "id": "jogar_online_amigos",
+   "name": "Jogar online com amigos",
+   "verb": "Jogando online",
+   "minutes": 90,
+   "places": [
+    "computer",
+    "tv",
+    "home"
+   ],
+   "minAge": 8,
+   "special": "social",
+   "needs": {
+    "happiness": 4,
+    "stress": -4,
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "category": "social",
+   "frequency": "occasional"
+  },
+  {
+   "id": "aula_idioma_online",
+   "name": "Aula de idioma com professor online",
+   "verb": "Conversando na aula",
+   "minutes": 50,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": 1,
+    "energy": -0.8
+   },
+   "gains": {
+    "communication": 0.05,
+    "redacao": 0.04,
+    "intelligence": 0.02
+   },
+   "category": "digital",
+   "frequency": "weekly"
+  },
+  {
+   "id": "brincar_no_tapete",
+   "name": "Brincar no tapete",
+   "verb": "Brincando no tapete",
+   "minutes": 45,
+   "places": [
+    "rug",
+    "toy_box",
+    "home"
+   ],
+   "maxAge": 5,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -3,
+    "energy": -1
+   },
+   "gains": {
+    "creativity": 0.03
+   },
+   "category": "fases",
+   "frequency": "daily"
+  },
+  {
+   "id": "montar_blocos",
+   "name": "Montar com blocos",
+   "verb": "Montando blocos",
+   "minutes": 40,
+   "places": [
+    "toy_box",
+    "table",
+    "home"
+   ],
+   "minAge": 2,
+   "maxAge": 8,
+   "special": "play",
+   "needs": {
+    "happiness": 3,
+    "stress": -2
+   },
+   "gains": {
+    "creativity": 0.06,
+    "construcao": 0.04
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "faz_de_conta",
+   "name": "Brincar de faz de conta",
+   "verb": "Imaginando histórias",
+   "minutes": 45,
+   "places": [
+    "toy_box",
+    "home"
+   ],
+   "minAge": 3,
+   "maxAge": 10,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -3
+   },
+   "gains": {
+    "creativity": 0.05,
+    "communication": 0.03
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "ouvir_historia_dormir",
+   "name": "Ouvir uma história antes de dormir",
+   "verb": "Ouvindo a história",
+   "minutes": 20,
+   "places": [
+    "bed",
+    "crib",
+    "home"
+   ],
+   "minAge": 1,
+   "maxAge": 8,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 2
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "category": "fases",
+   "frequency": "daily"
+  },
+  {
+   "id": "tempo_no_quarto",
+   "name": "Tempo no quarto",
+   "verb": "Relaxando no quarto",
+   "minutes": 90,
+   "places": [
+    "bed",
+    "desk",
+    "home"
+   ],
+   "minAge": 12,
+   "maxAge": 19,
+   "restful": true,
+   "needs": {
+    "stress": -6,
+    "happiness": 2,
+    "energy": 1
+   },
+   "gains": {
+    "creativity": 0.015
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "estudar_exame_admissao",
+   "name": "Estudar para o exame de admissão",
+   "verb": "Estudando para o exame",
+   "minutes": 120,
+   "places": [
+    "desk",
+    "table",
+    "home"
+   ],
+   "minAge": 15,
+   "maxAge": 30,
+   "needs": {
+    "stress": 3,
+    "energy": -1.5,
+    "happiness": -1
+   },
+   "gains": {
+    "intelligence": 0.04,
+    "discipline": 0.035
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "preparar_curriculo",
+   "name": "Preparar o currículo",
+   "verb": "Escrevendo o currículo",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "redacao": 0.08,
+    "organizacao": 0.04,
+    "design": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.1
+    }
+   ],
+   "category": "fases",
+   "household": {
+    "paperwork": 5
+   },
+   "frequency": "occasional"
+  },
+  {
+   "id": "ensaiar_entrevista",
+   "name": "Ensaiar uma entrevista",
+   "verb": "Ensaiando diante do espelho",
+   "minutes": 40,
+   "places": [
+    "mirror",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 1,
+    "energy": -0.5
+   },
+   "gains": {
+    "communication": 0.05,
+    "charisma": 0.03
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "guardar_mesada",
+   "name": "Guardar a mesada no cofrinho",
+   "verb": "Contando as moedas",
+   "minutes": 15,
+   "places": [
+    "desk",
+    "home"
+   ],
+   "minAge": 6,
+   "maxAge": 16,
+   "needs": {
+    "happiness": 1
+   },
+   "gains": {
+    "financas": 0.1,
+    "discipline": 0.02
+   },
+   "category": "dinheiro",
+   "frequency": "weekly"
+  },
+  {
+   "id": "banda_de_garagem",
+   "name": "Ensaiar com a banda de garagem",
+   "verb": "Ensaiando com a banda",
+   "minutes": 90,
+   "places": [
+    "home"
+   ],
+   "minAge": 13,
+   "maxAge": 24,
+   "needs": {
+    "happiness": 3.5,
+    "stress": -3,
+    "energy": -1
+   },
+   "gains": {
+    "musica": 0.09,
+    "charisma": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.8
+    }
+   ],
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "marcenaria_aposentado",
+   "name": "Marcenaria de aposentado",
+   "verb": "Lixando a madeira",
+   "minutes": 90,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 60,
+   "needs": {
+    "stress": -4,
+    "happiness": 2.5,
+    "energy": -1.5
+   },
+   "gains": {
+    "construcao": 0.05,
+    "creativity": 0.02
+   },
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "contar_historias_netos",
+   "name": "Contar histórias aos netos",
+   "verb": "Contando histórias",
+   "minutes": 45,
+   "places": [
+    "sofa",
+    "armchair",
+    "home"
+   ],
+   "minAge": 55,
+   "special": "family",
+   "needs": {
+    "happiness": 4.5,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.5
+    }
+   ],
+   "category": "fases",
+   "frequency": "occasional"
+  },
+  {
+   "id": "trocar_fraldas",
+   "name": "Trocar fraldas e vestir o bebê",
+   "verb": "Cuidando do bebê",
+   "minutes": 15,
+   "places": [
+    "crib",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "energy": -1.5,
+    "stress": 0.5
+   },
+   "gains": {
+    "discipline": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.5
+    }
+   ],
+   "category": "filhos",
+   "frequency": "several_daily",
+   "household": {
+    "laundry": -5
+   }
+  },
+  {
+   "id": "dar_mamadeira",
+   "name": "Alimentar o bebê",
+   "verb": "Alimentando o bebê",
+   "minutes": 25,
+   "places": [
+    "crib",
+    "chair",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "happiness": 2.5,
+    "stress": -1.5
+   },
+   "category": "filhos",
+   "frequency": "several_daily",
+   "household": {
+    "dishes": -6
+   }
+  },
+  {
+   "id": "ninar_bebe",
+   "name": "Ninar o bebê",
+   "verb": "Ninando",
+   "minutes": 30,
+   "places": [
+    "crib",
+    "armchair",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": -2.5,
+    "happiness": 2,
+    "energy": -1
+   },
+   "gains": {
+    "communication": 0.01
+   },
+   "category": "filhos",
+   "frequency": "daily"
+  },
+  {
+   "id": "contar_historia_crianca",
+   "name": "Contar uma história para a criança",
+   "verb": "Contando uma história",
+   "minutes": 25,
+   "places": [
+    "bed",
+    "crib",
+    "home"
+   ],
+   "minAge": 16,
+   "needs": {
+    "happiness": 2.5,
+    "stress": -3.5
+   },
+   "gains": {
+    "creativity": 0.03,
+    "communication": 0.03
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.5
+    }
+   ],
+   "category": "filhos",
+   "frequency": "daily"
+  },
+  {
+   "id": "passeio_com_carrinho",
+   "name": "Passeio com o carrinho",
+   "verb": "Passeando com o bebê",
+   "minutes": 45,
+   "places": [
+    "park",
+    "plaza"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": -4,
+    "happiness": 2.5,
+    "energy": -1.5
+   },
+   "gains": {
+    "fitness": 0.02
+   },
+   "category": "filhos"
+  },
+  {
+   "id": "ensinar_bicicleta",
+   "name": "Ensinar a andar de bicicleta",
+   "verb": "Correndo ao lado",
+   "minutes": 45,
+   "places": [
+    "park",
+    "plaza"
+   ],
+   "minAge": 16,
+   "requiresItem": "bicicleta",
+   "needs": {
+    "happiness": 3.5,
+    "energy": -3,
+    "stress": -2
+   },
+   "gains": {
+    "fitness": 0.02,
+    "communication": 0.02,
+    "discipline": 0.02
+   },
+   "category": "filhos"
+  },
+  {
+   "id": "ligar_para_avos",
+   "name": "Ligar para os avós",
+   "verb": "Conversando ao telefone",
+   "minutes": 20,
+   "places": [
+    "sofa",
+    "home"
+   ],
+   "minAge": 8,
+   "needs": {
+    "happiness": 2,
+    "stress": -2
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2
+    }
+   ],
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "compras_para_idoso",
+   "name": "Fazer as compras de um idoso",
+   "verb": "Fazendo as compras",
+   "minutes": 45,
+   "places": [
+    "supermarket"
+   ],
+   "minAge": 16,
+   "cost": 25,
+   "needs": {
+    "energy": -1.5
+   },
+   "gains": {
+    "discipline": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2
+    },
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.15
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "cuidar_de_parente",
+   "name": "Cuidar de um parente idoso",
+   "verb": "Fazendo companhia e ajudando",
+   "minutes": 90,
+   "places": [
+    "sofa",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "energy": -2,
+    "stress": 1.5,
+    "happiness": 1
+   },
+   "gains": {
+    "discipline": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 3.5
+    }
+   ],
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "almoco_de_domingo",
+   "name": "Almoço de domingo em família",
+   "verb": "Almoçando em família",
+   "minutes": 120,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 4,
+   "special": "family",
+   "needs": {
+    "happiness": 4,
+    "stress": -5
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 50
+    },
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 3
+    }
+   ],
+   "category": "idosos",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -30
+   }
+  },
+  {
+   "id": "passear_com_idoso",
+   "name": "Levar um idoso para passear",
+   "verb": "Passeando devagar",
+   "minutes": 60,
+   "places": [
+    "park",
+    "plaza"
+   ],
+   "minAge": 16,
+   "needs": {
+    "happiness": 2,
+    "stress": -2,
+    "energy": -1.5
+   },
+   "gains": {
+    "fitness": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 3
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 19,
+   "category": "idosos",
+   "frequency": "weekly"
+  },
+  {
+   "id": "alimentar_pet",
+   "name": "Alimentar o pet",
+   "verb": "Servindo a ração",
+   "minutes": 15,
+   "places": [
+    "pet_bed",
+    "home"
+   ],
+   "minAge": 6,
+   "needs": {
+    "happiness": 0.5
+   },
+   "category": "pets",
+   "frequency": "daily",
+   "household": {
+    "plants": 15
+   }
+  },
+  {
+   "id": "brincar_com_pet",
+   "name": "Brincar com o pet",
+   "verb": "Brincando com o pet",
+   "minutes": 30,
+   "places": [
+    "pet_bed",
+    "rug",
+    "home"
+   ],
+   "minAge": 3,
+   "needs": {
+    "happiness": 3,
+    "stress": -4,
+    "energy": -1
+   },
+   "category": "pets",
+   "frequency": "daily",
+   "household": {
+    "plants": 8
+   }
+  },
+  {
+   "id": "banho_no_cachorro",
+   "name": "Dar banho no cachorro",
+   "verb": "Dando banho no cachorro",
+   "minutes": 30,
+   "places": [
+    "bathtub",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -2,
+    "hygiene": -2,
+    "happiness": 1.5
+   },
+   "category": "pets",
+   "frequency": "weekly",
+   "household": {
+    "plants": 20,
+    "cleanliness": -6
+   }
+  },
+  {
+   "id": "jantar_romantico",
+   "name": "Jantar romântico em casa",
+   "verb": "Jantando a dois",
+   "minutes": 90,
+   "places": [
+    "table",
+    "stove",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "happiness": 5,
+    "stress": -6
+   },
+   "gains": {
+    "culinaria": 0.04,
+    "communication": 0.025
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 40
+    }
+   ],
+   "category": "parceria",
+   "frequency": "weekly",
+   "household": {
+    "dishes": -20
+   }
+  },
+  {
+   "id": "massagem_no_sofa",
+   "name": "Massagem no sofá",
+   "verb": "Fazendo carinho",
+   "minutes": 20,
+   "places": [
+    "sofa",
+    "home"
+   ],
+   "minAge": 18,
+   "restful": true,
+   "needs": {
+    "stress": -6,
+    "happiness": 2.5,
+    "energy": 1
+   },
+   "category": "parceria",
+   "frequency": "occasional"
+  },
+  {
+   "id": "planejar_viagem_a_dois",
+   "name": "Planejar uma viagem juntos",
+   "verb": "Olhando destinos",
+   "minutes": 45,
+   "places": [
+    "computer",
+    "table",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "happiness": 2.5,
+    "stress": -1
+   },
+   "gains": {
+    "communication": 0.02,
+    "organizacao": 0.03
+   },
+   "category": "parceria",
+   "frequency": "occasional"
+  },
+  {
+   "id": "lista_de_gratidao",
+   "name": "Fazer uma lista de gratidão",
+   "verb": "Anotando agradecimentos",
+   "minutes": 15,
+   "places": [
+    "desk",
+    "bed",
+    "home"
+   ],
+   "minAge": 8,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 2
+   },
+   "gains": {
+    "discipline": 0.01
+   },
+   "category": "espirito",
+   "frequency": "daily"
+  },
+  {
+   "id": "mutirao_limpeza_bairro",
+   "name": "Mutirão de limpeza do bairro",
+   "verb": "Recolhendo o lixo",
+   "minutes": 120,
+   "places": [
+    "plaza",
+    "park"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -4,
+    "hygiene": -3,
+    "stress": -2,
+    "happiness": 2
+   },
+   "gains": {
+    "fitness": 0.02
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 18,
+   "category": "espirito"
+  },
+  {
+   "id": "doar_roupas_brinquedos",
+   "name": "Doar roupas e brinquedos",
+   "verb": "Separando doações",
+   "minutes": 40,
+   "places": [
+    "wardrobe",
+    "toy_box",
+    "home"
+   ],
+   "minAge": 10,
+   "needs": {
+    "happiness": 2.5,
+    "stress": -2
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ],
+   "category": "espirito",
+   "frequency": "yearly",
+   "household": {
+    "cleanliness": 6
+   }
+  },
+  {
+   "id": "reuniao_condominio",
+   "name": "Reunião de condomínio",
+   "verb": "Participando da reunião",
+   "minutes": 60,
+   "places": [
+    "condominium"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "communication": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 18,
+   "openTo": 22,
+   "category": "espirito"
+  },
+  {
+   "id": "tirar_neve_calcada",
+   "name": "Tirar a neve da calçada",
+   "verb": "Removendo a neve",
+   "minutes": 40,
+   "places": [
+    "home",
+    "plaza"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -5,
+    "hygiene": -3,
+    "stress": 1
+   },
+   "gains": {
+    "fitness": 0.05
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.1
+    }
+   ],
+   "category": "sazonal",
+   "household": {
+    "maintenance": 4
+   },
+   "frequency": "occasional"
+  },
+  {
+   "id": "lareira_aconchego",
+   "name": "Ficar junto da lareira",
+   "verb": "Aquecendo-se",
+   "minutes": 60,
+   "places": [
+    "sofa",
+    "armchair",
+    "home"
+   ],
+   "restful": true,
+   "needs": {
+    "stress": -7,
+    "happiness": 3,
+    "energy": 1.5
+   },
+   "category": "sazonal",
+   "frequency": "occasional"
+  },
+  {
+   "id": "chocolate_quente_biscoitos",
+   "name": "Chocolate quente e biscoitos caseiros",
+   "verb": "Assando biscoitos",
+   "minutes": 40,
+   "places": [
+    "stove",
+    "home"
+   ],
+   "minAge": 6,
+   "needs": {
+    "happiness": 3,
+    "stress": -3
+   },
+   "gains": {
+    "culinaria": 0.05
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 12
+    }
+   ],
+   "category": "sazonal",
+   "household": {
+    "dishes": -12
+   },
+   "frequency": "occasional"
+  },
+  {
+   "id": "montar_arvore_decoracao",
+   "name": "Montar a decoração de fim de ano",
+   "verb": "Enfeitando a casa",
+   "minutes": 60,
+   "places": [
+    "home",
+    "table"
+   ],
+   "minAge": 3,
+   "needs": {
+    "happiness": 3,
+    "energy": -1.5
+   },
+   "gains": {
+    "creativity": 0.04
+   },
+   "category": "sazonal",
+   "frequency": "yearly",
+   "household": {
+    "cleanliness": -4
+   }
+  },
+  {
+   "id": "ceia_de_fim_de_ano",
+   "name": "Ceia e troca de presentes",
+   "verb": "Celebrando",
+   "minutes": 90,
+   "places": [
+    "table",
+    "home"
+   ],
+   "minAge": 3,
+   "special": "family",
+   "needs": {
+    "happiness": 5,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 40
+    },
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 3
+    }
+   ],
+   "category": "sazonal",
+   "frequency": "yearly",
+   "household": {
+    "dishes": -25
+   }
+  },
+  {
+   "id": "comparar_precos_online",
+   "name": "Comparar preços e ofertas",
+   "verb": "Comparando ofertas",
+   "minutes": 30,
+   "places": [
+    "computer",
+    "desk",
+    "home"
+   ],
+   "minAge": 16,
+   "requiresItem": "computador",
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "financas": 0.05,
+    "organizacao": 0.04
+   },
+   "category": "dinheiro",
+   "frequency": "weekly",
+   "household": {
+    "paperwork": 3
+   }
+  },
+  {
+   "id": "planejar_aposentadoria",
+   "name": "Planejar a aposentadoria",
+   "verb": "Fazendo as contas do futuro",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 25,
+   "needs": {
+    "stress": 1
+   },
+   "gains": {
+    "financas": 0.12,
+    "discipline": 0.015
+   },
+   "category": "dinheiro",
+   "frequency": "yearly",
+   "household": {
+    "paperwork": 6
+   }
+  },
+  {
+   "id": "negociar_divida",
+   "name": "Negociar uma dívida",
+   "verb": "Negociando",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "computer",
+    "home"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 3,
+    "energy": -0.8
+   },
+   "gains": {
+    "negociacao": 0.1,
+    "financas": 0.05
+   },
+   "category": "dinheiro",
+   "frequency": "occasional",
+   "household": {
+    "paperwork": 12
+   }
+  }
+ ]
+}

@@ -1,1 +1,3800 @@
-{"activities": []}
+{
+ "activities": [
+  {
+   "id": "banco_poupanca",
+   "name": "Abrir uma conta poupança",
+   "verb": "Abrindo uma poupança",
+   "minutes": 40,
+   "places": [
+    "bank"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 1
+   },
+   "gains": {
+    "financas": 0.08,
+    "organizacao": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "discipline",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 16,
+   "category": "dinheiro",
+   "frequency": "occasional",
+   "household": {
+    "paperwork": 8
+   }
+  },
+  {
+   "id": "banco_investimento",
+   "name": "Conversar sobre investimentos",
+   "verb": "Falando com o gerente",
+   "minutes": 30,
+   "places": [
+    "bank"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "financas": 0.14,
+    "negociacao": 0.05,
+    "intelligence": 0.02
+   },
+   "openFrom": 10,
+   "openTo": 16,
+   "category": "dinheiro"
+  },
+  {
+   "id": "campus_estudar",
+   "name": "Estudar no campus",
+   "verb": "Estudando no campus",
+   "minutes": 120,
+   "places": [
+    "college"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 2,
+    "energy": -0.8
+   },
+   "gains": {
+    "intelligence": 0.03,
+    "discipline": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 23,
+   "category": "estudo"
+  },
+  {
+   "id": "campus_palestra",
+   "name": "Assistir a uma palestra aberta",
+   "verb": "Assistindo à palestra",
+   "minutes": 90,
+   "places": [
+    "college"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": -1,
+    "happiness": 0.8
+   },
+   "gains": {
+    "intelligence": 0.035,
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.1
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 22,
+   "category": "estudo"
+  },
+  {
+   "id": "campus_grupo_estudo",
+   "name": "Grupo de estudo",
+   "verb": "Estudando em grupo",
+   "minutes": 120,
+   "places": [
+    "college"
+   ],
+   "minAge": 16,
+   "special": "social",
+   "needs": {
+    "stress": 1,
+    "happiness": 1
+   },
+   "gains": {
+    "intelligence": 0.02,
+    "communication": 0.025
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "classmates",
+     "value": 2
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 22,
+   "category": "estudo"
+  },
+  {
+   "id": "biblioteca_ler",
+   "name": "Ler na biblioteca",
+   "verb": "Lendo em silêncio",
+   "minutes": 90,
+   "places": [
+    "library"
+   ],
+   "minAge": 6,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 1
+   },
+   "gains": {
+    "intelligence": 0.015,
+    "creativity": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "biblioteca_pesquisar",
+   "name": "Pesquisar um tema",
+   "verb": "Pesquisando",
+   "minutes": 90,
+   "places": [
+    "library"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": 1,
+    "energy": -0.8
+   },
+   "gains": {
+    "intelligence": 0.035,
+    "redacao": 0.08
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "estudo"
+  },
+  {
+   "id": "biblioteca_hora_historia",
+   "name": "Hora do conto na biblioteca",
+   "verb": "Ouvindo uma história",
+   "minutes": 45,
+   "places": [
+    "library"
+   ],
+   "minAge": 2,
+   "maxAge": 9,
+   "restful": true,
+   "needs": {
+    "happiness": 3,
+    "stress": -3
+   },
+   "gains": {
+    "creativity": 0.03,
+    "communication": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "filhos"
+  },
+  {
+   "id": "museu_visita_guiada",
+   "name": "Visita guiada no museu",
+   "verb": "Seguindo o guia",
+   "minutes": 90,
+   "places": [
+    "museum"
+   ],
+   "minAge": 8,
+   "cost": 15,
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "intelligence": 0.04,
+    "communication": 0.01
+   },
+   "openFrom": 10,
+   "openTo": 18,
+   "category": "lazer"
+  },
+  {
+   "id": "museu_oficina_arte",
+   "name": "Oficina de arte no museu",
+   "verb": "Criando na oficina",
+   "minutes": 120,
+   "places": [
+    "museum"
+   ],
+   "minAge": 6,
+   "cost": 20,
+   "needs": {
+    "stress": -3.5,
+    "happiness": 2,
+    "energy": -0.5
+   },
+   "gains": {
+    "creativity": 0.05,
+    "design": 0.1
+   },
+   "openFrom": 10,
+   "openTo": 18,
+   "category": "lazer"
+  },
+  {
+   "id": "teatro_peca",
+   "name": "Assistir a uma peça",
+   "verb": "Assistindo à peça",
+   "minutes": 120,
+   "places": [
+    "theater"
+   ],
+   "minAge": 10,
+   "cost": 28,
+   "restful": true,
+   "needs": {
+    "stress": -5,
+    "happiness": 4
+   },
+   "gains": {
+    "creativity": 0.02,
+    "intelligence": 0.01
+   },
+   "openFrom": 14,
+   "openTo": 24,
+   "category": "lazer"
+  },
+  {
+   "id": "teatro_oficina",
+   "name": "Oficina de teatro",
+   "verb": "Ensaiando cenas",
+   "minutes": 90,
+   "places": [
+    "theater"
+   ],
+   "minAge": 8,
+   "cost": 18,
+   "needs": {
+    "stress": -2,
+    "energy": -2,
+    "happiness": 2
+   },
+   "gains": {
+    "communication": 0.035,
+    "charisma": 0.04,
+    "creativity": 0.02
+   },
+   "openFrom": 14,
+   "openTo": 22,
+   "category": "lazer"
+  },
+  {
+   "id": "cinema_infantil",
+   "name": "Sessão infantil no cinema",
+   "verb": "Vendo o filme",
+   "minutes": 90,
+   "places": [
+    "cinema"
+   ],
+   "minAge": 3,
+   "maxAge": 12,
+   "cost": 10,
+   "restful": true,
+   "needs": {
+    "happiness": 4,
+    "stress": -3
+   },
+   "gains": {
+    "creativity": 0.015
+   },
+   "openFrom": 13,
+   "openTo": 19,
+   "category": "filhos"
+  },
+  {
+   "id": "cinema_sozinho",
+   "name": "Filme sozinho no cinema",
+   "verb": "Vendo o filme",
+   "minutes": 120,
+   "places": [
+    "cinema"
+   ],
+   "minAge": 12,
+   "cost": 12,
+   "restful": true,
+   "needs": {
+    "stress": -6,
+    "happiness": 3
+   },
+   "gains": {
+    "creativity": 0.02,
+    "intelligence": 0.01
+   },
+   "openFrom": 13,
+   "openTo": 24,
+   "category": "lazer"
+  },
+  {
+   "id": "shopping_praca_alimentacao",
+   "name": "Almoçar na praça de alimentação",
+   "verb": "Almoçando",
+   "minutes": 45,
+   "places": [
+    "mall"
+   ],
+   "minAge": 4,
+   "cost": 14,
+   "restful": true,
+   "needs": {
+    "happiness": 1.5,
+    "stress": -2
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 42
+    }
+   ],
+   "openFrom": 11,
+   "openTo": 22,
+   "category": "comida"
+  },
+  {
+   "id": "shopping_vitrines",
+   "name": "Olhar vitrines",
+   "verb": "Olhando vitrines",
+   "minutes": 60,
+   "places": [
+    "mall"
+   ],
+   "minAge": 10,
+   "needs": {
+    "stress": -3.5,
+    "happiness": 1.5,
+    "energy": -1
+   },
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "lazer"
+  },
+  {
+   "id": "shopping_brinquedoteca",
+   "name": "Brinquedoteca do shopping",
+   "verb": "Brincando",
+   "minutes": 60,
+   "places": [
+    "mall"
+   ],
+   "minAge": 2,
+   "maxAge": 9,
+   "cost": 8,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -2,
+    "energy": -2.5
+   },
+   "gains": {
+    "creativity": 0.03,
+    "charisma": 0.02
+   },
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "filhos"
+  },
+  {
+   "id": "parque_piquenique",
+   "name": "Piquenique no parque",
+   "verb": "Fazendo piquenique",
+   "minutes": 90,
+   "places": [
+    "park"
+   ],
+   "minAge": 3,
+   "cost": 12,
+   "restful": true,
+   "needs": {
+    "stress": -6,
+    "happiness": 3
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 25
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 19,
+   "category": "lazer"
+  },
+  {
+   "id": "parque_pedalar",
+   "name": "Pedalar no parque",
+   "verb": "Pedalando",
+   "minutes": 60,
+   "places": [
+    "park"
+   ],
+   "minAge": 8,
+   "requiresItem": "bicicleta",
+   "needs": {
+    "energy": -5,
+    "hygiene": -4,
+    "stress": -5,
+    "happiness": 1.5
+   },
+   "gains": {
+    "fitness": 0.07
+   },
+   "openFrom": 6,
+   "openTo": 20,
+   "category": "saude"
+  },
+  {
+   "id": "parque_fotografar",
+   "name": "Fotografar a natureza",
+   "verb": "Fotografando",
+   "minutes": 60,
+   "places": [
+    "park"
+   ],
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "needs": {
+    "stress": -3.5,
+    "happiness": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "creativity": 0.04,
+    "midia": 0.08
+   },
+   "openFrom": 6,
+   "openTo": 19,
+   "category": "lazer"
+  },
+  {
+   "id": "praca_xadrez",
+   "name": "Jogar xadrez na praça",
+   "verb": "Jogando xadrez",
+   "minutes": 60,
+   "places": [
+    "plaza"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": -2,
+    "happiness": 1
+   },
+   "gains": {
+    "intelligence": 0.03,
+    "discipline": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "praca_musica_ao_vivo",
+   "name": "Ouvir música ao vivo na praça",
+   "verb": "Ouvindo música",
+   "minutes": 60,
+   "places": [
+    "plaza"
+   ],
+   "restful": true,
+   "needs": {
+    "stress": -5,
+    "happiness": 3
+   },
+   "openFrom": 15,
+   "openTo": 22,
+   "category": "lazer"
+  },
+  {
+   "id": "quadra_arremessos",
+   "name": "Treinar arremessos",
+   "verb": "Treinando",
+   "minutes": 45,
+   "places": [
+    "sports_court"
+   ],
+   "minAge": 8,
+   "requiresItem": "bola",
+   "needs": {
+    "energy": -5,
+    "hygiene": -4,
+    "stress": -4,
+    "happiness": 1.5
+   },
+   "gains": {
+    "fitness": 0.06,
+    "discipline": 0.02
+   },
+   "category": "saude"
+  },
+  {
+   "id": "quadra_torneio",
+   "name": "Torneio do bairro",
+   "verb": "Disputando o torneio",
+   "minutes": 150,
+   "places": [
+    "sports_court"
+   ],
+   "minAge": 10,
+   "maxAge": 60,
+   "cost": 5,
+   "special": "social",
+   "needs": {
+    "energy": -7,
+    "hygiene": -6,
+    "stress": -3,
+    "happiness": 5
+   },
+   "gains": {
+    "fitness": 0.08,
+    "charisma": 0.03
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    },
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 2
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 21,
+   "category": "social"
+  },
+  {
+   "id": "piscina_aula_natacao",
+   "name": "Aula de natação",
+   "verb": "Aprendendo a nadar",
+   "minutes": 60,
+   "places": [
+    "pool_club"
+   ],
+   "minAge": 4,
+   "cost": 20,
+   "needs": {
+    "energy": -4,
+    "stress": -4,
+    "happiness": 1.5
+   },
+   "gains": {
+    "fitness": 0.07,
+    "discipline": 0.025
+   },
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "saude"
+  },
+  {
+   "id": "piscina_hidroginastica",
+   "name": "Hidroginástica",
+   "verb": "Fazendo hidroginástica",
+   "minutes": 50,
+   "places": [
+    "pool_club"
+   ],
+   "minAge": 16,
+   "cost": 12,
+   "needs": {
+    "energy": -3,
+    "stress": -6,
+    "happiness": 2
+   },
+   "gains": {
+    "fitness": 0.05
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 1
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "saude"
+  },
+  {
+   "id": "piscina_dia_em_familia",
+   "name": "Dia de piscina em família",
+   "verb": "Curtindo a piscina",
+   "minutes": 120,
+   "places": [
+    "pool_club"
+   ],
+   "cost": 18,
+   "needs": {
+    "happiness": 5,
+    "stress": -6,
+    "energy": -2
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "lazer"
+  },
+  {
+   "id": "academia_aula_coletiva",
+   "name": "Aula coletiva de ginástica",
+   "verb": "Fazendo a aula",
+   "minutes": 50,
+   "places": [
+    "gym"
+   ],
+   "minAge": 14,
+   "cost": 10,
+   "needs": {
+    "energy": -5,
+    "hygiene": -4,
+    "stress": -5,
+    "happiness": 3
+   },
+   "gains": {
+    "fitness": 0.06,
+    "charisma": 0.015
+   },
+   "openFrom": 6,
+   "openTo": 22,
+   "category": "saude"
+  },
+  {
+   "id": "academia_personal",
+   "name": "Treino com personal",
+   "verb": "Treinando com o personal",
+   "minutes": 60,
+   "places": [
+    "gym"
+   ],
+   "minAge": 16,
+   "cost": 35,
+   "needs": {
+    "energy": -6,
+    "hygiene": -5,
+    "stress": -2,
+    "happiness": 1
+   },
+   "gains": {
+    "fitness": 0.12,
+    "discipline": 0.035
+   },
+   "openFrom": 6,
+   "openTo": 22,
+   "category": "saude"
+  },
+  {
+   "id": "academia_sauna",
+   "name": "Sauna após o treino",
+   "verb": "Relaxando na sauna",
+   "minutes": 30,
+   "places": [
+    "gym"
+   ],
+   "minAge": 16,
+   "cost": 8,
+   "restful": true,
+   "needs": {
+    "stress": -7,
+    "happiness": 1.5,
+    "energy": 0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 5
+    },
+    {
+     "type": "need",
+     "key": "health",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 6,
+   "openTo": 22,
+   "category": "saude"
+  },
+  {
+   "id": "bar_petiscos",
+   "name": "Petiscos e conversa",
+   "verb": "Beliscando e conversando",
+   "minutes": 75,
+   "places": [
+    "bar"
+   ],
+   "minAge": 18,
+   "cost": 20,
+   "special": "social",
+   "needs": {
+    "happiness": 3,
+    "stress": -3.5
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 25
+    },
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.8
+    }
+   ],
+   "openFrom": 16,
+   "openTo": 24,
+   "category": "social"
+  },
+  {
+   "id": "bar_karaoke",
+   "name": "Karaokê",
+   "verb": "Cantando no karaokê",
+   "minutes": 90,
+   "places": [
+    "bar"
+   ],
+   "minAge": 18,
+   "cost": 12,
+   "needs": {
+    "happiness": 6,
+    "stress": -6,
+    "energy": -1
+   },
+   "gains": {
+    "musica": 0.08,
+    "charisma": 0.03
+   },
+   "openFrom": 18,
+   "openTo": 24,
+   "category": "lazer"
+  },
+  {
+   "id": "bar_perguntas",
+   "name": "Noite de perguntas e respostas",
+   "verb": "Competindo em dupla",
+   "minutes": 90,
+   "places": [
+    "bar"
+   ],
+   "minAge": 18,
+   "cost": 8,
+   "special": "social",
+   "needs": {
+    "happiness": 4,
+    "stress": -3
+   },
+   "gains": {
+    "intelligence": 0.03
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "openFrom": 18,
+   "openTo": 24,
+   "category": "social"
+  },
+  {
+   "id": "cafe_expresso",
+   "name": "Tomar um café rápido",
+   "verb": "Tomando um café",
+   "minutes": 15,
+   "places": [
+    "cafe"
+   ],
+   "minAge": 6,
+   "cost": 4,
+   "restful": true,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "energy",
+     "value": 6
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 20,
+   "category": "comida"
+  },
+  {
+   "id": "cafe_estudar",
+   "name": "Estudar no café",
+   "verb": "Estudando no café",
+   "minutes": 90,
+   "places": [
+    "cafe"
+   ],
+   "minAge": 12,
+   "cost": 6,
+   "needs": {
+    "stress": 0.5,
+    "happiness": 0.8
+   },
+   "gains": {
+    "intelligence": 0.025,
+    "creativity": 0.01
+   },
+   "openFrom": 7,
+   "openTo": 20,
+   "category": "estudo"
+  },
+  {
+   "id": "cafe_conversa",
+   "name": "Conversa de café",
+   "verb": "Conversando no café",
+   "minutes": 60,
+   "places": [
+    "cafe"
+   ],
+   "minAge": 12,
+   "cost": 7,
+   "special": "social",
+   "needs": {
+    "happiness": 3,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.025,
+    "charisma": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 20,
+   "category": "social"
+  },
+  {
+   "id": "pizzaria_em_familia",
+   "name": "Pizza em família",
+   "verb": "Comendo pizza",
+   "minutes": 75,
+   "places": [
+    "pizzeria"
+   ],
+   "minAge": 3,
+   "cost": 28,
+   "restful": true,
+   "needs": {
+    "happiness": 3.5,
+    "stress": -3
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 55
+    },
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2
+    }
+   ],
+   "openFrom": 11,
+   "openTo": 24,
+   "category": "comida"
+  },
+  {
+   "id": "pizzaria_oficina",
+   "name": "Aprender a fazer pizza",
+   "verb": "Abrindo a massa",
+   "minutes": 60,
+   "places": [
+    "pizzeria"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "needs": {
+    "happiness": 1.5,
+    "stress": -1.5
+   },
+   "gains": {
+    "culinaria": 0.1,
+    "creativity": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 20
+    }
+   ],
+   "openFrom": 11,
+   "openTo": 22,
+   "category": "comida"
+  },
+  {
+   "id": "restaurante_jantar_requintado",
+   "name": "Jantar requintado",
+   "verb": "Jantando",
+   "minutes": 90,
+   "places": [
+    "restaurant"
+   ],
+   "minAge": 16,
+   "cost": 45,
+   "restful": true,
+   "needs": {
+    "happiness": 5,
+    "stress": -5
+   },
+   "gains": {
+    "charisma": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 60
+    }
+   ],
+   "openFrom": 18,
+   "openTo": 23,
+   "category": "parceria"
+  },
+  {
+   "id": "restaurante_almoco_rapido",
+   "name": "Almoço rápido",
+   "verb": "Almoçando",
+   "minutes": 30,
+   "places": [
+    "restaurant"
+   ],
+   "minAge": 12,
+   "cost": 15,
+   "restful": true,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 45
+    }
+   ],
+   "openFrom": 11,
+   "openTo": 15,
+   "category": "comida"
+  },
+  {
+   "id": "restaurante_aula_cozinha",
+   "name": "Aula de cozinha",
+   "verb": "Aprendendo na cozinha",
+   "minutes": 90,
+   "places": [
+    "restaurant"
+   ],
+   "minAge": 12,
+   "cost": 30,
+   "needs": {
+    "stress": -1,
+    "happiness": 1.5,
+    "energy": -1
+   },
+   "gains": {
+    "culinaria": 0.13,
+    "creativity": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 15
+    }
+   ],
+   "openFrom": 14,
+   "openTo": 18,
+   "category": "comida"
+  },
+  {
+   "id": "sorveteria_com_criancas",
+   "name": "Sorvete com as crianças",
+   "verb": "Tomando sorvete",
+   "minutes": 30,
+   "places": [
+    "ice_cream"
+   ],
+   "minAge": 2,
+   "cost": 7,
+   "restful": true,
+   "needs": {
+    "happiness": 4,
+    "stress": -2
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 8
+    },
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 0.8
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "filhos"
+  },
+  {
+   "id": "sorveteria_sundae",
+   "name": "Sundae para dividir",
+   "verb": "Dividindo um sundae",
+   "minutes": 30,
+   "places": [
+    "ice_cream"
+   ],
+   "minAge": 14,
+   "cost": 9,
+   "restful": true,
+   "needs": {
+    "happiness": 3.5,
+    "stress": -3
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 12
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "parceria"
+  },
+  {
+   "id": "padaria_oficina_paes",
+   "name": "Oficina de panificação",
+   "verb": "Sovando a massa",
+   "minutes": 90,
+   "places": [
+    "bakery"
+   ],
+   "minAge": 10,
+   "cost": 18,
+   "needs": {
+    "happiness": 1.5,
+    "stress": -2,
+    "energy": -1
+   },
+   "gains": {
+    "culinaria": 0.1,
+    "creativity": 0.015
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 10
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "comida"
+  },
+  {
+   "id": "livraria_folhear",
+   "name": "Folhear livros na livraria",
+   "verb": "Folheando livros",
+   "minutes": 60,
+   "places": [
+    "bookstore"
+   ],
+   "minAge": 8,
+   "restful": true,
+   "needs": {
+    "stress": -3,
+    "happiness": 1
+   },
+   "gains": {
+    "intelligence": 0.01,
+    "creativity": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "livraria_comprar_livro",
+   "name": "Comprar um livro",
+   "verb": "Escolhendo um livro",
+   "minutes": 30,
+   "places": [
+    "bookstore"
+   ],
+   "minAge": 8,
+   "cost": 18,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 2
+    },
+    {
+     "type": "attr",
+     "key": "intelligence",
+     "value": 0.15
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "compras"
+  },
+  {
+   "id": "livraria_clube_leitura",
+   "name": "Clube de leitura",
+   "verb": "Debatendo o livro",
+   "minutes": 90,
+   "places": [
+    "bookstore"
+   ],
+   "minAge": 14,
+   "special": "social",
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "communication": 0.03,
+    "intelligence": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1.2
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 20,
+   "category": "social"
+  },
+  {
+   "id": "lan_jogar_em_rede",
+   "name": "Jogar em rede",
+   "verb": "Jogando em rede",
+   "minutes": 90,
+   "places": [
+    "internet_cafe"
+   ],
+   "minAge": 8,
+   "cost": 6,
+   "needs": {
+    "happiness": 4,
+    "stress": -3.5,
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.6
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 24,
+   "category": "lazer"
+  },
+  {
+   "id": "lan_curso_informatica",
+   "name": "Curso de informática",
+   "verb": "Aprendendo informática",
+   "minutes": 90,
+   "places": [
+    "internet_cafe"
+   ],
+   "minAge": 10,
+   "cost": 12,
+   "needs": {
+    "stress": 1,
+    "energy": -0.8
+   },
+   "gains": {
+    "suporte": 0.08,
+    "programacao": 0.05,
+    "intelligence": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 22,
+   "category": "estudo"
+  },
+  {
+   "id": "lan_imprimir",
+   "name": "Imprimir e digitalizar documentos",
+   "verb": "Imprimindo",
+   "minutes": 20,
+   "places": [
+    "internet_cafe"
+   ],
+   "minAge": 12,
+   "cost": 2,
+   "gains": {
+    "organizacao": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 24,
+   "category": "dinheiro",
+   "household": {
+    "paperwork": 6
+   }
+  },
+  {
+   "id": "cowork_dia_de_trabalho",
+   "name": "Trabalhar no coworking",
+   "verb": "Trabalhando concentrado",
+   "minutes": 240,
+   "places": [
+    "coworking"
+   ],
+   "minAge": 18,
+   "cost": 25,
+   "needs": {
+    "stress": 1,
+    "energy": -1.5
+   },
+   "gains": {
+    "discipline": 0.02,
+    "organizacao": 0.05
+   },
+   "effects": [
+    {
+     "type": "perf",
+     "key": "",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "trabalho"
+  },
+  {
+   "id": "cowork_networking",
+   "name": "Evento de networking",
+   "verb": "Conversando com profissionais",
+   "minutes": 120,
+   "places": [
+    "coworking"
+   ],
+   "minAge": 18,
+   "cost": 10,
+   "special": "social",
+   "needs": {
+    "stress": 0.5,
+    "energy": -1,
+    "happiness": 1
+   },
+   "gains": {
+    "communication": 0.04,
+    "charisma": 0.03,
+    "negociacao": 0.06
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "coworkers",
+     "value": 1.5
+    },
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 22,
+   "category": "social"
+  },
+  {
+   "id": "centro_danca",
+   "name": "Aula de dança",
+   "verb": "Dançando",
+   "minutes": 60,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 8,
+   "cost": 8,
+   "needs": {
+    "energy": -4,
+    "stress": -5,
+    "happiness": 4
+   },
+   "gains": {
+    "fitness": 0.04,
+    "charisma": 0.025
+   },
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "lazer"
+  },
+  {
+   "id": "centro_artesanato",
+   "name": "Oficina de artesanato",
+   "verb": "Fazendo artesanato",
+   "minutes": 90,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 8,
+   "cost": 6,
+   "needs": {
+    "stress": -3,
+    "happiness": 2
+   },
+   "gains": {
+    "creativity": 0.05,
+    "costura": 0.06
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "centro_coral",
+   "name": "Coral comunitário",
+   "verb": "Cantando no coral",
+   "minutes": 90,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 10,
+   "needs": {
+    "happiness": 4,
+    "stress": -4,
+    "energy": -1
+   },
+   "gains": {
+    "musica": 0.1,
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 21,
+   "category": "espirito"
+  },
+  {
+   "id": "centro_convivencia_idosos",
+   "name": "Convivência com os mais velhos",
+   "verb": "Conversando e jogando",
+   "minutes": 120,
+   "places": [
+    "community_center"
+   ],
+   "minAge": 60,
+   "special": "social",
+   "needs": {
+    "happiness": 4,
+    "stress": -5
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "idosos"
+  },
+  {
+   "id": "hotel_cafe_da_manha",
+   "name": "Café da manhã no hotel",
+   "verb": "Tomando café da manhã",
+   "minutes": 60,
+   "places": [
+    "hotel"
+   ],
+   "minAge": 6,
+   "cost": 22,
+   "restful": true,
+   "needs": {
+    "happiness": 2,
+    "stress": -3
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 50
+    }
+   ],
+   "openFrom": 6,
+   "openTo": 11,
+   "category": "comida"
+  },
+  {
+   "id": "hotel_diaria_descanso",
+   "name": "Diária de descanso",
+   "verb": "Descansando no hotel",
+   "minutes": 240,
+   "places": [
+    "hotel"
+   ],
+   "minAge": 18,
+   "cost": 60,
+   "restful": true,
+   "needs": {
+    "stress": -10,
+    "energy": 4,
+    "happiness": 3
+   },
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "lazer"
+  },
+  {
+   "id": "spa_massagem",
+   "name": "Massagem relaxante",
+   "verb": "Recebendo massagem",
+   "minutes": 60,
+   "places": [
+    "spa"
+   ],
+   "minAge": 16,
+   "cost": 45,
+   "restful": true,
+   "needs": {
+    "stress": -12,
+    "happiness": 2.5,
+    "energy": 2
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 3
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "saude"
+  },
+  {
+   "id": "spa_limpeza_de_pele",
+   "name": "Limpeza de pele",
+   "verb": "Cuidando da pele",
+   "minutes": 50,
+   "places": [
+    "spa"
+   ],
+   "minAge": 14,
+   "cost": 40,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 1.5
+   },
+   "gains": {
+    "beleza": 0.08
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "higiene"
+  },
+  {
+   "id": "balada_dancar_a_dois",
+   "name": "Dançar a dois",
+   "verb": "Dançando a dois",
+   "minutes": 120,
+   "places": [
+    "nightclub"
+   ],
+   "minAge": 18,
+   "cost": 22,
+   "needs": {
+    "happiness": 5,
+    "stress": -6,
+    "energy": -3
+   },
+   "gains": {
+    "charisma": 0.03,
+    "fitness": 0.01
+   },
+   "openFrom": 20,
+   "openTo": 24,
+   "category": "parceria"
+  },
+  {
+   "id": "balada_concurso_danca",
+   "name": "Concurso de dança",
+   "verb": "Competindo na pista",
+   "minutes": 90,
+   "places": [
+    "nightclub"
+   ],
+   "minAge": 18,
+   "cost": 15,
+   "needs": {
+    "happiness": 4,
+    "energy": -5,
+    "stress": -2
+   },
+   "gains": {
+    "fitness": 0.04,
+    "charisma": 0.05
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 20,
+   "openTo": 24,
+   "category": "social"
+  },
+  {
+   "id": "petshop_banho_e_tosa",
+   "name": "Banho e tosa do pet",
+   "verb": "Levando o pet ao banho",
+   "minutes": 45,
+   "places": [
+    "pet_shop"
+   ],
+   "minAge": 10,
+   "cost": 25,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "pets",
+   "household": {
+    "plants": 25
+   }
+  },
+  {
+   "id": "petshop_visitar_animais",
+   "name": "Visitar os animais para adoção",
+   "verb": "Visitando os bichinhos",
+   "minutes": 30,
+   "places": [
+    "pet_shop"
+   ],
+   "minAge": 4,
+   "restful": true,
+   "needs": {
+    "happiness": 3,
+    "stress": -4
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "pets"
+  },
+  {
+   "id": "vet_vacinar_pet",
+   "name": "Vacinar o bichinho",
+   "verb": "Vacinando o pet",
+   "minutes": 30,
+   "places": [
+    "vet"
+   ],
+   "minAge": 14,
+   "cost": 30,
+   "needs": {
+    "stress": 0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 19,
+   "category": "pets",
+   "household": {
+    "plants": 15
+   }
+  },
+  {
+   "id": "vet_abrigo",
+   "name": "Ajudar no abrigo de animais",
+   "verb": "Cuidando dos bichos",
+   "minutes": 120,
+   "places": [
+    "vet"
+   ],
+   "minAge": 12,
+   "needs": {
+    "energy": -2,
+    "stress": -3,
+    "happiness": 2.5
+   },
+   "gains": {
+    "discipline": 0.02
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "espirito"
+  },
+  {
+   "id": "vet_adestramento",
+   "name": "Aula de adestramento",
+   "verb": "Adestrando o cachorro",
+   "minutes": 60,
+   "places": [
+    "vet"
+   ],
+   "minAge": 12,
+   "cost": 25,
+   "needs": {
+    "energy": -1.5,
+    "stress": -1
+   },
+   "gains": {
+    "discipline": 0.03,
+    "communication": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "pets",
+   "household": {
+    "plants": 20
+   }
+  },
+  {
+   "id": "brinquedos_escolher",
+   "name": "Escolher um brinquedo",
+   "verb": "Escolhendo um brinquedo",
+   "minutes": 30,
+   "places": [
+    "toy_store"
+   ],
+   "minAge": 10,
+   "cost": 20,
+   "needs": {
+    "happiness": 1.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 2
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "filhos"
+  },
+  {
+   "id": "brinquedos_testar",
+   "name": "Testar brinquedos na loja",
+   "verb": "Testando brinquedos",
+   "minutes": 45,
+   "places": [
+    "toy_store"
+   ],
+   "minAge": 2,
+   "maxAge": 10,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -2,
+    "energy": -1
+   },
+   "gains": {
+    "creativity": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "filhos"
+  },
+  {
+   "id": "brinquedos_kit_montar",
+   "name": "Montar um kit de construção",
+   "verb": "Montando o kit",
+   "minutes": 60,
+   "places": [
+    "toy_store"
+   ],
+   "minAge": 8,
+   "cost": 25,
+   "needs": {
+    "happiness": 1.5,
+    "stress": -1.5
+   },
+   "gains": {
+    "creativity": 0.05,
+    "construcao": 0.05
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "roupas_provar",
+   "name": "Provar roupas",
+   "verb": "Provando roupas",
+   "minutes": 40,
+   "places": [
+    "clothing_store"
+   ],
+   "minAge": 12,
+   "needs": {
+    "happiness": 2,
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.1
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "roupas"
+  },
+  {
+   "id": "roupas_brecho",
+   "name": "Garimpar no brechó",
+   "verb": "Garimpando roupas",
+   "minutes": 60,
+   "places": [
+    "clothing_store"
+   ],
+   "minAge": 12,
+   "cost": 15,
+   "needs": {
+    "happiness": 2.5,
+    "stress": -2,
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.4
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "roupas",
+   "household": {
+    "laundry": 6
+   }
+  },
+  {
+   "id": "eletro_testar_aparelhos",
+   "name": "Testar aparelhos novos",
+   "verb": "Testando aparelhos",
+   "minutes": 45,
+   "places": [
+    "electronics_store"
+   ],
+   "minAge": 10,
+   "needs": {
+    "happiness": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "suporte": 0.06,
+    "intelligence": 0.01
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "compras"
+  },
+  {
+   "id": "eletro_consertar_celular",
+   "name": "Consertar o celular",
+   "verb": "Aguardando o conserto",
+   "minutes": 60,
+   "places": [
+    "electronics_store"
+   ],
+   "minAge": 14,
+   "cost": 40,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "compras",
+   "household": {
+    "maintenance": 6
+   }
+  },
+  {
+   "id": "moveis_escolher_decoracao",
+   "name": "Escolher a decoração",
+   "verb": "Escolhendo a decoração",
+   "minutes": 60,
+   "places": [
+    "furniture_store"
+   ],
+   "minAge": 16,
+   "cost": 30,
+   "needs": {
+    "stress": -1,
+    "happiness": 1
+   },
+   "gains": {
+    "creativity": 0.03,
+    "design": 0.06
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "compras",
+   "household": {
+    "maintenance": 5
+   }
+  },
+  {
+   "id": "moveis_planejar_reforma",
+   "name": "Planejar a reforma",
+   "verb": "Medindo e planejando",
+   "minutes": 45,
+   "places": [
+    "furniture_store"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "construcao": 0.04,
+    "organizacao": 0.05
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "casa",
+   "household": {
+    "paperwork": 4,
+    "maintenance": 3
+   }
+  },
+  {
+   "id": "ferragens_oficina_bricolagem",
+   "name": "Oficina de bricolagem",
+   "verb": "Aprendendo bricolagem",
+   "minutes": 90,
+   "places": [
+    "hardware"
+   ],
+   "minAge": 14,
+   "cost": 20,
+   "needs": {
+    "energy": -2,
+    "stress": -1.5
+   },
+   "gains": {
+    "construcao": 0.1,
+    "eletrica": 0.05,
+    "fitness": 0.01
+   },
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "manutencao",
+   "household": {
+    "maintenance": 8
+   }
+  },
+  {
+   "id": "ferragens_copiar_chaves",
+   "name": "Fazer cópia de chaves",
+   "verb": "Copiando chaves",
+   "minutes": 15,
+   "places": [
+    "hardware"
+   ],
+   "minAge": 14,
+   "cost": 5,
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "compras",
+   "household": {
+    "maintenance": 3
+   }
+  },
+  {
+   "id": "papelaria_cartoes",
+   "name": "Fazer cartões artesanais",
+   "verb": "Recortando e colando",
+   "minutes": 60,
+   "places": [
+    "stationery"
+   ],
+   "minAge": 8,
+   "cost": 12,
+   "needs": {
+    "stress": -3,
+    "happiness": 2
+   },
+   "gains": {
+    "creativity": 0.05,
+    "design": 0.06
+   },
+   "openFrom": 8,
+   "openTo": 19,
+   "category": "lazer"
+  },
+  {
+   "id": "farmacia_consulta_farmaceutica",
+   "name": "Conversar com o farmacêutico",
+   "verb": "Tirando dúvidas",
+   "minutes": 20,
+   "places": [
+    "pharmacy"
+   ],
+   "minAge": 14,
+   "cost": 6,
+   "needs": {
+    "stress": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 2
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "saude"
+  },
+  {
+   "id": "farmacia_vitaminas",
+   "name": "Comprar vitaminas",
+   "verb": "Escolhendo vitaminas",
+   "minutes": 15,
+   "places": [
+    "pharmacy"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 3.5
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "saude"
+  },
+  {
+   "id": "posto_palestra_saude",
+   "name": "Palestra de saúde",
+   "verb": "Assistindo à palestra",
+   "minutes": 60,
+   "places": [
+    "health_post"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "intelligence": 0.015,
+    "discipline": 0.015
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "saude"
+  },
+  {
+   "id": "posto_curativo",
+   "name": "Atendimento de enfermagem",
+   "verb": "Sendo atendido",
+   "minutes": 30,
+   "places": [
+    "health_post"
+   ],
+   "restful": true,
+   "needs": {
+    "stress": 1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 6
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "saude"
+  },
+  {
+   "id": "hospital_doar_sangue",
+   "name": "Doar sangue",
+   "verb": "Doando sangue",
+   "minutes": 40,
+   "places": [
+    "hospital"
+   ],
+   "minAge": 18,
+   "maxAge": 65,
+   "needs": {
+    "energy": -3,
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.4
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 3
+    }
+   ],
+   "category": "espirito"
+  },
+  {
+   "id": "hospital_visitar_doente",
+   "name": "Visitar um doente",
+   "verb": "Visitando um doente",
+   "minutes": 60,
+   "places": [
+    "hospital"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 2,
+    "happiness": 1
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 20,
+   "category": "idosos"
+  },
+  {
+   "id": "hospital_voluntariado",
+   "name": "Voluntariado no hospital",
+   "verb": "Auxiliando no hospital",
+   "minutes": 120,
+   "places": [
+    "hospital"
+   ],
+   "minAge": 16,
+   "needs": {
+    "energy": -2.5,
+    "stress": 1.5,
+    "happiness": 1
+   },
+   "gains": {
+    "enfermagem": 0.08,
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "trabalho"
+  },
+  {
+   "id": "clinica_fisioterapia",
+   "name": "Sessão de fisioterapia",
+   "verb": "Fazendo fisioterapia",
+   "minutes": 50,
+   "places": [
+    "clinic"
+   ],
+   "minAge": 12,
+   "cost": 50,
+   "needs": {
+    "stress": -3,
+    "energy": -1
+   },
+   "gains": {
+    "fitness": 0.01
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 5
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "saude"
+  },
+  {
+   "id": "clinica_nutricao",
+   "name": "Consulta de nutrição",
+   "verb": "Conversando com a nutricionista",
+   "minutes": 40,
+   "places": [
+    "clinic"
+   ],
+   "minAge": 10,
+   "cost": 55,
+   "needs": {
+    "stress": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 3
+    },
+    {
+     "type": "attr",
+     "key": "discipline",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "saude"
+  },
+  {
+   "id": "prefeitura_audiencia",
+   "name": "Audiência pública",
+   "verb": "Participando da audiência",
+   "minutes": 90,
+   "places": [
+    "city_hall"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 1,
+    "energy": -0.8
+   },
+   "gains": {
+    "communication": 0.03,
+    "intelligence": 0.01
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "espirito"
+  },
+  {
+   "id": "prefeitura_taxas",
+   "name": "Pagar taxas e licenças",
+   "verb": "Esperando na fila",
+   "minutes": 40,
+   "places": [
+    "city_hall"
+   ],
+   "minAge": 16,
+   "cost": 15,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "dinheiro",
+   "household": {
+    "paperwork": 18
+   }
+  },
+  {
+   "id": "correio_enviar_encomenda",
+   "name": "Enviar uma encomenda a um parente",
+   "verb": "Despachando a encomenda",
+   "minutes": 30,
+   "places": [
+    "post_office"
+   ],
+   "minAge": 12,
+   "cost": 8,
+   "needs": {
+    "happiness": 1
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "idosos"
+  },
+  {
+   "id": "forum_assistir_julgamento",
+   "name": "Assistir a um julgamento",
+   "verb": "Acompanhando o julgamento",
+   "minutes": 90,
+   "places": [
+    "courthouse"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 1,
+    "energy": -0.5
+   },
+   "gains": {
+    "direito": 0.08,
+    "intelligence": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "estudo"
+  },
+  {
+   "id": "forum_jurado",
+   "name": "Servir como jurado",
+   "verb": "Julgando o caso",
+   "minutes": 180,
+   "places": [
+    "courthouse"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 2.5,
+    "energy": -1
+   },
+   "gains": {
+    "direito": 0.05,
+    "discipline": 0.02
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "espirito"
+  },
+  {
+   "id": "delegacia_registrar",
+   "name": "Registrar uma ocorrência",
+   "verb": "Prestando depoimento",
+   "minutes": 60,
+   "places": [
+    "police"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 2,
+    "energy": -0.5
+   },
+   "category": "dinheiro",
+   "household": {
+    "paperwork": 10
+   }
+  },
+  {
+   "id": "delegacia_palestra_seguranca",
+   "name": "Palestra de segurança",
+   "verb": "Ouvindo a palestra",
+   "minutes": 60,
+   "places": [
+    "police"
+   ],
+   "minAge": 8,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "seguranca": 0.08,
+    "intelligence": 0.01
+   },
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "estudo"
+  },
+  {
+   "id": "bombeiros_visita",
+   "name": "Visitar o quartel dos bombeiros",
+   "verb": "Conhecendo o quartel",
+   "minutes": 60,
+   "places": [
+    "fire_station"
+   ],
+   "minAge": 4,
+   "maxAge": 14,
+   "needs": {
+    "happiness": 3,
+    "stress": -2,
+    "energy": -0.5
+   },
+   "gains": {
+    "intelligence": 0.015
+   },
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "filhos"
+  },
+  {
+   "id": "bombeiros_primeiros_socorros",
+   "name": "Curso de primeiros socorros",
+   "verb": "Aprendendo primeiros socorros",
+   "minutes": 120,
+   "places": [
+    "fire_station"
+   ],
+   "minAge": 14,
+   "cost": 10,
+   "needs": {
+    "stress": 0.5,
+    "energy": -1
+   },
+   "gains": {
+    "enfermagem": 0.1,
+    "discipline": 0.015
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "estudo"
+  },
+  {
+   "id": "posto_lanche",
+   "name": "Lanche no posto",
+   "verb": "Comendo um lanche",
+   "minutes": 15,
+   "places": [
+    "gas_station"
+   ],
+   "minAge": 6,
+   "cost": 5,
+   "restful": true,
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 18
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ],
+   "category": "comida"
+  },
+  {
+   "id": "concessionaria_test_drive",
+   "name": "Test drive",
+   "verb": "Dirigindo o test drive",
+   "minutes": 45,
+   "places": [
+    "car_dealer"
+   ],
+   "minAge": 18,
+   "needs": {
+    "happiness": 4,
+    "stress": -2
+   },
+   "gains": {
+    "direcao": 0.08
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "lazer"
+  },
+  {
+   "id": "concessionaria_negociar",
+   "name": "Negociar um carro",
+   "verb": "Negociando o preço",
+   "minutes": 60,
+   "places": [
+    "car_dealer"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "negociacao": 0.1,
+    "financas": 0.03
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "compras"
+  },
+  {
+   "id": "terminal_viagem_onibus",
+   "name": "Viagem de ônibus intermunicipal",
+   "verb": "Viajando de ônibus",
+   "minutes": 180,
+   "places": [
+    "bus_terminal"
+   ],
+   "minAge": 6,
+   "cost": 20,
+   "restful": true,
+   "needs": {
+    "stress": -3,
+    "happiness": 2
+   },
+   "category": "lazer"
+  },
+  {
+   "id": "terminal_buscar_parente",
+   "name": "Buscar um parente no terminal",
+   "verb": "Esperando no terminal",
+   "minutes": 45,
+   "places": [
+    "bus_terminal"
+   ],
+   "minAge": 14,
+   "needs": {
+    "happiness": 1.5,
+    "stress": 0.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "parents",
+     "value": 2.5
+    }
+   ],
+   "category": "idosos"
+  },
+  {
+   "id": "aeroporto_viagem_aviao",
+   "name": "Voo curto",
+   "verb": "Voando",
+   "minutes": 240,
+   "places": [
+    "airport"
+   ],
+   "minAge": 6,
+   "cost": 120,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 3,
+    "energy": 1
+   },
+   "gains": {
+    "communication": 0.01
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 3
+    }
+   ],
+   "category": "lazer"
+  },
+  {
+   "id": "aeroporto_receber_amigo",
+   "name": "Receber um amigo no aeroporto",
+   "verb": "Esperando no desembarque",
+   "minutes": 60,
+   "places": [
+    "airport"
+   ],
+   "minAge": 14,
+   "needs": {
+    "happiness": 2.5,
+    "stress": 0.5
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 2.5
+    }
+   ],
+   "category": "social"
+  },
+  {
+   "id": "praia_volei",
+   "name": "Vôlei de praia",
+   "verb": "Jogando vôlei",
+   "minutes": 75,
+   "places": [
+    "beach"
+   ],
+   "minAge": 8,
+   "special": "social",
+   "needs": {
+    "energy": -5,
+    "hygiene": -3,
+    "stress": -5,
+    "happiness": 4
+   },
+   "gains": {
+    "fitness": 0.07
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "saude"
+  },
+  {
+   "id": "praia_castelo_de_areia",
+   "name": "Construir castelos de areia",
+   "verb": "Construindo na areia",
+   "minutes": 60,
+   "places": [
+    "beach"
+   ],
+   "minAge": 2,
+   "maxAge": 12,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -3,
+    "energy": -2
+   },
+   "gains": {
+    "creativity": 0.04
+   },
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "filhos"
+  },
+  {
+   "id": "praia_por_do_sol",
+   "name": "Caminhar ao pôr do sol",
+   "verb": "Caminhando na beira do mar",
+   "minutes": 45,
+   "places": [
+    "beach"
+   ],
+   "minAge": 12,
+   "restful": true,
+   "needs": {
+    "stress": -7,
+    "happiness": 3,
+    "energy": -0.5
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "openFrom": 16,
+   "openTo": 20,
+   "category": "parceria"
+  },
+  {
+   "id": "praia_surfar",
+   "name": "Surfar",
+   "verb": "Pegando ondas",
+   "minutes": 90,
+   "places": [
+    "beach"
+   ],
+   "minAge": 10,
+   "needs": {
+    "energy": -7,
+    "hygiene": -2,
+    "stress": -7,
+    "happiness": 5
+   },
+   "gains": {
+    "fitness": 0.1,
+    "discipline": 0.015
+   },
+   "openFrom": 7,
+   "openTo": 18,
+   "category": "saude"
+  },
+  {
+   "id": "pier_fotografar_por_do_sol",
+   "name": "Fotografar o pôr do sol",
+   "verb": "Fotografando",
+   "minutes": 45,
+   "places": [
+    "pier"
+   ],
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "needs": {
+    "stress": -4,
+    "happiness": 2
+   },
+   "gains": {
+    "creativity": 0.04,
+    "midia": 0.06
+   },
+   "openFrom": 16,
+   "openTo": 21,
+   "category": "lazer"
+  },
+  {
+   "id": "pier_passeio_barco",
+   "name": "Passeio de barco",
+   "verb": "Navegando",
+   "minutes": 90,
+   "places": [
+    "pier"
+   ],
+   "minAge": 4,
+   "cost": 18,
+   "restful": true,
+   "needs": {
+    "stress": -7,
+    "happiness": 5,
+    "energy": 0.5
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "lazer"
+  },
+  {
+   "id": "pista_aula_esqui",
+   "name": "Aula de esqui",
+   "verb": "Aprendendo a esquiar",
+   "minutes": 90,
+   "places": [
+    "ski_slope"
+   ],
+   "minAge": 8,
+   "cost": 45,
+   "needs": {
+    "energy": -7,
+    "stress": -4,
+    "happiness": 4
+   },
+   "gains": {
+    "fitness": 0.08,
+    "discipline": 0.03
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "saude"
+  },
+  {
+   "id": "pista_raquetes",
+   "name": "Passeio de raquetes de neve",
+   "verb": "Caminhando na neve",
+   "minutes": 75,
+   "places": [
+    "ski_slope"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "needs": {
+    "energy": -4,
+    "stress": -7,
+    "happiness": 3
+   },
+   "gains": {
+    "fitness": 0.05
+   },
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "sazonal"
+  },
+  {
+   "id": "pista_boneco_de_neve",
+   "name": "Fazer um boneco de neve",
+   "verb": "Modelando a neve",
+   "minutes": 45,
+   "places": [
+    "ski_slope"
+   ],
+   "minAge": 3,
+   "special": "play",
+   "needs": {
+    "happiness": 4.5,
+    "stress": -4,
+    "energy": -3,
+    "hygiene": -1
+   },
+   "gains": {
+    "creativity": 0.04
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "sazonal"
+  },
+  {
+   "id": "rink_hoquei",
+   "name": "Hóquei no gelo",
+   "verb": "Jogando hóquei",
+   "minutes": 90,
+   "places": [
+    "ice_rink"
+   ],
+   "minAge": 10,
+   "cost": 15,
+   "special": "social",
+   "needs": {
+    "energy": -7,
+    "stress": -3,
+    "happiness": 5
+   },
+   "gains": {
+    "fitness": 0.09,
+    "charisma": 0.01
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "social"
+  },
+  {
+   "id": "rink_aula_artistica",
+   "name": "Aula de patinação artística",
+   "verb": "Treinando no gelo",
+   "minutes": 60,
+   "places": [
+    "ice_rink"
+   ],
+   "minAge": 6,
+   "cost": 22,
+   "needs": {
+    "energy": -4,
+    "stress": -3,
+    "happiness": 2.5
+   },
+   "gains": {
+    "fitness": 0.05,
+    "creativity": 0.03,
+    "discipline": 0.03
+   },
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "saude"
+  },
+  {
+   "id": "fazenda_animais",
+   "name": "Alimentar os animais e coletar ovos",
+   "verb": "Cuidando dos animais",
+   "minutes": 60,
+   "places": [
+    "farm"
+   ],
+   "minAge": 8,
+   "needs": {
+    "energy": -3,
+    "stress": -3,
+    "happiness": 2
+   },
+   "gains": {
+    "fitness": 0.02,
+    "discipline": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 6
+    }
+   ],
+   "openFrom": 6,
+   "openTo": 12,
+   "category": "sazonal"
+  },
+  {
+   "id": "fazenda_cavalo",
+   "name": "Passeio a cavalo",
+   "verb": "Cavalgando",
+   "minutes": 60,
+   "places": [
+    "farm"
+   ],
+   "minAge": 8,
+   "cost": 15,
+   "needs": {
+    "happiness": 4,
+    "stress": -6,
+    "energy": -2
+   },
+   "gains": {
+    "fitness": 0.03
+   },
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "lazer"
+  },
+  {
+   "id": "penhor_vender_usados",
+   "name": "Vender objetos usados",
+   "verb": "Negociando o preço",
+   "minutes": 30,
+   "places": [
+    "pawn_shop"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "negociacao": 0.12,
+    "vendas": 0.04
+   },
+   "effects": [
+    {
+     "type": "money",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 20,
+   "category": "dinheiro",
+   "household": {
+    "cleanliness": 3
+   }
+  },
+  {
+   "id": "penhor_garimpar",
+   "name": "Garimpar achados raros",
+   "verb": "Procurando relíquias",
+   "minutes": 45,
+   "places": [
+    "pawn_shop"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": -2,
+    "happiness": 2
+   },
+   "gains": {
+    "negociacao": 0.06,
+    "creativity": 0.015
+   },
+   "openFrom": 10,
+   "openTo": 20,
+   "category": "lazer"
+  },
+  {
+   "id": "lavanderia_cobertores",
+   "name": "Lavar edredons e cobertores",
+   "verb": "Lavando os cobertores",
+   "minutes": 60,
+   "places": [
+    "laundromat"
+   ],
+   "minAge": 12,
+   "cost": 14,
+   "needs": {
+    "energy": -1.5
+   },
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "lavanderia",
+   "household": {
+    "laundry": 30,
+    "cleanliness": 3
+   }
+  },
+  {
+   "id": "lavanderia_ler_esperando",
+   "name": "Ler enquanto a roupa lava",
+   "verb": "Lendo na lavanderia",
+   "minutes": 45,
+   "places": [
+    "laundromat"
+   ],
+   "minAge": 8,
+   "cost": 9,
+   "restful": true,
+   "needs": {
+    "stress": -3,
+    "happiness": 0.5
+   },
+   "gains": {
+    "intelligence": 0.012
+   },
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "lavanderia",
+   "household": {
+    "laundry": 40
+   }
+  },
+  {
+   "id": "barbearia_barba",
+   "name": "Fazer a barba",
+   "verb": "Fazendo a barba",
+   "minutes": 30,
+   "places": [
+    "barber"
+   ],
+   "minAge": 14,
+   "cost": 14,
+   "restful": true,
+   "needs": {
+    "stress": -3,
+    "happiness": 2
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "hygiene",
+     "value": 5
+    },
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.3
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "higiene"
+  },
+  {
+   "id": "barbearia_conversa",
+   "name": "Papo na barbearia",
+   "verb": "Batendo papo",
+   "minutes": 45,
+   "places": [
+    "barber"
+   ],
+   "minAge": 14,
+   "special": "social",
+   "needs": {
+    "stress": -2,
+    "happiness": 1.5
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 20,
+   "category": "social"
+  },
+  {
+   "id": "salao_coloracao",
+   "name": "Pintar o cabelo",
+   "verb": "Fazendo a coloração",
+   "minutes": 120,
+   "places": [
+    "salon"
+   ],
+   "minAge": 14,
+   "cost": 55,
+   "restful": true,
+   "needs": {
+    "stress": -4,
+    "happiness": 3.5
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "charisma",
+     "value": 0.8
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "higiene"
+  },
+  {
+   "id": "hortifruti_suco_natural",
+   "name": "Tomar um suco natural",
+   "verb": "Tomando suco",
+   "minutes": 15,
+   "places": [
+    "greengrocer"
+   ],
+   "minAge": 3,
+   "cost": 5,
+   "restful": true,
+   "needs": {
+    "stress": -1
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 10
+    },
+    {
+     "type": "need",
+     "key": "health",
+     "value": 1
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida"
+  },
+  {
+   "id": "hortifruti_receitas",
+   "name": "Aprender receitas com o feirante",
+   "verb": "Aprendendo receitas",
+   "minutes": 30,
+   "places": [
+    "greengrocer"
+   ],
+   "minAge": 12,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "culinaria": 0.08,
+    "communication": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida"
+  },
+  {
+   "id": "acougue_cortes",
+   "name": "Aprender sobre cortes de carne",
+   "verb": "Aprendendo sobre cortes",
+   "minutes": 30,
+   "places": [
+    "butcher"
+   ],
+   "minAge": 14,
+   "cost": 6,
+   "gains": {
+    "culinaria": 0.09
+   },
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida"
+  },
+  {
+   "id": "acougue_encomenda_festa",
+   "name": "Encomendar carnes para a festa",
+   "verb": "Fazendo a encomenda",
+   "minutes": 20,
+   "places": [
+    "butcher"
+   ],
+   "minAge": 16,
+   "cost": 35,
+   "needs": {
+    "stress": -0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "openFrom": 7,
+   "openTo": 19,
+   "category": "comida",
+   "household": {
+    "supplies": 10
+   }
+  },
+  {
+   "id": "conveniencia_lanche_madrugada",
+   "name": "Lanche da madrugada",
+   "verb": "Comendo um lanche",
+   "minutes": 15,
+   "places": [
+    "convenience"
+   ],
+   "minAge": 8,
+   "cost": 6,
+   "restful": true,
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 22
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ],
+   "category": "comida"
+  },
+  {
+   "id": "conveniencia_essencial",
+   "name": "Comprar o essencial às pressas",
+   "verb": "Comprando o essencial",
+   "minutes": 15,
+   "places": [
+    "convenience"
+   ],
+   "minAge": 10,
+   "cost": 8,
+   "needs": {
+    "energy": -0.5
+   },
+   "category": "compras",
+   "household": {
+    "supplies": 8
+   }
+  },
+  {
+   "id": "super_cacar_promocoes",
+   "name": "Caçar promoções",
+   "verb": "Comparando preços",
+   "minutes": 45,
+   "places": [
+    "supermarket"
+   ],
+   "minAge": 14,
+   "needs": {
+    "stress": 0.5,
+    "energy": -1
+   },
+   "gains": {
+    "organizacao": 0.05,
+    "financas": 0.04
+   },
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "compras",
+   "household": {
+    "supplies": 5
+   }
+  },
+  {
+   "id": "escola_estudar_biblioteca",
+   "name": "Estudar na biblioteca da escola",
+   "verb": "Estudando",
+   "minutes": 60,
+   "places": [
+    "school"
+   ],
+   "minAge": 6,
+   "maxAge": 18,
+   "special": "study",
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "intelligence": 0.025,
+    "organizacao": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 18,
+   "category": "estudo"
+  },
+  {
+   "id": "escola_recreio",
+   "name": "Brincar no recreio",
+   "verb": "Brincando no recreio",
+   "minutes": 30,
+   "places": [
+    "school"
+   ],
+   "minAge": 4,
+   "maxAge": 14,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -4,
+    "energy": -2.5
+   },
+   "gains": {
+    "fitness": 0.02,
+    "charisma": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "classmates",
+     "value": 1
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 17,
+   "category": "social"
+  },
+  {
+   "id": "escola_clube_ciencias",
+   "name": "Clube de ciências",
+   "verb": "Fazendo experimentos",
+   "minutes": 90,
+   "places": [
+    "school"
+   ],
+   "minAge": 8,
+   "maxAge": 18,
+   "needs": {
+    "stress": -1,
+    "happiness": 1.5
+   },
+   "gains": {
+    "intelligence": 0.035,
+    "creativity": 0.02
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "classmates",
+     "value": 1.2
+    }
+   ],
+   "openFrom": 14,
+   "openTo": 18,
+   "category": "estudo"
+  },
+  {
+   "id": "creche_brincar",
+   "name": "Brincar na creche",
+   "verb": "Brincando",
+   "minutes": 60,
+   "places": [
+    "daycare"
+   ],
+   "minAge": 1,
+   "maxAge": 5,
+   "special": "play",
+   "needs": {
+    "happiness": 4,
+    "stress": -3,
+    "energy": -2.5
+   },
+   "gains": {
+    "creativity": 0.03,
+    "communication": 0.02
+   },
+   "openFrom": 7,
+   "openTo": 18,
+   "category": "filhos"
+  },
+  {
+   "id": "creche_hora_historia",
+   "name": "Hora da história",
+   "verb": "Ouvindo a história",
+   "minutes": 45,
+   "places": [
+    "daycare"
+   ],
+   "minAge": 1,
+   "maxAge": 6,
+   "restful": true,
+   "needs": {
+    "happiness": 3,
+    "stress": -3
+   },
+   "gains": {
+    "communication": 0.03,
+    "creativity": 0.03
+   },
+   "openFrom": 7,
+   "openTo": 18,
+   "category": "filhos"
+  },
+  {
+   "id": "venue_aprender_com_banda",
+   "name": "Aprender com a banda",
+   "verb": "Ensaiando com a banda",
+   "minutes": 90,
+   "places": [
+    "venue"
+   ],
+   "minAge": 12,
+   "cost": 10,
+   "needs": {
+    "stress": -2,
+    "happiness": 2,
+    "energy": -1
+   },
+   "gains": {
+    "musica": 0.12,
+    "creativity": 0.03
+   },
+   "openFrom": 17,
+   "openTo": 24,
+   "category": "lazer"
+  },
+  {
+   "id": "venue_montar_palco",
+   "name": "Ajudar a montar o palco",
+   "verb": "Montando o palco",
+   "minutes": 120,
+   "places": [
+    "venue"
+   ],
+   "minAge": 16,
+   "needs": {
+    "energy": -3,
+    "stress": 0.5
+   },
+   "gains": {
+    "construcao": 0.04,
+    "eletrica": 0.06
+   },
+   "effects": [
+    {
+     "type": "money",
+     "key": "",
+     "value": 15
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 24,
+   "category": "trabalho"
+  },
+  {
+   "id": "correio_retirar_pacote",
+   "name": "Retirar um pacote",
+   "verb": "Retirando o pacote",
+   "minutes": 20,
+   "places": [
+    "post_office"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -0.5
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1.5
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "compras",
+   "household": {
+    "paperwork": 3
+   }
+  },
+  {
+   "id": "delegacia_visita_escolar",
+   "name": "Visita guiada à delegacia",
+   "verb": "Conhecendo a delegacia",
+   "minutes": 60,
+   "places": [
+    "police"
+   ],
+   "minAge": 6,
+   "maxAge": 14,
+   "needs": {
+    "happiness": 2,
+    "stress": -1
+   },
+   "gains": {
+    "intelligence": 0.015
+   },
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "filhos"
+  },
+  {
+   "id": "bombeiros_simulacro",
+   "name": "Simulacro de incêndio",
+   "verb": "Participando do simulacro",
+   "minutes": 90,
+   "places": [
+    "fire_station"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -3,
+    "stress": 0.5
+   },
+   "gains": {
+    "seguranca": 0.08,
+    "fitness": 0.02
+   },
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.15
+    }
+   ],
+   "openFrom": 9,
+   "openTo": 17,
+   "category": "estudo"
+  },
+  {
+   "id": "forum_consultar_processo",
+   "name": "Consultar um processo",
+   "verb": "Consultando documentos",
+   "minutes": 45,
+   "places": [
+    "courthouse"
+   ],
+   "minAge": 16,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "direito": 0.05,
+    "organizacao": 0.02
+   },
+   "openFrom": 9,
+   "openTo": 18,
+   "category": "dinheiro",
+   "household": {
+    "paperwork": 10
+   }
+  },
+  {
+   "id": "concessionaria_avaliar_usado",
+   "name": "Avaliar um carro usado",
+   "verb": "Inspecionando o carro",
+   "minutes": 50,
+   "places": [
+    "car_dealer"
+   ],
+   "minAge": 18,
+   "needs": {
+    "stress": 0.5,
+    "energy": -0.5
+   },
+   "gains": {
+    "mecanica": 0.06,
+    "negociacao": 0.05
+   },
+   "openFrom": 9,
+   "openTo": 19,
+   "category": "compras"
+  },
+  {
+   "id": "terminal_comprar_passagem",
+   "name": "Comprar passagem e planejar a rota",
+   "verb": "Comprando passagens",
+   "minutes": 25,
+   "places": [
+    "bus_terminal"
+   ],
+   "minAge": 14,
+   "cost": 5,
+   "needs": {
+    "stress": 0.5
+   },
+   "gains": {
+    "organizacao": 0.03
+   },
+   "category": "transporte",
+   "household": {
+    "paperwork": 3
+   }
+  },
+  {
+   "id": "aeroporto_mirante",
+   "name": "Ver os aviões no mirante",
+   "verb": "Observando os aviões",
+   "minutes": 45,
+   "places": [
+    "airport"
+   ],
+   "minAge": 3,
+   "restful": true,
+   "needs": {
+    "happiness": 3,
+    "stress": -4
+   },
+   "gains": {
+    "intelligence": 0.01
+   },
+   "category": "lazer"
+  },
+  {
+   "id": "penhor_comprar_instrumento",
+   "name": "Comprar um instrumento usado",
+   "verb": "Testando instrumentos",
+   "minutes": 40,
+   "places": [
+    "pawn_shop"
+   ],
+   "minAge": 10,
+   "cost": 25,
+   "needs": {
+    "happiness": 2,
+    "stress": -1
+   },
+   "gains": {
+    "musica": 0.06,
+    "negociacao": 0.05
+   },
+   "openFrom": 10,
+   "openTo": 20,
+   "category": "compras"
+  },
+  {
+   "id": "conveniencia_pagar_contas",
+   "name": "Pagar contas no balcão",
+   "verb": "Pagando contas",
+   "minutes": 20,
+   "places": [
+    "convenience"
+   ],
+   "minAge": 16,
+   "cost": 2,
+   "needs": {
+    "stress": 0.3
+   },
+   "gains": {
+    "organizacao": 0.02
+   },
+   "category": "dinheiro",
+   "household": {
+    "paperwork": 8
+   }
+  },
+  {
+   "id": "pizzaria_jogo_com_amigos",
+   "name": "Pizza e jogo com os amigos",
+   "verb": "Comendo e torcendo",
+   "minutes": 90,
+   "places": [
+    "pizzeria"
+   ],
+   "minAge": 10,
+   "cost": 20,
+   "special": "social",
+   "needs": {
+    "happiness": 4.5,
+    "stress": -4
+   },
+   "gains": {
+    "communication": 0.02
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 40
+    },
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 1.8
+    }
+   ],
+   "openFrom": 17,
+   "openTo": 24,
+   "category": "social"
+  },
+  {
+   "id": "cowork_sala_silenciosa",
+   "name": "Estudar na sala silenciosa",
+   "verb": "Estudando concentrado",
+   "minutes": 120,
+   "places": [
+    "coworking"
+   ],
+   "minAge": 16,
+   "cost": 12,
+   "needs": {
+    "stress": 1.5,
+    "energy": -0.8
+   },
+   "gains": {
+    "intelligence": 0.03,
+    "discipline": 0.03
+   },
+   "openFrom": 7,
+   "openTo": 22,
+   "category": "estudo"
+  },
+  {
+   "id": "cowork_reuniao_planejamento",
+   "name": "Reunião de planejamento",
+   "verb": "Planejando",
+   "minutes": 60,
+   "places": [
+    "coworking"
+   ],
+   "minAge": 18,
+   "cost": 8,
+   "needs": {
+    "stress": 1,
+    "energy": -0.5
+   },
+   "gains": {
+    "gestao": 0.07,
+    "organizacao": 0.04
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "coworkers",
+     "value": 1
+    }
+   ],
+   "openFrom": 8,
+   "openTo": 20,
+   "category": "trabalho"
+  },
+  {
+   "id": "sorveteria_de_rua_quente",
+   "name": "Milkshake e conversa",
+   "verb": "Tomando milkshake",
+   "minutes": 30,
+   "places": [
+    "ice_cream"
+   ],
+   "minAge": 10,
+   "cost": 8,
+   "special": "social",
+   "needs": {
+    "happiness": 3,
+    "stress": -3
+   },
+   "gains": {
+    "communication": 0.015
+   },
+   "effects": [
+    {
+     "type": "need",
+     "key": "satiety",
+     "value": 10
+    },
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.8
+    }
+   ],
+   "openFrom": 10,
+   "openTo": 22,
+   "category": "social"
+  }
+ ]
+}

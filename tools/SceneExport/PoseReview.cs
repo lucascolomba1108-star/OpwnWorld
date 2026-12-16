@@ -11,8 +11,11 @@ namespace OpwnWorld.SceneExport
         public static int Run(Exporter exporter,string mode)
         {
             var poses=(CharacterPose[])Enum.GetValues(typeof(CharacterPose));
-            bool close=mode=="hands";
+            bool grips=mode=="grips";
+            bool close=mode=="hands" || grips;
             if(close) poses=new[]{CharacterPose.Phone,CharacterPose.Carry,CharacterPose.Drive,CharacterPose.Wave,CharacterPose.Read,CharacterPose.WorkAtDesk};
+            if(grips) poses=new[]{CharacterPose.Shake,CharacterPose.Reach,CharacterPose.Celebrate,
+                CharacterPose.Fold,CharacterPose.Talk,CharacterPose.Knead};
             int count=close?1:4;
             for(int start=0;start<poses.Length;start+=count)
             {
@@ -20,28 +23,41 @@ namespace OpwnWorld.SceneExport
                 var root=new GameObject("Stage");
                 Prims.Cube(root.transform,"Floor",new Vector3(0,-.05f,0),new Vector3(30,.1f,30),MaterialCache.Hex("#C1D2CF"));
                 var name=poses[start].ToString();
+                Transform wrist=null, actor=null;
                 for(int j=0;j<count && j+start<poses.Length;j++)
                 {
                     var pose=poses[start+j];
                     var model=CharacterModel.Create(root.transform,new Appearance {skin=j%3+1,hairStyle=j+1,shirt=j+3},j%2==0?Gender.Male:Gender.Female,25);
                     model.SetDetail(close?0:1);
                     model.faceCameraWhenIdle=false;
-                    model.Face(new Vector3(close && pose==CharacterPose.Phone?1.2f:j%2==0?.51f:-.45f,0,-1));
+                    if(grips && pose==CharacterPose.Fold) model.Face(new Vector3(-1,0,-.35f));
+                    else model.Face(new Vector3(close && pose==CharacterPose.Phone?1.2f:j%2==0?.51f:-.45f,0,-1));
                     model.transform.localPosition=Vector3.right*((j-(count-1)*.5f)*2.08f);
                     model.Seated=pose==CharacterPose.Sit;
                     if(model.Seated)
                         Prims.Cube(root.transform,"Bench",model.transform.localPosition+new Vector3(0,.195f,.09f),
                             new Vector3(.56f,.39f,.40f),MaterialCache.Hex("#98704A"));
                     model.SetPose(pose);
+                    if(grips)
+                    {
+                        actor=model.transform;
+                        wrist=model.GetComponentsInChildren<SkinnedMeshRenderer>()[0].bones[CharBody.WristR];
+                    }
                 }
                 for(int f=-18;f<(close?49:37);f++)
                 {
+                    if(grips) actor.localPosition=Vector3.zero;
                     Shim.Tick(close?1f/24:1f/18);
                     if(f<0) continue;
                     float h=name=="Drive"?.99f:name=="Wave"?1.65f:name=="Phone"?1.30f:1.08f;
+                    if(grips)
+                    {
+                        h=1.2f;
+                        actor.localPosition=new Vector3(0,h,.35f)-wrist.position;
+                    }
                     exporter.Export(name+f,new[]{root},new Dictionary<string,object>{
                         ["focus"]=close?new[]{name=="Wave"?-.37f:0f,h,name=="Wave"?0f:.35f}:new[]{0f,1.15f,0f},
-                        ["zoom"]=close?(name=="Phone"?.36f:.62f):1.39f,["fps"]=close?24:18});
+                        ["zoom"]=grips?.31f:close?(name=="Phone"?.36f:.62f):1.39f,["fps"]=close?24:18});
                 }
                 Console.WriteLine(name);
             }

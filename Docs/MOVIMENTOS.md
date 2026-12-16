@@ -66,12 +66,16 @@ Para repetir a verificação e gerar as prévias em pastas separadas, execute na
 
 ```bash
 RIG=1 dotnet run --project tools/SceneExport -- /tmp/articulacoes
+REVIEW=grips dotnet run --project tools/SceneExport -- /tmp/pegadas
+MOTION=1 node tools/Preview3D/build.mjs /tmp/Punho.html /tmp/pegadas/Celebrate0.json
 REVIEW=hands dotnet run --project tools/SceneExport -- /tmp/maos
 REVIEW=all dotnet run --project tools/SceneExport -- /tmp/gestos
 MOTION=1 node tools/Preview3D/build.mjs /tmp/Celular.html /tmp/maos/Phone0.json
 MOTION=1 node tools/Preview3D/build.mjs /tmp/Grupo.html /tmp/gestos/Stand0.json
 ```
 
-O arquivo `Articulacoes.csv` registra as amplitudes em graus em relação ao quadro 12 e o maior passo angular dos pulsos, incluindo a entrada no gesto. O teste percorre 68 movimentos na ordem do enum, com 65 quadros por gesto a 30 Hz, nas idades de 8, 16, 28 e 72 anos e nos três níveis de detalhe. Verifica a flexão dos dedos ao longo do conjunto e se a ponta do indicador chega a até 1 cm da tela do celular pelo menos uma vez. Não cobre todas as transições possíveis.
+O arquivo `Articulacoes.csv` registra as amplitudes em graus em relação ao quadro 12 e o maior passo angular dos pulsos, incluindo a entrada no gesto. O teste percorre 68 movimentos na ordem do enum, com 65 quadros por gesto a 30 Hz, nas idades de 8, 16, 28 e 72 anos e nos três níveis de detalhe. Verifica a flexão dos dedos ao longo do conjunto e se a ponta do indicador chega a até 1 cm da tela do celular pelo menos uma vez. As quatro últimas colunas mostram, para cada mão, o mínimo e o máximo da flexão média da segunda articulação dos quatro dedos em graus, sem o polegar. Há verificações específicas para aceno, alcance, cumprimento, comemoração, pedalada, direção, varrição, amassar e dobrar. O teste não cobre todas as transições possíveis nem garante o contato físico com os objetos.
+
+O modo `REVIEW=grips` acompanha o pulso direito em seis gestos. O enquadramento compensa o deslocamento do braço para facilitar a inspeção dos dedos. No cumprimento e no alcance, o personagem faz o gesto sem parceiro ou puxador.
 
 As prévias mostram os movimentos isolados, em grupos de quatro ou em seis closes. Sentar usa um banco. Digitar e comer usam a variante em pé. Para validar o resultado em jogo, conferir também o contato com móveis, parceiros e bolas e medir o tempo de quadro em ruas cheias no Android. Na comparação com 6bae5fb em dois adultos da cena ELENCO, o corpo ganhou 96 triângulos nos níveis 0 e 1 e 352 no nível 2, que agora também mostra os dedos separados.

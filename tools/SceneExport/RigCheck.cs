@@ -13,7 +13,7 @@ namespace OpwnWorld.SceneExport
         {
             Directory.CreateDirectory(folder);
             using var writer=new StreamWriter(Path.Combine(folder,"Articulacoes.csv"));
-            writer.WriteLine("Movimento;Idade;Detalhe;Pelve (graus);Cintura (graus);Peito (graus);Pulso E (graus);Pulso D (graus);Maior passo angular do pulso (graus)");
+            writer.WriteLine("Movimento;Idade;Detalhe;Pelve (graus);Cintura (graus);Peito (graus);Pulso E (graus);Pulso D (graus);Maior passo angular do pulso (graus);Flexão mín E;Flexão máx E;Flexão mín D;Flexão máx D");
             int checks=0, failures=0;
             for(int detail=0;detail<=2;detail++)
             foreach(int age in new[]{8,16,28,72})
@@ -43,6 +43,14 @@ namespace OpwnWorld.SceneExport
                     var previous=bones.Select(b=>b.localRotation).ToArray();
                     var range=new float[bones.Length];
                     float jump=0;
+                    float minL=180,maxL=0,minR=180,maxR=0;
+                    float Curl(int wrist)
+                    {
+                        float sum=0;
+                        for(int i=2;i<=8;i+=2)
+                            sum+=Quaternion.Angle(Quaternion.identity,bones[wrist+i].localRotation);
+                        return sum/4;
+                    }
                     float closest=100;
                     var phone=pose==CharacterPose.Phone?actor.GetComponentsInChildren<Transform>().Single(t=>t.gameObject.name=="Prop_Phone"):null;
                     for(int frame=0;frame<65;frame++)
@@ -59,6 +67,12 @@ namespace OpwnWorld.SceneExport
                             if(frame==12) reference[j]=q;
                             if(frame>12) range[j]=Math.Max(range[j],Quaternion.Angle(q,reference[j]));
                         }
+                        if(frame>12)
+                        {
+                            float left=Curl(CharBody.WristL),right=Curl(CharBody.WristR);
+                            minL=Math.Min(minL,left); maxL=Math.Max(maxL,left);
+                            minR=Math.Min(minR,right); maxR=Math.Max(maxR,right);
+                        }
                         if(frame>12 && phone!=null)
                         {
                             var tip=bones[CharBody.WristL+2];
@@ -68,12 +82,28 @@ namespace OpwnWorld.SceneExport
                                 closest=Math.Min(closest,Math.Abs(local.z+.014f));
                         }
                     }
+                    // Detect a neutral hand replacing a grip, including the inactive side of a wave.
+                    bool weak=maxL<12 || maxR<12;
+                    switch(pose)
+                    {
+                        case CharacterPose.Wave: weak |= minL<25 || maxR>30; break;
+                        case CharacterPose.Reach: weak |= maxR<65 || minR>28; break;
+                        case CharacterPose.Shake: weak |= minR<55 || maxR<65; break;
+                        case CharacterPose.Celebrate:
+                            weak |= Math.Min(minL,minR)<85; break;
+                        case CharacterPose.Cycle:
+                        case CharacterPose.Drive: case CharacterPose.Sweep:
+                            weak |= Math.Min(maxL,maxR)<75; break;
+                        case CharacterPose.Knead: case CharacterPose.Fold:
+                            weak |= Math.Min(maxL-minL,maxR-minR)<20; break;
+                    }
+                    if(weak) { Console.WriteLine($"Grip {pose} {age} {minL:F1}-{maxL:F1} {minR:F1}-{maxR:F1}"); failures++; }
                     if(jump>40f) { Console.WriteLine($"Wrist snap {pose} {age} {jump}"); failures++; }
                     if(phone!=null && closest>.01f) { Console.WriteLine($"Missed {age} {closest}"); failures++; }
                     if(range[CharBody.Spine]<.08f || range[CharBody.Chest]<.08f || range[CharBody.Hips]<.08f)
                         { Console.WriteLine($"Stiff {pose} {range[0]} {range[1]} {range[13]}"); failures++; }
                     for(int j=0;j<overall.Length;j++) overall[j]=Math.Max(overall[j],range[j]);
-                    writer.WriteLine($"{pose};{age};{detail};{range[0]:F2};{range[1]:F2};{range[13]:F2};{range[14]:F2};{range[25]:F2};{jump:F2}");
+                    writer.WriteLine($"{pose};{age};{detail};{range[0]:F2};{range[1]:F2};{range[13]:F2};{range[14]:F2};{range[25]:F2};{jump:F2};{minL:F2};{maxL:F2};{minR:F2};{maxR:F2}");
                     checks++;
                 }
                 for(int j=CharBody.WristL;j<bones.Length;j++)

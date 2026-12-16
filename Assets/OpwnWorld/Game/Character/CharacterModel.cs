@@ -588,8 +588,9 @@ namespace OpwnWorld.Game
             footL.localRotation = Quaternion.Euler(p.footL); footR.localRotation = Quaternion.Euler(p.footR);
 
             props?.Tick(poseTime);
-            leftHand.Animate(pose,poseTime,dt,walk,false);
-            rightHand.Animate(pose,poseTime,dt,walk,carrying && spec.carry!=CarryKind.None);
+            float gestureTime=contactTime>=0?contactTime:poseTime;
+            leftHand.Animate(pose,gestureTime,dt,walk,false);
+            rightHand.Animate(pose,gestureTime,dt,walk,carrying && spec.carry!=CarryKind.None);
             props?.Contact(leftHand,rightHand,visual,b,poseTime,Seated);
             TouchTarget(b);
             leftHand.Finish(pose,visual,b,poseTime,poseFade);

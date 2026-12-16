@@ -18,6 +18,7 @@ namespace OpwnWorld.Game
         readonly CharacterPose pose;
         readonly int kit = -1;
         GameObject set;
+        PetScene pet;
         Transform door;
         bool engaged, arrived;
         readonly Vector3 origin;
@@ -68,7 +69,10 @@ namespace OpwnWorld.Game
                 case CharacterPose.WorkAtDesk: return Find("computer","desk","office_desk");
                 case CharacterPose.Read: case CharacterPose.Write: return Find("desk","table");
                 case CharacterPose.Eat: return Find("chair","table","sofa");
+                case CharacterPose.Brush: return Find("sink","mirror");
+                case CharacterPose.Scan: case CharacterPose.Pour: case CharacterPose.Stamp:
                 case CharacterPose.Drink: return Find("counter","table");
+                case CharacterPose.Knead: return Find("counter","table","stove");
                 case CharacterPose.Wash: return id == "act:shower" ? Find("shower") : Find("sink","mirror");
                 case CharacterPose.Fold: return Find("washer","wardrobe");
                 case CharacterPose.Play: return Find("toy_box");
@@ -119,6 +123,7 @@ namespace OpwnWorld.Game
             float cue = .23f;
             for (float t=0;t<seconds;t+=Time.deltaTime)
             {
+                pet?.Tick(Time.time);
                 if (door != null)
                     door.localRotation = Quaternion.Euler(0,-95*Mathf.SmoothStep(0,1,Mathf.Min(t,seconds-t)/.42f),0);
                 if (t >= cue)
@@ -223,11 +228,11 @@ namespace OpwnWorld.Game
                 var end = start + direction*steps;
                 if (!game.Player.MoveTo(end.x,end.z)) continue;
                 actor.SetPose(CharacterPose.Walk);
-                while (game.Player.IsMoving) yield return null;
+                while (game.Player.IsMoving) { pet?.Tick(Time.time); yield return null; }
                 actor.SetPose(CharacterPose.Look);
                 yield return new WaitForSeconds(.6f);
                 if (game.Player.MoveTo(start.x,start.z))
-                    while (game.Player.IsMoving) yield return null;
+                    while (game.Player.IsMoving) { pet?.Tick(Time.time); yield return null; }
                 actor.SetPose(CharacterPose.Stand);
                 yield break;
             }
@@ -237,8 +242,18 @@ namespace OpwnWorld.Game
         public IEnumerator Play()
         {
             game.Rig.ActionFocus = actor.transform;
-            if (id == "work" || id == "act:work_shift")
-                actor.SetOutfit(ActionCatalog.Uniform(pose));
+            if (id=="act:passear_cachorro" || id=="act:banho_no_cachorro" || id=="act:brincar_com_pet" ||
+                id=="act:alimentar_pet" || id=="act:vet_adestramento" || id=="act:vet_vacinar_pet" ||
+                id=="act:petshop_banho_e_tosa" || id=="act:petshop_visitar_animais")
+            {
+                var pets=game.Sim.kin.Pets;
+                string species=id.Contains("cachorro") || pets.Count==0 ? "cachorro":pets[0].species;
+                pet=new PetScene(actor.Visual,species,id=="act:passear_cachorro");
+            }
+            var routine = default(ActionCatalog.Routine);
+            bool shift = (id == "work" || id == "act:work_shift") &&
+                ActionCatalog.Routines.TryGetValue(game.Sim.Player.job?.professionId ?? "",out routine);
+            if (shift) actor.SetOutfit(routine.uniform);
             else if (ActionCatalog.Uniform(pose) == OutfitKind.Sport) actor.SetOutfit(OutfitKind.Sport,kit);
             else if (id == "class" || id == "act:attend_class") actor.SetOutfit(OutfitKind.SchoolUniform);
             if (target?.kind == TargetKind.Npc && game.Npcs.AvatarOf(target.npcId) != null)
@@ -253,10 +268,25 @@ namespace OpwnWorld.Game
                 if (partner != null)
                 {
                     if (pose == CharacterPose.Play) partner.SetPose(CharacterPose.Play);
+                    else if (pose == CharacterPose.Hug || pose == CharacterPose.Shake) partner.SetPose(pose);
+                    else if (id == "marry_now") partner.SetPose(CharacterPose.Write);
+                    else if (id == "propose") partner.SetPose(CharacterPose.Look);
                     else if (id == "homework") partner.SetPose(CharacterPose.Write);
                     else if (id == "breakup") partner.SetPose(CharacterPose.SadSlump);
                     else if (id.StartsWith("gift_")) partner.SetPose(CharacterPose.Celebrate);
                 }
+            }
+            if (shift)
+            {
+                yield return Hold(routine.opening,1.35f);
+                if (pose == CharacterPose.Cook) yield return Kitchen();
+                else
+                {
+                    yield return Approach(Station());
+                    yield return Hold(pose,2.65f);
+                }
+                yield return Hold(routine.ending,1.42f);
+                yield break;
             }
             if (pose == CharacterPose.Walk && !engaged)
             {
@@ -312,6 +342,22 @@ namespace OpwnWorld.Game
                 actor.SetPose(pose);
                 yield return Offset(game.Player.transform.InverseTransformPoint(dest));
             }
+            if (id=="act:shower" && arrived)
+            {
+                set=Prims.Empty(actor.Visual,"Chuveiro",Vector3.zero);
+                var drops=new Transform[25];
+                for(int i=0;i<drops.Length;i++)
+                    drops[i]=Prims.Cube(set.transform,"Água",Vector3.zero,new Vector3(.013f,.12f,.013f),
+                        MaterialCache.Hex("#80CFEB")).transform;
+                actor.SetPose(CharacterPose.Wash);
+                for(float t=0;t<3.1f;t+=Time.deltaTime)
+                {
+                    for(int i=0;i<drops.Length;i++)
+                        drops[i].localPosition=new Vector3((i%5-2)*.13f,2.04f-(t*3.2f+i*.67f)%1.98f,(i/5-2)*.13f);
+                    yield return null;
+                }
+                yield break;
+            }
             yield return Hold(pose, id == "travel" ? 1.6f : pose == CharacterPose.Talk ? 2.25f : 3.1f);
             if (lie || sit)
             {
@@ -322,6 +368,8 @@ namespace OpwnWorld.Game
 
         public void End()
         {
+            pet?.End();
+            pet=null;
             ClearSet();
             if (actor != null)
             {

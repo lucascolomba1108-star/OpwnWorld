@@ -270,6 +270,115 @@ namespace OpwnWorld.Game
             p.foreL.x = p.foreR.x = -64;
             switch (kind)
             {
+                case CharacterPose.Cycle:
+                    p.ground=0;
+                    p.hipsPos.y=-.08f;
+                    p.thighL.x=-51+25*s; p.thighR.x=-51-25*s;
+                    p.shinL=83-41*s+12*c; p.shinR=83+41*s-12*c;
+                    p.spine.x=23; p.head.x=-17;
+                    p.armL.x=p.armR.x=-41; p.foreL.x=p.foreR.x=-21;
+                    p.spine.z=3*c;
+                    break;
+                case CharacterPose.Run:
+                    Walk(b,t*10,1,out p);
+                    break;
+                case CharacterPose.Ready:
+                    p.thighL.x=p.thighR.x=-32+6*s; p.shinL=p.shinR=58-12*s; p.spine.x=18; p.armR.z=33; p.armL.z=-33;
+                    break;
+                case CharacterPose.Strike:
+                    p.thighR.x=-28+66*c; p.shinR=35+32*c; p.armL.z=-68; p.armR.z=48; p.spine.y=32*s;
+                    break;
+                case CharacterPose.Dive:
+                    p.rootRot.z=65*reach; p.lift=.33f*reach; p.armR.x=p.armL.x=-162; p.foreR.x=p.foreL.x=-6;
+                    break;
+                case CharacterPose.Spike:
+                    p.armR.x=-88-74*reach; p.foreR.x=-35-30*c; p.spine.y=22*c; p.lift=.63f*reach;
+                    break;
+                case CharacterPose.Block:
+                    p.armL.x=p.armR.x=-172; p.foreL.x=p.foreR.x=-5; p.lift=.56f*reach;
+                    break;
+                case CharacterPose.Pass:
+                    p.spine.x=23+8*s; p.armL.x=p.armR.x=-62+20*c; p.foreL.x=p.foreR.x=-3; p.shinL=p.shinR=38;
+                    break;
+                case CharacterPose.Shot:
+                    p.armL.x=p.armR.x=-100-53*reach; p.foreL.x=p.foreR.x=-80+76*reach; p.lift=.37f*reach;
+                    break;
+                case CharacterPose.Scan:
+                    p.armR.x=-52; p.armR.y=32*s; p.foreR.x=-34; p.head.y=18*s;
+                    break;
+                case CharacterPose.Photograph:
+                    p.armR.x=-47-9*reach; p.armL.x=-57; p.foreR.x=p.foreL.x=-107; p.spine.y=24*Mathf.Sin(t*1.5f);
+                    break;
+                case CharacterPose.Prune:
+                    p.spine.x=34+18*s; p.armR.x=-31-12*beat; p.armR.y=26*c; p.foreR.x=-18;
+                    break;
+                case CharacterPose.Roller:
+                    p.armR.x=-83+58*s; p.foreR.x=-22; p.head.x=17*s;
+                    break;
+                case CharacterPose.Trim:
+                    p.armR.x=-75+8*s; p.armR.y=18*c; p.foreR.x=-47+9*beat; p.armL.x=-68;
+                    break;
+                case CharacterPose.Pour:
+                    p.armR.x=-56; p.foreR.x=-32; p.foreR.z=76*reach; p.armR.y=-24; p.armL.x=-26;
+                    break;
+                case CharacterPose.Report:
+                    p.armR.x=-29; p.foreR.x=-121; p.armL.x=-35+22*s; p.head.y=17*c;
+                    break;
+                case CharacterPose.Examine:
+                    p.spine.x=19+6*c; p.armR.x=-52+12*s; p.foreR.x=-15; p.armL.x=-38; p.head.y=12*s;
+                    break;
+                case CharacterPose.Adjust:
+                    p.armR.x=-58; p.foreR.x=-26; p.foreR.y=60*s; p.armL.x=-63; p.foreL.x=-28;
+                    break;
+                case CharacterPose.Measure:
+                    p.spine.x=17; p.armR.z=14+36*reach; p.armL.z=-14-36*reach; p.head.y=27*s;
+                    break;
+                case CharacterPose.Direct:
+                    p.armR.z=84; p.foreR.x=-17-55*reach; p.armL.z=-30; p.head.y=43*s;
+                    break;
+                case CharacterPose.Inspect:
+                    p.head.y=48*s; p.head.x=8*c; p.armR.x=-62; p.foreR.x=-97; p.armL.x=8; p.foreL.x=-8;
+                    break;
+                case CharacterPose.Knead:
+                    p.spine.x=14+6*beat; p.armR.x=p.armL.x=-32; p.foreR.x=p.foreL.x=-29+23*beat;
+                    break;
+                case CharacterPose.Stamp:
+                    p.armR.x=-47; p.foreR.x=-48+35*beat; p.spine.x=13+4*beat;
+                    break;
+                case CharacterPose.TestTube:
+                    p.armR.x=-48; p.foreR.x=-91+8*s; p.foreR.z=26*beat; p.head.y=13;
+                    break;
+                case CharacterPose.Brush:
+                    p.armR.x=-26; p.foreR.x=-127; p.armR.y=-17+15*beat; p.head.x=6*s;
+                    break;
+                case CharacterPose.Cradle:
+                    p.armL.x=p.armR.x=-23;
+                    p.foreL.x=p.foreR.x=-91;
+                    p.armL.y=30; p.armR.y=-30;
+                    p.head.x=25; p.spine.z=7*s; p.hipsPos.x=.045f*s;
+                    break;
+                case CharacterPose.Propose:
+                    p.thighL.x=-85; p.shinL=92; p.shinR=108;
+                    p.armR.x=-39; p.foreR.x=-77+11*s; p.head.x=-18;
+                    break;
+                case CharacterPose.Shake:
+                    p.armL.x=3; p.foreL.x=-12;
+                    p.armR.x=-44; p.foreR.x=-49+10*beat;
+                    p.spine.x=9+2*beat;
+                    break;
+                case CharacterPose.Petition:
+                    p.armR.x=-80+15*s; p.foreR.x=-14;
+                    p.armR.y=20*c; p.armL.x=-34; p.head.y=22*c;
+                    break;
+                case CharacterPose.Hug:
+                    p.armL.x=p.armR.x=-72; p.armL.z=-34+17*s; p.armR.z=34-17*s; p.foreR.x=p.foreL.x=-21; p.head.z=15;
+                    break;
+                case CharacterPose.Clap:
+                    p.armR.x=p.armL.x=-47; p.armR.y=-18+15*beat; p.armL.y=18-15*beat; p.foreL.x=p.foreR.x=-58;
+                    break;
+                case CharacterPose.Comfort:
+                    p.spine.x=28+6*c; p.thighL.x=-73; p.shinL=74; p.shinR=108; p.armR.x=-23+14*s; p.foreR.x=-22;
+                    break;
                 case CharacterPose.Walk:
                     Walk(b, t * 6, 0, out p);
                     break;

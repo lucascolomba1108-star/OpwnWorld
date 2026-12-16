@@ -9,6 +9,7 @@ namespace OpwnWorld.Game
         readonly CharacterPose kind;
         readonly float scale;
         Transform moving;
+        Transform[] wheels;
         static Color Dye(string hex) => MaterialCache.Hex(hex);
         static void Box(Transform parent, string name, Vector3 p, Vector3 size, string color, float roll = 0)
         {
@@ -20,6 +21,21 @@ namespace OpwnWorld.Game
         {
             switch (pose)
             {
+                case CharacterPose.Cycle:
+                case CharacterPose.Propose: case CharacterPose.Cradle: case CharacterPose.Petition:
+                case CharacterPose.Scan:
+                case CharacterPose.Photograph:
+                case CharacterPose.Prune:
+                case CharacterPose.Roller:
+                case CharacterPose.Trim:
+                case CharacterPose.Pour:
+                case CharacterPose.Report:
+                case CharacterPose.Examine:
+                case CharacterPose.Adjust:
+                case CharacterPose.Measure:
+                case CharacterPose.Stamp:
+                case CharacterPose.TestTube:
+                case CharacterPose.Brush:
                 case CharacterPose.Read: case CharacterPose.Write: case CharacterPose.Clinic:
                 case CharacterPose.Phone: case CharacterPose.Cook: case CharacterPose.Sweep:
                 case CharacterPose.Drink: case CharacterPose.Eat: case CharacterPose.Fix:
@@ -37,7 +53,7 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
+            bool anchored = pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
             bool onLeft = pose == CharacterPose.Read || pose == CharacterPose.Write || pose == CharacterPose.Clinic;
             root = Prims.Empty(anchored ? visual : onLeft ? left : right, "Prop_" + pose,
                 anchored ? Vector3.zero : new Vector3(0,-b.foreArm - b.hand * .44f,.02f * scale)).transform;
@@ -45,6 +61,97 @@ namespace OpwnWorld.Game
             const string paper = "#FFF2D5", dark = "#263643", wood = "#A86940", mint = "#32A697";
             switch (pose)
             {
+                case CharacterPose.Cycle:
+                    wheels=new Transform[2];
+                    for(int i=0;i<2;i++)
+                    {
+                        var hub=wheels[i]=Prims.Empty(root,"Roda",new Vector3(0,.33f,i==0?-.46f:.65f)).transform;
+                        for(int k=0;k<20;k++)
+                        {
+                            float a=k*Mathf.PI*.1f;
+                            var tire=Prims.Cube(hub,"Pneu",new Vector3(0,.322f*Mathf.Cos(a),.322f*Mathf.Sin(a)),
+                                new Vector3(.046f,.035f,.107f),Dye(dark));
+                            tire.transform.localRotation=Quaternion.Euler(k*18,0,0);
+                        }
+                        for(int k=0;k<5;k++)
+                            Prims.Cube(hub,"Raio",Vector3.zero,new Vector3(.012f,.63f,.012f),Dye(paper))
+                                .transform.localRotation=Quaternion.Euler(k*36,0,0);
+                    }
+                    Box(root,"Quadro",new Vector3(0,.34f,.1f),new Vector3(.041f,.042f,1.12f),mint);
+                    Box(root,"Canote",new Vector3(0,.54f,0),new Vector3(.042f,.43f,.04f),mint);
+                    Box(root,"Selim",new Vector3(0,.74f,0),new Vector3(.16f,.055f,.24f),dark);
+                    Box(root,"Garfo",new Vector3(0,.71f,.65f),new Vector3(.038f,.81f,.038f),mint);
+                    Box(root,"Guidão",new Vector3(0,1.115f,.65f),new Vector3(.53f,.038f,.04f),dark);
+                    break;
+                case CharacterPose.Petition:
+                    Box(root,"Panfleto",Vector3.zero,new Vector3(.14f,.19f,.008f),paper);
+                    Box(root,"Faixa",new Vector3(0,.04f,.006f),new Vector3(.14f,.045f,.006f),mint);
+                    break;
+                case CharacterPose.Propose:
+                    Box(root,"Estojo",Vector3.zero,new Vector3(.09f,.045f,.08f),dark);
+                    Box(root,"Tampa",new Vector3(0,.045f,-.038f),new Vector3(.09f,.075f,.014f),dark);
+                    Prims.Ball(root,"Aliança",new Vector3(0,.035f,0),Vector3.one*.032f,Dye("#FFD15C"));
+                    break;
+                case CharacterPose.Cradle:
+                    Prims.Ball(root,"Manta",Vector3.zero,new Vector3(.48f,.21f,.22f),Dye(mint));
+                    Prims.Ball(root,"Gorro",new Vector3(-.17f,.06f,0),Vector3.one*.205f,Dye(paper));
+                    Prims.Ball(root,"Rosto",new Vector3(-.16f,.10f,.045f),Vector3.one*.161f,Dye("#BC7B57"));
+                    for(int i=-1;i<=1;i+=2)
+                        Box(root,"Olhos",new Vector3(-.16f+i*.031f,.144f,.107f),new Vector3(.019f,.006f,.008f),dark);
+                    Tick(0);
+                    break;
+                case CharacterPose.Scan:
+                    Box(root,"Leitor",new Vector3(0,0,0f),new Vector3(.07f,.08f,.16f),dark);
+                    Box(root,"Laser",new Vector3(0,0,0.16f),new Vector3(.055f,.016f,.01f),"#FF4040");
+                    break;
+                case CharacterPose.Photograph:
+                    Box(root,"Câmera",new Vector3(0,0,0f),new Vector3(.21f,.135f,.09f),dark);
+                    Box(root,"Lente",new Vector3(0,0,0.09f),new Vector3(.09f,.09f,.11f),mint);
+                    break;
+                case CharacterPose.Prune:
+                    Box(root,"Pá",new Vector3(0,0,0f),new Vector3(.04f,.04f,.32f),wood);
+                    Box(root,"Ponta",new Vector3(0,0,0.32f),new Vector3(.12f,.02f,.14f),dark);
+                    break;
+                case CharacterPose.Roller:
+                    Box(root,"Haste",new Vector3(0,0,0f),new Vector3(.025f,.025f,.48f),wood);
+                    Box(root,"Rolo",new Vector3(0,0,0.48f),new Vector3(.32f,.09f,.09f),mint);
+                    break;
+                case CharacterPose.Trim:
+                    Box(root,"Pente",new Vector3(0,0,0f),new Vector3(.03f,.055f,.18f),dark);
+                    Box(root,"Dentes",new Vector3(0,0,0.18f),new Vector3(.025f,.08f,.09f),paper);
+                    break;
+                case CharacterPose.Pour:
+                    Box(root,"Jarra",new Vector3(0,0,0f),new Vector3(.115f,.19f,.12f),mint);
+                    Box(root,"Bico",new Vector3(0,0,0.12f),new Vector3(.08f,.08f,.06f),paper);
+                    break;
+                case CharacterPose.Report:
+                    Box(root,"Microfone",new Vector3(0,0,0f),new Vector3(.045f,.045f,.18f),dark);
+                    Box(root,"Espuma",new Vector3(0,0,0.18f),new Vector3(.09f,.09f,.09f),mint);
+                    break;
+                case CharacterPose.Examine:
+                    Box(root,"Sensor",new Vector3(0,0,0f),new Vector3(.04f,.04f,.13f),dark);
+                    Box(root,"Sonda",new Vector3(0,0,0.13f),new Vector3(.066f,.066f,.035f),mint);
+                    break;
+                case CharacterPose.Adjust:
+                    Box(root,"Chave",new Vector3(0,0,0f),new Vector3(.046f,.022f,.26f),dark);
+                    Box(root,"Ajuste",new Vector3(0,0,0.26f),new Vector3(.085f,.03f,.063f),paper);
+                    break;
+                case CharacterPose.Measure:
+                    Box(root,"Trena",new Vector3(0,0,0f),new Vector3(.09f,.09f,.06f),wood);
+                    Box(root,"Fita",new Vector3(0,0,0.06f),new Vector3(.02f,.012f,.31f),"#FFC344");
+                    break;
+                case CharacterPose.Stamp:
+                    Box(root,"Carimbo",new Vector3(0,0,0f),new Vector3(.052f,.052f,.11f),wood);
+                    Box(root,"Base",new Vector3(0,0,0.11f),new Vector3(.09f,.09f,.038f),dark);
+                    break;
+                case CharacterPose.TestTube:
+                    Box(root,"Amostra",new Vector3(0,0,0f),new Vector3(.038f,.038f,.15f),mint);
+                    Box(root,"Tampa",new Vector3(0,0,0.15f),new Vector3(.046f,.046f,.026f),paper);
+                    break;
+                case CharacterPose.Brush:
+                    Box(root,"Escova",new Vector3(0,0,0f),new Vector3(.014f,.016f,.17f),mint);
+                    Box(root,"Cerdas",new Vector3(0,0,0.17f),new Vector3(.02f,.03f,.04f),paper);
+                    break;
                 case CharacterPose.Read: case CharacterPose.Write: case CharacterPose.Clinic:
                     Box(root,"Capa",new Vector3(.094f,0,0),new Vector3(.31f,.022f,.226f),mint);
                     Box(root,"Folhas",new Vector3(.094f,.02f,0),new Vector3(.296f,.024f,.21f),paper);
@@ -120,6 +227,17 @@ namespace OpwnWorld.Game
 
         public void Tick(float t)
         {
+            if (wheels!=null)
+            {
+                foreach(var wheel in wheels) wheel.localRotation=Quaternion.Euler(t*340,0,0);
+                return;
+            }
+            if (kind == CharacterPose.Cradle)
+            {
+                root.localPosition=new Vector3(.054f*Mathf.Sin(4*t),1.14f+.018f*Mathf.Cos(4*t),.30f)*scale;
+                root.localRotation=Quaternion.Euler(0,0,-12+6*Mathf.Sin(4*t));
+                return;
+            }
             if (kind == CharacterPose.Drive)
             {
                 moving.localRotation = Quaternion.Euler(-25,0,30*Mathf.Sin(t*4));

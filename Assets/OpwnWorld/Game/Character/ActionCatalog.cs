@@ -13,8 +13,22 @@ namespace OpwnWorld.Game
             foreach (var id in ids.Split(' ')) table.Add(id, pose);
         }
 
+        public struct Routine
+        {
+            public CharacterPose opening, ending;
+            public OutfitKind uniform;
+        }
+        public static readonly Dictionary<string,Routine> Routines = new Dictionary<string,Routine>();
+
+        static void Job(string id, CharacterPose start, CharacterPose main, CharacterPose end, CharacterPose dress)
+        {
+            Jobs.Add(id,main);
+            Routines.Add(id,new Routine {opening=start, ending=end, uniform=Uniform(dress)});
+        }
+
         static ActionCatalog()
         {
+            Register(Activities, CharacterPose.Cycle, "parque_pedalar ensinar_bicicleta");
             Register(Activities, CharacterPose.Bounce, "quadra_arremessos");
             Register(Activities, CharacterPose.Volley, "praia_volei");
             Register(Activities, CharacterPose.Carry, "odd_job comprar_roupas compras_casa comprar_hortifruti comprar_acougue");
@@ -38,28 +52,28 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Eat, "parque_piquenique bar_petiscos restaurante_jantar_requintado restaurante_almoco_rapido sorveteria_com_criancas");
             Register(Activities, CharacterPose.Eat, "sorveteria_sundae hotel_cafe_da_manha posto_lanche conveniencia_lanche_madrugada sorveteria_de_rua_quente");
             Register(Activities, CharacterPose.Eat, "almoco_de_domingo jantar_romantico ceia_de_fim_de_ano");
-            Register(Activities, CharacterPose.Exercise, "exercise treino_academia dia_academia parque_pedalar academia_aula_coletiva");
-            Register(Activities, CharacterPose.Exercise, "bombeiros_simulacro treino_em_casa ensinar_bicicleta");
-            Register(Activities, CharacterPose.Fix, "home_repairs pintar_parede montar_movel controle_pragas cuidar_do_carro");
+            Register(Activities, CharacterPose.Exercise, "exercise treino_academia dia_academia academia_aula_coletiva");
+            Register(Activities, CharacterPose.Exercise, "bombeiros_simulacro treino_em_casa");
+            Register(Activities, CharacterPose.Fix, "home_repairs montar_movel controle_pragas");
             Register(Activities, CharacterPose.Fix, "revisao_carro manutencao_casa eletro_consertar_celular ferragens_oficina_bricolagem ferragens_copiar_chaves");
             Register(Activities, CharacterPose.Fix, "venue_montar_palco compostagem consertar_eletrodomestico marcenaria_aposentado");
             Register(Activities, CharacterPose.Fold, "sew trocar_roupa_cama preparar_amanha passar_roupa trocar_armario");
             Register(Activities, CharacterPose.Fold, "separar_roupa lavar_roupa estender_secar dobrar_guardar roupa_completa");
             Register(Activities, CharacterPose.Fold, "lavanderia_publica roupas_provar roupas_brecho lavanderia_cobertores costurar_peca_nova");
             Register(Activities, CharacterPose.Fold, "tricotar_bordar trocar_fraldas");
-            Register(Activities, CharacterPose.Guitar, "practice_music praca_musica_ao_vivo bar_karaoke centro_coral venue_aprender_com_banda");
+            Register(Activities, CharacterPose.Guitar, "practice_music venue_aprender_com_banda");
             Register(Activities, CharacterPose.Guitar, "musica_compor musica_em_familia banda_de_garagem");
             Register(Activities, CharacterPose.Kick, "play_plaza esporte_quadra quadra_torneio treino_time partida_oficial");
             Register(Activities, CharacterPose.Look, "rotina_manha rotina_noite checkup_anual pescar museu_oficina_arte");
             Register(Activities, CharacterPose.Look, "teatro_oficina penhor_garimpar conveniencia_essencial aeroporto_mirante album_fotos");
             Register(Activities, CharacterPose.Look, "tempo_no_quarto");
-            Register(Activities, CharacterPose.Phone, "create_content pedir_comida chamar_tecnico ouvir_musica parque_fotografar");
-            Register(Activities, CharacterPose.Phone, "pier_fotografar_por_do_sol videochamada_parentes ligar_para_avos assistir_partida");
+            Register(Activities, CharacterPose.Phone, "pedir_comida chamar_tecnico ouvir_musica");
+            Register(Activities, CharacterPose.Phone, "videochamada_parentes ligar_para_avos assistir_partida");
             Register(Activities, CharacterPose.Play, "brincar_com_crianca veterinario jogos_amigos shopping_brinquedoteca praca_xadrez");
-            Register(Activities, CharacterPose.Play, "centro_artesanato petshop_banho_e_tosa vet_vacinar_pet vet_adestramento brinquedos_testar");
+            Register(Activities, CharacterPose.Play, "centro_artesanato brinquedos_testar");
             Register(Activities, CharacterPose.Play, "brinquedos_kit_montar bombeiros_visita praia_castelo_de_areia creche_brincar delegacia_visita_escolar");
             Register(Activities, CharacterPose.Play, "pizzaria_jogo_com_amigos montar_maquete montar_quebra_cabeca jogo_cartas_amigos brincar_no_tapete");
-            Register(Activities, CharacterPose.Play, "montar_blocos faz_de_conta dar_mamadeira ninar_bebe brincar_com_pet");
+            Register(Activities, CharacterPose.Play, "montar_blocos faz_de_conta");
             Register(Activities, CharacterPose.Read, "read ler_na_cama estudar_idioma curso_livre ajudar_licao");
             Register(Activities, CharacterPose.Read, "campus_estudar campus_grupo_estudo biblioteca_ler biblioteca_pesquisar biblioteca_hora_historia");
             Register(Activities, CharacterPose.Read, "cafe_estudar livraria_folhear livraria_clube_leitura forum_jurado bombeiros_primeiros_socorros");
@@ -86,15 +100,15 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Talk, "jogo_tabuleiro_familia ensaiar_entrevista reuniao_condominio negociar_divida reuniao_partido");
             Register(Activities, CharacterPose.Talk, "comicio atender_moradores debate_eleitoral");
             Register(Activities, CharacterPose.Tidy, "help_home arrumar_sala organizar_casa arrumacao_rapida trancar_casa");
-            Register(Activities, CharacterPose.Tidy, "cuidar_plantas jardinagem colher_frutas ajudar_na_colheita brinquedos_escolher");
-            Register(Activities, CharacterPose.Tidy, "moveis_escolher_decoracao fazenda_animais colher_temperos cuidar_de_parente alimentar_pet");
+            Register(Activities, CharacterPose.Tidy, "brinquedos_escolher");
+            Register(Activities, CharacterPose.Tidy, "moveis_escolher_decoracao fazenda_animais colher_temperos cuidar_de_parente");
             Register(Activities, CharacterPose.Tidy, "montar_arvore_decoracao");
             Register(Activities, CharacterPose.Walk, "caminhada_parque passeio_ar_livre levar_escola passear_cachorro passear_shopping");
             Register(Activities, CharacterPose.Walk, "museu_visita_guiada shopping_vitrines passeio_com_carrinho passear_com_idoso");
             Register(Activities, CharacterPose.Walk, "panfletagem porta_a_porta");
-            Register(Activities, CharacterPose.Wash, "shower banheiro_manha higiene_bucal banho_relaxante arrumar_se");
+            Register(Activities, CharacterPose.Wash, "shower banheiro_manha banho_relaxante arrumar_se");
             Register(Activities, CharacterPose.Wash, "cuidar_unhas cortar_cabelo tratamento_cabelo manicure dia_de_spa");
-            Register(Activities, CharacterPose.Wash, "autocuidado_saude spa_limpeza_de_pele barbearia_barba salao_coloracao banho_no_cachorro");
+            Register(Activities, CharacterPose.Wash, "autocuidado_saude spa_limpeza_de_pele barbearia_barba salao_coloracao");
             Register(Activities, CharacterPose.WorkAtDesk, "practice_code work_shift practice_design hora_extra_casa jogar_video");
             Register(Activities, CharacterPose.WorkAtDesk, "lan_jogar_em_rede lan_curso_informatica lan_imprimir cowork_dia_de_trabalho curso_online");
             Register(Activities, CharacterPose.WorkAtDesk, "vender_usados_online projeto_programacao editar_fotos jogar_online_amigos aula_idioma_online");
@@ -106,34 +120,143 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Write, "delegacia_registrar penhor_vender_usados forum_consultar_processo conveniencia_pagar_contas pintar_quadro");
             Register(Activities, CharacterPose.Write, "escrever_diario escrever_conto preparar_curriculo guardar_mesada planejar_viagem_a_dois");
             Register(Activities, CharacterPose.Write, "lista_de_gratidao planejar_aposentadoria");
-            Register(Jobs, CharacterPose.Carry, "caixa repositor garcom entregador ambulante");
-            Register(Jobs, CharacterPose.Carry, "catador almoxarife florista");
-            Register(Jobs, CharacterPose.Clinic, "medico dentista tecnico_enfermagem enfermeiro farmaceutico");
-            Register(Jobs, CharacterPose.Clinic, "agente_saude veterinario fisioterapeuta paramedico tecnico_laboratorio");
-            Register(Jobs, CharacterPose.Cook, "cozinheiro padeiro acougueiro barista bartender");
-            Register(Jobs, CharacterPose.Drive, "motorista motorista_app operador_empilhadeira piloto");
-            Register(Jobs, CharacterPose.Exercise, "personal_trainer");
-            Register(Jobs, CharacterPose.Fix, "pedreiro eletricista mecanico tecnico_informatica operario");
-            Register(Jobs, CharacterPose.Fix, "encanador soldador marceneiro mecanico_aeronaves tecnico_redes");
-            Register(Jobs, CharacterPose.Fold, "costureira");
-            Register(Jobs, CharacterPose.Guitar, "musico");
-            Register(Jobs, CharacterPose.Phone, "influenciador operador_telemarketing fotografo");
-            Register(Jobs, CharacterPose.Sweep, "auxiliar_limpeza gari diarista");
-            Register(Jobs, CharacterPose.Talk, "vendedor corretor atendente recepcionista agente_viagens");
-            Register(Jobs, CharacterPose.Talk, "concierge comissario_bordo psicologo nutricionista");
-            Register(Jobs, CharacterPose.Teach, "professor auxiliar_classe professor_infantil professor_universitario juiz");
-            Register(Jobs, CharacterPose.Teach, "professor_particular ator guia_turismo instrutor_esqui");
-            Register(Jobs, CharacterPose.Teach, "treinador_esportivo promotor");
-            Register(Jobs, CharacterPose.Tidy, "cabeleireiro agricultor jardineiro manicure");
-            Register(Jobs, CharacterPose.Walk, "porteiro seguranca policial bombeiro salva_vidas");
-            Register(Jobs, CharacterPose.Walk, "agente_penitenciario pescador");
-            Register(Jobs, CharacterPose.WorkAtDesk, "programador analista_financeiro empresario assistente_administrativo contador");
-            Register(Jobs, CharacterPose.WorkAtDesk, "bancario analista_sistemas designer assistente_juridico funcionario_publico");
-            Register(Jobs, CharacterPose.WorkAtDesk, "editor_video produtor_cultural supervisor_producao secretario_executivo analista_rh");
-            Register(Jobs, CharacterPose.WorkAtDesk, "analista_dados seguranca_digital desenvolvedor_jogos tradutor");
-            Register(Jobs, CharacterPose.Write, "advogado jornalista joalheiro engenheiro_civil bibliotecario");
-            Register(Jobs, CharacterPose.Write, "auditor arquiteto notario defensor_publico assistente_social");
-            Register(Jobs, CharacterPose.Write, "tatuador");
+            Register(Activities, CharacterPose.Prune, "cuidar_plantas jardinagem colher_frutas ajudar_na_colheita");
+            Register(Activities, CharacterPose.Photograph, "parque_fotografar pier_fotografar_por_do_sol");
+            Register(Activities, CharacterPose.Roller, "pintar_parede");
+            Register(Activities, CharacterPose.Adjust, "cuidar_do_carro");
+            Register(Activities, CharacterPose.Report, "create_content");
+            Register(Activities, CharacterPose.Comfort, "banho_no_cachorro");
+            Register(Activities, CharacterPose.Brush, "higiene_bucal");
+            Register(Activities, CharacterPose.Cradle, "dar_mamadeira ninar_bebe");
+            Register(Activities, CharacterPose.Comfort, "brincar_com_pet alimentar_pet vet_adestramento");
+            Register(Activities, CharacterPose.Trim, "petshop_banho_e_tosa");
+            Register(Activities, CharacterPose.Examine, "vet_vacinar_pet");
+            Register(Activities, CharacterPose.Report, "bar_karaoke centro_coral");
+            Register(Activities, CharacterPose.Clap, "praca_musica_ao_vivo");
+            Job("caixa", CharacterPose.Wave, CharacterPose.Scan, CharacterPose.Stamp, CharacterPose.Carry);
+            Job("repositor", CharacterPose.Scan, CharacterPose.Carry, CharacterPose.Tidy, CharacterPose.Carry);
+            Job("garcom", CharacterPose.Write, CharacterPose.Serve, CharacterPose.Wave, CharacterPose.Carry);
+            Job("entregador", CharacterPose.Phone, CharacterPose.Carry, CharacterPose.Scan, CharacterPose.Carry);
+            Job("ambulante", CharacterPose.Wave, CharacterPose.Carry, CharacterPose.Scan, CharacterPose.Carry);
+            Job("catador", CharacterPose.Inspect, CharacterPose.Tidy, CharacterPose.Carry, CharacterPose.Carry);
+            Job("almoxarife", CharacterPose.Read, CharacterPose.Scan, CharacterPose.Carry, CharacterPose.Carry);
+            Job("florista", CharacterPose.Prune, CharacterPose.Fold, CharacterPose.Serve, CharacterPose.Carry);
+            Job("medico", CharacterPose.Talk, CharacterPose.Examine, CharacterPose.Write, CharacterPose.Clinic);
+            Job("dentista", CharacterPose.Wash, CharacterPose.Examine, CharacterPose.Adjust, CharacterPose.Clinic);
+            Job("tecnico_enfermagem", CharacterPose.Read, CharacterPose.Clinic, CharacterPose.Wash, CharacterPose.Clinic);
+            Job("enfermeiro", CharacterPose.Wash, CharacterPose.Clinic, CharacterPose.Write, CharacterPose.Clinic);
+            Job("farmaceutico", CharacterPose.Read, CharacterPose.Scan, CharacterPose.Clinic, CharacterPose.Clinic);
+            Job("agente_saude", CharacterPose.Wave, CharacterPose.Clinic, CharacterPose.Talk, CharacterPose.Clinic);
+            Job("veterinario", CharacterPose.Comfort, CharacterPose.Examine, CharacterPose.Comfort, CharacterPose.Clinic);
+            Job("fisioterapeuta", CharacterPose.Talk, CharacterPose.Stretch, CharacterPose.Teach, CharacterPose.Clinic);
+            Job("paramedico", CharacterPose.Inspect, CharacterPose.Examine, CharacterPose.Carry, CharacterPose.Clinic);
+            Job("tecnico_laboratorio", CharacterPose.Wash, CharacterPose.TestTube, CharacterPose.Write, CharacterPose.Clinic);
+            Job("cozinheiro", CharacterPose.Reach, CharacterPose.Cook, CharacterPose.Serve, CharacterPose.Cook);
+            Job("padeiro", CharacterPose.Measure, CharacterPose.Knead, CharacterPose.Serve, CharacterPose.Cook);
+            Job("acougueiro", CharacterPose.Scan, CharacterPose.Fold, CharacterPose.Carry, CharacterPose.Cook);
+            Job("barista", CharacterPose.Reach, CharacterPose.Pour, CharacterPose.Serve, CharacterPose.Cook);
+            Job("bartender", CharacterPose.Drink, CharacterPose.Pour, CharacterPose.Wave, CharacterPose.Cook);
+            Job("motorista", CharacterPose.Inspect, CharacterPose.Drive, CharacterPose.Look, CharacterPose.Drive);
+            Job("motorista_app", CharacterPose.Phone, CharacterPose.Drive, CharacterPose.Wave, CharacterPose.Drive);
+            Job("operador_empilhadeira", CharacterPose.Scan, CharacterPose.Drive, CharacterPose.Carry, CharacterPose.Drive);
+            Job("piloto", CharacterPose.Read, CharacterPose.Drive, CharacterPose.Direct, CharacterPose.Drive);
+            Job("personal_trainer", CharacterPose.Stretch, CharacterPose.Exercise, CharacterPose.Clap, CharacterPose.Exercise);
+            Job("pedreiro", CharacterPose.Measure, CharacterPose.Fix, CharacterPose.Roller, CharacterPose.Fix);
+            Job("eletricista", CharacterPose.Inspect, CharacterPose.Adjust, CharacterPose.Fix, CharacterPose.Fix);
+            Job("mecanico", CharacterPose.Inspect, CharacterPose.Adjust, CharacterPose.Wash, CharacterPose.Fix);
+            Job("tecnico_informatica", CharacterPose.WorkAtDesk, CharacterPose.Adjust, CharacterPose.WorkAtDesk, CharacterPose.Fix);
+            Job("operario", CharacterPose.Carry, CharacterPose.Fix, CharacterPose.Scan, CharacterPose.Fix);
+            Job("encanador", CharacterPose.Measure, CharacterPose.Adjust, CharacterPose.Wash, CharacterPose.Fix);
+            Job("soldador", CharacterPose.Inspect, CharacterPose.Fix, CharacterPose.Inspect, CharacterPose.Fix);
+            Job("marceneiro", CharacterPose.Measure, CharacterPose.Fix, CharacterPose.Fold, CharacterPose.Fix);
+            Job("mecanico_aeronaves", CharacterPose.Read, CharacterPose.Adjust, CharacterPose.Direct, CharacterPose.Fix);
+            Job("tecnico_redes", CharacterPose.WorkAtDesk, CharacterPose.Adjust, CharacterPose.Phone, CharacterPose.Fix);
+            Job("costureira", CharacterPose.Measure, CharacterPose.Fold, CharacterPose.Trim, CharacterPose.Fold);
+            Job("musico", CharacterPose.Report, CharacterPose.Guitar, CharacterPose.Wave, CharacterPose.Guitar);
+            Job("influenciador", CharacterPose.Wave, CharacterPose.Report, CharacterPose.Phone, CharacterPose.Phone);
+            Job("operador_telemarketing", CharacterPose.Phone, CharacterPose.Talk, CharacterPose.WorkAtDesk, CharacterPose.Phone);
+            Job("fotografo", CharacterPose.Direct, CharacterPose.Photograph, CharacterPose.Look, CharacterPose.Phone);
+            Job("auxiliar_limpeza", CharacterPose.Tidy, CharacterPose.Sweep, CharacterPose.Wash, CharacterPose.Sweep);
+            Job("gari", CharacterPose.Walk, CharacterPose.Sweep, CharacterPose.Carry, CharacterPose.Sweep);
+            Job("diarista", CharacterPose.Fold, CharacterPose.Sweep, CharacterPose.Tidy, CharacterPose.Sweep);
+            Job("vendedor", CharacterPose.Talk, CharacterPose.Scan, CharacterPose.Serve, CharacterPose.Talk);
+            Job("corretor", CharacterPose.Wave, CharacterPose.Direct, CharacterPose.Write, CharacterPose.Talk);
+            Job("atendente", CharacterPose.Wave, CharacterPose.Talk, CharacterPose.Scan, CharacterPose.Talk);
+            Job("recepcionista", CharacterPose.Wave, CharacterPose.WorkAtDesk, CharacterPose.Phone, CharacterPose.Talk);
+            Job("agente_viagens", CharacterPose.Read, CharacterPose.Talk, CharacterPose.WorkAtDesk, CharacterPose.Talk);
+            Job("concierge", CharacterPose.Wave, CharacterPose.Talk, CharacterPose.Phone, CharacterPose.Talk);
+            Job("comissario_bordo", CharacterPose.Direct, CharacterPose.Serve, CharacterPose.Wave, CharacterPose.Talk);
+            Job("psicologo", CharacterPose.Talk, CharacterPose.Write, CharacterPose.Talk, CharacterPose.Talk);
+            Job("nutricionista", CharacterPose.Read, CharacterPose.Teach, CharacterPose.Write, CharacterPose.Talk);
+            Job("professor", CharacterPose.Write, CharacterPose.Teach, CharacterPose.Clap, CharacterPose.Teach);
+            Job("auxiliar_classe", CharacterPose.Wave, CharacterPose.Teach, CharacterPose.Read, CharacterPose.Teach);
+            Job("professor_infantil", CharacterPose.Play, CharacterPose.Teach, CharacterPose.Clap, CharacterPose.Teach);
+            Job("professor_universitario", CharacterPose.Read, CharacterPose.Teach, CharacterPose.Report, CharacterPose.Teach);
+            Job("juiz", CharacterPose.Read, CharacterPose.Stamp, CharacterPose.Report, CharacterPose.Teach);
+            Job("professor_particular", CharacterPose.Talk, CharacterPose.Teach, CharacterPose.Write, CharacterPose.Teach);
+            Job("ator", CharacterPose.Wave, CharacterPose.Report, CharacterPose.Celebrate, CharacterPose.Teach);
+            Job("guia_turismo", CharacterPose.Wave, CharacterPose.Direct, CharacterPose.Report, CharacterPose.Teach);
+            Job("instrutor_esqui", CharacterPose.Direct, CharacterPose.Exercise, CharacterPose.Teach, CharacterPose.Teach);
+            Job("treinador_esportivo", CharacterPose.Direct, CharacterPose.Teach, CharacterPose.Clap, CharacterPose.Teach);
+            Job("promotor", CharacterPose.Read, CharacterPose.Report, CharacterPose.Talk, CharacterPose.Teach);
+            Job("cabeleireiro", CharacterPose.Wash, CharacterPose.Trim, CharacterPose.Look, CharacterPose.Tidy);
+            Job("agricultor", CharacterPose.Inspect, CharacterPose.Prune, CharacterPose.Carry, CharacterPose.Tidy);
+            Job("jardineiro", CharacterPose.Carry, CharacterPose.Prune, CharacterPose.Sweep, CharacterPose.Tidy);
+            Job("manicure", CharacterPose.Wash, CharacterPose.Trim, CharacterPose.Wash, CharacterPose.Tidy);
+            Job("porteiro", CharacterPose.Wave, CharacterPose.Inspect, CharacterPose.Phone, CharacterPose.Walk);
+            Job("seguranca", CharacterPose.Walk, CharacterPose.Inspect, CharacterPose.Talk, CharacterPose.Walk);
+            Job("policial", CharacterPose.Talk, CharacterPose.Inspect, CharacterPose.Write, CharacterPose.Walk);
+            Job("bombeiro", CharacterPose.Inspect, CharacterPose.Carry, CharacterPose.Direct, CharacterPose.Walk);
+            Job("salva_vidas", CharacterPose.Inspect, CharacterPose.Direct, CharacterPose.Comfort, CharacterPose.Walk);
+            Job("agente_penitenciario", CharacterPose.Read, CharacterPose.Inspect, CharacterPose.Walk, CharacterPose.Walk);
+            Job("pescador", CharacterPose.Look, CharacterPose.Reach, CharacterPose.Carry, CharacterPose.Walk);
+            Job("programador", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Adjust, CharacterPose.WorkAtDesk);
+            Job("analista_financeiro", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Report, CharacterPose.WorkAtDesk);
+            Job("empresario", CharacterPose.Shake, CharacterPose.Talk, CharacterPose.Stamp, CharacterPose.WorkAtDesk);
+            Job("assistente_administrativo", CharacterPose.Scan, CharacterPose.WorkAtDesk, CharacterPose.Phone, CharacterPose.WorkAtDesk);
+            Job("contador", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Stamp, CharacterPose.WorkAtDesk);
+            Job("bancario", CharacterPose.Talk, CharacterPose.Scan, CharacterPose.Stamp, CharacterPose.WorkAtDesk);
+            Job("analista_sistemas", CharacterPose.Inspect, CharacterPose.WorkAtDesk, CharacterPose.Write, CharacterPose.WorkAtDesk);
+            Job("designer", CharacterPose.Measure, CharacterPose.WorkAtDesk, CharacterPose.Photograph, CharacterPose.WorkAtDesk);
+            Job("assistente_juridico", CharacterPose.Read, CharacterPose.Write, CharacterPose.Stamp, CharacterPose.WorkAtDesk);
+            Job("funcionario_publico", CharacterPose.Talk, CharacterPose.WorkAtDesk, CharacterPose.Stamp, CharacterPose.WorkAtDesk);
+            Job("editor_video", CharacterPose.Photograph, CharacterPose.WorkAtDesk, CharacterPose.Look, CharacterPose.WorkAtDesk);
+            Job("produtor_cultural", CharacterPose.Phone, CharacterPose.Direct, CharacterPose.Report, CharacterPose.WorkAtDesk);
+            Job("supervisor_producao", CharacterPose.Read, CharacterPose.Inspect, CharacterPose.Direct, CharacterPose.WorkAtDesk);
+            Job("secretario_executivo", CharacterPose.Phone, CharacterPose.WorkAtDesk, CharacterPose.Write, CharacterPose.WorkAtDesk);
+            Job("analista_rh", CharacterPose.Talk, CharacterPose.WorkAtDesk, CharacterPose.Wave, CharacterPose.WorkAtDesk);
+            Job("analista_dados", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Teach, CharacterPose.WorkAtDesk);
+            Job("seguranca_digital", CharacterPose.Inspect, CharacterPose.WorkAtDesk, CharacterPose.Read, CharacterPose.WorkAtDesk);
+            Job("desenvolvedor_jogos", CharacterPose.Play, CharacterPose.WorkAtDesk, CharacterPose.Play, CharacterPose.WorkAtDesk);
+            Job("tradutor", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Talk, CharacterPose.WorkAtDesk);
+            Job("advogado", CharacterPose.Read, CharacterPose.Write, CharacterPose.Talk, CharacterPose.Write);
+            Job("jornalista", CharacterPose.Photograph, CharacterPose.Report, CharacterPose.Write, CharacterPose.Write);
+            Job("joalheiro", CharacterPose.Inspect, CharacterPose.Adjust, CharacterPose.Measure, CharacterPose.Write);
+            Job("engenheiro_civil", CharacterPose.Measure, CharacterPose.Write, CharacterPose.Inspect, CharacterPose.Write);
+            Job("bibliotecario", CharacterPose.Scan, CharacterPose.Read, CharacterPose.Tidy, CharacterPose.Write);
+            Job("auditor", CharacterPose.Read, CharacterPose.Inspect, CharacterPose.Stamp, CharacterPose.Write);
+            Job("arquiteto", CharacterPose.Inspect, CharacterPose.Measure, CharacterPose.Write, CharacterPose.Write);
+            Job("notario", CharacterPose.Read, CharacterPose.Stamp, CharacterPose.Serve, CharacterPose.Write);
+            Job("defensor_publico", CharacterPose.Talk, CharacterPose.Read, CharacterPose.Report, CharacterPose.Write);
+            Job("assistente_social", CharacterPose.Talk, CharacterPose.Write, CharacterPose.Comfort, CharacterPose.Write);
+            Job("tatuador", CharacterPose.Measure, CharacterPose.Trim, CharacterPose.Wash, CharacterPose.Write);
+        }
+
+        public static CharacterPose EventPose(string context,string profession)
+        {
+            switch(context)
+            {
+                case "work": return Resolve("work",profession);
+                case "manager": return CharacterPose.Read;
+                case "match": return CharacterPose.Ready;
+                case "debate": return CharacterPose.Report;
+                case "interview": return CharacterPose.Talk;
+                case "street": return CharacterPose.Look;
+                case "prison": case "arrest": return CharacterPose.SadSlump;
+                case "followup": return CharacterPose.Phone;
+                case "youth": return CharacterPose.Wave;
+                default: return CharacterPose.Talk;
+            }
         }
 
         public static OutfitKind Uniform(CharacterPose pose)
@@ -144,7 +267,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Cook: return OutfitKind.Kitchen;
                 case CharacterPose.Carry: case CharacterPose.Fix: case CharacterPose.Tidy:
                 case CharacterPose.Sweep: case CharacterPose.Fold: return OutfitKind.Trade;
-                case CharacterPose.Exercise: case CharacterPose.Stretch: case CharacterPose.Kick:
+                case CharacterPose.Cycle: case CharacterPose.Exercise: case CharacterPose.Stretch: case CharacterPose.Kick:
                 case CharacterPose.Volley: case CharacterPose.Bounce: case CharacterPose.Swim:
                     return OutfitKind.Sport;
                 default: return OutfitKind.Work;
@@ -156,6 +279,15 @@ namespace OpwnWorld.Game
             if (id == "work" || id == "act:work_shift")
                 return Jobs.TryGetValue(job ?? "", out var work) ? work : CharacterPose.WorkAtDesk;
             if (id.StartsWith("act:") && Activities.TryGetValue(id.Substring(4), out var activity)) return activity;
+            if (id == "care_child") return CharacterPose.Comfort;
+            if (id == "propose") return CharacterPose.Propose;
+            if (id == "marry_now") return CharacterPose.Write;
+            if (id == "congrats" || id == "thanks") return CharacterPose.Clap;
+            if (id == "greet" || id == "meet") return CharacterPose.Shake;
+            if (id == "leaflet") return CharacterPose.Petition;
+            if (id == "computer" || id.StartsWith("remote_")) return CharacterPose.WorkAtDesk;
+            if (id == "apologize" || id == "breakup" || id == "vent") return CharacterPose.SadSlump;
+            if (id == "comfort") return CharacterPose.Hug;
             if (id == "travel") return CharacterPose.Drive;
             if (id == "play" || id == "play_child") return CharacterPose.Play;
             if (id == "homework") return CharacterPose.Teach;
@@ -163,7 +295,7 @@ namespace OpwnWorld.Game
             if (id.StartsWith("gift_")) return CharacterPose.Carry;
             if (id.StartsWith("watch_")) return CharacterPose.Celebrate;
             if (id.StartsWith("train_") || id.StartsWith("tryout_") || id.StartsWith("play_")) return CharacterPose.Kick;
-            if (id == "rally" || id == "debate") return CharacterPose.Teach;
+            if (id == "rally" || id == "debate") return CharacterPose.Report;
             if (id == "canvass" || id.StartsWith("sneak:")) return CharacterPose.Walk;
             if (id == "class" || id == "exam") return CharacterPose.Write;
             if (id.StartsWith("buy") || id.StartsWith("parcel")) return CharacterPose.Carry;

@@ -1,6 +1,6 @@
 # OpwnWorld — Lista para a camada visual: tudo o que está sem animação
 
-> Inventário anterior à integração visual de 0.8. Consulte [Movimentos](MOVIMENTOS.md) para a cobertura atual e os testes.
+> Inventário anterior à integração visual de 0.8. Veja [Partidas e profissões](PARTIDAS.md) para o estado de 0.9 e [Movimentos](MOVIMENTOS.md) para os testes anteriores.
 
 
 Este documento é para quem cuida de gráficos, animação, interface e som. Ele lista **tudo** o que a simulação já faz

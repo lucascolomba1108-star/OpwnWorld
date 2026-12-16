@@ -27,7 +27,7 @@ for (const file of process.argv.slice(3)) {
   // MOTION=1 accepts the first frame of each MotionCheck shot. Share topology and
   // quantize poses in millimetres so an offline preview does not need hundreds of files.
   let bytes = read(data.bin);
-  if (process.env.MOTION === '1') {
+  if (process.env.MOTION === '1' || (process.env.MATCHES === '1' && !data.tape)) {
     const stem = data.name.replace(/0$/, '');
     const chunks = [bytes], seen = new Map();
     let offset = bytes.length;
@@ -48,7 +48,7 @@ for (const file of process.argv.slice(3)) {
     const batches = new Map(data.batches.map((b,j) => [key(b),j]));
     const frameCount = fs.readdirSync(path.dirname(file)).filter(f=>f.startsWith(stem) && /^\d+\.json$/.test(f.slice(stem.length))).length;
     if (frameCount < 2) throw Error('Expected a numbered frame sequence for '+stem);
-    for (let i=1;i<frameCount;i++) {
+    for (let i=process.env.MATCHES === '1' ? 0 : 1;i<frameCount;i++) {
       const frame = JSON.parse(read(stem+i+'.json').toString());
       const raw = read(frame.bin);
       const buffers = [];
@@ -75,7 +75,7 @@ for (const file of process.argv.slice(3)) {
 const embed = Object.keys(scenes).length ? 'window.scenes=' + JSON.stringify(scenes).replaceAll('<', '\\u003c') + ';' : '';
 const html = fs.readFileSync(path.join(here, 'template.html'), 'utf8')
   .replace('/*__THREE__*/', () => three)
-  .replace('/*__SCENE__*/', () => embed + fs.readFileSync(path.join(here, 'viewer.js'), 'utf8'));
+  .replace('/*__SCENE__*/', () => embed + (process.env.MATCHES === '1' ? fs.readFileSync(path.join(here, 'matches.js'), 'utf8') : '') + fs.readFileSync(path.join(here, 'viewer.js'), 'utf8'));
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

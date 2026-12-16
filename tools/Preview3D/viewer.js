@@ -13,7 +13,7 @@
   const entry = pack?.[sceneName];
   if (pack) {
     q.set('view','wide');
-    const presets = {Kitchen0:[2.8,-38,38], studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
+    const presets = {futebol:[7,0,40],basquete:[7,0,40],volei:[6,0,40],Kitchen0:[2.8,-38,38], studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
     const [zoom,yaw,pitch] = presets[sceneName] || (entry.data.frames ? [entry.data.zoom,0,14] : [9,45,50]);
     for (const [k,v] of Object.entries({zoom,yaw,pitch})) q.set(k,v);
   }
@@ -174,7 +174,8 @@
   scene.background = col(mix([0.10, 0.13, 0.22], [0.74, 0.87, 0.93], day));
   const sunDir = [Math.sin(rad(22)) * Math.cos(rad(52)), -Math.sin(rad(52)), Math.cos(rad(22)) * Math.cos(rad(52))];   // Euler(52, 22, 0) * forward
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  const shadowPixels = data.tape || data.frames ? 1024 : 4096;
+  sun.shadow.mapSize.set(shadowPixels,shadowPixels);
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   if ('intensity' in sun.shadow) sun.shadow.intensity = 0.5;   // shadowStrength 0.5
   let lightCount = 0;
@@ -208,7 +209,7 @@
   stage.appendChild(renderer.domElement);
   function draw() { renderer.render(scene, camera); }
   function resize() {
-    renderer.setPixelRatio(window.devicePixelRatio || 1);
+    renderer.setPixelRatio(Math.min(data.tape || data.frames ? 1.5 : Infinity,window.devicePixelRatio || 1));
     renderer.setSize(stage.clientWidth, stage.clientHeight, false);
     renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
     placeCamera(); draw();
@@ -243,8 +244,11 @@
   if (note) note.textContent = 'Prévia fora do Unity · cena "' + sceneName + '" · ' + triangles.toLocaleString('pt-BR') + ' triângulos · arraste para mover, roda do mouse para zoom';
   if (pack) {
     note.hidden = true;
+    if(data.tape) {
+      await window.showMatch({pack,sceneName,data,U,state,placeCamera,draw,stage,loader});
+    } else {
     const nav = document.createElement('nav');
-    const labels = {Kitchen0:'Cozinha',Kick0:'Futebol e basquete',Dance0:'Dança e treino',Sweep0:'Limpeza e reparos',
+    const labels = {fotografo0:'Fotógrafo',medico0:'Médico',mecanico0:'Mecânico',caixa0:'Caixa',barista0:'Barista',jardineiro0:'Jardineiro',Kitchen0:'Cozinha',Kick0:'Futebol e basquete',Dance0:'Dança e treino',Sweep0:'Limpeza e reparos',
       Read0:'Livro e celular',Cook0:'Preparo e prato',Guitar0:'Música e vôlei',Teach0:'Aula e escrita',Talk0:'Conversa e aceno',studio:'Estúdio',elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Cenário');
@@ -309,6 +313,7 @@
       } else requestAnimationFrame(animate);
     } else control('Voltar', () => Object.assign(state,initial));
     document.body.append(nav);
+    }
   }
   resize();
   window.__stats = data.stats;

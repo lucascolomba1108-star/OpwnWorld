@@ -136,29 +136,31 @@ namespace OpwnWorld.Game
 
             var card = Ui.Panel(root, Theme.Panel, Theme.RadiusLarge, "Card");
             var rt = card.rectTransform;
-            rt.anchorMin = new Vector2(0f, 0.5f);
-            rt.anchorMax = new Vector2(1f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.offsetMin = new Vector2(48f, 0f);
-            rt.offsetMax = new Vector2(-48f, 0f);
-            var group = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            group.padding = new RectOffset(Theme.Pad, Theme.Pad, Theme.Pad + 8, Theme.Pad);
-            group.spacing = Theme.Gap;
-            group.childControlWidth = true;
-            group.childControlHeight = true;
-            group.childForceExpandWidth = true;
-            group.childForceExpandHeight = false;
-            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            view.content = rt;
+            Ui.Stretch(rt,48,0,48,0);
+            rt.anchorMin=new Vector2(0,.08f);
+            rt.anchorMax=new Vector2(1,.92f);
+            view.content=Ui.ScrollList(rt,out view.scroll);
             root.gameObject.SetActive(false);
             return view;
+        }
+
+        EventStage stage;
+        ScrollRect scroll;
+
+        void ResetCard()
+        {
+            Ui.Clear(content);
+            scroll.StopMovement();
+            content.anchoredPosition=Vector2.zero;
         }
 
         public void Show(EventView ev)
         {
             MenuMotion.Show(root);
             root.SetAsLastSibling();
-            Ui.Clear(content);
+            ResetCard();
+            stage?.End();
+            stage=new EventStage(game.Sim,content);
             Ui.Label(content, ev.title, Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(content, ev.text, Theme.FontBody, Theme.InkSoft);
             Ui.Spacer(content, 0f, 8f);
@@ -181,7 +183,8 @@ namespace OpwnWorld.Game
             string result = "";
             ui.Quietly(() => result = game.Sim.events.Resolve(index));
             if (string.IsNullOrEmpty(result)) { Close(); return; }
-            Ui.Clear(content);
+            ResetCard();
+            stage?.Reply(content);
             Ui.Label(content, title, Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(content, result, Theme.FontBody, Theme.InkSoft);
             Ui.Spacer(content, 0f, 8f);
@@ -194,7 +197,19 @@ namespace OpwnWorld.Game
             game.AfterTimeChanged(false);
         }
 
-        public void Hide() => root.gameObject.SetActive(false);
+        public void Hide()
+        {
+            Release();
+            root.gameObject.SetActive(false);
+        }
+
+        void Release()
+        {
+            stage?.End();
+            stage=null;
+        }
+
+        void OnDestroy() => Release();
     }
 
     /// <summary>First screen: continue the saved life or start a new one.</summary>

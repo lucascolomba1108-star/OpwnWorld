@@ -57,7 +57,7 @@ namespace OpwnWorld.Sim
         public int slot;
         public long day;
         public int homeScore, awayScore;
-        public bool played, shootout;
+        public bool played, shootout, overtime;
     }
 
     /// <summary>The match the player is in the middle of: what the moments decided so far.</summary>
@@ -455,6 +455,7 @@ namespace OpwnWorld.Sim
                 if (f.homeScore == f.awayScore)
                 {
                     // Overtime.
+                    f.overtime = true;
                     int extra = 2 + (int)(Roll(f, 7) * 7);
                     if (Roll(f, 8) < MathUtil.Clamp(0.5f + diff / 100f, 0.25f, 0.75f)) f.homeScore += extra; else f.awayScore += extra;
                 }

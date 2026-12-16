@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Collections.Generic;
 using OpwnWorld.Game;
 using OpwnWorld.Sim;
@@ -14,6 +15,49 @@ namespace OpwnWorld.SceneExport
                 if (!ActionCatalog.Activities.ContainsKey(id)) throw new Exception("Missing activity " + id);
             foreach (var id in content.professions.Keys)
                 if (!ActionCatalog.Jobs.ContainsKey(id)) throw new Exception("Missing profession " + id);
+            string path=Environment.GetEnvironmentVariable("COVERAGE");
+            if(!string.IsNullOrEmpty(path))
+            {
+                using var csv=new StreamWriter(path,false,new System.Text.UTF8Encoding(true));
+                csv.WriteLine("Tipo;ID;Nome;Preparação;Gesto principal;Conclusão;Contexto");
+                string Label(string s) => "\""+(s??"").Replace("\"","\"\"")+"\"";
+                foreach(var job in content.professions.Values)
+                {
+                    var r=ActionCatalog.Routines[job.id];
+                    csv.WriteLine($"Profissão;{job.id};{Label(job.name)};{r.opening};{ActionCatalog.Jobs[job.id]};{r.ending};{r.uniform}");
+                }
+                foreach(var a in content.activities.Values)
+                    csv.WriteLine($"Atividade;{a.id};{Label(a.name)};;{ActionCatalog.Activities[a.id]};;{a.category}");
+                foreach(var e in content.events.Values)
+                {
+                    string motion=e.context=="work"?"Conforme profissão":ActionCatalog.EventPose(e.context,null).ToString();
+                    csv.WriteLine($"Evento;{e.id};{Label(e.title)};;{motion};;{e.context}");
+                }
+            }
+            var routines=new HashSet<(CharacterPose,CharacterPose,CharacterPose)>();
+            var motions=new HashSet<CharacterPose>();
+            foreach(var job in ActionCatalog.Routines)
+            {
+                var first=job.Value.opening;
+                var main=ActionCatalog.Jobs[job.Key];
+                var last=job.Value.ending;
+                routines.Add((first,main,last));
+                motions.Add(first);motions.Add(main);motions.Add(last);
+            }
+            Console.WriteLine($"{routines.Count} routines use {motions.Count} gestures");
+            foreach(var ev in content.events.Values)
+                if(ActionCatalog.EventPose(ev.context,"medico")==CharacterPose.Stand) throw new Exception(ev.id);
+            Console.WriteLine($"{content.events.Count} event definitions assigned by context");
+            foreach(var species in content.pets.Keys)
+            {
+                Shim.Reset();
+                var root=new GameObject("Owner");
+                var pet=new PetScene(root.transform,species,false);
+                for(int i=0;i<60;i++) pet.Tick(i/30f);
+                pet.End();
+                Shim.FlushDestroy();
+                if(root.GetComponentsInChildren<Transform>().Length!=1) throw new Exception(species);
+            }
             Console.WriteLine($"Mapped {content.activities.Count} activities, {content.professions.Count} jobs");
             foreach (var kind in (CharacterPose[])Enum.GetValues(typeof(CharacterPose)))
             {

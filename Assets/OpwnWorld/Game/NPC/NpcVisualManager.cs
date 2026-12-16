@@ -237,7 +237,13 @@ namespace OpwnWorld.Game
                     else if (IsStationed(c,place))
                     {
                         pose = ActionCatalog.Resolve("work",c.job?.professionId);
-                        outfit = ActionCatalog.Uniform(pose);
+                        if (ActionCatalog.Routines.TryGetValue(c.job?.professionId ?? "", out var routine))
+                        {
+                            outfit = routine.uniform;
+                            int phase = ((int)(Time.time / 3f) + (c.id.GetHashCode() & 255)) % 4;
+                            if (phase == 0) pose = routine.opening;
+                            if (phase == 3) pose = routine.ending;
+                        }
                         if (pose == CharacterPose.Walk) pose = CharacterPose.Look;
                     }
                 }

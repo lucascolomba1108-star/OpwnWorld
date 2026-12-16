@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using OpwnWorld.Game;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+namespace OpwnWorld.SceneExport
+{
+    static class MatchCheck
+    {
+        static readonly List<CharacterPose> clips=new List<CharacterPose>();
+        static int Cm(float n) => checked((int)Math.Round(n*100));
+        public static int Run(Simulation sim,Exporter exporter)
+        {
+            sim.sports.Ensure(sim.Today);
+            foreach(string sport in new[]{"futebol","basquete","volei"})
+            {
+                var teams=sim.content.teamList.FindAll(t=>t.sport==sport);
+                var f=new FixtureState { sport=sport,home=teams[0].id,away=teams[1].id,played=true };
+                for(int i=0;i<=100;i++)
+                {
+                    f.slot=i;
+                    f.shootout=sport=="futebol" && i%2==0;
+                    f.overtime=sport=="basquete" && i%2==0;
+                    f.homeScore=sport=="volei"?3:sport=="basquete"?70+i%15:i%5;
+                    f.awayScore=sport=="volei"?i%3:sport=="basquete"?f.homeScore+(i%7+2):f.shootout?f.homeScore:i%4;
+                    if(i%4==0) (f.homeScore,f.awayScore)=(f.awayScore,f.homeScore);
+                    f.winner=i%4==0?f.home:f.away;
+                    var r=new MatchReel(f);
+                    var last=r.plays[r.plays.Count-1];
+                    if(last.home!=f.homeScore || last.away!=f.awayScore ||
+                        f.shootout && (last.local>last.visitor)!=(f.winner==f.home)) throw new Exception("Score");
+                    if(f.overtime && (last.period!=5 || last.clock!=2700)) throw new Exception("OT");
+                    if(r.volley && last.period!=last.home+last.away) throw new Exception("Set");
+                    for(int j=0;j<r.plays.Count;j++)
+                    {
+                        for(int n=0;n<=10;n++)
+                        {
+                            Vector3 p=r.Ball(j,n/10f);
+                            if(!float.IsFinite(p.sqrMagnitude) || p.y<0) throw new Exception("Ball");
+                            for(int m=0;m<2*r.count;m++)
+                            {
+                                p=r.Runner(j,m,n/10f,out _);
+                                if(!float.IsFinite(p.sqrMagnitude) || Math.Abs(p.x)>r.half || Math.Abs(p.z)>r.width)
+                                    throw new Exception("Player");
+                            }
+                        }
+                    }
+                }
+                f.homeScore=sport=="volei"?3:sport=="futebol"?2:84;
+                f.awayScore=sport=="volei"?2:sport=="futebol"?2:81;
+                f.winner=f.home;
+                Shim.Reset();
+                var stadium=new GameObject("Stadium");
+                var field=new MatchField(stadium.transform,sim,f,false);
+                for(int n=0;n<field.reel.plays.Count;n++)
+                {
+                    field.Frame(n,.6f);
+                    Shim.Tick(.05f);
+                }
+                Console.WriteLine(sport+" OK, 101 fixtures + "+field.reel.plays.Count+" rendered plays");
+                if(Environment.GetEnvironmentVariable("FRAMES")!="1") continue;
+                var reel=field.reel;
+                var tape=new List<object>();
+                for(int i=0;i<reel.plays.Count;i++)
+                {
+                    var frames=new List<int[]>();
+                    for(int k=0;k<=40;k++)
+                    {
+                        float t=k/40f;
+                        var p=reel.Ball(i,t);
+                        var frame=new List<int>{Cm(p.x),Cm(p.y),Cm(p.z)};
+                        for(int j=0;j<2*reel.count;j++)
+                        {
+                            var a=reel.Runner(i,j,t,out var pose);
+                            var d=reel.Facing(i,j,t,a,p,pose);
+                            if(!clips.Contains(pose)) clips.Add(pose);
+                            frame.Add(Cm(a.x)); frame.Add(Cm(a.z)); frame.Add(clips.IndexOf(pose)); frame.Add(Cm(Mathf.Atan2(d.x,d.z)));
+                        }
+                        frames.Add(frame.ToArray());
+                    }
+                    var scores=new List<string>();
+                    for(int k=0;k<=40;k++) scores.Add(reel.Score(i,k/40f));
+                    tape.Add(new {frames,scores,reel.plays[i].label});
+                }
+                exporter.Export(sport,new[]{MatchField.Court(null,reel)},new Dictionary<string,object>{
+                    ["tape"]=tape,["teams"]=new[]{teams[0].name,teams[1].name},["duration"]=reel.duration,
+                    ["half"]=reel.half,["width"]=reel.width,["count"]=reel.count,["poses"]=clips.ConvertAll(c=>c.ToString()) });
+            }
+            for(int side=0;side<2;side++)
+            {
+                Shim.Reset();
+                var actor=CharacterModel.Create(null,new Appearance { skin=side+1,hairStyle=side+1 },Gender.Male,24);
+                actor.SetDetail(2);
+                actor.SetOutfit(OutfitKind.Sport,side==0?5:0);
+                actor.faceCameraWhenIdle=false;
+                actor.Face(Vector3.forward);
+                int n=0;
+                foreach(var pose in clips)
+                {
+                    actor.SetPose(pose);
+                    for(int i=0;i<14;i++) Shim.Tick(.05f);
+                    for(int k=0;k<16;k++)
+                    {
+                        actor.Synchronize(pose,(pose==CharacterPose.Dive?.84f:.64f)+(k-8)*.025f);
+                        Shim.Tick(.01f);
+                        exporter.Export((side==0?"Azul":"Coral")+(n++),new[]{actor.gameObject},
+                            new Dictionary<string,object>{["focus"]=new float[3]});
+                        Shim.Tick(.05f);
+                        Shim.Tick(.05f);
+                    }
+                }
+                Console.WriteLine("Animation samples "+n);
+            }
+            return 0;
+        }
+    }
+}

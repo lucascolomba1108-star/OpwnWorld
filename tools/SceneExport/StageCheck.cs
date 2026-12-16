@@ -120,12 +120,26 @@ namespace OpwnWorld.SceneExport
                 count++;
             }
             Console.WriteLine("Staged and cleared "+count+" actions");
+            var examples = new HashSet<string>{"fotografo","caixa","barista","mecanico","medico","jardineiro"};
+            bool jobs = Environment.GetEnvironmentVariable("JOBS") == "1";
             foreach (var job in sim.content.professions.Keys)
             {
                 sim.Player.job = new JobState { professionId=job };
                 var scene = new ActivityScene(game,"work",InteractionTarget.Place("home_player"));
-                bool seen = false;
-                Drive(scene.Play(),()=>seen |= actor.Pose==ActionCatalog.Jobs[job]);
+                int frame=0;
+                actor.Face(new Vector3(.4f,0,-1));
+                var sequence = new List<CharacterPose>();
+                Drive(scene.Play(),()=>{
+                    if(jobs && examples.Contains(job) && frame++%2==0)
+                    {
+                        var p=actor.transform.position;
+                        exporter.Export(job+(frame/2),new[]{mover.gameObject},new Dictionary<string,object>{
+                            ["focus"]=new[]{p.x,p.y+.99f,p.z},["zoom"]=1.33f });
+                    }
+                    if(sequence.Count==0 || sequence.Last()!=actor.Pose) sequence.Add(actor.Pose);
+                });
+                var routine=ActionCatalog.Routines[job];
+                bool seen=sequence.Contains(ActionCatalog.Jobs[job]) && sequence.First()==routine.opening && sequence.Last()==routine.ending;
                 scene.End();
                 Shim.Tick(dt);
                 if (!seen || actor.Pose!=CharacterPose.Stand || actor.Outfit!=OutfitKind.Casual)

@@ -107,16 +107,18 @@ namespace OpwnWorld.Game
                 case CharacterPose.Kick: clip = knock; interval = 2; break;
                 case CharacterPose.Bounce: clip = knock; interval = Mathf.PI*.5f; break;
                 case CharacterPose.Volley: clip = knock; interval = 1.55f; break;
+                case CharacterPose.Stamp: case CharacterPose.Adjust: case CharacterPose.Clap:
                 case CharacterPose.Fix: clip = knock; interval = .785f; break;
+                case CharacterPose.Prune: case CharacterPose.Roller: case CharacterPose.Brush:
                 case CharacterPose.Sweep: case CharacterPose.Wash: case CharacterPose.Tidy:
                 case CharacterPose.Read: case CharacterPose.Fold: case CharacterPose.Swim:
                     clip = swish; interval = .84f; break;
                 case CharacterPose.Guitar: case CharacterPose.Dance: clip = pluck; interval = .47f; break;
-                case CharacterPose.Cook: case CharacterPose.Eat: case CharacterPose.Serve: case CharacterPose.Drink:
+                case CharacterPose.Pour: case CharacterPose.Scan: case CharacterPose.Cook: case CharacterPose.Eat: case CharacterPose.Serve: case CharacterPose.Drink:
                     clip = chime; interval = 1.57f; break;
-                case CharacterPose.WorkAtDesk: case CharacterPose.Write: case CharacterPose.Phone:
+                case CharacterPose.Trim: case CharacterPose.WorkAtDesk: case CharacterPose.Write: case CharacterPose.Phone:
                     clip = tap; interval = .19f; break;
-                case CharacterPose.Reach: clip = knock; interval = 1.18f; break;
+                case CharacterPose.Photograph: case CharacterPose.Reach: clip = knock; interval = 1.18f; break;
                 case CharacterPose.Walk: case CharacterPose.Exercise: clip = step; interval = .48f; break;
                 default: return 10;
             }

@@ -258,7 +258,12 @@ namespace OpwnWorld.Game
             UI.OnSessionStarted();
             UI.RefreshHud();
             if (Sim.state.meta.gameOver) UI.ShowGameOver();
-            else UI.ShowEventIfPending();
+            else
+            {
+                var pending=MatchScreen.Resume(this);
+                if(pending==null) UI.ShowEventIfPending();
+                else StartCoroutine(ActionRoutine("Jogando",()=>ActionResult.Ok(),null,"resume",null,pending));
+            }
         }
 
         /// <summary>Saves and returns with the save on disk.</summary>
@@ -392,24 +397,31 @@ namespace OpwnWorld.Game
         }
 
         IEnumerator ActionRoutine(string verb, Func<ActionResult> execute, Action<ActionResult> done,
-            string id, InteractionTarget target)
+            string id, InteractionTarget target, MatchScreen resumed = null)
         {
             if (Playback == 0) SetPlayback(1);
             Busy = true;
             Player.Stop();
             long before = Sim.Now;
+            var match = resumed ?? MatchScreen.For(this,id);
             var scene = new ActivityScene(this,id,target);
             UI.ShowActionProgress(verb, before);
             ActionResult result;
             long after;
             try
             {
-                yield return scene.Play();
+                if (match == null) yield return scene.Play();
                 try { result = execute() ?? ActionResult.Ok(); }
                 catch (Exception e)
                 {
                     Debug.LogException(e);
                     result = ActionResult.Fail("Algo deu errado.");
+                }
+                if (match != null && result.success)
+                {
+                    yield return match.Present(result);
+                    match.End();
+                    match = null;
                 }
                 after = Sim.Now;
                 SyncPlacement();
@@ -417,6 +429,7 @@ namespace OpwnWorld.Game
             }
             finally
             {
+                match?.End();
                 scene.End();
                 UI.HideActionProgress();
                 Busy = false;

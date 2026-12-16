@@ -112,6 +112,8 @@ namespace OpwnWorld.Game
         {
             if (!IsOpen) return;
             IsOpen=false;
+            if (game.Player?.Model != null && game.Player.Model.Pose == CharacterPose.Phone && !game.Busy)
+                game.Player.Model.SetPose(CharacterPose.Stand);
             if (ui.Pages.IsOpen) ui.Pages.Close();
             MenuMotion.Hide(root);
         }
@@ -119,6 +121,8 @@ namespace OpwnWorld.Game
         public void Show()
         {
             IsOpen=true;
+            game.Player.Stop();
+            game.Player.Model.SetPose(CharacterPose.Phone);
             page=0;
             root.SetAsLastSibling();
             MenuMotion.Show(root);

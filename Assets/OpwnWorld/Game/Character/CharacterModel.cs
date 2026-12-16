@@ -392,12 +392,25 @@ namespace OpwnWorld.Game
 
         bool dressedForCold;
 
+        internal float AnimationRate = 1;
+        internal bool PresentationClock;
+        float contactTime = -1;
+
+        internal void Synchronize(CharacterPose motion,float progress)
+        {
+            // Align the peak of the wind-up with release or save, even at 12x.
+            float hit=motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f : .64f;
+            bool timed=motion==CharacterPose.Strike || motion==CharacterPose.Shot || motion==CharacterPose.Spike ||
+                       motion==CharacterPose.Block || motion==CharacterPose.Dive;
+            contactTime=timed ? Mathf.Clamp01(.5f+(progress-hit)*2.5f)*Mathf.PI*.5f : -1;
+        }
+
         void Update()
         {
             if (!built) return;
             // Whoever arrives in the snow (or leaves it) changes clothes: the player's model outlives the trip.
             if (dressedForCold != CharacterSpec.ColdWeather) Rebuild();
-            float dt = Time.deltaTime;
+            float dt = (PresentationClock ? Time.unscaledDeltaTime : Time.deltaTime) * AnimationRate;
             // Off screen (and out of the shadow map) nobody sees the pose: keep the walk cycle, turns and blinks going
             // at a few updates per second instead of every frame.
             if (skin != null && !skin.isVisible)
@@ -450,7 +463,7 @@ namespace OpwnWorld.Game
             }
 
             CharPoseData target;
-            CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : poseTime, seed, out target);
+            CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
             // Keep the upper-body action when no actual chair is available.
             if (!Seated && (pose == CharacterPose.Eat || pose == CharacterPose.WorkAtDesk || pose == CharacterPose.Sit))
             {

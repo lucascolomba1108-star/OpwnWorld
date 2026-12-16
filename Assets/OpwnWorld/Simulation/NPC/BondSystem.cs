@@ -331,7 +331,7 @@ namespace OpwnWorld.Sim
             {
                 var old = new List<string>();
                 foreach (var kv in S.referrals) if (kv.Value < day) old.Add(kv.Key);
-                foreach (var id in old) { S.referrals.Remove(id); S.referredBy.Remove(id); }
+                foreach (var id in old) { MathUtil.Drop(ref S.referrals, id); MathUtil.Drop(ref S.referredBy, id); }
             }
             if (P.job != null || P.retired || sim.PlayerAge < 16 || day - S.lastReferral < ReferralCooldownDays) return;
             CharacterState friend = null;
@@ -368,7 +368,7 @@ namespace OpwnWorld.Sim
         {
             var friend = Referrer(businessId);
             S.vouchedBy = "";
-            if (businessId != null) { S.referrals.Remove(businessId); S.referredBy.Remove(businessId); }
+            if (businessId != null) { MathUtil.Drop(ref S.referrals, businessId); MathUtil.Drop(ref S.referredBy, businessId); }
             if (friend == null || !friend.alive) return;
             S.vouchedBy = friend.id;
             S.vouchedDay = sim.Today;

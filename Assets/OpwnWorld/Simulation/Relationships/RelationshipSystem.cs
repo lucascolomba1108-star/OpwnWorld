@@ -144,6 +144,7 @@ namespace OpwnWorld.Sim
                 bool match = role == "friends" ? (r.kind == RelationKind.Friend || r.kind == RelationKind.BestFriend)
                            : role == "coworkers" ? (r.kind == RelationKind.Coworker || r.kind == RelationKind.Boss)
                            : role == "boss" ? r.kind == RelationKind.Boss
+                           : role == "family" ? (IsFamily(r.kind) || r.kind == RelationKind.Spouse)
                            : role == "classmates" && r.kind == RelationKind.Classmate;
                 if (match) Change(npc, delta);
             }

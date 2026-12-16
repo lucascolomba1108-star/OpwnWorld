@@ -45,6 +45,7 @@ namespace OpwnWorld.Sim
         public readonly InitiativeSystem initiative;
         public readonly CrimeSystem crime;
         public readonly BondSystem bonds;
+        public readonly BankSystem bank;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -75,6 +76,7 @@ namespace OpwnWorld.Sim
             career = new CareerSystem(this);
             relationships = new RelationshipSystem(this);
             bonds = new BondSystem(this);
+            bank = new BankSystem(this);
             npcs = new NpcSystem(this);
             events = new EventSystem(this);
             activities = new ActivitySystem(this);
@@ -178,6 +180,7 @@ namespace OpwnWorld.Sim
             Player.alive = false;
             Player.deathDay = Today;
             Log(LogKind.Life, Player.firstName + " faleceu aos " + PlayerAge + " anos. " + cause, true);
+            bank.SettleEstate();
         }
     }
 }

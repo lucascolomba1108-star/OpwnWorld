@@ -15,12 +15,12 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
         public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life" };
-        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();

@@ -13,7 +13,8 @@ namespace OpwnWorld.Sim
             "moneyAbove", "moneyBelow", "statAbove", "statBelow", "profession", "area", "shift", "managerial", "dependent", "familyArrears",
             "hasFriend", "hasPartner", "crime", "recession",
             "flag", "flagDays", "skillAbove", "skillBelow", "educationMin", "married", "hasChild", "hasVehicle", "ownsBusiness", "retired",
-            "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea"
+            "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea",
+            "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -65,6 +66,11 @@ namespace OpwnWorld.Sim
                 case "ownsBusiness": return sim.state.businesses.Exists(b => b.ownerId == p.id) == (c.value != 0);
                 case "retired": return p.retired == (c.value != 0);
                 case "hasJob": return (p.job != null) == (c.value != 0);
+                case "creditAbove": return sim.bank.Score > c.value;
+                case "creditBelow": return sim.bank.Score < c.value;
+                case "ownsHome": return (sim.state.credit.properties.Count > 0) == (c.value != 0);
+                case "inDebt": return (sim.state.credit.loans.Count > 0) == (c.value != 0);
+                case "defaulted": return sim.state.credit.defaulted == (c.value != 0);
                 case "weekend": return GameCalendar.IsWeekend(sim.Today) == (c.value != 0);
                 case "season": return GameCalendar.SeasonOf(sim.Today) == (int)c.value;
                 case "city":
@@ -117,7 +123,7 @@ namespace OpwnWorld.Sim
         public static readonly string[] Known =
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
-            "job", "fire", "raise", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney"
+            "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -175,6 +181,7 @@ namespace OpwnWorld.Sim
                     }
                     case "fire": sim.career.Fire(p, e.text); break;
                     case "raise": sim.career.GrantRaise(v); break;
+                    case "credit": sim.bank.AddScore(v); break;
                     case "log": sim.Log(LogKind.Life, e.text, true); break;
                     case "crime": sim.crime.Resolve(e.key); break;
                     case "flag": if (e.value < 0) sim.events.ClearMark(e.key); else sim.events.SetMark(e.key); break;

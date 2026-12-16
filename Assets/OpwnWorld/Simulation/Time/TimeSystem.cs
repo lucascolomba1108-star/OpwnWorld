@@ -72,6 +72,7 @@ namespace OpwnWorld.Sim
             sim.economy.PublicTransfers(newDay);
             sim.economy.HouseholdBills(newDay);
             sim.vehicles.SeasonTick(newDay);
+            sim.bank.SeasonTick(newDay);   // homes and installments come before the week's own spending
             sim.economy.PlayerBudget(newDay);
             sim.business.Settle(newDay);
             sim.economy.SavingsInterest(newDay);

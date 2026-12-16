@@ -1,0 +1,1312 @@
+{
+ "events": [
+  {
+   "id": "m_oferta_credito",
+   "title": "O banco ligou",
+   "text": "Uma voz simpática do banco avisa que você tem um limite \"pré-aprovado\" e um cartão novo esperando.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasJob",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "creditAbove",
+     "key": "",
+     "value": 550
+    },
+    {
+     "type": "inDebt",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Recusar com educação",
+     "result": "Você agradeceu e desligou. Quem decide quando pedir crédito é você.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Aceitar o cartão e usar com cuidado",
+     "result": "",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você pagou tudo em dia e o banco anotou.",
+       "effects": [
+        {
+         "type": "credit",
+         "key": "",
+         "value": 12
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O limite virou tentação e a fatura veio alta.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -140
+        },
+        {
+         "type": "credit",
+         "key": "",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        },
+        {
+         "type": "flag",
+         "key": "m_fatura",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Perguntar os juros antes de qualquer coisa",
+     "result": "A voz simpática demorou a responder. Você aprendeu onde olhar.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_cobranca",
+   "title": "Ligação de cobrança",
+   "text": "O telefone toca pela terceira vez no dia. É a cobrança: seu nome está na lista de maus pagadores.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "defaulted",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 3,
+   "cooldownDays": 21,
+   "choices": [
+    {
+     "label": "Negociar um acordo e pagar a entrada",
+     "result": "Você combinou um valor e cumpriu. O atendente até mudou de tom.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "credit",
+       "key": "",
+       "value": 15
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Explicar a situação e pedir prazo",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Deram mais prazo sem multa.",
+       "effects": [
+        {
+         "type": "credit",
+         "key": "",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Anotaram o pedido e nada mudou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar tocar",
+     "result": "O telefone parou. A dívida, não.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "credit",
+       "key": "",
+       "value": -6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_renegociar",
+   "title": "Feirão de renegociação",
+   "text": "O banco monta um balcão na praça: quem tem dívida pode trocar as condições, sem fila e sem julgamento.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "inDebt",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "creditBelow",
+     "key": "",
+     "value": 520
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Ir e renegociar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você saiu com juros menores e um plano que cabe no bolso.",
+       "effects": [
+        {
+         "type": "credit",
+         "key": "",
+         "value": 12
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -8
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "O desconto foi pequeno, mas você entendeu melhor o que deve.",
+       "effects": [
+        {
+         "type": "credit",
+         "key": "",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -2
+        },
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir só para tirar dúvidas",
+     "result": "Você descobriu quanto paga de juros por estação. Dói, mas agora sabe.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Passar longe",
+     "result": "Você atravessou a rua para não ver o balcão.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_dinheiro_facil",
+   "title": "Dinheiro fácil",
+   "text": "Uma mensagem promete empréstimo na hora, \"mesmo com nome sujo\". Basta pagar uma taxa de cadastro antes.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "creditBelow",
+     "key": "",
+     "value": 450
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Pagar a taxa",
+     "result": "",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -110
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 3,
+       "result": "O número sumiu depois do pagamento. Era golpe.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "flag",
+         "key": "m_caiu_golpe",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      },
+      {
+       "weight": 1,
+       "result": "Na hora de pagar, algo cheirou mal e você cancelou a tempo.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 110
+        },
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.financas"
+      }
+     ]
+    },
+    {
+     "label": "Apagar a mensagem",
+     "result": "Ninguém empresta sem olhar para quem. Você sabe disso.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Denunciar o número",
+     "result": "Você avisou o banco e a operadora. Alguém vai deixar de cair nessa.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_fiador",
+   "title": "Um nome emprestado",
+   "text": "{npc} precisa alugar um lugar e o dono exige alguém de nome limpo para assinar junto. Pensou em você.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "creditAbove",
+     "key": "",
+     "value": 600
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 196,
+   "choices": [
+    {
+     "label": "Assinar",
+     "result": "{npc} abraçou você. Agora a sua assinatura responde pela dívida de outra pessoa.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "",
+       "value": 8
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 6,
+       "text": "assinou como garantia do meu aluguel"
+      },
+      {
+       "type": "later",
+       "key": "m_fiador_conta",
+       "value": 42
+      }
+     ]
+    },
+    {
+     "label": "Recusar e explicar por quê",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} entendeu: dinheiro e amizade se misturam mal.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} disse que entendia, mas ficou sentido.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -6
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -3,
+         "text": "não quis assinar por mim quando precisei"
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Não assinar, mas ajudar com o depósito",
+     "result": "Você deu o que podia perder sem pôr o nome em risco.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "npcMoney",
+       "key": "",
+       "value": 150
+      },
+      {
+       "type": "rel",
+       "key": "",
+       "value": 5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 4,
+       "text": "me ajudou com o depósito do aluguel"
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "m_fiador_conta",
+   "title": "A assinatura cobra",
+   "text": "Chegou uma carta sobre o aluguel de {npc}, aquele em que você assinou junto.",
+   "context": "followup",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Abrir a carta",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "É só um aviso de renovação: {npc} pagou tudo em dia e agradece de novo.",
+       "effects": [
+        {
+         "type": "credit",
+         "key": "",
+         "value": 10
+        },
+        {
+         "type": "rel",
+         "key": "",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "npc.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} atrasou três aluguéis. A cobrança veio no seu nome.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -320
+        },
+        {
+         "type": "credit",
+         "key": "",
+         "value": -35
+        },
+        {
+         "type": "rel",
+         "key": "",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": 0,
+         "text": "deixou a dívida do aluguel cair no meu nome"
+        }
+       ],
+       "weightKey": "npc.diligence",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_gerente",
+   "title": "Convite do gerente",
+   "text": "O gerente do banco chama você pelo nome e oferece café. Para quem tem o seu histórico, as portas abrem.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "creditAbove",
+     "key": "",
+     "value": 760
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Ouvir a proposta de investimentos",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você separou o que era bom do que era comissão para o banco.",
+       "effects": [
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 2
+        },
+        {
+         "type": "money",
+         "key": "",
+         "value": 60
+        }
+       ],
+       "weightKey": "skill.financas"
+      },
+      {
+       "weight": 1,
+       "result": "Saiu com um produto que rende menos do que parecia.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -60
+        },
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir taxa menor para um plano futuro",
+     "result": "O gerente anotou. Um bom nome é para ser usado.",
+     "effects": [
+      {
+       "type": "credit",
+       "key": "",
+       "value": 6
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Agradecer o café e ir embora",
+     "result": "O café era bom.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_oficina_financas",
+   "title": "Oficina de dinheiro",
+   "text": "A biblioteca do bairro anuncia uma oficina gratuita: orçamento, juros e como não cair em armadilha.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 35
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 224,
+   "choices": [
+    {
+     "label": "Participar",
+     "result": "Duas horas depois, os juros compostos deixaram de ser mistério.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      },
+      {
+       "type": "credit",
+       "key": "",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Participar e fazer perguntas",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Suas perguntas viraram a melhor parte da oficina.",
+       "effects": [
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.2
+        },
+        {
+         "type": "credit",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Você travou na hora de perguntar, mas anotou tudo.",
+       "effects": [
+        {
+         "type": "skill",
+         "key": "financas",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar para a próxima",
+     "result": "A próxima fica para quando der.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_vazamento",
+   "title": "Cano estourado",
+   "text": "Água escorrendo pela parede de um imóvel seu. O vizinho de baixo já bateu na porta.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ownsHome",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Chamar um profissional e trocar o cano",
+     "result": "Serviço bem feito, parede seca.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -220
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 220
+      }
+     ]
+    },
+    {
+     "label": "Fazer um remendo barato",
+     "result": "Parou de pingar. Por enquanto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -45
+      },
+      {
+       "type": "later",
+       "key": "m_vazamento_volta",
+       "value": 21
+      }
+     ]
+    },
+    {
+     "label": "Consertar você mesmo",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você trocou a peça e ficou orgulhoso do serviço.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -60
+        },
+        {
+         "type": "skill",
+         "key": "construcao",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.construcao"
+      },
+      {
+       "weight": 1,
+       "result": "O conserto alagou a cozinha e o profissional custou o dobro.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -380
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.construcao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_vazamento_volta",
+   "title": "O remendo cedeu",
+   "text": "O remendo não aguentou: a infiltração voltou e chegou ao teto do vizinho.",
+   "context": "followup",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pagar o conserto e o teto do vizinho",
+     "result": "Saiu bem mais caro do que teria saído na primeira vez.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -420
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Negociar com o vizinho",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Dividiram a conta do teto e ficaram em paz.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -280
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "O vizinho quis tudo e ainda falou com o prédio inteiro.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -420
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.4
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_assembleia",
+   "title": "Reunião do prédio",
+   "text": "A assembleia vota uma reforma da fachada. Quem é dono paga uma cota extra agora.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ownsHome",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 280,
+   "choices": [
+    {
+     "label": "Votar a favor",
+     "result": "A obra foi aprovada com o seu voto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -180
+      },
+      {
+       "type": "later",
+       "key": "m_fachada_pronta",
+       "value": 56
+      }
+     ]
+    },
+    {
+     "label": "Votar contra",
+     "result": "A obra ficou para outro ano. A fachada continua descascando.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Propor uma obra mais barata",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua proposta venceu: metade do custo, o essencial feito.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -90
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.3
+        },
+        {
+         "type": "later",
+         "key": "m_fachada_pronta",
+         "value": 56
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Ninguém quis ouvir números àquela hora.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_fachada_pronta",
+   "title": "Fachada nova",
+   "text": "Tiraram os andaimes. O prédio parece outro, e os corretores já notaram.",
+   "context": "followup",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Parar na calçada para olhar",
+     "result": "O que é seu ficou mais bonito.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      },
+      {
+       "type": "flag",
+       "key": "m_predio_cuidado",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_conversa_heranca",
+   "title": "Quem fica com o quê",
+   "text": "No almoço de família, alguém pergunta, meio brincando, o que você pretende deixar para cada um.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 55
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 336,
+   "choices": [
+    {
+     "label": "Dizer que já pensou nisso e que está escrito",
+     "result": "A mesa ficou em silêncio e depois seguiu. Melhor saberem por você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Mudar de assunto",
+     "result": "A pergunta volta outro dia. Sem testamento, quem decide é a lei.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que vai deixar tudo para a caridade",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Riram, sem saber se era piada.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Ninguém riu.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "family",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_primeira_conta",
+   "title": "Conta no seu nome",
+   "text": "Você fez dezoito: o banco manda uma carta dizendo que agora você tem um score, e que ele começa do meio.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    }
+   ],
+   "weight": 4,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Ler a carta inteira",
+     "result": "Pagar em dia sobe o número; atrasar derruba. Simples e implacável.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "credit",
+       "key": "",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Guardar para depois",
+     "result": "A carta foi para a gaveta, junto com as outras.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "once": true
+  }
+ ],
+ "marks": [
+  {
+   "id": "m_fatura",
+   "name": "Fatura no limite",
+   "desc": "O cartão pesa no orçamento até a fatura baixar.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "seasonal": [
+    {
+     "type": "money",
+     "key": "",
+     "value": -40
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "m_caiu_golpe",
+   "name": "Caiu num golpe",
+   "desc": "Pagou por um empréstimo que nunca existiu. Não cai de novo.",
+   "tone": "bad",
+   "fadeDays": 112,
+   "seasonal": [
+    {
+     "type": "skill",
+     "key": "financas",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "m_predio_cuidado",
+   "name": "Prédio bem cuidado",
+   "desc": "A fachada nova dá gosto de chegar em casa.",
+   "tone": "good",
+   "fadeDays": 224,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ]
+  }
+ ]
+}

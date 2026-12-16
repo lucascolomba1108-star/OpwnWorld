@@ -58,6 +58,20 @@ namespace OpwnWorld.Sim
 
     public static class MathUtil
     {
+        /// <summary>
+        /// Removes a key and leaves the dictionary as one that never had it. A plain Remove keeps a hole that the next
+        /// key fills, so a game that went on and the same game loaded from its save would list their keys in different
+        /// orders, and whatever walks the dictionary would then differ between the two.
+        /// </summary>
+        public static bool Drop<T>(ref System.Collections.Generic.Dictionary<string, T> dict, string key)
+        {
+            if (dict == null || key == null || !dict.Remove(key)) return false;
+            var fresh = new System.Collections.Generic.Dictionary<string, T>(dict.Count);
+            foreach (var kv in dict) fresh.Add(kv.Key, kv.Value);
+            dict = fresh;
+            return true;
+        }
+
         public static float Clamp(float v, float min, float max) => v < min ? min : (v > max ? max : v);
         public static float Clamp01(float v) => Clamp(v, 0f, 1f);
         public static float Clamp100(float v) => Clamp(v, 0f, 100f);

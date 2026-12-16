@@ -165,7 +165,7 @@ namespace OpwnWorld.Sim
             sim.relationships.Converse(npc, reply.affinity);
             s.net += reply.affinity;
             Effects.Apply(sim, reply.effects, npc.id);
-            foreach (var f in Flags(reply.forget)) mem.flags.Remove(f);
+            foreach (var f in Flags(reply.forget)) MathUtil.Drop(ref mem.flags, f);
             foreach (var f in Flags(reply.remember)) mem.flags[f] = sim.Today;
             s.notices.Clear();
             RunAction(s, before, reply, mem);
@@ -431,7 +431,7 @@ namespace OpwnWorld.Sim
                     double paid = separate ? sim.economy.TransferUpTo(npc.accountId, p.accountId, mem.loan, "Devolução de " + npc.firstName) : 0;
                     mem.loan = MathUtil.Round2(mem.loan - paid);
                     if (paid > 0) s.notices.Add(npc.firstName + " devolveu " + GameCalendar.Money(paid) + ".");
-                    if (mem.loan < 0.01) { mem.loan = 0; mem.flags.Remove("loan"); }
+                    if (mem.loan < 0.01) { mem.loan = 0; MathUtil.Drop(ref mem.flags, "loan"); }
                     else
                     {
                         mem.flags["loan"] = sim.Today;   // still short: the rest comes another day
@@ -441,7 +441,7 @@ namespace OpwnWorld.Sim
                 }
                 case "forgive":
                     mem.loan = 0;
-                    mem.flags.Remove("loan");
+                    MathUtil.Drop(ref mem.flags, "loan");
                     break;
                 case "tip":
                 {
@@ -542,7 +542,7 @@ namespace OpwnWorld.Sim
                 string oldest = null;
                 long day = long.MaxValue;
                 foreach (var kv in mem.topics) if (kv.Value < day) { day = kv.Value; oldest = kv.Key; }
-                mem.topics.Remove(oldest);
+                MathUtil.Drop(ref mem.topics, oldest);
             }
         }
     }

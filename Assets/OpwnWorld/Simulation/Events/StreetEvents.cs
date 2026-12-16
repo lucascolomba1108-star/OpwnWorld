@@ -112,7 +112,7 @@ namespace OpwnWorld.Sim
                 // First answer of a new day: forget yesterday's marks in every district.
                 var old = new List<string>();
                 foreach (var kv in meta.stats) if (kv.Key.StartsWith(MaskPrefix)) old.Add(kv.Key);
-                foreach (var k in old) meta.stats.Remove(k);
+                foreach (var k in old) MathUtil.Drop(ref meta.stats, k);
                 meta.stats[DayKey] = day;
             }
             string key = MaskPrefix + Area;

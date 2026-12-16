@@ -143,7 +143,7 @@ namespace OpwnWorld.Sim
 
         public void ClearMark(string id)
         {
-            if (id != null) sim.state.events.flags.Remove(id);
+            if (id != null) MathUtil.Drop(ref sim.state.events.flags, id);
         }
 
         /// <summary>Sets a follow-up event in motion: it comes by itself in <paramref name="days"/> days, with the same person.</summary>
@@ -192,7 +192,7 @@ namespace OpwnWorld.Sim
                 if (m.fadeDays > 0 && day - kv.Value >= m.fadeDays) { (faded ?? (faded = new List<string>())).Add(kv.Key); continue; }
                 if (m.seasonal.Count > 0) Effects.Apply(sim, m.seasonal, null);
             }
-            if (faded != null) foreach (var id in faded) flags.Remove(id);
+            if (faded != null) foreach (var id in faded) MathUtil.Drop(ref sim.state.events.flags, id);
         }
 
         /// <summary>Puts a given event in front of the player now (a question of an interview, a scripted moment).</summary>

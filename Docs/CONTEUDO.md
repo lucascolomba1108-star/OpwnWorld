@@ -66,7 +66,9 @@ o do jogador como `{player}`.
 `married`, `hasChild`, `hasRival`, `hasVehicle` (key `any` ou `motor`), `ownsBusiness`, `retired`, `educationMin`
 (key `Fundamental`, `Medio` ou `Superior`), `weekend`, `season` (1–4), `city` (key: `cidade`, `praia`, `neve`,
 `campo`), `recession`, `crime` (key), `flag` (key: marca; value 1 tem, 0 não tem), `flagDays` (tem a marca há pelo
-menos `value` dias), `interviewArea` (key: família profissional da vaga da entrevista em curso).
+menos `value` dias), `interviewArea` (key: família profissional da vaga da entrevista em curso), `creditAbove`/
+`creditBelow` (score de crédito, 0–1000), `ownsHome` (tem imóvel próprio), `inDebt` (tem empréstimo ou financiamento
+em aberto), `defaulted` (está na lista de maus pagadores).
 
 Não existe "ou" entre condições: um evento que duas marcas diferentes destravam se escreve como dois eventos, ou com
 a ramificação nas escolhas (cada escolha tem as próprias condições).
@@ -84,13 +86,14 @@ Nas condições de sim/não, `value` 1 exige e 0 exige o contrário.
 | `perf` | — | desempenho no emprego |
 | `knowledge` | — | nota na escola básica |
 | `money` | `""` mundo, `family`, `employer` | positivo recebe, negativo paga (preço no índice 1) |
-| `rel` | `npc`, `parents`, `friends`, `classmates`, `coworkers`, `boss` | afinidade |
+| `rel` | `npc`, `parents`, `family`, `friends`, `classmates`, `coworkers`, `boss` | afinidade |
 | `personality` | `extroversion`, `ambition`, `kindness`, `diligence` | centésimos (5 = +0,05 na escala 0–1) |
 | `flag` | id da marca | 1 ganha, -1 perde |
 | `later` | id de um evento `followup` | dias até acontecer; a pessoa do evento é a mesma |
 | `npcMood`, `npcMemory` (text), `npcMoney` | — | o que a pessoa do evento sente, lembra e paga ou recebe |
 | `raise` | — | por cento sobre o salário atual (o total negociado tem teto: `CareerSystem.RaiseCap`) |
 | `interview` | `""` ou `raise` | pontos na entrevista em curso (soma limitada a ±24), ou por cento a mais na proposta (até 15) |
+| `credit` | — | pontos no score de crédito (0–1000; começa em 500 aos 18) |
 | `stat`, `food`, `item`, `job`, `fire`, `log`, `crime`, `quality`, `bizcash` | ver `Effects.cs` | |
 
 ### Pergunta de entrevista
@@ -127,6 +130,30 @@ conversando, presenteando e saindo junto. `places` são os tipos de lugar que o 
 amado rende mais, e num lugar de que a pessoa não gosta rende menos. Um item com `"gift": "livros"` é um presente
 que vale mais para quem ama esse gosto e menos para quem não gosta dele (`"gift": ""` agrada um pouco a qualquer um).
 
+## Banco, crédito e imóveis
+
+Regras em `Simulation/Economy/BankSystem.cs` (`sim.bank`); o estado fica em `GameState.credit` e vai para o save.
+
+- **Score** (0–1000, começa em 500): sobe com parcela paga em dia, emprego estável, reserva guardada e contas da
+  casa em ordem; cai 35 por parcela em atraso, 12 por estação com a casa em atraso e 150 quando a dívida vence de vez.
+- **Empréstimo pessoal**: a partir de 300 de score, com renda. O limite vai de meio pagamento a um ano de pagamentos
+  (salário líquido por estação), os juros caem com o score e as parcelas não passam de 35% da renda. Três parcelas
+  seguidas sem pagar põem o nome na lista de maus pagadores: nenhum crédito até regularizar.
+- **Imóveis**: toda moradia que se aluga também se compra. Valor = aluguel × 60 × fator do bairro. Cada bairro tem
+  o seu fator (0,55–1,9), que sobe na expansão, cai na recessão e com juros altos, e volta devagar à média. À vista,
+  ou financiado a partir de 400 de score (entrada mínima de 20%, ou 10% com score 700+; parcelas até 40% da renda).
+  Compra paga 3% de imposto; venda paga 5% de corretagem e 10% de imposto sobre o ganho.
+- **Dono**: quem mora no que é seu não paga aluguel, mas paga condomínio e imposto do imóvel a cada estação. Um
+  imóvel em que não se mora pode ser posto para alugar (o inquilino aparece conforme a procura no bairro; a
+  administradora fica com 10%). Financiamento com três parcelas sem pagar: o banco toma o imóvel, vende às pressas e
+  o antigo dono continua morando lá, de aluguel.
+- **Testamento**: no app do banco o jogador reparte o patrimônio entre família, amigos e caridade. Sem testamento
+  vale a lei (cônjuge e filhos; na falta, pais e irmãos). Ao morrer, os imóveis são vendidos, as dívidas pagas e o
+  resto entregue; quem foi lembrado e quem ficou de fora guardam isso na memória.
+
+Todo o dinheiro continua em circuito fechado: empréstimo sai do banco, juros voltam para ele, impostos vão para o
+tesouro e compra e venda passam pela conta do mundo.
+
 ## Atividade
 
 Ver `ActivityDef` em `ContentDefs.cs`. Em resumo: `places` (tipos de lugar ou de objeto que a oferecem), `minutes`,
@@ -137,5 +164,5 @@ Uma atividade precisa mexer em necessidade, atributo, habilidade, casa ou relaç
 ## Como conferir
 
 ```sh
-dotnet test tools/SimTests -c Release --filter "FullyQualifiedName~LifeMarkTests|FullyQualifiedName~InterviewTests|FullyQualifiedName~BondTests|FullyQualifiedName~HouseholdTests|FullyQualifiedName~InternationalSettingTests|FullyQualifiedName~ProfessionCatalogTests"
+dotnet test tools/SimTests -c Release --filter "FullyQualifiedName~LifeMarkTests|FullyQualifiedName~InterviewTests|FullyQualifiedName~BondTests|FullyQualifiedName~BankTests|FullyQualifiedName~HouseholdTests|FullyQualifiedName~InternationalSettingTests|FullyQualifiedName~ProfessionCatalogTests"
 ```

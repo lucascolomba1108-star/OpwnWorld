@@ -103,6 +103,7 @@ namespace OpwnWorld.Sim
                 if (sim.content.items.TryGetValue(kv.Key, out var item)) v += item.price * Eco.priceIndex * 0.5 * kv.Value;
             foreach (var b in sim.state.businesses)
                 if (b.ownerId == c.id) v += sim.business.Valuation(b);
+            if (c == sim.Player) v += sim.bank.Equity();   // homes at today's value, less everything owed
             return v;
         }
 

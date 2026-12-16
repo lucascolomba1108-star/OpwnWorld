@@ -130,6 +130,7 @@ namespace OpwnWorld.Sim
                         return null;
                     });
             }
+            sim.bank.AddTo(page);
             page.Header("Extrato");
             if (acc.statement.Count == 0) page.Text("Nenhuma movimentação ainda.");
             for (int i = acc.statement.Count - 1; i >= 0 && i >= acc.statement.Count - 15; i--)
@@ -469,10 +470,12 @@ namespace OpwnWorld.Sim
             var hh = sim.HouseholdOf(sim.Player);
             page.Row("Moradia atual", home != null ? home.name : "—", sim.PlayerIsDependent ? "Você mora com a família" : "Aluguel de " + GameCalendar.Money(sim.economy.Price(hh.rent)) + " por semana");
             page.Stat("Conforto", sim.needs.HomeComfort(sim.Player));
-            page.Header("Para alugar");
+            sim.bank.AddOwnedTo(page);
+            page.Header("Para alugar ou comprar");
             foreach (var place in sim.housing.Rentables())
             {
                 var pl = place;
+                if (sim.bank.Owns(pl.id)) continue;
                 bool can = sim.housing.CanRent(pl, out string reason);
                 page.Button(pl.name + " — " + GameCalendar.Money(sim.economy.Price(pl.rent)) + " por semana", can ? "Caução de duas semanas · você passa a pagar as próprias contas" : reason, () =>
                 {
@@ -480,6 +483,8 @@ namespace OpwnWorld.Sim
                     sim.Notify(r.message);
                     return null;
                 }, can);
+                if (sim.PlayerAge >= BankSystem.AdultAge && (sim.housing.IsVacant(pl) || sim.housing.PlayerHome == pl.id))
+                    page.Button("  Comprar por " + GameCalendar.MoneyShort(sim.bank.Value(pl)), "Bairro " + BankSystem.TrendName(sim.bank.MarketTrend(pl.district)) + " · à vista ou financiado", () => sim.bank.PropertyPage(pl));
             }
             page.Text("Móveis e reformas vendidos na loja de móveis aumentam o conforto da casa.");
             return page;

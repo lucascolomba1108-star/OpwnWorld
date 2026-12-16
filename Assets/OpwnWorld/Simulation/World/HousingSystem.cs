@@ -30,6 +30,7 @@ namespace OpwnWorld.Sim
             reason = "";
             if (PlayerHome == place.id) { reason = "Você já mora aqui"; return false; }
             if (sim.PlayerAge < 18) { reason = "Apenas maiores de 18 anos"; return false; }
+            if (sim.bank.Owns(place.id)) { reason = "Este imóvel é seu: mude-se sem pagar aluguel"; return false; }
             if (!IsVacant(place)) { reason = "Imóvel ocupado"; return false; }
             double deposit = sim.economy.Price(place.rent) * 2;
             if (sim.PlayerMoney < deposit) { reason = "Precisa de " + GameCalendar.Money(deposit) + " (caução + 1º aluguel)"; return false; }
@@ -42,6 +43,19 @@ namespace OpwnWorld.Sim
             var p = sim.Player;
             double first = sim.economy.Price(place.rent) * 2;
             if (!sim.economy.PlayerPay(first, "imobiliaria", "Caução e aluguel: " + place.name)) return ActionResult.Fail("Dinheiro insuficiente.");
+            Settle(place, place.rent);
+            p.needs.Add("happiness", 10);
+            sim.Log(LogKind.Life, "Você se mudou para " + place.name + " e agora paga as próprias contas (aluguel de " + GameCalendar.Money(sim.economy.Price(place.rent)) + ").", true);
+            return ActionResult.Ok("Mudança feita! Bem-vindo ao seu novo lar.");
+        }
+
+        /// <summary>
+        /// The player's household takes a home (rented, or their own with rent 0): a dependent leaves the family and
+        /// starts a household; whoever already heads one moves it whole.
+        /// </summary>
+        public void Settle(PlaceDef place, double rent)
+        {
+            var p = sim.Player;
             var old = sim.HouseholdOf(p);
             bool wasDependent = sim.PlayerIsDependent;
             if (old != null && wasDependent) old.memberIds.Remove(p.id);
@@ -58,14 +72,11 @@ namespace OpwnWorld.Sim
                 p.householdId = h.id;
             }
             h.homePlaceId = place.id;
-            h.rent = place.rent;
+            h.rent = rent;
             h.upgrades.Clear();
             p.homePlaceId = place.id;
             sim.family.OnPlayerMoved(old);
             sim.furniture.OnPlayerMoved();
-            p.needs.Add("happiness", 10);
-            sim.Log(LogKind.Life, "Você se mudou para " + place.name + " e agora paga as próprias contas (aluguel de " + GameCalendar.Money(sim.economy.Price(place.rent)) + ").", true);
-            return ActionResult.Ok("Mudança feita! Bem-vindo ao seu novo lar.");
         }
 
         /// <summary>Dependent adults can chip in at home: money goes to the family account.</summary>

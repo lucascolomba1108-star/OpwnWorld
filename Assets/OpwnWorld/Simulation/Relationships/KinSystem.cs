@@ -870,8 +870,25 @@ namespace OpwnWorld.Sim
                 S.prenup = false;
             }
             if (S.wedding != null && day >= S.wedding.day) HoldWedding();
+            AdoptMarriage();
             PetsDay(day);
             Occasions(day);
+        }
+
+        /// <summary>
+        /// A marriage this record does not know (a save from before weddings had terms, or a wedding made by an event):
+        /// it is taken as it stands today, so that what the couple gains from now on is shared like any other.
+        /// </summary>
+        void AdoptMarriage()
+        {
+            var spouse = Spouse;
+            if (spouse == null || S.spouseId == spouse.id) return;
+            S.spouseId = spouse.id;
+            S.engagedTo = "";
+            S.marriedDay = P.partnerSince > 0 ? P.partnerSince : sim.Today;
+            S.marriages = Math.Max(1, S.marriages);
+            S.worthAtWedding = Worth();
+            S.spouseWorthAtWedding = SpouseWorth(spouse);
         }
 
         public void SeasonTick(long day)

@@ -87,6 +87,7 @@ namespace OpwnWorld.Sim
             sim.phone.SeasonTick(newDay);
             sim.crime.SeasonTick(newDay);
             sim.events.SeasonTick(newDay);
+            if (GameCalendar.SeasonOf(newDay) == 1) sim.npcs.Archive(newDay);   // once a year the long dead leave the record
         }
 
         void CheckBirthday(long day)

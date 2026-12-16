@@ -37,6 +37,8 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if (Environment.GetEnvironmentVariable("RIG") == "1") return RigCheck.Run(outDir);
+            if (Environment.GetEnvironmentVariable("REVIEW") is string mode) return PoseReview.Run(exporter,mode);
             if (Environment.GetEnvironmentVariable("STUDY") == "1") return MovementStudy.Run(exporter);
             if (Environment.GetEnvironmentVariable("MATCHES") == "1") return MatchCheck.Run(sim,exporter);
             if (Environment.GetEnvironmentVariable("STAGING") == "1") return StageCheck.Run(sim, exporter);

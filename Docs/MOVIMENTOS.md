@@ -57,3 +57,21 @@ MOTION=1 node tools/Preview3D/build.mjs /tmp/Estudo.html /tmp/estudo/Study0.json
 O estudo mantém o personagem no centro e amostra a malha a 24 quadros por segundo. Para comparar com a base anterior, mantenha o exportador e use os arquivos de personagem do commit 5733a33 em uma cópia separada. A prévia das partidas interpola amostras da malha entre fases do gesto. As transições e a cadência podem diferir das do Unity.
 
 O teste MOTION verifica simetria das pernas e limites de deslocamento vertical da pelve em 36 combinações de idade, corpo e ritmo. Ele detecta saltos na curva, mas ainda é necessário observar contato do pé com o chão, encaixe dos objetos nas mãos e mudanças de direção no aparelho.
+
+## Cintura, peito e mãos
+
+O corpo usa 36 ossos. A pelve transfere o peso, a cintura e o peito dividem a rotação do tronco e a cabeça compensa parte do giro. Cada mão tem um pulso e duas articulações por dedo. O braço ajusta o alcance aos pontos de apoio de objetos como livro, caixa e volante. O alcance é limitado pelo comprimento do braço. Os dedos usam curvas de flexão e não simulam colisão individual.
+
+Para repetir a verificação e gerar as prévias em pastas separadas, execute na raiz do projeto.
+
+```bash
+RIG=1 dotnet run --project tools/SceneExport -- /tmp/articulacoes
+REVIEW=hands dotnet run --project tools/SceneExport -- /tmp/maos
+REVIEW=all dotnet run --project tools/SceneExport -- /tmp/gestos
+MOTION=1 node tools/Preview3D/build.mjs /tmp/Celular.html /tmp/maos/Phone0.json
+MOTION=1 node tools/Preview3D/build.mjs /tmp/Grupo.html /tmp/gestos/Stand0.json
+```
+
+O arquivo `Articulacoes.csv` registra as amplitudes em graus em relação ao quadro 12 e o maior passo angular dos pulsos, incluindo a entrada no gesto. O teste percorre 68 movimentos na ordem do enum, com 65 quadros por gesto a 30 Hz, nas idades de 8, 16, 28 e 72 anos e nos três níveis de detalhe. Verifica a flexão dos dedos ao longo do conjunto e se a ponta do indicador chega a até 1 cm da tela do celular pelo menos uma vez. Não cobre todas as transições possíveis.
+
+As prévias mostram os movimentos isolados, em grupos de quatro ou em seis closes. Sentar usa um banco. Digitar e comer usam a variante em pé. Para validar o resultado em jogo, conferir também o contato com móveis, parceiros e bolas e medir o tempo de quadro em ruas cheias no Android. Na comparação com 6bae5fb em dois adultos da cena ELENCO, o corpo ganhou 96 triângulos nos níveis 0 e 1 e 352 no nível 2, que agora também mostra os dedos separados.

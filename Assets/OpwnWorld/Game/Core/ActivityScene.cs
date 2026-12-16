@@ -138,6 +138,7 @@ namespace OpwnWorld.Game
         {
             if (set != null) { set.SetActive(false); Object.Destroy(set); }
             door = null;
+            if(actor!=null) actor.Track(null);
         }
 
         Transform KitchenSet(PlacedObject item)
@@ -165,7 +166,8 @@ namespace OpwnWorld.Game
             }
             door = Prims.Empty(parent,"Hinge",new Vector3(-.37f,.93f,.59f)).transform;
             Prims.RoundedCube(door,"Door",new Vector3(.37f,0,0),new Vector3(.74f,1.66f,.068f),.025f,white);
-            Prims.Cube(door,"Handle",new Vector3(.65f,.12f,.065f),new Vector3(.032f,.42f,.04f),MaterialCache.Hex("#354146"));
+            var handle=Prims.Cube(door,"Handle",new Vector3(.65f,.12f,.065f),new Vector3(.032f,.42f,.04f),MaterialCache.Hex("#354146"));
+            actor.Track(handle.transform);
         }
 
         IEnumerator Kitchen()

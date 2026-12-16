@@ -107,6 +107,7 @@ namespace OpwnWorld.Game
                 }
             }
             ball=Prims.Ball(root,"Bola",Vector3.zero,Vector3.one*.31f,MaterialCache.Hex(reel.basket?"#F85D19":"#FFFEE9")).transform;
+            if(reel.volley || reel.basket) foreach(var actor in players) actor.Track(ball);
             shadow=Prims.Ball(root,"Sombra",Vector3.zero,new Vector3(.35f,.014f,.35f),MaterialCache.Hex("#223342")).transform;
         }
 

@@ -253,8 +253,8 @@ namespace OpwnWorld.Game
                 {
                     Idle(b, t, seed, out p);
                     float w = Mathf.Sin(t * 9f);
-                    p.armR = new Vector3(-10f, 0f, 148f + 6f * w);
-                    p.foreR = new Vector3(-14f, 0f, -34f + 26f * w);
+                    p.armR = new Vector3(-17f, 0f, 82f + 6f * w);
+                    p.foreR = new Vector3(-12f, 0f, 84f + 20f * w);
                     p.head.z -= 5f;
                     p.spine.z -= 3f;
                     break;

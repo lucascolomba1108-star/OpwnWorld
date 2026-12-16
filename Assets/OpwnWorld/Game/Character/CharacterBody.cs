@@ -13,7 +13,23 @@ namespace OpwnWorld.Game
     public static class CharBody
     {
         public const int Hips = 0, Spine = 1, Head = 2, ArmL = 3, ArmR = 4, ForeL = 5, ForeR = 6,
-            ThighL = 7, ThighR = 8, ShinL = 9, ShinR = 10, FootL = 11, FootR = 12, BoneCount = 13;
+            ThighL = 7, ThighR = 8, ShinL = 9, ShinR = 10, FootL = 11, FootR = 12, Chest = 13,
+            WristL = 14, WristR = 25, BoneCount = 36;
+
+        internal static Vector3 Knuckle(BodySpec b,int side,int digit)
+        {
+            float x=-side*.002f*b.hand/.18f;
+            return digit==4 ? new Vector3(x,-b.hand*.12f,b.handW*.72f) :
+                new Vector3(x,-b.hand*(digit==3?.45f:.49f),b.handW*(.72f-digit*.48f));
+        }
+
+        internal static Vector3 Phalanx(BodySpec b,int side,int digit)
+        {
+            if(digit==4) return new Vector3(-side*.012f*b.hand/.18f,-b.hand*.24f,b.handW*.65f);
+            return Vector3.down*(FingerLength(b,digit)*.48f);
+        }
+
+        static float FingerLength(BodySpec b,int f) => b.hand*(f==0?.44f:f==1?.49f:f==2?.45f:.36f);
 
         static readonly MeshBuilder B = new MeshBuilder();
         static readonly LoftProfile P = new LoftProfile(), Q = new LoftProfile(), Hip = new LoftProfile(), Hip2 = new LoftProfile(), Thigh = new LoftProfile();
@@ -27,6 +43,18 @@ namespace OpwnWorld.Game
             float waistY = b.hipY + b.waistUp, shY = waistY + b.shoulderY;
             rest[Hips] = new Vector3(0f, b.hipY, 0f);
             rest[Spine] = new Vector3(0f, waistY, 0f);
+            rest[Chest] = rest[Spine]+Vector3.up*(b.shoulderY*.43f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                int wrist=side<0?WristL:WristR;
+                rest[wrist]=new Vector3(side*b.shoulderHalf,shY-b.upperArm-b.foreArm,0);
+                for(int f=0;f<5;f++)
+                {
+                    int first=wrist+1+2*f;
+                    rest[first]=rest[wrist]+Knuckle(b,side,f);
+                    rest[first+1]=rest[first]+Phalanx(b,side,f);
+                }
+            }
             rest[Head] = new Vector3(0f, waistY + b.torsoLen + b.neckLen * 0.35f, 0f);
             rest[ArmL] = new Vector3(-b.shoulderHalf, shY, 0f); rest[ArmR] = new Vector3(b.shoulderHalf, shY, 0f);
             rest[ForeL] = rest[ArmL] - new Vector3(0f, b.upperArm, 0f); rest[ForeR] = rest[ArmR] - new Vector3(0f, b.upperArm, 0f);
@@ -685,7 +713,7 @@ namespace OpwnWorld.Game
                 }
                 B.DecalFacing(Vector3.forward);
             }
-            B.BindJoint(Spine, Hips, waistY, 0.05f * sc);
+            B.BindChain(Chest,Spine,Hips,waistY+b.shoulderY*.43f,b.shoulderY*.25f,waistY,.05f*sc);
 
             // Neck: from inside the shoulders to inside the skull.
             B.Paint(s.skinRow, 0.74f, 0.06f);
@@ -698,7 +726,7 @@ namespace OpwnWorld.Game
             Q.Add(T + b.neckLen * 0.55f, b.neckR * 0.96f, b.neckR * 0.95f, b.neckR * 1.02f);
             Q.Add(T + b.neckLen + 0.05f * sc, b.neckR * 0.98f, b.neckR * 0.96f, b.neckR * 1.04f);
             B.Loft(Q, lod.radLimb, lod.sub, CapKind.None, CapKind.None);
-            B.BindJoint(Head, Spine, waistY + T + b.neckLen * 0.35f, 0.03f * sc);
+            B.BindJoint(Head, Chest, waistY + T + b.neckLen * 0.35f, 0.03f * sc);
 
             if (collar)
             {
@@ -746,7 +774,7 @@ namespace OpwnWorld.Game
                 B.RoundedBox(new Vector3(0f, by - 0.045f * sc, bz - 0.05f * sc), new Vector3(0.075f * sc, 0.06f * sc, 0.022f * sc), 5f, lod.fine ? 12 : 6, lod.fine ? 6 : 4);
             }
             B.Pop();
-            B.BindRigid(Spine);
+            B.BindRigid(Chest);
         }
 
         // ------------------------------------------------------------------ arms and hands
@@ -830,53 +858,44 @@ namespace OpwnWorld.Game
             B.BindJoint(arm, fore, elbowY, bend);
 
             B.Push(new Vector3(0f, -U - F, 0f));
-            Hand(s);
+            int wristBone=side<0?WristL:WristR;
+            Hand(s,wristBone,fore,elbowY-F);
             if (carry != CarryKind.None) Bag(s, carry);
             B.Pop();
-            B.BindRigid(fore);
+            B.BindRigid(wristBone);
             B.Pop();
         }
 
         /// <summary>Right hand hanging from the wrist (origin): fingers towards -y, thumb towards +z, palm facing -x.</summary>
-        static void Hand(CharacterSpec s)
+        static void Hand(CharacterSpec s,int wrist,int fore,float wristY)
         {
             var b = s.body; var lod = s.lod;
             float hw = b.handW, hl = b.hand, w = b.wristR, u = hl / 0.18f;
             B.Paint(s.skinRow, 0.75f, 0.08f);
-            if (!lod.fine)
-            {
-                // Mitten.
-                Q.Clear();
-                Q.Add(-hl, hw * 0.26f, hw * 0.50f, hw * 0.50f, 2.6f, -0.012f * u);
-                Q.Add(-hl * 0.62f, hw * 0.34f, hw * 0.90f, hw * 0.86f, 2.6f, -0.006f * u);
-                Q.Add(-hl * 0.26f, hw * 0.36f, hw * 0.94f, hw * 0.90f, 2.6f, -0.002f * u);
-                Q.Add(0.008f, w * 0.82f, w * 1.10f, w * 1.10f, 2.2f);
-                B.Loft(Q, 6, 1, CapKind.Apex, CapKind.None, hw * 0.2f);
-                return;
-            }
-
             // Palm.
             Q.Clear();
             Q.Add(-hl * 0.50f, hw * 0.26f, hw * 0.98f, hw * 0.98f, 3.2f, -0.003f * u);
             Q.Add(-hl * 0.36f, hw * 0.33f, hw * 1.00f, hw * 0.98f, 3.0f, -0.002f * u);
             Q.Add(-hl * 0.16f, hw * 0.36f, hw * 0.92f, hw * 0.86f, 2.6f);
             Q.Add(0.010f, w * 0.82f, w * 1.10f, w * 1.10f, 2.2f);
-            B.Loft(Q, 12, 2, CapKind.Apex, CapKind.None, hw * 0.10f);
+            B.Loft(Q,lod.fine?12:6,lod.fine?2:1,CapKind.Apex,CapKind.None,hw*.10f);
+            B.BindJoint(fore,wrist,wristY,w*.6f);
 
-            // Fingers, relaxed: each curls a little more than the one before it.
-            for (int f = 0; f < 4; f++)
+            // Straight bind pose. Each finger has a knuckle and an independently weighted bend.
+            for(int f=0;f<4;f++)
             {
-                float z = hw * (0.72f - f * 0.48f);
-                float len = hl * (f == 0 ? 0.44f : f == 1 ? 0.49f : f == 2 ? 0.45f : 0.36f);
-                float r = hw * (f == 3 ? 0.20f : 0.235f);
-                float y0 = -hl * (f == 3 ? 0.45f : 0.49f);
-                float curl = 0.5f + f * 0.14f;
-                Path[0] = new Vector3(-0.002f * u, y0 + r, z);
-                Path[1] = new Vector3((-0.004f - 0.004f * curl) * u, y0 - len * 0.36f, z);
-                Path[2] = new Vector3((-0.010f - 0.012f * curl) * u, y0 - len * 0.70f, z * 0.98f);
-                Path[3] = new Vector3((-0.020f - 0.028f * curl) * u, y0 - len * 0.98f, z * 0.96f);
-                Radii[0] = new Vector2(r, r); Radii[1] = new Vector2(r * 0.97f, r * 0.97f); Radii[2] = new Vector2(r * 0.90f, r * 0.90f); Radii[3] = new Vector2(r * 0.80f, r * 0.80f);
-                B.Tube(Path, Radii, 4, Vector3.forward, 6, CapKind.None, CapKind.Apex);
+                float len=FingerLength(b,f), r=hw*(f==3?.20f:.235f);
+                var basePoint=Knuckle(b,1,f);
+                Path[0]=basePoint+Vector3.up*r;
+                Path[1]=basePoint+Vector3.down*(len*.28f);
+                Path[2]=basePoint+Vector3.down*(len*.51f);
+                Path[3]=basePoint+Vector3.down*(len*.73f);
+                Path[4]=basePoint+Vector3.down*(len*.96f);
+                for(int k=0;k<5;k++) Radii[k]=new Vector2(r,r)*(1-.055f*k);
+                B.Tube(Path,Radii,5,Vector3.forward,lod.fine?6:4,CapKind.None,CapKind.Apex);
+                int first=wrist+1+2*f;
+                B.BindChain(wrist,first,first+1,wristY+basePoint.y,r,
+                    wristY+basePoint.y-len*.48f,len*.19f);
             }
             // Thumb.
             Path[0] = new Vector3(-0.002f * u, -hl * 0.08f, hw * 0.66f);
@@ -885,7 +904,8 @@ namespace OpwnWorld.Game
             Path[3] = new Vector3(-0.026f * u, -hl * 0.54f, hw * 1.44f);
             Radii[0] = new Vector2(hw * 0.32f, hw * 0.32f); Radii[1] = new Vector2(hw * 0.28f, hw * 0.28f);
             Radii[2] = new Vector2(hw * 0.25f, hw * 0.25f); Radii[3] = new Vector2(hw * 0.21f, hw * 0.21f);
-            B.Tube(Path, Radii, 4, Vector3.right, 6, CapKind.Apex, CapKind.Apex);
+            B.Tube(Path,Radii,4,Vector3.right,lod.fine?6:4,CapKind.Apex,CapKind.Apex);
+            B.BindChain(wrist,wrist+9,wrist+10,wristY-hl*.12f,hl*.08f,wristY-hl*.36f,hl*.08f);
         }
 
         /// <summary>Bag held in the hand, in wrist space.</summary>

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace OpwnWorld.Game
 {
-    // Local coordinates follow the forearm bone. Loose objects use the actor's facing frame.
+    // Local coordinates follow the wrist. Loose objects use the actor's facing frame.
     internal sealed class ActivityProps
     {
         readonly Transform root;
@@ -21,6 +21,7 @@ namespace OpwnWorld.Game
         {
             switch (pose)
             {
+                case CharacterPose.WorkAtDesk:
                 case CharacterPose.Cycle:
                 case CharacterPose.Propose: case CharacterPose.Cradle: case CharacterPose.Petition:
                 case CharacterPose.Scan:
@@ -41,7 +42,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Drink: case CharacterPose.Eat: case CharacterPose.Fix:
                 case CharacterPose.Kick: case CharacterPose.Bounce: case CharacterPose.Volley:
                 case CharacterPose.Guitar: case CharacterPose.Fold: case CharacterPose.Carry:
-                case CharacterPose.Serve: case CharacterPose.Play: case CharacterPose.Reach:
+                case CharacterPose.Serve: case CharacterPose.Play:
                 case CharacterPose.Wash: case CharacterPose.Tidy: case CharacterPose.Drive:
                     return new ActivityProps(pose,b,visual,left,right);
                 default: return null;
@@ -53,14 +54,22 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
-            bool onLeft = pose == CharacterPose.Read || pose == CharacterPose.Write || pose == CharacterPose.Clinic;
-            root = Prims.Empty(anchored ? visual : onLeft ? left : right, "Prop_" + pose,
-                anchored ? Vector3.zero : new Vector3(0,-b.foreArm - b.hand * .44f,.02f * scale)).transform;
+            bool anchored = pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
+                pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
+                pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
+            root = Prims.Empty(anchored ? visual : right, "Prop_" + pose,
+                anchored ? Vector3.zero : new Vector3(-b.handW*.79f,-b.hand*.53f,0)).transform;
             root.localScale = Vector3.one * scale;
             const string paper = "#FFF2D5", dark = "#263643", wood = "#A86940", mint = "#32A697";
             switch (pose)
             {
+                case CharacterPose.WorkAtDesk:
+                    Box(root,"Keyboard",Vector3.zero,new Vector3(.46f,.023f,.18f),dark);
+                    for(int r=0;r<4;r++)
+                        Box(root,"Keys",new Vector3(0,.015f,.059f-r*.039f),new Vector3(.43f,.012f,.032f),paper);
+                    for(int k=-5;k<=5;k++)
+                        Box(root,"Gap",new Vector3(.036f*k,.021f,0),new Vector3(.004f,.003f,.156f),dark);
+                    break;
                 case CharacterPose.Cycle:
                     wheels=new Transform[2];
                     for(int i=0;i<2;i++)
@@ -262,12 +271,99 @@ namespace OpwnWorld.Game
                 }
             }
             if (kind == CharacterPose.Guitar) root.localRotation = Quaternion.Euler(0,0,-26+3*Mathf.Sin(4*t));
-            if (kind == CharacterPose.Sweep || kind == CharacterPose.Drink || kind == CharacterPose.Serve ||
-                kind == CharacterPose.Carry || kind == CharacterPose.Fold || kind == CharacterPose.Read ||
-                kind == CharacterPose.Write || kind == CharacterPose.Clinic)
+
+        }
+
+        // Object sockets are expressed in the prop's own space. The elbow bends out and down.
+        public void Contact(HandRig left,HandRig right,Transform visual,BodySpec b,float t,bool seated)
+        {
+            float size=b.height/1.8f;
+            float pulse=Mathf.Sin(t*4);
+            void Grip(HandRig hand,Transform frame,Vector3 at,Quaternion rotation,float weight=1)
             {
-                float tilt = kind == CharacterPose.Drink ? 26*(1-Mathf.Cos(4*t)) : kind == CharacterPose.Read ? -34 : 0;
-                root.rotation = Quaternion.Euler(tilt,root.parent.eulerAngles.y,0);
+                float side=hand==left?-1:1;
+                hand.Reach(frame.TransformPoint(at),frame.rotation*rotation,
+                    visual.TransformDirection(new Vector3(side*.65f,-1,-.35f)),weight);
+            }
+            var ahead=Quaternion.Euler(-90,0,0);
+            var palmL=Quaternion.LookRotation(Vector3.left,Vector3.back);
+            var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
+            switch(kind)
+            {
+                case CharacterPose.Photograph:
+                    root.localPosition=new Vector3(.018f*pulse,1.53f+.018f*pulse,.322f)*size;
+                    root.localRotation=Quaternion.Euler(2*pulse,9*Mathf.Sin(1.5f*t),0);
+                    Grip(left,root,new Vector3(-.092f,-.043f,-.11f),palmL);
+                    Grip(right,root,new Vector3(.123f,-.025f,-.094f),ahead);
+                    break;
+                case CharacterPose.Drink:
+                    float sip=Mathf.SmoothStep(0,1,.5f-.55f*Mathf.Cos(3*t));
+                    root.localPosition=Vector3.Lerp(new Vector3(.20f,1.13f,.36f),new Vector3(.012f,1.485f,.18f),sip)*size;
+                    root.localRotation=Quaternion.Euler(-39*sip,0,0);
+                    Grip(right,root,new Vector3(.08f,-.014f,-.082f),ahead);
+                    break;
+                case CharacterPose.WorkAtDesk:
+                    root.localPosition=new Vector3(0,seated?.72f:1.0f,seated?.37f:.46f)*size;
+                    Grip(left,root,new Vector3(-.106f+.016f*pulse,.092f+.005f*Mathf.Sin(13*t),-.13f),
+                        Quaternion.Euler(0,9,0)*palmR);
+                    Grip(right,root,new Vector3(.106f+.016f*Mathf.Cos(4*t),.092f+.005f*Mathf.Sin(11*t),-.13f),
+                        Quaternion.Euler(0,-9,0)*palmL);
+                    break;
+                case CharacterPose.Phone:
+                {
+                    root.localPosition=new Vector3(.065f+.012f*pulse,1.31f+.012f*Mathf.Sin(t*2),.395f)*size;
+                    root.localRotation=Quaternion.Euler(24+3*pulse,-5,-4);
+                    Grip(right,root,new Vector3(.077f,-.047f,.037f),Quaternion.LookRotation(Vector3.up,Vector3.right));
+                    float tap=Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*7)),3);
+                    var pointing=Quaternion.Euler(-80,22,0);
+                    var point=new Vector3(-.021f+.009f*pulse,.023f*Mathf.Sin(t*3),-.038f+.024f*tap);
+                    var tip=left.Wrist.InverseTransformPoint(left.IndexTip(b));
+                    Grip(left,root,point-pointing*tip/size,pointing);
+                    break;
+                }
+                case CharacterPose.Drive:
+                    Grip(left,moving,new Vector3(-.205f,.047f,-.108f),ahead);
+                    Grip(right,moving,new Vector3(.205f,.047f,-.108f),ahead);
+                    break;
+                case CharacterPose.Cycle:
+                    Grip(left,root,new Vector3(-.22f,1.16f,.54f),Quaternion.Euler(15,0,0)*palmR);
+                    Grip(right,root,new Vector3(.22f,1.16f,.54f),Quaternion.Euler(15,0,0)*palmL);
+                    break;
+                case CharacterPose.Cradle:
+                    Grip(left,root,new Vector3(-.155f,-.117f,-.094f),Quaternion.Euler(0,12,0)*palmL);
+                    Grip(right,root,new Vector3(.133f,-.116f,-.094f),Quaternion.Euler(0,-12,0)*palmR);
+                    break;
+                case CharacterPose.Guitar:
+                    Grip(left,root,new Vector3(-.48f,-.065f,.05f),Quaternion.Euler(-150,0,8));
+                    Grip(right,root,new Vector3(.068f,.115f+.072f*Mathf.Sin(t*9),.106f),Quaternion.Euler(5,0,-22));
+                    break;
+                case CharacterPose.Carry: case CharacterPose.Fold: case CharacterPose.Serve:
+                    root.localPosition=new Vector3(.14f,1.01f+.026f*pulse,.38f)*size;
+                    root.localRotation=Quaternion.Euler(kind==CharacterPose.Fold?9*pulse:0,5*pulse,0);
+                    float y=kind==CharacterPose.Fold?-.004f:kind==CharacterPose.Serve?-.034f:-.069f;
+                    Grip(left,root,new Vector3(-.27f,y,-.095f),Quaternion.Euler(0,14,0)*palmL);
+                    Grip(right,root,new Vector3(-.01f,y,-.095f),Quaternion.Euler(0,-14,0)*palmR);
+                    break;
+                case CharacterPose.Read: case CharacterPose.Write: case CharacterPose.Clinic:
+                    root.localPosition=new Vector3(-.094f,1.08f+.018f*pulse,.378f)*size;
+                    root.localRotation=Quaternion.Euler(kind==CharacterPose.Read?-32:-9,pulse*6,0);
+                    Grip(left,root,new Vector3(-.056f,-.035f,-.077f),palmL);
+                    if(kind==CharacterPose.Read)
+                        Grip(right,root,new Vector3(.245f,-.035f,-.077f),palmR);
+                    else
+                        Grip(right,root,new Vector3(.17f+.05f*pulse,.116f,-.058f+.015f*Mathf.Cos(t*13)),
+                            Quaternion.Euler(-56,-23,-34));
+                    break;
+                case CharacterPose.Sweep:
+                    root.localPosition=new Vector3(.135f+.22f*pulse,1.13f,.46f+.09f*Mathf.Cos(t*4))*size;
+                    root.localRotation=Quaternion.Euler(-7,0,-10*pulse);
+                    Grip(right,root,new Vector3(.051f,-.013f,-.106f),ahead);
+                    Grip(left,root,new Vector3(-.054f,.21f,-.094f),ahead);
+                    break;
+                case CharacterPose.Bounce:
+                    float hit=Mathf.InverseLerp(.39f,.84f,moving.localPosition.y);
+                    Grip(right,moving,new Vector3(.014f,.175f,-.077f),Quaternion.Euler(17,0,0)*palmL,hit);
+                    break;
             }
         }
 

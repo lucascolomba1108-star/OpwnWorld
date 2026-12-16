@@ -51,6 +51,8 @@ namespace OpwnWorld.Game
         public bool faceCameraWhenIdle = true;
 
         Transform visual, body, hips, spine, head, face, shadow;
+        Transform chestJoint;
+        HandRig leftHand, rightHand;
         Transform armL, armR, foreL, foreR, thighL, thighR, shinL, shinR, footL, footR;
         SkinnedMeshRenderer skin;
         MeshFilter headFilter, faceFilter;
@@ -139,9 +141,10 @@ namespace OpwnWorld.Game
             shinL = Joint(thighL, "ShinL"); shinR = Joint(thighR, "ShinR");
             footL = Joint(shinL, "FootL"); footR = Joint(shinR, "FootR");
             spine = Joint(hips, "Spine");
-            armL = Joint(spine, "ArmL"); armR = Joint(spine, "ArmR");
+            chestJoint=Joint(spine,"Chest");
+            armL = Joint(chestJoint, "ArmL"); armR = Joint(chestJoint, "ArmR");
             foreL = Joint(armL, "ForearmL"); foreR = Joint(armR, "ForearmR");
-            head = Joint(spine, "Head");
+            head = Joint(chestJoint, "Head");
             headFilter = head.gameObject.AddComponent<MeshFilter>();
             var headRenderer = head.gameObject.AddComponent<MeshRenderer>();
             headRenderer.sharedMaterial = CharPalette.Material;
@@ -159,6 +162,9 @@ namespace OpwnWorld.Game
             bones[CharBody.ArmL] = armL; bones[CharBody.ArmR] = armR; bones[CharBody.ForeL] = foreL; bones[CharBody.ForeR] = foreR;
             bones[CharBody.ThighL] = thighL; bones[CharBody.ThighR] = thighR; bones[CharBody.ShinL] = shinL; bones[CharBody.ShinR] = shinR;
             bones[CharBody.FootL] = footL; bones[CharBody.FootR] = footR;
+            bones[CharBody.Chest]=chestJoint;
+            leftHand=new HandRig(bones,-1);
+            rightHand=new HandRig(bones,1);
             skin.bones = bones;
             skin.rootBone = hips;
             var faceGo = Prims.Empty(head, "Face", Vector3.zero);
@@ -177,6 +183,8 @@ namespace OpwnWorld.Game
             yaw = targetYaw = 225f;   // start facing the isometric camera (camera yaw 45 + 180)
             visual.localRotation = Quaternion.Euler(0f, yaw, 0f);
             CharPoses.Idle(spec.body, 0f, seed, out shown);
+            leftHand.SaveTransition();
+            rightHand.SaveTransition();
             from = shown;
             Animate(0f);
         }
@@ -251,9 +259,14 @@ namespace OpwnWorld.Game
             shinL.localPosition = shinR.localPosition = new Vector3(0f, -b.thighLen, 0f);
             footL.localPosition = footR.localPosition = new Vector3(0f, -b.shinLen, 0f);
             spine.localPosition = new Vector3(0f, b.waistUp, 0f);
-            armL.localPosition = new Vector3(-b.shoulderHalf, b.shoulderY, 0f); armR.localPosition = new Vector3(b.shoulderHalf, b.shoulderY, 0f);
+            float pivot=b.shoulderY*.43f;
+            chestJoint.localPosition=Vector3.up*pivot;
+            armL.localPosition=new Vector3(-b.shoulderHalf,b.shoulderY-pivot,0);
+            armR.localPosition=new Vector3(b.shoulderHalf,b.shoulderY-pivot,0);
+            leftHand.Fit(b);
+            rightHand.Fit(b);
             foreL.localPosition = foreR.localPosition = new Vector3(0f, -b.upperArm, 0f);
-            head.localPosition = new Vector3(0f, b.torsoLen + b.neckLen * 0.35f, 0f);
+            head.localPosition = new Vector3(0f, b.torsoLen + b.neckLen * 0.35f-pivot, 0f);
             ApplyScale();
             CharPalette.Flush();
         }
@@ -313,14 +326,16 @@ namespace OpwnWorld.Game
         public void SetPose(CharacterPose newPose)
         {
             if (newPose == pose) return;
+            leftHand.SaveTransition();
+            rightHand.SaveTransition();
             from = shown;
             poseFade = 0f;
             poseTime = 0f;
             contactTime = -1;
             pose = newPose;
             props?.Release();
-            props = ActivityProps.Create(pose, spec.body, visual, foreL, foreR);
-            bool carry = pose == CharacterPose.Stand || pose == CharacterPose.Talk || pose == CharacterPose.Wave || pose == CharacterPose.SadSlump;
+            props = ActivityProps.Create(pose, spec.body, visual, leftHand.Wrist, rightHand.Wrist);
+            bool carry = pose == CharacterPose.Stand || pose == CharacterPose.Talk || pose == CharacterPose.SadSlump;
             if (carry != carrying)
             {
                 carrying = carry;
@@ -395,6 +410,28 @@ namespace OpwnWorld.Game
 
         internal float AnimationRate = 1;
         internal bool PresentationClock;
+        Transform contactTarget;
+        internal void Track(Transform target) => contactTarget=target;
+
+        void TouchTarget(BodySpec b)
+        {
+            if(contactTarget==null) return;
+            bool both=pose==CharacterPose.Shot || pose==CharacterPose.Pass || pose==CharacterPose.Block;
+            if(!both && pose!=CharacterPose.Reach && pose!=CharacterPose.Dive && pose!=CharacterPose.Spike) return;
+            for(int side=both?-1:1;side<=1;side+=2)
+            {
+                var hand=side<0?leftHand:rightHand;
+                Vector3 delta=contactTarget.position-hand.Wrist.position;
+                float gap=delta.magnitude;
+                float amount=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.62f,gap));
+                if(amount<=0 || gap<.001f) continue;
+                Vector3 palm=both?side*visual.right*.12f:Vector3.zero;
+                var goal=contactTarget.position+palm-delta.normalized*(b.hand*bodyScale*.62f);
+                var align=Quaternion.FromToRotation(hand.Wrist.rotation*Vector3.down,delta)*hand.Wrist.rotation;
+                hand.Reach(goal,align,visual.TransformDirection(new Vector3(side,-1,-.45f)),amount);
+            }
+        }
+
         float contactTime = -1;
         float pitchPhase, pitchRun;
         bool pitchStride;
@@ -478,6 +515,7 @@ namespace OpwnWorld.Game
             CharPoseData target;
             if(pitchStride && pose==CharacterPose.Run) CharPoses.Walk(b,pitchPhase,pitchRun,out target);
             else CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
+            BodyMotion.Apply(pose,ref target,contactTime>=0?contactTime:poseTime,idleTime,seed,b);
             // Keep the upper-body action when no actual chair is available.
             if (!Seated && (pose == CharacterPose.Eat || pose == CharacterPose.WorkAtDesk || pose == CharacterPose.Sit))
             {
@@ -536,7 +574,9 @@ namespace OpwnWorld.Game
             body.localRotation = Quaternion.Euler(p.rootRot);
             hips.localPosition = new Vector3(p.hipsPos.x, b.hipY + p.hipsPos.y, p.hipsPos.z);
             hips.localRotation = Quaternion.Euler(p.hipsRot);
-            spine.localRotation = Quaternion.Euler(p.spine);
+            var lumbar=Quaternion.Euler(p.spine*.56f);
+            spine.localRotation=lumbar;
+            chestJoint.localRotation=Quaternion.Inverse(lumbar)*Quaternion.Euler(p.spine);
             float chest = 1f + 0.012f * p.breath;
             spine.localScale = new Vector3(1f + 0.006f * p.breath, 1f, chest);
             head.localScale = new Vector3(1f / (1f + 0.006f * p.breath), 1f, 1f / chest);
@@ -548,6 +588,12 @@ namespace OpwnWorld.Game
             footL.localRotation = Quaternion.Euler(p.footL); footR.localRotation = Quaternion.Euler(p.footR);
 
             props?.Tick(poseTime);
+            leftHand.Animate(pose,poseTime,dt,walk,false);
+            rightHand.Animate(pose,poseTime,dt,walk,carrying && spec.carry!=CarryKind.None);
+            props?.Contact(leftHand,rightHand,visual,b,poseTime,Seated);
+            TouchTarget(b);
+            leftHand.Finish(pose,visual,b,poseTime,poseFade);
+            rightHand.Finish(pose,visual,b,poseTime,poseFade);
             // Blinking and mouth movement swap pre-built face meshes.
             bool eyesClosed = lying;
             if (!lying)

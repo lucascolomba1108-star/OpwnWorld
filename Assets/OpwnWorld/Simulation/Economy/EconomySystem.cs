@@ -97,6 +97,8 @@ namespace OpwnWorld.Sim
 
         public double NetWorth(CharacterState c)
         {
+            // Once a life is over its estate has been handed on: what counts is what it left.
+            if (c == sim.Player && sim.state.meta.gameOver) return sim.state.kin.estateLeft;
             var a = sim.AccountOf(c);
             double v = a != null ? a.balance + a.savings : 0;
             foreach (var kv in c.items)

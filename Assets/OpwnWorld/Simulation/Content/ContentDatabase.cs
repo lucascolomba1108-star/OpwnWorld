@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -41,6 +41,10 @@ namespace OpwnWorld.Sim
         /// <summary>What people may love or dislike (tastes.json).</summary>
         public readonly Dictionary<string, TasteDef> tastes = new Dictionary<string, TasteDef>();
         public readonly List<TasteDef> tasteList = new List<TasteDef>();
+        /// <summary>The animals a home can keep (pets.json).</summary>
+        public readonly Dictionary<string, PetSpeciesDef> pets = new Dictionary<string, PetSpeciesDef>();
+        public readonly List<PetSpeciesDef> petList = new List<PetSpeciesDef>();
+
         /// <summary>Life marks (marks.json).</summary>
         public readonly Dictionary<string, MarkDef> marks = new Dictionary<string, MarkDef>();
         public readonly List<MarkDef> markList = new List<MarkDef>();
@@ -127,6 +131,12 @@ namespace OpwnWorld.Sim
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
             foreach (var t in Json.Deserialize<TasteFile>(loader("tastes")).tastes) { db.tastes[t.id] = t; db.tasteList.Add(t); }
+            foreach (var sp in Json.Deserialize<PetFile>(loader("pets")).species)
+            {
+                if (string.IsNullOrEmpty(sp.id) || db.pets.ContainsKey(sp.id)) throw new FormatException("pets.json: species '" + sp.id + "' is missing an id or defined twice");
+                if (sp.price <= 0 || sp.upkeep <= 0 || sp.lifeYears <= 0 || sp.names.Count == 0) throw new FormatException("pets.json: species '" + sp.id + "' needs a price, an upkeep, a lifespan and names");
+                db.pets[sp.id] = sp; db.petList.Add(sp);
+            }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
             foreach (var c in Json.Deserialize<ClubFile>(loader("clubs")).clubs)

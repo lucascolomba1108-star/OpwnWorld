@@ -184,6 +184,66 @@ Regras em `Simulation/Economy/BankSystem.cs` (`sim.bank`); o estado fica em `Gam
 Todo o dinheiro continua em circuito fechado: empréstimo sai do banco, juros voltam para ele, impostos vão para o
 tesouro e compra e venda passam pela conta do mundo.
 
+## Família: casamento, divórcio, animais e gerações
+
+Código em `Simulation/Relationships/KinSystem.cs` e `Succession.cs` (`sim.kin`, estado em `GameState.kin`).
+Tudo aparece no aplicativo **Família** do celular e nas conversas com o par.
+
+**Noivado e casamento.** O pedido de casamento cria um noivado, não o casamento. Os noivos escolhem:
+
+| Estilo | Custo-base | Por convidado | O que muda |
+|---|---|---|---|
+| `civil` — só o registro | 40 | — | sem convidados, sem presentes |
+| `casa` — festa em casa | 60 | 12 | convidados saem mais próximos, presentes menores |
+| `salao` — festa num salão | 350 | 30 | presentes cheios, reputação |
+| `grande` — grande celebração | 1200 | 60 | presentes maiores, mais reputação |
+
+- Convidados: `familia`, `proximos` (família e amigos) ou `todos` (quem tem afinidade de 20 para cima), até 60 pessoas.
+- Datas: 7, 14 ou 28 dias. Lua de mel opcional (450). Os valores seguem o índice de preços.
+- O par paga até 35% da conta, conforme o que tem. Cancelar devolve metade e deixa mágoa.
+- No dia: cada convidado ganha afinidade e uma lembrança, e dá um presente em dinheiro tirado da própria conta
+  (nada é criado). Quem é próximo e ficou de fora guarda ressentimento.
+- Acordo pré-nupcial: marcado antes do casamento, cada um sai com o que é seu. Um par ambicioso leva a mal.
+
+**Divórcio.** O que cada um ganhou durante o casamento é somado e repartido.
+
+- Amigável (afinidade de 35 para cima): metade para cada um, sem custo.
+- Na justiça: honorários (180 + 4% do que está em disputa, pagos a um escritório de advocacia da cidade),
+  a parte do jogador fica entre 35% e 65% conforme a habilidade de negociação, e o juiz decide a guarda.
+- O que não puder ser pago no dia fica devendo e é cobrado a cada estação; atrasar derruba o score de crédito.
+- Filhos menores ficam com um dos pais; o outro paga pensão por estação (45 por filho) até os 18 anos.
+  Pensão atrasada pesa no score e na memória do filho.
+- Um cônjuge deixado de lado por muito tempo vai embora e pede a partilha na justiça.
+- Marca da vida: `k_divorcio`.
+
+**Animais** (`pets.json`). Até 3 por casa. Comprar na loja ou adotar no abrigo (mais barato).
+
+```json
+{ "id": "cachorro", "name": "Cachorro", "price": 120, "shelterFee": 25, "upkeep": 35,
+  "lifeYears": 13, "walks": true, "joy": 1.5, "calm": 1.2, "names": ["Biscoito", "Luna"] }
+```
+
+- `upkeep` é pago por estação à loja de animais; sem dinheiro o animal passa fome e adoece.
+- `walks`: precisa passear; sem passeio a alegria cai mais depressa.
+- `joy` e `calm`: felicidade e alívio de estresse que um animal contente dá por dia, multiplicados pelo vínculo.
+- Um animal ignorado foge; um animal sem comida ou doente morre e deixa a marca `k_luto_pet`. A velhice chega em `lifeYears`.
+- Criança ou adolescente pede aos pais: a chance depende do dinheiro da casa, das contas em dia e do jeito dos pais.
+- Uma atividade com `"requiresPet": "cachorro"` (ou `"any"`) só aparece para quem tem o animal, e conta como cuidado.
+
+**Árvore da família.** Avós, pais, irmãos, cônjuge, filhos, netos e os antepassados das gerações já jogadas, vivos ou não.
+
+**Encontros.** A cada 21 dias, no mínimo, um parente pode chamar para uma reunião (`k_reuniao_familia`); a cada 10,
+um amigo que você não vê há tempo pode aparecer na rua (`k_encontro_rua`). Os dois são eventos comuns de `events_family.json`.
+
+**Continuar como descendente.** Quando a vida termina, a tela final lista filhos, netos e bisnetos.
+
+- Só quem tem 6 anos ou mais pode ser jogado. Um menor precisa de um adulto: o outro pai, ou um avô, tio ou irmão adulto.
+- A herança segue o testamento. A casa onde a família mora não é vendida; as empresas passam para o herdeiro adulto
+  que mais herda (sem herdeiro adulto, são vendidas e entram no espólio).
+- Onde o antepassado era melhor, o herdeiro sobe um quarto da diferença. Começa com nome limpo no banco e a própria história:
+  memórias que os outros tinham do antepassado não passam para ele.
+- A cidade continua a mesma: pessoas, empresas, preços, notícias e gangues seguem de onde estavam.
+
 ## Atividade
 
 Ver `ActivityDef` em `ContentDefs.cs`. Em resumo: `places` (tipos de lugar ou de objeto que a oferecem), `minutes`,

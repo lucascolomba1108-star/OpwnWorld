@@ -218,6 +218,7 @@ namespace OpwnWorld.Sim
         public CrimeState crime = new CrimeState();
         public SocialState social = new SocialState();               // what the player found out about the people around (see NPC/BondSystem)
         public CreditState credit = new CreditState();               // score, loans, homes owned, the property market and the will (see Economy/BankSystem)
+        public KinState kin = new KinState();                        // engagement, wedding, divorce, pets and the generations played (see Relationships/KinSystem)
         public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }
 }

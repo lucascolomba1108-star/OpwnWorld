@@ -1,1 +1,39 @@
-{"marks": []}
+{
+ "marks": [
+  {
+   "id": "k_divorcio",
+   "name": "Divórcio recente",
+   "desc": "O fim de um casamento pesa por um bom tempo.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 3
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "id": "k_luto_pet",
+   "name": "Saudade de um companheiro",
+   "desc": "A casa ficou quieta sem ele.",
+   "tone": "bad",
+   "fadeDays": 28,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -3
+    }
+   ]
+  }
+ ]
+}

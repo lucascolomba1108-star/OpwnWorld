@@ -47,6 +47,7 @@ namespace OpwnWorld.Sim
         public readonly BondSystem bonds;
         public readonly BankSystem bank;
         public readonly YouthSystem youth;
+        public readonly KinSystem kin;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -99,6 +100,7 @@ namespace OpwnWorld.Sim
             interactions.Register(initiative);
             crime = new CrimeSystem(this);
             interactions.Register(crime);
+            kin = new KinSystem(this);
             youth = new YouthSystem(this);
             interactions.Register(youth);
         }
@@ -178,6 +180,7 @@ namespace OpwnWorld.Sim
         public void EndGame(string cause)
         {
             if (state.meta.gameOver) return;
+            state.kin.estateLeft = economy.NetWorth(Player);   // before it is handed on
             state.meta.gameOver = true;
             state.meta.causeOfDeath = cause;
             Player.alive = false;

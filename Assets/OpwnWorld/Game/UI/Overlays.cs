@@ -367,8 +367,27 @@ namespace OpwnWorld.Game
                 Ui.Label(content, GameCalendar.FormatDay(GameCalendar.DayIndex(log[i].minute)) + " — " + log[i].text, Theme.FontSmall, Theme.InkSoft);
                 shown++;
             }
+            // The family goes on: a descendant can take the story from here, in the same city.
+            var heirs = sim.kin.Successors();
+            if (heirs.Count > 0)
+            {
+                Ui.Spacer(content, 0f, 16f);
+                Ui.Label(content, "Continuar a história da família", Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
+                foreach (var s in heirs)
+                {
+                    var heir = s;
+                    var b = Ui.Button(content, heir.relation + ": " + heir.who.FullName + "\n" + (heir.possible ? heir.detail : heir.reason),
+                                      () => { if (game.ContinueAs(heir.who.id)) Hide(); }, false, 116f);
+                    if (!heir.possible)
+                    {
+                        b.interactable = false;
+                        var label = b.GetComponentInChildren<Text>();
+                        if (label != null) label.color = Theme.InkMuted;
+                    }
+                }
+            }
             Ui.Spacer(content, 0f, 24f);
-            Ui.Button(content, "Viver outra vida", () => ui.ShowStart(null), true, 116f);
+            Ui.Button(content, "Viver outra vida", () => ui.ShowStart(null), heirs.Count == 0, 116f);
         }
     }
 }

@@ -252,14 +252,20 @@ namespace OpwnWorld.Sim
                 var r = p.GetRelationship(partner.id);
                 if (r != null && r.affinity < 35)
                 {
-                    EndRomance(partner);
-                    sim.Log(LogKind.Social, partner.firstName + " terminou o relacionamento com você.", true);
-                    p.needs.Add("happiness", -15);
+                    // A spouse who leaves takes the matter to court: money and children are settled there.
+                    if (r.kind == RelationKind.Spouse) sim.kin.Divorce(partner, false, true, true);
+                    else
+                    {
+                        EndRomance(partner);
+                        sim.Log(LogKind.Social, partner.firstName + " terminou o relacionamento com você.", true);
+                        p.needs.Add("happiness", -15);
+                    }
                 }
             }
         }
 
-        void EndRomance(CharacterState partner)
+        /// <summary>The romance is over: both are single again and whoever lived in the player's home leaves it.</summary>
+        public void EndRomance(CharacterState partner)
         {
             var p = sim.Player;
             p.partnerId = "";
@@ -438,23 +444,40 @@ namespace OpwnWorld.Sim
                 }
                 else if (r.kind == RelationKind.Partner)
                 {
-                    bool canMarry = pa >= 18 && na >= 18 && r.affinity >= 85 && sim.Today - p.partnerSince >= MinDatingDays;
-                    var marry = Social("propose", "Pedir em casamento", canMarry ? "30 min" : "Exige 18 anos, " + GameCalendar.FormatDays(MinDatingDays) + " de namoro e muita afinidade", "Pedindo a mão", 30, () =>
+                    if (sim.kin.Fiance == npc)
                     {
-                        Link(p, npc, RelationKind.Spouse, RelationKind.Spouse, Math.Max(r.affinity, 90));
-                        p.needs.Add("happiness", 25);
-                        p.attr.Add("reputation", 2);
-                        sim.Log(LogKind.Social, "Você e " + npc.firstName + " se casaram!", true);
-                        sim.family.OnMarried(npc);
-                        return npc.firstName + " aceitou! Vocês estão casados.";
-                    });
-                    marry.enabled = canMarry;
-                    into.Add(marry);
+                        // Engaged: the wedding is planned in the family app, or signed today with nobody watching.
+                        double fee = sim.kin.WeddingCost("civil", "familia", false);
+                        var now = Social("marry_now", "Casar agora no registro civil", "30 min · " + GameCalendar.Money(fee) + " · a festa se planeja no app Família", "Assinando os papéis", 30, () =>
+                        {
+                            var done = sim.kin.MarryNow();
+                            return done.success ? "Vocês estão casados." : done.message;
+                        });
+                        now.enabled = sim.PlayerMoney >= fee;
+                        into.Add(now);
+                    }
+                    else
+                    {
+                        bool canMarry = pa >= 18 && na >= 18 && r.affinity >= 85 && sim.Today - p.partnerSince >= MinDatingDays;
+                        var marry = Social("propose", "Pedir em casamento", canMarry ? "30 min" : "Exige 18 anos, " + GameCalendar.FormatDays(MinDatingDays) + " de namoro e muita afinidade", "Pedindo a mão", 30, () =>
+                        {
+                            sim.kin.Engage(npc);
+                            return npc.firstName + " aceitou! Vocês estão noivos: escolham o casamento no app Família.";
+                        });
+                        marry.enabled = canMarry;
+                        into.Add(marry);
+                    }
                 }
                 if (r.kind == RelationKind.Partner || r.kind == RelationKind.Spouse)
                     into.Add(Social("breakup", r.kind == RelationKind.Spouse ? "Pedir o divórcio" : "Terminar o namoro", "15 min", "Conversando", 15, () =>
                     {
                         bool spouse = r.kind == RelationKind.Spouse;
+                        if (spouse)
+                        {
+                            // In peace when the two still talk, before a judge when they do not. (The family app lets the player choose.)
+                            sim.kin.Divorce(npc, sim.kin.CanDivorceFriendly(npc, out _));
+                            return "Fim do casamento.";
+                        }
                         EndRomance(npc);
                         p.needs.Add("happiness", -10); p.needs.Add("stress", 10);
                         sim.Log(LogKind.Social, spouse ? "Você e " + npc.firstName + " se divorciaram." : "Você terminou o namoro com " + npc.firstName + ".", true);

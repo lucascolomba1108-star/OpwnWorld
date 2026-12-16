@@ -513,6 +513,8 @@ namespace OpwnWorld.Sim
                     () => { sim.Notify(StartAdoption().message); return null; }, can);
             }
 
+            sim.kin.AddTo(page);
+
             var h = sim.HouseholdOf(P);
             if (h != null && PlayerHeadsHome)
             {

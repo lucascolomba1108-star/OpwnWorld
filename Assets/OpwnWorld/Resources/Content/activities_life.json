@@ -1368,6 +1368,7 @@
   },
   {
    "id": "alimentar_pet",
+   "requiresPet": "any",
    "name": "Alimentar o pet",
    "verb": "Servindo a ração",
    "minutes": 15,
@@ -1380,13 +1381,11 @@
     "happiness": 0.5
    },
    "category": "pets",
-   "frequency": "daily",
-   "household": {
-    "plants": 15
-   }
+   "frequency": "daily"
   },
   {
    "id": "brincar_com_pet",
+   "requiresPet": "any",
    "name": "Brincar com o pet",
    "verb": "Brincando com o pet",
    "minutes": 30,
@@ -1402,13 +1401,11 @@
     "energy": -1
    },
    "category": "pets",
-   "frequency": "daily",
-   "household": {
-    "plants": 8
-   }
+   "frequency": "daily"
   },
   {
    "id": "banho_no_cachorro",
+   "requiresPet": "cachorro",
    "name": "Dar banho no cachorro",
    "verb": "Dando banho no cachorro",
    "minutes": 30,
@@ -1425,7 +1422,6 @@
    "category": "pets",
    "frequency": "weekly",
    "household": {
-    "plants": 20,
     "cleanliness": -6
    }
   },

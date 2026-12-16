@@ -55,6 +55,7 @@ namespace OpwnWorld.Sim
             sim.family.DayStart(newDay);
             sim.initiative.DayStart(newDay);
             sim.bonds.DayStart(newDay);
+            sim.kin.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
@@ -74,6 +75,7 @@ namespace OpwnWorld.Sim
             sim.economy.PublicTransfers(newDay);
             sim.economy.HouseholdBills(newDay);
             sim.vehicles.SeasonTick(newDay);
+            sim.kin.SeasonTick(newDay);    // what a divorce left to pay, and the animals of the house
             sim.bank.SeasonTick(newDay);   // homes and installments come before the week's own spending
             sim.economy.PlayerBudget(newDay);
             sim.business.Settle(newDay);

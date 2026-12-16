@@ -1,0 +1,130 @@
+{
+ "species": [
+  {
+   "id": "cachorro",
+   "name": "Cachorro",
+   "price": 120,
+   "shelterFee": 25,
+   "upkeep": 35,
+   "lifeYears": 13,
+   "walks": true,
+   "joy": 1.5,
+   "calm": 1.2,
+   "names": [
+    "Biscoito",
+    "Luna",
+    "Thor",
+    "Mel",
+    "Bolt",
+    "Nina",
+    "Pipoca",
+    "Zeca",
+    "Amora",
+    "Toby",
+    "Fred",
+    "Cacau"
+   ]
+  },
+  {
+   "id": "gato",
+   "name": "Gato",
+   "price": 100,
+   "shelterFee": 20,
+   "upkeep": 28,
+   "lifeYears": 15,
+   "walks": false,
+   "joy": 1.2,
+   "calm": 1.5,
+   "names": [
+    "Mia",
+    "Simba",
+    "Frida",
+    "Tom",
+    "Nala",
+    "Chico",
+    "Pandora",
+    "Félix",
+    "Lili",
+    "Sushi",
+    "Oliver",
+    "Jade"
+   ]
+  },
+  {
+   "id": "coelho",
+   "name": "Coelho",
+   "price": 55,
+   "shelterFee": 15,
+   "upkeep": 15,
+   "lifeYears": 8,
+   "walks": false,
+   "joy": 0.9,
+   "calm": 1.0,
+   "names": [
+    "Algodão",
+    "Pompom",
+    "Trufa",
+    "Nuvem",
+    "Cenoura",
+    "Floco"
+   ]
+  },
+  {
+   "id": "passaro",
+   "name": "Pássaro",
+   "price": 60,
+   "shelterFee": 0,
+   "upkeep": 12,
+   "lifeYears": 8,
+   "walks": false,
+   "joy": 0.8,
+   "calm": 0.8,
+   "names": [
+    "Pingo",
+    "Kiwi",
+    "Sol",
+    "Tico",
+    "Lola",
+    "Zazu"
+   ]
+  },
+  {
+   "id": "hamster",
+   "name": "Hamster",
+   "price": 30,
+   "shelterFee": 0,
+   "upkeep": 8,
+   "lifeYears": 3,
+   "walks": false,
+   "joy": 0.7,
+   "calm": 0.6,
+   "names": [
+    "Bolinha",
+    "Paçoca",
+    "Nico",
+    "Fubá",
+    "Caju",
+    "Gigi"
+   ]
+  },
+  {
+   "id": "peixe",
+   "name": "Peixe",
+   "price": 25,
+   "shelterFee": 0,
+   "upkeep": 6,
+   "lifeYears": 4,
+   "walks": false,
+   "joy": 0.4,
+   "calm": 0.9,
+   "names": [
+    "Bolha",
+    "Neon",
+    "Dourado",
+    "Azul",
+    "Listra",
+    "Coral"
+   ]
+  }
+ ]
+}

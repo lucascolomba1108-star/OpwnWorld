@@ -564,13 +564,26 @@ namespace OpwnWorld.Sim
         /// </summary>
         public void SettleEstate()
         {
-            foreach (var pr in C.properties.ToArray()) Liquidate(pr, 0.9f);
+            var kin = sim.state.kin;
+            kin.familyHome = null;
+            kin.heldFor.Clear();
+            var home = sim.HouseholdOf(P);
+            bool familyStays = false;
+            if (home != null && home.accountId == P.accountId)
+                foreach (var id in home.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive && m != P) familyStays = true; }
+            foreach (var pr in C.properties.ToArray())
+            {
+                // The home the family lives in stays with whoever lives there; everything else is sold.
+                if (familyStays && LivesIn(pr)) { kin.familyHome = pr; C.properties.Remove(pr); continue; }
+                Liquidate(pr, 0.9f);
+            }
             foreach (var loan in C.loans.ToArray())
             {
                 double paid = sim.economy.TransferUpTo(P.accountId, BankIn(), loan.balance, "Espólio: " + loan.label);
                 loan.balance = MathUtil.Round2(loan.balance - paid);
             }
             C.loans.Clear();   // what the estate could not pay dies with the debtor
+            SettleBusinesses();
             var acc = sim.AccountOf(P);
             if (acc == null) return;
             acc.balance = MathUtil.Round2(acc.balance + acc.savings);
@@ -599,8 +612,11 @@ namespace OpwnWorld.Sim
                 var heir = sim.GetCharacter(kv.Key);
                 if (heir == null) continue;
                 var to = sim.GetAccount(heir.accountId);
-                if (to == null || to.id == acc.id) continue;
-                sim.economy.Transfer(acc.id, to.id, amount, "Herança de " + P.firstName);
+                if (to == null) continue;
+                // A child's part is kept by the family they live with until they can look after it themselves.
+                bool shared = to.ownerKind != "character" || to.id == acc.id;
+                if (shared) kin.heldFor[heir.id] = amount;
+                if (to.id != acc.id) sim.economy.Transfer(acc.id, to.id, amount, "Herança de " + P.firstName);
                 parts.Add(GameCalendar.Money(amount) + " para " + heir.firstName);
                 if (written && kv.Value >= 0.5f && shares.Count > 1) sim.npcs.Remember(heir, "você me deixou a maior parte no testamento", 6f);
             }
@@ -608,6 +624,40 @@ namespace OpwnWorld.Sim
                 foreach (var c in Heirs())
                     if (!shares.ContainsKey(c.id)) sim.npcs.Remember(c, "você me deixou fora do testamento", -8f);
             sim.Log(LogKind.Life, (written ? "Testamento cumprido: " : "Herança dividida conforme a lei: ") + string.Join(", ", parts) + ".", true);
+        }
+
+        /// <summary>
+        /// The player's businesses: the adult who inherits the most takes them over; with nobody to take them, they
+        /// are sold to outside investors and the money joins the estate.
+        /// </summary>
+        void SettleBusinesses()
+        {
+            CharacterState taker = null;
+            float best = 0;
+            foreach (var kv in EffectiveWill())
+            {
+                var c = sim.GetCharacter(kv.Key);
+                if (c == null || !c.alive || c.AgeYears(sim.Today) < AdultAge || kv.Value <= best) continue;
+                best = kv.Value; taker = c;
+            }
+            foreach (var b in sim.state.businesses)
+            {
+                if (b.ownerId != P.id) continue;
+                b.manualHiring = false;
+                if (taker != null)
+                {
+                    b.ownerId = taker.id;
+                    sim.npcs.Remember(taker, "me deixou " + b.name, 8f);
+                    sim.Log(LogKind.Life, taker.firstName + " herdou " + b.name + ".", true);
+                    continue;
+                }
+                double price = sim.business.SalePrice(b);
+                sim.economy.Transfer(Eco.worldAccountId, P.accountId, price, "Venda: " + b.name);
+                b.ownerId = "corp";
+                b.wageFactor = 1f; b.marketing = 0; b.payoutShare = 0.7f;
+                sim.career.StopOwning(b);
+                sim.Log(LogKind.Life, b.name + " foi vendida por " + GameCalendar.Money(price) + ", e o dinheiro entrou na herança.", true);
+            }
         }
 
         // ------------------------------------------------------------------ pages

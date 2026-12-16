@@ -32,6 +32,7 @@ namespace OpwnWorld.Sim
                 reason = "Precisa de: " + (sim.content.items.TryGetValue(a.requiresItem, out var it) ? it.name : a.requiresItem);
                 return false;
             }
+            if (!sim.kin.HasPet(a.requiresPet)) { reason = KinSystem.PetNeedText(sim, a.requiresPet); return false; }
             if (!sim.vehicles.Meets(a.requiresVehicle)) { reason = a.requiresVehicle == "motor" ? "Precisa de um veículo a motor" : "Precisa de um veículo"; return false; }
             int hour = GameCalendar.MinuteOfDay(sim.Now) / 60;
             if (a.openFrom >= 0 && (hour < a.openFrom || hour >= a.openTo)) { reason = "Disponível das " + a.openFrom + "h às " + a.openTo + "h"; return false; }
@@ -119,6 +120,7 @@ namespace OpwnWorld.Sim
             }
             if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
             if (a.household.Count > 0) { sim.household.Apply(a, scale, manual); sim.youth.OnChore(a, scale); }
+            sim.kin.OnPetCare(a, scale);
 
             switch (a.special)
             {

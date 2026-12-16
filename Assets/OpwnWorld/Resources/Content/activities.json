@@ -2804,6 +2804,7 @@
   },
   {
    "id": "passear_cachorro",
+   "requiresPet": "cachorro",
    "name": "Passear com o cachorro",
    "verb": "Passeando com o cachorro",
    "minutes": 30,
@@ -2825,10 +2826,7 @@
    "openFrom": 5,
    "openTo": 22,
    "category": "pets",
-   "frequency": "daily",
-   "household": {
-    "plants": 20.0
-   }
+   "frequency": "daily"
   },
   {
    "id": "veterinario",

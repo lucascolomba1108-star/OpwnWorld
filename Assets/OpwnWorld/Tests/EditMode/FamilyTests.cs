@@ -74,6 +74,9 @@ namespace OpwnWorld.Tests
             Assert.IsNotNull(propose);
             Assert.IsTrue(propose.enabled, propose.detail);
             Assert.IsTrue(propose.execute().success);
+            Assert.AreEqual(npc, sim.kin.Fiance, "the proposal makes them engaged");
+            var done = sim.kin.MarryNow();   // the two of them and a signature
+            Assert.IsTrue(done.success, done.message);
             return npc;
         }
 

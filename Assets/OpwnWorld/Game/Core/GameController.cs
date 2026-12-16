@@ -202,6 +202,17 @@ namespace OpwnWorld.Game
             }
         }
 
+        /// <summary>The life being played ended: goes on as a descendant, in the same world.</summary>
+        public bool ContinueAs(string heirId)
+        {
+            var next = Sim != null ? Sim.kin.ContinueAs(heirId) : null;
+            if (next == null) return false;
+            BeginSession(next);
+            Save();
+            UI.Toast("A história continua com " + next.Player.firstName + ".");
+            return true;
+        }
+
         void BeginSession(Simulation sim)
         {
             if (Decor.Active) Decor.End();

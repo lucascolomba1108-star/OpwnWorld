@@ -1614,6 +1614,7 @@
   },
   {
    "id": "petshop_banho_e_tosa",
+   "requiresPet": "any",
    "name": "Banho e tosa do pet",
    "verb": "Levando o pet ao banho",
    "minutes": 45,
@@ -1634,10 +1635,7 @@
    ],
    "openFrom": 9,
    "openTo": 19,
-   "category": "pets",
-   "household": {
-    "plants": 25
-   }
+   "category": "pets"
   },
   {
    "id": "petshop_visitar_animais",
@@ -1659,6 +1657,7 @@
   },
   {
    "id": "vet_vacinar_pet",
+   "requiresPet": "any",
    "name": "Vacinar o bichinho",
    "verb": "Vacinando o pet",
    "minutes": 30,
@@ -1679,10 +1678,7 @@
    ],
    "openFrom": 8,
    "openTo": 19,
-   "category": "pets",
-   "household": {
-    "plants": 15
-   }
+   "category": "pets"
   },
   {
    "id": "vet_abrigo",

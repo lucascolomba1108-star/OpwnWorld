@@ -3170,6 +3170,341 @@
     }
    ],
    "npcRole": "friend"
+  },
+  {
+   "id": "k_reuniao_familia",
+   "title": "A família se reúne",
+   "text": "{npc} chama todo mundo para um almoço neste fim de semana. \"Faz tempo que a família não senta à mesma mesa.\"",
+   "context": "followup",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Ir e ficar até o fim",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": 25
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 3,
+       "result": "Histórias antigas, risada e sobremesa repetida. Fazia falta.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "family",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -5
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": 4,
+         "text": "veio ao almoço de família e ficou até o fim"
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Alguém puxou um assunto antigo e a mesa esquentou. Você ajudou a acalmar.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "family",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Uma discussão sobre dinheiro azedou a tarde, e você estava no meio.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "family",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Passar rápido e levar a sobremesa",
+     "result": "Você apareceu, abraçou todo mundo e saiu antes do café.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 25
+      }
+     ]
+    },
+    {
+     "label": "Inventar uma desculpa",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} disse que entendia. A cadeira ficou vazia.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "rel",
+         "key": "family",
+         "value": -1
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} não escondeu a decepção: \"Você nunca tem tempo para a gente.\"",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -5
+        },
+        {
+         "type": "rel",
+         "key": "family",
+         "value": -2
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -3,
+         "text": "faltou ao almoço de família de novo"
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k_encontro_rua",
+   "title": "Quanto tempo!",
+   "text": "Você dá de cara com {npc} na rua. Fazia tempo que vocês não se viam.",
+   "context": "followup",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Parar para um café",
+     "result": "",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 12
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 3,
+       "result": "A conversa emendou como se o tempo não tivesse passado.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -4
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": 5,
+         "text": "paramos para um café depois de muito tempo"
+        }
+       ],
+       "weightKey": "npc.extroversion"
+      },
+      {
+       "weight": 1,
+       "result": "Faltou assunto depois dos primeiros minutos, mas valeu o gesto.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        }
+       ],
+       "weightKey": "npc.extroversion",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Conversar ali mesmo, de pé",
+     "result": "Dez minutos de novidades e a promessa de se verem mais.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Acenar e seguir andando",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} acenou de volta e cada um seguiu o seu caminho.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} ficou parado na calçada, com o sorriso pela metade.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "",
+         "value": -4
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -2,
+         "text": "passou por mim na rua e mal parou"
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
   }
  ],
  "marks": [

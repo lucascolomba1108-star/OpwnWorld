@@ -274,6 +274,7 @@ namespace OpwnWorld.Sim
             bool quiet = day - s.lastCrimeDay >= 3;
             if (s.heat > 0) s.heat = MathUtil.Clamp100(s.heat - (quiet ? 4f : 2f));
             if (s.trace > 0) s.trace = MathUtil.Clamp100(s.trace - (Anonymous ? 2f : 1f));
+            TradeDay();
 
             // A case that is already complete does not cool down overnight: the warrant comes out this morning.
             var ready = WorstCase();
@@ -304,7 +305,7 @@ namespace OpwnWorld.Sim
             if (!s.warrant)
             {
                 var worst = WorstCase();
-                bool carrying = s.goods > 0 || s.hotCar > 0 || (s.run != null && s.run.carrying);
+                bool carrying = s.goods > 0 || s.hotCar > 0 || s.stock.Count > 0 || (s.run != null && s.run.carrying);
                 if (worst != null && worst.evidence >= 100f)
                 {
                     s.warrant = true;

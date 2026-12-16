@@ -89,6 +89,8 @@ namespace OpwnWorld.Sim
         public string vehicleId = "";          // the player's own vehicle, when that is what they drive
         public float power;                    // 0..100
         public float press = 1;                // how many cars join every stretch
+        public string caseId = "", caseTitle = "";   // outside a robbery: what the player answers for if this ends badly
+        public int caseSeverity = 1;
         public long clock;
         public List<string> log = new List<string>();
     }

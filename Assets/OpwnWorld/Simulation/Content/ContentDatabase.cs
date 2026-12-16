@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -97,6 +97,8 @@ namespace OpwnWorld.Sim
         public CrimeFile crime = new CrimeFile();
         /// <summary>Places robbed in a planned way, the jobs in a group and the stretches of a getaway (heists.json).</summary>
         public HeistFile heists = new HeistFile();
+        /// <summary>What is sold in the street without a receipt, and where (trade.json).</summary>
+        public TradeFile trade = new TradeFile();
 
         public ProductLineDef ProductLine(string id) { foreach (var l in products.lines) if (l.id == id) return l; return null; }
         public ProductStandardDef ProductStandard(string id) { foreach (var s in products.standards) if (s.id == id) return s; return null; }
@@ -169,6 +171,7 @@ namespace OpwnWorld.Sim
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
             db.heists = Json.Deserialize<HeistFile>(loader("heists"));
+            db.trade = Json.Deserialize<TradeFile>(loader("trade"));
             foreach (var c in Json.Deserialize<ClubFile>(loader("clubs")).clubs)
             {
                 if (db.clubs.ContainsKey(c.id)) throw new FormatException("clubs.json: club '" + c.id + "' is defined twice");
@@ -365,6 +368,11 @@ namespace OpwnWorld.Sim
                     if (!skillNames.ContainsKey(c.skill)) throw new FormatException("crime.json: crime '" + c.id + "' uses unknown skill '" + c.skill + "'");
                     if (c.requiresItem != "" && !items.ContainsKey(c.requiresItem)) throw new FormatException("crime.json: crime '" + c.id + "' requires unknown item '" + c.requiresItem + "'");
                 }
+                foreach (var t in trade.spots) if (!placeTypes.ContainsKey(t)) throw new FormatException("trade.json: unknown place type '" + t + "'");
+                foreach (var t in trade.nightSpots) if (!trade.spots.Contains(t)) throw new FormatException("trade.json: night spot '" + t + "' is not a spot");
+                foreach (var tp in trade.products)
+                    if (string.IsNullOrEmpty(tp.id) || tp.cost <= 0 || tp.price <= tp.cost || tp.severity < 1 || tp.severity > 4 || tp.minRank >= crime.ranks.Count)
+                        throw new FormatException("trade.json: product '" + tp.id + "' needs an id, a cost under its price, a severity from 1 to 4 and a rank that exists");
                 foreach (var h in heists.heists)
                 {
                     foreach (var t in h.places) if (!placeTypes.ContainsKey(t)) throw new FormatException("heists.json: '" + h.id + "' happens at unknown place type '" + t + "'");

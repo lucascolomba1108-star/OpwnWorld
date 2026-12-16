@@ -279,8 +279,10 @@ namespace OpwnWorld.Sim
             streetHits = 0;
             S.fight = null; S.chase = null;
             sim.time.Advance(20);
+            bool stake = chase != null && chase.caseId != "";
             if (how == "escaped")
             {
+                if (stake) OpenCase(chase.caseId, chase.caseTitle, false, chase.caseSeverity, 12f);
                 AddHeat(12f);
                 P.needs.Add("stress", 10);
                 LastOperation = "Você despistou a polícia.";
@@ -288,6 +290,7 @@ namespace OpwnWorld.Sim
                 return ActionResult.Ok(LastOperation);
             }
             if (hits > 0) { var t = OpenCase("troca_tiros", "Troca de tiros", false, 4, 0); t.evidence = Math.Max(t.evidence, 90f); }
+            if (stake) { var k = OpenCase(chase.caseId, chase.caseTitle, false, chase.caseSeverity, 0); k.evidence = Math.Max(k.evidence, 90f); }
             var worst = WorstCase();
             if (worst != null) worst.evidence = Math.Max(worst.evidence, 80f);
             Seize();

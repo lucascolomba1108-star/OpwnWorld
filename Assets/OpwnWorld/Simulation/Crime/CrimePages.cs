@@ -104,6 +104,7 @@ namespace OpwnWorld.Sim
             }
 
             if (type == "hideout") Hideout(place, list);
+            TradeOptions(place, type, list);
             if (type == "pawn_shop")
             {
                 float share = s.member ? FenceShareMember : FenceShare;
@@ -185,6 +186,7 @@ namespace OpwnWorld.Sim
             page.Stat("Rastro digital", s.trace / 100f, s.trace.ToString("0") + (Anonymous ? " · rede anônima" : ""));
             page.Row("Dinheiro guardado", GameCalendar.Money(Dirty), "Não entra no banco sem ser esquentado");
             if (s.goods > 0) page.Row("Mercadoria", GameCalendar.Money(s.goods), "Casas de penhores compram sem perguntar");
+            if (Carrying > 0) page.Row("Na mochila", Carrying + (Carrying == 1 ? " unidade" : " unidades"), "Para vender onde há movimento: bares, praças, casas noturnas");
             if (s.hotCar > 0) page.Row("Carro escondido", GameCalendar.Money(s.hotCar), "O ferro-velho transforma em peças");
             if (HasLawyer) page.Row("Advogado de sobreaviso", "até " + GameCalendar.FormatDay(s.lawyerUntilDay));
             if (Hostile) page.Text("A facção quer acertar contas com você até " + GameCalendar.FormatDay(s.hostileUntilDay) + ". Fique longe de " + sim.world.SectorName(Cfg.gangSector) + ".");

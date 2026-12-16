@@ -1,0 +1,72 @@
+{
+ "carryBase": 20,
+ "carryPerRank": 10,
+ "outsiderMarkup": 1.5,
+ "gangCut": 0.2,
+ "turfDays": 7,
+ "spots": [
+  "nightclub",
+  "bar",
+  "plaza",
+  "park",
+  "bus_terminal",
+  "mall"
+ ],
+ "nightSpots": [
+  "nightclub",
+  "bar"
+ ],
+ "wealth": {
+  "nobre": 1.7,
+  "palmar": 1.6,
+  "comercial": 1.3,
+  "lago": 1.3,
+  "colina": 1.2,
+  "orla": 1.2,
+  "chales": 1.3,
+  "medio": 1.1,
+  "velha": 1.0,
+  "arredores": 0.9,
+  "industrial": 0.9,
+  "porto": 0.9,
+  "vila": 0.85,
+  "vilarejo": 0.85,
+  "pobre": 0.8,
+  "gangue": 0.7
+ },
+ "products": [
+  {
+   "id": "bruma",
+   "name": "Bruma",
+   "desc": "Barata e procurada em todo canto",
+   "cost": 16,
+   "price": 34,
+   "severity": 2,
+   "minRank": -1,
+   "heat": 0.5,
+   "demand": 1.0
+  },
+  {
+   "id": "faisca",
+   "name": "Faísca",
+   "desc": "Para quem tem dinheiro e pressa",
+   "cost": 55,
+   "price": 125,
+   "severity": 3,
+   "minRank": 1,
+   "heat": 1.0,
+   "demand": 0.6
+  },
+  {
+   "id": "vertice",
+   "name": "Vértice",
+   "desc": "Cara, rara e a que mais pesa na pena",
+   "cost": 150,
+   "price": 360,
+   "severity": 4,
+   "minRank": 3,
+   "heat": 1.8,
+   "demand": 0.3
+  }
+ ]
+}

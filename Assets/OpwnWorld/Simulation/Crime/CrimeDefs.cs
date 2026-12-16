@@ -115,6 +115,8 @@ namespace OpwnWorld.Sim
         public FightState fight;               // an exchange of fire under way
         public ChaseState chase;               // a getaway under way
         public Dictionary<string, HeistPlan> plans = new Dictionary<string, HeistPlan>();   // by place
+        public Dictionary<string, int> stock = new Dictionary<string, int>();      // units carried to sell in the street, by product
+        public Dictionary<string, float> turf = new Dictionary<string, float>();   // how worked each neighbourhood's corners are, 0..1
         public PrisonState prison;             // the term in course, or what it left (CrimePrison.cs); null in a save from before the weeks
     }
 }

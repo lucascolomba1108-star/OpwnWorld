@@ -492,6 +492,7 @@ namespace OpwnWorld.Sim
                 g.evidence = Math.Max(g.evidence, 90f);
             }
             S.hotCar = 0;
+            SeizeStock();
         }
 
         /// <summary>Time moved while something was under way: the player walked away from it. Whatever was in the bag stays behind.</summary>

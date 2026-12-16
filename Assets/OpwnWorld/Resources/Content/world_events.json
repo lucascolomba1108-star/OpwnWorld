@@ -1381,6 +1381,1341 @@
     }
    ],
    "chain": []
+  },
+  {
+   "id": "greve_minas_zantara",
+   "title": "Mineiros de {country} entram em greve",
+   "text": "A paralisação atinge as principais jazidas de cobre e ferro. Os metais sobem no mundo e as fábricas daqui sentem o custo.",
+   "country": "zantara",
+   "weight": 0.8,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:metais",
+     "value": 0.2,
+     "days": 42
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": -0.01,
+     "days": 42
+    },
+    {
+     "key": "sector:industria",
+     "value": -0.03,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "metais_sobem",
+     "chance": 0.7,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "descoberta_jazida",
+   "title": "Nova jazida de metais é achada em {country}",
+   "text": "Reservas grandes podem abastecer o mundo por décadas. Com mais oferta, os metais ficam mais baratos e o investimento local sobe.",
+   "country": "zantara",
+   "weight": 0.5,
+   "cooldownDays": 196,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:metais",
+     "value": -0.12,
+     "days": 42
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": 0.02,
+     "days": 56
+    },
+    {
+     "key": "fx:zantara",
+     "value": -0.03,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "metais_caem",
+     "chance": 0.6,
+     "afterMin": 4,
+     "afterMax": 10
+    }
+   ]
+  },
+  {
+   "id": "corrida_ouro",
+   "title": "Corrida do ouro agita {country}",
+   "text": "Prospectores e investidores disputam novas áreas de mineração. Os metais sobem de preço e a moeda local ganha procura.",
+   "country": "zantara",
+   "weight": 0.5,
+   "cooldownDays": 224,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:metais",
+     "value": 0.2,
+     "days": 56
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": 0.03,
+     "days": 56
+    },
+    {
+     "key": "fx:zantara",
+     "value": -0.05,
+     "days": 42
+    }
+   ],
+   "chain": [
+    {
+     "id": "metais_sobem",
+     "chance": 0.6,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "controle_capitais",
+   "title": "{country} limita a saída de dinheiro do país",
+   "text": "O governo impõe regras para remessas ao exterior. Investidores tentam sair e a moeda local perde valor.",
+   "country": "zantara",
+   "weight": 0.5,
+   "cooldownDays": 196,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:zantara",
+     "value": 0.06,
+     "days": 42
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": -0.02,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.03,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "zantara_volta",
+     "chance": 0.5,
+     "afterMin": 30,
+     "afterMax": 50
+    }
+   ]
+  },
+  {
+   "id": "zantara_volta",
+   "title": "Zantara volta a atrair investidores",
+   "text": "Com as regras flexibilizadas, o capital retorna ao país. A moeda se estabiliza e as empresas retomam planos de expansão.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.growth:zantara",
+     "value": 0.02,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": 0.04,
+     "days": 14
+    },
+    {
+     "key": "fx:zantara",
+     "value": -0.04,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "metais_sobem",
+   "title": "Metais mais caros pesam sobre as fábricas",
+   "text": "Aço, cobre e alumínio encarecem a produção e as obras. Fábricas repassam parte do custo aos clientes.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:imports",
+     "value": 0.03,
+     "days": 42
+    },
+    {
+     "key": "sector:industria",
+     "value": -0.04,
+     "days": 28
+    },
+    {
+     "key": "sector:construcao",
+     "value": -0.03,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "metais_caem",
+   "title": "Metais mais baratos aliviam a indústria",
+   "text": "Com a oferta maior, as fábricas pagam menos pela matéria-prima. Os custos caem e os preços nas lojas acompanham devagar.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:metais",
+     "value": -0.05,
+     "days": 28
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.04,
+     "days": 28
+    },
+    {
+     "key": "group:imports",
+     "value": -0.02,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "furacao_kestrel",
+   "title": "Furacão atinge {country} e fecha aeroportos",
+   "text": "Ventos fortes destroem hotéis à beira-mar e cancelam voos por dias. O turismo da região para e os danos ainda são medidos.",
+   "country": "kestrel",
+   "weight": 0.6,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:turismo",
+     "value": -0.12,
+     "days": 42
+    },
+    {
+     "key": "c.growth:kestrel",
+     "value": -0.02,
+     "days": 42
+    },
+    {
+     "key": "sector:transporte",
+     "value": -0.04,
+     "days": 14
+    },
+    {
+     "key": "sentiment",
+     "value": -0.02,
+     "days": 10
+    }
+   ],
+   "chain": [
+    {
+     "id": "reconstrucao_costeira",
+     "chance": 0.7,
+     "afterMin": 10,
+     "afterMax": 25
+    }
+   ]
+  },
+  {
+   "id": "reconstrucao_costeira",
+   "title": "Obras de reconstrução animam a construção",
+   "text": "Hotéis, portos e estradas precisam ser refeitos. As encomendas de cimento e aço sobem, mas o material também fica mais caro.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:construcao",
+     "value": 0.08,
+     "days": 42
+    },
+    {
+     "key": "growth",
+     "value": 0.002,
+     "days": 42
+    },
+    {
+     "key": "inflation",
+     "value": 0.003,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "temporada_recorde",
+   "title": "Temporada recorde de turistas em {country}",
+   "text": "Praias e hotéis lotam com visitantes de todo o mundo. O dinheiro que entra segura a moeda local e anima o comércio de lazer.",
+   "country": "kestrel",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:turismo",
+     "value": 0.1,
+     "days": 28
+    },
+    {
+     "key": "sector:lazer",
+     "value": 0.05,
+     "days": 28
+    },
+    {
+     "key": "fx:kestrel",
+     "value": -0.03,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "chip_valdoria",
+   "title": "{country} inaugura fábrica de chips avançados",
+   "text": "A nova planta promete abastecer o mundo com processadores. Empresas de tecnologia comemoram e começam a contratar.",
+   "country": "valdoria",
+   "weight": 1,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:tech",
+     "value": 0.1,
+     "days": 42
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.03,
+     "days": 28
+    },
+    {
+     "key": "world.growth",
+     "value": 0.003,
+     "days": 56
+    }
+   ],
+   "chain": [
+    {
+     "id": "eletronicos_baratos",
+     "chance": 0.6,
+     "afterMin": 5,
+     "afterMax": 12
+    }
+   ]
+  },
+  {
+   "id": "eletronicos_baratos",
+   "title": "Eletrônicos ficam mais baratos nas lojas",
+   "text": "A produção em larga escala derruba os preços de celulares e computadores. O varejo vende mais e os importados perdem peso na inflação.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:imports",
+     "value": -0.04,
+     "days": 42
+    },
+    {
+     "key": "sector:varejo",
+     "value": 0.04,
+     "days": 28
+    },
+    {
+     "key": "inflation",
+     "value": -0.002,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "recall_montadora",
+   "title": "Montadora de {country} convoca carros para revisão",
+   "text": "Falha nos freios obriga a troca de peças em toda a linha. As concessionárias ficam sem veículos para vender.",
+   "country": "valdoria",
+   "weight": 0.8,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:industria",
+     "value": -0.06,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": -0.03,
+     "days": 14
+    },
+    {
+     "key": "sector:varejo",
+     "value": -0.02,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "pecas_faltam",
+     "chance": 0.5,
+     "afterMin": 4,
+     "afterMax": 10
+    }
+   ]
+  },
+  {
+   "id": "pecas_faltam",
+   "title": "Falta de peças trava fábricas de carros",
+   "text": "Sem componentes, as linhas de montagem param por semanas. Oficinas e revendas também sentem a escassez.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:industria",
+     "value": -0.04,
+     "days": 21
+    },
+    {
+     "key": "sector:transporte",
+     "value": -0.03,
+     "days": 21
+    },
+    {
+     "key": "group:imports",
+     "value": 0.02,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "eleicao_valdoria",
+   "title": "Eleição em {country} acalma os mercados",
+   "text": "O resultado sai sem surpresas e o novo governo promete manter as regras de comércio. Investidores respiram aliviados.",
+   "country": "valdoria",
+   "weight": 0.7,
+   "cooldownDays": 196,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": 0.04,
+     "days": 14
+    },
+    {
+     "key": "fx:valdoria",
+     "value": -0.03,
+     "days": 21
+    },
+    {
+     "key": "world.growth",
+     "value": 0.002,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "juros_valdoria",
+   "title": "{country} sobe os juros e puxa dinheiro para lá",
+   "text": "Com juros altos, capitais deixam outros mercados e vão para a moeda valdor. Aqui a moeda perde força e o crédito fica mais caro.",
+   "country": "valdoria",
+   "weight": 0.7,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.rate:valdoria",
+     "value": 0.015,
+     "days": 56
+    },
+    {
+     "key": "fx",
+     "value": 0.04,
+     "days": 28
+    },
+    {
+     "key": "fx:valdoria",
+     "value": -0.04,
+     "days": 28
+    },
+    {
+     "key": "rate",
+     "value": 0.004,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": -0.03,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "pressao_juros",
+     "chance": 0.5,
+     "afterMin": 2,
+     "afterMax": 6
+    }
+   ]
+  },
+  {
+   "id": "moda_aurelia",
+   "title": "Roupas de {country} viram febre entre os jovens",
+   "text": "Grifes da vizinha lotam as vitrines daqui e inspiram marcas locais. O comércio de roupas vende mais.",
+   "country": "aurelia",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": 0.06,
+     "days": 28
+    },
+    {
+     "key": "c.growth:aurelia",
+     "value": 0.01,
+     "days": 42
+    },
+    {
+     "key": "sector:turismo",
+     "value": 0.02,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "eleicao_zantara",
+   "title": "Eleição em {country} assusta investidores",
+   "text": "A disputa é apertada e o vencedor ainda é incerto. Quem tem dinheiro lá fora pensa duas vezes antes de manter aplicações.",
+   "country": "zantara",
+   "weight": 0.6,
+   "cooldownDays": 196,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "fx:zantara",
+     "value": 0.05,
+     "days": 28
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": -0.01,
+     "days": 42
+    }
+   ],
+   "chain": [
+    {
+     "id": "fuga_para_seguranca",
+     "chance": 0.4,
+     "afterMin": 2,
+     "afterMax": 6
+    }
+   ]
+  },
+  {
+   "id": "rebaixamento_nota",
+   "title": "Agência rebaixa a nota de crédito de {country}",
+   "text": "A dívida do país passa a ser vista como mais arriscada. Os juros para tomar empréstimo sobem e parte do capital sai.",
+   "country": "@any",
+   "weight": 0.5,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:{country}",
+     "value": 0.05,
+     "days": 35
+    },
+    {
+     "key": "c.growth:{country}",
+     "value": -0.01,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "pressao_juros",
+     "chance": 0.4,
+     "afterMin": 3,
+     "afterMax": 8
+    },
+    {
+     "id": "fuga_para_seguranca",
+     "chance": 0.3,
+     "afterMin": 2,
+     "afterMax": 5
+    }
+   ]
+  },
+  {
+   "id": "elevacao_nota",
+   "title": "Agência eleva a nota de crédito de {country}",
+   "text": "A confiança na dívida do país melhora e o custo de captação cai. Fundos de fora passam a olhar com interesse.",
+   "country": "@any",
+   "weight": 0.5,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:{country}",
+     "value": -0.04,
+     "days": 35
+    },
+    {
+     "key": "c.growth:{country}",
+     "value": 0.01,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": 0.04,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "investidores_estrangeiros",
+     "chance": 0.6,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "investidores_estrangeiros",
+   "title": "Dinheiro de fora chega às bolsas daqui",
+   "text": "Fundos estrangeiros compram ações e títulos da dívida. A moeda ganha força e os bancos lucram com as operações.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx",
+     "value": -0.03,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": 0.03,
+     "days": 14
+    },
+    {
+     "key": "sector:financas",
+     "value": 0.06,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "bolha_imobiliaria",
+   "title": "Preço dos imóveis dispara nas grandes cidades",
+   "text": "Compradores disputam apartamentos em todas as capitais. Construtoras anunciam novos prédios e o crédito para a casa própria cresce.",
+   "country": "",
+   "weight": 0.8,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:construcao",
+     "value": 0.1,
+     "days": 42
+    },
+    {
+     "key": "sector:financas",
+     "value": 0.03,
+     "days": 28
+    },
+    {
+     "key": "inflation",
+     "value": 0.003,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": 0.02,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "estouro_imobiliario",
+     "chance": 0.6,
+     "afterMin": 14,
+     "afterMax": 28
+    }
+   ]
+  },
+  {
+   "id": "estouro_imobiliario",
+   "title": "Mercado imobiliário desaba e obras param",
+   "text": "Sem comprador, imóveis ficam encalhados e prédios inacabados. Bancos que financiaram a festa veem os créditos encolher.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:construcao",
+     "value": -0.12,
+     "days": 56
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.06,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "growth",
+     "value": -0.005,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "ataque_hacker",
+   "title": "Ataque hacker paralisa bancos de {country}",
+   "text": "Contas ficam fora do ar por dias e dados de clientes vazam. Os bancos prometem reembolsar as perdas e reforçar a segurança.",
+   "country": "@any",
+   "weight": 0.6,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:financas",
+     "value": -0.08,
+     "days": 21
+    },
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "c.growth:{country}",
+     "value": -0.01,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "bancos_reforcam_seguranca",
+     "chance": 0.7,
+     "afterMin": 4,
+     "afterMax": 10
+    }
+   ]
+  },
+  {
+   "id": "bancos_reforcam_seguranca",
+   "title": "Bancos investem em segurança digital",
+   "text": "Empresas de tecnologia são contratadas para proteger sistemas. O gasto com software e equipes especializadas sobe.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:tech",
+     "value": 0.06,
+     "days": 28
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.02,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "credito_facil",
+   "title": "Bancos facilitam o crédito e o consumo dispara",
+   "text": "Parcelas longas e juros menores animam compras de casas, carros e eletrodomésticos. O comércio vende mais, mas as dívidas das famílias crescem.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [
+    {
+     "key": "rate",
+     "min": -1000000000.0,
+     "max": 0.09
+    }
+   ],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": 0.06,
+     "days": 42
+    },
+    {
+     "key": "sector:construcao",
+     "value": 0.05,
+     "days": 42
+    },
+    {
+     "key": "sector:financas",
+     "value": 0.04,
+     "days": 28
+    },
+    {
+     "key": "inflation",
+     "value": 0.004,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": 0.03,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "ressaca_credito",
+     "chance": 0.5,
+     "afterMin": 21,
+     "afterMax": 45
+    }
+   ]
+  },
+  {
+   "id": "ressaca_credito",
+   "title": "Ressaca do crédito: famílias apertam o cinto",
+   "text": "As dívidas pesam no orçamento e as compras param. Bancos endurecem a concessão de empréstimos.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": -0.07,
+     "days": 42
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.06,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    },
+    {
+     "key": "growth",
+     "value": -0.004,
+     "days": 42
+    }
+   ],
+   "chain": [
+    {
+     "id": "varejo_falencias",
+     "chance": 0.5,
+     "afterMin": 7,
+     "afterMax": 20
+    }
+   ]
+  },
+  {
+   "id": "varejo_falencias",
+   "title": "Lojas fecham as portas em série",
+   "text": "Com as vendas em queda, pequenos comerciantes não aguentam o aluguel e as dívidas. Centros de compras ficam com vagas vazias.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": -0.06,
+     "days": 28
+    },
+    {
+     "key": "growth",
+     "value": -0.004,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": -0.02,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "consumo_aquecido",
+   "title": "Consumo acelera e a economia ganha fôlego",
+   "text": "Salários e emprego em alta levam famílias a gastar mais. Restaurantes e lojas lotam nos fins de semana.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [
+    {
+     "key": "phase",
+     "min": -1000000000.0,
+     "max": 0
+    }
+   ],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": 0.07,
+     "days": 35
+    },
+    {
+     "key": "sector:lazer",
+     "value": 0.05,
+     "days": 28
+    },
+    {
+     "key": "growth",
+     "value": 0.004,
+     "days": 35
+    },
+    {
+     "key": "inflation",
+     "value": 0.003,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "pressao_juros",
+     "chance": 0.3,
+     "afterMin": 10,
+     "afterMax": 20
+    }
+   ]
+  },
+  {
+   "id": "escandalo_contabil",
+   "title": "Fraude nos balanços abala gigante do varejo",
+   "text": "Auditores descobrem números maquiados e a empresa suspende as ações. Investidores vendem papéis e a confiança no mercado cai.",
+   "country": "",
+   "weight": 0.7,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.06,
+     "days": 14
+    },
+    {
+     "key": "sector:varejo",
+     "value": -0.08,
+     "days": 28
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.04,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "auditoria_reforca",
+     "chance": 0.6,
+     "afterMin": 14,
+     "afterMax": 30
+    }
+   ]
+  },
+  {
+   "id": "auditoria_reforca",
+   "title": "Governo aperta as regras de auditoria das empresas",
+   "text": "Novas exigências de transparência entram em vigor. Analistas dizem que o mercado volta a confiar nos balanços.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": 0.03,
+     "days": 21
+    },
+    {
+     "key": "sector:financas",
+     "value": 0.02,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "porto_congestionado",
+   "title": "Navios se acumulam na fila do porto principal",
+   "text": "Falta de guindastes e de caminhões trava cargas por dias. Importadores pagam multas de atraso e os produtos chegam tarde.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:transporte",
+     "value": -0.08,
+     "days": 28
+    },
+    {
+     "key": "group:imports",
+     "value": 0.03,
+     "days": 28
+    },
+    {
+     "key": "sector:varejo",
+     "value": -0.03,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "prateleiras_vazias",
+     "chance": 0.5,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "prateleiras_vazias",
+   "title": "Prateleiras vazias preocupam o varejo",
+   "text": "Faltam produtos importados e alguns alimentos nas lojas. Onde ainda há mercadoria, os preços sobem.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:varejo",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "group:food",
+     "value": 0.03,
+     "days": 14
+    },
+    {
+     "key": "sentiment",
+     "value": -0.02,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "nova_rota_maritima",
+   "title": "Nova rota marítima encurta o caminho dos navios",
+   "text": "Um canal novo corta semanas de viagem. Os fretes caem e as empresas de logística ganham contratos.",
+   "country": "",
+   "weight": 0.8,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:transporte",
+     "value": 0.08,
+     "days": 42
+    },
+    {
+     "key": "group:imports",
+     "value": -0.03,
+     "days": 42
+    },
+    {
+     "key": "growth",
+     "value": 0.002,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "frete_dispara",
+   "title": "Frete sobe com a falta de navios",
+   "text": "Armadores cortam rotas e o transporte de cargas fica mais caro. O custo chega às mercadorias importadas.",
+   "country": "",
+   "weight": 0.8,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:transporte",
+     "value": -0.06,
+     "days": 28
+    },
+    {
+     "key": "group:imports",
+     "value": 0.04,
+     "days": 42
+    },
+    {
+     "key": "inflation",
+     "value": 0.003,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "importados_sobem",
+     "chance": 0.6,
+     "afterMin": 4,
+     "afterMax": 9
+    }
+   ]
+  },
+  {
+   "id": "praga_lavouras",
+   "title": "Praga ataca as lavouras de {country}",
+   "text": "Lagartas e fungos destroem parte dos grãos plantados. Produtores gastam mais com defensivos e a colheita encolhe.",
+   "country": "@export:graos",
+   "weight": 0.7,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:graos",
+     "value": 0.18,
+     "days": 42
+    },
+    {
+     "key": "sector:agro",
+     "value": -0.07,
+     "days": 28
+    },
+    {
+     "key": "group:food",
+     "value": 0.02,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "alimentos_sobem",
+     "chance": 0.6,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "onda_de_frio",
+   "title": "Onda de frio dispara o consumo de energia",
+   "text": "Aquecedores ligados nas casas empurram a demanda para cima. As usinas mais caras voltam a operar.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:energy",
+     "value": 0.08,
+     "days": 21
+    },
+    {
+     "key": "sector:energia",
+     "value": 0.06,
+     "days": 21
+    },
+    {
+     "key": "sector:varejo",
+     "value": 0.03,
+     "days": 14
+    },
+    {
+     "key": "growth",
+     "value": -0.002,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "racionamento",
+     "chance": 0.2,
+     "afterMin": 8,
+     "afterMax": 18
+    }
+   ]
+  },
+  {
+   "id": "remedio_novo",
+   "title": "Novo tratamento para doenças crônicas chega às farmácias",
+   "text": "Pesquisa de laboratórios locais abre um mercado bilionário. As ações do setor de saúde disparam.",
+   "country": "",
+   "weight": 0.5,
+   "cooldownDays": 224,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:saude",
+     "value": 0.12,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": 0.03,
+     "days": 14
+    },
+    {
+     "key": "growth",
+     "value": 0.002,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "plataformas_video",
+   "title": "Plataformas de vídeo batem recorde de assinantes",
+   "text": "Séries, jogos e shows ao vivo atraem gente de todas as idades. O setor de lazer contrata e lança produtos novos.",
+   "country": "",
+   "weight": 0.9,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:lazer",
+     "value": 0.12,
+     "days": 42
+    },
+    {
+     "key": "sector:tech",
+     "value": 0.03,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": 0.02,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "calote_empresa",
+   "title": "Grande empresa de {country} pede proteção contra credores",
+   "text": "Dívidas acumuladas levam a companhia a suspender pagamentos. Fornecedores e bancos avaliam quanto vão perder.",
+   "country": "@any",
+   "weight": 0.4,
+   "cooldownDays": 224,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:industria",
+     "value": -0.06,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": -0.06,
+     "days": 14
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.05,
+     "days": 28
+    },
+    {
+     "key": "growth",
+     "value": -0.003,
+     "days": 28
+    }
+   ],
+   "chain": []
   }
  ]
 }

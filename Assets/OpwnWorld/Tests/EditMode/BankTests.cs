@@ -163,7 +163,7 @@ namespace OpwnWorld.Tests
             double money = sim.PlayerMoney, upkeep = sim.bank.Upkeep(sim.bank.Owned(home.id));
             Assert.Greater(upkeep, 0);
             sim.bank.SeasonTick(sim.Today);
-            Assert.AreEqual(money - upkeep, sim.PlayerMoney, 0.01, "the building's fee and the tax are due every season");
+            Assert.AreEqual(money - upkeep, sim.PlayerMoney, 1.5, "the building's fee and the tax are due every season (each rounded to the unit on the day it is charged)");
         }
 
         [Test]

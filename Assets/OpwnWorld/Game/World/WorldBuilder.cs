@@ -3762,6 +3762,7 @@ namespace OpwnWorld.Game
             {
                 var place = buildContent != null && buildContent.places.TryGetValue(b.placeId ?? "", out var pd) ? pd.type : "";
                 FurnitureBuilder.PlaceType = place;
+                FurnitureBuilder.OrientAppliance(t,b,o);
                 FurnitureBuilder.Build(t, o.type, w, d, o.owner, accent, center.x, center.z);
             }
             else switch (o.type)

@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
         GameController game;
         ParticleSystem drops;
         AudioSource bed, shower, effects;
-        AudioClip step, tap;
+        AudioClip step, tap, knock, swish, pluck, chime;
         int mode;
         float rain, mist, wet, nextStep;
         bool muted;
@@ -26,6 +26,10 @@ namespace OpwnWorld.Game
             Active = this;
             muted = PlayerPrefs.GetInt(SoundKey, 1) == 0;
             effects = gameObject.AddComponent<AudioSource>();
+            knock = Synthesize("Impacto", .24f, 4);
+            swish = Synthesize("Atrito", .42f, 5);
+            pluck = Synthesize("Corda", .62f, 6);
+            chime = Synthesize("Louça", .28f, 7);
             step = Synthesize("Passo", .14f, 0);
             tap = Synthesize("Toque", .08f, 1);
             bed = Loop(Synthesize("Cidade", 6f, 2));
@@ -82,12 +86,42 @@ namespace OpwnWorld.Game
                     if (t > 1 && t < 1.64f && chirp < .16f)
                         sample += .058f * Mathf.Sin(chirp * (12400 + 20100 * chirp)) * Mathf.Sin(chirp * 19.635f);
                 }
+                else if (kind == 4) sample = (.72f*Mathf.Sin((760-850*t)*t) + .26f*noise)*Mathf.Exp(-24*t);
+                else if (kind == 5) sample = (mid*.54f + low*.32f)*Mathf.Sin(t*7.48f);
+                else if (kind == 6) sample = (.35f*Mathf.Sin(1382*t)+.18f*Mathf.Sin(2073*t)+.16f*Mathf.Sin(2764*t))*Mathf.Exp(-6*t);
+                else if (kind == 7) sample = (.24f*Mathf.Sin(8380*t)+.17f*Mathf.Sin(12350*t))*Mathf.Exp(-18*t);
                 else sample = noise * .22f + mid * .47f + low * .38f;
                 data[i] = sample * Mathf.Clamp01(Mathf.Min(t, seconds - t) * 500);
             }
             var clip = AudioClip.Create(name, data.Length, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        public float ActionSound(CharacterPose pose)
+        {
+            AudioClip clip;
+            float interval;
+            switch (pose)
+            {
+                case CharacterPose.Kick: clip = knock; interval = 2; break;
+                case CharacterPose.Bounce: clip = knock; interval = Mathf.PI*.5f; break;
+                case CharacterPose.Volley: clip = knock; interval = 1.55f; break;
+                case CharacterPose.Fix: clip = knock; interval = .785f; break;
+                case CharacterPose.Sweep: case CharacterPose.Wash: case CharacterPose.Tidy:
+                case CharacterPose.Read: case CharacterPose.Fold: case CharacterPose.Swim:
+                    clip = swish; interval = .84f; break;
+                case CharacterPose.Guitar: case CharacterPose.Dance: clip = pluck; interval = .47f; break;
+                case CharacterPose.Cook: case CharacterPose.Eat: case CharacterPose.Serve: case CharacterPose.Drink:
+                    clip = chime; interval = 1.57f; break;
+                case CharacterPose.WorkAtDesk: case CharacterPose.Write: case CharacterPose.Phone:
+                    clip = tap; interval = .19f; break;
+                case CharacterPose.Reach: clip = knock; interval = 1.18f; break;
+                case CharacterPose.Walk: case CharacterPose.Exercise: clip = step; interval = .48f; break;
+                default: return 10;
+            }
+            if (!muted) effects.PlayOneShot(clip, .22f);
+            return interval;
         }
 
         void MakeRain()
@@ -161,6 +195,7 @@ namespace OpwnWorld.Game
             Active = null;
             if (bed != null) Destroy(bed.clip);
             if (shower != null) Destroy(shower.clip);
+            Destroy(knock); Destroy(swish); Destroy(pluck); Destroy(chime);
             Destroy(step);
             Destroy(tap);
             RenderSettings.fog = false;

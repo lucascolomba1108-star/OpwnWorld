@@ -378,66 +378,50 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ actions
 
-        /// <summary>Plays a short "doing it" moment, then executes the action and jumps the simulated clock.</summary>
-        public void RunAction(InteractionOption option)
+        public void RunAction(InteractionOption option, InteractionTarget target = null, Action<ActionResult> done = null)
         {
-            if (Busy || option == null || option.execute == null) return;
-            StartCoroutine(ActionRoutine(option.progressVerb != "" ? option.progressVerb : option.label, option.execute, null));
+            if (Busy || option?.execute == null) return;
+            string verb = string.IsNullOrEmpty(option.progressVerb) ? option.label : option.progressVerb;
+            StartCoroutine(ActionRoutine(verb, option.execute, done, option.id, target));
         }
 
         public void RunAction(string verb, Func<ActionResult> execute, Action<ActionResult> done = null)
         {
             if (Busy || execute == null) return;
-            StartCoroutine(ActionRoutine(verb, execute, done));
+            StartCoroutine(ActionRoutine(verb, execute, done, "travel", null));
         }
 
-        static CharacterPose ActionPose(string verb)
-        {
-            if (string.IsNullOrEmpty(verb)) return CharacterPose.Stand;
-            if (verb.StartsWith("Dormindo") || verb.StartsWith("Cochilando")) return CharacterPose.Sleep;
-            if (verb.StartsWith("Comendo") || verb.StartsWith("Tomando café") || verb.StartsWith("Almoçando")
-                || verb.StartsWith("Jantando") || verb.StartsWith("Bebendo")) return CharacterPose.Eat;
-            if (verb.StartsWith("Lendo") || verb.StartsWith("Assistindo") || verb.StartsWith("Descansando")
-                || verb == "Em aula" || verb.StartsWith("Meditando") || verb.StartsWith("Aguardando")) return CharacterPose.Sit;
-            if (verb.StartsWith("Trabalhando") || verb.StartsWith("Estudando") || verb.StartsWith("Programando")
-                || verb == "Fazendo a prova" || verb.StartsWith("Escrevendo") || verb.StartsWith("Desenhando")) return CharacterPose.WorkAtDesk;
-            if (verb == "Em reunião" || verb == "Negociando" || verb == "Em entrevista" || verb.StartsWith("Conversando") || verb.StartsWith("Passando um tempo")) return CharacterPose.Talk;
-            return CharacterPose.Stand;
-        }
-
-        IEnumerator ActionRoutine(string verb, Func<ActionResult> execute, Action<ActionResult> done)
+        IEnumerator ActionRoutine(string verb, Func<ActionResult> execute, Action<ActionResult> done,
+            string id, InteractionTarget target)
         {
             if (Playback == 0) SetPlayback(1);
             Busy = true;
             Player.Stop();
             long before = Sim.Now;
-            var actor = Player.Model;
-            var outfit = actor.Outfit;
-            var pose = ActionPose(verb);
-            if (pose == CharacterPose.Sleep) actor.SetOutfit(OutfitKind.Sleepwear);
-            else if (verb == "Trabalhando") actor.SetOutfit(OutfitKind.Work);
-            else if (verb == "Assistindo aula" || verb == "Em aula") actor.SetOutfit(OutfitKind.SchoolUniform);
-            actor.SetPose(pose);
+            var scene = new ActivityScene(this,id,target);
             UI.ShowActionProgress(verb, before);
-            yield return new WaitForSecondsRealtime(0.85f / Mathf.Max(1, Playback));
             ActionResult result;
-            try { result = execute() ?? ActionResult.Ok(); }
-            catch (Exception e)
+            long after;
+            try
             {
-                Debug.LogException(e);
-                result = ActionResult.Fail("Algo deu errado.");
+                yield return scene.Play();
+                try { result = execute() ?? ActionResult.Ok(); }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    result = ActionResult.Fail("Algo deu errado.");
+                }
+                after = Sim.Now;
+                SyncPlacement();
+                yield return UI.PlayClockJump(before, after, result);
             }
-            long after = Sim.Now;
-            SyncPlacement();   // a bus ride ends in another district: swap it in while the action panel is still up
-            yield return UI.PlayClockJump(before, after, result);
-            if (actor != null)
+            finally
             {
-                actor.SetPose(CharacterPose.Stand);
-                actor.SetOutfit(outfit);
+                scene.End();
+                UI.HideActionProgress();
+                Busy = false;
+                Npcs.Engage(null);
             }
-            UI.HideActionProgress();
-            Busy = false;
-            Npcs.Engage(null);
             AfterTimeChanged(after - before > 5);
             done?.Invoke(result);
         }

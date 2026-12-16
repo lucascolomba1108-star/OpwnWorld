@@ -396,7 +396,7 @@ namespace UnityEngine
 
     public class Coroutine { }
     public class YieldInstruction { }
-    public class WaitForSeconds : YieldInstruction { public WaitForSeconds(float s) { } }
+    public class WaitForSeconds : YieldInstruction { public float seconds; public WaitForSeconds(float s) { seconds = s; } }
     public class WaitForEndOfFrame : YieldInstruction { }
     public class WaitForSecondsRealtime { public WaitForSecondsRealtime(float s) { } }
 

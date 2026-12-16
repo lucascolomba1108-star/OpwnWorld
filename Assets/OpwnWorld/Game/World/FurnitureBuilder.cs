@@ -151,6 +151,22 @@ namespace OpwnWorld.Game
             return name != null ? new Vector2(Table[name].w, Table[name].d) : Vector2.one;
         }
 
+        // Square appliances normally face -Z. Expose their front when a wall or another unit blocks it.
+        public static void OrientAppliance(Transform root, OpwnWorld.Sim.BuildingDef building, OpwnWorld.Sim.ObjectDef item)
+        {
+            if (item.w != 1 || item.d != 1 || (item.type != "fridge" && item.type != "stove")) return;
+            bool Free(int x,int z)
+            {
+                if (x < 1 || z < 1 || x >= building.w-1 || z >= building.d-1) return false;
+                foreach (var other in building.objects)
+                    if (x>=other.x && x<other.x+other.w && z>=other.z && z<other.z+other.d) return false;
+                return true;
+            }
+            if (Free(item.x,item.z-1)) return;
+            float yaw = Free(item.x-1,item.z) ? 90 : Free(item.x+1,item.z) ? -90 : 180;
+            root.localRotation = Quaternion.Euler(0,yaw,0);
+        }
+
         /// <summary>
         /// Builds the visuals of one object under <paramref name="root"/>, which sits on the floor at the centre of the
         /// object's cells (+Z north, +X east). <paramref name="w"/> x <paramref name="d"/> is the footprint in metres;

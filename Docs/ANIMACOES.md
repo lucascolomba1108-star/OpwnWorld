@@ -1,5 +1,8 @@
 # OpwnWorld — Lista para a camada visual: tudo o que está sem animação
 
+> Inventário anterior à integração visual de 0.8. Consulte [Movimentos](MOVIMENTOS.md) para a cobertura atual e os testes.
+
+
 Este documento é para quem cuida de gráficos, animação, interface e som. Ele lista **tudo** o que a simulação já faz
 e que hoje não é mostrado na tela, ou é mostrado só como texto. Foi gerado a partir do conteúdo e do código no
 commit em que entrou; as tabelas do fim trazem cada atividade e cada evento pelo id.

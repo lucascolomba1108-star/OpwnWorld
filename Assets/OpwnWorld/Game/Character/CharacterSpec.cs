@@ -4,10 +4,12 @@ using OpwnWorld.Sim;
 namespace OpwnWorld.Game
 {
     /// <summary>What a character is dressed for. The game can switch it with <see cref="CharacterModel.SetOutfit"/>.</summary>
-    public enum OutfitKind { Casual, SchoolUniform, Work, Scrubs, Sleepwear }
+    public enum OutfitKind { Casual, SchoolUniform, Work, Scrubs, Sleepwear, Sport, Trade, Kitchen }
 
     /// <summary>Whole-body poses available through <see cref="CharacterModel.SetPose"/>. Walking overrides them.</summary>
-    public enum CharacterPose { Stand, Sit, Sleep, Talk, Wave, Eat, WorkAtDesk, Celebrate, SadSlump }
+    public enum CharacterPose { Stand, Sit, Sleep, Talk, Wave, Eat, WorkAtDesk, Celebrate, SadSlump,
+        Read, Write, Phone, Cook, Sweep, Tidy, Wash, Fold, Carry, Fix, Play, Look, Drink, Guitar, Dance,
+        Kick, Bounce, Volley, Swim, Stretch, Exercise, Walk, Drive, Teach, Clinic, Reach, Serve }
 
     public enum AgeStage { Child, PreTeen, Teen, Adult, MiddleAged, Elder }
 
@@ -280,7 +282,7 @@ namespace OpwnWorld.Game
         /// <summary>True while the town on screen is under snow (set by the world builder): people dress for it.</summary>
         public static bool ColdWeather;
 
-        public static CharacterSpec Derive(Appearance look, Gender gender, int age, OutfitKind outfit, int lodLevel)
+        public static CharacterSpec Derive(Appearance look, Gender gender, int age, OutfitKind outfit, int lodLevel, int kit = -1)
         {
             var s = new CharacterSpec();
             s.lod = CharLod.For(lodLevel);
@@ -349,6 +351,31 @@ namespace OpwnWorld.Game
             int casual = s.Pick(10, 5);
             switch (outfit)
             {
+                case OutfitKind.Sport:
+                    s.top = TopKind.TShirt;
+                    s.bottom = BottomKind.Shorts;
+                    s.shoes = ShoeKind.Sneaker;
+                    if (kit >= 0)
+                    {
+                        top = Pal(CharacterModel.ShirtPalette, kit);
+                        bottom = Pal(CharacterModel.PantsPalette, kit / CharacterModel.ShirtPalette.Length);
+                    }
+                    break;
+                case OutfitKind.Trade:
+                    s.top = TopKind.Polo;
+                    s.bottom = BottomKind.Jeans;
+                    top = MaterialCache.Hex("#297A87");
+                    bottom = MaterialCache.Hex("#334A60");
+                    s.shoes = ShoeKind.Dress;
+                    break;
+                case OutfitKind.Kitchen:
+                    s.top = TopKind.Shirt;
+                    s.bottom = BottomKind.Trousers;
+                    s.longSleeves = true;
+                    top = MaterialCache.Hex("#FAF2E4");
+                    bottom = MaterialCache.Hex("#312F38");
+                    s.shoes = ShoeKind.Sneaker;
+                    break;
                 case OutfitKind.SchoolUniform:
                     if (s.stage <= AgeStage.Teen)
                     {
@@ -487,6 +514,7 @@ namespace OpwnWorld.Game
                     default: tp = 8; break;
                 }
                 if (s.outfit != OutfitKind.Casual && tp != 8) tp = 1;
+                if (s.outfit == OutfitKind.Sport) tp = 10;
                 if (s.outfit == OutfitKind.Casual && look.fabric > 0) tp = Mathf.Clamp(look.fabric, 1, 10);
                 Color topSecond = s.Pick(32, 2) == 0 ? Color.Lerp(top, Color.white, 0.78f) : MaterialCache.Shade(top, 0.58f);
                 s.topBand = CharPalette.Band(top, tp, topSecond);

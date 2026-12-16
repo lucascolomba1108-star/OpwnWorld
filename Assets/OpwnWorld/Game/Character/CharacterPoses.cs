@@ -254,6 +254,201 @@ namespace OpwnWorld.Game
 
                 default:
                     Idle(b, t, seed, out p);
+                    if (kind >= CharacterPose.Read) Activity(kind, b, t, seed, ref p);
+                    break;
+            }
+        }
+
+        // Joint targets in body space. Time is measured from the start of the current action.
+        static void Activity(CharacterPose kind, BodySpec b, float t, float seed, ref CharPoseData p)
+        {
+            float s = Mathf.Sin(t * 4), c = Mathf.Cos(t * 4), beat = Mathf.Sin(t * 8);
+            float reach = .5f - .5f * c;
+            p.head.x = 12;
+            p.armL = new Vector3(-27, 12, -6);
+            p.armR = new Vector3(-27, -12, 6);
+            p.foreL.x = p.foreR.x = -64;
+            switch (kind)
+            {
+                case CharacterPose.Walk:
+                    Walk(b, t * 6, 0, out p);
+                    break;
+                case CharacterPose.Read:
+                    p.armL.x = -40;
+                    p.head.x = 19;
+                    p.head.y = 8 * Mathf.Sin(t * 2);
+                    p.armR.y = -24 - 16 * s;
+                    p.foreR.x = -80 - 12 * c;
+                    break;
+                case CharacterPose.Write:
+                    p.spine.x = 8;
+                    p.head.x = 17;
+                    p.armR.y = -20 + 8 * s;
+                    p.foreR.x = -68 + 6 * Mathf.Sin(19 * t);
+                    break;
+                case CharacterPose.Phone:
+                    p.armR.x = -48;
+                    p.foreR.x = -91 + 4 * s;
+                    p.armL.y = 25 + 7 * s;
+                    p.foreL.x = -95 + 10 * beat;
+                    p.head.x = 18;
+                    break;
+                case CharacterPose.Reach:
+                    p.armR.x = -25 - 65 * reach;
+                    p.foreR.x = -50 + 47 * reach;
+                    p.spine.y = -14 * reach;
+                    p.spine.x = 12 * reach;
+                    break;
+                case CharacterPose.Cook:
+                    p.spine.x = 9;
+                    p.armR.x = -47 + 9 * s;
+                    p.armR.y = -16 + 14 * c;
+                    p.foreR.x = -43 + 10 * s;
+                    p.armL.x = -38;
+                    p.foreL.x = -37;
+                    break;
+                case CharacterPose.Serve:
+                    p.spine.x = 8 * reach;
+                    p.armL.x = p.armR.x = -30 - 35 * reach;
+                    p.foreL.x = p.foreR.x = -60 + 35 * reach;
+                    break;
+                case CharacterPose.Sweep:
+                    p.spine.y = 28 * s;
+                    p.spine.x = 10;
+                    p.hipsPos.x = .065f * s;
+                    p.armR.x = -32 + 19 * c;
+                    p.foreR.x = -38;
+                    p.armL.y = 32;
+                    p.foreL.x = -82 + 13 * s;
+                    break;
+                case CharacterPose.Tidy:
+                case CharacterPose.Play:
+                    float bend = kind == CharacterPose.Play ? 58 : 28;
+                    p.thighL.x = p.thighR.x = -bend * reach;
+                    p.shinL = p.shinR = 1.8f * bend * reach;
+                    p.spine.x = 12 + reach * 30;
+                    p.spine.y = 23 * s;
+                    p.foreR.x = -65 + 54 * reach;
+                    p.foreL.x = -44 + 32 * reach;
+                    break;
+                case CharacterPose.Wash:
+                    p.armL.x = -88 + 18 * s;
+                    p.armR.x = -88 - 18 * s;
+                    p.foreL.x = p.foreR.x = -118;
+                    p.head.z = 9 * c;
+                    break;
+                case CharacterPose.Fold:
+                    p.armL.y = 12 + 21 * s;
+                    p.armR.y = -12 - 21 * s;
+                    p.foreR.x = p.foreL.x = -62 + 19 * c;
+                    break;
+                case CharacterPose.Carry:
+                    p.head.x = 5;
+                    p.spine.y = 9 * s;
+                    p.foreR.x = p.foreL.x = -68 + 5 * c;
+                    break;
+                case CharacterPose.Fix:
+                    p.spine.x = 16;
+                    p.foreR.x = -56 + 34 * beat;
+                    p.armR.x = -38 + 14 * beat;
+                    break;
+                case CharacterPose.Clinic:
+                    p.head.y = 18 * s;
+                    p.armR.x = -58 + 12 * c;
+                    p.foreR.x = -44 + 28 * s;
+                    break;
+                case CharacterPose.Look:
+                    p.spine.y = 28 * Mathf.Sin(t * 2);
+                    p.head.y = p.spine.y;
+                    p.armR.x = -77;
+                    p.foreR.x = -113;
+                    p.head.x = -6;
+                    break;
+                case CharacterPose.Drink:
+                    p.armR.x = -35 - 29 * reach;
+                    p.foreR.x = -61 - 60 * reach;
+                    p.head.x = 6 - 15 * reach;
+                    break;
+                case CharacterPose.Guitar:
+                    p.armL.z = -37;
+                    p.foreL.x = -91 + 8 * s;
+                    p.armR.y = -32;
+                    p.foreR.x = -51 + 15 * Mathf.Sin(t * 15);
+                    p.head.x = 10 + 7 * beat;
+                    break;
+                case CharacterPose.Dance:
+                    p.hipsPos.x = .1f * s;
+                    p.hipsRot.y = 19 * c;
+                    p.spine.z = 10 * s;
+                    p.armL.z = -77 + 51 * s;
+                    p.armR.z = 77 + 51 * s;
+                    p.thighL.x = -30 * Mathf.Max(0,s);
+                    p.thighR.x = -30 * Mathf.Max(0,-s);
+                    p.shinL = -1.4f * p.thighL.x;
+                    p.shinR = -1.4f * p.thighR.x;
+                    break;
+                case CharacterPose.Kick:
+                    float swing = Mathf.Sin(3.141593f * t);
+                    p.thighR.x = -50 * swing;
+                    p.shinR = 42 * Mathf.Max(0, -swing);
+                    p.spine.y = -22 * swing;
+                    p.armL.z = -42;
+                    p.armR.z = 36;
+                    p.hipsPos.x = -.07f;
+                    break;
+                case CharacterPose.Volley:
+                    float hit = Mathf.Pow(Mathf.Abs(Mathf.Cos(t * Mathf.PI / 1.55f)), 8);
+                    p.armL.x = p.armR.x = -72 - 75 * hit;
+                    p.foreL.x = p.foreR.x = -20;
+                    p.head.x = -35;
+                    p.lift = .13f * hit;
+                    break;
+                case CharacterPose.Bounce:
+                    p.spine.x = 13;
+                    p.armR.z = 19;
+                    p.armR.y = 0;
+                    p.foreR.x = -36 + 22 * c;
+                    p.armR.x = -23 + 16 * c;
+                    p.hipsPos.x = .046f * s;
+                    break;
+                case CharacterPose.Swim:
+                    p.ground = 0;
+                    p.rootRot.x = 90;
+                    p.rootPos = new Vector3(0, .19f, -b.height * .5f);
+                    p.armL.x = t * 260;
+                    p.armR.x = p.armL.x + 180;
+                    p.foreL.x = p.foreR.x = -16;
+                    p.head.x = -48;
+                    p.thighL.x = 13 * beat;
+                    p.thighR.x = -13 * beat;
+                    break;
+                case CharacterPose.Stretch:
+                    p.spine.z = 33 * Mathf.Sin(2*t);
+                    p.armL.z = -148;
+                    p.armR.z = 148;
+                    p.foreL.x = p.foreR.x = -8;
+                    break;
+                case CharacterPose.Exercise:
+                    p.armL.z = -15 - 142 * reach;
+                    p.armR.z = -p.armL.z;
+                    p.foreL.x = p.foreR.x = -9;
+                    p.thighL.z = -23 * reach;
+                    p.thighR.z = 23 * reach;
+                    p.lift = .11f * Mathf.Abs(s);
+                    break;
+                case CharacterPose.Drive:
+                    Seat(b,t,seed,ref p);
+                    p.armL.x = -55 + 12 * s;
+                    p.armR.x = -55 - 12 * s;
+                    p.foreL.x = p.foreR.x = -38;
+                    p.head.y = 18 * s;
+                    break;
+                case CharacterPose.Teach:
+                    p.armR.x = -82 + 24 * s;
+                    p.armR.z = 29 + 16 * c;
+                    p.foreR.x = -29;
+                    p.spine.y = 24 * s;
+                    p.head.x = -5;
                     break;
             }
         }

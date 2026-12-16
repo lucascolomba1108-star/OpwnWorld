@@ -168,14 +168,14 @@ namespace OpwnWorld.Game
                 foreach (var o in options)
                     rows.Add(new SheetRow(o.label, o.detail, () =>
                     {
-                        if (o.children == null) Pick(o, title, subtitle, options, null);
-                        else ShowOptions(o.label, title, o.children() ?? new List<InteractionOption>(), () => ShowInteraction(target, options));
+                        if (o.children == null) Pick(o, title, subtitle, options, null, target);
+                        else ShowOptions(o.label, title, o.children() ?? new List<InteractionOption>(), () => ShowInteraction(target, options), target);
                     }, o.enabled));
                 rows.Insert(0, new SheetRow("Montar sequência", "Escolha até 6 atividades aqui", () =>
                     Plan(target, new List<InteractionOption>(), () => ShowInteraction(target, options)), true, IconId.Agenda));
                 sheet.Show(title, subtitle, rows);
             }
-            else ShowOptions(title, subtitle, options, null);
+            else ShowOptions(title, subtitle, options, null, target);
         }
 
         List<InteractionOption> Activities(InteractionTarget target)
@@ -225,7 +225,7 @@ namespace OpwnWorld.Game
             if (next == null || !next.enabled || next.execute == null)
             { Toast("Atividade indisponível agora: " + plan[0].label); return; }
             plan.RemoveAt(0);
-            game.RunAction(string.IsNullOrEmpty(next.progressVerb) ? next.label : next.progressVerb, next.execute, result =>
+            game.RunAction(next, target, result =>
             {
                 if (result.success) RunNext(target, plan, district, place);
                 else plan.Clear();
@@ -233,24 +233,26 @@ namespace OpwnWorld.Game
             if (plan.Count > 0) action.AllowCancel(plan.Count, plan.Clear);
         }
 
-        void ShowOptions(string title, string subtitle, List<InteractionOption> options, Action back)
+        void ShowOptions(string title, string subtitle, List<InteractionOption> options, Action back, InteractionTarget source)
         {
             var rows = new List<SheetRow>();
             foreach (var o in options)
             {
                 var option = o;
-                rows.Add(new SheetRow(o.label, o.detail, () => Pick(option, title, subtitle, options, back), o.enabled));
+                rows.Add(new SheetRow(o.label, o.detail, () => Pick(option, title, subtitle, options, back, source), o.enabled));
             }
             if (rows.Count == 0) rows.Add(new SheetRow("Nada para fazer aqui agora", "", null, false));
             sheet.Show(title, subtitle, rows, back);
         }
 
-        void Pick(InteractionOption option, string title, string subtitle, List<InteractionOption> siblings, Action back)
+        void Pick(InteractionOption option, string title, string subtitle, List<InteractionOption> siblings, Action back, InteractionTarget source)
         {
             if (option.children != null)
             {
+                var childSource = option.id.StartsWith("npc:")
+                    ? InteractionTarget.Npc(option.id.Substring(4), source?.placeId ?? "") : source;
                 var kids = option.children() ?? new List<InteractionOption>();
-                ShowOptions(option.label, title, kids, () => ShowOptions(title, subtitle, siblings, back));
+                ShowOptions(option.label, title, kids, () => ShowOptions(title, subtitle, siblings, back, source), childSource);
                 return;
             }
             if (option.execute == null && option.page == null) return;
@@ -268,7 +270,7 @@ namespace OpwnWorld.Game
             }
             // A conversation opens its own overlay; when it cannot (nothing to say, far away) the option runs as a quick action.
             if (option.dialogueNpcId != "" && dialogue.Open(option.dialogueNpcId)) return;
-            game.RunAction(option);
+            game.RunAction(option, source);
         }
 
         public void HideInteraction() => sheet.Hide();

@@ -13,8 +13,8 @@
   const entry = pack?.[sceneName];
   if (pack) {
     q.set('view','wide');
-    const presets = {studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
-    const [zoom,yaw,pitch] = presets[sceneName] || [9,45,50];
+    const presets = {Kitchen0:[2.8,-38,38], studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
+    const [zoom,yaw,pitch] = presets[sceneName] || (entry.data.frames ? [entry.data.zoom,0,14] : [9,45,50]);
     for (const [k,v] of Object.entries({zoom,yaw,pitch})) q.set(k,v);
   }
   const base = (q.get('base') || 'scene') + '/';
@@ -114,6 +114,7 @@
   });
 
   // ------------------------------------------------------------------ geometria
+  const geometries = [], actors = [];
   let triangles = 0;
   for (const b of data.batches) {
     const g = new THREE.BufferGeometry();
@@ -127,6 +128,8 @@
     mesh.frustumCulled = false;
     if (mat.transparent) mesh.renderOrder = 10;
     U.add(mesh);
+    actors.push(mesh);
+    geometries.push(g);
     triangles += b.triangles;
   }
 
@@ -188,7 +191,7 @@
   const fwd = [Math.sin(rad(state.yaw)) * Math.cos(rad(state.pitch)), -Math.sin(rad(state.pitch)), Math.cos(rad(state.yaw)) * Math.cos(rad(state.pitch))];
   function placeCamera() {
     const el = renderer.domElement, aspect = el.clientWidth / Math.max(1, el.clientHeight);
-    const size = state.zoom;
+    const size = state.zoom * (data.frames ? Math.max(1,1.1/aspect) : 1);
     camera.top = size; camera.bottom = -size; camera.left = -size * aspect; camera.right = size * aspect;
     const f = new THREE.Vector3(state.fx, state.fy, -state.fz);
     const dist = state.view === 'wide' ? 160 : 30;   // CameraDistance = 30
@@ -241,7 +244,8 @@
   if (pack) {
     note.hidden = true;
     const nav = document.createElement('nav');
-    const labels = {studio:'Estúdio',elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
+    const labels = {Kitchen0:'Cozinha',Kick0:'Futebol e basquete',Dance0:'Dança e treino',Sweep0:'Limpeza e reparos',
+      Read0:'Livro e celular',Cook0:'Preparo e prato',Guitar0:'Música e vôlei',Teach0:'Aula e escrita',Talk0:'Conversa e aceno',studio:'Estúdio',elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Cenário');
     for (const name of Object.keys(pack)) select.add(new Option(labels[name] || name,name));
@@ -257,7 +261,53 @@
     }
     control('−', () => state.zoom = Math.min(24,state.zoom*1.3));
     control('+', () => state.zoom = Math.max(.45,state.zoom/1.3));
-    control('Voltar', () => Object.assign(state,initial));
+    if (data.frames) {
+      let paused = false, frame = 0, last = 0;
+      control('Pausa', () => {
+        paused = !paused;
+        nav.lastChild.textContent = paused ? 'Play' : 'Pausa';
+      });
+      // Buffers are reused while a batch keeps its topology. Face changes can alter the vertex count.
+      function animate(now) {
+        requestAnimationFrame(animate);
+        if (paused || now-last < 1000/15) return;
+        last = now;
+        renderFrame(frame);
+        frame = (frame+1)%data.frames.length;
+      }
+      function renderFrame(frame) {
+        for (let i=0;i<geometries.length;i++) {
+          const batch = data.frames[frame][i];
+          actors[i].visible = !!batch;
+          if (!batch) continue;
+          const [pos,nrm,uv,idx] = batch;
+          const g = geometries[i];
+          if (g.attributes.position.array.length !== pos[1] || g.index.array.length !== idx[1]) {
+            g.dispose();
+            g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos[1]),3));
+            g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nrm[1]),3));
+            g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(uv[1]),2));
+            g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx[1]),1));
+          }
+          const positions = new Int16Array(bin,...pos), normals = new Int8Array(bin,...nrm);
+          const a = g.attributes;
+          for (let j=0;j<pos[1];j++) {
+            a.position.array[j] = positions[j]/1000 + data.focus[j%3];
+            a.normal.array[j] = normals[j]/127;
+          }
+          a.uv.array.set(new Float32Array(bin,...uv));
+          g.index.array.set(new Uint32Array(bin,...idx));
+          a.position.needsUpdate = a.normal.needsUpdate = a.uv.needsUpdate = g.index.needsUpdate = true;
+        }
+        draw();
+      }
+      if (q.has('capture')) {
+        window.renderFrame = renderFrame;
+        window.frameCount = data.frames.length;
+        nav.style.display = 'none';
+        renderFrame(0);
+      } else requestAnimationFrame(animate);
+    } else control('Voltar', () => Object.assign(state,initial));
     document.body.append(nav);
   }
   resize();

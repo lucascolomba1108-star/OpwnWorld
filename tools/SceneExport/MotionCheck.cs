@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using OpwnWorld.Game;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+namespace OpwnWorld.SceneExport
+{
+    static class MotionCheck
+    {
+        public static int Run(ContentDatabase content, Exporter exporter)
+        {
+            foreach (var id in content.activities.Keys)
+                if (!ActionCatalog.Activities.ContainsKey(id)) throw new Exception("Missing activity " + id);
+            foreach (var id in content.professions.Keys)
+                if (!ActionCatalog.Jobs.ContainsKey(id)) throw new Exception("Missing profession " + id);
+            Console.WriteLine($"Mapped {content.activities.Count} activities, {content.professions.Count} jobs");
+            foreach (var kind in (CharacterPose[])Enum.GetValues(typeof(CharacterPose)))
+            {
+                Shim.Reset();
+                var actor = CharacterModel.Create(null, new Appearance(), Gender.Female, 23);
+                actor.SetPose(kind);
+                var joints = actor.GetComponentsInChildren<Transform>();
+                var reference = new Quaternion[joints.Length];
+                var scales = new Vector3[joints.Length];
+                int motion = 0;
+                for (int i=0; i<60; i++)
+                {
+                    Shim.Tick(1f/30);
+                    for (int n=0; n<joints.Length; n++)
+                    {
+                        var q = joints[n].localRotation;
+                        if (!float.IsFinite(q.x+q.y+q.z+q.w)) throw new Exception("Invalid rotation "+kind);
+                        if (i == 15)
+                        {
+                            reference[n]=q;
+                            scales[n]=joints[n].localScale;
+                        }
+                        if (i>15 && (reference[n]!=q || (scales[n]-joints[n].localScale).sqrMagnitude > 1e-8f))
+                            motion++;
+                    }
+                    CharPoses.Pose(kind,BodySpec.For(AgeStage.Child,Gender.Male,1),i/30f,0,out var p);
+                    if (!float.IsFinite(p.armR.x+p.head.y+p.thighL.z+p.rootPos.z)) throw new Exception(kind.ToString());
+                }
+                if (motion==0) throw new Exception("No movement after blend "+kind);
+                actor.SetPose(CharacterPose.Stand);
+                Shim.Tick(.1f);
+                foreach (var child in actor.GetComponentsInChildren<Transform>())
+                    if (child.gameObject.name.StartsWith("Prop_")) throw new Exception("Leaked prop " + kind);
+                Console.WriteLine(kind + " sampled, joint variation " + motion);
+            }
+            if (Environment.GetEnvironmentVariable("FRAMES") != "1") return 0;
+            string[] shots = { "Kick Bounce", "Dance Exercise", "Sweep Fix", "Read Phone", "Cook Serve", "Guitar Volley", "Teach Write", "Talk Wave" };
+            foreach (var shot in shots)
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null,"Stage",Vector3.zero).transform;
+                Prims.Cube(root,"Ground",new Vector3(0,-.05f,0),new Vector3(20,.1f,20),MaterialCache.Hex("#DFE5DB"));
+                var poses = shot.Split(' ');
+                for (int i=0;i<2;i++)
+                {
+                    var actor = CharacterModel.Create(root,new Appearance { skin=i+1,hairStyle=i==0?11:8, shirt=i==0?0:4, pants=i, bag=1,topStyle=1,bottomStyle=2 },
+                        i==0 ? Gender.Female : Gender.Male,25);
+                    actor.SetDetail(1);
+                    actor.transform.localPosition = new Vector3(i==0?-.84f:.84f,0,0);
+                    actor.Face(new Vector3(i==0?.48f:-.48f,0,-1));
+                    var kind = Enum.Parse<CharacterPose>(poses[i]);
+                    if (ActionCatalog.Uniform(kind) == OutfitKind.Sport) actor.SetOutfit(OutfitKind.Sport,i*5);
+                    actor.SetPose(kind);
+                }
+                for (int i=0;i<15;i++) Shim.Tick(1f/30);
+                for (int i=0;i<45;i++)
+                {
+                    exporter.Export(poses[0]+i,new[]{root.gameObject},new Dictionary<string,object>{
+                        ["focus"]=new[]{0f,poses[1]=="Volley"?1.42f:1f,0f}, ["zoom"]=poses[1]=="Volley"?2f:1.53f });
+                    Shim.Tick(1f/30); Shim.Tick(1f/30);
+                }
+                Console.WriteLine("Captured " + shot);
+            }
+            return 0;
+        }
+    }
+}

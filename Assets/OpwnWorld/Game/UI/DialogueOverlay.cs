@@ -63,6 +63,8 @@ namespace OpwnWorld.Game
 
             game.Player.Stop();
             game.Npcs.Engage(npcId);
+            game.Rig.ActionFocus = game.Player.Model.transform;
+            game.Rig.Partner = game.Npcs.AvatarOf(npcId);
             MenuMotion.Show(root);
             root.SetAsLastSibling();
             Render(view);
@@ -118,13 +120,18 @@ namespace OpwnWorld.Game
         void Close()
         {
             Hide();
-            game.Npcs.Engage(null);
             game.AfterTimeChanged(true);
         }
 
         /// <summary>Takes the overlay off the screen; a conversation still waiting for an answer is ended politely.</summary>
         public void Hide()
         {
+            if (IsOpen)
+            {
+                game.Rig.ActionFocus = null;
+                game.Rig.Partner = null;
+                game.Npcs.Engage(null);
+            }
             var sim = game.Sim;
             if (sim != null && sim.dialogue.Active)
             {

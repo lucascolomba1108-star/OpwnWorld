@@ -24,5 +24,7 @@
     <Compile Include="../../Assets/OpwnWorld/Simulation/**/*.cs" LinkBase="Simulation" />
     <Compile Include="../../Assets/OpwnWorld/Game/World/**/*.cs" LinkBase="Game/World" />
     <Compile Include="../../Assets/OpwnWorld/Game/Character/**/*.cs" LinkBase="Game/Character" />
+    <Compile Include="../../Assets/OpwnWorld/Game/Navigation/PathMover.cs" />
+    <Compile Include="../../Assets/OpwnWorld/Game/Core/ActivityScene.cs" />
   </ItemGroup>
 </Project>

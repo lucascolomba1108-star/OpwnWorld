@@ -224,6 +224,50 @@ namespace OpwnWorld.Game
                     if (instant) a.mover.Teleport(spot.x, spot.z);
                     else if (!a.mover.MoveTo(map, spot.x, spot.z)) a.mover.Teleport(spot.x, spot.z);
                 }
+                if (a.mover.IsMoving || !a.go.activeSelf || a.model.Pose == CharacterPose.Wave) return;
+                var pose = CharacterPose.Stand;
+                var outfit = OutfitKind.Casual;
+                if (stationary && !night)
+                {
+                    if (place == "school_public" && a.age < 18)
+                    {
+                        pose = CharacterPose.Write;
+                        outfit = OutfitKind.SchoolUniform;
+                    }
+                    else if (IsStationed(c,place))
+                    {
+                        pose = ActionCatalog.Resolve("work",c.job?.professionId);
+                        outfit = ActionCatalog.Uniform(pose);
+                        if (pose == CharacterPose.Walk) pose = CharacterPose.Look;
+                    }
+                }
+                else if (night && c.homePlaceId == place) pose = CharacterPose.SadSlump;
+                else if (sim.content.places.TryGetValue(place,out var placeDef))
+                {
+                    int choice = (int)((Rng.StableHash(c.id) + slot) & 3);
+                    switch (placeDef.type)
+                    {
+                        case "restaurant": case "cafe": case "bar": pose = choice == 0 ? CharacterPose.Drink : CharacterPose.Eat; break;
+                        case "library": case "school": pose = CharacterPose.Read; break;
+                        case "gym": pose = choice == 0 ? CharacterPose.Stretch : CharacterPose.Exercise; break;
+                        case "park": case "plaza": pose = a.age < 13 ? CharacterPose.Play : choice == 0 ? CharacterPose.Stretch : CharacterPose.Look; break;
+                        case "home": pose = choice == 0 ? CharacterPose.Tidy : choice == 1 ? CharacterPose.Read : CharacterPose.Phone; break;
+                        default: pose = choice == 0 ? CharacterPose.Phone : choice == 1 ? CharacterPose.Look : CharacterPose.Stand; break;
+                    }
+                }
+                if (a.model.Pose != pose && stationary)
+                {
+                    var pos = a.go.transform.position;
+                    foreach (var obj in map.ObjectsIn(place))
+                        if (Mathf.Abs(obj.standX-pos.x)+Mathf.Abs(obj.standZ-pos.z)<.6f)
+                        {
+                            a.model.Face(new Vector3(obj.CenterX-pos.x,0,obj.CenterZ-pos.z));
+                            break;
+                        }
+                }
+                if (ActionCatalog.Uniform(pose) == OutfitKind.Sport) outfit = OutfitKind.Sport;
+                a.model.SetOutfit(outfit);
+                a.model.SetPose(pose);
             }
         }
 

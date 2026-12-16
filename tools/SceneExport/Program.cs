@@ -37,6 +37,8 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if (Environment.GetEnvironmentVariable("STAGING") == "1") return StageCheck.Run(sim, exporter);
+            if (Environment.GetEnvironmentVariable("MOTION") == "1") return MotionCheck.Run(content, exporter);
             var index = new List<object>();
 
             var layouts = Layouts(content);

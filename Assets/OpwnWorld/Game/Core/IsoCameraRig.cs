@@ -161,11 +161,23 @@ namespace OpwnWorld.Game
             PlaceCamera();
         }
 
-        float TargetSize() => indoor ? roomSize : zoom;
+        public Transform ActionFocus, Partner;
+        public float? ActionYaw;
+        float TargetSize()
+        {
+            if (ActionFocus == null) return indoor ? roomSize : zoom;
+            float separation = Partner == null ? 0 : Vector3.Distance(Partner.position,ActionFocus.position);
+            return Mathf.Max(2.45f, (1.32f + .5f*separation)/Mathf.Max(.35f,cam.aspect));
+        }
 
         Vector3 DesiredFocus()
         {
             Vector3 p = target != null ? target.position : focus;
+            if (ActionFocus != null)
+            {
+                p = ActionFocus.position;
+                if (Partner != null) p = (p + Partner.position)*.5f;
+            }
             p.y += target != null ? 0.55f : 0f;
             if (verticalBias != 0f)
             {
@@ -186,7 +198,7 @@ namespace OpwnWorld.Game
             if (cam == null) return;
             if (!snapped && target != null) { Snap(); return; }
             float dt = Time.unscaledDeltaTime;
-            currentYaw = Mathf.SmoothDampAngle(currentYaw, desiredYaw, ref angularSpeed, .115f, Mathf.Infinity, dt);
+            currentYaw = Mathf.SmoothDampAngle(currentYaw, ActionYaw ?? desiredYaw, ref angularSpeed, ActionYaw.HasValue ? .34f : .115f, Mathf.Infinity, dt);
             focus = Vector3.SmoothDamp(focus, DesiredFocus(), ref focusVelocity, followSmoothTime, Mathf.Infinity, dt);
             currentSize = Mathf.SmoothDamp(currentSize, TargetSize(), ref sizeVelocity, zoomSmoothTime, Mathf.Infinity, dt);
             PlaceCamera();

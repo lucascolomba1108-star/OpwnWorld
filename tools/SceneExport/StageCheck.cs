@@ -1,0 +1,138 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using OpwnWorld.Game;
+using OpwnWorld.Sim;
+using UnityEngine;
+
+// Test doubles only for the controller, UI-facing hooks and audio. The scene coroutine,
+// map, path follower, props, skinned model and furniture use the game sources.
+namespace OpwnWorld.Game
+{
+    internal class GameController
+    {
+        public Simulation Sim;
+        public StagePlayer Player;
+        public StageController Rig = new StageController(), Npcs = new StageController();
+    }
+
+    internal class StageController
+    {
+        public Transform ActionFocus, Partner;
+        public float? ActionYaw;
+        public Transform AvatarOf(string id) => null;
+        public void Engage(string id) { }
+    }
+
+    internal class StagePlayer
+    {
+        public PathMover mover;
+        public WorldMap map;
+        public Transform transform => mover.transform;
+        public bool IsMoving => mover.IsMoving;
+        public CharacterModel Model => mover.model;
+        public string CurrentPlaceId => "home_player";
+        public void Stop() => mover.Stop();
+        public bool MoveTo(float x,float z) => mover.MoveTo(map,x,z);
+    }
+
+    internal class Atmosphere
+    {
+        public static Atmosphere Active => null;
+        public float ActionSound(CharacterPose pose) => 1;
+    }
+}
+
+namespace OpwnWorld.SceneExport
+{
+    static class StageCheck
+    {
+        const float dt = 1f/30;
+        static void Drive(IEnumerator routine,Action tick)
+        {
+            while (routine.MoveNext())
+            {
+                if (routine.Current is IEnumerator nested) Drive(nested,tick);
+                else
+                {
+                    float duration = routine.Current is WaitForSeconds wait ? wait.seconds : dt;
+                    for (float t=0;t<duration;t+=dt) { Shim.Tick(dt); tick(); }
+                }
+            }
+        }
+
+        public static int Run(Simulation sim,Exporter exporter)
+        {
+            Shim.Reset();
+            var game = new GameController { Sim = sim };
+            var home = sim.world.ObjectsIn("home_player");
+            var table = home.First(o=>o.type=="table");
+            var mover = new GameObject("Player").AddComponent<PathMover>();
+            game.Player = new StagePlayer { mover=mover,map=sim.world };
+            var actor = CharacterModel.Create(mover.transform, new Appearance { shirt=0,hairStyle=11,skin=2,bag=1 },Gender.Female,26);
+            actor.SetDetail(1);
+            mover.model = actor;
+            mover.Teleport(table.standX,table.standZ);
+            bool capture = Environment.GetEnvironmentVariable("FRAMES") == "1";
+            if (capture)
+            {
+                FurnitureBuilder.PlaceType = "home";
+                var room = new GameObject("Kitchen").transform;
+                Prims.Cube(room,"Floor",new Vector3(table.CenterX,-.05f,table.CenterZ),new Vector3(20,.1f,20),MaterialCache.Hex("#D7C6AB"));
+                foreach (var obj in home.Where(o=>o.x<=table.x+1 && o.z<=table.z+1))
+                {
+                    var item = Prims.Empty(room,obj.type,new Vector3(obj.CenterX,.045f,obj.CenterZ));
+                    var building = sim.world.Building(obj.placeId);
+                    var def = building.objects.First(x=>x.x+building.x==obj.x && x.z+building.z==obj.z);
+                    FurnitureBuilder.OrientAppliance(item.transform,building,def);
+                    FurnitureBuilder.Build(item.transform,obj.type,obj.w,obj.d,obj.owner,MaterialCache.Hex("#4EA594"),obj.CenterX,obj.CenterZ);
+                }
+            }
+            int count = 0;
+            foreach (var id in new[]{"cook"}.Concat(sim.content.activities.Keys.Where(k=>k!="cook")))
+            {
+                var scene = new ActivityScene(game,"act:"+id,InteractionTarget.Place("home_player"));
+                int frame = 0;
+                var observed = new HashSet<CharacterPose>();
+                var sets = new HashSet<string>();
+                Drive(scene.Play(),()=>{
+                    if (++frame>2000) throw new Exception("Timeout "+id);
+                    observed.Add(actor.Pose);
+                    if (id != "cook") return;
+                    foreach (var go in Shim.Roots.Where(r=>r.name=="Kitchen action"))
+                        foreach (var tr in go.GetComponentsInChildren<Transform>()) sets.Add(tr.gameObject.name);
+                    if (capture && frame%2==0)
+                        exporter.Export("Kitchen"+(frame/2-1),Shim.Roots.ToArray(),new Dictionary<string,object>{
+                            ["focus"]=new[]{table.CenterX-.94f,.75f,table.CenterZ}, ["zoom"]=2.73f });
+                });
+                if (id=="cook")
+                {
+                    Console.WriteLine("Kitchen: "+string.Join(", ",observed)+" | "+string.Join(", ",sets)+" | "+frame/2+" frames");
+                    if (!sets.Contains("Hinge") || !sets.Contains("Pan") || !sets.Contains("Plate")) throw new Exception("Kitchen route incomplete");
+                }
+                if (!observed.Contains(ActionCatalog.Resolve("act:"+id,null))) throw new Exception("Missing pose "+id);
+                scene.End();
+                Shim.Tick(dt);
+                if (actor.Pose!=CharacterPose.Stand || actor.transform.localPosition.sqrMagnitude>.001f ||
+                    game.Rig.ActionFocus!=null || mover.IsMoving || Shim.Roots.Any(x=>x.name=="Kitchen action"))
+                    throw new Exception("Incomplete cleanup "+id);
+                count++;
+            }
+            Console.WriteLine("Staged and cleared "+count+" actions");
+            foreach (var job in sim.content.professions.Keys)
+            {
+                sim.Player.job = new JobState { professionId=job };
+                var scene = new ActivityScene(game,"work",InteractionTarget.Place("home_player"));
+                bool seen = false;
+                Drive(scene.Play(),()=>seen |= actor.Pose==ActionCatalog.Jobs[job]);
+                scene.End();
+                Shim.Tick(dt);
+                if (!seen || actor.Pose!=CharacterPose.Stand || actor.Outfit!=OutfitKind.Casual)
+                    throw new Exception("Job "+job);
+            }
+            Console.WriteLine("Staged and cleared "+sim.content.professions.Count+" professions");
+            return 0;
+        }
+    }
+}

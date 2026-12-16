@@ -73,6 +73,7 @@ namespace OpwnWorld.Game
         CharacterSpec spec;
         OutfitKind outfit = OutfitKind.Casual;
         CharacterPose pose = CharacterPose.Stand;
+        ActivityProps props;
         int detail;
         float bodyScale = 1f, ageStoop;
         int moodLevel = 2;
@@ -99,8 +100,10 @@ namespace OpwnWorld.Game
         /// <summary>World height of the top of the head (useful to place labels).</summary>
         public float Height => spec != null ? (spec.body.height + 0.04f) * bodyScale : 1.8f;
         public Transform Visual => visual;
+        int kitIndex = -1;
         public OutfitKind Outfit => outfit;
         public CharacterPose Pose => pose;
+        public bool Seated { get; set; }
         public int Detail => detail;
 
         public static CharacterModel Create(Transform parent, Appearance look, Gender gender, int ageYears)
@@ -236,7 +239,7 @@ namespace OpwnWorld.Game
         void Rebuild()
         {
             if (!built) return;
-            spec = CharacterSpec.Derive(look, gender, age, outfit, detail);
+            spec = CharacterSpec.Derive(look, gender, age, outfit, detail, kitIndex);
             dressedForCold = CharacterSpec.ColdWeather;
             var b = spec.body;
             HoldBody();
@@ -289,9 +292,10 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Dresses the character for a context (casual, school uniform, work, scrubs, sleepwear).</summary>
-        public void SetOutfit(OutfitKind kind)
+        public void SetOutfit(OutfitKind kind, int kit = -1)
         {
-            if (kind == outfit) return;
+            if (kind == outfit && kit == kitIndex) return;
+            kitIndex = kit;
             outfit = kind;
             Rebuild();
         }
@@ -313,6 +317,8 @@ namespace OpwnWorld.Game
             poseFade = 0f;
             poseTime = 0f;
             pose = newPose;
+            props?.Release();
+            props = ActivityProps.Create(pose, spec.body, visual, foreL, foreR);
             bool carry = pose == CharacterPose.Stand || pose == CharacterPose.Talk || pose == CharacterPose.Wave || pose == CharacterPose.SadSlump;
             if (carry != carrying)
             {
@@ -327,7 +333,7 @@ namespace OpwnWorld.Game
         {
             if (isMoving && !moving)
             {
-                if (pose != CharacterPose.Stand) SetPose(CharacterPose.Stand);
+                if (pose != CharacterPose.Stand && pose != CharacterPose.Carry && pose != CharacterPose.Serve) SetPose(CharacterPose.Stand);
                 idleFaceLock = false; idleTurn = false;
             }
             if (!isMoving && moving) idleFaceDelay = 0.6f + Random01() * 1.4f;
@@ -445,12 +451,30 @@ namespace OpwnWorld.Game
 
             CharPoseData target;
             CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : poseTime, seed, out target);
+            // Keep the upper-body action when no actual chair is available.
+            if (!Seated && (pose == CharacterPose.Eat || pose == CharacterPose.WorkAtDesk || pose == CharacterPose.Sit))
+            {
+                target.ground = 1;
+                target.hipsPos = target.thighL = target.thighR = target.footL = target.footR = Vector3.zero;
+                target.shinL = target.shinR = 0;
+                if (pose == CharacterPose.Sit)
+                {
+                    target.armL.x = target.armR.x = -15;
+                    target.foreL.x = target.foreR.x = -21;
+                    target.head.y = Mathf.Sin(idleTime * 1.9f) * 12;
+                }
+            }
             if (walk > 0.001f)
             {
                 CharPoseData walkPose;
                 CharPoses.Walk(b, phase, run, out walkPose);
                 CharPoseData mixed;
                 CharPoseData.Lerp(ref target, ref walkPose, walk, out mixed);
+                if (pose == CharacterPose.Carry || pose == CharacterPose.Serve)
+                {
+                    mixed.armL = target.armL; mixed.armR = target.armR;
+                    mixed.foreL = target.foreL; mixed.foreR = target.foreR;
+                }
                 target = mixed;
             }
             if (poseFade < 1f)
@@ -471,7 +495,7 @@ namespace OpwnWorld.Game
                 lookYawTarget = rest ? 0f : (Random01() * 2f - 1f) * 34f;
                 lookPitchTarget = rest ? 0f : (Random01() * 2f - 1f) * 7f;
             }
-            float lookWeight = lying ? 0f : 1f - walk;
+            float lookWeight = lying ? 0f : (pose >= CharacterPose.Read ? .12f : 1f) * (1f - walk);
             float ease = 1f - Mathf.Exp(-dt * 4f);
             lookYaw += (lookYawTarget * lookWeight - lookYaw) * ease;
             lookPitch += (lookPitchTarget * lookWeight - lookPitch) * ease;
@@ -497,6 +521,7 @@ namespace OpwnWorld.Game
             shinL.localRotation = Quaternion.Euler(p.shinL, 0f, b.bowLegs * 1.6f); shinR.localRotation = Quaternion.Euler(p.shinR, 0f, -b.bowLegs * 1.6f);
             if (ankles) { footL.localRotation = Quaternion.Euler(p.footL); footR.localRotation = Quaternion.Euler(p.footR); }
 
+            props?.Tick(poseTime);
             // Blinking and mouth movement swap pre-built face meshes.
             bool eyesClosed = lying;
             if (!lying)

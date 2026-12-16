@@ -15,7 +15,8 @@ namespace OpwnWorld.Sim
             "flag", "flagDays", "skillAbove", "skillBelow", "educationMin", "married", "hasChild", "hasVehicle", "ownsBusiness", "retired",
             "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea",
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
-            "grounded", "popularityAbove", "popularityBelow", "crowd"
+            "grounded", "popularityAbove", "popularityBelow", "crowd",
+            "inTeam", "proAthlete", "fan", "sport"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -84,6 +85,7 @@ namespace OpwnWorld.Sim
                 case "traitBelow": return Trait(p, c.key) < c.value;
                 case "interviewArea": return (sim.career.InterviewArea == c.key) == (c.value != 0);
                 case "grounded": case "popularityAbove": case "popularityBelow": case "crowd": return sim.youth.Check(c);
+                case "inTeam": case "proAthlete": case "fan": case "sport": return sim.sports.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;
@@ -126,7 +128,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity"
+            "ground", "popularity", "match"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -192,6 +194,7 @@ namespace OpwnWorld.Sim
                     case "personality": Conditions.AddTrait(p, e.key, v / 100f); break;
                     case "interview": sim.career.InterviewEffect(e.key, v); break;
                     case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
+                    case "match": sim.sports.ApplyEffect(e, v); break;
                 }
             }
         }

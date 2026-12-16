@@ -15,12 +15,12 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
         public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life" };
-        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -44,6 +44,11 @@ namespace OpwnWorld.Sim
         /// <summary>The animals a home can keep (pets.json).</summary>
         public readonly Dictionary<string, PetSpeciesDef> pets = new Dictionary<string, PetSpeciesDef>();
         public readonly List<PetSpeciesDef> petList = new List<PetSpeciesDef>();
+        /// <summary>Team sports and the clubs of each town (sports.json).</summary>
+        public readonly Dictionary<string, SportDef> sports = new Dictionary<string, SportDef>();
+        public readonly List<SportDef> sportList = new List<SportDef>();
+        public readonly Dictionary<string, TeamDef> teams = new Dictionary<string, TeamDef>();
+        public readonly List<TeamDef> teamList = new List<TeamDef>();
 
         /// <summary>Life marks (marks.json).</summary>
         public readonly Dictionary<string, MarkDef> marks = new Dictionary<string, MarkDef>();
@@ -144,6 +149,27 @@ namespace OpwnWorld.Sim
                 if (db.clubs.ContainsKey(c.id)) throw new FormatException("clubs.json: club '" + c.id + "' is defined twice");
                 db.clubs[c.id] = c; db.clubList.Add(c);
             }
+            var sportsFile = Json.Deserialize<SportsFile>(loader("sports"));
+            foreach (var sp in sportsFile.sports)
+            {
+                if (string.IsNullOrEmpty(sp.id) || db.sports.ContainsKey(sp.id)) throw new FormatException("sports.json: sport '" + sp.id + "' is missing an id or defined twice");
+                if (sp.kind != "goals" && sp.kind != "points" && sp.kind != "sets") throw new FormatException("sports.json: sport '" + sp.id + "' has unknown kind '" + sp.kind + "'");
+                if (sp.weekdays.Count != 2 || sp.weekdays[0] < 0 || sp.weekdays[1] > 6 || sp.weekdays[0] >= sp.weekdays[1]) throw new FormatException("sports.json: sport '" + sp.id + "' needs two days of the week, in order");
+                if (sp.attrs.Count == 0 || sp.squad < 1 || sp.average <= 0) throw new FormatException("sports.json: sport '" + sp.id + "' needs attributes, a squad size and an average score");
+                db.sports[sp.id] = sp; db.sportList.Add(sp);
+            }
+            var perSport = new Dictionary<string, int>();
+            foreach (var t in sportsFile.teams)
+            {
+                if (string.IsNullOrEmpty(t.id) || db.teams.ContainsKey(t.id)) throw new FormatException("sports.json: team '" + t.id + "' is missing an id or defined twice");
+                if (!db.sports.ContainsKey(t.sport ?? "")) throw new FormatException("sports.json: team '" + t.id + "' plays unknown sport '" + t.sport + "'");
+                if (!db.places.ContainsKey(t.home ?? "")) throw new FormatException("sports.json: team '" + t.id + "' plays at unknown place '" + t.home + "'");
+                if (db.world.District(t.town) == null) throw new FormatException("sports.json: team '" + t.id + "' belongs to unknown town '" + t.town + "'");
+                db.teams[t.id] = t; db.teamList.Add(t);
+                perSport[t.sport] = (perSport.TryGetValue(t.sport, out int n) ? n : 0) + 1;
+            }
+            foreach (var sp in db.sportList)
+                if (!perSport.TryGetValue(sp.id, out int n) || n < 4 || n % 2 != 0) throw new FormatException("sports.json: sport '" + sp.id + "' needs an even number of teams, four at least");
             db.Validate();
             return db;
         }

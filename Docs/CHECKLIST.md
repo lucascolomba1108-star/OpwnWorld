@@ -95,6 +95,17 @@ camada visual do celular, que não foi tocada.
 | Simulação de 100 anos | feito | Cem anos pela mesma cidade, por quantas gerações forem precisas, sem erro e sem dinheiro criado ou perdido. |
 | Inconsistências entre sistemas | feito | Corrigidas as encontradas: emprego mantido depois de mudar de cidade; ordem de dicionários diferente entre jogo contínuo e jogo carregado; casamento de save antigo sem registro; patrimônio calculado depois da morte. |
 
+## Depois do checklist — esportes e campeonatos
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Esportes com times | feito | Futebol, basquete e vôlei, seis times cada, com elencos de moradores de verdade e treinador. |
+| Campeonatos | feito | Liga anual de todos contra todos, semifinais e final; tabela, campeões e notícia no celular. |
+| Jogar | feito | Peneira, treino, titular ou reserva, lances decididos pelo jogador, lesões, contrato profissional, convite de time mais forte, títulos e marcas. |
+| Torcer | feito | Time do coração por esporte e ingresso para assistir no dia. |
+
+Detalhes em `Docs/ESPORTES.md`.
+
 ## Como conferir
 
 ```bash
@@ -125,4 +136,5 @@ Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
 | Concorrência entre empresas | `Simulation/Business/Competition.cs` | `Docs/CONTEUDO.md` |
 | Casamento, divórcio, animais e gerações | `Simulation/Relationships/KinSystem.cs`, `Succession.cs` | `Docs/CONTEUDO.md` |
 | Aplicativos do celular | `Simulation/Smartphone` | `Docs/CELULAR.md` |
+| Esportes, times e campeonatos | `Simulation/Sports` | `Docs/ESPORTES.md` |
 | Arquivo dos mortos antigos | `Simulation/NPC/NpcArchive.cs` | este documento |

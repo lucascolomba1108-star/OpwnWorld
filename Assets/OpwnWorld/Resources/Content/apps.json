@@ -158,6 +158,14 @@
    "glyph": "G"
   },
   {
+   "id": "esportes",
+   "name": "Esportes",
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "color": "#27AE60",
+   "glyph": "E"
+  },
+  {
    "id": "sombra",
    "name": "Sombra",
    "minAge": 18,

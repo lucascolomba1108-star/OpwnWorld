@@ -281,6 +281,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   imóveis e testamento
 - Noivado, casamento com festa, divórcio com partilha, animais de estimação, árvore da família e a opção de continuar
   a partida como filho, neto ou bisneto
+- Futebol, basquete e vôlei com ligas de seis times, tabela, semifinais e final todo ano; dá para entrar num time,
+  treinar, decidir os lances das partidas, virar profissional ou só torcer ([Docs/ESPORTES.md](Docs/ESPORTES.md))
 - Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si

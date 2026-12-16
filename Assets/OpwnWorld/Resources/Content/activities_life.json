@@ -1820,6 +1820,71 @@
    "household": {
     "paperwork": 12
    }
+  },
+  {
+   "id": "treino_time",
+   "name": "Treino do time",
+   "verb": "Treinando",
+   "minutes": 90,
+   "places": [],
+   "special": "team",
+   "minAge": 16,
+   "needs": {
+    "energy": -7.0,
+    "hygiene": -6.0,
+    "stress": -4.0,
+    "happiness": 2.5
+   },
+   "gains": {
+    "fitness": 0.12,
+    "esporte": 0.5,
+    "discipline": 0.02
+   },
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "partida_oficial",
+   "name": "Partida oficial",
+   "verb": "Jogando",
+   "minutes": 110,
+   "places": [],
+   "special": "team",
+   "minAge": 16,
+   "needs": {
+    "energy": -11.0,
+    "hygiene": -8.0,
+    "stress": 2.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "fitness": 0.1,
+    "esporte": 0.6
+   },
+   "category": "saude",
+   "frequency": "weekly"
+  },
+  {
+   "id": "assistir_partida",
+   "name": "Assistir à partida",
+   "verb": "Torcendo",
+   "minutes": 110,
+   "places": [],
+   "special": "team",
+   "needs": {
+    "energy": -1.5,
+    "stress": -6.0,
+    "happiness": 4.0
+   },
+   "effects": [
+    {
+     "type": "rel",
+     "key": "friends",
+     "value": 0.8
+    }
+   ],
+   "category": "lazer",
+   "frequency": "weekly"
   }
  ]
 }

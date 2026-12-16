@@ -1,0 +1,240 @@
+{
+ "sports": [
+  {
+   "id": "futebol",
+   "name": "Futebol",
+   "kind": "goals",
+   "average": 1.35,
+   "squad": 6,
+   "weekdays": [
+    2,
+    6
+   ],
+   "hour": 16,
+   "minutes": 110,
+   "unit": "gol",
+   "units": "gols",
+   "attrs": {
+    "fitness": 1.0,
+    "discipline": 0.4,
+    "communication": 0.3
+   },
+   "proPay": 420,
+   "ticket": 9,
+   "prize": 5000,
+   "youthClub": "futebol"
+  },
+  {
+   "id": "basquete",
+   "name": "Basquete",
+   "kind": "points",
+   "average": 76,
+   "squad": 6,
+   "weekdays": [
+    1,
+    5
+   ],
+   "hour": 19,
+   "minutes": 100,
+   "unit": "ponto",
+   "units": "pontos",
+   "attrs": {
+    "fitness": 1.0,
+    "discipline": 0.3,
+    "creativity": 0.3
+   },
+   "proPay": 400,
+   "ticket": 8,
+   "prize": 4500,
+   "youthClub": "basquete"
+  },
+  {
+   "id": "volei",
+   "name": "Vôlei",
+   "kind": "sets",
+   "average": 3,
+   "squad": 6,
+   "weekdays": [
+    0,
+    4
+   ],
+   "hour": 19,
+   "minutes": 100,
+   "unit": "ponto decisivo",
+   "units": "pontos decisivos",
+   "attrs": {
+    "fitness": 0.9,
+    "communication": 0.5,
+    "discipline": 0.3
+   },
+   "proPay": 380,
+   "ticket": 7,
+   "prize": 4000,
+   "youthClub": ""
+  }
+ ],
+ "teams": [
+  {
+   "id": "fut_riverside",
+   "sport": "futebol",
+   "name": "Riverside Rovers",
+   "tag": "RIV",
+   "town": "cidade",
+   "home": "campo_rv",
+   "rating": 50
+  },
+  {
+   "id": "fut_maple",
+   "sport": "futebol",
+   "name": "Maple Grove United",
+   "tag": "MAP",
+   "town": "cidade",
+   "home": "quadra_mg",
+   "rating": 56
+  },
+  {
+   "id": "fut_golden",
+   "sport": "futebol",
+   "name": "Golden Hills Athletic",
+   "tag": "GOL",
+   "town": "cidade",
+   "home": "quadra_gh_2",
+   "rating": 62
+  },
+  {
+   "id": "fut_coral",
+   "sport": "futebol",
+   "name": "Coral Bay Gulls",
+   "tag": "COR",
+   "town": "praia",
+   "home": "quadra_vila",
+   "rating": 54
+  },
+  {
+   "id": "fut_silver",
+   "sport": "futebol",
+   "name": "Silverpine Lynx",
+   "tag": "SIL",
+   "town": "neve",
+   "home": "g_chales_gym_1",
+   "rating": 48
+  },
+  {
+   "id": "fut_willow",
+   "sport": "futebol",
+   "name": "Willow Creek Harvest",
+   "tag": "WIL",
+   "town": "campo",
+   "home": "campo_wc",
+   "rating": 46
+  },
+  {
+   "id": "bas_riverside",
+   "sport": "basquete",
+   "name": "Riverside Hoops",
+   "tag": "RIV",
+   "town": "cidade",
+   "home": "quadra_rv",
+   "rating": 58
+  },
+  {
+   "id": "bas_maple",
+   "sport": "basquete",
+   "name": "Maple Grove Owls",
+   "tag": "MAP",
+   "town": "cidade",
+   "home": "quadra_mg_2",
+   "rating": 54
+  },
+  {
+   "id": "bas_lake",
+   "sport": "basquete",
+   "name": "Lakeside Herons",
+   "tag": "LAK",
+   "town": "cidade",
+   "home": "quadra_lago",
+   "rating": 60
+  },
+  {
+   "id": "bas_coral",
+   "sport": "basquete",
+   "name": "Coral Bay Tides",
+   "tag": "COR",
+   "town": "praia",
+   "home": "quadra_palmar",
+   "rating": 52
+  },
+  {
+   "id": "bas_silver",
+   "sport": "basquete",
+   "name": "Silverpine Peaks",
+   "tag": "SIL",
+   "town": "neve",
+   "home": "g_chales_gym_1",
+   "rating": 50
+  },
+  {
+   "id": "bas_willow",
+   "sport": "basquete",
+   "name": "Willow Creek Foxes",
+   "tag": "WIL",
+   "town": "campo",
+   "home": "campo_wc",
+   "rating": 45
+  },
+  {
+   "id": "vol_golden",
+   "sport": "volei",
+   "name": "Golden Hills Aces",
+   "tag": "GOL",
+   "town": "cidade",
+   "home": "quadra_gh",
+   "rating": 60
+  },
+  {
+   "id": "vol_oldtown",
+   "sport": "volei",
+   "name": "Old Town Guild",
+   "tag": "OLD",
+   "town": "cidade",
+   "home": "quadra_velha",
+   "rating": 53
+  },
+  {
+   "id": "vol_hill",
+   "sport": "volei",
+   "name": "Hillcrest Hawks",
+   "tag": "HIL",
+   "town": "cidade",
+   "home": "quadra_colina",
+   "rating": 56
+  },
+  {
+   "id": "vol_coral",
+   "sport": "volei",
+   "name": "Coral Bay Waves",
+   "tag": "COR",
+   "town": "praia",
+   "home": "volei_praia_oeste",
+   "rating": 61
+  },
+  {
+   "id": "vol_silver",
+   "sport": "volei",
+   "name": "Silverpine Frost",
+   "tag": "SIL",
+   "town": "neve",
+   "home": "g_chales_gym_1",
+   "rating": 47
+  },
+  {
+   "id": "vol_willow",
+   "sport": "volei",
+   "name": "Willow Creek Larks",
+   "tag": "WIL",
+   "town": "campo",
+   "home": "campo_wc",
+   "rating": 46
+  }
+ ]
+}

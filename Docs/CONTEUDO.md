@@ -12,6 +12,7 @@ na hora, com o nome do item errado.
 | `activities.json`, `activities_city.json`, `activities_life.json` | Atividades. As três partes têm o mesmo formato (`{"activities": [...]}`) |
 | `events.json`, `events_youth.json`, `events_adult.json`, `events_family.json`, `events_work.json` | Eventos. Mesmo formato (`{"events": [...], "marks": [...]}`); `marks` é opcional |
 | `clubs.json` | Clubes da escola (ver "Clube" abaixo) |
+| `sports.json`, `events_sports.json` | Esportes, times, lances de partida e eventos de quem joga (ver `Docs/ESPORTES.md`) |
 | `marks.json` | Marcas da vida usadas por mais de uma parte |
 | `tastes.json` | Gostos que as pessoas podem ter (e os lugares que cada gosto abrange) |
 | `items.json` | Itens à venda; os que têm `gift` são presentes e falam a um ou mais gostos |

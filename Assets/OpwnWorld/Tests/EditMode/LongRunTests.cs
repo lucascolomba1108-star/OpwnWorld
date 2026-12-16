@@ -12,7 +12,7 @@ namespace OpwnWorld.Tests
     public class LongRunTests
     {
         /// <summary>A save written by version 0.7 (before credit, youth, family and work life existed), kept beside the test project.</summary>
-        static string OldSave()
+        internal static string OldSave()
         {
             var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
             while (dir != null)

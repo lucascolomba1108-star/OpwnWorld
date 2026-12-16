@@ -47,6 +47,7 @@ namespace OpwnWorld.Sim
         public readonly BondSystem bonds;
         public readonly BankSystem bank;
         public readonly YouthSystem youth;
+        public readonly SportsSystem sports;
         public readonly KinSystem kin;
         public readonly WorkLifeSystem work;
 
@@ -105,6 +106,8 @@ namespace OpwnWorld.Sim
             work = new WorkLifeSystem(this);
             youth = new YouthSystem(this);
             interactions.Register(youth);
+            sports = new SportsSystem(this);
+            interactions.Register(sports);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

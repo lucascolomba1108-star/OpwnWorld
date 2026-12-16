@@ -41,6 +41,7 @@ namespace OpwnWorld.Sim
             builders["avisos"] = () => notices.Page();
             builders["musica"] = () => media.MusicPage();
             builders["galeria"] = () => media.GalleryPage();
+            builders["esportes"] = () => sim.sports.Page();
             builders["banco"] = Bank;
             builders["mensagens"] = () => chat.Page();
             builders["empregos"] = Jobs;

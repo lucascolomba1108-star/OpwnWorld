@@ -303,6 +303,12 @@ namespace OpwnWorld.Sim
                 string extra = sim.youth.AfterEvent(ev.id, Math.Min(Math.Max(0, choiceIndex), ev.choices.Count - 1));
                 if (extra != "") result = result != "" ? result + " " + extra : extra;
             }
+            if (ev.context == "match")
+            {
+                string whistle = sim.sports.AfterMoment();
+                if (whistle != "") return result != "" ? result + " " + whistle : whistle;
+                return result;
+            }
             if (ev.context == "interview")
             {
                 string verdict = sim.career.AfterInterviewAnswer();

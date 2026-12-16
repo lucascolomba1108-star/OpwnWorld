@@ -1,0 +1,1869 @@
+{
+ "events": [
+  {
+   "id": "mt_fut_penalti",
+   "title": "Pênalti no fim",
+   "text": "O árbitro aponta a marca. {npc} olha para o banco, olha para você e estende a bola.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "futebol",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Bater no canto, com força",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "A bola estufa a rede. O time inteiro corre para cima de você.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.7,
+       "result": "O goleiro adivinha o canto e espalma.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Bater no meio, com calma",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "O goleiro pula antes e a bola entra devagar. Frieza pura.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 0.9,
+       "result": "O goleiro fica parado e segura sem esforço.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 7
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar com o batedor oficial",
+     "result": "Você devolve a bola. O batedor do time converte e agradece com um aceno.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_fut_contra_ataque",
+   "title": "Contra-ataque",
+   "text": "A bola sobra para você no meio-campo, com espaço e um companheiro livre na ponta.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "futebol",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tocar para o companheiro livre",
+     "result": "O passe sai na medida e a jogada termina em finalização perigosa.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Arriscar de longe",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.6,
+       "result": "O chute sai forte e morre no ângulo. Golaço.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 1.0,
+       "result": "A bola sobe demais e o companheiro livre abre os braços.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -0.8
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Segurar a bola e esperar o time",
+     "result": "Você prende, o time sobe e o lance esfria. Seguro, sem brilho.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_fut_dividida",
+   "title": "Bola dividida",
+   "text": "Uma bola espirrada entre você e o volante adversário, que vem com tudo.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "futebol",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Entrar firme",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você chega antes, ganha a bola e a torcida aplaude.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.2
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.5,
+       "result": "O choque é feio. Você ganha a bola, mas sai mancando.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 0.5
+        },
+        {
+         "type": "match",
+         "key": "injury",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -8
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Tirar o pé",
+     "result": "Você deixa passar. O adversário sai jogando e {npc} reclama na beira do campo.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": -0.8
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_fut_marcacao",
+   "title": "O camisa dez deles",
+   "text": "O melhor jogador adversário está sobrando. {npc} grita que alguém precisa colar nele.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "futebol",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Assumir a marcação",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você não dá um metro. Ele some do jogo.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "match",
+         "key": "standing",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 0.6,
+       "result": "Ele dribla você duas vezes e cria a melhor chance deles.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar na sua posição",
+     "result": "Você segue o combinado. Outro companheiro se desdobra para marcar.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_bas_ultimo_arremesso",
+   "title": "Último ataque",
+   "text": "Dez segundos no relógio, placar apertado, a bola na sua mão.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "basquete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Arremessar de três",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.7,
+       "result": "A bola cai limpa quando a buzina toca.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 3
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 7
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 1.0,
+       "result": "Bate no aro e sai. O ginásio murmura.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Infiltrar e buscar a falta",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você sofre a falta e converte os dois lances livres.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 2
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.6,
+       "result": "O pivô deles dá um toco limpo.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -0.8
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Passar para quem está livre",
+     "result": "Você atrai a marcação e serve o companheiro, que converte.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 1.2
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_bas_falta",
+   "title": "Quatro faltas",
+   "text": "Você está pendurado com quatro faltas e o armador deles vem para cima.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "basquete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Marcar com cuidado",
+     "result": "Você recua meio passo. Ele pontua, mas você continua em quadra.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Marcar como sempre",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você rouba a bola sem encostar nele.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 0.8,
+       "result": "O apito soa: quinta falta. Você assiste ao resto do banco.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "match",
+         "key": "standing",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_bas_rebote",
+   "title": "Garrafão",
+   "text": "O arremesso deles bate no aro e a bola sobe entre três jogadores.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "basquete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Saltar para o rebote",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você pega no alto e puxa o contra-ataque.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.2
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.4,
+       "result": "Você cai torto na aterrissagem.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 0.3
+        },
+        {
+         "type": "match",
+         "key": "injury",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fechar a saída de bola",
+     "result": "Você não disputa, mas impede a jogada rápida deles.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_bas_jogada",
+   "title": "Jogada ensaiada",
+   "text": "{npc} pede tempo e desenha uma jogada. Você vê outra coisa na defesa deles.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "basquete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fazer o que foi desenhado",
+     "result": "A jogada sai como no quadro. Dois pontos e um aceno do banco.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.8
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Improvisar",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.8,
+       "result": "Você corta por trás da defesa e enterra. {npc} só balança a cabeça, sorrindo.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 2
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.8
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1.0,
+       "result": "A bola se perde na lateral e {npc} chama você no canto.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "match",
+         "key": "standing",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_vol_saque",
+   "title": "Saque no set point",
+   "text": "Set point para o seu time e é a sua vez de sacar.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "volei",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Forçar o saque",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.8,
+       "result": "Ace. A bola quica antes que alguém se mexa.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 1.0,
+       "result": "A bola fica na rede. Ponto deles.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1.2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Sacar com segurança",
+     "result": "A bola entra, eles armam o ataque e o ponto é disputado.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_vol_bloqueio",
+   "title": "O oposto deles",
+   "text": "O atacante mais forte deles sobe para a bola pela terceira vez seguida.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "volei",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Subir no bloqueio",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Bloqueio seco. A bola cai nos pés dele.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.7,
+       "result": "Ele explora o seu bloqueio e a bola vai longe.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -0.6
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recuar para defender",
+     "result": "Você fica no fundo e sobe uma defesa difícil.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.6
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_vol_levantamento",
+   "title": "Bola quebrada",
+   "text": "A recepção sai ruim e a bola vem para você fora da rede.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "volei",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Levantar para o ponteiro",
+     "result": "Você conserta a jogada e o ponteiro vira.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "label": "Atacar de segunda",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.7,
+       "result": "Ninguém esperava. A bola cai no meio da quadra deles.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 1
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.6
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1.0,
+       "result": "A bola fica na rede e o levantador olha feio.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_vol_tie_break",
+   "title": "Set decisivo",
+   "text": "O jogo vai para o último set e as pernas pesam.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "sport",
+     "key": "volei",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Chamar a responsabilidade",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você pede a bola e vira três seguidas.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "goal",
+         "value": 2
+        },
+        {
+         "type": "match",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.8,
+       "result": "Você força demais e erra duas bolas fáceis.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Jogar simples e incentivar o time",
+     "result": "Você erra pouco e não para de falar. O time cresce.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.8
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_provocacao",
+   "title": "Provocação",
+   "text": "Um adversário passa o jogo inteiro falando no seu ouvido.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Responder jogando",
+     "result": "Você engole a resposta e joga mais sério.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Devolver a provocação",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Ele perde a cabeça e é advertido.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 0.8
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1.0,
+       "result": "O árbitro adverte você, e {npc} não gosta nada.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "match",
+         "key": "standing",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_cansaco",
+   "title": "Sem pernas",
+   "text": "Falta pouco e o corpo pede para parar. {npc} pergunta se você aguenta.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Dizer que aguenta",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Você tira força de onde não tinha e termina bem.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "energy",
+         "value": -6
+        }
+       ],
+       "weightKey": "need.energy"
+      },
+      {
+       "weight": 0.8,
+       "result": "Uma fisgada na coxa. Você sai carregado.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -0.5
+        },
+        {
+         "type": "match",
+         "key": "injury",
+         "value": 10
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -8
+        }
+       ],
+       "weightKey": "need.energy",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir para sair",
+     "result": "Você sai aplaudido e um companheiro descansado entra.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt_torcida",
+   "title": "A arquibancada",
+   "text": "A torcida começa a cantar o seu nome depois de uma boa jogada.",
+   "context": "match",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Agradecer e seguir concentrado",
+     "result": "Você levanta a mão e volta para o jogo.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Jogar para a torcida",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "O lance de efeito dá certo e a arquibancada vem abaixo.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1.0,
+       "result": "O lance de efeito dá errado e o time leva o contra-ataque.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "",
+         "value": -1.2
+        },
+        {
+         "type": "match",
+         "key": "standing",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_noite_antes",
+   "title": "Véspera de jogo",
+   "text": "Uns amigos chamam para sair hoje. Amanhã tem compromisso com o time.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    },
+    {
+     "type": "hasFriend",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Sair só um pouco",
+     "result": "A noite rende mais do que devia. Você acorda pesado.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "match",
+       "key": "form",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa e dormir cedo",
+     "result": "Você recusa. Os amigos reclamam, mas o corpo agradece.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -0.8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 6
+      },
+      {
+       "type": "match",
+       "key": "form",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_treino_extra",
+   "title": "Treino extra",
+   "text": "O treinador avisa que quem quiser ficar depois do treino para trabalhar fundamentos é bem-vindo.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ficar",
+     "result": "Uma hora a mais de repetição. Cansa, mas dá para sentir a diferença.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "skill",
+       "key": "esporte",
+       "value": 1.2
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": 4
+      },
+      {
+       "type": "match",
+       "key": "form",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Ir embora com os outros",
+     "result": "Você vai para casa. Ninguém cobra, mas ele reparou em quem ficou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 2
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_colega_ciume",
+   "title": "Vestiário",
+   "text": "Um companheiro de time anda dizendo que você só joga porque o treinador gosta de você.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Conversar com ele a sós",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Ele admite que estava de cabeça quente. Vocês saem de lá mais próximos.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "A conversa azeda e o clima no vestiário piora.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Responder dentro de quadra",
+     "result": "Você não diz nada e treina dobrado a semana inteira.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "form",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Levar ao treinador",
+     "result": "O treinador resolve, mas o vestiário não gosta de quem leva assunto para cima.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "standing",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_imprensa",
+   "title": "Microfone",
+   "text": "Depois do jogo, um repórter do jornal da cidade quer uma palavra sua.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    },
+    {
+     "type": "attrAbove",
+     "key": "reputation",
+     "value": 25
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dividir o mérito com o time",
+     "result": "A frase sai no jornal e os companheiros gostam de ler.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que você fez a diferença",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "A cidade comenta a sua confiança.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 1.2
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1.0,
+       "result": "A declaração pega mal e vira piada no vestiário.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.6
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Passar direto",
+     "result": "Você agradece e segue para o vestiário.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_patrocinio",
+   "title": "Proposta de uma loja",
+   "text": "Uma loja de artigos esportivos da cidade oferece um dinheiro para você usar a marca dela nos jogos.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 168,
+   "conditions": [
+    {
+     "type": "proAthlete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Contrato simples, dinheiro na conta e um par de tênis novo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 180
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Pedir mais",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "Eles sobem a oferta.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 300
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1.0,
+       "result": "Eles agradecem e procuram outro atleta.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você prefere não misturar as coisas por enquanto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_fa_crianca",
+   "title": "Autógrafo",
+   "text": "Uma criança do bairro para você na rua com uma camisa do time e uma caneta.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    },
+    {
+     "type": "attrAbove",
+     "key": "reputation",
+     "value": 30
+    }
+   ],
+   "choices": [
+    {
+     "label": "Assinar e bater uma bola com ela",
+     "result": "Dez minutos que ela não vai esquecer. A família inteira vira torcedora.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Assinar e seguir",
+     "result": "Um rabisco, um sorriso e você segue seu caminho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_escolinha",
+   "title": "Escolinha do bairro",
+   "text": "O clube pede voluntários para ensinar as crianças do bairro numa manhã de sábado.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    },
+    {
+     "type": "weekend",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir",
+     "result": "Uma manhã barulhenta e cansativa. O clube e os pais agradecem.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não pode",
+     "result": "Você fica com o sábado livre.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_dor_persistente",
+   "title": "Dor que não passa",
+   "text": "Uma dor no joelho aparece no fim dos treinos há dias. Dá para jogar, mas incomoda.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 140,
+   "conditions": [
+    {
+     "type": "inTeam",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Avisar o treinador e poupar",
+     "result": "Uma semana mais leve. Você perde ritmo, mas a dor vai embora.",
+     "effects": [
+      {
+       "type": "match",
+       "key": "form",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 4
+      },
+      {
+       "type": "match",
+       "key": "standing",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Jogar assim mesmo",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1.0,
+       "result": "O corpo aguenta e a dor some sozinha.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 2
+        }
+       ],
+       "weightKey": "need.health"
+      },
+      {
+       "weight": 0.7,
+       "result": "No treino seguinte o joelho trava. Agora é parar de verdade.",
+       "effects": [
+        {
+         "type": "match",
+         "key": "injury",
+         "value": 14
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "need.health",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_jogo_do_seu_time",
+   "title": "Dia de decisão",
+   "text": "O time para o qual você torce joga hoje e a cidade não fala de outra coisa.",
+   "context": "life",
+   "weight": 0.8,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "fan",
+     "value": 1
+    },
+    {
+     "type": "hasFriend",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Combinar de ver com os amigos",
+     "result": "Vocês se juntam para acompanhar. Gritaria garantida.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Acompanhar sozinho pelo celular",
+     "result": "Você confere o placar de tempos em tempos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  }
+ ],
+ "marks": [
+  {
+   "id": "s_campeao",
+   "name": "Campeão",
+   "desc": "Levantou uma taça com o time. Ninguém tira isso.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "s_craque",
+   "name": "Craque da temporada",
+   "desc": "Foi o melhor do campeonato. A cidade sabe o seu nome.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s_veterano",
+   "name": "Veterano",
+   "desc": "Uma carreira inteira dentro das quadras e dos campos.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  }
+ ]
+}

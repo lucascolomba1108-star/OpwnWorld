@@ -49,6 +49,7 @@ namespace OpwnWorld.Sim
             sim.youth.DayEnd(endedDay);     // before school closes the day: it reads who attended
             sim.education.DayEnd(endedDay);
             sim.career.DayEnd(endedDay);
+            sim.sports.DayEnd(endedDay);   // the matches of the day nobody took by hand
             if (GameCalendar.IsSeasonStart(newDay)) SeasonStarted(newDay);
             if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); sim.bonds.WeekTick(newDay); sim.youth.WeekTick(newDay); }
             sim.youth.DayStart(newDay);
@@ -58,6 +59,7 @@ namespace OpwnWorld.Sim
             sim.bonds.DayStart(newDay);
             sim.kin.DayStart(newDay);
             sim.phone.DayStart(newDay);
+            sim.sports.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
@@ -87,6 +89,7 @@ namespace OpwnWorld.Sim
             sim.education.SeasonTick(newDay);
             sim.npcs.SeasonTick(newDay);
             sim.phone.SeasonTick(newDay);
+            sim.sports.SeasonTick(newDay);
             sim.crime.SeasonTick(newDay);
             sim.events.SeasonTick(newDay);
             if (GameCalendar.SeasonOf(newDay) == 1) sim.npcs.Archive(newDay);   // once a year the long dead leave the record

@@ -127,7 +127,7 @@ namespace OpwnWorld.Sim
             }
         }
 
-        /// <summary>Used by effects: role is "npc" (event counterpart), "parents", "friends", "coworkers" or "boss".</summary>
+        /// <summary>Used by effects: role is "npc" (event counterpart), "parents", "family", "friends", "classmates", "coworkers", "boss" or "teammates".</summary>
         public void Adjust(string role, string npcId, float delta)
         {
             if (role == "npc" || role == "")
@@ -145,6 +145,7 @@ namespace OpwnWorld.Sim
                            : role == "coworkers" ? (r.kind == RelationKind.Coworker || r.kind == RelationKind.Boss)
                            : role == "boss" ? r.kind == RelationKind.Boss
                            : role == "family" ? (IsFamily(r.kind) || r.kind == RelationKind.Spouse)
+                           : role == "teammates" ? sim.sports.IsTeammate(npc)
                            : role == "classmates" && r.kind == RelationKind.Classmate;
                 if (match) Change(npc, delta);
             }

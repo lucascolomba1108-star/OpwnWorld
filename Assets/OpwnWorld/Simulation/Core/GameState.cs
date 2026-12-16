@@ -227,6 +227,7 @@ namespace OpwnWorld.Sim
         public SocialState social = new SocialState();               // what the player found out about the people around (see NPC/BondSystem)
         public CreditState credit = new CreditState();               // score, loans, homes owned, the property market and the will (see Economy/BankSystem)
         public WorkState work = new WorkState();                     // the boss, offers from outside and days worked from home (see Career/WorkLife)
+        public SportsState sports = new SportsState();               // leagues, teams and the player as an athlete or a supporter (see Sports/SportsSystem)
         public KinState kin = new KinState();                        // engagement, wedding, divorce, pets and the generations played (see Relationships/KinSystem)
         public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }

@@ -42,3 +42,18 @@ Os HTMLs reproduzem malhas exportadas com iluminação aproximada, sem áudio e 
 - [ ] Conferir a câmera numa conversa, sair, tocar outra pessoa e verificar o retorno dos moradores às rotinas.
 - [ ] Conferir aproximação, som e oclusão das paredes em tela vertical. Testar o botão de som no Perfil.
 - [ ] Medir quadros por segundo, memória e aquecimento com muitos moradores e após várias sequências.
+
+## Revisão de movimento após 0.9
+
+A caminhada e a corrida agora amostram oito instantes por ciclo, com flexão de joelho, rotação do tornozelo em todos os níveis de detalhe e contrapeso do tronco. No campo, a distância percorrida determina o avanço da passada. O chute tem preparação e recuperação. Os saltos incluem compressão e aterrissagem. Gestos em pé usam apoio alternado e pequenas diferenças de tempo entre ombros, cotovelos e cabeça.
+
+Para inspecionar corrida, chute, leitura de código de barras e carimbo com a mesma câmera, use uma pasta vazia e execute na raiz do projeto.
+
+```bash
+STUDY=1 dotnet run --project tools/SceneExport -- /tmp/estudo
+MOTION=1 node tools/Preview3D/build.mjs /tmp/Estudo.html /tmp/estudo/Study0.json
+```
+
+O estudo mantém o personagem no centro e amostra a malha a 24 quadros por segundo. Para comparar com a base anterior, mantenha o exportador e use os arquivos de personagem do commit 5733a33 em uma cópia separada. A prévia das partidas interpola amostras da malha entre fases do gesto. As transições e a cadência podem diferir das do Unity.
+
+O teste MOTION verifica simetria das pernas e limites de deslocamento vertical da pelve em 36 combinações de idade, corpo e ritmo. Ele detecta saltos na curva, mas ainda é necessário observar contato do pé com o chão, encaixe dos objetos nas mãos e mudanças de direção no aparelho.

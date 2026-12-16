@@ -115,6 +115,9 @@ namespace OpwnWorld.Game
             foreach(var actor in players) actor.AnimationRate=rate;
         }
 
+        int lastIndex=-1;
+        float lastTime;
+
         public Vector3 Frame(int index,float t)
         {
             var pos=reel.Ball(index,t);
@@ -124,11 +127,15 @@ namespace OpwnWorld.Game
             {
                 var at=reel.Runner(index,i,t,out var pose);
                 var actor=players[i];
+                if(pose==CharacterPose.Run && index==lastIndex && t>lastTime)
+                    actor.CoverGround((at-actor.transform.localPosition).magnitude,(t-lastTime)*reel.duration,i);
                 actor.transform.localPosition=at;
                 actor.Face(reel.Facing(index,i,t,at,pos,pose));
                 actor.SetPose(pose);
                 actor.Synchronize(pose,t);
             }
+            lastIndex=index;
+            lastTime=t;
             return pos;
         }
     }

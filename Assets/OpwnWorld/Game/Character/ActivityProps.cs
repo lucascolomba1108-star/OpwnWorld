@@ -248,7 +248,7 @@ namespace OpwnWorld.Game
                 float phase = t % 2;
                 if (kind == CharacterPose.Kick)
                 {
-                    float travel = Mathf.Sin(phase * Mathf.PI * .5f);
+                    float travel = phase<1 ? 0 : Mathf.Sin((phase-1)*Mathf.PI);
                     moving.localPosition = new Vector3(.14f,.12f+.22f*travel,.32f+1.38f*travel);
                     moving.localRotation = Quaternion.Euler(720*travel,0,0);
                 }

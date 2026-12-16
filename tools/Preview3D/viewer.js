@@ -274,8 +274,8 @@
       // Buffers are reused while a batch keeps its topology. Face changes can alter the vertex count.
       function animate(now) {
         requestAnimationFrame(animate);
-        if (paused || now-last < 1000/15) return;
-        last = now;
+        if (paused || now-last < 1000/(data.fps || 15)) return;
+        last = now - ((now-last) % (1000/(data.fps || 15)));
         renderFrame(frame);
         frame = (frame+1)%data.frames.length;
       }

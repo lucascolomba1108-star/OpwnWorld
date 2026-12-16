@@ -51,7 +51,7 @@ window.showMatch=async function({pack,sceneName,data,U,state,placeCamera,draw,st
       const actor=new THREE.Group();U.add(actor);
       const meshes=frames[0].map(g=>{
         if(!g)return null;
-        const mesh=new THREE.Mesh(g,mat);mesh.castShadow=true;actor.add(mesh);return mesh;
+        const mesh=new THREE.Mesh(g.clone(),mat);mesh.frustumCulled=false;mesh.castShadow=true;actor.add(mesh);return mesh;
       });
       players.push({actor,meshes,frames});
     }
@@ -67,12 +67,44 @@ window.showMatch=async function({pack,sceneName,data,U,state,placeCamera,draw,st
     ball.position.set(v(0),v(1),v(2));shadow.position.set(v(0),.05,v(2));
     players.forEach(({actor,meshes,frames},n)=>{
       const o=n*4+3;
-      actor.position.set(v(o),0,v(o+1));actor.rotation.y=a[o+3]*.01;
+      actor.position.set(v(o),0,v(o+1));
+      const angle=a[o+3]*.01, delta=b[o+3]*.01-angle;
+      actor.rotation.y=angle+Math.atan2(Math.sin(delta),Math.cos(delta))*(t-k);
       const kind=data.poses[a[o+2]], hit=kind==="Dive"?.84:kind==="Shot" && t<10?.04:.64;
       const contact=["Dive","Block","Strike","Shot","Spike"].includes(kind);
-      const sample=contact?Math.max(0,Math.min(15,Math.round(t-hit*40+8))):(Math.floor(time*data.duration*10)+n)%16;
-      const frame=frames[16*a[o+2]+sample];
-      meshes.forEach((m,j)=>{if(m)m.geometry=frame[j]});
+      let phase=time*data.duration/(kind==='Ready'?Math.PI*.5:1.6)+n*.37;
+      if(kind==='Run'){
+        let distance=0;
+        for(let h=0;h<=k;h++){
+          const row=play.frames[h],next=play.frames[Math.min(40,h+1)];
+          distance+=Math.hypot(next[o]-row[o],next[o+1]-row[o+1])*(h===k?t-k:1);
+        }
+        phase=n*.37+distance/280;
+      }
+      const sample=contact?Math.max(0,Math.min(31,(t-hit*40)*2+16)):32*(phase%1);
+      const offset=32*a[o+2], index=Math.floor(sample);
+      const first=frames[offset+index],second=frames[offset+(index+1)%32];
+      meshes.forEach((m,j)=>{
+        if(!m)return;
+        const g=first[j],next=second[j];
+        if(!g){m.visible=false;return}
+        m.visible=true;
+        if(m.geometry.attributes.position.count!==g.attributes.position.count){
+          m.geometry.dispose();m.geometry=g.clone();
+        }
+        const out=m.geometry;
+        out.setIndex(g.index);out.setAttribute('uv',g.attributes.uv);
+        const mix=next && next.attributes.position.count===g.attributes.position.count?sample-index:0;
+        for(const attr of ['position','normal']){
+          const dst=out.attributes[attr],src=g.attributes[attr].array;
+          if(!mix)dst.array.set(src);
+          else {
+            const to=next.attributes[attr].array;
+            for(let h=0;h<src.length;h++)dst.array[h]=src[h]+mix*(to[h]-src[h]);
+          }
+          dst.needsUpdate=true;
+        }
+      });
     });
     const ar=stage.clientWidth/stage.clientHeight;
     state.fx=wide?0:v(0)*.86;state.fz=wide?0:v(2)*.77;state.fy=wide?0:1;

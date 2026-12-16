@@ -53,6 +53,9 @@ for (const file of process.argv.slice(3)) {
       const raw = read(frame.bin);
       const buffers = [];
       data.materials = frame.materials;
+      for (const tex of (frame.textures || []).slice(data.textures.length)) {
+        data.textures.push({...tex,file:"data:image/png;base64,"+read(tex.file).toString("base64")});
+      }
       for (const batch of frame.batches) {
         const id = key(batch);
         if (!batches.has(id)) {

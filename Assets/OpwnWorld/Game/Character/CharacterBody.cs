@@ -182,10 +182,22 @@ namespace OpwnWorld.Game
             else
             {
                 B.Paint(s.skinRow, 0.75f, 0.08f);
-                B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.thighR * 0.2f);
                 if (s.bottom == BottomKind.Shorts)
                 {
+                    // The upper thigh is rigid while the waistband blends with the pelvis.
+                    // Stop the hidden skin just inside the hem so a high knee cannot pierce the fabric.
                     float len = ShortsLen(s);
+                    float tuck = -len + .032f*sc;
+                    Q.Clear();
+                    for(int i=0;i<P.Count;i++)
+                    {
+                        var ring=P.Key(i);
+                        if(ring.y>=tuck-.006f) break;
+                        Q.Add(ring.y,ring.rx,ring.rzF,ring.rzB);
+                    }
+                    var edge=P.AtY(tuck);
+                    Q.Add(tuck,edge.rx,edge.rzF,edge.rzB);
+                    B.Loft(Q,lod.radLimb,lod.sub,CapKind.None,CapKind.None);
                     Q.Clear();
                     for (int i = -1; i < P.Count; i++)
                     {
@@ -202,6 +214,7 @@ namespace OpwnWorld.Game
                     B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.None);
                     B.LevelRing(legFirst + (Q.Count - 1) * Mathf.Max(1, lod.sub) * lod.radLimb, lod.radLimb);
                 }
+                else B.Loft(P, lod.radLimb, lod.sub, CapKind.None, CapKind.Apex, 0f, b.thighR * 0.2f);
                 B.BindJoint(thigh, shin, kneeY, bend);
                 if (s.bottom == BottomKind.Shorts) TrouserHalf(s, side, yJoin);
                 if (!bareAnkle)

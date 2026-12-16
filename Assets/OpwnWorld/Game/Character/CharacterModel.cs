@@ -316,6 +316,7 @@ namespace OpwnWorld.Game
             from = shown;
             poseFade = 0f;
             poseTime = 0f;
+            contactTime = -1;
             pose = newPose;
             props?.Release();
             props = ActivityProps.Create(pose, spec.body, visual, foreL, foreR);
@@ -395,6 +396,18 @@ namespace OpwnWorld.Game
         internal float AnimationRate = 1;
         internal bool PresentationClock;
         float contactTime = -1;
+        float pitchPhase, pitchRun;
+        bool pitchStride;
+
+        internal void CoverGround(float distance,float seconds,int slot)
+        {
+            if(!pitchStride) pitchPhase=slot*2.4f;
+            pitchStride=true;
+            if(seconds<=0) return;
+            var b=spec.body;
+            pitchRun=Mathf.InverseLerp(1.6f,4,distance/seconds);
+            pitchPhase=Mathf.Repeat(pitchPhase+distance*2*Mathf.PI/CharPoses.CycleLength(b,pitchRun),2*Mathf.PI);
+        }
 
         internal void Synchronize(CharacterPose motion,float progress)
         {
@@ -402,7 +415,8 @@ namespace OpwnWorld.Game
             float hit=motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f : .64f;
             bool timed=motion==CharacterPose.Strike || motion==CharacterPose.Shot || motion==CharacterPose.Spike ||
                        motion==CharacterPose.Block || motion==CharacterPose.Dive;
-            contactTime=timed ? Mathf.Clamp01(.5f+(progress-hit)*2.5f)*Mathf.PI*.5f : -1;
+            float contact=motion==CharacterPose.Strike?.468f:.5f;
+            contactTime=timed ? Mathf.Clamp01(contact+(progress-hit)*2.5f)*Mathf.PI*.5f : -1;
         }
 
         void Update()
@@ -455,15 +469,15 @@ namespace OpwnWorld.Game
             float run = Mathf.InverseLerp(2.3f, 4.4f, speed / Mathf.Sqrt(b.height / 1.8f));
             if (blend > 0.001f)
             {
-                float amp = Mathf.Lerp(21f, 33f, run) * b.stride * Mathf.Deg2Rad;
-                float cycleLength = 4f * b.LegLen * Mathf.Sin(amp) * (1f + 0.7f * run);
+                float cycleLength = CharPoses.CycleLength(b,run);
                 float hz = Mathf.Clamp(speed / Mathf.Max(0.2f, cycleLength), 0.8f, 2.3f);
                 phase += dt * hz * Mathf.PI * 2f;
                 if (phase > Mathf.PI * 2f) phase -= Mathf.PI * 2f;
             }
 
             CharPoseData target;
-            CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
+            if(pitchStride && pose==CharacterPose.Run) CharPoses.Walk(b,pitchPhase,pitchRun,out target);
+            else CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
             // Keep the upper-body action when no actual chair is available.
             if (!Seated && (pose == CharacterPose.Eat || pose == CharacterPose.WorkAtDesk || pose == CharacterPose.Sit))
             {
@@ -492,7 +506,7 @@ namespace OpwnWorld.Game
             }
             if (poseFade < 1f)
             {
-                poseFade = Mathf.Min(1f, poseFade + dt / 0.35f);
+                poseFade = Mathf.Min(1f, poseFade + dt / (PresentationClock ? .18f : .31f));
                 float e = poseFade * poseFade * (3f - 2f * poseFade);
                 CharPoseData.Lerp(ref from, ref target, e, out shown);
             }
@@ -516,8 +530,7 @@ namespace OpwnWorld.Game
             CharPoseData p = shown;
             p.head.y += lookYaw; p.head.x += lookPitch;
             CharPoses.ApplyPosture(b, ageStoop, ref p);
-            bool ankles = spec.lod.fine;
-            CharPoses.Ground(b, ankles, ref p);
+            CharPoses.Ground(b,true,ref p);
 
             body.localPosition = p.rootPos;
             body.localRotation = Quaternion.Euler(p.rootRot);
@@ -532,7 +545,7 @@ namespace OpwnWorld.Game
             foreL.localRotation = Quaternion.Euler(p.foreL); foreR.localRotation = Quaternion.Euler(p.foreR);
             thighL.localRotation = Quaternion.Euler(p.thighL); thighR.localRotation = Quaternion.Euler(p.thighR);
             shinL.localRotation = Quaternion.Euler(p.shinL, 0f, b.bowLegs * 1.6f); shinR.localRotation = Quaternion.Euler(p.shinR, 0f, -b.bowLegs * 1.6f);
-            if (ankles) { footL.localRotation = Quaternion.Euler(p.footL); footR.localRotation = Quaternion.Euler(p.footR); }
+            footL.localRotation = Quaternion.Euler(p.footL); footR.localRotation = Quaternion.Euler(p.footR);
 
             props?.Tick(poseTime);
             // Blinking and mouth movement swap pre-built face meshes.

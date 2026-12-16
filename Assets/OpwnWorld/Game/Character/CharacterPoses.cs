@@ -75,51 +75,123 @@ namespace OpwnWorld.Game
             p.foreR.x = -11f - br;
         }
 
-        /// <summary>
-        /// Walk / jog cycle. <paramref name="phase"/> is the left leg's phase in radians (a full turn is two steps) and
-        /// <paramref name="run"/> blends from a stroll (0) to a jog (1): longer stride, deeper knees, bent elbows, forward lean.
-        /// </summary>
+        // Thigh, knee flexion and shoe pitch in world space. The support period is
+        // shorter in a run, leaving a flight interval before the opposite foot lands.
+        static readonly Vector3[] steps = {
+            new Vector3(-25,9,-12), new Vector3(-20,20,0), new Vector3(-6,12,0),
+            new Vector3(7,7,3), new Vector3(14,17,22), new Vector3(-4,49,37),
+            new Vector3(-29,59,13), new Vector3(-33,33,-5)
+        };
+        static readonly Vector3[] strides = {
+            new Vector3(-35,29,-6), new Vector3(-22,46,1), new Vector3(6,28,17),
+            new Vector3(21,39,53), new Vector3(3,88,71), new Vector3(-40,112,40),
+            new Vector3(-63,87,7), new Vector3(-52,39,-10)
+        };
+
+        static Vector3 Sample(Vector3[] keys,float u)
+        {
+            int i=Mathf.FloorToInt(u);
+            float f=u-i;
+            Vector3 a=keys[(i+7)&7], b=keys[i&7], c=keys[(i+1)&7], d=keys[(i+2)&7];
+            return b+.5f*f*((c-a)+f*((2*a-5*b+4*c-d)+f*(3*(b-c)+d-a)));
+        }
+
+        static void Leg(float u, float run,float stride, out float thigh,out float knee,out float ankle)
+        {
+            var v=Vector3.Lerp(Sample(steps,u),Sample(strides,u),run);
+            thigh=v.x*stride;
+            knee=v.y*Mathf.Lerp(1,stride,.5f);
+            ankle=v.z-thigh-knee;
+        }
+
+        public static float CycleLength(BodySpec b,float run) =>
+            b.LegLen*b.stride*Mathf.Lerp(1.49f,3.18f,run);
+
         public static void Walk(BodySpec b, float phase, float run, out CharPoseData p)
         {
-            p = default(CharPoseData);
-            p.ground = 1f;
-            float sc = b.height / 1.8f;
-            float s = Mathf.Sin(phase), c = Mathf.Cos(phase);
-            float amp = Mathf.Lerp(21f, 33f, run) * b.stride;
-            float bias = 3f + 5f * run;
+            p=default;
+            p.ground=1;
+            float u=phase*(4f/Mathf.PI);
+            Leg(u,run,b.stride,out p.thighL.x,out p.shinL,out p.footL.x);
+            Leg(u+4,run,b.stride,out p.thighR.x,out p.shinR,out p.footR.x);
+            float lead=Mathf.Cos(phase+.18f), support=Mathf.Sin(phase+.16f);
+            float scale=b.height/1.8f;
+            float loading=Mathf.Sin(2*phase);
+            p.lift=.085f*scale*run*Sq(Mathf.Max(0,-loading));
+            p.hipsRot.y=lead*(7+4*run)*b.stride;
+            p.hipsRot.z=-2.3f*support;
+            p.hipsPos.x=-scale*(.031f-.013f*run)*support;
+            p.spine.y=-(14+10*run)*Mathf.Cos(phase-.1f)*b.stride;
+            p.spine.z=3.8f*support;
+            p.spine.x=4+10*run+2*loading;
+            p.head.y=(7+4*run)*Mathf.Cos(phase-.21f);
+            p.head.x=-3-8*run-1.6f*Mathf.Sin(2*phase-.45f);
+            p.head.z=-1.3f*support;
 
-            // Hips swing the thighs; the knee folds while the leg travels forwards (swing phase).
-            p.thighL.x = -(amp * s + bias);
-            p.thighR.x = -(-amp * s + bias);
-            float knee = Mathf.Lerp(46f, 78f, run) * Mathf.Lerp(b.stride, 1f, 0.5f);
-            p.shinL = 6f + knee * Sq(0.5f + 0.5f * Mathf.Cos(phase + 0.6f));
-            p.shinR = 6f + knee * Sq(0.5f - 0.5f * Mathf.Cos(phase + 0.6f));
-            // Foot roll: toes up at heel strike, flat through the stance, heel peeling off before the swing.
-            float pushL = 0.5f + 0.5f * Mathf.Cos(phase + 0.9f), pushR = 0.5f - 0.5f * Mathf.Cos(phase + 0.9f);
-            float footWorldL = -12f * s + 30f * pushL * pushL * pushL;
-            float footWorldR = 12f * s + 30f * pushR * pushR * pushR;
-            p.footL.x = footWorldL - p.thighL.x - p.shinL;
-            p.footR.x = footWorldR - p.thighR.x - p.shinR;
+            float swing=Mathf.Cos(phase-.14f);
+            float arm=Mathf.Lerp(23,43,run)*b.armSwing*swing;
+            float elbow=Mathf.Lerp(19,84,run), lag=Mathf.Cos(phase-.53f);
+            float back=3+6*run;
+            p.armL=new Vector3(back+arm,run*9,-7-run*(6+5*swing));
+            p.armR=new Vector3(back-arm,-run*9,7+run*(6-5*swing));
+            p.foreL.x=-elbow+(11+10*run)*lag;
+            p.foreR.x=-elbow-(11+10*run)*lag;
+            p.breath=.35f*loading;
+        }
 
-            // Pelvis follows the leading leg, drops on the swing side and shifts over the stance foot.
-            p.hipsRot.y = 7f * s * b.stride;
-            p.hipsRot.z = 2.6f * c;
-            p.hipsPos.x = 0.02f * sc * c;
-            // The chest counter-rotates, stays level and leans into the stride.
-            p.spine.y = -13f * s * b.stride;
-            p.spine.z = -3f * c;
-            p.spine.x = 3f + 7f * run;
-            p.head.y = 5f * s * b.stride;
-            p.head.x = -(2f + 4f * run);
+        static float Rise(float t,float a,float b) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
 
-            // Arms swing against the legs; the elbow closes on the forward swing and stays bent when jogging.
-            float arm = Mathf.Lerp(21f, 36f, run) * b.armSwing;
-            float elbow = Mathf.Lerp(14f, 78f, run), elbowSwing = Mathf.Lerp(13f, 16f, run);
-            p.armL = new Vector3(arm * s + 2f, 0f, -6f);
-            p.armR = new Vector3(-arm * s + 2f, 0f, 6f);
-            p.foreL.x = -(elbow + elbowSwing * (0.5f - 0.5f * s));
-            p.foreR.x = -(elbow + elbowSwing * (0.5f + 0.5f * s));
-            p.breath = 0.3f * Mathf.Sin(phase * 2f);
+        // Compression, swing, contact and follow-through have different timing.
+        static void Strike(float u, ref CharPoseData p)
+        {
+            float load=Rise(u,0,.31f)-Rise(u,.32f,.52f);
+            float whip=Rise(u,.32f,.59f)-Rise(u,.63f,1);
+            float fold=Rise(u,.04f,.35f)-Rise(u,.37f,.525f);
+            float recover=Rise(u,.61f,.76f)-Rise(u,.76f,1);
+            float brace=Rise(u,0,.31f)-Rise(u,.52f,.94f);
+            p.thighL.x=-6-14*brace;
+            p.shinL=12+28*brace;
+            p.footL.x=-p.thighL.x-p.shinL;
+            p.thighR.x=-8+27*load-61*whip;
+            p.shinR=16+76*fold-11*whip+29*recover;
+            p.footR.x=12+17*fold+28*whip;
+            p.hipsPos.x=-.094f*brace;
+            p.hipsRot.y=21*load-26*whip;
+            p.spine.y=-38*load+41*whip;
+            p.spine.x=10+12*load-7*whip;
+            p.spine.z=12*brace;
+            p.head=new Vector3(13-18*whip,15*load-11*whip,-8*brace);
+            p.armL=new Vector3(-13-31*load+48*whip,8,-17-47*brace);
+            p.armR=new Vector3(12+41*load-48*whip,-10,16+22*whip);
+            p.foreL.x=-23-17*load;
+            p.foreR.x=-26-20*whip;
+        }
+
+        static void Jump(CharacterPose kind,float u,ref CharPoseData p)
+        {
+            bool shot=kind==CharacterPose.Shot, spike=kind==CharacterPose.Spike;
+            float crouch=Rise(u,0,.2f)-Rise(u,.2f,.38f);
+            float land=Rise(u,.66f,.81f)-Rise(u,.81f,1);
+            float bend=crouch+.79f*land;
+            float flight=Mathf.Clamp01((u-.305f)/.41f);
+            float air=4*flight*(1-flight);
+            float up=Rise(u,.16f,.49f)-Rise(u,.64f,1);
+            float swing=Rise(u,.36f,.57f)-Rise(u,.61f,.9f);
+            p.lift=(spike?.62f:shot?.31f:.5f)*air;
+            p.thighL.x=-9-42*bend+6*air;
+            p.thighR.x=p.thighL.x-6*air;
+            p.shinL=18+80*bend+16*air;
+            p.shinR=p.shinL+(spike?26:6)*air;
+            p.footL.x=-(p.thighL.x+p.shinL)+22*air;
+            p.footR.x=-(p.thighR.x+p.shinR)+28*air;
+            p.spine.x=9+28*bend-12*up+(spike?19*swing:0);
+            p.spine.y=spike?36*up-60*swing:6*bend;
+            p.head.x=-18-18*bend+9*land;
+            p.armL.x=-38+(shot?0:64)*crouch-(shot?93:131)*up+(spike?112*swing:0);
+            p.armR.x=-39+(shot?0:58)*crouch-132*up+(spike?60*swing:shot?22*swing:0);
+            p.armL.z=-12; p.armR.z=11;
+            p.foreL.x=-9-(shot?88:31)*(1-up);
+            p.foreR.x=-8-(shot?94:spike?86:26)*(1-Rise(u,.34f,.5f));
         }
 
         static void Seat(BodySpec b, float t, float seed, ref CharPoseData p)
@@ -257,6 +329,55 @@ namespace OpwnWorld.Game
                     if (kind >= CharacterPose.Read) Activity(kind, b, t, seed, ref p);
                     break;
             }
+            if (UsesWeightShift(kind)) ShiftWeight(kind,b,t,seed,ref p);
+        }
+
+        static bool UsesWeightShift(CharacterPose kind)
+        {
+            switch(kind)
+            {
+                case CharacterPose.Scan: case CharacterPose.Photograph: case CharacterPose.Prune:
+                case CharacterPose.Roller: case CharacterPose.Trim: case CharacterPose.Pour:
+                case CharacterPose.Report: case CharacterPose.Examine: case CharacterPose.Adjust:
+                case CharacterPose.Measure: case CharacterPose.Direct: case CharacterPose.Inspect:
+                case CharacterPose.Knead: case CharacterPose.Stamp: case CharacterPose.TestTube:
+                case CharacterPose.Brush: case CharacterPose.Cook: case CharacterPose.Sweep:
+                case CharacterPose.Tidy: case CharacterPose.Wash: case CharacterPose.Fold:
+                case CharacterPose.Fix: case CharacterPose.Reach: case CharacterPose.Teach:
+                case CharacterPose.Clinic: case CharacterPose.Talk: case CharacterPose.Wave:
+                case CharacterPose.Shake: case CharacterPose.Petition: case CharacterPose.Clap:
+                case CharacterPose.Phone: case CharacterPose.Serve: return true;
+                default: return false;
+            }
+        }
+
+        static void ShiftWeight(CharacterPose kind,BodySpec b,float t,float seed,ref CharPoseData p)
+        {
+            bool force=kind==CharacterPose.Fix || kind==CharacterPose.Knead || kind==CharacterPose.Stamp;
+            bool fine=kind==CharacterPose.Photograph || kind==CharacterPose.TestTube ||
+                      kind==CharacterPose.Brush || kind==CharacterPose.Phone;
+            float amount=fine?.36f:force?1.2f:1;
+            float angle=t*(force?8:4);
+            float lean=.62f*Mathf.Sin(2*t+seed)+.38f*Mathf.Sin(angle+.48f);
+            float effort=.5f+.5f*Mathf.Sin(angle-.25f);
+            float twist=amount*Mathf.Sin(angle+.35f);
+            p.hipsPos.x+=.056f*amount*lean*b.height/1.8f;
+            p.hipsRot.y+=5*twist;
+            p.hipsRot.z-=2*amount*lean;
+            p.spine.y+=7*amount*Mathf.Sin(angle-.08f);
+            p.spine.z+=5*amount*lean;
+            p.spine.x+=amount*(force?10:5)*effort;
+            p.head.y-=7*amount*Mathf.Sin(angle-.45f);
+            p.head.z-=2*amount*lean;
+            p.head.x-=3*amount*Mathf.Sin(angle-.62f);
+            float bend=amount*(4+(force?12:6)*effort);
+            float left=bend*(1+.66f*lean),right=bend*(1-.66f*lean);
+            p.thighL.x-=left; p.shinL+=2*left; p.footL.x-=left;
+            p.thighR.x-=right; p.shinR+=2*right; p.footR.x-=right;
+            p.armL.x+=8*amount*Mathf.Sin(angle-.46f);
+            p.foreL.x-=11*amount*Mathf.Sin(angle-.76f);
+            p.armR.z+=3*twist;
+            p.foreR.z+=4*amount*Mathf.Sin(angle-.5f);
         }
 
         // Joint targets in body space. Time is measured from the start of the current action.
@@ -283,28 +404,31 @@ namespace OpwnWorld.Game
                     Walk(b,t*10,1,out p);
                     break;
                 case CharacterPose.Ready:
-                    p.thighL.x=p.thighR.x=-32+6*s; p.shinL=p.shinR=58-12*s; p.spine.x=18; p.armR.z=33; p.armL.z=-33;
+                    float weight=Mathf.Sin(t*4.4f+seed);
+                    p.hipsPos.x=.074f*weight;
+                    p.thighL.x=-31+9*weight; p.thighR.x=-31-9*weight;
+                    p.shinL=-2*p.thighL.x; p.shinR=-2*p.thighR.x;
+                    p.footL.x=p.thighL.x; p.footR.x=p.thighR.x;
+                    p.thighL.z=-9; p.thighR.z=9;
+                    p.spine.x=21+4*c; p.spine.y=12*weight; p.head.x=-16;
+                    p.armR.z=24+8*s; p.armL.z=-24+8*s;
+                    p.foreR.x=-45+13*c; p.foreL.x=-45-13*c;
                     break;
                 case CharacterPose.Strike:
-                    p.thighR.x=-28+66*c; p.shinR=35+32*c; p.armL.z=-68; p.armR.z=48; p.spine.y=32*s;
+                    Strike(Mathf.Repeat(t*2/Mathf.PI,1),ref p);
                     break;
                 case CharacterPose.Dive:
                     p.rootRot.z=65*reach; p.lift=.33f*reach; p.armR.x=p.armL.x=-162; p.foreR.x=p.foreL.x=-6;
                     break;
                 case CharacterPose.Spike:
-                    p.armR.x=-88-74*reach; p.foreR.x=-35-30*c; p.spine.y=22*c; p.lift=.63f*reach;
-                    break;
                 case CharacterPose.Block:
-                    p.armL.x=p.armR.x=-172; p.foreL.x=p.foreR.x=-5; p.lift=.56f*reach;
-                    break;
-                case CharacterPose.Pass:
-                    p.spine.x=23+8*s; p.armL.x=p.armR.x=-62+20*c; p.foreL.x=p.foreR.x=-3; p.shinL=p.shinR=38;
-                    break;
-                case CharacterPose.Shot:
-                    p.armL.x=p.armR.x=-100-53*reach; p.foreL.x=p.foreR.x=-80+76*reach; p.lift=.37f*reach;
-                    break;
                 case CharacterPose.Scan:
-                    p.armR.x=-52; p.armR.y=32*s; p.foreR.x=-34; p.head.y=18*s;
+                    p.armR.x=-42-18*reach;
+                    p.armR.y=25*s-12;
+                    p.foreR.x=-59+31*reach;
+                    p.armL.x=-30-11*s;
+                    p.foreL.x=-47+9*c;
+                    p.head.y=19*Mathf.Sin(4*t+.5f);
                     break;
                 case CharacterPose.Photograph:
                     p.armR.x=-47-9*reach; p.armL.x=-57; p.foreR.x=p.foreL.x=-107; p.spine.y=24*Mathf.Sin(t*1.5f);
@@ -497,13 +621,7 @@ namespace OpwnWorld.Game
                     p.shinR = -1.4f * p.thighR.x;
                     break;
                 case CharacterPose.Kick:
-                    float swing = Mathf.Sin(3.141593f * t);
-                    p.thighR.x = -50 * swing;
-                    p.shinR = 42 * Mathf.Max(0, -swing);
-                    p.spine.y = -22 * swing;
-                    p.armL.z = -42;
-                    p.armR.z = 36;
-                    p.hipsPos.x = -.07f;
+                    Strike(Mathf.Repeat(t*.5f,1),ref p);
                     break;
                 case CharacterPose.Volley:
                     float hit = Mathf.Pow(Mathf.Abs(Mathf.Cos(t * Mathf.PI / 1.55f)), 8);
@@ -590,7 +708,7 @@ namespace OpwnWorld.Game
         /// <summary>
         /// Plants the feet: tilts the legs so the feet stay under the body when the hips shift or roll, and solves the hip
         /// height that puts the lowest heel or toe exactly on the floor (this is what makes the body rise and fall while
-        /// walking). <paramref name="ankles"/> is false when the shoe is rigid with the shin (cheap level of detail).
+        /// walking). All current mesh detail levels bind the shoe to its own joint.
         /// </summary>
         public static void Ground(BodySpec b, bool ankles, ref CharPoseData p)
         {

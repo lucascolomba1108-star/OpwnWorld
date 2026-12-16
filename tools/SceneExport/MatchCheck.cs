@@ -100,14 +100,14 @@ namespace OpwnWorld.SceneExport
                 {
                     actor.SetPose(pose);
                     for(int i=0;i<14;i++) Shim.Tick(.05f);
-                    for(int k=0;k<16;k++)
+                    // Record exactly one stride so the wrap is continuous.
+                    float period=pose==CharacterPose.Run?Mathf.PI*.2f:pose==CharacterPose.Ready?Mathf.PI*.5f:1.6f;
+                    for(int k=0;k<32;k++)
                     {
-                        actor.Synchronize(pose,(pose==CharacterPose.Dive?.84f:.64f)+(k-8)*.025f);
-                        Shim.Tick(.01f);
+                        actor.Synchronize(pose,(pose==CharacterPose.Dive?.84f:.64f)+(k-16)*.0125f);
+                        Shim.Tick(period/32);
                         exporter.Export((side==0?"Azul":"Coral")+(n++),new[]{actor.gameObject},
                             new Dictionary<string,object>{["focus"]=new float[3]});
-                        Shim.Tick(.05f);
-                        Shim.Tick(.05f);
                     }
                 }
                 Console.WriteLine("Animation samples "+n);

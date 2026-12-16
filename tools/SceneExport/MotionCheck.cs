@@ -9,8 +9,37 @@ namespace OpwnWorld.SceneExport
 {
     static class MotionCheck
     {
+        static void CheckStride()
+        {
+            foreach(AgeStage age in Enum.GetValues(typeof(AgeStage)))
+            foreach(var sex in new[]{Gender.Female,Gender.Male})
+            foreach(float pace in new[]{0f,.5f,1f})
+            {
+                var body=BodySpec.For(age,sex,1);
+                float height=0, min=10, max=-10;
+                for(int i=0;i<=240;i++)
+                {
+                    float angle=i*Mathf.PI/120;
+                    CharPoses.Walk(body,angle,pace,out var pose);
+                    CharPoses.Walk(body,angle+Mathf.PI,pace,out var other);
+                    if(Math.Abs(pose.thighL.x-other.thighR.x)>.002f || Math.Abs(pose.shinL-other.shinR)>.002f)
+                        throw new Exception("Uneven stride "+age);
+                    CharPoses.ApplyPosture(body,0,ref pose);
+                    CharPoses.Ground(body,true,ref pose);
+                    float y=pose.hipsPos.y/body.LegLen;
+                    if(!float.IsFinite(y) || (i!=0 && Math.Abs(y-height)>.035f))
+                        throw new Exception($"Stride discontinuity {age} {pace} at {i}: {height} -> {y}");
+                    min=Math.Min(min,y); max=Math.Max(max,y);
+                    height=y;
+                }
+                if(max-min>.26f) throw new Exception($"Excess hip travel {age} {pace}: {max-min}");
+            }
+            Console.WriteLine("Stride symmetry and vertical travel checked in 36 age, body and speed combinations");
+        }
+
         public static int Run(ContentDatabase content, Exporter exporter)
         {
+            CheckStride();
             foreach (var id in content.activities.Keys)
                 if (!ActionCatalog.Activities.ContainsKey(id)) throw new Exception("Missing activity " + id);
             foreach (var id in content.professions.Keys)

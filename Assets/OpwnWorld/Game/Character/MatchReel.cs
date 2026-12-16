@@ -165,7 +165,9 @@ namespace OpwnWorld.Game
             float sign=side==0 ? 1:-1;
             bool attack=side==play.side;
             float lateral=(slot%2==0?1:-1)*(.32f+.11f*(slot%3));
-            float u=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/.63f));
+            bool shooting=slot==play.shooter && attack;
+            float stop=shooting?.53f:.61f;
+            float u=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/stop));
             float x,z;
             motion=CharacterPose.Run;
             if (volley)
@@ -195,11 +197,12 @@ namespace OpwnWorld.Game
                 float start=attack ? -.25f-.08f*slot : -.1f-.06f*slot;
                 float end=attack ? slot==play.shooter?near:.52f-.14f*(slot%4) : -.77f+.12f*(slot%4);
                 x=half*Mathf.Lerp(start,end,u);
-                z=width*(lateral+.09f*Mathf.Sin(5*t+slot+index));
+                z=width*(lateral+.09f*Mathf.Sin(5*Mathf.Min(t,stop)+slot+index));
                 if (slot==play.shooter && attack)
                 {
                     z*=1-.72f*u;
-                    if(t>.48f && t<.84f) motion=basket?CharacterPose.Shot:CharacterPose.Strike;
+                    if(t>.48f && t<.85f) motion=basket?CharacterPose.Shot:CharacterPose.Strike;
+                    else if(play.penalty || t>=.85f) motion=CharacterPose.Ready;
                     if(play.penalty) {x=half*near;z=0;}
                 }
                 else if (play.penalty)
@@ -208,7 +211,8 @@ namespace OpwnWorld.Game
                     z=(slot-3)*2.1f;
                     motion=CharacterPose.Ready;
                 }
-                else if (t>.57f) motion=basket && !attack && slot==play.shooter ? CharacterPose.Block : CharacterPose.Ready;
+                else if (basket && !attack && slot==play.shooter && t>.48f && t<.83f) motion=CharacterPose.Block;
+                else if (t>.59f) motion=CharacterPose.Ready;
             }
             if (t>=.85f && play.points>0) motion=attack ? CharacterPose.Celebrate:CharacterPose.SadSlump;
             return new Vector3(sign*x,0,sign*z);

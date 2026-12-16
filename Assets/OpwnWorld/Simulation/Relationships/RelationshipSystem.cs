@@ -80,6 +80,7 @@ namespace OpwnWorld.Sim
         {
             var p = sim.Player;
             var r = Ensure(npc);
+            delta = sim.bonds.Damp(npc, delta);
             r.affinity = MathUtil.Clamp100(r.affinity + delta);
             r.lastDay = sim.Today;
             r.interactions++;
@@ -91,6 +92,17 @@ namespace OpwnWorld.Sim
                 if (r.history.Count > 8) r.history.RemoveAt(0);
             }
             sim.npcs.OnPlayerInteraction(npc, delta, memory);
+            UpdateKind(r, npc);
+        }
+
+        /// <summary>What others said moved the bond a little: no meeting took place, nothing is remembered.</summary>
+        public void Nudge(CharacterState npc, float delta)
+        {
+            var r = sim.Player.GetRelationship(npc.id);
+            if (r == null) return;
+            r.affinity = MathUtil.Clamp100(r.affinity + delta);
+            var back = npc.GetRelationship(sim.Player.id);
+            if (back != null) back.affinity = MathUtil.Clamp100(back.affinity + delta * 0.9f);
             UpdateKind(r, npc);
         }
 
@@ -304,7 +316,10 @@ namespace OpwnWorld.Sim
             talk.execute = () => converse() ?? quick.execute();
             into.Add(talk);
 
-            if (pa < 13 && na < 13)
+            // Someone deeply hurt does not want company: first make peace.
+            if (sim.bonds.HoldsDeep(npc))
+                into.Add(InteractionOption.Disabled(pa < 13 && na < 13 ? "Brincar juntos" : "Passar um tempo juntos", npc.firstName + " não quer ficar perto de você"));
+            else if (pa < 13 && na < 13)
                 into.Add(Social("play", "Brincar juntos", "1 h", "Brincando", 60, () =>
                 {
                     Change(npc, 4.5f + p.attr.charisma * 0.03f + sim.Rng.Noise(1.5f), "brincaram juntos");
@@ -367,13 +382,8 @@ namespace OpwnWorld.Sim
                 into.Add(invite);
             }
 
-            if (p.HasItem("presente"))
-                into.Add(Social("gift", "Dar um presente", "5 min", "Entregando", 5, () =>
-                {
-                    p.items["presente"] = p.ItemCount("presente") - 1;
-                    Change(npc, 11f, "você deu um presente");
-                    return npc.firstName + " adorou o presente!";
-                }));
+            sim.bonds.CollectActions(npc, into);
+            sim.initiative.CollectInvite(npc, into);
 
             if ((r.kind == RelationKind.Mother || r.kind == RelationKind.Father) && sim.PlayerIsDependent)
             {

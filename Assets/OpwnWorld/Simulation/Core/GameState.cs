@@ -124,8 +124,22 @@ namespace OpwnWorld.Sim
         public long dueDay;
     }
 
+    /// <summary>A job interview in progress: the vacancy, and how the answers are going.</summary>
+    public class InterviewState
+    {
+        public string businessId = "", professionId = "", title = "", placeName = "", shiftId = "", npcId = "", cooldownKey = "";
+        public int level;
+        public bool partTime, apprentice;
+        public double salary;
+        public float points;                   // what the answers added to (or took from) the interview score
+        public float raise;                    // percent negotiated on top of the offer
+        public int asked;
+        public List<string> used = new List<string>();
+    }
+
     public class EventsState
     {
+        public InterviewState interview;
         /// <summary>Life marks the player carries, with the day each was earned (see MarkDef).</summary>
         public Dictionary<string, long> flags = new Dictionary<string, long>();
         public List<ScheduledEvent> scheduled = new List<ScheduledEvent>();
@@ -199,6 +213,7 @@ namespace OpwnWorld.Sim
         public InitiativeState initiative = new InitiativeState();   // what NPCs proposed to the player (see NPC/InitiativeSystem)
         public FurnitureState furniture = new FurnitureState();      // bought furniture and the layout of the home (see Household/FurnitureSystem)
         public FamilyState family = new FamilyState();               // the player's own family (see Relationships/FamilySystem)
-        public CrimeState crime = new CrimeState();                  // life outside the law (see Crime/CrimeSystem)
+        public CrimeState crime = new CrimeState();
+        public SocialState social = new SocialState();               // what the player found out about the people around (see NPC/BondSystem)                  // life outside the law (see Crime/CrimeSystem)
     }
 }

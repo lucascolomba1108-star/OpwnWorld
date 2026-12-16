@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -38,6 +38,9 @@ namespace OpwnWorld.Sim
         public readonly List<ItemDef> itemList = new List<ItemDef>();
         public readonly Dictionary<string, EventDef> events = new Dictionary<string, EventDef>();
         public readonly List<EventDef> eventList = new List<EventDef>();
+        /// <summary>What people may love or dislike (tastes.json).</summary>
+        public readonly Dictionary<string, TasteDef> tastes = new Dictionary<string, TasteDef>();
+        public readonly List<TasteDef> tasteList = new List<TasteDef>();
         /// <summary>Life marks (marks.json).</summary>
         public readonly Dictionary<string, MarkDef> marks = new Dictionary<string, MarkDef>();
         public readonly List<MarkDef> markList = new List<MarkDef>();
@@ -119,6 +122,7 @@ namespace OpwnWorld.Sim
             }
             foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
+            foreach (var t in Json.Deserialize<TasteFile>(loader("tastes")).tastes) { db.tastes[t.id] = t; db.tasteList.Add(t); }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
             db.Validate();
@@ -262,6 +266,11 @@ namespace OpwnWorld.Sim
                 }
             }
             ValidateEvents();
+            foreach (var t in tasteList)
+                foreach (var place in t.places)
+                    if (!placeTypes.ContainsKey(place)) throw new FormatException("tastes.json: taste '" + t.id + "' names unknown place type '" + place + "'");
+            foreach (var i in itemList)
+                if (i.gift != "" && !tastes.ContainsKey(i.gift)) throw new FormatException("Item '" + i.id + "' speaks to unknown taste '" + i.gift + "'");
             DialogueValidator.Validate(this);
         }
     }

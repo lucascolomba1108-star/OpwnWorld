@@ -473,6 +473,7 @@ namespace OpwnWorld.Sim
         {
             if (npc == null || string.IsNullOrEmpty(text)) return;
             var mind = EnsureMind(npc, sim.Today);
+            if (impact < 0) sim.bonds.Hurt(npc, -impact, text == BadMemory ? "" : text);
             var list = mind.memories;
             if (list.Count > 0)
             {
@@ -525,6 +526,9 @@ namespace OpwnWorld.Sim
             bool bonded = RelationshipSystem.IsFamily(back.kind) || back.kind == RelationKind.Partner || back.kind == RelationKind.Spouse;
             if (bonded && attitude < NpcAttitude.Warm && a >= 30) attitude = NpcAttitude.Warm;
             if (attitude > NpcAttitude.Neutral && npc.needs.happiness < SadMood) attitude--;   // too down to be effusive
+            // A grudge speaks louder than the bond: hurt people are cold, deeply hurt ones turn away.
+            if (sim.bonds.HoldsDeep(npc)) attitude = NpcAttitude.Hostile;
+            else if (sim.bonds.Holds(npc) && attitude > NpcAttitude.Cold) attitude = NpcAttitude.Cold;
             return attitude;
         }
 

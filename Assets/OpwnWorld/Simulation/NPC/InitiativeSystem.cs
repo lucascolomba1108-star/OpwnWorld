@@ -22,6 +22,7 @@ namespace OpwnWorld.Sim
         public int start, end;                 // minutes of the day (a question has no window: it waits until the end of <see cref="day"/>)
         public InviteStatus status;
         public bool arrived;                   // the player was told that the NPC is there
+        public bool byPlayer;                  // the player was the one who asked
     }
 
     public class InitiativeState
@@ -149,6 +150,7 @@ namespace OpwnWorld.Sim
             {
                 var npc = sim.GetCharacter(r.otherId);
                 if (npc == null || !npc.alive || r.affinity < OutingAffinity || r.kind == RelationKind.Rival) continue;
+                if (sim.bonds.Holds(npc)) continue;   // hurt people do not call
                 if (npc.AgeYears(day) < 6 || sim.npcs.IsSick(npc, day)) continue;
                 if (S.lastAsk.TryGetValue(npc.id, out long last) && day - last < AskCooldownDays) continue;
                 // Outgoing people who like the player and have not seen them for a while are the ones who call.
@@ -264,7 +266,16 @@ namespace OpwnWorld.Sim
             }
             // Children stay in the neighbourhood; the others usually do.
             var pool = near.Count > 0 && (youngest < 13 || sim.Rng.Value() < 0.75f) ? near : youngest < 13 ? near : options;
-            return pool.Count == 0 ? null : pool[sim.Rng.Range(0, pool.Count)];
+            if (pool.Count == 0) return null;
+            // People propose what they like, and hardly ever what they dislike.
+            var loved = pool.FindAll(id => sim.bonds.PlaceFeeling(npc, sim.content.TypeOf(id)?.id, out _) > 0);
+            if (loved.Count > 0 && sim.Rng.Value() < 0.7f) pool = loved;
+            else
+            {
+                var fine = pool.FindAll(id => sim.bonds.PlaceFeeling(npc, sim.content.TypeOf(id)?.id, out _) >= 0);
+                if (fine.Count > 0) pool = fine;
+            }
+            return pool[sim.Rng.Range(0, pool.Count)];
         }
 
         string Line(Invitation i, CharacterState npc)
@@ -284,6 +295,142 @@ namespace OpwnWorld.Sim
                 default:
                     return kid ? "Vamos brincar? " + place + ", " + when + "!" : "E aí, " + name + "! Bora? " + place + ", " + when + ".";
             }
+        }
+
+        // ------------------------------------------------------------------ the player asks someone out
+
+        public const float InviteAffinity = 25;
+
+        /// <summary>The next window in which this person could go out: today's late afternoon or evening, or tomorrow's.</summary>
+        bool Slot(CharacterState npc, out long day, out int start, out int end)
+        {
+            int youngest = Math.Min(sim.PlayerAge, npc.AgeYears(sim.Today));
+            int minute = GameCalendar.MinuteOfDay(sim.Now);
+            for (int k = 0; k < 2; k++)
+            {
+                day = sim.Today + k;
+                bool weekend = GameCalendar.IsWeekend(day);
+                start = youngest < 13 ? 15 * 60 + 30 : youngest < 18 ? 16 * 60 + 30 : weekend ? 16 * 60 : 19 * 60;
+                end = start + WindowMinutes;
+                if (k == 0 && minute > start - 60) continue;          // too late to arrange for today
+                if (sim.npcs.IsSick(npc, day)) continue;
+                if (sim.npcs.ShiftOn(npc, day, out _, out int shiftStart, out int shiftEnd) && start < shiftEnd && shiftStart < end)
+                {
+                    start = Math.Max(start, shiftEnd + 30);
+                    end = start + WindowMinutes;
+                    if (end > 22 * 60 + 30) continue;
+                }
+                return true;
+            }
+            day = 0; start = end = 0;
+            return false;
+        }
+
+        /// <summary>Why the player cannot ask this person out now ("" when they can).</summary>
+        public string InviteBlock(CharacterState npc)
+        {
+            if (npc == null || !npc.alive) return "Não é possível";
+            var r = sim.relationships.Ensure(npc);
+            if (sim.bonds.Holds(npc)) return npc.firstName + " está magoado(a) com você";
+            if (r.kind == RelationKind.Rival) return npc.firstName + " não quer saber de você";
+            if (r.affinity < InviteAffinity) return "Vocês ainda mal se conhecem";
+            foreach (var o in Open()) if (o.npcId == npc.id) return "Vocês já têm algo combinado";
+            if (sim.state.social.lastInvite.TryGetValue(npc.id, out long last) && last == sim.Today) return "Você já chamou hoje";
+            if (!Slot(npc, out _, out _, out _)) return npc.firstName + " não tem horário livre hoje nem amanhã";
+            return "";
+        }
+
+        /// <summary>Places the player can propose: one of each suitable kind, the nearest to home first, open at that time.</summary>
+        public List<string> InviteOptions(CharacterState npc)
+        {
+            var result = new List<string>();
+            if (!Slot(npc, out _, out int start, out int end)) return result;
+            int youngest = Math.Min(sim.PlayerAge, npc.AgeYears(sim.Today));
+            var types = IsCouple(npc) ? DatePlaces : youngest < 13 ? KidPlaces : youngest < 18 ? TeenPlaces : AdultPlaces;
+            string homeDistrict = sim.world.SectorOf(sim.housing.PlayerHome) ?? sim.world.DistrictOf(sim.housing.PlayerHome);
+            string homeCity = sim.world.DistrictOf(sim.housing.PlayerHome) ?? sim.world.DistrictId;
+            foreach (string t in types)
+            {
+                string pick = null;
+                foreach (var p in sim.content.placeList)
+                {
+                    if (p.offMap || p.type != t || sim.world.DistrictOf(p.id) != homeCity) continue;
+                    var type = sim.content.TypeOf(p.id);
+                    if (type != null && (start < type.openFrom * 60 || end > type.openTo * 60)) continue;
+                    bool near = (sim.world.SectorOf(p.id) ?? sim.world.DistrictOf(p.id)) == homeDistrict;
+                    if (pick == null || near) pick = p.id;
+                    if (near) break;
+                }
+                if (pick != null) result.Add(pick);
+            }
+            return result;
+        }
+
+        /// <summary>The player proposes a place. The person answers at once: how close they are and whether they like the place decide.</summary>
+        public ActionResult Invite(CharacterState npc, string placeId)
+        {
+            string block = InviteBlock(npc);
+            if (block != "") return ActionResult.Fail(block + ".");
+            if (!sim.content.places.ContainsKey(placeId ?? "") || !Slot(npc, out long day, out int start, out int end)) return ActionResult.Fail("Não foi possível combinar.");
+            var r = sim.relationships.Ensure(npc);
+            sim.state.social.lastInvite[npc.id] = sim.Today;
+            string type = sim.content.TypeOf(placeId)?.id ?? "";
+            string place = sim.content.PlaceName(placeId);
+            bool couple = IsCouple(npc);
+            int feeling = sim.bonds.PlaceFeeling(npc, type, out var taste);
+            float chance = couple ? 0.9f : (r.affinity - 15f) / 60f + npc.personality.extroversion * 0.15f;
+            chance += feeling * 0.2f;
+            if (npc.needs.happiness < NpcSystem.SadMood) chance *= 0.7f;
+            chance = MathUtil.Clamp(chance, 0.05f, 0.97f);
+            if (sim.Rng.Value() >= chance)
+            {
+                string told = feeling < 0 ? sim.bonds.Reveal(npc, taste) : null;
+                return ActionResult.Ok(feeling < 0
+                    ? npc.firstName + ": \"" + place + "? Não é muito o meu tipo de lugar. Fica para outra.\"" + (told != null ? " " + told : "")
+                    : npc.firstName + ": \"Dessa vez não vou conseguir. Fica para a próxima!\"");
+            }
+            var inv = new Invitation { id = sim.NewId("inv"), npcId = npc.id, kind = couple ? InviteKind.Date : InviteKind.Outing, placeId = placeId, sentDay = sim.Today, day = day, start = start, end = end, status = InviteStatus.Accepted, byPlayer = true };
+            inv.text = "Combinado! " + place + ", " + When(inv) + ".";
+            S.invites.Add(inv);
+            S.lastAsk[npc.id] = sim.Today;
+            sim.phone.AddMessage(npc, inv.text);
+            sim.relationships.Converse(npc, feeling > 0 ? 2f : 1f);
+            return ActionResult.Ok(npc.firstName + " topou" + (feeling > 0 ? " na hora" : "") + ": " + place + ", " + When(inv) + ". Está na sua agenda.");
+        }
+
+        /// <summary>"Ask out" for the menu of a person: opens the list of places to propose.</summary>
+        public void CollectInvite(CharacterState npc, List<InteractionOption> into)
+        {
+            if (npc == null || !npc.alive || sim.PlayerAge < 6 || npc.AgeYears(sim.Today) < 6) return;
+            if (SameHome(npc) && !IsCouple(npc)) return;
+            string block = InviteBlock(npc);
+            var opt = new InteractionOption { id = "invite", label = "Convidar para sair", enabled = block == "", detail = block };
+            if (block == "")
+            {
+                Slot(npc, out long day, out int start, out int end);
+                string when = (day == sim.Today ? "hoje" : "amanhã") + ", " + Clock(start) + "–" + Clock(end);
+                opt.detail = when;
+                opt.children = () =>
+                {
+                    var list = new List<InteractionOption>();
+                    foreach (string placeId in InviteOptions(npc))
+                    {
+                        string id = placeId;
+                        string type = sim.content.TypeOf(id)?.id ?? "";
+                        int feeling = sim.bonds.PlaceFeeling(npc, type, out var taste);
+                        bool known = taste != null && sim.bonds.Knows(npc, taste.id);
+                        list.Add(new InteractionOption
+                        {
+                            id = "invite_" + id, label = sim.content.PlaceName(id), instant = true,
+                            detail = when + (known ? feeling > 0 ? " · " + npc.firstName + " adora" : " · " + npc.firstName + " não gosta" : ""),
+                            execute = () => Invite(npc, id)
+                        });
+                    }
+                    if (list.Count == 0) list.Add(InteractionOption.Disabled("Nenhum lugar aberto nesse horário", ""));
+                    return list;
+                };
+            }
+            into.Add(opt);
         }
 
         // ------------------------------------------------------------------ answers
@@ -491,13 +638,18 @@ namespace OpwnWorld.Sim
                     bool treated = false;
                     double paid = cost > 0 ? Charge(i.placeId, cost, npc, out treated) : 0;
                     bool ate = cost > 0 && type != "cinema" && (paid > 0 || treated);
-                    sim.relationships.Converse(npc, (date ? 8.5f : 6.5f) + charm - (treated ? 1.5f : 0f), date ? "tiveram um encontro" : "saíram juntos");
+                    // The place matters: somewhere they love makes the time better, somewhere they dislike spoils it a little.
+                    int feeling = sim.bonds.PlaceFeeling(npc, type, out var taste);
+                    string told = feeling != 0 ? sim.bonds.Reveal(npc, taste) : null;
+                    sim.relationships.Converse(npc, (date ? 8.5f : 6.5f) + charm - (treated ? 1.5f : 0f) + (feeling > 0 ? 2.5f : feeling < 0 ? -2.5f : 0f),
+                        feeling > 0 ? "foram a um lugar que eu adoro" : date ? "tiveram um encontro" : "saíram juntos");
                     P.needs.Add("happiness", date ? 12 : 9); P.needs.Add("stress", -9);
                     if (ate) P.needs.Add("satiety", type == "restaurant" || type == "pizzeria" ? 45 : 15);
                     P.attr.Add("charisma", 0.2f);
                     sim.npcs.Cheer(npc, date ? 6f : 4f);
                     if (date) S.dates[npc.id] = (S.dates.TryGetValue(npc.id, out int n) ? n : 0) + 1;
-                    message = (date ? "O encontro com " : "A saída com ") + npc.firstName + " foi ótima (" + place + ")." + (treated ? " " + npc.firstName + " pagou a conta." : "");
+                    message = (date ? "O encontro com " : "A saída com ") + npc.firstName + (feeling < 0 ? " foi boa, apesar do lugar (" : " foi ótima (") + place + ")." + (treated ? " " + npc.firstName + " pagou a conta." : "");
+                    if (told != null) message += " " + told;
                     break;
                 }
             }

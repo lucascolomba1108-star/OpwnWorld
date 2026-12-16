@@ -1,0 +1,177 @@
+{
+ "tastes": [
+  {
+   "id": "cinema",
+   "name": "cinema e filmes",
+   "places": [
+    "cinema"
+   ],
+   "trait": "",
+   "minAge": 6,
+   "maxAge": 200
+  },
+  {
+   "id": "livros",
+   "name": "livros",
+   "places": [
+    "bookstore",
+    "library"
+   ],
+   "trait": "diligence",
+   "minAge": 8,
+   "maxAge": 200
+  },
+  {
+   "id": "esportes",
+   "name": "esportes",
+   "places": [
+    "sports_court",
+    "gym",
+    "pool_club"
+   ],
+   "trait": "",
+   "minAge": 5,
+   "maxAge": 200
+  },
+  {
+   "id": "natureza",
+   "name": "plantas e natureza",
+   "places": [
+    "park",
+    "farm",
+    "beach"
+   ],
+   "trait": "",
+   "minAge": 0,
+   "maxAge": 200
+  },
+  {
+   "id": "gastronomia",
+   "name": "comer bem",
+   "places": [
+    "restaurant",
+    "pizzeria"
+   ],
+   "trait": "",
+   "minAge": 10,
+   "maxAge": 200
+  },
+  {
+   "id": "cafes",
+   "name": "um bom café",
+   "places": [
+    "cafe",
+    "bakery"
+   ],
+   "trait": "",
+   "minAge": 16,
+   "maxAge": 200
+  },
+  {
+   "id": "doces",
+   "name": "doces",
+   "places": [
+    "ice_cream"
+   ],
+   "trait": "",
+   "minAge": 0,
+   "maxAge": 200
+  },
+  {
+   "id": "festas",
+   "name": "festas e agito",
+   "places": [
+    "bar",
+    "nightclub",
+    "venue"
+   ],
+   "trait": "extroversion",
+   "minAge": 18,
+   "maxAge": 200
+  },
+  {
+   "id": "arte",
+   "name": "arte e teatro",
+   "places": [
+    "museum",
+    "theater"
+   ],
+   "trait": "",
+   "minAge": 10,
+   "maxAge": 200
+  },
+  {
+   "id": "jogos",
+   "name": "jogos",
+   "places": [
+    "internet_cafe"
+   ],
+   "trait": "",
+   "minAge": 6,
+   "maxAge": 200
+  },
+  {
+   "id": "moda",
+   "name": "roupas e estilo",
+   "places": [
+    "mall",
+    "clothing_store"
+   ],
+   "trait": "",
+   "minAge": 12,
+   "maxAge": 200
+  },
+  {
+   "id": "bichos",
+   "name": "bichos de estimação",
+   "places": [
+    "pet_shop"
+   ],
+   "trait": "kindness",
+   "minAge": 0,
+   "maxAge": 200
+  },
+  {
+   "id": "tecnologia",
+   "name": "tecnologia",
+   "places": [
+    "electronics_store"
+   ],
+   "trait": "ambition",
+   "minAge": 10,
+   "maxAge": 200
+  },
+  {
+   "id": "sossego",
+   "name": "lugares tranquilos",
+   "places": [
+    "plaza",
+    "spa"
+   ],
+   "trait": "",
+   "minAge": 14,
+   "maxAge": 200
+  },
+  {
+   "id": "musica",
+   "name": "música",
+   "places": [
+    "venue",
+    "theater"
+   ],
+   "trait": "",
+   "minAge": 8,
+   "maxAge": 200
+  },
+  {
+   "id": "brinquedos",
+   "name": "brinquedos",
+   "places": [
+    "toy_store"
+   ],
+   "trait": "",
+   "minAge": 0,
+   "maxAge": 12
+  }
+ ]
+}

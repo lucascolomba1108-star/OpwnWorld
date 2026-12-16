@@ -106,6 +106,7 @@ namespace OpwnWorld.Sim
                 page.Header("Lembranças");
                 for (int i = r.history.Count - 1; i >= 0; i--) page.Text(r.history[i]);
             }
+            sim.bonds.AddTo(page, npc);
             if (npc.history.Count > 0)
             {
                 page.Header("Vida de " + npc.firstName);

@@ -497,6 +497,12 @@ namespace OpwnWorld.Sim
                 if (npc.alive) sim.relationships.Converse(npc, 0f, "conversaram" + subject);
             }
             Prune(mem);
+            if (s.exchanges >= 2 && npc.alive)
+            {
+                // People who enjoyed the talk sometimes let something personal slip.
+                string told = sim.bonds.MaybeReveal(npc, s.net);
+                if (told != null) s.happened.Add(told);
+            }
 
             var view = NewView(s, ctx, said);
             if (reaction != "") view.lines.Add(reaction);

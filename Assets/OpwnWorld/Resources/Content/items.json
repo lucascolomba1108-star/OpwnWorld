@@ -192,6 +192,129 @@
    "gains": {
     "comfort": 0.3
    }
+  },
+  {
+   "id": "flores",
+   "name": "Vaso de flores",
+   "desc": "Para alegrar a casa de alguém.",
+   "price": 16,
+   "category": "presentes",
+   "gift": "natureza"
+  },
+  {
+   "id": "chocolates",
+   "name": "Caixa de chocolates",
+   "desc": "Um agrado que quase todo mundo aceita.",
+   "price": 12,
+   "category": "presentes",
+   "gift": "doces"
+  },
+  {
+   "id": "romance",
+   "name": "Um bom romance",
+   "desc": "Um livro escolhido com cuidado.",
+   "price": 26,
+   "category": "presentes",
+   "gift": "livros"
+  },
+  {
+   "id": "ingressos",
+   "name": "Par de ingressos de cinema",
+   "desc": "Para ver o filme da semana.",
+   "price": 20,
+   "category": "presentes",
+   "gift": "cinema"
+  },
+  {
+   "id": "jogo_tabuleiro",
+   "name": "Jogo de tabuleiro",
+   "desc": "Para noites de jogos.",
+   "price": 34,
+   "category": "presentes",
+   "gift": "jogos"
+  },
+  {
+   "id": "album",
+   "name": "Álbum de música",
+   "desc": "Um disco para ouvir do começo ao fim.",
+   "price": 24,
+   "category": "presentes",
+   "gift": "musica"
+  },
+  {
+   "id": "kit_esporte",
+   "name": "Kit esportivo",
+   "desc": "Garrafa, toalha e munhequeira.",
+   "price": 28,
+   "category": "presentes",
+   "gift": "esportes"
+  },
+  {
+   "id": "kit_pintura",
+   "name": "Kit de pintura",
+   "desc": "Tintas, pincéis e uma tela pequena.",
+   "price": 26,
+   "category": "presentes",
+   "gift": "arte"
+  },
+  {
+   "id": "vinho",
+   "name": "Garrafa de vinho",
+   "desc": "Para um jantar especial.",
+   "price": 32,
+   "category": "presentes",
+   "gift": "gastronomia",
+   "minAge": 18
+  },
+  {
+   "id": "cachecol",
+   "name": "Cachecol",
+   "desc": "Uma peça bonita para os dias frios.",
+   "price": 38,
+   "category": "presentes",
+   "gift": "moda"
+  },
+  {
+   "id": "pelucia",
+   "name": "Bicho de pelúcia",
+   "desc": "Macio e simpático.",
+   "price": 18,
+   "category": "presentes",
+   "gift": "brinquedos"
+  },
+  {
+   "id": "mimo_pet",
+   "name": "Mimo para o bichinho",
+   "desc": "Petiscos e um brinquedo de morder.",
+   "price": 10,
+   "category": "presentes",
+   "gift": "bichos"
+  },
+  {
+   "id": "fones",
+   "name": "Fones de ouvido",
+   "desc": "Som limpo e sem fio.",
+   "price": 55,
+   "category": "presentes",
+   "gift": "tecnologia",
+   "minAge": 10
+  },
+  {
+   "id": "cafe_especial",
+   "name": "Café especial",
+   "desc": "Grãos selecionados e um coador.",
+   "price": 22,
+   "category": "presentes",
+   "gift": "cafes",
+   "minAge": 16
+  },
+  {
+   "id": "vela",
+   "name": "Vela aromática",
+   "desc": "Para uma noite calma.",
+   "price": 15,
+   "category": "presentes",
+   "gift": "sossego"
   }
  ]
 }

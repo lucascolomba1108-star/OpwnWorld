@@ -44,6 +44,7 @@ namespace OpwnWorld.Sim
         public readonly FurnitureSystem furniture;
         public readonly InitiativeSystem initiative;
         public readonly CrimeSystem crime;
+        public readonly BondSystem bonds;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -73,6 +74,7 @@ namespace OpwnWorld.Sim
             education = new EducationSystem(this);
             career = new CareerSystem(this);
             relationships = new RelationshipSystem(this);
+            bonds = new BondSystem(this);
             npcs = new NpcSystem(this);
             events = new EventSystem(this);
             activities = new ActivitySystem(this);

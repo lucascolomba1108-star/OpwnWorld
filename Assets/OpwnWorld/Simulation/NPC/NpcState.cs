@@ -65,6 +65,16 @@ namespace OpwnWorld.Sim
         /// <summary>Last day a social novelty about this NPC reached the player (keeps the phone quiet).</summary>
         public long lastNewsDay = -100000;
         public List<NpcMemory> memories = new List<NpcMemory>();
+        /// <summary>How hurt the NPC is with the player (0 = not at all; see BondSystem for the levels), since when and why.</summary>
+        public float grudge;
+        public long grudgeDay;
+        public string grudgeText = "";
+        /// <summary>The NPC already told their friends about this grudge.</summary>
+        public bool gossiped;
+        /// <summary>Last day the NPC spoke well of the player around (once a year at most).</summary>
+        public long praiseDay = -100000;
+        /// <summary>What the person loves and dislikes at this stage of life: "a:like,like,dislike" (see BondSystem).</summary>
+        public string tastes = "";
     }
 
     /// <summary>World-level bookkeeping of the NPC system.</summary>

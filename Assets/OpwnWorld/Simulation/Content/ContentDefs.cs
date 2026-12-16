@@ -158,6 +158,7 @@ namespace OpwnWorld.Sim
         public int minutes;                    // time spent consuming
         public int meals;                      // groceries: meals added to the household stock
         public int minAge;
+        public string gift = "";               // presents: the taste it speaks to (tastes.json); "" pleases anyone a little
         public Dictionary<string, float> needs = new Dictionary<string, float>();
         public Dictionary<string, float> gains = new Dictionary<string, float>();
     }

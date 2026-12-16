@@ -18,7 +18,7 @@ namespace OpwnWorld.Sim
             "grounded", "popularityAbove", "popularityBelow", "crowd",
             "inTeam", "proAthlete", "fan", "sport",
             "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty",
-            "prison"
+            "prison", "badge"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -58,6 +58,7 @@ namespace OpwnWorld.Sim
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
                 case "crime": return sim.crime.Check(c.key, c.value);
                 case "prison": return sim.crime.CheckPrison(c.key, c.value);
+                case "badge": return sim.crime.CheckBadge(c.key, c.value);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
                 case "flag": return sim.events.HasMark(c.key) == (c.value != 0);
                 case "flagDays": return sim.events.HasMark(c.key) && sim.Today - sim.state.events.flags[c.key] >= c.value;
@@ -133,7 +134,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity", "match", "politics", "prison"
+            "ground", "popularity", "match", "politics", "prison", "badge"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -202,6 +203,7 @@ namespace OpwnWorld.Sim
                     case "match": sim.sports.ApplyEffect(e, v); break;
                     case "politics": sim.politics.ApplyEffect(e, v, npcId); break;
                     case "prison": sim.crime.ApplyPrison(e, v); break;
+                    case "badge": sim.crime.ApplyBadge(e, v); break;
                 }
             }
         }

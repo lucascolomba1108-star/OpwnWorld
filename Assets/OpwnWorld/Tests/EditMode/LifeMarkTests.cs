@@ -266,6 +266,7 @@ namespace OpwnWorld.Tests
             foreach (var id in KinSystem.CodeMarks) set.Add(id);
             foreach (var id in SportsSystem.CodeMarks) set.Add(id);
             foreach (var id in CrimeSystem.PrisonMarks) set.Add(id);   // served a sentence, on the run, respected inside, owing the gang
+            foreach (var id in CrimeSystem.BadgeMarks) set.Add(id);   // honest officer, officer thrown out
             foreach (var id in PoliticsSystem.CodeMarks) set.Add(id);   // elected, defeated, caught, removed, a word kept or broken   // a title, a season as the best, a whole career   // a divorce, the death of a pet: given by the family system itself
             foreach (var c in AllConditions(content)) if (c.type == "flag" || c.type == "flagDays") read.Add(c.key);
             foreach (var m in content.markList)

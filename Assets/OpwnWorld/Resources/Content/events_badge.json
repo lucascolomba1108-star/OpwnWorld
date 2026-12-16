@@ -1,0 +1,861 @@
+{
+ "events": [
+  {
+   "id": "bd_colega_parte",
+   "title": "Uma parte para você",
+   "text": "Um colega mais velho puxa você para o corredor e diz baixo que, no turno dele, algumas coisas \"se perdem\" e todo mundo da equipe fica com uma parte. Falta só o seu aceite.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 45,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar a parte",
+     "result": "Ele sorri e passa um envelope discreto. Agora você também está no jogo.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "share",
+       "value": 60
+      },
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 6
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Recusar e seguir o trabalho",
+     "result": "Ele dá de ombros, mas passa a olhar para você diferente.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": -2
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Anotar o que ouviu",
+     "result": "Você guarda o que ouviu num caderno. Pode servir um dia.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "suspicionBelow",
+       "value": 20
+      },
+      {
+       "type": "badge",
+       "key": "honest",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd_lojista_ajuda",
+   "title": "Um pedido de \"ajuda\"",
+   "text": "O dono de uma loja da vizinhança para você na calçada: está com medo de assaltos e pergunta, olhando para os lados, quanto custaria ter um policial de olho na porta toda semana.",
+   "context": "life",
+   "weight": 1.1,
+   "cooldownDays": 30,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dizer que a conversa custa um pouco",
+     "result": "Ele conta o dinheiro na hora. Você sai com o bolso mais pesado.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "share",
+       "value": 40
+      },
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 5
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Prometer reforçar a ronda, sem cobrar nada",
+     "result": "A ronda passa mais vezes e o dono agradece.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Mandar procurar a delegacia como todo mundo",
+     "result": "Ele não gosta, mas entende.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_inquerito",
+   "title": "Assuntos internos",
+   "text": "Dois homens de terno e crachá esperam na sua sala. Dizem que há um inquérito sobre armas e dinheiro que não batem com a sua rotina, e que você pode falar agora.",
+   "context": "life",
+   "weight": 0.01,
+   "cooldownDays": 3,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "inquiry",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ficar quieto por duas semanas",
+     "result": "Você some dos corredores e não toca em nada. Aos poucos a poeira baixa.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "lowprofile",
+       "value": 14
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pôr a culpa num colega",
+     "result": "Você oferece um nome. Resta saber se acreditam.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "blame",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pagar um superior",
+     "result": "Um superior leva o envelope e diz que vai \"cuidar da pasta\".",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "pay",
+       "value": 150
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "canPay",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Confessar tudo",
+     "result": "Você conta o que fez, do começo ao fim. Dizem que isso conta a seu favor.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "confess",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_jornalista",
+   "title": "Perguntas da imprensa",
+   "text": "Uma jornalista aborda você na saída do trabalho. Ela ouviu dizer que há armas sumindo de depósitos da polícia e quer saber o que você acha disso.",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 45,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "suspicionAbove",
+     "value": 20
+    }
+   ],
+   "choices": [
+    {
+     "label": "Negar tudo e encerrar a conversa",
+     "result": "Ela anota, sem acreditar muito.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Dizer que não pode comentar",
+     "result": "Ela agradece e some. Fica o gosto de que ainda vai voltar.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Falar com franqueza do que sabe",
+     "result": "Você dá a sua versão. A conversa vira uma matéria sobre o que acontece por dentro.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 2
+      },
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": -4
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "honest",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bd_faccao_favor",
+   "title": "Um favor da facção",
+   "text": "Um contato da facção encontra você num bar e diz que ela anda precisando de um favor: saber, com antecedência, onde a polícia vai passar nesta semana.",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 30,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "dirty",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Passar o roteiro",
+     "result": "O contato agradece e deixa um envelope.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "heat",
+       "value": -10
+      },
+      {
+       "type": "badge",
+       "key": "share",
+       "value": 50
+      },
+      {
+       "type": "badge",
+       "key": "street",
+       "value": 2
+      },
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 8
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Negar o favor",
+     "result": "O contato fecha a cara. Dívidas não esquecem.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "street",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Fingir que não entendeu",
+     "result": "Ele ri e vai embora. Não deu certo, mas também não deu errado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_superior_notou",
+   "title": "O olhar do superior",
+   "text": "O seu superior chama você de lado, fecha a porta e diz que anda reparando em coisas pequenas: o movimento no depósito, os comentários de comerciantes.",
+   "context": "life",
+   "weight": 1.4,
+   "cooldownDays": 30,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "suspicionAbove",
+     "value": 35
+    }
+   ],
+   "choices": [
+    {
+     "label": "Explicar com calma e baixar a bola por uma semana",
+     "result": "Ele escuta, anota, e deixa passar. Por enquanto.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "lowprofile",
+       "value": 7
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Deixar um envelope na mesa dele",
+     "result": "Ele guarda o envelope sem dizer nada.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "pay",
+       "value": 100
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "canPay",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Responder que está tudo em ordem",
+     "result": "Ele não insiste, mas o olhar continua.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 4
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_colega_duvida",
+   "title": "Um colega em dúvida",
+   "text": "Um colega íntegro, que sempre fez o certo, conta que ouviu falar de armas desaparecendo do depósito e pergunta se você sabe de alguma coisa.",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 40,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dizer que não sabe e se oferecer para ajudar a investigar",
+     "result": "Ele agradece: precisava de alguém em quem confiar.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": -3
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "honest",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Pedir que ele esqueça o assunto",
+     "result": "Ele concorda, mas hesita. Agora ele sabe que há algo a esconder.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 6
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "dirty",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não é problema seu",
+     "result": "Ele balança a cabeça e vai embora.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_auditoria",
+   "title": "Contagem no depósito",
+   "text": "Está marcada para amanhã uma contagem completa das armas do depósito de apreensões. Se você está com alguma delas, é a hora de decidir.",
+   "context": "life",
+   "weight": 1.5,
+   "cooldownDays": 30,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "guns",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Devolver uma arma ao depósito",
+     "result": "A contagem fecha certinha. Você respira.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "returnGun",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Ficar quieto por uma semana",
+     "result": "Você some de perto do depósito. A contagem passa.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "lowprofile",
+       "value": 7
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Deixar como está",
+     "result": "Se alguém reparar, vai ser difícil explicar.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 7
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_denuncia_anonima",
+   "title": "Uma denúncia anônima",
+   "text": "Uma carta sem remetente chega a assuntos internos e, por um colega, você fica sabendo: fala em dinheiro e armas e cita \"um policial do turno da noite\".",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 45,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "dirty",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "suspicionAbove",
+     "value": 10
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fingir indiferença",
+     "result": "Você segue como se nada fosse. O medo aperta mesmo assim.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Esfriar por duas semanas",
+     "result": "Você deixa tudo de lado. A carta não rende.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "lowprofile",
+       "value": 14
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Conversar com o colega que avisou",
+     "result": "Ele conta o que sabe, e você se prepara melhor.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "susp",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_recruta",
+   "title": "O novato",
+   "text": "Um policial recém-chegado pede ajuda para entender como as coisas funcionam por aqui. Ele admira o seu trabalho.",
+   "context": "work",
+   "weight": 1.0,
+   "cooldownDays": 45,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "honest",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ensinar o trabalho do jeito certo",
+     "result": "Ele aprende rápido e o turno rende mais.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Dizer que cada um se vira",
+     "result": "Ele se afasta, um pouco desapontado.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_elogio",
+   "title": "Reconhecimento",
+   "text": "O comandante lembra, na frente da equipe, que você nunca teve uma só reclamação e cita o seu nome como exemplo de conduta.",
+   "context": "work",
+   "weight": 1.0,
+   "cooldownDays": 60,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "honest",
+     "value": 1
+    },
+    {
+     "type": "badge",
+     "key": "suspicionBelow",
+     "value": 10
+    }
+   ],
+   "choices": [
+    {
+     "label": "Agradecer e continuar o trabalho",
+     "result": "O elogio pesa no bolso do uniforme.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_ex_colega",
+   "title": "Um ex-colega",
+   "text": "Um ex-policial expulso da corporação por corrupção encontra você na rua. Está sem emprego e pede um dinheiro emprestado, \"pelos velhos tempos\".",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 60,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 0
+    },
+    {
+     "type": "flag",
+     "key": "pol_expulso",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Emprestar um pouco",
+     "result": "Ele agradece e promete devolver. Provavelmente não vai.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não pode ajudar",
+     "result": "Ele entende e vai embora, cabisbaixo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "bd_oferta_arma",
+   "title": "Pistola barata",
+   "text": "Um tenente da facção diz, baixinho, que chegou mercadoria \"de dentro da delegacia\": armas limpas, por um preço bem menor do que o da rua.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 30,
+   "conditions": [
+    {
+     "type": "badge",
+     "key": "officer",
+     "value": 0
+    },
+    {
+     "type": "badge",
+     "key": "gangRank",
+     "value": 2
+    }
+   ],
+   "choices": [
+    {
+     "label": "Comprar uma",
+     "result": "Ele entrega a pistola num saco de pano.",
+     "effects": [
+      {
+       "type": "badge",
+       "key": "buy",
+       "value": 1
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "badge",
+       "key": "gangStock",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Ele guarda a oferta para outro dia.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "pol_integro",
+   "name": "Policial íntegro",
+   "desc": "Denunciou um esquema de dentro da polícia. Na corporação, o nome vale; na rua, nem todo mundo perdoa.",
+   "tone": "good",
+   "fadeDays": 0,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "id": "pol_expulso",
+   "name": "Expulso da corporação",
+   "desc": "Perdeu o distintivo por corrupção. A polícia nunca mais aceita.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 2
+    }
+   ]
+  }
+ ]
+}

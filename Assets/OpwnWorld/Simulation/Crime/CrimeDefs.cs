@@ -116,5 +116,6 @@ namespace OpwnWorld.Sim
         public ChaseState chase;               // a getaway under way
         public Dictionary<string, HeistPlan> plans = new Dictionary<string, HeistPlan>();   // by place
         public PrisonState prison;             // the term in course, or what it left (CrimePrison.cs); null in a save from before the weeks
+        public BadgeState badge = new BadgeState();   // the police officer's side business (CrimeBadge.cs)
     }
 }

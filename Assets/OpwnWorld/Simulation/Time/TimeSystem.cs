@@ -52,6 +52,7 @@ namespace OpwnWorld.Sim
             sim.npcs.DayStart(newDay);
             sim.family.DayStart(newDay);
             sim.initiative.DayStart(newDay);
+            sim.bonds.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);

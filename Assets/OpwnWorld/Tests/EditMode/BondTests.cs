@@ -71,8 +71,104 @@ namespace OpwnWorld.Tests
                 var twin = again.GetCharacter(c.id);
                 Assert.AreEqual(sim.bonds.Likes(c)[0].id, again.bonds.Likes(twin)[0].id);
                 Assert.AreEqual(sim.bonds.Dislike(c).id, again.bonds.Dislike(twin).id);
+                // People change with the years; what they love was settled when the player met it.
+                string before = sim.bonds.Likes(c)[0].id + sim.bonds.Likes(c)[1].id + sim.bonds.Dislike(c).id;
+                c.personality.extroversion = 1f - c.personality.extroversion;
+                c.personality.diligence = 1f - c.personality.diligence;
+                c.personality.kindness = 1f - c.personality.kindness;
+                Assert.AreEqual(before, sim.bonds.Likes(c)[0].id + sim.bonds.Likes(c)[1].id + sim.bonds.Dislike(c).id);
                 break;
             }
+        }
+
+        [Test]
+        public void FriendsRememberTheBirthdayAndTheHurtOnesForget()
+        {
+            var sim = Adult();
+            foreach (var r in sim.Player.relationships) r.affinity = System.Math.Min(r.affinity, 30);   // only the two below count
+            var friend = Someone(sim, 85);
+            var hurt = Someone(sim, 85, 1);
+            Assert.AreNotSame(friend, hurt);
+            sim.bonds.Hurt(hurt, 30, "você me humilhou");
+            Assert.IsTrue(sim.bonds.Holds(hurt));
+            var purse = sim.GetAccount(friend.accountId);
+            purse.balance += 5000;
+            double had = purse.balance, world = sim.economy.World.balance;
+            int presents = Presents(sim);
+            sim.Player.birthDay = sim.Today - 19L * GameCalendar.DaysPerYear;
+            sim.state.phone.messages.Clear();
+
+            sim.bonds.DayStart(sim.Today);
+
+            Assert.IsTrue(sim.state.phone.messages.Exists(m => m.fromId == friend.id && m.text.Contains("Feliz aniversário")));
+            Assert.IsFalse(sim.state.phone.messages.Exists(m => m.fromId == hurt.id), "whoever holds a grudge says nothing");
+            Assert.AreEqual(presents + 1, Presents(sim), "a close friend brings a present");
+            Assert.Less(purse.balance, had, "and paid for it");
+            Assert.AreEqual(had - purse.balance, sim.economy.World.balance - world, 0.01, "the money went to the shops");
+            int count = sim.state.phone.messages.Count;
+            sim.bonds.DayStart(sim.Today);
+            Assert.AreEqual(count, sim.state.phone.messages.Count, "once a year");
+        }
+
+        static int Presents(Simulation sim)
+        {
+            int n = 0;
+            foreach (var i in sim.content.itemList) if (i.category == "presentes") n += sim.Player.ItemCount(i.id);
+            return n;
+        }
+
+        [Test]
+        public void AFriendPutsInAWordForAVacancyAndAnswersForIt()
+        {
+            var sim = Adult();
+            if (sim.Player.job != null) sim.career.Quit(sim.Player);
+            // A vacancy the player could take, at a place where somebody works.
+            JobOpening vacancy = null;
+            CharacterState friend = null;
+            foreach (var o in sim.career.GetOpenings(sim.Player))
+            {
+                if (!o.eligible || o.freelance) continue;
+                foreach (var id in sim.GetBusiness(o.businessId).employeeIds)
+                {
+                    var c = sim.GetCharacter(id);
+                    if (c == null || !c.alive || c == sim.Player || c.householdId == sim.Player.householdId) continue;
+                    friend = c; vacancy = o; break;
+                }
+                if (friend != null) break;
+            }
+            Assert.IsNotNull(friend, "nobody works where there is a vacancy");
+            foreach (var r in sim.Player.relationships) r.affinity = System.Math.Min(r.affinity, 40);
+            sim.relationships.Ensure(friend).affinity = 90;
+            sim.npcs.Remember(friend, "um bom momento com você", 1f);
+
+            Assert.AreEqual(0f, sim.bonds.ReferralBonus(vacancy.businessId));
+            for (int i = 0; i < 80 && sim.bonds.ReferralBonus(vacancy.businessId) == 0; i++) sim.bonds.DayStart(sim.Today);
+            Assert.AreEqual(BondSystem.ReferralPoints, sim.bonds.ReferralBonus(vacancy.businessId), "the friend vouched for the player");
+            Assert.AreSame(friend, sim.bonds.Referrer(vacancy.businessId));
+            Assert.IsTrue(sim.state.phone.messages.Exists(m => m.fromId == friend.id && m.text.Contains("vaga")));
+
+            foreach (var o in sim.career.GetOpenings(sim.Player))
+                if (o.businessId == vacancy.businessId && o.professionId == vacancy.professionId && o.shiftId == vacancy.shiftId) vacancy = o;
+            var result = sim.career.Interview(vacancy);
+            StringAssert.Contains(friend.firstName, result.message);
+            Assert.AreEqual(BondSystem.ReferralPoints, sim.state.events.interview.points, "the interview starts ahead");
+            var prof = sim.content.professions[vacancy.professionId];
+            int guard = 0;
+            while (sim.events.HasPending && guard++ < 10)
+            {
+                if (sim.state.events.interview != null) sim.state.events.interview.points = 200;   // the answers are not what is tested here
+                sim.events.Resolve(0);
+            }
+            Assert.IsNotNull(sim.Player.job);
+            Assert.AreEqual(vacancy.businessId, sim.Player.job.businessId);
+            Assert.AreEqual(friend.id, sim.state.social.vouchedBy);
+            Assert.AreEqual(0f, sim.bonds.ReferralBonus(vacancy.businessId), "a word is good for one vacancy");
+
+            float before = sim.npcs.MemoryBalance(friend);
+            sim.career.Fire(sim.Player, "teste");
+            Assert.Less(sim.npcs.MemoryBalance(friend), before, "the friend who vouched is left looking bad");
+            Assert.Greater(sim.bonds.Grudge(friend), 0f);
+            Assert.AreEqual("", sim.state.social.vouchedBy);
         }
 
         static ItemDef GiftFor(Simulation sim, string taste)

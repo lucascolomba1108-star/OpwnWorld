@@ -21,6 +21,14 @@ namespace OpwnWorld.Sim
         public Dictionary<string, List<string>> known = new Dictionary<string, List<string>>();   // npc -> taste ids
         public Dictionary<string, long> lastApology = new Dictionary<string, long>();
         public Dictionary<string, long> lastInvite = new Dictionary<string, long>();              // npc -> day the player last asked them out
+        /// <summary>Businesses where somebody put in a word for the player: business -> last day the word still counts.</summary>
+        public Dictionary<string, long> referrals = new Dictionary<string, long>();
+        public Dictionary<string, string> referredBy = new Dictionary<string, string>();          // business -> npc who vouched
+        public long lastReferral = -100000;
+        /// <summary>Who vouched for the job the player holds, and since when ("" = nobody).</summary>
+        public string vouchedBy = "";
+        public long vouchedDay;
+        public long lastBirthday = -100000;
     }
 
     /// <summary>
@@ -235,6 +243,152 @@ namespace OpwnWorld.Sim
             var res = ActionResult.Ok(msg);
             res.deltas = snap.Diff(sim, 4);
             return res;
+        }
+
+        // ------------------------------------------------------------------ people look out for the player
+
+        public const int ReferralDays = 14, ReferralCooldownDays = 21, VouchDays = GameCalendar.DaysPerYear;
+        public const float ReferralAffinity = 45, ReferralPoints = 8, BirthdayAffinity = 50, PresentAffinity = 70;
+
+        /// <summary>Start of a day: whoever likes the player remembers the birthday and passes on a vacancy where they work.</summary>
+        public void DayStart(long day)
+        {
+            if (P == null || !P.alive) return;
+            Birthday(day);
+            Refer(day);
+        }
+
+        /// <summary>
+        /// On the player's birthday the people who like them write, and the closest ones bring a present they paid for.
+        /// Whoever holds a grudge "forgets", which is noticed.
+        /// </summary>
+        void Birthday(long day)
+        {
+            if (day <= P.birthDay || (day - P.birthDay) % GameCalendar.DaysPerYear != 0 || S.lastBirthday == day) return;
+            S.lastBirthday = day;
+            var close = new List<KeyValuePair<CharacterState, float>>();
+            int forgot = 0;
+            foreach (var r in P.relationships)
+            {
+                var npc = sim.GetCharacter(r.otherId);
+                if (npc == null || !npc.alive || npc.AgeYears(day) < 6 || r.affinity < BirthdayAffinity) continue;
+                if (Holds(npc)) { forgot++; continue; }
+                close.Add(new KeyValuePair<CharacterState, float>(npc, r.affinity));
+            }
+            close.Sort((a, b) => b.Value != a.Value ? b.Value.CompareTo(a.Value) : string.CompareOrdinal(a.Key.id, b.Key.id));
+            int wishes = 0, presents = 0;
+            var names = new List<string>();
+            foreach (var kv in close)
+            {
+                if (wishes >= 5) break;
+                var npc = kv.Key;
+                wishes++;
+                ItemDef present = kv.Value >= PresentAffinity && presents < 2 && npc.AgeYears(day) >= 12 ? PresentFrom(npc, day) : null;
+                if (present != null)
+                {
+                    presents++;
+                    P.items[present.id] = P.ItemCount(present.id) + 1;
+                    sim.phone.AddMessage(npc, "Feliz aniversário, " + P.firstName + "! Passei para deixar uma lembrança: " + present.name.ToLowerInvariant() + ".");
+                    names.Add(npc.firstName);
+                    P.needs.Add("happiness", 4);
+                }
+                else
+                {
+                    sim.phone.AddMessage(npc, "Feliz aniversário, " + P.firstName + "!");
+                    P.needs.Add("happiness", 1.5f);
+                }
+            }
+            if (wishes > 0)
+                sim.Log(LogKind.Social, wishes + (wishes == 1 ? " pessoa lembrou" : " pessoas lembraram") + " do seu aniversário"
+                    + (names.Count > 0 ? ", e " + string.Join(" e ", names) + (names.Count == 1 ? " trouxe" : " trouxeram") + " presente." : "."), true);
+            else if (sim.PlayerAge >= 8) P.needs.Add("happiness", -3);
+            if (forgot > 0 && sim.PlayerAge >= 8)
+                sim.Log(LogKind.Social, forgot == 1 ? "Alguém que costumava lembrar do seu aniversário não disse nada este ano." : "Gente que costumava lembrar do seu aniversário não disse nada este ano.", false);
+        }
+
+        /// <summary>The present a friend can afford: they pay for it like anybody (the money goes to the shops).</summary>
+        ItemDef PresentFrom(CharacterState npc, long day)
+        {
+            if (npc.accountId == P.accountId) return null;   // same purse: a present from oneself
+            var purse = sim.GetAccount(npc.accountId);
+            if (purse == null) return null;
+            var fit = new List<ItemDef>();
+            foreach (var item in sim.content.itemList)
+                if (item.category == "presentes" && sim.PlayerAge >= item.minAge && purse.balance >= sim.economy.Price(item.price) * 4) fit.Add(item);
+            if (fit.Count == 0) return null;
+            var pick = fit[(int)(Rng.Hash01(Rng.StableHash(npc.id), day) * fit.Count) % fit.Count];
+            double price = sim.economy.Price(pick.price);
+            return sim.economy.Transfer(npc.accountId, sim.state.economy.worldAccountId, price, "Presente") ? pick : null;
+        }
+
+        /// <summary>
+        /// While the player looks for work, a friend who works where there is a vacancy the player could take puts in a
+        /// word: the interview there starts ahead. The friend's name is on the line for a year.
+        /// </summary>
+        void Refer(long day)
+        {
+            if (S.referrals.Count > 0)
+            {
+                var old = new List<string>();
+                foreach (var kv in S.referrals) if (kv.Value < day) old.Add(kv.Key);
+                foreach (var id in old) { S.referrals.Remove(id); S.referredBy.Remove(id); }
+            }
+            if (P.job != null || P.retired || sim.PlayerAge < 16 || day - S.lastReferral < ReferralCooldownDays) return;
+            CharacterState friend = null;
+            float best = ReferralAffinity;
+            foreach (var r in P.relationships)
+            {
+                var npc = sim.GetCharacter(r.otherId);
+                if (npc == null || !npc.alive || npc.job == null || string.IsNullOrEmpty(npc.job.businessId) || r.affinity < best) continue;
+                if (Holds(npc) || S.referrals.ContainsKey(npc.job.businessId)) continue;
+                friend = npc; best = r.affinity;
+            }
+            if (friend == null || !sim.Rng.Chance(0.3f)) return;
+            JobOpening found = null;
+            foreach (var o in sim.career.GetOpenings(P))
+                if (o.eligible && !o.freelance && o.businessId == friend.job.businessId) { found = o; break; }
+            if (found == null) return;
+            S.lastReferral = day;
+            S.referrals[found.businessId] = day + ReferralDays;
+            S.referredBy[found.businessId] = friend.id;
+            sim.phone.AddMessage(friend, "Abriu vaga de " + found.title + " aqui em " + found.placeName + ". Falei de você para quem contrata: aparece lá nestes dias!");
+            sim.Log(LogKind.Social, friend.firstName + " avisou de uma vaga de " + found.title + " em " + found.placeName + " e falou bem de você por lá.", true);
+        }
+
+        /// <summary>Points the interview at this business starts with, because somebody vouched for the player.</summary>
+        public float ReferralBonus(string businessId) =>
+            !string.IsNullOrEmpty(businessId) && S.referrals.TryGetValue(businessId, out long until) && until >= sim.Today ? ReferralPoints : 0f;
+
+        /// <summary>Who put in a word at this business (null when nobody did).</summary>
+        public CharacterState Referrer(string businessId) =>
+            ReferralBonus(businessId) > 0 && S.referredBy.TryGetValue(businessId, out var id) ? sim.GetCharacter(id) : null;
+
+        /// <summary>The player was hired: the friend who vouched is thanked, and stays answerable for a while.</summary>
+        public void OnHired(string businessId)
+        {
+            var friend = Referrer(businessId);
+            S.vouchedBy = "";
+            if (businessId != null) { S.referrals.Remove(businessId); S.referredBy.Remove(businessId); }
+            if (friend == null || !friend.alive) return;
+            S.vouchedBy = friend.id;
+            S.vouchedDay = sim.Today;
+            sim.npcs.Remember(friend, "você aceitou a vaga que eu indiquei", 3f);
+            sim.relationships.Nudge(friend, 2f);
+        }
+
+        /// <summary>The player lost or left the job: within a year of being vouched for, the friend is the one left looking bad.</summary>
+        public void OnJobEnded(bool fired)
+        {
+            var friend = sim.GetCharacter(S.vouchedBy);
+            bool recent = sim.Today - S.vouchedDay < VouchDays;
+            S.vouchedBy = "";
+            if (friend == null || !friend.alive || !recent) return;
+            if (fired)
+            {
+                sim.npcs.Remember(friend, "indiquei você e você foi demitido", -8f);
+                sim.Log(LogKind.Social, friend.firstName + " tinha indicado você para a vaga e ficou em má situação com a sua demissão.", true);
+            }
+            else sim.npcs.Remember(friend, "indiquei você e você largou o emprego", -4f);
         }
 
         // ------------------------------------------------------------------ grudges

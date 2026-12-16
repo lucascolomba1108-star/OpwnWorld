@@ -441,7 +441,7 @@ namespace OpwnWorld.Sim
                 sim.Log(LogKind.Career, started, true);
                 return ActionResult.Ok(started);
             }
-            float score = InterviewScore(p, prof) + sim.Rng.Noise(12);
+            float score = InterviewScore(p, prof) + sim.Rng.Noise(12) + sim.bonds.ReferralBonus(o.businessId);
             if (o.apprentice) score += 10;
             if (score >= prof.difficulty + 15)
             {
@@ -480,14 +480,17 @@ namespace OpwnWorld.Sim
             {
                 businessId = o.businessId ?? "", professionId = o.professionId, title = o.title, placeName = o.placeName, shiftId = o.shiftId,
                 level = o.level, partTime = o.partTime, apprentice = o.apprentice, salary = o.salary, cooldownKey = CooldownKey(o),
-                npcId = Interviewer(sim.GetBusiness(o.businessId))
+                npcId = Interviewer(sim.GetBusiness(o.businessId)),
+                points = sim.bonds.ReferralBonus(o.businessId)   // somebody who works there put in a word
             };
+            var referrer = sim.bonds.Referrer(o.businessId);
             sim.state.events.interview = st;
             if (PickQuestion(st, prof) == null) { sim.state.events.interview = null; return Apply(o); }
             sim.time.Advance(60);
             if (sim.events.HasPending || sim.state.meta.gameOver) { sim.state.events.interview = null; return ActionResult.Fail("A entrevista foi interrompida."); }
             AskNext();
-            return ActionResult.Ok("Entrevista para " + o.title + " em " + o.placeName + ".");
+            return ActionResult.Ok("Entrevista para " + o.title + " em " + o.placeName + "."
+                + (referrer != null ? " " + referrer.firstName + " falou bem de você: a conversa já começa a seu favor." : ""));
         }
 
         /// <summary>Whoever runs the place talks to the candidates: the highest-ranking employee, a manager when there is one.</summary>
@@ -590,6 +593,7 @@ namespace OpwnWorld.Sim
             c.job = new JobState { professionId = prof.id, level = level, businessId = b != null ? b.id : "", partTime = partTime, apprentice = apprentice, startDay = sim.Today, performance = 50, shift = shift };
             c.retired = false;
             if (b != null && !b.employeeIds.Contains(c.id)) b.employeeIds.Add(c.id);
+            if (c == sim.Player) sim.bonds.OnHired(b != null ? b.id : null);
         }
 
         void Leave(CharacterState c)
@@ -605,7 +609,11 @@ namespace OpwnWorld.Sim
             if (c.job == null) return;
             string title = Title(c);
             Leave(c);
-            if (c == sim.Player) sim.Log(LogKind.Career, "Você pediu demissão do cargo de " + title + ".", true);
+            if (c == sim.Player)
+            {
+                sim.Log(LogKind.Career, "Você pediu demissão do cargo de " + title + ".", true);
+                sim.bonds.OnJobEnded(false);
+            }
         }
 
         public const int RetirementAge = 60;        // the player may ask for the pension from this age
@@ -648,6 +656,7 @@ namespace OpwnWorld.Sim
                 c.needs.Add("stress", 15);
                 c.attr.Add("reputation", -3);
                 sim.Log(LogKind.Career, "Você foi demitido do cargo de " + title + ". " + reason, true);
+                sim.bonds.OnJobEnded(true);
             }
         }
 

@@ -16,6 +16,8 @@ namespace OpwnWorld.Tests
         {
             var sim = TestSupport.NewGame(seed);
             if (age > sim.PlayerAge) TestSupport.LiveUntilAge(sim, age);
+            // Whatever the years before did (a grounding, a promise to the parents, a club), each test starts clean.
+            sim.state.youth = new YouthState();
             return sim;
         }
 
@@ -550,6 +552,7 @@ namespace OpwnWorld.Tests
 
             var shy = Kid(10);
             shy.Player.attr.charisma = 5; shy.Player.attr.fitness = 10; shy.Player.attr.communication = 5;
+            foreach (var r in shy.Player.relationships) if (r.kind == RelationKind.Friend || r.kind == RelationKind.BestFriend) { r.kind = RelationKind.Acquaintance; r.affinity = 20; }   // and nobody to sit with
             for (int i = 0; i < 8; i++) shy.youth.WeekTick(shy.Today + 7 * (i + 1));
             Assert.Less(shy.youth.Popularity, start - 10f);
             Assert.GreaterOrEqual(shy.youth.Popularity, 0);

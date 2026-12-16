@@ -41,6 +41,12 @@ Controles: toque (ou clique) no chão para andar; toque numa pessoa, objeto ou l
 *File → Build Profiles → Android → Switch Platform → Build*. A cena `Main` já entra na lista de cenas pelo
 script de configuração.
 
+O mesmo script deixa o build do Android como um celular fraco precisa: código compilado antes (IL2CPP) para
+64 bits (ARM64) e para aparelhos antigos de 32 bits (ARMv7), coletor de lixo incremental e renderização em
+thread própria. Ele só troca o que estiver numa opção mais lenta. `Assets/link.xml` impede que a remoção de
+código não usado apague o que o jogo acessa por reflexão (os dados da simulação e os ajustes de qualidade do
+URP). Nada disso foi testado: nenhum build foi gerado ainda.
+
 ## Comandos (fora do Unity)
 
 Requer o **.NET SDK 8**. Tudo roda a partir da raiz do repositório.

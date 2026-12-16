@@ -2,4 +2,10 @@
   <!-- O SaveSystem e o carregamento de conteúdo usam reflexão sobre campos públicos.
        O stripping do IL2CPP não pode remover tipos, campos nem construtores da simulação. -->
   <assembly fullname="OpwnWorld.Simulation" preserve="all"/>
+  <!-- Os níveis de qualidade mudam escala de render, sombras e MSAA do asset do URP por reflexão
+       (o jogo não referencia o pacote diretamente). Sem isto, um nível de stripping mais alto poderia
+       remover esses setters e a qualidade Baixa deixaria de aliviar o aparelho, sem erro nenhum. -->
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime" ignoreIfMissing="1">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset" preserve="all"/>
+  </assembly>
 </linker>

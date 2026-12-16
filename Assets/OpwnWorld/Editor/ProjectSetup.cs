@@ -87,6 +87,7 @@ namespace OpwnWorld.EditorTools
         {
             Step("cena principal", () => EnsureScene(automatic));
             Step("configurações do player", EnsurePlayerSettings);
+            Step("build para celular", EnsureMobileBuild);
             Step("entrada por toque", EnsureLegacyInput);
             Step("URP", EnsureUrp);
             Step("material base", EnsureMaterial);
@@ -233,6 +234,61 @@ namespace OpwnWorld.EditorTools
             catch (Exception e)
             {
                 Debug.LogWarning(Tag + "Não foi possível definir o identificador do app (" + namedTargetField + "): " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// What decides the speed on a phone before a line of the game runs: Android code compiled ahead of time (IL2CPP)
+        /// for 64-bit and for old 32-bit phones, a garbage collector that works in small slices instead of stopping a
+        /// frame, and rendering on its own thread. Only what is still on a slower setting is changed.
+        /// </summary>
+        static void EnsureMobileBuild()
+        {
+            SetPerTarget("ScriptingBackend", BuildTargetGroup.Android, "Android", ScriptingImplementation.IL2CPP);
+            try
+            {
+                var both = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+                if ((PlayerSettings.Android.targetArchitectures & both) != both) PlayerSettings.Android.targetArchitectures |= both;
+            }
+            catch (Exception e) { Debug.LogWarning(Tag + "Não foi possível definir as arquiteturas do Android: " + e.Message); }
+            try { if (!PlayerSettings.gcIncremental) PlayerSettings.gcIncremental = true; } catch { }
+            SetPerTarget("MobileMTRendering", BuildTargetGroup.Android, "Android", true);
+            SetPerTarget("MobileMTRendering", BuildTargetGroup.iOS, "iOS", true);
+        }
+
+        /// <summary>PlayerSettings.Get/Set&lt;name&gt; for one platform, by NamedBuildTarget when this Unity has it, else by BuildTargetGroup.</summary>
+        static void SetPerTarget(string name, BuildTargetGroup group, string namedTargetField, object value)
+        {
+            try
+            {
+                var ps = typeof(PlayerSettings);
+                var namedType = FindType("UnityEditor.Build.NamedBuildTarget");
+                MethodInfo get = null, set = null;
+                object key = null;
+                if (namedType != null)
+                {
+                    var prop = namedType.GetProperty(namedTargetField, BindingFlags.Public | BindingFlags.Static);
+                    var field = namedType.GetField(namedTargetField, BindingFlags.Public | BindingFlags.Static);
+                    key = prop != null ? prop.GetValue(null, null) : field != null ? field.GetValue(null) : null;
+                    if (key != null)
+                    {
+                        get = ps.GetMethod("Get" + name, new[] { namedType });
+                        set = ps.GetMethod("Set" + name, new[] { namedType, value.GetType() });
+                    }
+                }
+                if (set == null)
+                {
+                    get = ps.GetMethod("Get" + name, new[] { typeof(BuildTargetGroup) });
+                    set = ps.GetMethod("Set" + name, new[] { typeof(BuildTargetGroup), value.GetType() });
+                    key = group;
+                }
+                if (set == null) return;
+                if (get != null && Equals(get.Invoke(null, new[] { key }), value)) return;
+                set.Invoke(null, new[] { key, value });
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Tag + "Não foi possível definir " + name + " (" + namedTargetField + "): " + e.Message);
             }
         }
 

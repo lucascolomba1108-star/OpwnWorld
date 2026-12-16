@@ -127,6 +127,28 @@ namespace OpwnWorld.Tests
             Assert.Less(p.job.performance, 70);
         }
 
+        [Test]
+        public void TheCareerAppAndTheBossMenuShowTheTermsOfTheJob()
+        {
+            var sim = Employed("programador", out var boss);
+            var p = sim.Player;
+            Make(boss, "exigente");
+            Assert.AreEqual(0, sim.work.RemoteDays, "a new job starts with nothing agreed");
+            sim.state.work.remoteDays = 1;
+            var other = OtherEmployer(sim);
+            if (other != null) sim.state.work.offer = new OutsideOffer { businessId = other.id, professionId = p.job.professionId, pay = 999, untilDay = sim.Today + 3 };
+            var page = sim.phone.Open("empregos");
+            Assert.IsNotNull(page);
+            Assert.IsTrue(page.items.Exists(i => i.title != null && i.title.StartsWith("Chefe: " + boss.FullName)), "who the boss is");
+            Assert.IsTrue(page.items.Exists(i => i.title == "Clima com a equipe"));
+            Assert.IsTrue(page.items.Exists(i => i.title == "Trabalho de casa"));
+            if (other != null) Assert.IsTrue(page.items.Exists(i => i.title == "Aceitar a proposta"));
+            var menu = sim.work.BossOptions();
+            Assert.IsTrue(menu.Exists(o => o.id == "raise"));
+            Assert.IsTrue(menu.Exists(o => o.id == (other != null ? "raise_offer" : "raise_bluff")));
+            Assert.IsTrue(menu.Exists(o => o.id == "remote_2") && menu.Exists(o => o.id == "remote_0"));
+        }
+
         // ------------------------------------------------------------------ pay
 
         [Test]

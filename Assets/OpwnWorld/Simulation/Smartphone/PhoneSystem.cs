@@ -229,6 +229,8 @@ namespace OpwnWorld.Sim
                         bool can = sim.career.CanWorkNow(out string why);
                         page.Button("Trabalhar agora", can ? "Atender os clientes de hoje (" + sim.career.ShiftHours(p) + ")" : why, () => { var r = sim.career.WorkNow(); sim.Notify(r.message); return null; }, can);
                     }
+                    sim.work.AddTo(page);   // the boss, the team, offers from outside and days worked from home
+                    if (!freelance) page.Header("Sair");
                     page.Button(freelance ? "Parar de trabalhar por conta própria" : "Pedir demissão", "Você deixa o cargo imediatamente", () => { sim.career.Quit(p); return null; });
                 }
             }

@@ -53,8 +53,23 @@ um país específico (há testes que barram esses termos no conteúdo e no códi
 
 ## P2 — Celular
 
-Em andamento num ramo separado (conversas e grupos, rede social, entrega de comida, corridas, compras com prazo,
-avisos da cidade, música, galeria e agenda). Esta seção é atualizada quando o ramo entrar. Ver `Docs/CELULAR.md`.
+Só a parte de simulação dos aplicativos (o que cada tela mostra e faz); o desenho do celular não foi alterado.
+Detalhes e números em `Docs/CELULAR.md`.
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Conversas individuais e em grupos | feito | Uma conversa por contato, com o que dizer conforme a situação (desculpas, novidade, convite, desabafo) e resposta conforme a pessoa; quatro grupos (família, turma, trabalho, amigos) com mensagens que pedem resposta. |
+| Rede social com publicações e comentários | feito | Feed montado com o que aconteceu de verdade na cidade; o jogador publica, curte e comenta; seguidores e popularidade respondem à qualidade; comentário maldoso fere a relação. |
+| Aplicativo de delivery | feito | Restaurantes da cidade, preço maior e taxa, prazo pela distância, até três pedidos. |
+| Aplicativo de transporte por corrida | feito | Cotação com adicional noturno e de pico; paga, avança o relógio e leva o jogador. |
+| Compras online com prazo de entrega | feito | Preço menor e frete, despacho no dia seguinte, chegada em 2 a 4 dias, cancelamento com reembolso, atraso ocasional. |
+| Notificações da cidade | feito | Central de avisos: economia, eventos de rua, vagas, contas na véspera, provas, finais de clube, aniversários e entregas. |
+| Aplicativo de música | feito | Seis estilos ligados aos gostos, efeito por hora ouvida, assinatura por estação; gosto em comum ajuda nas conversas. |
+| Galeria de fotos | feito | Momentos guardados sozinhos (aniversário, formatura, primeiro emprego, casamento, viagem) e fotos tiradas; dá para rever, enviar e publicar. |
+| Agenda com compromissos reais | feito | Calendário de 14 dias com convites aceitos, provas, contas e lembretes do jogador. |
+
+Limite conhecido: os cinco aplicativos novos ainda usam o ícone genérico, porque os ícones são desenhados na
+camada visual do celular, que não foi tocada.
 
 ## P2 — Vida social e familiar
 
@@ -109,4 +124,5 @@ Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
 | Chefe, colegas, salário, casa e estágio | `Simulation/Career/WorkLife.cs` | `Docs/CONTEUDO.md` |
 | Concorrência entre empresas | `Simulation/Business/Competition.cs` | `Docs/CONTEUDO.md` |
 | Casamento, divórcio, animais e gerações | `Simulation/Relationships/KinSystem.cs`, `Succession.cs` | `Docs/CONTEUDO.md` |
+| Aplicativos do celular | `Simulation/Smartphone` | `Docs/CELULAR.md` |
 | Arquivo dos mortos antigos | `Simulation/NPC/NpcArchive.cs` | este documento |

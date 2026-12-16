@@ -1,4 +1,3383 @@
 {
- "events": [],
- "marks": []
+ "events": [
+  {
+   "id": "pd_mediador",
+   "title": "Pergunta difícil do mediador",
+   "text": "O mediador olha para você. \"Sua proposta tem um custo. Quem vai pagar por ela?\"",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Responder com números, sem se enrolar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você dá o número certo e a plateia anota. {npc} perde o ritmo.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2
+        },
+        {
+         "type": "skill",
+         "key": "politica",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "Você se confunde na conta. O mediador pede para repetir.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Desviar para os problemas do adversário",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A plateia ri e deixa passar a falta de resposta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 0.8
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "O mediador insiste e todos veem que você não respondeu.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Admitir que ainda não tem o valor fechado",
+     "result": "Você diz que prefere falar a verdade a inventar um número. Alguns gostam, outros anotam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_ataque_pessoal",
+   "title": "Ataque pessoal",
+   "text": "{npc} para de falar de projetos e vira para você. \"Quem é você para dar lição? Todo mundo sabe de onde veio.\"",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Responder à altura",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você devolve na mesma moeda e a plateia vibra.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.8
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A resposta sai áspera. Parte do público se cala.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ignorar e voltar ao tema",
+     "result": "Você respira e volta ao assunto. O mediador agradece.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Pedir que {npc} fale de propostas",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} gagueja. A plateia percebe que o ataque foi vazio.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} aproveita e continua o ataque, agora com a plateia a favor.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_numero_errado",
+   "title": "Número errado",
+   "text": "Você cita um dado de cabeça. {npc} aproveita: \"Isso está errado, e o senhor deveria saber.\"",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Manter o número com firmeza",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você estava certo. {npc} fica sem resposta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2.2
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "Estava errado mesmo. A plateia percebe a teimosia.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.2
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Reconhecer o erro e corrigir",
+     "result": "Você corrige o número e segue em frente. Ficou um pouco menor, mas inteiro.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": -0.3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que o número é parecido e mudar de assunto",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A plateia nem percebe a manobra.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A manobra é óbvia e {npc} faz questão de lembrar disso.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_tema_estranho",
+   "title": "Tema que você não domina",
+   "text": "A pergunta vem de um cidadão: algo técnico, que você nunca estudou a fundo.",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Arriscar uma resposta confiante",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A resposta convence quem não conhece o assunto.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Você erra o essencial e {npc} corrige com gosto.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que vai consultar especialistas",
+     "result": "Você promete ouvir quem entende do assunto antes de decidir. Soa sensato.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.5
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Passar a palavra e falar de outra coisa",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você muda o tema com jeito e a plateia acompanha.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 0.4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A fuga é evidente. O mediador repete a pergunta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_prometer_impossivel",
+   "title": "Prometer o impossível",
+   "text": "A plateia está fria. Uma promessa grande daria a eles o que querem ouvir.",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Prometer algo enorme, sem dizer como",
+     "result": "",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A sala se levanta. Mas {npc} deixa claro que a conta não fecha.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.5
+        },
+        {
+         "type": "politics",
+         "key": "exposure",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} desmonta a promessa em dois minutos.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -2
+        },
+        {
+         "type": "politics",
+         "key": "exposure",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Prometer só o que dá para cumprir",
+     "result": "Você fala pouco e com cuidado. Não incendeia a plateia, mas ninguém duvida de você.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que política não é promessa, é trabalho",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A frase pega. Alguns aplaudem de pé.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.8
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Soa frio. A plateia não gosta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_plateia_hostil",
+   "title": "Plateia hostil",
+   "text": "Um grupo na plateia vaia toda vez que você abre a boca.",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Falar mais alto",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua voz firme cala boa parte da vaia.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A gritaria só piora. O mediador pede ordem.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Esperar a vaia passar e sorrir",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A calma desarma o grupo. Alguns até aplaudem.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.1
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "O silêncio parece fraqueza. A vaia cresce.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Falar diretamente com o grupo",
+     "result": "Você olha para eles e responde ponto por ponto. Nem todos mudam de ideia, mas escutam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.8
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_minuto_final",
+   "title": "O minuto final",
+   "text": "Resta um minuto. É a última coisa que a plateia vai lembrar.",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Falar da sua história",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A voz embarga na hora certa. A sala fica em silêncio.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Soa ensaiado. Poucos se emocionam.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Listar três propostas objetivas",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Três pontos claros, dito com ritmo. Ficou fácil de lembrar.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "Você esquece a terceira proposta no meio da frase.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -0.8
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Atacar o adversário no último segundo",
+     "result": "Você aponta uma contradição de {npc} e acaba o tempo no meio da frase.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pd_passado",
+   "title": "Pergunta sobre o passado",
+   "text": "\"Dez anos atrás o senhor disse o contrário do que defende hoje. O que mudou?\"",
+   "context": "debate",
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Dizer que aprendeu e mudou de ideia",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A sinceridade desarma a pergunta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1.5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} mostra um trecho antigo e ri. Você perde o fio.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que foi tirado do contexto",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você explica com calma e o público acredita.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A desculpa soa fraca.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "debate",
+         "value": -1.5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Devolver a pergunta para {npc}",
+     "result": "{npc} também mudou de posição mais de uma vez e se enrola para explicar.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "debate",
+       "value": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_partido_disputa",
+   "title": "Disputa interna",
+   "text": "Dois grupos do partido brigam pela direção do diretório do bairro. {npc} quer você do lado deles.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Apoiar o grupo mais forte",
+     "result": "Você escolhe o lado com mais votos. A direção anota.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    },
+    {
+     "label": "Tentar uma chapa de união",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A conversa funciona e os dois lados aceitam dividir a direção.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 5
+        },
+        {
+         "type": "skill",
+         "key": "negociacao",
+         "value": 0.4
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Os dois grupos se sentem traídos.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -3
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar de fora",
+     "result": "Você prefere não se meter. Ninguém reclama, ninguém lembra de você.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "p_partido_piano",
+   "title": "Carregar o piano",
+   "text": "O partido faz um evento no bairro. Falta gente para montar a estrutura e organizar a fila.",
+   "context": "life",
+   "weight": 1.1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pegar o primeiro turno e suar a camisa",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A direção repara que você trabalha sem pedir nada.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você carrega o dia todo e ninguém vê.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Aparecer só na hora do discurso",
+     "result": "Você chega quando o palco está pronto. Cumprimenta, sorri e vai embora.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Mandar dinheiro para a comida dos voluntários",
+     "result": "",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_partido_chapa",
+   "title": "Convite para apoiar uma chapa",
+   "text": "Uma chapa do partido para a executiva local procura apoio. Querem seu nome na lista.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Assinar apoio público",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A chapa vence e você ganha espaço.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "A chapa perde e a nova direção vai lembrar do seu nome.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Apoiar em silêncio",
+     "result": "Você apoia sem aparecer. Fica bem com quem ganhar.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 1
+      },
+      {
+       "type": "skill",
+       "key": "politica",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Recusar e criticar o método",
+     "result": "Você diz que escolha de chapa deveria ser mais aberta. Alguns concordam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_partido_favor",
+   "title": "Colega pede um favor",
+   "text": "{npc}, do partido, pede que você assine uma lista de presença em um evento que não aconteceu.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Assinar",
+     "result": "Você assina. É pouca coisa, e fica registrado.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 3
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Recusar com jeito",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} entende e agradece a franqueza.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} fica ofendido e fala mal de você.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -3
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Perguntar para quê",
+     "result": "Você ouve a explicação e aceita só uma parte. {npc} concorda, meio contrariado.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 0
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "p_partido_direcao",
+   "title": "Divergência com a direção",
+   "text": "A direção quer uma posição que você acha errada. Pedem que você a defenda em público.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Defender a posição da direção",
+     "result": "Você segue a linha do partido, mesmo discordando.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Defender a sua posição",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua franqueza impressiona o diretório.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 3
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A direção não gosta de ser contrariada.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir licença do assunto",
+     "result": "Você diz que não é o melhor porta-voz. Passa o recado para outro.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_camp_doador",
+   "title": "Um doador com interesse",
+   "text": "Um empresário local oferece uma doação grande para a campanha. Quer, em troca, \"alguém que o escute\".",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "campaigning",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar o dinheiro",
+     "result": "Você aceita sem perguntar demais. O caixa respira.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "fund",
+       "value": 400
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 15
+      },
+      {
+       "type": "later",
+       "key": "p_f_doador_cobra",
+       "value": 70
+      }
+     ]
+    },
+    {
+     "label": "Aceitar só uma parte, declarada",
+     "result": "Você recebe o que cabe na lei e recusa o resto. Menos dinheiro, mais tranquilidade.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "fund",
+       "value": 120
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você devolve o cheque. O empresário sai sem se despedir.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      },
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "inviter"
+  },
+  {
+   "id": "p_camp_boato",
+   "title": "Boato contra você",
+   "text": "Circula uma mensagem dizendo que você já foi processado por fraude. Não é verdade, mas está se espalhando.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "campaigning",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Desmentir em público",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A resposta é rápida e firme. O boato perde força.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "O desmentido só dá mais audiência ao boato.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ignorar",
+     "result": "O boato dura uma semana e some. Alguns moradores ainda duvidam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Chamar um advogado",
+     "result": "Você paga uma notificação. Funciona, mas custa e demora.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_camp_apoio",
+   "title": "Apoio de uma figura conhecida",
+   "text": "Uma pessoa querida da cidade quer aparecer com você no próximo comício.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "campaigning",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar e dividir o palco",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A presença atrai muita gente. A campanha cresce.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A figura rouba a cena e você fica no canto.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir só um aceno no fim",
+     "result": "Um aceno e uma foto. Pouco, mas bom o bastante.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Recusar para manter a campanha sua",
+     "result": "Você diz que quer vencer com suas propostas. Alguns gostam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_camp_voluntarios",
+   "title": "Voluntários desanimados",
+   "text": "Os voluntários andam cansados. Faltam panfletos e há pouca gente nas ruas.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "campaigning",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dar um discurso para animá-los",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Eles voltam com energia.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "As palavras soam vazias. Dois voluntários desistem.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pagar o jantar do grupo",
+     "result": "Pizza e refresco para todos. Voltam rindo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -70
+      },
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Assumir você mesmo o porta a porta",
+     "result": "Você bate em mais portas e o dia acaba tarde.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_camp_entrevista",
+   "title": "Entrevista ao jornal",
+   "text": "Um jornal local pede uma entrevista longa. Vai querer números e opinião sobre assuntos que você ainda não decidiu.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "campaigning",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar e se preparar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A entrevista sai boa. A cidade conhece você.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": 4
+        },
+        {
+         "type": "skill",
+         "key": "politica",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "Uma frase sua é cortada de forma ruim e vira manchete.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "reach",
+         "value": -3
+        },
+        {
+         "type": "politics",
+         "key": "exposure",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Responder só por escrito",
+     "result": "Você manda respostas cuidadosas. O jornal publica sem alarde.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": 1
+      },
+      {
+       "type": "skill",
+       "key": "politica",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você diz que fala na rua, não no jornal. O jornal anota.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "reach",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "npcRole": "rival"
+  },
+  {
+   "id": "p_cargo_morador",
+   "title": "Morador pede ajuda no gabinete",
+   "text": "Uma moradora espera horas para falar com você. O filho dela precisa de uma vaga na escola do bairro.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ligar para a diretora",
+     "result": "Você faz uma ligação e a vaga aparece. Alguém disse que é favor, e é.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 1
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Orientar o caminho certo",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você explica o procedimento e acompanha o caso. A vaga sai pela fila.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 3
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "O processo demora e ela sai frustrada.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -1
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir que volte outro dia",
+     "result": "Você está sem tempo. Ela vai embora cansada.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    }
+   ],
+   "npcRole": "needy"
+  },
+  {
+   "id": "p_cargo_propina",
+   "title": "Empresa oferece propina",
+   "text": "Um representante de uma construtora sussurra uma proposta: um bom dinheiro se você ajudar em um contrato da cidade.",
+   "context": "life",
+   "weight": 1.3,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Você aceita. O dinheiro chega em um envelope, sem recibo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 900
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 25
+      },
+      {
+       "type": "later",
+       "key": "p_f_investigacao",
+       "value": 84
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você devolve o envelope sem abrir. A empresa nunca mais liga.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Denunciar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A denúncia vira notícia. A cidade vê você como alguém honesto.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.8
+        },
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "A construtora tem amigos. Você ganha inimigos e pouco crédito.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 1
+        },
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "inviter"
+  },
+  {
+   "id": "p_cargo_partido_voto",
+   "title": "Pressão do partido para votar",
+   "text": "A direção quer que você vote contra o que acha certo em um projeto que muda a vida de muita gente.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Votar com o partido",
+     "result": "Você vota como mandaram. A direção respira e você vai dormir mal.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": 4
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Votar pela sua consciência",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua posição ganha respeito, até entre adversários.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        },
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "O partido retalia e o voto perde força.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 1
+        },
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": -5
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ausentar-se da sessão",
+     "result": "Você não aparece para votar. Ninguém fica satisfeito.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -1
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_cargo_protesto",
+   "title": "Protesto na porta",
+   "text": "Moradores fazem fila na porta do gabinete, com cartazes. Reclamam de um projeto que você apoiou.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Descer e conversar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você escuta e explica. O protesto termina em aplauso morno.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 3
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Alguém grita, outros repetem. Você sobe a escada sem resposta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Mandar um assessor",
+     "result": "O assessor recebe o abaixo-assinado e promete retorno.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Manter a porta fechada",
+     "result": "Você deixa o protesto passar. A imprensa cobre a fila na calçada.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_cargo_jornalista",
+   "title": "Jornalista investigando",
+   "text": "Uma jornalista pede uma entrevista sobre contratos e gastos do seu gabinete. Ela já tem papéis em mãos.",
+   "context": "life",
+   "weight": 1.4,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "exposureAbove",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "choices": [
+    {
+     "label": "Receber e abrir os documentos",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os papéis estão em ordem. A reportagem sai a seu favor.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "A jornalista acha uma irregularidade pequena e publica.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 1
+        },
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar e mandar nota da assessoria",
+     "result": "A nota é seca. A jornalista escreve do mesmo jeito e sem a sua versão.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Pedir mais tempo e apagar o rastro",
+     "result": "Você manda a assessoria sumir com alguns documentos. A jornalista percebe.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 15
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    }
+   ],
+   "npcRole": "rival"
+  },
+  {
+   "id": "p_cargo_parente",
+   "title": "Nomear um parente",
+   "text": "Um primo seu precisa de emprego. Há uma vaga de confiança no gabinete e ninguém para fiscalizar.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Nomear o parente",
+     "result": "Você coloca o primo na folha. Ele trabalha, mas todos sabem de quem é primo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 4
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 12
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -1
+      },
+      {
+       "type": "later",
+       "key": "p_f_nepotismo",
+       "value": 98
+      }
+     ]
+    },
+    {
+     "label": "Recusar e indicar um concurso",
+     "result": "Você explica que o caminho é o concurso. O primo fica magoado.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "family",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ajudar de outro jeito",
+     "result": "Você paga do próprio bolso um curso para ele.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -90
+      },
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    }
+   ],
+   "npcRole": "parent"
+  },
+  {
+   "id": "p_cargo_obra",
+   "title": "Obra atrasada",
+   "text": "A obra de uma ponte parou. A empreiteira diz que faltou verba. Moradores cobram.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cobrar prazo e multa",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A empreiteira volta ao trabalho. A ponte sai em dois meses.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 4
+        },
+        {
+         "type": "skill",
+         "key": "negociacao",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "A empresa entra na justiça e a obra para de vez.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Liberar mais verba sem fiscalizar",
+     "result": "A obra anda, a conta cresce. Ninguém pergunta onde foi parar o dinheiro.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 2
+      },
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 10
+      },
+      {
+       "type": "later",
+       "key": "p_f_obra_conta",
+       "value": 91
+      }
+     ]
+    },
+    {
+     "label": "Culpar o governo anterior",
+     "result": "A desculpa funciona por alguns dias. Os moradores continuam esperando.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_cargo_emergencia",
+   "title": "Enchente na cidade",
+   "text": "A chuva forte alagou dois bairros. Há famílias nas ruas e o abrigo está cheio.",
+   "context": "life",
+   "weight": 1.3,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "executive",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir pessoalmente aos bairros",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua presença organiza a ajuda. A cidade reconhece.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 7
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "A desorganização continua e a imprensa mostra você no meio da lama.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Liberar verba de emergência",
+     "result": "Você assina a liberação e passa o resto para a defesa civil.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Esperar o prazo do relatório",
+     "result": "O relatório chega depois que a água baixa. Muitos moradores não perdoam.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_cargo_aliado",
+   "title": "Aliado pego em escândalo",
+   "text": "Um aliado político seu é flagrado em um esquema. Os jornais querem saber se você sabia.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Defender o aliado",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A defesa convence parte da cidade.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "standing",
+         "value": 3
+        },
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Novos fatos aparecem e você é arrastado junto.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 1
+        },
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Romper publicamente",
+     "result": "Você corta relações em entrevista. É doloroso e a cidade nota a coragem.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 4
+      },
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Pedir investigação independente",
+     "result": "A cidade respeita a postura, mas o aliado nunca esquece.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 2
+      },
+      {
+       "type": "politics",
+       "key": "standing",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "p_cargo_inauguracao",
+   "title": "Convite para uma inauguração",
+   "text": "A prefeitura abre uma creche reformada. Querem você no corte da fita, com discurso.",
+   "context": "life",
+   "weight": 1.1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir e falar bem",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O discurso é caloroso e os pais aplaudem.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 3
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Você se perde no discurso e a cerimônia segue sem emoção.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir e deixar outro discursar",
+     "result": "Você ouve, sorri e entrega a palavra ao diretor.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Não ir",
+     "result": "Você manda um assessor. A cadeira vazia no palco chama atenção.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_rua_voto",
+   "title": "Político pede seu voto na rua",
+   "text": "Um candidato para na sua frente na calçada, com um panfleto na mão. \"Posso contar com você?\"",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ouvir a proposta inteira",
+     "result": "Você escuta e faz perguntas. O candidato não esperava tanto.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "politica",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Pegar o panfleto e seguir",
+     "result": "Você agradece e guarda o panfleto no bolso.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Perguntar sobre a promessa que ele não cumpriu",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele fica sem jeito e você ganha respeito de quem ouvia.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        },
+        {
+         "type": "skill",
+         "key": "politica",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A conversa esquenta e vira discussão na calçada.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_rua_abaixoassinado",
+   "title": "Abaixo-assinado do bairro",
+   "text": "Uma vizinha passa de casa em casa com um abaixo-assinado pedindo uma praça de volta ao bairro.",
+   "context": "life",
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "inOffice",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "inParty",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "choices": [
+    {
+     "label": "Assinar",
+     "result": "Você assina e passa a lista adiante.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "family",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Assinar e ajudar a colher assinaturas",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A lista cresce e a prefeitura promete uma resposta.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 2
+        },
+        {
+         "type": "skill",
+         "key": "politica",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Pouca gente liga. Você perde a tarde.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Não assinar",
+     "result": "Você diz que não tem tempo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_f_doador_cobra",
+   "title": "O doador cobra",
+   "text": "O empresário que ajudou a campanha liga. \"Lembra do que combinamos? Preciso de uma ajuda agora.\"",
+   "context": "followup",
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Atender o pedido",
+     "result": "Você faz o que ele pediu. A dívida está paga, e o risco aumentou.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "exposure",
+       "value": 12
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": 200
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Negar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele ameaça falar, mas desiste. Você respira.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.3
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "Ele vaza a história para um jornal.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 2
+        },
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "inviter"
+  },
+  {
+   "id": "p_f_investigacao",
+   "title": "A investigação",
+   "text": "Meses depois do dinheiro aceito, uma comissão pede explicações sobre o contrato da construtora.",
+   "context": "followup",
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Negar tudo",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Faltam provas. O caso é arquivado, por ora.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -2
+        },
+        {
+         "type": "politics",
+         "key": "exposure",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "Um funcionário confirma tudo. O caso vira escândalo.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Devolver o dinheiro e colaborar",
+     "result": "Você devolve a quantia e entrega documentos. Perde reputação, mas controla o estrago.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -900
+      },
+      {
+       "type": "politics",
+       "key": "scandal",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Atacar a imprensa",
+     "result": "Você chama a investigação de perseguição. A tática piora a situação.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "scandal",
+       "value": 2
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_f_nepotismo",
+   "title": "O parente na folha",
+   "text": "A nomeação do seu primo vira reportagem. Querem saber quanto ele ganha e o que faz.",
+   "context": "followup",
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Demitir o parente",
+     "result": "Você tira o primo do cargo. A família não perdoa tão cedo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "family",
+       "value": -4
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Defender a nomeação",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A explicação convence parte da cidade.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": 0
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Surge a folha com o salário. A cidade se revolta.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p_f_obra_conta",
+   "title": "A conta da obra",
+   "text": "Um auditor revisa os gastos da ponte e encontra pagamentos sem nota.",
+   "context": "followup",
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Entregar os papéis e explicar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A explicação cola. O auditor registra falhas, sem acusação.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 1
+        },
+        {
+         "type": "politics",
+         "key": "approval",
+         "value": -1
+        }
+       ],
+       "weightKey": "skill.politica"
+      },
+      {
+       "weight": 1,
+       "result": "A explicação não fecha. O relatório vaza.",
+       "effects": [
+        {
+         "type": "politics",
+         "key": "scandal",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.politica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pagar de volta o que sumiu",
+     "result": "Você cobre a diferença do próprio bolso. Ninguém vira manchete.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Ignorar o auditor",
+     "result": "O auditor escreve um relatório duro. Ele sai nos jornais.",
+     "effects": [
+      {
+       "type": "politics",
+       "key": "scandal",
+       "value": 2
+      },
+      {
+       "type": "politics",
+       "key": "approval",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "p_eleito",
+   "name": "Eleito",
+   "desc": "Os moradores escolheram o seu nome. Ninguém tira essa noite de você.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "id": "p_derrotado",
+   "name": "Derrotado nas urnas",
+   "desc": "A cidade não escolheu você. Dói, mas passa.",
+   "tone": "bad",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -1
+    }
+   ],
+   "fadeDays": 112
+  },
+  {
+   "id": "p_escandalo",
+   "name": "Escândalo",
+   "desc": "Seu nome saiu nos jornais pelo motivo errado.",
+   "tone": "bad",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": -0.5
+    }
+   ],
+   "fadeDays": 224
+  },
+  {
+   "id": "p_cassado",
+   "name": "Cassado",
+   "desc": "Você perdeu o mandato. A porta do gabinete não abre mais.",
+   "tone": "bad",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": -0.3
+    }
+   ]
+  },
+  {
+   "id": "p_palavra",
+   "name": "Palavra cumprida",
+   "desc": "Você cumpriu o que prometeu no palanque. Isso vale mais que um discurso.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "id": "p_promessa_quebrada",
+   "name": "Promessa quebrada",
+   "desc": "Você disse uma coisa no palanque e fez outra. A rua lembra.",
+   "tone": "bad",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": -0.3
+    }
+   ],
+   "fadeDays": 224
+  },
+  {
+   "id": "p_estadista",
+   "name": "Estadista",
+   "desc": "Você chegou à presidência. O país conhece o seu nome.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ]
+  }
+ ]
 }

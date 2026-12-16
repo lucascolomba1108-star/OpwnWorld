@@ -118,6 +118,398 @@
    "minReputation": 40
   }
  ],
- "promises": [],
- "bills": []
+ "promises": [
+  {
+   "id": "pr_menos_renda",
+   "name": "Baixar o imposto de renda",
+   "text": "Quem trabalha paga demais. Vou devolver parte do salário a quem o ganha.",
+   "level": "country",
+   "axis": -0.8,
+   "lever": "incomeTax",
+   "direction": -1
+  },
+  {
+   "id": "pr_mais_renda",
+   "name": "Cobrar mais de quem ganha mais",
+   "text": "Quem tem muito pode contribuir mais. É assim que se paga o que é de todos.",
+   "level": "country",
+   "axis": 0.7,
+   "lever": "incomeTax",
+   "direction": 1
+  },
+  {
+   "id": "pr_menos_empresa",
+   "name": "Aliviar o imposto das empresas",
+   "text": "Empresa com imposto leve contrata. Vou abrir espaço para quem emprega.",
+   "level": "country",
+   "axis": -0.7,
+   "lever": "businessTax",
+   "direction": -1
+  },
+  {
+   "id": "pr_mais_empresa",
+   "name": "Taxar os grandes negócios",
+   "text": "Os lucros maiores vão pagar mais. O dinheiro volta em serviços.",
+   "level": "country",
+   "axis": 0.6,
+   "lever": "businessTax",
+   "direction": 1
+  },
+  {
+   "id": "pr_gasto_mais",
+   "name": "Ampliar o gasto público",
+   "text": "Saúde, transporte e aposentadorias precisam de mais verba. Vou garantir.",
+   "level": "country",
+   "axis": 0.7,
+   "lever": "spending",
+   "direction": 1
+  },
+  {
+   "id": "pr_gasto_menos",
+   "name": "Cortar o gasto do governo",
+   "text": "O Estado gasta mais do que devia. Vou apertar as contas e cortar o excesso.",
+   "level": "country",
+   "axis": -0.7,
+   "lever": "spending",
+   "direction": -1
+  },
+  {
+   "id": "pr_escola_mais",
+   "name": "Mais verba para as escolas",
+   "text": "Cada criança merece uma sala boa e um professor bem pago.",
+   "level": "town",
+   "axis": 0.6,
+   "lever": "schools",
+   "direction": 1
+  },
+  {
+   "id": "pr_escola_menos",
+   "name": "Enxugar o gasto com escolas",
+   "text": "Vamos gastar melhor, não gastar mais. Menos estrutura de gabinete, mais resultado.",
+   "level": "town",
+   "axis": -0.4,
+   "lever": "schools",
+   "direction": -1
+  },
+  {
+   "id": "pr_policia_mais",
+   "name": "Mais policiais nas ruas",
+   "text": "Rua segura é rua com gente cuidando. Vou reforçar o policiamento.",
+   "level": "town",
+   "axis": -0.2,
+   "lever": "police",
+   "direction": 1
+  },
+  {
+   "id": "pr_policia_menos",
+   "name": "Menos polícia, mais prevenção",
+   "text": "O dinheiro da farda pode virar escola e emprego. Vou rever o policiamento.",
+   "level": "town",
+   "axis": 0.4,
+   "lever": "police",
+   "direction": -1
+  }
+ ],
+ "bills": [
+  {
+   "id": "b_praca_nome",
+   "title": "Nome novo para a praça central",
+   "text": "Dá a uma praça o nome de uma moradora antiga e querida. Não custa quase nada e agrada à vizinhança.",
+   "level": "town",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_feriado_cidade",
+   "title": "Feriado municipal de aniversário da cidade",
+   "text": "Cria um dia de folga na data de fundação da cidade. Os trabalhadores comemoram e o comércio reclama.",
+   "level": "town",
+   "axis": 0.1,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_salario_conselho",
+   "title": "Aumento do salário dos conselheiros",
+   "text": "Reajusta o que os próprios conselheiros recebem. Quem vota ganha, quem paga o imposto não gosta.",
+   "level": "town",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": -3
+  },
+  {
+   "id": "b_verba_gabinete",
+   "title": "Verba extra para gabinetes",
+   "text": "Libera mais dinheiro para assessores e despesas dos conselheiros. Sobra para os políticos, falta para o resto.",
+   "level": "town",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": -2
+  },
+  {
+   "id": "b_transparencia",
+   "title": "Contas abertas na internet",
+   "text": "Obriga a prefeitura a publicar cada gasto em um site aberto. O cidadão fiscaliza, o político perde a folga.",
+   "level": "town",
+   "axis": 0.1,
+   "lever": "",
+   "delta": 0,
+   "appeal": 2
+  },
+  {
+   "id": "b_limite_mandato",
+   "title": "Limite de mandatos para o conselho",
+   "text": "Impede reeleições seguidas além de duas. Renova a casa e incomoda quem já está nela.",
+   "level": "town",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_parque",
+   "title": "Parque novo no bairro mais antigo",
+   "text": "Transforma um terreno abandonado em parque. A vizinhança ganha lazer, mas a obra tem um custo simbólico.",
+   "level": "town",
+   "axis": 0.3,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_escola_verba_mais",
+   "title": "Reforma e mais professores nas escolas",
+   "text": "Aumenta a verba das escolas da cidade. Os pais e professores ganham, o imposto local sente.",
+   "level": "town",
+   "axis": 0.6,
+   "lever": "schools",
+   "delta": 0.25,
+   "appeal": 1
+  },
+  {
+   "id": "b_escola_verba_menos",
+   "title": "Corte na verba das escolas",
+   "text": "Reduz o orçamento escolar para equilibrar o caixa. A prefeitura economiza, as famílias perdem.",
+   "level": "town",
+   "axis": -0.5,
+   "lever": "schools",
+   "delta": -0.25,
+   "appeal": -1
+  },
+  {
+   "id": "b_policia_mais",
+   "title": "Reforço do policiamento local",
+   "text": "Contrata mais guardas e põe viaturas nos bairros. A rua fica mais vigiada e a conta cresce.",
+   "level": "town",
+   "axis": -0.3,
+   "lever": "police",
+   "delta": 0.25,
+   "appeal": 1
+  },
+  {
+   "id": "b_policia_menos",
+   "title": "Redução do efetivo policial",
+   "text": "Corta o efetivo e passa a verba para programas sociais. Alguns bairros se sentem menos protegidos.",
+   "level": "town",
+   "axis": 0.5,
+   "lever": "police",
+   "delta": -0.25,
+   "appeal": -1
+  },
+  {
+   "id": "b_escola_integral",
+   "title": "Escola em tempo integral nos bairros pobres",
+   "text": "Estende o dia escolar nos bairros mais carentes. Ajuda as famílias que trabalham e custa caro.",
+   "level": "town",
+   "axis": 0.7,
+   "lever": "schools",
+   "delta": 0.25,
+   "appeal": 1
+  },
+  {
+   "id": "b_renda_menos10",
+   "title": "Redução forte do imposto de renda",
+   "text": "Corta o imposto de renda de todos. O salário rende mais, mas o governo arrecada bem menos.",
+   "level": "country",
+   "axis": -0.8,
+   "lever": "incomeTax",
+   "delta": -0.1,
+   "appeal": 1
+  },
+  {
+   "id": "b_renda_menos05",
+   "title": "Redução leve do imposto de renda",
+   "text": "Alivia um pouco o imposto sobre os salários. O contribuinte sente pouco e o governo também.",
+   "level": "country",
+   "axis": -0.5,
+   "lever": "incomeTax",
+   "delta": -0.05,
+   "appeal": 1
+  },
+  {
+   "id": "b_renda_mais10",
+   "title": "Aumento forte do imposto de renda",
+   "text": "Eleva o imposto de renda para quem ganha mais. O governo arrecada muito e o bolso reclama.",
+   "level": "country",
+   "axis": 0.8,
+   "lever": "incomeTax",
+   "delta": 0.1,
+   "appeal": -1
+  },
+  {
+   "id": "b_renda_mais05",
+   "title": "Aumento leve do imposto de renda",
+   "text": "Sobe um pouco o imposto de renda para financiar os serviços. A conta é pequena para cada um.",
+   "level": "country",
+   "axis": 0.5,
+   "lever": "incomeTax",
+   "delta": 0.05,
+   "appeal": -1
+  },
+  {
+   "id": "b_empresa_menos10",
+   "title": "Isenção ampla para empresas",
+   "text": "Reduz bastante o imposto das empresas. Elas contratam mais, o governo arrecada menos.",
+   "level": "country",
+   "axis": -0.8,
+   "lever": "businessTax",
+   "delta": -0.1,
+   "appeal": 0
+  },
+  {
+   "id": "b_empresa_menos05",
+   "title": "Redução leve do imposto das empresas",
+   "text": "Alivia a carga sobre quem tem negócio. Pequenos empresários aplaudem.",
+   "level": "country",
+   "axis": -0.5,
+   "lever": "businessTax",
+   "delta": -0.05,
+   "appeal": 1
+  },
+  {
+   "id": "b_empresa_mais10",
+   "title": "Imposto maior sobre grandes lucros",
+   "text": "Sobe o imposto das empresas que mais lucram. Arrecada mais, e as empresas ameaçam repassar o custo.",
+   "level": "country",
+   "axis": 0.8,
+   "lever": "businessTax",
+   "delta": 0.1,
+   "appeal": 0
+  },
+  {
+   "id": "b_empresa_mais05",
+   "title": "Aumento leve do imposto das empresas",
+   "text": "Eleva um pouco a carga sobre os negócios. O governo arrecada mais e o comércio resmunga.",
+   "level": "country",
+   "axis": 0.5,
+   "lever": "businessTax",
+   "delta": 0.05,
+   "appeal": -1
+  },
+  {
+   "id": "b_gasto_mais",
+   "title": "Ampliação do gasto público",
+   "text": "Libera mais verba para saúde, transporte e aposentadorias. Os serviços melhoram e a dívida cresce.",
+   "level": "country",
+   "axis": 0.7,
+   "lever": "spending",
+   "delta": 0.05,
+   "appeal": 1
+  },
+  {
+   "id": "b_gasto_menos",
+   "title": "Teto para o gasto do governo",
+   "text": "Segura o gasto do governo e aperta as aposentadorias. As contas melhoram e os mais velhos sofrem.",
+   "level": "country",
+   "axis": -0.7,
+   "lever": "spending",
+   "delta": -0.05,
+   "appeal": -1
+  },
+  {
+   "id": "b_servico_mais",
+   "title": "Reforço da saúde pública",
+   "text": "Dá mais verba aos hospitais e postos de saúde. A fila diminui e o governo gasta mais.",
+   "level": "country",
+   "axis": 0.6,
+   "lever": "spending",
+   "delta": 0.05,
+   "appeal": 2
+  },
+  {
+   "id": "b_corte_gabinete",
+   "title": "Corte de gastos da máquina pública",
+   "text": "Enxuga cargos de confiança e despesas do governo. A economia é real e alguns aliados perdem o emprego.",
+   "level": "country",
+   "axis": -0.4,
+   "lever": "spending",
+   "delta": -0.05,
+   "appeal": 1
+  },
+  {
+   "id": "b_salario_parlamento",
+   "title": "Reajuste do salário dos parlamentares",
+   "text": "Aumenta o que deputados e senadores recebem. Quem vota ganha e a população paga a conta.",
+   "level": "country",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": -3
+  },
+  {
+   "id": "b_fim_privilegios",
+   "title": "Fim das regalias de parlamentares",
+   "text": "Corta carros, moradia e verbas extras dos parlamentares. A rua aplaude, o plenário reluta.",
+   "level": "country",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": 2
+  },
+  {
+   "id": "b_dia_nacional",
+   "title": "Dia nacional de memória",
+   "text": "Cria uma data para lembrar uma tragédia antiga do país. Não custa quase nada e tem apoio amplo.",
+   "level": "country",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_fim_reeleicao",
+   "title": "Limite de mandatos para cargos nacionais",
+   "text": "Proíbe mais de duas eleições seguidas no mesmo cargo. Renova a política e assusta os veteranos.",
+   "level": "country",
+   "axis": 0,
+   "lever": "",
+   "delta": 0,
+   "appeal": 1
+  },
+  {
+   "id": "b_aposentadoria",
+   "title": "Reajuste das aposentadorias",
+   "text": "Eleva o valor pago a quem já se aposentou. Os mais velhos ganham, o governo gasta mais.",
+   "level": "country",
+   "axis": 0.6,
+   "lever": "spending",
+   "delta": 0.05,
+   "appeal": 2
+  },
+  {
+   "id": "b_pequeno_negocio",
+   "title": "Simplificação para pequenos negócios",
+   "text": "Reduz a carga de quem tem um negócio pequeno e corta papelada. Os pequenos respiram, o governo arrecada menos.",
+   "level": "country",
+   "axis": -0.4,
+   "lever": "businessTax",
+   "delta": -0.05,
+   "appeal": 1
+  }
+ ]
 }

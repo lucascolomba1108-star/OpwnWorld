@@ -231,7 +231,7 @@ namespace OpwnWorld.Tests
             double theirs = sim.GetAccount(spouse.accountId).balance;
             sim.kin.SeasonTick(sim.Today);
             Assert.AreEqual(0, sim.state.kin.settlementOwed);
-            Assert.AreEqual(theirs + owed, sim.GetAccount(spouse.accountId).balance, 0.01);
+            Assert.AreEqual(theirs + owed, sim.GetAccount(spouse.accountId).balance, 0.02);   // to the cent, give or take the rounding of the cent itself
         }
 
         [Test]

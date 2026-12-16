@@ -118,6 +118,15 @@ diferença entre compra e venda é de 2%. Ganho paga 15% de imposto; perda não 
 15% retidos. O dinheiro sai e volta pela conta do resto do mundo e os impostos vão para o tesouro: nada é criado.
 O que está investido conta no patrimônio e, na morte, é vendido e entra na herança.
 
+## O governo também mexe
+
+- **Contas públicas:** governo que gasta mais do que arrecada aquece os preços, pesa no câmbio e pressiona o Banco
+  Central; o contrário esfria. Vale para as leis que o jogador (ou qualquer governante) aprova.
+- **Leis nacionais viram manchete e mexem na bolsa no mesmo dia:** imposto sobre empresas (todas as ações), imposto
+  de renda (varejo e lazer), gasto público (construção e crescimento).
+- **Ano de eleição nacional:** incerteza segura investimentos e enfraquece a moeda até o resultado; decidido o
+  presidente, o mercado respira.
+
 ## O que foi medido (60 anos, duas sementes)
 
 | | Faixa observada |
@@ -139,6 +148,8 @@ turistas com a moeda fraca, salário que encolheu com a inflação.
 
 ## Onde aparece
 
+- **Notícias:** as manchetes vêm separadas em três blocos (o país e a cidade, economia, mundo); cada notícia tem um
+  assunto (`NewsItem.topic`), útil para um telejornal ou letreiro.
 - **Notícias → Economia e mundo:** inflação de 12 meses, juros com a última decisão e a próxima reunião, juro real,
   câmbio, índice da bolsa, as quatro famílias de preços e os cinco países (com página própria).
 - **Investimentos:** carteira, bolsa, cada empresa (preço, mínima e máxima de 28 dias, dividendos, o que mexe com

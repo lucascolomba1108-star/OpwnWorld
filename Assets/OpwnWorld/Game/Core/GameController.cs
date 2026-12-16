@@ -239,10 +239,19 @@ namespace OpwnWorld.Game
             else UI.ShowEventIfPending();
         }
 
+        /// <summary>Saves and returns with the save on disk.</summary>
         public void Save()
         {
             if (Sim == null) return;
             SaveSerializer.Save(Sim, Storage);
+            lastSavedDay = Sim.Today;
+        }
+
+        /// <summary>The save of each new day: the text is made here, the file is written on another thread.</summary>
+        void SaveDay()
+        {
+            if (Sim == null) return;
+            Storage.WriteInBackground(SaveSerializer.DefaultSlot, SaveSerializer.ToJson(Sim));
             lastSavedDay = Sim.Today;
         }
 
@@ -305,7 +314,10 @@ namespace OpwnWorld.Game
             if (jumped) Npcs.Resync(true);
             ApplyDaylight();
             UI.RefreshHud();
-            if (Sim.Today != lastSavedDay) Save();
+            // Turning a whole life into text takes a moment on a weak phone. The day's save waits for a time when a short
+            // pause does not show (the end of an activity, or the player standing still) instead of a step in mid-walk;
+            // leaving the game always saves.
+            if (Sim.Today != lastSavedDay && (jumped || Player == null || !Player.IsMoving)) SaveDay();
             if (Sim.state.meta.gameOver) { Save(); UI.ShowGameOver(); return; }
             if (!Busy) UI.ShowEventIfPending();
         }

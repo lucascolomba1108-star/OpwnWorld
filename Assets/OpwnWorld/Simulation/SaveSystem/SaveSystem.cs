@@ -28,6 +28,13 @@ namespace OpwnWorld.Sim
         public GameState state;
     }
 
+    /// <summary>The first lines of a save, for the opening screen: the life itself is passed over, not read.</summary>
+    public class SaveHead
+    {
+        public int version;
+        public string summary = "";
+    }
+
     /// <summary>
     /// Serializes only the mutable state of a playthrough. Static content is never saved: it is re-linked by id on load,
     /// so content can be patched without breaking existing saves.
@@ -83,8 +90,8 @@ namespace OpwnWorld.Sim
             if (!storage.Exists(slot)) return null;
             try
             {
-                var env = Json.Deserialize<SaveEnvelope>(storage.Read(slot));
-                return env.version < MinVersion ? null : env.summary;
+                var head = Json.Deserialize<SaveHead>(storage.Read(slot));
+                return head == null || head.version < MinVersion ? null : head.summary;
             }
             catch (Exception) { return null; }
         }

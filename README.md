@@ -300,8 +300,8 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
   celular nunca foi medido.
 - Com cerca de 970 moradores, um dia comum de jogo custa de 2 a 4 ms de simulação e o dia que abre a estação
   (acerto semanal e um trimestre da vida dos moradores) de 20 a 30 ms, com picos de até 85 ms; o save tem 1,3 MB
-  numa vida nova e 4,6 MB depois de 60 anos de jogo (gravar leva de 70 a 160 ms). Tudo medido num servidor, não
-  num celular. As 438 empresas têm 1.646 vagas para uns 550 a 600 empregados, então a maioria funciona com
+  numa vida nova e 4,6 MB depois de 60 anos de jogo (o tamanho tem teto: histórico, extrato e lembranças são
+  limitados por pessoa). Tudo medido num servidor, não num celular. As 438 empresas têm 1.646 vagas para uns 550 a 600 empregados, então a maioria funciona com
   equipe reduzida. Na tela aparecem no máximo 12, 22 ou 36 moradores de uma vez (qualidade
   Baixa, Média ou Alta; conhecidos do personagem sempre aparecem); esse limite nunca foi visto no Unity.
 - Prédios de apartamentos contam como uma casa só, e as casas para alugar ficam vazias até o jogador alugar.
@@ -316,6 +316,14 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
 - Não há som. A animação é procedural (caminhar, acenar, sentar etc. calculados em código), sem clipes
   feitos por animador.
 - O balanceamento foi ajustado com vidas simuladas automaticamente, não com partidas reais.
+- Leitura e gravação de dados: os arquivos de conteúdo (2,8 MB, lidos a cada abertura) e o save são lidos direto
+  para os objetos do jogo, sem a árvore intermediária de antes: ler todo o conteúdo caiu de 59 para 38 ms e de 47
+  para 19 MB de memória temporária; abrir um save de 3 MB, de 45 para 31 ms e de 36 para 17 MB. A tela inicial lê
+  só o cabeçalho do save (de 47 para 8 ms, sem memória temporária). Transformar a vida em texto continua custando
+  de 18 a 32 ms (melhorou uns 10%), então o save de cada dia espera um momento em que a pausa não aparece (fim de
+  uma atividade ou personagem parado) e o arquivo é gravado em outra thread; sair do jogo grava na hora. Números
+  de servidor, no .NET 8: num celular com IL2CPP os tempos são outros e nunca foram medidos. O formato do save
+  não mudou (comparado byte a byte com o gravador anterior em vidas de 0, 2 e 10 anos).
 - Um único slot de save.
 
 ## Próximos passos

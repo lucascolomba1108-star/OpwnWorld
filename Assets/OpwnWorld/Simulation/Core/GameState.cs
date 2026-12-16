@@ -231,6 +231,7 @@ namespace OpwnWorld.Sim
         public OpportunityState opportunities = new OpportunityState();   // doors that opened and were not answered yet (see Opportunity/OpportunitySystem)
         public SportsState sports = new SportsState();               // leagues, teams and the player as an athlete or a supporter (see Sports/SportsSystem)
         public KinState kin = new KinState();                        // engagement, wedding, divorce, pets and the generations played (see Relationships/KinSystem)
+        public MusicCareerState music = new MusicCareerState();                  // instruments, songs, shows, fans, the label and the records (see Music/MusicSystem)
         public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }
 }

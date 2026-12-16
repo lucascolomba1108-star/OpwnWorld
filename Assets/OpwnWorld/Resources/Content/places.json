@@ -105,7 +105,8 @@
     "eletronicos",
     "roupas",
     "brinquedos",
-    "papelaria"
+    "papelaria",
+    "instrumentos"
    ],
    "openFrom": 9,
    "openTo": 19,
@@ -1475,7 +1476,8 @@
     "casa",
     "papelaria",
     "comida",
-    "refeicao"
+    "refeicao",
+    "instrumentos"
    ],
    "openFrom": 10,
    "openTo": 22,
@@ -1591,7 +1593,8 @@
     }
    ],
    "sells": [
-    "eletronicos"
+    "eletronicos",
+    "instrumentos"
    ],
    "openFrom": 9,
    "openTo": 20,
@@ -1982,7 +1985,9 @@
      "slots": 1
     }
    ],
-   "sells": [],
+   "sells": [
+    "instrumentos"
+   ],
    "openFrom": 10,
    "openTo": 20,
    "externalRevenue": 2500,

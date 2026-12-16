@@ -43,6 +43,7 @@ namespace OpwnWorld.Sim
             if (key.StartsWith("mark.")) return sim.events.HasMark(key.Substring(5)) ? 1f : 0f;
             if (key == "stat.followers") return MathUtil.Clamp01(sim.state.meta.Stat("followers") / 5000f);
             if (key.StartsWith("stat.")) return MathUtil.Clamp01(sim.state.meta.Stat(key.Substring(5)) / 100f);
+            if (key.StartsWith("music.")) return sim.music.Boost(key.Substring(6));
             if (key == "friends")
             {
                 int n = 0;

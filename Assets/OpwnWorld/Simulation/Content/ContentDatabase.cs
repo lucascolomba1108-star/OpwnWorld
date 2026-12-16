@@ -15,12 +15,12 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_music", "music", "events_politics", "politics", "opportunities", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
-        public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life" };
-        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_politics" };
+        public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life", "activities_music" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_music", "events_politics" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -59,6 +59,8 @@ namespace OpwnWorld.Sim
         public readonly Dictionary<string, BillDef> bills = new Dictionary<string, BillDef>();
         public readonly List<BillDef> billList = new List<BillDef>();
         public readonly List<DeedDef> deedList = new List<DeedDef>();
+        /// <summary>Instruments, kinds of show, labels, word lists and balance of the musical career (music.json).</summary>
+        public MusicFile music = new MusicFile();
         /// <summary>What the car shops of each neighbourhood sell (vehicles.json).</summary>
         public readonly Dictionary<string, List<string>> dealerTiers = new Dictionary<string, List<string>>();
         /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
@@ -232,6 +234,8 @@ namespace OpwnWorld.Sim
                 db.CheckEffects("opportunity " + x.id, x.effects);
                 db.opportunities[x.id] = x; db.opportunityList.Add(x);
             }
+            db.music = Json.Deserialize<MusicFile>(loader("music"));
+            db.music.Validate(db);
             db.Validate();
             return db;
         }

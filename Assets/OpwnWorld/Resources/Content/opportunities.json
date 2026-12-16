@@ -262,6 +262,379 @@
      "value": 3
     }
    ]
+  },
+  {
+   "id": "op_olheiro_gravadora",
+   "domain": "musica",
+   "title": "Um olheiro de gravadora na plateia",
+   "text": "Alguém de uma gravadora ouviu falar de você e quer conversar depois de um show. Uma proposta pode estar a caminho.",
+   "needs": "Ter público (120 fãs), pelo menos quatro canções de qualidade e um nome na cidade",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "signed",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 120
+    },
+    {
+     "type": "songsAbove",
+     "key": "",
+     "value": 4
+    },
+    {
+     "type": "songQualityAbove",
+     "key": "",
+     "value": 40
+    }
+   ],
+   "boosts": [
+    {
+     "key": "music.fame",
+     "weight": 2
+    },
+    {
+     "key": "music.repertoire",
+     "weight": 2
+    },
+    {
+     "key": "music.fans",
+     "weight": 1
+    },
+    {
+     "key": "skill.musica",
+     "weight": 1
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    },
+    {
+     "key": "mark.m_primeiro_sucesso",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 21,
+   "cooldownDays": 56,
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:scout",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_enviar_demo",
+   "domain": "musica",
+   "title": "Mandar uma demo para as gravadoras",
+   "text": "Uma demo sua circulou entre as gravadoras e chegou às mãos de quem decide.",
+   "needs": "Ter pelo menos três canções e algum público (30 fãs)",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "signed",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "songsAbove",
+     "key": "",
+     "value": 3
+    },
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 30
+    }
+   ],
+   "boosts": [
+    {
+     "key": "music.repertoire",
+     "weight": 3
+    },
+    {
+     "key": "music.fame",
+     "weight": 2
+    },
+    {
+     "key": "music.fans",
+     "weight": 1
+    },
+    {
+     "key": "skill.musica",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 0.5
+    }
+   ],
+   "chance": 0.02,
+   "days": 14,
+   "cooldownDays": 56,
+   "knock": "Enviar uma demo às gravadoras",
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:demo",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_abrir_show",
+   "domain": "musica",
+   "title": "Convite para abrir um show",
+   "text": "Uma banda de nome maior precisa de alguém para abrir a noite e lembrou de você.",
+   "needs": "Ter feito alguns shows (50 fãs) e saber tocar (nível 15)",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 50
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 15
+    }
+   ],
+   "boosts": [
+    {
+     "key": "music.fame",
+     "weight": 2
+    },
+    {
+     "key": "music.level",
+     "weight": 1
+    },
+    {
+     "key": "music.shows",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    },
+    {
+     "key": "attr.charisma",
+     "weight": 1
+    }
+   ],
+   "chance": 0.35,
+   "days": 14,
+   "cooldownDays": 56,
+   "knock": "Pedir para abrir o show de um nome maior",
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:opening",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_festival",
+   "domain": "musica",
+   "title": "Convite para um festival de música",
+   "text": "Os organizadores do festival da cidade querem você no palco principal, diante de uma multidão.",
+   "needs": "Ser um nome da cidade (fama 36) e ter seis canções",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "fameAbove",
+     "key": "",
+     "value": 36
+    },
+    {
+     "type": "songsAbove",
+     "key": "",
+     "value": 6
+    }
+   ],
+   "boosts": [
+    {
+     "key": "music.fame",
+     "weight": 3
+    },
+    {
+     "key": "music.repertoire",
+     "weight": 2
+    },
+    {
+     "key": "music.shows",
+     "weight": 1
+    },
+    {
+     "key": "stat.followers",
+     "weight": 1
+    }
+   ],
+   "chance": 0.25,
+   "days": 14,
+   "cooldownDays": 112,
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:festival",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_dar_aulas",
+   "domain": "musica",
+   "title": "Convite para dar aulas de música",
+   "text": "Pais e escolas da região procuram alguém que ensine música. O seu nome apareceu.",
+   "needs": "Ter habilidade em música (40) e algum nome na cidade",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "skillAbove",
+     "key": "musica",
+     "value": 40
+    }
+   ],
+   "boosts": [
+    {
+     "key": "skill.musica",
+     "weight": 3
+    },
+    {
+     "key": "attr.communication",
+     "weight": 1
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    },
+    {
+     "key": "music.level",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 28,
+   "cooldownDays": 112,
+   "once": true,
+   "knock": "Oferecer aulas de música",
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:teaching",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_banda_chama",
+   "domain": "musica",
+   "title": "Uma banda quer você",
+   "text": "Uns músicos da cidade montam uma banda e querem você no grupo.",
+   "needs": "Saber tocar (nível 8) e ter amigos que também gostem de música",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inBand",
+     "key": "",
+     "value": 0
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 8
+    }
+   ],
+   "boosts": [
+    {
+     "key": "music.level",
+     "weight": 2
+    },
+    {
+     "key": "friends",
+     "weight": 2
+    },
+    {
+     "key": "skill.musica",
+     "weight": 1
+    },
+    {
+     "key": "attr.charisma",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 21,
+   "cooldownDays": 84,
+   "knock": "Procurar uma banda para tocar",
+   "effects": [
+    {
+     "type": "music",
+     "key": "offer:band",
+     "value": 1
+    }
+   ]
   }
  ]
 }

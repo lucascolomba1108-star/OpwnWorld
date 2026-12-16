@@ -17,7 +17,8 @@ namespace OpwnWorld.Sim
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
             "grounded", "popularityAbove", "popularityBelow", "crowd",
             "inTeam", "proAthlete", "fan", "sport",
-            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty"
+            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty",
+            "musician", "fansAbove", "fameAbove", "signed", "songsAbove", "songQualityAbove", "inBand", "released", "instrumentAbove", "show"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -89,6 +90,8 @@ namespace OpwnWorld.Sim
                 case "inTeam": case "proAthlete": case "fan": case "sport": return sim.sports.Check(c);
                 case "inParty": case "party": case "campaigning": case "inOffice": case "office": case "executive":
                 case "approvalAbove": case "approvalBelow": case "exposureAbove": case "govParty": return sim.politics.Check(c);
+                case "musician": case "fansAbove": case "fameAbove": case "signed": case "songsAbove": case "songQualityAbove":
+                case "inBand": case "released": case "instrumentAbove": case "show": return sim.music.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;
@@ -131,7 +134,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity", "match", "politics"
+            "ground", "popularity", "match", "politics", "music"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -199,6 +202,7 @@ namespace OpwnWorld.Sim
                     case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
                     case "match": sim.sports.ApplyEffect(e, v); break;
                     case "politics": sim.politics.ApplyEffect(e, v, npcId); break;
+                    case "music": sim.music.ApplyEffect(e, v, npcId); break;
                 }
             }
         }

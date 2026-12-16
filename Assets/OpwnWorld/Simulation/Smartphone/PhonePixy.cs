@@ -267,6 +267,7 @@ namespace OpwnWorld.Sim
                      : kind == "opinion" ? -(int)Math.Round(1 + Math.Sqrt(followers) * 0.05) : 0;
             gain = Math.Max(gain, -(int)followers);
             meta.stats["followers"] = followers + gain;
+            sim.music.OnPublish(gain);   // a musician's posts bring fans too
             meta.stats["postedThisWeek"] = 1;
             sim.career.UpdateInfluencer();
             // Mood and school popularity follow how it went.

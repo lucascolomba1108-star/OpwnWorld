@@ -613,6 +613,26 @@
    "mark": "y_trapaceiro",
    "points": -1,
    "text": "Colou na prova, e lembram disso"
+  },
+  {
+   "mark": "m_primeiro_show",
+   "points": 2,
+   "text": "Subiu ao palco diante do público"
+  },
+  {
+   "mark": "m_disco_lancado",
+   "points": 3,
+   "text": "Lançou um disco"
+  },
+  {
+   "mark": "m_primeiro_sucesso",
+   "points": 4,
+   "text": "Um sucesso conhecido na cidade"
+  },
+  {
+   "mark": "m_idolo",
+   "points": 6,
+   "text": "Ídolo do público"
   }
  ]
 }

@@ -265,6 +265,7 @@ namespace OpwnWorld.Tests
             foreach (var fx in AllEffects(content)) if (fx.type == "flag" && fx.value >= 0) set.Add(fx.key);
             foreach (var id in KinSystem.CodeMarks) set.Add(id);
             foreach (var id in SportsSystem.CodeMarks) set.Add(id);
+            foreach (var id in MusicSystem.CodeMarks) set.Add(id);
             foreach (var id in PoliticsSystem.CodeMarks) set.Add(id);   // elected, defeated, caught, removed, a word kept or broken   // a title, a season as the best, a whole career   // a divorce, the death of a pet: given by the family system itself
             foreach (var c in AllConditions(content)) if (c.type == "flag" || c.type == "flagDays") read.Add(c.key);
             foreach (var m in content.markList)

@@ -79,6 +79,23 @@ static class Program
         double total1 = sim.economy.TotalMoney();
         Console.WriteLine();
         Console.WriteLine("Dinheiro total na economia: " + GameCalendar.Money(total0) + " -> " + GameCalendar.Money(total1) + " (diferença " + (total1 - total0).ToString("0.00") + ")");
+        {
+            var eco = sim.state.economy;
+            double firms = 0, homes = 0; int broke = 0, priv = 0;
+            foreach (var b in sim.state.businesses)
+            {
+                double cash = sim.GetAccount(b.accountId).balance;
+                firms += cash;
+                var type = sim.content.TypeOf(b.placeId);
+                if (type == null || type.publicFunded) continue;
+                priv++;
+                if (cash < 1) broke++;
+            }
+            foreach (var h in sim.state.households) { var a = sim.GetAccount(h.accountId); if (a != null) homes += a.balance + a.savings; }
+            Console.WriteLine("Onde está o dinheiro: mundo " + GameCalendar.MoneyShort(sim.GetAccount(eco.worldAccountId).balance) + ", tesouro " + GameCalendar.MoneyShort(sim.GetAccount(eco.treasuryAccountId).balance)
+                + ", empresas " + GameCalendar.MoneyShort(firms) + ", famílias " + GameCalendar.MoneyShort(homes) + ". Empresas privadas sem caixa: " + broke + " de " + priv
+                + ". Índice de salários " + eco.wageIndex.ToString("0.00") + ", de preços " + eco.priceIndex.ToString("0.00"));
+        }
         int alive = 0, employed = 0;
         foreach (var c in sim.state.characters) { if (c.alive) alive++; if (c.alive && c.job != null) employed++; }
         Console.WriteLine("População: " + alive + " vivos de " + sim.state.characters.Count + ", " + employed + " empregados. Relações do jogador: " + sim.Player.relationships.Count);

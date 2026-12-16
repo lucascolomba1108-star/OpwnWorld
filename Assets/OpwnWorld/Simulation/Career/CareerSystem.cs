@@ -69,6 +69,15 @@ namespace OpwnWorld.Sim
             return Math.Round(sim.economy.Wage(Level(c).salary * c.job.raise) * PayFactor(c) * (b != null ? b.wageFactor : 1f));
         }
 
+        /// <summary>The part of somebody's pay that comes from having risen above the first step of the profession.</summary>
+        public double PayAboveEntry(CharacterState c)
+        {
+            var p = Prof(c);
+            if (p == null || c.job == null || p.levels.Count == 0) return 0;
+            float entry = p.levels[0].salary, now = Level(c).salary;
+            return now > entry && now > 0 ? WeeklyGross(c) * (1.0 - entry / now) : 0;
+        }
+
         public bool HasShiftJob(CharacterState c)
         {
             var p = Prof(c);

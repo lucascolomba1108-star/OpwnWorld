@@ -36,6 +36,26 @@ namespace OpwnWorld.Sim
             return total;
         }
 
+        /// <summary>Share of what experience adds to the wage bill that comes back as more business.</summary>
+        public const double SeniorityReturn = 0.95;
+
+        /// <summary>
+        /// Experienced people bring business: what the team earns above entry pay comes back, almost whole, as sales
+        /// (after suppliers). Without it a small shop could never afford the careers of its own staff: it would
+        /// promote them, run dry and dismiss them.
+        /// </summary>
+        public double SeniorityRevenue(BusinessState b, PlaceTypeDef type)
+        {
+            if (type == null || type.publicFunded) return 0;
+            double above = 0;
+            foreach (var id in b.employeeIds)
+            {
+                var c = sim.GetCharacter(id);
+                if (c?.job != null) above += sim.career.PayAboveEntry(c);
+            }
+            return above * SeniorityReturn / Math.Max(0.2, 1.0 - type.supplyRatio);
+        }
+
         /// <summary>Customers from the rest of the city (the world account) and public funding.</summary>
         public void CollectRevenue(long day)
         {
@@ -53,7 +73,7 @@ namespace OpwnWorld.Sim
                 // Outside customers spend out of their income, so sales follow nominal wages rather than prices alone.
                 double rev = type.externalRevenue * Eco.wageIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
                 if (Managed(b)) rev *= DemandFactor(b);   // the owner's team, publicity and renovations
-                rev = Math.Round(rev);
+                rev = Math.Round(rev + SeniorityRevenue(b, type));
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;
                 SellProducts(b, day);

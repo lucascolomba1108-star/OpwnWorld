@@ -231,15 +231,15 @@ namespace OpwnWorld.Sim
         void ForeignMeeting(CountryDef def, CountryState c)
         {
             float target = c.inflation + (def.rate - def.inflation) + 0.5f * (c.inflation - def.inflation) + 0.3f * (c.growth - def.growth) + Level("c.rate:" + c.id);
-            float step = MathUtil.Clamp((float)Math.Round((target - c.rate) * 0.5f / 0.0025f) * 0.0025f, -0.01f, 0.01f);
+            float step = Step(target - c.rate, c.lastMove, 0.01f);
             float after = MathUtil.Clamp(c.rate + step, 0.0025f, 0.8f);
             step = after - c.rate;
             c.rate = after;
-            c.lastMove = step;
+            if (step != 0) c.lastMove = step;
             if (Math.Abs(step) < 0.0024f) return;
             Push("sentiment", -step * 6f * def.weight, 7);
-            // Small moves of small partners are not news; anything the big ones do is.
-            if (Math.Abs(step) < 0.0049f && def.weight < 0.2f) return;
+            // Only what the big ones do, or a big move of a small one, is news here.
+            if (def.weight < 0.2f && Math.Abs(step) < 0.0074f) return;
             string rate = EconomySystem.Pct(c.rate);
             if (step > 0)
                 sim.phone.AddNews("Banco central de " + def.name + " sobe os juros para " + rate,
@@ -261,17 +261,29 @@ namespace OpwnWorld.Sim
             return Eco.inflation + M.neutralReal + (Eco.inflation - M.goal) + cycle + 0.25f * slide + 0.4f * WorldRateGap + 0.02f * sim.politics.Deficit + Level("rate");
         }
 
+        /// <summary>
+        /// How a committee moves: half the way to where it would like the rate, in quarter points, nothing at all for a gap
+        /// under half a point, and never straight back the way it came from unless the gap is wide (a committee that
+        /// raised last time does not cut this time over a small change in the numbers).
+        /// </summary>
+        public static float Step(float gap, float lastMove, float maxStep)
+        {
+            if (Math.Abs(gap) < 0.005f) return 0f;
+            bool turning = lastMove != 0 && Math.Sign(gap) != Math.Sign(lastMove);
+            if (turning && Math.Abs(gap) < 0.0125f) return 0f;
+            return MathUtil.Clamp((float)Math.Round(gap * 0.5f / 0.0025f) * 0.0025f, -maxStep, maxStep);
+        }
+
         /// <summary>The committee meets: the rate goes up, down or stays, half the way to where it would like it, a quarter point at a time.</summary>
         public void Meeting(long day)
         {
             float before = Eco.interestRate;
-            float gap = RateTarget() - before;
-            float step = MathUtil.Clamp((float)Math.Round(gap * 0.5f / 0.0025f) * 0.0025f, -M.maxStep, M.maxStep);
+            float step = Step(RateTarget() - before, S.lastMove, M.maxStep);
             float after = MathUtil.Clamp(before + step, M.rateFloor, M.rateCeiling);
             after = (float)Math.Round(after / 0.0025f) * 0.0025f;
             step = after - before;
             Eco.interestRate = after;
-            S.lastMove = step;
+            if (step != 0) S.lastMove = step;
             S.meetings++;
             S.nextMeetingDay = day + M.meetingEveryDays;
 

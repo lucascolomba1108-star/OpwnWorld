@@ -135,6 +135,13 @@ namespace OpwnWorld.Tests
             StringAssert.Contains("mantém", sim.state.phone.news[sim.state.phone.news.Count - 1].title);
             Assert.AreEqual(0, Math.Round(e.interestRate / 0.0025f) * 0.0025f - e.interestRate, 1e-4);
 
+            // A committee has inertia: nothing for a small gap, and no turning back over a small change in the numbers.
+            Assert.AreEqual(0f, MacroSystem.Step(0.004f, 0f, 0.01f));
+            Assert.AreEqual(0.0025f, MacroSystem.Step(0.006f, 0f, 0.01f), 1e-6);
+            Assert.AreEqual(0f, MacroSystem.Step(-0.01f, 0.005f, 0.01f), "it raised last time: a small gap the other way is not enough");
+            Assert.Less(MacroSystem.Step(-0.02f, 0.005f, 0.01f), 0f, "a wide one is");
+            Assert.AreEqual(0.01f, MacroSystem.Step(0.08f, 0.005f, 0.01f), 1e-6);
+
             e.interestRate = 0.021f; e.inflation = 0.0f; e.phase = 2;
             sim.macro.Meeting(sim.Today);
             Assert.GreaterOrEqual(e.interestRate, cfg.rateFloor - 1e-4f, "never under the floor");

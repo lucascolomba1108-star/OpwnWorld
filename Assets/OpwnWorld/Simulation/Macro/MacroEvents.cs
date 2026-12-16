@@ -122,7 +122,7 @@ namespace OpwnWorld.Sim
                 else if (key == "world.growth") line = up ? "mundo crescendo mais" : "mundo crescendo menos";
                 else if (key == "tariff") line = up ? "comércio com mais barreiras" : "comércio com menos barreiras";
                 else if (key.StartsWith("commodity:")) line = ExportName(name) + (up ? " em alta" : " em baixa");
-                else if (key.StartsWith("group:")) line = ExportName(name) + (up ? " mais caro aqui" : " mais barato aqui");
+                else if (key.StartsWith("group:")) line = "preço de " + ExportName(name) + (up ? " sobe aqui" : " cai aqui");
                 else if (key.StartsWith("sector:")) line = "ações e vendas de " + SectorName(name).ToLowerInvariant() + (up ? " sobem" : " caem");
                 else if (key.StartsWith("fx:")) { var c = Country(name); if (c != null) line = c.currency + (up ? " mais fraco" : " mais forte"); }
                 else if (key.StartsWith("c.rate:")) { var c = Country(name); if (c != null) line = "juros de " + c.name + (up ? " para cima" : " para baixo"); }

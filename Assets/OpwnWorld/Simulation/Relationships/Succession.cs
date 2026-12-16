@@ -210,6 +210,7 @@ namespace OpwnWorld.Sim
             st.social = new SocialState();
             st.youth = new YouthState();
             SportsSystem.OnNewPlayer(st.sports, heir, day);
+            MusicSystem.OnNewPlayer(st);   // the stage career was the parent's
             PoliticsSystem.OnNewPlayer(st.politics, sim.Player);   // the governments stay; the career in public life was the parent's
             st.opportunities = new OpportunityState();
             st.computer = new ComputerState();   // the city's leagues go on; the heir has their own place in them

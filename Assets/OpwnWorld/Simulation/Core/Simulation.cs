@@ -49,6 +49,7 @@ namespace OpwnWorld.Sim
         public readonly YouthSystem youth;
         public readonly SportsSystem sports;
         public readonly ComputerSystem computer;
+        public readonly MusicSystem music;
         public readonly PoliticsSystem politics;
         public readonly OpportunitySystem opportunities;
         public readonly KinSystem kin;
@@ -114,6 +115,8 @@ namespace OpwnWorld.Sim
             interactions.Register(computer);
             sports = new SportsSystem(this);
             interactions.Register(sports);
+            music = new MusicSystem(this);
+            interactions.Register(music);
             politics = new PoliticsSystem(this);
             interactions.Register(politics);
             opportunities = new OpportunitySystem(this);

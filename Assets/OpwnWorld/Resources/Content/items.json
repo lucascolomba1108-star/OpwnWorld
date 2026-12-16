@@ -331,6 +331,50 @@
    "price": 220,
    "category": "",
    "minAge": 18
+  },
+  {
+   "id": "violao",
+   "name": "Violão",
+   "desc": "Seis cordas de nylon e um som caloroso para começar.",
+   "price": 85,
+   "category": "instrumentos",
+   "minAge": 8,
+   "needs": {
+    "happiness": 6
+   }
+  },
+  {
+   "id": "teclado",
+   "name": "Teclado",
+   "desc": "Teclas sensíveis, timbres variados e fone para estudar de madrugada.",
+   "price": 160,
+   "category": "instrumentos",
+   "minAge": 8,
+   "needs": {
+    "happiness": 6
+   }
+  },
+  {
+   "id": "bateria",
+   "name": "Bateria",
+   "desc": "Um conjunto completo de tambores e pratos. Os vizinhos saberão.",
+   "price": 260,
+   "category": "instrumentos",
+   "minAge": 10,
+   "needs": {
+    "happiness": 7
+   }
+  },
+  {
+   "id": "microfone",
+   "name": "Microfone",
+   "desc": "Para a voz chegar ao fundo da sala.",
+   "price": 55,
+   "category": "instrumentos",
+   "minAge": 8,
+   "needs": {
+    "happiness": 4
+   }
   }
  ]
 }

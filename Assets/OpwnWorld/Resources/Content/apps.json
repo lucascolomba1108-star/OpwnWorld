@@ -166,6 +166,13 @@
    "glyph": "E"
   },
   {
+   "id": "carreira_musical",
+   "name": "Carreira musical",
+   "minAge": 10,
+   "color": "#8E44AD",
+   "glyph": "M"
+  },
+  {
    "id": "politica",
    "name": "Política",
    "minAge": 14,

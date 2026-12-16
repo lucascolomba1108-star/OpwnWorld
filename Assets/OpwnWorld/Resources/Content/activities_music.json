@@ -1,0 +1,77 @@
+{
+  "activities": [
+    {
+      "id": "musica_aula",
+      "name": "Aula de música",
+      "verb": "Em aula de música",
+      "minutes": 60,
+      "places": [],
+      "minAge": 8,
+      "needs": { "energy": -3.0, "stress": -1.0, "happiness": 2.0 },
+      "gains": { "musica": 0.12, "discipline": 0.02 },
+      "category": "lazer",
+      "frequency": "occasional"
+    },
+    {
+      "id": "musica_praca",
+      "name": "Tocar na praça",
+      "verb": "Tocando na praça",
+      "minutes": 90,
+      "places": [],
+      "minAge": 10,
+      "needs": { "energy": -5.0, "hygiene": -1.0, "stress": -1.0, "happiness": 2.5 },
+      "gains": { "musica": 0.1, "charisma": 0.05 },
+      "category": "lazer",
+      "frequency": "occasional"
+    },
+    {
+      "id": "musica_microfone",
+      "name": "Microfone aberto",
+      "verb": "No microfone aberto",
+      "minutes": 75,
+      "places": [],
+      "minAge": 16,
+      "needs": { "energy": -6.0, "hygiene": -2.0, "stress": 1.0, "happiness": 3.0 },
+      "gains": { "musica": 0.11, "charisma": 0.06 },
+      "category": "lazer",
+      "frequency": "occasional"
+    },
+    {
+      "id": "musica_show",
+      "name": "Show ao vivo",
+      "verb": "No palco",
+      "minutes": 120,
+      "places": [],
+      "minAge": 16,
+      "needs": { "energy": -7.0, "hygiene": -4.0, "stress": 2.0, "happiness": 3.5 },
+      "gains": { "musica": 0.13, "charisma": 0.08 },
+      "category": "lazer",
+      "frequency": "occasional"
+    },
+    {
+      "id": "musica_ensaio",
+      "name": "Ensaio da banda",
+      "verb": "Ensaiando",
+      "minutes": 90,
+      "places": [],
+      "minAge": 12,
+      "needs": { "energy": -4.0, "stress": -2.0, "happiness": 3.0 },
+      "gains": { "musica": 0.1, "charisma": 0.02 },
+      "effects": [{ "type": "rel", "key": "friends", "value": 0.4 }],
+      "category": "lazer",
+      "frequency": "occasional"
+    },
+    {
+      "id": "musica_ensinar",
+      "name": "Dar aula de música",
+      "verb": "Dando aula",
+      "minutes": 60,
+      "places": [],
+      "minAge": 18,
+      "needs": { "energy": -3.0, "stress": 0.5, "happiness": 1.5 },
+      "gains": { "musica": 0.03, "communication": 0.05 },
+      "category": "lazer",
+      "frequency": "occasional"
+    }
+  ]
+}

@@ -269,9 +269,24 @@ Estado: `sim.state.crime.prison` (rotina, comportamento, respeito, tensão, plan
 
 - A pistola nunca aparece: sacar, guardar, apontar no assalto ao caixa, apreensão na prisão.
 
+### 6.7 Carreira musical — `Docs/MUSICA.md`
+
+Estado: `sim.state.music` (instrumentos e níveis, canções, agenda de shows, show em curso, fãs, banda, contrato, discos).
+
+- Quatro instrumentos com modelo e animação de tocar: violão, teclado, bateria, canto (microfone). Os itens existem na loja e não aparecem na casa nem na mão.
+- Praticar sozinho em casa; aula particular com um morador músico (os dois tocando).
+- Compor: caderno, instrumento no colo.
+- Os cinco tipos de apresentação: tocar na praça (chapéu para gorjeta), noite de microfone aberto no bar, show pago (casa noturna, casa de shows, teatro), abrir o show de um nome maior, festival.
+- Palco, luz, caixas de som, público que cresce com a fama e reage (o estado do show tem `crowd`).
+- Os 14 lances de show (`events_music.json`, contexto `show`) são cartões de texto: corda que arrebenta, pedido da plateia, bis.
+- Banda: os integrantes são moradores reais tocando juntos; ensaio; alguém saindo.
+- Gravadora: sala de reunião, assinatura de contrato, estúdio de gravação, capa do disco (single e álbum).
+- Parada de sucessos e discos no celular (hoje listas); aplicativo "Carreira musical" com ícone genérico.
+- Fama: cinco degraus (de desconhecido a ídolo) sem nenhum sinal no mundo: cartazes, fãs pedindo foto, gente reconhecendo na rua.
+- Som: não existe áudio de instrumento nem das canções (seis estilos).
+
 ## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
 
-- **Carreira musical:** aulas de instrumento e de canto, compor, tocar na praça, em bar e em casa de shows, banda, palco e público, gravadora, parada de sucessos.
 - **Treinador e empresário de atletas:** beira do campo, prancheta, decisão no intervalo, reunião com a diretoria, negociação de contrato.
 - **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
 - **Estádios** (ainda não começado).

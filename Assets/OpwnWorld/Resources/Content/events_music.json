@@ -1,0 +1,3080 @@
+{
+ "events": [
+  {
+   "id": "mu_afinacao",
+   "title": "Corda fora do tom",
+   "text": "No meio da canção, o som sai torto: algo desafinou. A plateia ainda não percebeu.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "rua|microfone|palco|abertura|festival",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Parar e afinar com calma",
+     "result": "Você pede um minuto, sorri e afina. A plateia aplaude a calma.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Seguir tocando como se nada fosse",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ninguém percebe. Você escapa por pouco.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.musica"
+      },
+      {
+       "weight": 0.8,
+       "result": "O erro cresce e a música desanda.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.musica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fazer graça com o problema",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A plateia ri junto e fica do seu lado.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 8
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.7,
+       "result": "A piada cai no vazio.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_pedido_plateia",
+   "title": "Alguém pede uma música",
+   "text": "Do meio do público, alguém grita o nome de uma canção que você mal ensaiou.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "rua|microfone|palco|festival",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tentar tocar o pedido",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você se vira e o público canta junto.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 10
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.musica"
+      },
+      {
+       "weight": 0.9,
+       "result": "Você esquece metade da letra, mas a plateia perdoa.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -0.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.musica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e tocar uma sua",
+     "result": "Você segue com o seu repertório, firme.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Dedicar uma canção sua à pessoa",
+     "result": "A pessoa sorri e conta aos amigos.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.8
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_crianca_dancando",
+   "title": "Uma criança dança",
+   "text": "Uma criança começa a dançar na frente de todos, e os pais riem sem jeito.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "rua",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tocar para ela",
+     "result": "A praça inteira para para olhar.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1.5
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Convidar a criança para bater palmas",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A criança vira a estrela do show e a praça adora.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 14
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.6,
+       "result": "A criança fica tímida e chora um pouco.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Seguir no seu ritmo",
+     "result": "Você ignora a distração e mantém o set.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_fiscal_praca",
+   "title": "O fiscal da praça",
+   "text": "Um fiscal da prefeitura se aproxima: diz que ali não pode fazer barulho depois de certa hora.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "rua",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Conversar e mostrar educação",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele deixa você terminar a última canção.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 0.5
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.6,
+       "result": "Ele pede para encerrar já.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -15
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Encerrar na hora",
+     "result": "Você guarda o instrumento sem discutir, com o público reclamando em seu lugar.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": -0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Fazer do problema um número",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A plateia vaia o fiscal e o aplaude por rir também.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 12
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "O fiscal fecha a cara e chama reforço.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_microfone_falha",
+   "title": "O som falha",
+   "text": "O microfone chia e some. Um técnico faz sinal de que não sabe quanto tempo leva para voltar.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "microfone|palco",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cantar sem microfone, forte",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A casa se cala para ouvir. Foi o momento da noite.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 10
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.musica"
+      },
+      {
+       "weight": 0.8,
+       "result": "A voz não alcança o fundo e as conversas voltam.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -10
+        }
+       ],
+       "weightKey": "skill.musica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Esperar o técnico",
+     "result": "O som volta em dois minutos, e o público espera paciente.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Contar uma história enquanto isso",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A história prende o público e ninguém vê o tempo passar.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 8
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.7,
+       "result": "Você se enrola e perde o fio.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_barulho_de_copos",
+   "title": "Barulho de copos",
+   "text": "A casa está cheia de conversa e de copos batendo. Poucos olham para o palco.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "microfone",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tocar mais alto e mais animado",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A energia vira a casa e todos viram para o palco.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 12
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.7,
+       "result": "O excesso cansa a plateia, que volta a conversar.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "energy",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Baixar o volume e puxar uma canção calma",
+     "result": "Uma canção suave faz a casa baixar a voz.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Pedir silêncio com humor",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O dono ri, a plateia cala e você ganha a noite.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 8
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "Ninguém dá bola e você fica sem graça.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_olheiro_na_plateia",
+   "title": "Alguém anota algo",
+   "text": "Na mesa do fundo, uma pessoa de camisa social acompanha o set com um caderninho na mão.",
+   "context": "show",
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "palco|abertura|festival",
+     "value": 1
+    },
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tocar a sua melhor canção",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ela guarda o caderno e fica até o fim, sorrindo.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        }
+       ],
+       "weightKey": "skill.musica"
+      },
+      {
+       "weight": 0.8,
+       "result": "A canção sai tensa. A pessoa nem levanta a cabeça.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.musica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ignorar e tocar como sempre",
+     "result": "Você segue com naturalidade.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Falar com ela depois do show",
+     "result": "Vocês conversam no balcão: ela deixa um contato e uma opinião honesta.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_dono_pede_sucessos",
+   "title": "O dono quer sucessos",
+   "text": "Antes de subir, o dono da casa pede que você toque o que a plateia já conhece, para vender mais bebida.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "palco",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Seguir a lista do dono",
+     "result": "O público canta junto e o dono fica satisfeito.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.5
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Tocar as suas canções",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O público se rende às suas músicas.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "creativity",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 0.8,
+       "result": "A plateia esfria e o dono fecha a cara.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -10
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Misturar as duas",
+     "result": "Um pouco de cada: ninguém sai insatisfeito.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 4
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_solo_improviso",
+   "title": "Espaço para improviso",
+   "text": "No meio de uma música, a banda de apoio abre um espaço: é a sua vez de improvisar.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "palco|abertura|festival",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Arriscar um improviso longo",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O público vai ao delírio. Dá para ouvir os aplausos no meio da canção.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 3
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 4
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 10
+        }
+       ],
+       "weightKey": "skill.musica"
+      },
+      {
+       "weight": 0.9,
+       "result": "Você se perde nas notas e volta tarde.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.musica",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Um improviso curto e seguro",
+     "result": "Você faz o que sabe, e bem feito.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.15
+      }
+     ]
+    },
+    {
+     "label": "Passar a vez para outro",
+     "result": "O outro brilha e você fica na sombra.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_plateia_fria",
+   "title": "Plateia fria",
+   "text": "As primeiras canções passam sem uma palma. As pessoas olham para o celular.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "microfone|palco|festival",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Falar com o público",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você quebra o gelo e o clima muda.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 12
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "O silêncio continua. Fica constrangedor.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Puxar uma canção animada",
+     "result": "A batida acorda a sala aos poucos.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Seguir o set, sem se abalar",
+     "result": "Você toca para quem está ouvindo.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_banda_erra",
+   "title": "A entrada errada",
+   "text": "Na segunda parte, {npc} entra no compasso errado e o grupo se descola.",
+   "context": "show",
+   "weight": 1.5,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "inBand",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "show",
+     "key": "palco|abertura|festival|microfone",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Segurar o ritmo e esperar",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O grupo se reencontra e quase ninguém repara.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 1
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 0.7,
+       "result": "A música desanda de vez.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fazer sinal para recomeçar o trecho",
+     "result": "Vocês refazem a entrada juntos, e a plateia ri.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Encarar {npc} com raiva",
+     "result": "O clima azeda no palco.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": -1.5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_bis",
+   "title": "Pedem mais uma",
+   "text": "A casa inteira pede bis. O relógio diz que o horário acabou.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "palco|abertura|festival",
+     "value": 1
+    },
+    {
+     "type": "songsAbove",
+     "key": "",
+     "value": 3
+    }
+   ],
+   "choices": [
+    {
+     "label": "Voltar com a sua canção mais nova",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A canção ainda inédita arrebata o público.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 0.8,
+       "result": "Ela ainda não está pronta e a plateia estranha.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Voltar com a música que todos adoram",
+     "result": "O público canta cada palavra junto com você.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1.5
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 2
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e sair no auge",
+     "result": "Você prefere deixar o público querendo mais.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_chuva_no_palco",
+   "title": "Começa a chover",
+   "text": "Pingos grossos caem no meio do set e a plateia procura abrigo.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "show",
+     "key": "rua|festival",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Seguir tocando na chuva",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os que ficam cantam encharcados. É uma cena inesquecível.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": 2.5
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "A plateia se dispersa e você toca para meia dúzia.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "",
+         "value": -1.5
+        },
+        {
+         "type": "music",
+         "key": "crowd",
+         "value": -20
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pausar até passar",
+     "result": "",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": -0.5
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Chamar todos para baixo do toldo",
+     "result": "Todos se apertam e a música continua, mais íntima.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "",
+       "value": 1.5
+      },
+      {
+       "type": "music",
+       "key": "crowd",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_pedem_autografo",
+   "title": "Fãs na saída",
+   "text": "Depois da última canção, algumas pessoas esperam perto do palco com um sorriso tímido.",
+   "context": "show",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "show",
+     "key": "palco|abertura|festival|microfone",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ficar e conversar com todos",
+     "result": "Você demora, mas sai com novos amigos.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Tirar uma foto rápida",
+     "result": "Uma foto ligeira rende uma publicação cheia de curtidas.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 1
+      },
+      {
+       "type": "stat",
+       "key": "followers",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Sair direto para o descanso",
+     "result": "Você precisa descansar. Ninguém leva a mal.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_vizinho_reclama",
+   "title": "Barulho demais",
+   "text": "Um vizinho bate à porta: a bateria não deixa ninguém dormir depois das dez.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 56,
+   "conditions": [
+    {
+     "type": "hasItem",
+     "key": "bateria",
+     "value": 1
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Prometer tocar só de dia",
+     "result": "Você combina os horários e o vizinho se acalma.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Comprar abafadores para o som",
+     "result": "Você gasta, mas a paz volta.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -18
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Continuar como está",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O vizinho acaba cansando de reclamar.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -1
+        }
+       ]
+      },
+      {
+       "weight": 0.9,
+       "result": "A reclamação vira queixa e você leva uma advertência.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 7
+        },
+        {
+         "type": "money",
+         "key": "",
+         "value": -12
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -4
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "mu_inspiracao_noite",
+   "title": "Uma melodia no meio da noite",
+   "text": "Você acorda com uma melodia na cabeça. Se esperar, ela some.",
+   "context": "life",
+   "weight": 1.3,
+   "cooldownDays": 28,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Levantar e anotar tudo",
+     "result": "Você passa uma hora acordado, mas a ideia fica registrada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      },
+      {
+       "type": "music",
+       "key": "muse",
+       "value": 12
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Gravar um áudio no celular",
+     "result": "Algumas notas assobiadas já ajudam amanhã.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "muse",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "hasItem",
+       "key": "smartphone",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Dormir e torcer para lembrar",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "De manhã, a melodia continua lá.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "muse",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "energy",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1,
+       "result": "De manhã, não sobrou nada.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "energy",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_cordas_gastas",
+   "title": "Cordas gastas",
+   "text": "As cordas do violão perderam o brilho e uma delas arrebentou durante o ensaio.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 56,
+   "conditions": [
+    {
+     "type": "hasItem",
+     "key": "violao",
+     "value": 1
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "violao",
+     "value": 5
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Trocar o jogo de cordas",
+     "result": "O som volta a ficar limpo e a prática rende mais.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -9
+      },
+      {
+       "type": "music",
+       "key": "level:violao",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "label": "Remendar e continuar",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Dá para ir levando por mais um tempo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "weight": 0.8,
+       "result": "O som fica ruim e você desanima.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "Pedir emprestado a um amigo",
+     "result": "Um amigo cede um jogo de cordas, e você agradece com um café.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "hasFriend",
+       "key": "",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_jam_de_amigos",
+   "title": "Uma noite de música entre amigos",
+   "text": "Uns amigos combinam uma noite de música sem hora para acabar e chamam você.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 42,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "hasFriend",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 10
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir e tocar bastante",
+     "result": "Vocês tocam até tarde e você aprende truques novos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      },
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Ir só para ouvir",
+     "result": "Você aproveita sem pressão.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa praticando",
+     "result": "Você aproveita o silêncio para estudar.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_video_viraliza",
+   "title": "Um vídeo seu se espalha",
+   "text": "Alguém filmou você tocando na praça e postou. O vídeo começa a rodar pela cidade.",
+   "context": "life",
+   "weight": 0.9,
+   "cooldownDays": 70,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "statAbove",
+     "key": "followers",
+     "value": 30
+    },
+    {
+     "type": "flag",
+     "key": "m_primeiro_show",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Entrar nos comentários e agradecer",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os comentários viram uma onda de gente nova te seguindo.",
+       "effects": [
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 12
+        },
+        {
+         "type": "stat",
+         "key": "followers",
+         "value": 25
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "Você responde errado a um comentário e a coisa esquenta.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        },
+        {
+         "type": "stat",
+         "key": "followers",
+         "value": 8
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Postar uma canção completa",
+     "result": "Você aproveita a deixa e publica uma canção inteira.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 8
+      },
+      {
+       "type": "stat",
+       "key": "followers",
+       "value": 15
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Deixar o vídeo seguir sozinho",
+     "result": "O vídeo vai bem, sem você.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 3
+      },
+      {
+       "type": "stat",
+       "key": "followers",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_professor_elogio",
+   "title": "Elogio de um professor",
+   "text": "Um professor que viu você tocar diz que há talento ali, mas que falta estudo de base.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 70,
+   "conditions": [
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 25
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir indicações de estudo",
+     "result": "Ele recomenda exercícios e livros.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 1.0
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e seguir o caminho",
+     "result": "Você guarda o elogio como combustível.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Discordar com educação",
+     "result": "Você defende o seu jeito de tocar, e a conversa fica tensa.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_dono_oferece_noites",
+   "title": "O dono do bar oferece noites fixas",
+   "text": "O dono de um bar que viu você tocar propõe uma noite por semana, com couvert e consumação para quem vem.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "fansAbove",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 15
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar as noites",
+     "result": "Você começa a semana seguinte. A plateia fiel cresce.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 10
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": 35
+      },
+      {
+       "type": "later",
+       "key": "mu_noites_resultado",
+       "value": 14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Pedir um cachê maior",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele topa pagar mais para ter você.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 55
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 8
+        },
+        {
+         "type": "later",
+         "key": "mu_noites_resultado",
+         "value": 14
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "Ele diz que não dá e esfria a oferta.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar com gentileza",
+     "result": "Você prefere manter a agenda livre.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_noites_resultado",
+   "title": "As noites no bar",
+   "text": "Depois das primeiras semanas, o dono mostra os números: a casa encheu nas suas noites.",
+   "context": "followup",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir uma parte do aumento",
+     "result": "O dono topa dividir um pouco, de bom humor.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 25
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e seguir",
+     "result": "A parceria fica sólida.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_critica_publica",
+   "title": "Uma crítica no jornal",
+   "text": "Um jornal local publica uma crítica do seu disco. Você lê o título e o estômago aperta.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 70,
+   "conditions": [
+    {
+     "type": "flag",
+     "key": "m_disco_lancado",
+     "value": 1
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ler com atenção e aprender",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A crítica é boa e aponta o que fazer melhor.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        },
+        {
+         "type": "skill",
+         "key": "musica",
+         "value": 0.4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 0.7,
+       "result": "A crítica é dura, mas justa.",
+       "effects": [
+        {
+         "type": "skill",
+         "key": "musica",
+         "value": 0.8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      }
+     ]
+    },
+    {
+     "label": "Ignorar a crítica",
+     "result": "Você vira a página e vai tocar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Responder em público",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A resposta educada ganha o respeito de quem lê.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        },
+        {
+         "type": "music",
+         "key": "fans",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "A resposta soa orgulhosa e rende mais crítica.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_gravadora_pressiona",
+   "title": "A gravadora quer mudar o som",
+   "text": "Seu contato na gravadora acha que o próximo single precisa de um refrão mais fácil e um som mais atual.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "signed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar as mudanças",
+     "result": "O single sai mais comercial e a gravadora promete divulgação.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 40
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": -0.3
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Defender o seu som",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A gravadora cede e a fidelidade ao seu estilo conta.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        },
+        {
+         "type": "attr",
+         "key": "creativity",
+         "value": 0.3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "O contato se irrita e a relação esfria.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 7
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Propor um meio-termo",
+     "result": "Vocês chegam a um acordo que agrada a ambos.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_fas_esperam",
+   "title": "Fãs na porta",
+   "text": "Na saída de um ensaio, um grupo de fãs espera por você com discos para autografar.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 56,
+   "conditions": [
+    {
+     "type": "flag",
+     "key": "m_primeiro_sucesso",
+     "value": 1
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Autografar e conversar com todos",
+     "result": "Você demora mas sai com a certeza de que ser ouvido vale a pena.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      },
+      {
+       "type": "stat",
+       "key": "followers",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "label": "Autografar e ir embora",
+     "result": "Você sorri para as fotos e segue seu caminho.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Sair pela porta dos fundos",
+     "result": "Você precisa de silêncio, mas a notícia de que fugiu corre.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_cancao_parecida",
+   "title": "Uma canção muito parecida",
+   "text": "Você ouve na rádio uma música cujo refrão lembra muito um refrão seu.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "songsAbove",
+     "key": "",
+     "value": 4
+    },
+    {
+     "type": "fameAbove",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "choices": [
+    {
+     "label": "Procurar o autor e conversar",
+     "result": "Vocês trocam mensagens, e a resposta vem logo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "later",
+       "key": "mu_cancao_resposta",
+       "value": 7
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Deixar para lá",
+     "result": "Pode ser só coincidência.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Contar a amigos músicos",
+     "result": "Todos concordam que a semelhança é grande, e a notícia circula.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      },
+      {
+       "type": "later",
+       "key": "mu_cancao_resposta",
+       "value": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_cancao_resposta",
+   "title": "A resposta do outro artista",
+   "text": "O outro artista responde: diz que foi inspiração em comum e que fica feliz em citar você.",
+   "context": "followup",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Aceitar uma citação no disco dele",
+     "result": "Você ganha visibilidade e novos ouvintes.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Pedir um acordo por escrito",
+     "result": "Tudo fica registrado, com um pequeno pagamento.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 30
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mu_conflito_na_banda",
+   "title": "Quem manda na banda?",
+   "text": "{npc} quer escolher as músicas do próximo show e diz que o grupo não é só seu.",
+   "context": "life",
+   "weight": 1.4,
+   "cooldownDays": 56,
+   "conditions": [
+    {
+     "type": "inBand",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ceder dessa vez",
+     "result": "O clima melhora, mas o repertório fica menos seu.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": -0.1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Segurar o seu repertório",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O grupo reconhece a sua liderança.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -1
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.8,
+       "result": "A discussão vira briga.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fazer uma votação",
+     "result": "O grupo escolhe junto, e todos se sentem ouvidos.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "mu_convite_escola",
+   "title": "Uma escola chama você",
+   "text": "Uma escola de bairro precisa de alguém para apresentar música aos alunos em um sábado.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 70,
+   "conditions": [
+    {
+     "type": "musician",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "instrumentAbove",
+     "key": "any",
+     "value": 12
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir e tocar para as crianças",
+     "result": "As crianças adoram e você sai com um sorriso.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 14
+      },
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Mandar uma gravação",
+     "result": "A escola agradece mas a visita faz falta.",
+     "effects": [
+      {
+       "type": "music",
+       "key": "fans",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Recusar por falta de tempo",
+     "result": "Você segue a rotina.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "m_primeiro_show",
+   "name": "Subiu ao palco",
+   "desc": "A primeira vez diante de gente que veio ouvir.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.1
+    }
+   ]
+  },
+  {
+   "id": "m_primeiro_sucesso",
+   "name": "Primeiro sucesso",
+   "desc": "Um disco seu entrou entre os mais vendidos da cidade.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ]
+  },
+  {
+   "id": "m_disco_lancado",
+   "name": "Disco lançado",
+   "desc": "Suas canções estão nas lojas, com o seu nome.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "m_idolo",
+   "name": "Ídolo",
+   "desc": "Uma multidão canta o que você escreveu.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ]
+  }
+ ]
+}

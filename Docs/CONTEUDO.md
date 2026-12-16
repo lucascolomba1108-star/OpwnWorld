@@ -14,6 +14,7 @@ na hora, com o nome do item errado.
 | `clubs.json` | Clubes da escola (ver "Clube" abaixo) |
 | `politics.json`, `events_politics.json`, `opportunities.json` | Partidos, cargos, feitos, promessas, projetos de lei, debates e portas que se abrem (ver `Docs/POLITICA.md`) |
 | `sports.json`, `events_sports.json` | Esportes, times, lances de partida e eventos de quem joga (ver `Docs/ESPORTES.md`) |
+| `music.json`, `events_music.json`, `activities_music.json` | Instrumentos, tipos de show, gravadoras, lances de show, eventos de quem toca e marcas (ver `Docs/MUSICA.md`) |
 | `marks.json` | Marcas da vida usadas por mais de uma parte |
 | `tastes.json` | Gostos que as pessoas podem ter (e os lugares que cada gosto abrange) |
 | `items.json` | Itens à venda; os que têm `gift` são presentes e falam a um ou mais gostos |

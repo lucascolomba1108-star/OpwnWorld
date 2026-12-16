@@ -136,10 +136,10 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 8 | Influencers | já existia |
 | 9 | Carreira de treinador do time | em andamento (ramo separado) |
 | 10 | Empresário de atletas | em andamento (ramo separado) |
-| 11 | Cantor e compositor | em andamento (ramo separado) |
-| 12 | Aulas de instrumentos | em andamento (ramo separado) |
-| 13 | Aula de canto | em andamento (ramo separado) |
-| 14 | Gravadoras | em andamento (ramo separado) |
+| 11 | Cantor e compositor | feito (compor, tocar, vender canção e receber direitos; ver `Docs/MUSICA.md`) |
+| 12 | Aulas de instrumentos | feito (violão, teclado, bateria: prática e aula com morador músico) |
+| 13 | Aula de canto | feito (canto como quarto instrumento, sem precisar de item) |
+| 14 | Gravadoras | feito (duas gravadoras, contrato com adiantamento, single e álbum, parada, lançamento independente) |
 | 15 | Estádios | não feito |
 | 16 | Agências de banco | já existiam (11) |
 | 17 | Banco central | feito (lugar no mapa) |

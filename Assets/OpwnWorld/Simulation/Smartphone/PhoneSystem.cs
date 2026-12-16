@@ -42,6 +42,7 @@ namespace OpwnWorld.Sim
             builders["musica"] = () => media.MusicPage();
             builders["galeria"] = () => media.GalleryPage();
             builders["esportes"] = () => sim.sports.Page();
+            builders["carreira_musical"] = () => sim.music.Page();
             builders["politica"] = () => sim.politics.Page();
             builders["oportunidades"] = () => sim.opportunities.Page();
             builders["banco"] = Bank;

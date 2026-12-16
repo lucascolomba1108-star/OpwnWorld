@@ -252,6 +252,13 @@ namespace OpwnWorld.Sim
             c.householdId = to.id;
             c.homePlaceId = to.homePlaceId;
             c.accountId = to.accountId;
+            // Nobody keeps a job in a city they no longer live in: the commute would be a trip every day.
+            if (c.job != null && !IsPlayer(c))
+            {
+                var b = sim.GetBusiness(c.job.businessId);
+                string works = b != null ? CityOf(b.placeId) : null, lives = CityOf(c.homePlaceId);
+                if (works != null && lives != null && works != lives) sim.career.Quit(c);
+            }
         }
 
         void MoveHousehold(HouseholdState h, PlaceDef place)

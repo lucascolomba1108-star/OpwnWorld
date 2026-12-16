@@ -476,7 +476,7 @@ namespace OpwnWorld.Sim
             var page = new UiPage { title = "Imóveis" };
             var home = sim.content.places.TryGetValue(sim.housing.PlayerHome, out var h) ? h : null;
             var hh = sim.HouseholdOf(sim.Player);
-            page.Row("Moradia atual", home != null ? home.name : "—", sim.PlayerIsDependent ? "Você mora com a família" : "Aluguel de " + GameCalendar.Money(sim.economy.Price(hh.rent)) + " por semana");
+            page.Row("Moradia atual", home != null ? home.name : "—", sim.PlayerIsDependent ? "Você mora com a família" : "Aluguel de " + GameCalendar.Money(sim.economy.RentOf(hh)) + " por semana");
             page.Stat("Conforto", sim.needs.HomeComfort(sim.Player));
             sim.bank.AddOwnedTo(page);
             page.Header("Para alugar ou comprar");

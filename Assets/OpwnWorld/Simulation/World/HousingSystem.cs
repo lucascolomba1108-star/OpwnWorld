@@ -73,6 +73,7 @@ namespace OpwnWorld.Sim
             }
             h.homePlaceId = place.id;
             h.rent = rent;
+            sim.economy.WriteRent(h);   // a new contract is written at today's index
             h.upgrades.Clear();
             p.homePlaceId = place.id;
             sim.family.OnPlayerMoved(old);

@@ -8,7 +8,7 @@ namespace OpwnWorld.Sim
     /// the treasury and the "world" account that stands for the rest of the city). Nothing is created or destroyed.
     /// Also owns the macro cycle (prices, wages, unemployment, interest) that the other systems read.
     /// </summary>
-    public class EconomySystem
+    public partial class EconomySystem
     {
         readonly Simulation sim;
         public EconomySystem(Simulation sim) { this.sim = sim; }
@@ -299,7 +299,7 @@ namespace OpwnWorld.Sim
                 // 1. Rent
                 if (h.rent > 0)
                 {
-                    double rent = Price(h.rent);
+                    double rent = RentOf(h);
                     var landlord = sim.BusinessAt("imobiliaria");
                     double paid = TransferUpTo(h.accountId, landlord != null ? landlord.accountId : Eco.worldAccountId, rent, "Aluguel");
                     if (landlord != null) landlord.weekRevenue += paid;

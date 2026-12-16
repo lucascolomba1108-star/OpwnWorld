@@ -294,6 +294,7 @@ namespace OpwnWorld.Sim
                 }
                 else job.raise = Math.Min(CareerSystem.RaiseCap, job.raise * (approach == "bluff" ? 1.10f : style == "exigente" ? 1.08f : 1.06f));
                 if (job.raise <= before) return ActionResult.Fail("Você já ganha o máximo que este cargo paga. Só uma promoção muda isso.");
+                sim.career.StampPay(P);   // a negotiated raise writes the pay at today's index
                 P.AddSkill("negociacao", 0.6f);
                 string msg = (approach == "offer" ? who + " cobriu a proposta. " : approach == "bluff" ? who + " acreditou. " : "Aumento concedido! ")
                              + "Seu salário passou para " + GameCalendar.Money(sim.career.WeeklyGross(P)) + ".";
@@ -342,6 +343,7 @@ namespace OpwnWorld.Sim
             P.job.performance = MathUtil.Lerp(50f, perf, 0.5f);
             double standard = sim.career.WeeklyGross(P);
             P.job.raise = standard > 0 ? MathUtil.Clamp((float)(o.pay / standard), 1f, CareerSystem.RaiseCap) : 1f;
+            sim.career.StampPay(P);
             S.offer = null;
             S.lastOfferDay = sim.Today;
             Sync();
@@ -523,6 +525,7 @@ namespace OpwnWorld.Sim
                 job.intern = false;
                 job.partTime = false;
                 job.level = Math.Max(job.level, sim.career.StartLevel(c, prof));
+                sim.career.StampPay(c);
                 job.monthsInLevel = 0;
                 job.performance = MathUtil.Clamp100(job.performance + 5f);
                 sim.Log(LogKind.Career, "Diploma na mão: o estágio virou emprego. Você agora é " + sim.career.Title(c) + ", por " + GameCalendar.Money(sim.career.WeeklyGross(c)) + ".", true);

@@ -110,7 +110,7 @@ namespace OpwnWorld.Sim
                 var hh = sim.HouseholdOf(P);
                 if (!sim.PlayerIsDependent && hh != null)
                 {
-                    double rent = sim.economy.Price(hh.rent);
+                    double rent = sim.economy.RentOf(hh);
                     Add("aluguel", "Aluguel vence amanhã", GameCalendar.Money(rent) + " mais as contas da casa." + (sim.PlayerMoney < rent ? " Seu saldo (" + GameCalendar.Money(sim.PlayerMoney) + ") não cobre o aluguel." : ""));
                 }
                 if (P.job != null && sim.career.HasShiftJob(P)) Add("pagamento", "Dia de pagamento amanhã", "Cerca de " + GameCalendar.Money(sim.career.WeeklyGross(P)) + " brutos.");
@@ -181,7 +181,7 @@ namespace OpwnWorld.Sim
                 if (GameCalendar.IsSeasonStart(d) && d > today)
                 {
                     if (P.job != null && sim.career.HasShiftJob(P)) Put(d, "pagamento", "Pagamento", "Cerca de " + GameCalendar.Money(sim.career.WeeklyGross(P)) + " brutos");
-                    if (!sim.PlayerIsDependent && hh != null) Put(d, "conta", "Aluguel e contas da casa", "Aluguel de " + GameCalendar.Money(sim.economy.Price(hh.rent)));
+                    if (!sim.PlayerIsDependent && hh != null) Put(d, "conta", "Aluguel e contas da casa", "Aluguel de " + GameCalendar.Money(sim.economy.RentOf(hh)));
                     double loans = sim.bank.InstallmentsTotal();
                     if (loans > 0) Put(d, "banco", "Parcelas do banco", GameCalendar.Money(loans));
                 }

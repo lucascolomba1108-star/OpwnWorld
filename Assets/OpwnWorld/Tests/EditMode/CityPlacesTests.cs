@@ -113,5 +113,47 @@ namespace OpwnWorld.Tests
             TestSupport.LiveDays(loaded, 40);
             Assert.AreEqual(total, loaded.economy.TotalMoney(), 1.0);
         }
+    
+        [Test]
+        public void TheBiggestClubsPlayInStadiumsThatHoldMoreAndEarnTheirOwn()
+        {
+            var sim = TestSupport.NewGame(42);
+            var stadiums = sim.content.placeList.FindAll(p => p.type == "stadium" && !p.offMap);
+            Assert.GreaterOrEqual(stadiums.Count, 4);
+            var towns = new HashSet<string>();
+            foreach (var s in stadiums)
+            {
+                towns.Add(sim.world.DistrictOf(s.id));
+                Assert.IsNotNull(sim.BusinessAt(s.id), s.name + " has people working there");
+                Assert.IsTrue(sim.content.teamList.Exists(t => t.home == s.id), s.name + " is somebody's home ground");
+            }
+            Assert.GreaterOrEqual(towns.Count, 3, "more than one town has one");
+
+            TestSupport.LiveDays(sim, 1);   // the clubs are founded on the first morning
+            // The same club draws more people in a stadium than it would on a neighbourhood court.
+            TeamState big = null, small = null;
+            foreach (var t in sim.state.sports.teams)
+            {
+                if (sim.sports.HasStadium(t)) big = big ?? t; else small = small ?? t;
+            }
+            Assert.IsNotNull(big); Assert.IsNotNull(small);
+            float rating = small.rating, morale = small.morale; int titles = small.titles;
+            small.rating = big.rating; small.morale = big.morale; small.titles = big.titles;
+            Assert.AreEqual(sim.sports.Crowd(small) * SportsSystem.StadiumCrowd, sim.sports.Crowd(big), 0.01f);
+            small.rating = rating; small.morale = morale; small.titles = titles;
+
+            // A year of home games leaves money in the stadium's own till, and none is made out of nothing.
+            var biz = sim.BusinessAt(sim.content.teams[big.id].home);
+            double total = sim.economy.TotalMoney();
+            TestSupport.LiveDays(sim, 21);
+            Assert.AreEqual(total, sim.economy.TotalMoney(), 1.0);
+            Assert.Greater(biz.weekRevenue + sim.GetAccount(biz.accountId).balance, 0);
+
+            // The big stage: only for a name the whole country knows.
+            var stage = sim.content.music.tiers.Find(t => t.id == "palco");
+            Assert.Contains("stadium", stage.places);
+            Assert.Greater(stage.CapacityAt("stadium"), stage.CapacityAt("venue"));
+            Assert.Greater(stage.minFames["stadium"], stage.minFames["venue"]);
+        }
     }
 }

@@ -513,9 +513,16 @@ namespace OpwnWorld.Sim
             if (coachHome || coachAway) CoachResult(f, coachHome, baseDiff, quiet);
 
             // The gate: the crowd of the town pays the home club (people spend out of their pay, as in any shop).
-            float crowd = 60f + home.rating + (home.morale - 50f) + home.titles * 5f;
-            double gate = Math.Round(sim.economy.Wage(sport.ticket) * crowd * (f.stage == "final" ? 2.0 : 1.0));
+            float crowd = Crowd(home) * (f.stage == "final" ? 2f : 1f);
+            double gate = Math.Round(sim.economy.Wage(sport.ticket) * crowd);
             if (gate > 0) sim.economy.Transfer(Eco.worldAccountId, home.accountId, gate, "Bilheteria");
+            // A stadium has bars and stalls of its own: what the crowd spends there is the house's, not the club's.
+            var ground = HasStadium(home) ? sim.BusinessAt(Def(home.id).home) : null;
+            if (ground != null)
+            {
+                double spent = Math.Round(sim.economy.Wage(StadiumSpend) * crowd);
+                if (spent > 0 && sim.economy.Transfer(Eco.worldAccountId, ground.accountId, spent, "Consumo no estádio")) ground.weekRevenue += spent;
+            }
 
             if (!quiet) Report(f, sport);
             if (f.stage == "final") Crown(f, sport, quiet);
@@ -1021,6 +1028,15 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>A seat in the stands: the ticket goes to the home club, and the match is played in front of the player.</summary>
+        public const float StadiumCrowd = 1.8f;      // a stadium holds that many more people than a neighbourhood ground
+        public const float StadiumSpend = 1.5f;      // what each one leaves at its bars, at wage index 1
+
+        /// <summary>The club plays in a stadium (a ground with stands and people working there), not on a neighbourhood court.</summary>
+        public bool HasStadium(TeamState t) => t != null && sim.content.TypeOf(Def(t.id)?.home)?.id == "stadium";
+
+        /// <summary>People in the stands of a home game: the club's standing, its mood, its titles, and how many the ground holds.</summary>
+        public float Crowd(TeamState home) => (60f + home.rating + (home.morale - 50f) + home.titles * 5f) * (HasStadium(home) ? StadiumCrowd : 1f);
+
         public ActionResult Watch(FixtureState f)
         {
             if (!CanWatch(f, out string reason)) return ActionResult.Fail(reason);

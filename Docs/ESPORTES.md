@@ -210,3 +210,24 @@ Um lance de partida é um evento de contexto `match`; `{npc}` é o treinador. Vo
 | efeito `coach`, `key` `assistant` | entra numa comissão técnica (usado pelas oportunidades) |
 | efeito `agent`, `key` `reputation`, `trust` | reputação no ramo, confiança de todos os clientes |
 | efeito `agent`, `key` `prospect`, `request` | aparece um talento jovem; um clube procura reforço |
+
+## Estádios
+
+Quatro clubes jogam em estádio (lugar do tipo `stadium`), e os demais em quadras e campos de bairro:
+
+| Estádio | Bairro | Quem joga lá |
+|---|---|---|
+| Estádio Golden Hills | Golden Hills | Golden Hills Athletic (futebol) |
+| Arena Lakeside | Lakeside | Lakeside Herons (basquete) |
+| Estádio de Coral Bay | Harbor Village | Coral Bay Gulls (futebol) |
+| Estádio de Willow Creek | Main Street | os três times de Willow Creek |
+
+- **Público:** um estádio recebe 1,8 vez o público que o mesmo clube teria numa quadra (`sim.sports.Crowd`), e a
+  bilheteria do clube sobe junto. Final dobra.
+- **Consumo:** o que o público gasta nos bares do estádio (1,5 por pessoa, no índice de salários) vai para o caixa do
+  próprio estádio, que é um estabelecimento com funcionários: seguranças, atendentes, vendedor, limpeza, recepção e
+  treinador.
+- **Shows:** o show pago da carreira musical aceita estádio (capacidade 4.000) para quem tem fama de nome nacional.
+- **No mapa:** são os mesmos terrenos e os mesmos ids das quadras que existiam; só o tipo e o nome mudaram. Os jogos de
+  quadra continuam disponíveis neles fora de dia de jogo.
+

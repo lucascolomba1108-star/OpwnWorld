@@ -37,7 +37,7 @@ namespace OpwnWorld.Sim
             float f = Fame / 80f;
             float scale = 0.8f + 5f * (float)Math.Pow(MathUtil.Clamp01(f), 1.5);
             string type = PlaceType(placeId);
-            float house = type == "venue" ? 1.6f : type == "theater" ? 1.4f : 1f;
+            float house = type == "stadium" ? 4f : type == "venue" ? 1.6f : type == "theater" ? 1.4f : 1f;
             if (tier.id == "festival") { scale = 0.6f + 0.8f * scale / 2f; house = 1f; }
             if (tier.id == "abertura") { scale = 1f + scale * 0.15f; house = 1f; }
             return Math.Round(sim.economy.Wage(tier.fee * scale * house));
@@ -308,7 +308,8 @@ namespace OpwnWorld.Sim
                 got += Disburse(houseAccount, fee, "Cachê: " + sim.content.PlaceName(play.placeId), true);
             }
 
-            float existing = Math.Min(audience, S.fans * 0.35f);
+            // However loyal the house, one in five came for the first time (a room full of one's own fans still wins a few).
+            float existing = Math.Min(audience * 0.8f, S.fans * 0.35f);
             float newFans = (audience - existing) * tier.convert * (0.3f + 1.2f * score / 100f) * (1f - 0.35f * coverShare) + play.fans;
             newFans = Math.Max(0, newFans);
             AddFans(newFans);

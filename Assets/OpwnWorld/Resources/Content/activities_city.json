@@ -527,7 +527,8 @@
    "verb": "Treinando",
    "minutes": 45,
    "places": [
-    "sports_court"
+    "sports_court",
+    "stadium"
    ],
    "minAge": 8,
    "requiresItem": "bola",
@@ -549,7 +550,8 @@
    "verb": "Disputando o torneio",
    "minutes": 150,
    "places": [
-    "sports_court"
+    "sports_court",
+    "stadium"
    ],
    "minAge": 10,
    "maxAge": 60,

@@ -140,7 +140,7 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 12 | Aulas de instrumentos | feito (violão, teclado, bateria: prática e aula com morador músico) |
 | 13 | Aula de canto | feito (canto como quarto instrumento, sem precisar de item) |
 | 14 | Gravadoras | feito (duas gravadoras, contrato com adiantamento, single e álbum, parada, lançamento independente) |
-| 15 | Estádios | não feito |
+| 15 | Estádios | feito (quatro no mapa: Estádio Golden Hills, Arena Lakeside, Estádio de Coral Bay, Estádio de Willow Creek; público maior, bilheteria, consumo próprio, empregos e shows grandes) |
 | 16 | Agências de banco | já existiam (11) |
 | 17 | Banco central | feito (lugar no mapa) |
 | 18 | Câmara e residência do presidente | feito (Assembleia Nacional e Palácio do Governo; prefeituras nas quatro cidades) |

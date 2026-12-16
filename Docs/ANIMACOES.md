@@ -298,10 +298,19 @@ Estado: `sim.state.sports.coaching` (papel, time, foco da semana, confiança da 
 - Empresário: observar treino e peneira, propor representação a um atleta, reunião de contrato com o clube, assinatura, transferência (atleta com a camisa nova).
 - Carteira de clientes e mercado: hoje listas no aplicativo Esportes.
 
+### 6.9 Estádios
+
+Quatro campos do mapa agora são do tipo `stadium`, no mesmo terreno e com o mesmo id de antes (nada mudou de lugar): `quadra_gh_2` (Estádio Golden Hills), `quadra_lago` (Arena Lakeside), `quadra_vila` (Estádio de Coral Bay) e `campo_wc` (Estádio de Willow Creek). Hoje aparecem como a quadra que eram.
+
+- Modelo de estádio: gramado ou quadra, arquibancadas, bilheteria, placar, refletores, vestiário, bares.
+- Público nas arquibancadas em dia de jogo, com as cores do time da casa (`sim.sports.Crowd(time)` dá o tamanho).
+- Funcionários: seguranças, atendentes, vendedor, limpeza, recepção.
+- Palco montado no gramado para show grande (o show pago agora aceita estádio para quem tem fama nacional).
+- Final de campeonato com estádio cheio e entrega de taça.
+
 ## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
 
 - **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
-- **Estádios** (ainda não começado).
 
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 

@@ -786,11 +786,15 @@ def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True, tree="tr
         for (px, pz) in ((-3.6, -2.8), (3.6, -2.8), (-3.6, 2.8), (3.6, 2.8)): city.prop("rose_bed", x + w // 2 + 0.5 + px, z + d // 2 + 0.5 + pz, solid=False)
     city.prop("litter_bin", x + 3.5, z + d // 2 + 0.5)
 
+# Grounds where the town's biggest club plays: the same land as a court, kept under the same id, with stands, a ticket
+# office and people working there (place type "stadium").
+STADIUMS = {"quadra_gh_2": "Estádio Golden Hills", "quadra_lago": "Arena Lakeside", "quadra_vila": "Estádio de Coral Bay", "campo_wc": "Estádio de Willow Creek"}
+
 def court(city, sector, pid, name, region, pick=0, w=16, d=12):
     spot = take(city, *region, w, d, pick)
     if spot is None: LOG.append(sector + ": no land for " + pid); return
     x, z = spot
-    gen_place(pid, name, "sports_court", sector)
+    gen_place(pid, STADIUMS.get(pid, name), "stadium" if pid in STADIUMS else "sports_court", sector)
     city.area(pid, x, z, w, d)
     city.zone("court", x, z, w, d)
     city.prop("hoop", x + 1.5, z + d // 2 + 0.5, rot=90, id="hoop_" + pid, placeId=pid)

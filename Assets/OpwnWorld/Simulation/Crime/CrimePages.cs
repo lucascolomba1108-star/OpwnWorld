@@ -16,7 +16,9 @@ namespace OpwnWorld.Sim
             if (type == "") return;
             bool ownHome = type == "home" && sim.housing.PlayerHome == place;
 
+            if (Busy) { into.Add(new InteractionOption { id = "operation", label = "Voltar ao que estava acontecendo", detail = "Não dá para deixar isso pela metade", page = OperationPage }); return; }
             Legal(place, type, into);
+            HeistOptions(place, type, into);
 
             bool gangTurf = SectorOfPlace(place) == Cfg.gangSector && (type == "hideout" || type == "pawn_shop" || type == "scrapyard");
             if (Hostile && gangTurf)
@@ -102,6 +104,7 @@ namespace OpwnWorld.Sim
             }
 
             if (type == "hideout") Hideout(place, list);
+            TradeOptions(place, type, list);
             if (type == "pawn_shop")
             {
                 float share = s.member ? FenceShareMember : FenceShare;
@@ -175,12 +178,15 @@ namespace OpwnWorld.Sim
             var s = S;
             var page = new UiPage { title = "Sombra", subtitle = "O que não aparece no extrato" };
             if (!Available) { page.Text("Nada por aqui."); return page; }
+            if (S.serving) return PrisonPage();
+            PrisonFugitive(page);
 
             page.Header("Situação");
             page.Stat("Atenção da polícia", s.heat / 100f, HeatLabel(s.heat));
             page.Stat("Rastro digital", s.trace / 100f, s.trace.ToString("0") + (Anonymous ? " · rede anônima" : ""));
             page.Row("Dinheiro guardado", GameCalendar.Money(Dirty), "Não entra no banco sem ser esquentado");
             if (s.goods > 0) page.Row("Mercadoria", GameCalendar.Money(s.goods), "Casas de penhores compram sem perguntar");
+            if (Carrying > 0) page.Row("Na mochila", Carrying + (Carrying == 1 ? " unidade" : " unidades"), "Para vender onde há movimento: bares, praças, casas noturnas");
             if (s.hotCar > 0) page.Row("Carro escondido", GameCalendar.Money(s.hotCar), "O ferro-velho transforma em peças");
             if (HasLawyer) page.Row("Advogado de sobreaviso", "até " + GameCalendar.FormatDay(s.lawyerUntilDay));
             if (Hostile) page.Text("A facção quer acertar contas com você até " + GameCalendar.FormatDay(s.hostileUntilDay) + ". Fique longe de " + sim.world.SectorName(Cfg.gangSector) + ".");

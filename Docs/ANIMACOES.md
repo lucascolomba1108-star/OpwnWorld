@@ -205,18 +205,79 @@ roupa de banho, roupa de frio (Silverpine), roupa de preso, terno de campanha.
 
 - Sem trilha, sem música dos seis estilos do aplicativo, sem som de multidão, de partida, de comício, de sirene, de carro, de festa, de notificação por tipo.
 
-## 6. Em andamento na simulação (vão precisar de visual assim que entrarem)
+## 6. Entrou depois desta lista (já está na simulação, sem nenhum visual)
+
+### 6.1 Assalto planejado (joalheria, agência de banco, Banco Central) — `Docs/ASSALTOS.md`
+
+Estado para ler: `sim.crime.Heist` (`phase`: entry, inside, police; `approach`: quiet, armed; `alarm`, `bagged`, `vaultOpen`, `guardsDown`, `crew`, `log`). A tela vem de `sim.crime.OperationPage()`.
+
+- Observar o lugar: personagem parado do outro lado da rua, olhando; segurança que repara.
+- Tela do plano: planta do lugar que vai se revelando com o que se sabe (seguranças, cofre, câmeras).
+- O grupo: os quatro papéis (motorista, técnico, cobertura, olheiro) como moradores reais, com retrato; reunião antes.
+- Entrada sem barulho, de madrugada: porta dos fundos sendo forçada; painel do alarme sendo desligado.
+- Entrada armada, de dia: anunciar o assalto (clientes e funcionários no chão); render os seguranças; segurança que reage e atira.
+- Lá dentro: encher a sacola nas vitrines ou nos caixas; trabalhar no cofre (várias etapas); cofre abrindo.
+- Barra de alarme visível o tempo todo; sirenes ao longe a partir de 80; viaturas na porta em 100.
+- Sair andando (ninguém percebeu) e sair correndo (viatura virando a esquina).
+- Cada alvo com interior próprio: joalheria com vitrines e cofre nos fundos; agência com caixas, botão de pânico e cofre; Banco Central com corredores, portas de segurança e cofre grande.
+- Rendição: mãos para cima, algemas, viatura.
+
+### 6.2 Troca de tiros
+
+Estado: `sim.crime.Fight` (`pressure`, `cover`, `round`, `critical`, `log`).
+
+- Animações: sacar, atirar em pé e abaixado, ficar atrás de cobertura, correr abaixado, ser atingido, cair, ferido grave (mancando, mão no ferimento), largar a arma e se render, morte.
+- Polícia: viaturas chegando a cada rodada, policiais atrás das portas, avanço quando a pressão sobe, recuo quando cai.
+- Comparsa de cobertura atirando junto.
+- Efeitos: clarão e som de tiro, vidro quebrando, impacto na cobertura, sirenes.
+- As duas barras (pressão deles, sua cobertura) e a saúde.
+
+### 6.3 Fuga e perseguição
+
+Estado: `sim.crime.Chase` (`lead`, `damage`, `segment`, `ride`: foot, bike, hot, own, crew; `rideName`).
+
+- Os oito trechos como cenários: avenida livre, trânsito parado, feira de rua, ruas estreitas, ponte, rua em obras, saída da cidade, estacionamento coberto.
+- De carro: arrancar, costurar no trânsito, cortar por dentro, raspar em carro parado, carro soltando fumaça conforme `damage`, batida.
+- A pé e de bicicleta: correr, pular obstáculo, tropeçar, sem fôlego.
+- Largar o carro e sumir no meio das pessoas.
+- Viaturas atrás, mais a cada trecho; distância visível conforme `lead`.
+- Motorista do grupo ao volante quando o carro é dele.
+- Fim: sumiu (viaturas passando direto), alcançado (cercado), batida (tirado do carro), rendição.
+
+### 6.4 Prisão — `Docs/PRISAO.md`
+
+Estado: `sim.state.crime.prison` (rotina, comportamento, respeito, tensão, plano de fuga, gangue, solitária).
+
+- Cenários: cela (comum e melhor), pátio, oficina, sala de estudo, refeitório, sala de visitas, solitária, muro e portão.
+- As seis rotinas da semana: ficar na sua, trabalho na oficina, estudar, exercício no pátio, andar com a gangue, planejar a fuga.
+- Uniforme de preso; guardas com uniforme.
+- Briga no pátio (vitória, derrota, guardas separando).
+- Suborno de guarda (cinco regalias) e denúncia.
+- Gangue da ala: pedir proteção, entrar, pagar favor.
+- Fuga em três lances; recaptura; vida de foragido (cartaz de procurado, se esconder).
+- Rebelião em dois lances, com os três lados (participar, se esconder, ajudar os guardas).
+- Visita da família e do parceiro pelo vidro; semanas sem visita.
+- Saída pelo portão, com o resumo da pena.
+- Os 19 acontecimentos da prisão (`events_prison.json`) são cartões de texto.
+
+### 6.5 Venda na rua — `Docs/TRAFICO.md`
+
+- Comprar mercadoria no esconderijo (três produtos de nome inventado: Bruma, Faísca, Vértice); mochila com limite.
+- Vender em bar, casa noturna, praça, parque, terminal e shopping: abordagem de comprador, troca rápida de mão.
+- Viatura encostando: começa a fuga (6.3).
+- Indicador de procura do bairro (esquina "gasta" depois de muita venda).
+- Vender nas ruas da facção sem ser de lá: recado, ameaça.
+
+### 6.6 Armas
+
+- A pistola nunca aparece: sacar, guardar, apontar no assalto ao caixa, apreensão na prisão.
+
+## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
 
 - **Carreira musical:** aulas de instrumento e de canto, compor, tocar na praça, em bar e em casa de shows, banda, palco e público, gravadora, parada de sucessos.
-- **Prisão:** cela, pátio, oficina e trabalho voluntário, briga, suborno de guarda, gangue, tentativa de fuga, rebelião, visita, solitária, saída.
 - **Treinador e empresário de atletas:** beira do campo, prancheta, decisão no intervalo, reunião com a diretoria, negociação de contrato.
-
-## 7. Ainda por fazer na simulação (visual junto, quando entrar)
-
-- Assalto a joalheria, a agência de banco e ao Banco Central (plano, alarme, cofre).
-- Tiroteio (cobertura, atirar, ferido) e perseguição de carro (ruas, batida, fuga).
-- Tráfico, compra e venda de armas, desvio de armas da polícia, policial corrupto.
-- Estádios.
+- **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
+- **Estádios** (ainda não começado).
 
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 

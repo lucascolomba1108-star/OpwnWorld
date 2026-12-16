@@ -1,0 +1,195 @@
+{
+ "heists": [
+  {
+   "id": "joalheria",
+   "name": "Assalto à joalheria",
+   "desc": "Vitrines à mão e um cofre nos fundos. Um segurança na porta.",
+   "places": [
+    "jewelry"
+   ],
+   "severity": 3,
+   "loot": "goods",
+   "victim": "business",
+   "lootMin": 1800,
+   "lootMax": 3600,
+   "share": 1,
+   "counter": 0.35,
+   "vault": 40,
+   "guards": 1,
+   "response": 13,
+   "minRep": 10,
+   "crewMin": 0,
+   "crewMax": 2,
+   "intelNeeded": 30,
+   "quiet": true,
+   "armed": true,
+   "cooldownDays": 7,
+   "heat": 30,
+   "evidence": 30,
+   "rep": 8,
+   "pursuit": 1
+  },
+  {
+   "id": "agencia",
+   "name": "Assalto à agência de banco",
+   "desc": "O dinheiro dos caixas está à mão; o grosso fica no cofre. Dois seguranças e um botão de pânico.",
+   "places": [
+    "bank"
+   ],
+   "severity": 4,
+   "loot": "cash",
+   "victim": "business",
+   "lootMin": 5000,
+   "lootMax": 11000,
+   "share": 0.3,
+   "counter": 0.2,
+   "vault": 65,
+   "guards": 2,
+   "response": 16,
+   "minRep": 35,
+   "crewMin": 1,
+   "crewMax": 3,
+   "intelNeeded": 50,
+   "quiet": true,
+   "armed": true,
+   "cooldownDays": 14,
+   "heat": 45,
+   "evidence": 38,
+   "rep": 16,
+   "pursuit": 1.3
+  },
+  {
+   "id": "banco_central",
+   "name": "Assalto ao Banco Central",
+   "desc": "A reserva do país. Ninguém entra aqui sem conhecer cada corredor e sem um grupo completo.",
+   "places": [
+    "central_bank"
+   ],
+   "severity": 4,
+   "loot": "cash",
+   "victim": "treasury",
+   "lootMin": 40000,
+   "lootMax": 90000,
+   "share": 1,
+   "counter": 0.03,
+   "vault": 120,
+   "guards": 4,
+   "response": 18,
+   "minRep": 90,
+   "crewMin": 3,
+   "crewMax": 4,
+   "intelNeeded": 100,
+   "quiet": true,
+   "armed": true,
+   "cooldownDays": 56,
+   "heat": 80,
+   "evidence": 50,
+   "rep": 60,
+   "pursuit": 2
+  }
+ ],
+ "roles": [
+  {
+   "id": "motorista",
+   "name": "Motorista",
+   "desc": "Espera com o motor ligado e dirige na fuga",
+   "skill": "direcao",
+   "share": 0.12
+  },
+  {
+   "id": "tecnico",
+   "name": "Técnico",
+   "desc": "Cuida do alarme e ajuda no cofre",
+   "skill": "eletrica",
+   "share": 0.14
+  },
+  {
+   "id": "cobertura",
+   "name": "Cobertura",
+   "desc": "Segura a porta e responde se a coisa apertar",
+   "skill": "seguranca",
+   "share": 0.12
+  },
+  {
+   "id": "olheiro",
+   "name": "Olheiro",
+   "desc": "Fica na rua e avisa cedo: o alarme anda mais devagar",
+   "skill": "",
+   "share": 0.07
+  }
+ ],
+ "segments": [
+  {
+   "id": "avenida",
+   "name": "Avenida livre",
+   "text": "Quatro pistas e quase ninguém na frente.",
+   "speed": 0.15,
+   "cut": -0.05,
+   "hide": -0.15,
+   "crash": 0
+  },
+  {
+   "id": "centro",
+   "name": "Trânsito parado",
+   "text": "Carros dos dois lados e nenhum espaço para passar.",
+   "speed": -0.2,
+   "cut": 0.12,
+   "hide": 0.1,
+   "crash": 0.1
+  },
+  {
+   "id": "feira",
+   "name": "Feira de rua",
+   "text": "Barracas, gente e caixotes pelo meio do caminho.",
+   "speed": -0.25,
+   "cut": 0.05,
+   "hide": 0.2,
+   "crash": 0.15
+  },
+  {
+   "id": "vielas",
+   "name": "Ruas estreitas",
+   "text": "Esquinas fechadas, uma atrás da outra.",
+   "speed": -0.1,
+   "cut": 0.15,
+   "hide": 0.12,
+   "crash": 0.08
+  },
+  {
+   "id": "ponte",
+   "name": "Ponte",
+   "text": "Uma reta só, sem saída para os lados.",
+   "speed": 0.1,
+   "cut": -0.2,
+   "hide": -0.3,
+   "crash": 0.05
+  },
+  {
+   "id": "obras",
+   "name": "Rua em obras",
+   "text": "Cones, tapumes e uma pista só.",
+   "speed": -0.15,
+   "cut": 0.08,
+   "hide": 0,
+   "crash": 0.12
+  },
+  {
+   "id": "estrada",
+   "name": "Saída da cidade",
+   "text": "Estrada aberta e poucos cruzamentos.",
+   "speed": 0.2,
+   "cut": -0.1,
+   "hide": -0.1,
+   "crash": 0
+  },
+  {
+   "id": "estacionamento",
+   "name": "Estacionamento coberto",
+   "text": "Três andares de vagas e duas saídas.",
+   "speed": -0.15,
+   "cut": 0.05,
+   "hide": 0.25,
+   "crash": 0.05
+  }
+ ]
+}

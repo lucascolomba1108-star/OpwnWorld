@@ -17,7 +17,8 @@ namespace OpwnWorld.Sim
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
             "grounded", "popularityAbove", "popularityBelow", "crowd",
             "inTeam", "proAthlete", "fan", "sport",
-            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty"
+            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty",
+            "prison"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -56,6 +57,7 @@ namespace OpwnWorld.Sim
                 case "hasFriend": return sim.relationships.CountOfKind(RelationKind.Friend, RelationKind.BestFriend) >= Math.Max(1, c.value);
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
                 case "crime": return sim.crime.Check(c.key, c.value);
+                case "prison": return sim.crime.CheckPrison(c.key, c.value);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
                 case "flag": return sim.events.HasMark(c.key) == (c.value != 0);
                 case "flagDays": return sim.events.HasMark(c.key) && sim.Today - sim.state.events.flags[c.key] >= c.value;
@@ -131,7 +133,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity", "match", "politics"
+            "ground", "popularity", "match", "politics", "prison"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -199,6 +201,7 @@ namespace OpwnWorld.Sim
                     case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
                     case "match": sim.sports.ApplyEffect(e, v); break;
                     case "politics": sim.politics.ApplyEffect(e, v, npcId); break;
+                    case "prison": sim.crime.ApplyPrison(e, v); break;
                 }
             }
         }

@@ -277,6 +277,8 @@ namespace OpwnWorld.Tests
             informer.events.Resolve(ChoiceWith(informer, "facção"));
             Assert.Less(s.record[0].days, defended.state.crime.record[0].days);
             Assert.IsFalse(s.member);
+            TestSupport.LiveDays(informer, s.jailDays + 1);   // the sentence passes week by week now: out again before the gang's door
+            Assert.IsFalse(s.serving, "the sentence is over");
             Assert.IsTrue(informer.crime.Hostile, "the gang does not forgive");
             var options = informer.interactions.GetOptions(InteractionTarget.Place(informer.content.crime.hideout));
             Assert.IsFalse(options.Exists(o => o.id == "underworld"));

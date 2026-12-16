@@ -80,6 +80,7 @@ namespace OpwnWorld.Sim
         {
             sim.macro.SeasonTick(newDay);    // the other countries move and the central bank meets, before the cycle turns
             sim.economy.MacroTick(newDay);
+            sim.economy.Readjust(newDay);    // the owner's price lists, and once a year the player's pay and rent
             sim.business.CollectRevenue(newDay);
             sim.career.Payroll(newDay);
             sim.work.SeasonTick(newDay);   // offers from other employers, colleagues with a grudge, the terms agreed with the boss

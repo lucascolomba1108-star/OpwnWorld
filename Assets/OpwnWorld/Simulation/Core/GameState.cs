@@ -44,6 +44,10 @@ namespace OpwnWorld.Sim
         public double debt;               // unpaid bills
         public int weeksInArrears;        // consecutive weekly settlements with unpaid bills
         public double pocket;             // NPC households: what is left this week for eating out and small purchases
+        // The player's own contract (see Economy/Readjustment): rent is nominal between yearly readjustments. 0 = not written yet (follows the price index, as before).
+        public double rentIndex;          // price index the rent was last written at
+        public double rentBase;           // the base rent that contract was written for (a different one means somebody else changed it)
+        public long rentDay = -100000;    // day of that writing
     }
 
     public class BusinessState
@@ -80,6 +84,14 @@ namespace OpwnWorld.Sim
         public double lastProductRevenue, lastMaterials;
         public float lastCapacityUse;      // 0..1+: labour hours the orders asked for, over the hours the line has
         public int productSeq;
+        // The price list of a business the player runs (see Business/Pricing).
+        public float priceLevel = 1f;     // what the owner charges against the going price of the street (0.7..1.5)
+        public double priceIndexAtSet;    // general price index the list was written at (0 = not written yet)
+        public long priceListDay = -100000;
+        public double weekPricedRevenue;  // part of the week's revenue already at the owner's prices (the rest was paid at the street's)
+        public bool autoReadjust;         // the list is written again at the start of every season (needs a manager)
+        public List<double> pricePast = new List<double>();   // price index and wage bill at the start of the last seasons (one year back at most)
+        public List<double> billPast = new List<double>();
     }
 
     /// <summary>A product a factory developed and sells every week.</summary>

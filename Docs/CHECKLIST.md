@@ -170,8 +170,8 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 |---|---|---|
 | 43 | Outros países, sem poder viajar no primeiro momento | feito (cinco países com moeda, crescimento, inflação e juros próprios; ver `Docs/ECONOMIA.md`) |
 | 44 | Países influenciando economia e câmbio | feito (câmbio diário; importados, combustível, exportações e inflação reagem) |
-| 45 | Definir os preços dos produtos da empresa | em andamento (ramo separado) |
-| 46 | Reajustes | em andamento (ramo separado: preços da empresa, salário e aluguel do jogador) |
+| 45 | Definir os preços dos produtos da empresa | feito (tabela de preços do dono, clientes reagem conforme o tipo de negócio; ver `Docs/PRECOS.md`) |
+| 46 | Reajustes | feito (reajuste de preços pela inflação, manual ou automático com gerente; reajuste anual do salário e do aluguel do jogador) |
 | 47 | Inflação | já existia como índice geral; agora com quatro famílias de preços, inflação de 12 meses e repasse do câmbio |
 | 48 | Taxa de juros | feito (Banco Central com reuniões, passos de 0,25 ponto e motivo no noticiário) |
 | 49 | Tudo com noticiário | feito (83 notícias, cada uma dizendo o que muda) |

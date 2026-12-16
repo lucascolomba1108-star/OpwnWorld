@@ -337,6 +337,13 @@ Estado: `sim.state.macro` (países, câmbio, ações com histórico de 28 dias, 
 - Ícones próprios para os aplicativos Investimentos e Economia.
 - Os 10 eventos de `events_macro.json` são cartões de texto.
 
+### 6.12 Preços e reajustes — `Docs/PRECOS.md`
+
+- Tela de preços do negócio: hoje texto e botões. Falta um controle visual (régua de preço contra a concorrência, clientes entrando e saindo conforme o preço, margem).
+- Etiquetas e cardápio do negócio do jogador mudando quando ele reajusta; fila maior com preço baixo, loja vazia com preço alto.
+- Clientes reclamando de um aumento brusco.
+- Aviso de reajuste anual do salário (contracheque) e do aluguel (carta do proprietário).
+
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 
 | Verbo | Pose de hoje |

@@ -296,6 +296,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Cinco outros países, câmbio, Banco Central com reuniões, preços de comida, combustível, energia e importados,
   notícias que disparam outras notícias e uma bolsa com doze empresas ([Docs/ECONOMIA.md](Docs/ECONOMIA.md))
 - Policial por fora: armas desviadas, influência, proteção, inquérito ([Docs/POLICIA.md](Docs/POLICIA.md))
+- O dono define os preços do negócio e reajusta pela inflação; salário e aluguel do jogador têm reajuste anual
+  ([Docs/PRECOS.md](Docs/PRECOS.md))
 - O que ainda não tem animação nem visual, item por item: [Docs/ANIMACOES.md](Docs/ANIMACOES.md)
 - Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor

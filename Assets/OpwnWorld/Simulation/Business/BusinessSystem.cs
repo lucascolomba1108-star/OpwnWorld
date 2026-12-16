@@ -76,7 +76,9 @@ namespace OpwnWorld.Sim
                 if (Managed(b)) rev *= DemandFactor(b) * CompetitionFactor(b);   // the owner's team, publicity and renovations, and whoever is fighting for the same customers
                 else if (rivalGains != null && rivalGains.TryGetValue(b.id, out float gain)) rev *= 1.0 + gain;
                 rev *= sim.macro.DemandFactor(type.id);   // buyers abroad, the exchange rate and the news about the sector
+                rev *= PriceRevenueFactor(b, type);       // the owner's price list (1 for everybody else)
                 rev = Math.Round(rev + SeniorityRevenue(b, type));
+                if (SetsPrices(b, type)) b.weekPricedRevenue += rev;   // already at the owner's prices; what the town buys over the week is priced in Settle
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;
                 SellProducts(b, day);
@@ -91,7 +93,8 @@ namespace OpwnWorld.Sim
                 var type = sim.content.TypeOf(b.placeId);
                 if (type == null) continue;
                 var acc = sim.GetAccount(b.accountId);
-                double supplies = type.publicFunded ? 0 : Math.Round(Math.Max(0, b.weekRevenue - b.weekProductRevenue) * type.supplyRatio * sim.macro.SupplyFactor(type.id));   // products pay for their own materials
+                PriceTownSales(b, type);   // what the households bought at the counter, at the owner's prices
+                double supplies = type.publicFunded ? 0 : Math.Round(SuppliedRevenue(b, type) * type.supplyRatio * sim.macro.SupplyFactor(type.id));   // products pay for their own materials
                 supplies = sim.economy.TransferUpTo(b.accountId, Eco.worldAccountId, supplies, "Fornecedores");
                 b.weekCosts += supplies;
                 PayMarketing(b);

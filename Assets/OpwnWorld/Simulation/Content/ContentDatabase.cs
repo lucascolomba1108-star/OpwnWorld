@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "sports", "sports_careers", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "badge", "events_badge", "macro", "world_events", "events_macro", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "sports", "sports_careers", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "badge", "events_badge", "macro", "world_events", "events_macro", "pricing", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -108,6 +108,8 @@ namespace OpwnWorld.Sim
         public TradeFile trade = new TradeFile();
         /// <summary>The corrupt (or honest) police officer: odds, prices and weekly rules (badge.json).</summary>
         public BadgeFile badge = new BadgeFile();
+        /// <summary>How much the customers of each kind of business mind the price (pricing.json).</summary>
+        public PricingFile pricing = new PricingFile();
 
         public ProductLineDef ProductLine(string id) { foreach (var l in products.lines) if (l.id == id) return l; return null; }
         public ProductStandardDef ProductStandard(string id) { foreach (var s in products.standards) if (s.id == id) return s; return null; }
@@ -182,6 +184,8 @@ namespace OpwnWorld.Sim
             db.heists = Json.Deserialize<HeistFile>(loader("heists"));
             db.trade = Json.Deserialize<TradeFile>(loader("trade"));
             db.badge = Json.Deserialize<BadgeFile>(loader("badge"));
+            db.pricing = Json.Deserialize<PricingFile>(loader("pricing"));
+            db.pricing.Validate(t => db.placeTypes.ContainsKey(t));
             foreach (var c in Json.Deserialize<ClubFile>(loader("clubs")).clubs)
             {
                 if (db.clubs.ContainsKey(c.id)) throw new FormatException("clubs.json: club '" + c.id + "' is defined twice");

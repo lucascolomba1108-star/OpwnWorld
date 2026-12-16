@@ -24,7 +24,7 @@ namespace OpwnWorld.Sim
     /// and for NPCs and the player alike. Ladders may fork into tracks (management or specialist), experience in
     /// related professions is partly reused, and working hours come from the profession's shift variants.
     /// </summary>
-    public class CareerSystem
+    public partial class CareerSystem
     {
         readonly Simulation sim;
         public CareerSystem(Simulation sim) { this.sim = sim; }
@@ -67,7 +67,7 @@ namespace OpwnWorld.Sim
             var p = Prof(c);
             if (p == null || (p.selfEmployed && !IsFreelance(p))) return 0;
             var b = sim.GetBusiness(c.job.businessId);
-            return Math.Round(sim.economy.Wage(Level(c).salary * c.job.raise) * PayFactor(c) * (b != null ? b.wageFactor : 1f));
+            return Math.Round(NominalWage(c, Level(c).salary * c.job.raise) * PayFactor(c) * (b != null ? b.wageFactor : 1f));
         }
 
         /// <summary>The part of somebody's pay that comes from having risen above the first step of the profession.</summary>
@@ -589,7 +589,7 @@ namespace OpwnWorld.Sim
             {
                 Hire(p, b, prof, st.level, st.partTime, st.apprentice, st.shiftId);
                 p.job.intern = st.intern;
-                if (st.raise > 0) p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + st.raise / 100f));
+                if (st.raise > 0) { p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + st.raise / 100f)); StampPay(p); }
                 p.needs.Add("happiness", 12);
                 string msg = "Contratado! Você agora é " + st.title + " em " + st.placeName + " (" + GameCalendar.Money(WeeklyGross(p)) + " por semana, " + ShiftLabel(p).ToLowerInvariant() + ").";
                 sim.Log(LogKind.Career, msg, true);
@@ -611,7 +611,7 @@ namespace OpwnWorld.Sim
             c.job = new JobState { professionId = prof.id, level = level, businessId = b != null ? b.id : "", partTime = partTime, apprentice = apprentice, startDay = sim.Today, performance = 50, shift = shift };
             c.retired = false;
             if (b != null && !b.employeeIds.Contains(c.id)) b.employeeIds.Add(c.id);
-            if (c == sim.Player) sim.bonds.OnHired(b != null ? b.id : null);
+            if (c == sim.Player) { sim.bonds.OnHired(b != null ? b.id : null); StampPay(c); }   // a new job writes the pay at today's index
         }
 
         void Leave(CharacterState c)
@@ -805,6 +805,7 @@ namespace OpwnWorld.Sim
             if (percent <= 0 || !HasShiftJob(p) || IsFreelance(Prof(p))) return;
             float before = p.job.raise;
             p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + percent / 100f));
+            if (p.job.raise > before) StampPay(p);
             if (p.job.raise > before)
                 sim.Log(LogKind.Career, "Seu salário passou para " + GameCalendar.Money(WeeklyGross(p)) + ".", true);
         }
@@ -999,6 +1000,7 @@ namespace OpwnWorld.Sim
             job.monthsInLevel = 0;
             if (isPlayer)
             {
+                StampPay(c);   // a promotion writes the pay at today's index
                 c.attr.Add("reputation", 3);
                 c.needs.Add("happiness", 12);
                 sim.Log(LogKind.Career, "Promoção! Você agora é " + next.title + ", com salário de " + GameCalendar.Money(WeeklyGross(c)) + " por semana.", true);

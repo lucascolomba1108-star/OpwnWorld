@@ -197,6 +197,11 @@ namespace OpwnWorld.Sim
         public float raise = 1f;          // personal salary multiplier from negotiated raises
         public string shift = "";         // id of a shift variant of the profession ("" = standard hours)
         public string path = "";          // preferred career track when the ladder forks ("" = main ladder)
+        // The player's pay is nominal between yearly readjustments (see Career/PayReadjustment); 0 = not written yet (follows the wage index, as before).
+        public double payIndex;           // wage index the pay was last written at
+        public double payBase;            // salary * raise it was written for (a different one means the job changed under it)
+        public double payRef, payPrices;  // wage and price indexes at the last readjustment, to tell how the year went
+        public long payDay = -100000;
     }
 
     public class HistoryEntry

@@ -12,7 +12,7 @@ namespace OpwnWorld.Sim
     {
         /// <summary>What a piece of news can change. A key ending in ":" takes a name after it; "{country}" stands for the country of the news.</summary>
         public static readonly string[] EffectKeys = { "sentiment", "growth", "inflation", "fx", "rate", "world.growth", "tariff" };
-        public static readonly string[] EffectPrefixes = { "commodity:", "group:", "sector:", "fx:", "c.growth:", "c.inflation:" };
+        public static readonly string[] EffectPrefixes = { "commodity:", "group:", "sector:", "fx:", "c.growth:", "c.inflation:", "c.rate:" };
         /// <summary>What a piece of news can ask of the moment. "level:" and "group:" take a name after them.</summary>
         public static readonly string[] ConditionKeys = { "inflation", "rate", "realRate", "growth", "phase", "unemployment", "fx", "fxMove", "index", "indexMove", "competitiveness" };
 
@@ -89,6 +89,8 @@ namespace OpwnWorld.Sim
             S.lastFired[ev.id] = day;
             foreach (var e in ev.effects) Push(e.key.Replace("{country}", country ?? ""), e.value, e.days);
             string title = Fill(ev.title, country), text = Fill(ev.text, country);
+            string impact = Impact(ev, country);
+            if (impact != "") text += " O que muda: " + impact + ".";
             sim.phone.AddNews(title, text);
             if (ev.important) sim.Log(LogKind.Economy, title + ". " + text, false);
             foreach (var next in ev.chain)
@@ -100,6 +102,35 @@ namespace OpwnWorld.Sim
                 int wait = next.afterMin + (int)Math.Min(span, Math.Floor(Rng.Hash01(day, salt + 13) * (span + 1)));
                 S.queue.Add(new QueuedWorldEvent { id = next.id, country = country ?? "", dueDay = day + Math.Max(1, wait) });
             }
+        }
+
+        /// <summary>What a piece of news changes, in a line the reader of the headline can act on.</summary>
+        public string Impact(WorldEventDef ev, string country)
+        {
+            var parts = new List<string>();
+            foreach (var e in ev.effects)
+            {
+                bool up = e.value > 0;
+                string key = e.key.Replace("{country}", country ?? "");
+                string name = key.IndexOf(':') >= 0 ? key.Substring(key.IndexOf(':') + 1) : "";
+                string line = "";
+                if (key == "sentiment") line = up ? "bolsa em alta" : "bolsa em baixa";
+                else if (key == "growth") line = up ? "economia mais aquecida" : "economia mais fraca";
+                else if (key == "inflation") line = up ? "inflação maior" : "inflação menor";
+                else if (key == "fx") line = up ? "moeda daqui mais fraca" : "moeda daqui mais forte";
+                else if (key == "rate") line = up ? "pressão por juros mais altos aqui" : "espaço para juros menores aqui";
+                else if (key == "world.growth") line = up ? "mundo crescendo mais" : "mundo crescendo menos";
+                else if (key == "tariff") line = up ? "comércio com mais barreiras" : "comércio com menos barreiras";
+                else if (key.StartsWith("commodity:")) line = ExportName(name) + (up ? " em alta" : " em baixa");
+                else if (key.StartsWith("group:")) line = ExportName(name) + (up ? " mais caro aqui" : " mais barato aqui");
+                else if (key.StartsWith("sector:")) line = "ações e vendas de " + SectorName(name).ToLowerInvariant() + (up ? " sobem" : " caem");
+                else if (key.StartsWith("fx:")) { var c = Country(name); if (c != null) line = c.currency + (up ? " mais fraco" : " mais forte"); }
+                else if (key.StartsWith("c.rate:")) { var c = Country(name); if (c != null) line = "juros de " + c.name + (up ? " para cima" : " para baixo"); }
+                else if (key.StartsWith("c.growth:")) { var c = Country(name); if (c != null) line = c.name + (up ? " cresce mais" : " cresce menos"); }
+                if (line != "" && !parts.Contains(line)) parts.Add(line);
+                if (parts.Count >= 4) break;
+            }
+            return string.Join("; ", parts.ToArray());
         }
 
         bool Rested(WorldEventDef ev, long day) => !S.lastFired.TryGetValue(ev.id, out long last) || day - last >= ev.cooldownDays;
@@ -180,7 +211,7 @@ namespace OpwnWorld.Sim
             {
                 if (!key.StartsWith(prefix)) continue;
                 string name = key.Substring(prefix.Length);
-                bool country = prefix == "fx:" || prefix == "c.growth:" || prefix == "c.inflation:";
+                bool country = prefix == "fx:" || prefix == "c.growth:" || prefix == "c.inflation:" || prefix == "c.rate:";
                 if (country) return name == "{country}" ? (hasCountry ? "" : "'" + key + "' needs a country") : m.countries.Exists(c => c.id == name) ? "" : "unknown country in '" + key + "'";
                 if (prefix == "commodity:") return m.commodities.Exists(c => c.id == name) ? "" : "unknown commodity in '" + key + "'";
                 if (prefix == "group:") return m.groups.Exists(g => g.id == name) ? "" : "unknown group in '" + key + "'";

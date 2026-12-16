@@ -1001,6 +1001,11 @@
    "conditions": [],
    "effects": [
     {
+     "key": "c.rate:valdoria",
+     "value": -0.015,
+     "days": 56
+    },
+    {
      "key": "fx:valdoria",
      "value": 0.05,
      "days": 42
@@ -1237,6 +1242,141 @@
     {
      "key": "sector:construcao",
      "value": 0.04,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "aperto_em_valdoria",
+   "title": "Valdória surpreende e promete juros altos por mais tempo",
+   "text": "O banco central da maior economia do mundo avisou que vai subir os juros além do esperado. Bolsas caem em toda parte.",
+   "country": "valdoria",
+   "weight": 0.6,
+   "cooldownDays": 224,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.rate:valdoria",
+     "value": 0.02,
+     "days": 84
+    },
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "world.growth",
+     "value": -0.004,
+     "days": 56
+    }
+   ],
+   "chain": [
+    {
+     "id": "dinheiro_sai_do_pais",
+     "chance": 0.7,
+     "afterMin": 2,
+     "afterMax": 6
+    },
+    {
+     "id": "emergentes_sob_pressao",
+     "chance": 0.5,
+     "afterMin": 4,
+     "afterMax": 10
+    }
+   ]
+  },
+  {
+   "id": "dinheiro_sai_do_pais",
+   "title": "Investidores tiram dinheiro do país",
+   "text": "Com os juros lá fora mais altos, aplicações daqui perdem a graça. A moeda cede e o Banco Central é cobrado a reagir.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx",
+     "value": 0.05,
+     "days": 28
+    },
+    {
+     "key": "rate",
+     "value": 0.008,
+     "days": 28
+    },
+    {
+     "key": "sector:construcao",
+     "value": -0.04,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "emergentes_sob_pressao",
+   "title": "Juros altos no mundo apertam Zantara",
+   "text": "Endividada em moeda de fora, Zantara paga mais para rolar o que deve. O zanto perde valor.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:zantara",
+     "value": 0.12,
+     "days": 42
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": -0.02,
+     "days": 56
+    },
+    {
+     "key": "c.rate:zantara",
+     "value": 0.02,
+     "days": 56
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "alivio_global",
+   "title": "Juros recuam nas maiores economias",
+   "text": "Com a inflação cedendo lá fora, os bancos centrais sinalizam cortes. O dinheiro volta a procurar mercados como o daqui.",
+   "country": "",
+   "weight": 0.6,
+   "cooldownDays": 224,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.rate:valdoria",
+     "value": -0.015,
+     "days": 84
+    },
+    {
+     "key": "c.rate:kestrel",
+     "value": -0.01,
+     "days": 84
+    },
+    {
+     "key": "sentiment",
+     "value": 0.06,
+     "days": 14
+    },
+    {
+     "key": "fx",
+     "value": -0.04,
+     "days": 28
+    },
+    {
+     "key": "rate",
+     "value": -0.005,
      "days": 28
     }
    ],

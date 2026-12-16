@@ -164,7 +164,7 @@ namespace OpwnWorld.Sim
             {
                 if (!Enabled) return 0f;
                 Ensure();
-                float push = 0.25f * (ForeignDemandGap + 0.3f * Competitiveness) - 0.5f * (RealRate - M.neutralReal) + Level("growth") - 0.1f * Level("tariff");
+                float push = 0.25f * (ForeignDemandGap + 0.3f * Competitiveness) - 0.5f * (RealRate - M.neutralReal) - 0.15f * WorldRateGap + Level("growth") - 0.1f * Level("tariff");
                 return MathUtil.Clamp(push, -0.05f, 0.04f);
             }
         }
@@ -208,6 +208,46 @@ namespace OpwnWorld.Sim
             return MathUtil.Clamp(1f + e.import * 0.8f * (Competitiveness + Level("tariff")), 0.7f, 1.6f);
         }
 
+        // ------------------------------------------------------------------ the central banks of the others
+
+        /// <summary>How far above (or below) their usual level the interest rates of the countries the trade is with are, together.</summary>
+        public float WorldRateGap
+        {
+            get
+            {
+                Ensure();
+                float gap = 0, weights = 0;
+                foreach (var c in S.countries) { var def = Country(c.id); if (def == null) continue; gap += def.weight * (c.rate - def.rate); weights += def.weight; }
+                return weights > 0 ? gap / weights : 0f;
+            }
+        }
+
+        /// <summary>
+        /// A foreign central bank meets: its rate moves by quarter points towards what its own prices and growth ask for.
+        /// A move is a headline here, and it is felt here at once: money leaves for where it earns more (the exchange
+        /// rate), shares everywhere are worth less when money is dear, and the committee here comes under pressure to follow.
+        /// </summary>
+        void ForeignMeeting(CountryDef def, CountryState c)
+        {
+            float target = c.inflation + (def.rate - def.inflation) + 0.5f * (c.inflation - def.inflation) + 0.3f * (c.growth - def.growth) + Level("c.rate:" + c.id);
+            float step = MathUtil.Clamp((float)Math.Round((target - c.rate) * 0.5f / 0.0025f) * 0.0025f, -0.01f, 0.01f);
+            float after = MathUtil.Clamp(c.rate + step, 0.0025f, 0.8f);
+            step = after - c.rate;
+            c.rate = after;
+            c.lastMove = step;
+            if (Math.Abs(step) < 0.0024f) return;
+            Push("sentiment", -step * 6f * def.weight, 7);
+            // Small moves of small partners are not news; anything the big ones do is.
+            if (Math.Abs(step) < 0.0049f && def.weight < 0.2f) return;
+            string rate = EconomySystem.Pct(c.rate);
+            if (step > 0)
+                sim.phone.AddNews("Banco central de " + def.name + " sobe os juros para " + rate,
+                    "Dinheiro do mundo tende a ir para onde rende mais: o " + def.currency + " ganha força, as bolsas sentem e cresce a pressão para o Banco Central daqui acompanhar.");
+            else
+                sim.phone.AddNews("Banco central de " + def.name + " corta os juros para " + rate,
+                    "Com o dinheiro rendendo menos por lá, parte dele procura outros mercados: alívio para as bolsas e para a moeda daqui, e mais espaço para juros menores.");
+        }
+
         // ------------------------------------------------------------------ the central bank
 
         /// <summary>Where the committee would like the rate to be, given prices, the cycle and the currency.</summary>
@@ -216,7 +256,8 @@ namespace OpwnWorld.Sim
             Ensure();
             float slide = (float)Math.Max(0, S.fxIndex / Math.Max(0.01, S.fxSeasonAgo) - 1.03);
             float cycle = Eco.phase == 2 ? -0.01f : Eco.phase == 0 ? 0.005f : 0f;
-            return Eco.inflation + M.neutralReal + (Eco.inflation - M.goal) + cycle + 0.25f * slide + Level("rate");
+            // Rates abroad count too: when the big economies pay more, holding the rate here means watching money leave.
+            return Eco.inflation + M.neutralReal + (Eco.inflation - M.goal) + cycle + 0.25f * slide + 0.4f * WorldRateGap + Level("rate");
         }
 
         /// <summary>The committee meets: the rate goes up, down or stays, half the way to where it would like it, a quarter point at a time.</summary>
@@ -239,6 +280,7 @@ namespace OpwnWorld.Sim
             {
                 title = "Banco Central sobe os juros para " + rate;
                 why = Eco.inflation > M.goal + 0.01f ? "A inflação está acima da meta de " + EconomySystem.Pct(M.goal) + "."
+                    : WorldRateGap > 0.008f ? "Os juros subiram nas maiores economias e o comitê acompanhou para o dinheiro não sair do país."
                     : S.fxIndex / Math.Max(0.01, S.fxSeasonAgo) > 1.03 ? "A moeda perdeu valor depressa e o comitê quer segurar a saída de dinheiro."
                     : "O comitê vê a economia aquecida demais.";
                 why += " Empréstimos e financiamentos ficam mais caros; a poupança rende mais.";
@@ -247,6 +289,7 @@ namespace OpwnWorld.Sim
             {
                 title = "Banco Central corta os juros para " + rate;
                 why = Eco.phase == 2 ? "Com a economia em recessão, o comitê barateia o crédito para reanimar as vendas."
+                    : WorldRateGap < -0.008f ? "Com os juros em queda lá fora, o comitê viu espaço para cortar sem assustar o câmbio."
                     : "A inflação cedeu e abriu espaço para juros menores.";
                 why += " Empréstimos e financiamentos ficam mais baratos; a poupança rende menos.";
             }
@@ -289,10 +332,12 @@ namespace OpwnWorld.Sim
                 if (def == null) continue;
                 long salt = Rng.StableHash("country:" + c.id);
                 float n1 = (Rng.Hash01(day, salt) - 0.5f) * 0.008f * def.vol, n2 = (Rng.Hash01(day, salt + 31) - 0.5f) * 0.006f * def.vol;
-                c.growth = MathUtil.Clamp(MathUtil.Lerp(c.growth, def.growth + world + Level("c.growth:" + c.id), 0.3f) + n1, -0.08f, 0.10f);
+                // Dear money slows a country down, as it does here.
+                float tight = (c.rate - c.inflation) - (def.rate - def.inflation);
+                c.growth = MathUtil.Clamp(MathUtil.Lerp(c.growth, def.growth + world + Level("c.growth:" + c.id) - 0.4f * tight, 0.3f) + n1, -0.08f, 0.10f);
                 c.inflation = MathUtil.Clamp(MathUtil.Lerp(c.inflation, def.inflation + Level("c.inflation:" + c.id), 0.3f) + n2, 0f, 0.6f);
-                c.rate = MathUtil.Clamp(MathUtil.Lerp(c.rate, c.inflation + (def.rate - def.inflation) + (c.inflation - def.inflation) * 0.5f, 0.3f), 0.005f, 0.8f);
                 c.cpi *= 1.0 + c.inflation / GameCalendar.SeasonsPerYear;
+                ForeignMeeting(def, c);
             }
             S.realGrowth *= 1.0 + Eco.growth / GameCalendar.SeasonsPerYear;
             S.priceHistory.Add(Eco.priceIndex);

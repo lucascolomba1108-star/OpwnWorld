@@ -1,0 +1,668 @@
+{
+ "events": [
+  {
+   "id": "mc_gasolina_cara",
+   "title": "A bomba assusta",
+   "text": "Você parou para abastecer e o preço do litro mudou de novo. O frentista dá de ombros: \"É o petróleo lá fora\".",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasVehicle",
+     "key": "motor",
+     "value": 1
+    },
+    {
+     "type": "macroAbove",
+     "key": "group:fuel",
+     "value": 1.12
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Rodar menos esta semana",
+     "result": "Você deixou o carro parado nos trajetos curtos. Cansa, mas a conta fecha.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Combinar carona com um colega",
+     "result": "Dois no mesmo carro, metade da despesa. E a conversa no caminho ajuda.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Encher o tanque e não pensar nisso",
+     "result": "Doeu no bolso, mas o tanque está cheio.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_mercado_caro",
+   "title": "Carrinho mais leve",
+   "text": "As mesmas compras de sempre, e o total no caixa passou do que você trouxe na cabeça. Os preços da comida subiram mais do que o resto.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "macroAbove",
+     "key": "group:food",
+     "value": 1.08
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Trocar marcas e pesquisar preço",
+     "result": "Deu trabalho, mas você saiu com quase tudo e aprendeu onde está o desconto.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Levar o de sempre",
+     "result": "Você pagou a diferença sem discutir.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Cozinhar mais em casa",
+     "result": "Menos pronto, mais panela. Sai mais barato e você pega o jeito.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "culinaria",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_conta_de_luz",
+   "title": "A conta de luz veio alta",
+   "text": "O valor no papel é bem maior que o do mês passado. No rodapé, um aviso: a energia ficou mais cara para todos.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "macroAbove",
+     "key": "group:energy",
+     "value": 1.1
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Cortar o consumo em casa",
+     "result": "Banho mais curto, luz apagada, aparelhos fora da tomada.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Pagar e seguir a vida",
+     "result": "Você não vai viver no escuro por causa disso.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_importado_caro",
+   "title": "O celular quebrou na pior hora",
+   "text": "A tela trincou. Na loja, o modelo novo custa bem mais do que você lembrava: com a moeda fraca, tudo o que vem de fora subiu.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "macroAbove",
+     "key": "group:imports",
+     "value": 1.1
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Consertar numa assistência",
+     "result": "Tela nova, aparelho velho. Resolve por mais um tempo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Comprar um novo assim mesmo",
+     "result": "É caro, mas é novo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -140
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Usar trincado mesmo",
+     "result": "Dá para ler quase tudo. Quase.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_parcelas_pesadas",
+   "title": "As parcelas ficaram pesadas",
+   "text": "Com os juros nas alturas, o que você deve ao banco come uma parte cada vez maior do mês.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "inDebt",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "macroAbove",
+     "key": "rate",
+     "value": 0.13
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Ir ao banco renegociar",
+     "result": "Você saiu com um prazo maior e a cabeça mais leve.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Apertar o cinto até passar",
+     "result": "Menos saídas, menos compras. Um dia os juros caem.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Não olhar para o extrato",
+     "result": "O problema continua lá, e você sabe.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_credito_barato",
+   "title": "Crédito barato por todo lado",
+   "text": "Panfletos, mensagens, o gerente ligando: com os juros lá embaixo, todo mundo quer emprestar dinheiro para você.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 21
+    },
+    {
+     "type": "macroBelow",
+     "key": "rate",
+     "value": 0.065
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Fazer as contas de um financiamento",
+     "result": "Você descobriu quanto caberia no bolso. Informação nunca é demais.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Jogar os panfletos fora",
+     "result": "Dívida barata ainda é dívida.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_amigo_perdeu_na_bolsa",
+   "title": "Um amigo perdeu muito na bolsa",
+   "text": "Ele colocou as economias em ações na semana errada e agora não dorme. Quer saber o que você acha.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasFriend",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "macroBelow",
+     "key": "indexMove",
+     "value": -0.07
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Ouvir e acalmar",
+     "result": "Você não tinha a resposta, mas ficou até ele respirar melhor.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Estudar o que aconteceu",
+     "result": "Você passou a noite lendo sobre o que derrubou o mercado.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1.5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Dizer que avisou",
+     "result": "Era verdade, e não ajudou ninguém.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_febre_das_acoes",
+   "title": "Todo mundo só fala de ações",
+   "text": "No trabalho, no bar, na fila: alguém sempre ganhou dinheiro na bolsa esta semana e quer contar como.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "macroAbove",
+     "key": "indexMove",
+     "value": 0.06
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Ler antes de entrar",
+     "result": "Você foi atrás do que cada empresa faz antes de pensar em comprar.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "label": "Pedir dicas aos colegas",
+     "result": "Cada um jura por uma ação diferente. Você saiu mais confuso e mais curioso.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ignorar a moda",
+     "result": "Quando até o vizinho dá dica, você prefere esperar.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_turistas_por_toda_parte",
+   "title": "Turistas por toda parte",
+   "text": "Com a moeda fraca, a cidade encheu de gente de fora gastando sem olhar o preço. Um grupo perdido pede ajuda com um mapa.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    },
+    {
+     "type": "macroAbove",
+     "key": "competitiveness",
+     "value": 0.06
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Ajudar o grupo",
+     "result": "Entre gestos e palavras soltas, vocês se entenderam. Eles insistiram em agradecer.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Treinar outra língua com eles",
+     "result": "Você errou metade das palavras e aprendeu a outra metade.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Seguir seu caminho",
+     "result": "A cidade é sua, o mapa é deles.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_salario_encolheu",
+   "title": "O salário encolheu",
+   "text": "O valor no contracheque é o mesmo, mas ele compra menos a cada mês. Os preços correram na frente.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasJob",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "macroAbove",
+     "key": "inflation",
+     "value": 0.085
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Preparar um pedido de aumento",
+     "result": "Você juntou números e ensaiou o que dizer. Falta escolher a hora.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Procurar uma renda extra",
+     "result": "Algumas noites a menos de descanso por algum dinheiro a mais.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Cortar gastos",
+     "result": "A lista do que dá para viver sem é maior do que parecia.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "marks": []
+}

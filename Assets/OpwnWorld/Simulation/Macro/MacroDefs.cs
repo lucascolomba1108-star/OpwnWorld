@@ -112,6 +112,7 @@ namespace OpwnWorld.Sim
         public float growth, inflation, rate;
         public double fx;                      // what one unit of its currency costs today
         public double cpi = 1;                 // its own prices since the start
+        public float lastMove;                 // what its central bank did to the rate at its last meeting
     }
 
     /// <summary>Something a piece of news set in motion, fading out day by day.</summary>

@@ -37,6 +37,7 @@ namespace OpwnWorld.Sim
             double value = c.price * Eco.priceIndex * Math.Pow(S.realGrowth, c.growth);
             value *= Math.Exp(c.growth * (Eco.growth - 0.02f) * 6f);
             value *= Math.Exp(c.rate * (RealRate - M.neutralReal) * 8f);
+            value *= Math.Exp(c.rate * WorldRateGap * 5f);   // and the cost of money in the rest of the world: it prices shares everywhere
             value *= Math.Exp(c.fx * Competitiveness * 0.8f);
             value *= Math.Exp(Level("sector:" + c.sector) + Level("sentiment"));
             return value;

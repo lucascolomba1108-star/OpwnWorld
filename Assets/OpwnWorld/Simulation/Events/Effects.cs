@@ -18,7 +18,7 @@ namespace OpwnWorld.Sim
             "grounded", "popularityAbove", "popularityBelow", "crowd",
             "inTeam", "proAthlete", "fan", "sport", "coach", "agent", "agentRep", "clients",
             "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty",
-            "prison", "badge",
+            "prison", "badge", "macroAbove", "macroBelow", "investor",
             "musician", "fansAbove", "fameAbove", "signed", "songsAbove", "songQualityAbove", "inBand", "released", "instrumentAbove", "show"
         };
 
@@ -60,6 +60,9 @@ namespace OpwnWorld.Sim
                 case "crime": return sim.crime.Check(c.key, c.value);
                 case "prison": return sim.crime.CheckPrison(c.key, c.value);
                 case "badge": return sim.crime.CheckBadge(c.key, c.value);
+                case "macroAbove": return sim.macro.Measure(c.key) >= c.value;   // the state of the economy: prices by family, interest, the market, the currency
+                case "macroBelow": return sim.macro.Measure(c.key) <= c.value;
+                case "investor": return (sim.state.macro.holdings.Count > 0) == (c.value != 0);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
                 case "flag": return sim.events.HasMark(c.key) == (c.value != 0);
                 case "flagDays": return sim.events.HasMark(c.key) && sim.Today - sim.state.events.flags[c.key] >= c.value;

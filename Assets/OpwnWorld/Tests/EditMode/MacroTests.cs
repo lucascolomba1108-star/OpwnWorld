@@ -264,6 +264,68 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
+        public void ARateMoveAbroadIsFeltInTheMarketTheCurrencyAndTheRateHere()
+        {
+            var calm = Adult();
+            calm.state.macro.nextMeetingDay = long.MaxValue;
+            calm.state.macro.shocks.Clear();
+            var tight = Clone(calm);
+            int news = tight.state.phone.news.Count;
+            tight.macro.Fire(tight.macro.WorldEvent("aperto_em_valdoria"), "valdoria", tight.Today);
+            float before = tight.macro.CountryNow("valdoria").rate;
+            // Their central bank meets with the season, and moves by small steps like the one here.
+            calm.macro.SeasonTick(calm.Today); tight.macro.SeasonTick(tight.Today);
+            float after = tight.macro.CountryNow("valdoria").rate;
+            Assert.Greater(after, before);
+            Assert.LessOrEqual(after - before, 0.01f + 1e-5f);
+            Assert.AreEqual(after - before, tight.macro.CountryNow("valdoria").lastMove, 1e-6);
+            Assert.IsTrue(tight.state.phone.news.Count > news + 1);
+            Assert.IsTrue(tight.state.phone.news.Exists(n => n.title.StartsWith("Banco central de Valdória sobe os juros")), "it is a headline here");
+            for (int i = 0; i < 3; i++) { calm.macro.SeasonTick(calm.Today); tight.macro.SeasonTick(tight.Today); }
+
+            Assert.Greater(tight.macro.WorldRateGap, calm.macro.WorldRateGap + 0.003f);
+            // The committee here is pushed to follow.
+            Assert.Greater(tight.macro.RateTarget(), calm.macro.RateTarget());
+            // Shares are worth less everywhere, most of all the ones that live off cheap money; a bank loses least.
+            var tech = calm.macro.Company("LKTC"); var bank = calm.macro.Company("NVBK");
+            double techFall = tight.macro.FairPrice(tech) / calm.macro.FairPrice(tech), bankFall = tight.macro.FairPrice(bank) / calm.macro.FairPrice(bank);
+            Assert.Less(techFall, 0.97);
+            Assert.Greater(bankFall, techFall);
+            // Money leaves for where it earns more: their currency gets dearer here.
+            Mornings(calm, 28); Mornings(tight, 28);
+            Assert.Greater(tight.macro.Fx("valdoria"), calm.macro.Fx("valdoria"));
+            Assert.Less(tight.state.macro.index, calm.state.macro.index, "and the index here closes lower");
+
+            // When the committee here meets under that pressure and prices are quiet, it says why it moved.
+            var e = tight.state.economy;
+            e.phase = 1; e.inflation = tight.content.macro.goal; e.interestRate = tight.content.macro.goal + tight.content.macro.neutralReal;
+            foreach (var c in tight.state.macro.countries) c.rate = tight.macro.Country(c.id).rate + 0.04f;
+            tight.state.macro.shocks.Clear(); tight.state.macro.fxSeasonAgo = tight.state.macro.fxIndex;
+            tight.macro.DayStart(tight.Today);
+            tight.macro.Meeting(tight.Today);
+            Assert.Greater(e.interestRate, tight.content.macro.goal + tight.content.macro.neutralReal);
+            StringAssert.Contains("maiores economias", tight.state.phone.news[tight.state.phone.news.Count - 1].body);
+        }
+
+        [Test]
+        public void EveryHeadlineSaysWhatItChanges()
+        {
+            var sim = Adult();
+            foreach (var ev in sim.content.worldEvents.events)
+            {
+                string where = ev.country == "" ? "" : "meridia";
+                string impact = sim.macro.Impact(ev, where);
+                Assert.AreNotEqual("", impact, ev.id + " changes something the reader can be told");
+                StringAssert.DoesNotContain("{", impact);
+                StringAssert.DoesNotContain(":", impact);
+            }
+            sim.macro.Fire(sim.macro.WorldEvent("seca"), "meridia", sim.Today);
+            var last = sim.state.phone.news[sim.state.phone.news.Count - 1];
+            StringAssert.Contains("Meridia", last.title);
+            StringAssert.Contains("O que muda: grãos em alta", last.body);
+        }
+
+        [Test]
         public void NewsOnlyComeUpWhenTheMomentAllowsThem()
         {
             var sim = Adult();

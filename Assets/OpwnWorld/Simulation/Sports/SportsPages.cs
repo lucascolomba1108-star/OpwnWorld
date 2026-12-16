@@ -193,7 +193,7 @@ namespace OpwnWorld.Sim
             var coach = Coach(t);
             if (coach != null) page.Row("Treinador", coach.FullName, WorkLifeSystem.StyleName(sim.work.StyleOf(coach)));
             page.Header("Elenco");
-            foreach (var c in Squad(t)) page.Row(c.FullName, c.AgeYears(sim.Today) + " anos", "Nível " + Math.Round(Ability(c, sport)));
+            foreach (var c in Squad(t)) page.Row(c.FullName, c.AgeYears(sim.Today) + " anos", "Nível " + Math.Round(MemberLevel(c, t, sport)));
             if (Me.teamId == t.id) page.Row(P.FullName + " (você)", sim.PlayerAge + " anos", "Nível " + Math.Round(Ability(P, sport)));
             bool fan = FanOf(sport.id) == t.id;
             page.Button(fan ? "Deixar de torcer por este time" : "Torcer por este time", fan ? "" : "Vitórias e títulos dele passam a alegrar você", () => { sim.Notify(Support(t.id).message); return null; });

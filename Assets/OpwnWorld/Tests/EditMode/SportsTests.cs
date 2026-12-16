@@ -115,6 +115,8 @@ namespace OpwnWorld.Tests
                     foreach (var id in new[] { f.home, f.away }) perTeam[id + f.slot] = (perTeam.TryGetValue(id + f.slot, out int n) ? n : 0) + 1;
                 }
                 foreach (var kv in perTeam) Assert.AreEqual(1, kv.Value, "one match a round");
+                foreach (var t in sim.sports.Table(sport.id))
+                    Assert.That(league.FindAll(f => f.home == t.id).Count, Is.InRange(2, 3), sim.sports.TeamName(t.id) + " plays at home about half of the time");
             }
         }
 
@@ -211,6 +213,48 @@ namespace OpwnWorld.Tests
             }
             Assert.Greater(strong.titles, weak.titles);
             Assert.GreaterOrEqual(strong.titles, 4);
+        }
+
+        [Test]
+        public void NoSideWinsForEverAndABeginnerIsNotTakenEverywhere()
+        {
+            var sim = TestSupport.NewGame(42);
+            sim.sports.Ensure(sim.Today);
+            var s = sim.state.sports;
+            for (int year = 0; year < 30; year++) { PlayYear(sim); sim.sports.Ensure(s.yearStart + GameCalendar.DaysPerYear); }
+            foreach (var sport in sim.content.sportList)
+            {
+                int champions = 0, most = 0;
+                foreach (var t in sim.sports.Table(sport.id))
+                {
+                    if (t.titles > 0) champions++;
+                    most = Math.Max(most, t.titles);
+                    var def = sim.sports.Def(t.id);
+                    Assert.That(t.rating, Is.InRange(def.rating - 12f, def.rating + 12f), def.name + " stays near what it is");
+                    Assert.Greater(sim.GetAccount(t.accountId).balance, 0, def.name + " has a gate");
+                }
+                TestContext.WriteLine(sport.name + ": " + string.Join(", ", sim.sports.Table(sport.id).ConvertAll(t => sim.sports.TeamName(t.id) + " " + t.titles + " (" + t.rating.ToString("0") + ")")));
+                Assert.GreaterOrEqual(champions, 3, sport.name + ": several sides lift the cup in thirty years");
+                Assert.LessOrEqual(most, 18, sport.name + ": no side wins nearly every year");
+            }
+
+            // Somebody fit who never trained is wanted by the weak sides and has to work for the strong ones.
+            var p = sim.Player;
+            p.birthDay = sim.Today - 20L * GameCalendar.DaysPerYear;
+            p.attr.fitness = 70; p.attr.discipline = 50; p.attr.communication = 50; p.attr.creativity = 50;
+            p.skills["esporte"] = 0;
+            float best = 0, worst = 1;
+            TeamState strongest = null;
+            foreach (var t in s.teams)
+            {
+                float odds = sim.sports.TryoutOdds(t);
+                best = Math.Max(best, odds);
+                if (odds < worst) { worst = odds; strongest = t; }
+            }
+            Assert.Greater(best, 0.4f);
+            Assert.Less(worst, 0.35f);
+            p.skills["esporte"] = 70; p.attr.fitness = 90;
+            Assert.Greater(sim.sports.TryoutOdds(strongest), 0.6f, "practice opens the door");
         }
 
         [Test]

@@ -30,8 +30,11 @@ O ano de 28 dias tem oito datas por esporte (duas por semana):
 4. A oitava data fica livre.
 
 A força de um time soma histórico (60%), nível do elenco (40%), moral, treinador e 3 pontos por jogar em casa.
-Vencer sobe a moral e a força; no ano seguinte a força volta um pouco para o ponto de partida. O campeão ganha um
-título, um prêmio em dinheiro e uma notícia no celular.
+O nível de cada jogador do elenco junta o corpo dele e o treino que o clube dá (clubes melhores treinam melhor).
+Vencer sobe a moral e a força; a cada ano novo, 40% da força volta para o ponto de partida do time, para que
+ninguém ganhe para sempre. Medido em 30 anos de uma cidade: o favorito de cada esporte ficou com 11 a 14 títulos,
+quatro ou cinco times diferentes foram campeões e todos tiveram bilheteria. O campeão ganha um título, um prêmio em
+dinheiro e uma notícia no celular.
 
 Partidas que ninguém joga nem assiste são resolvidas na virada do dia, com sorte própria de cada partida: não
 consomem o sorteio do jogo nem criam identificadores, então a mesma cidade joga sempre o mesmo campeonato e um jogo
@@ -45,7 +48,8 @@ reserva e devolve o excedente. Nenhum dinheiro é criado.
 
 - **Peneira** (16 a 38 anos, morando na cidade do time): 1h30 no campo do time. A chance compara o nível do jogador
   (corpo e cabeça que o esporte pede, 55%, e a habilidade "Esporte e condicionamento", 45%) com o nível do elenco.
-  Quem foi atleta ou campeão na escola chega na frente. Reprovado, volta em 14 dias. Um time de cada vez.
+  Quem está em forma e nunca treinou tem perto de metade da chance nos times fracos e pouca nos fortes; treinar abre
+  a porta. Quem foi atleta ou campeão na escola chega na frente. Reprovado, volta em 14 dias. Um time de cada vez.
 - **Treino** (uma vez por dia, das 7h às 21h): melhora físico e habilidade, sobe o conceito com o treinador e o
   ritmo de jogo, e aproxima de dois companheiros por sessão. Semana sem treino derruba o conceito, mais ainda com
   treinador exigente.

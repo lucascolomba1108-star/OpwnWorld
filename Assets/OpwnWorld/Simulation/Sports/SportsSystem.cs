@@ -193,13 +193,26 @@ namespace OpwnWorld.Sim
             return MathUtil.Clamp100(body * 0.55f + c.Skill("esporte") * 0.45f);
         }
 
+        /// <summary>The craft a club gives to whoever trains there week after week: better clubs train better.</summary>
+        public float Training(TeamState t) => 30f + (t.rating - 35f) * 0.8f;
+
+        /// <summary>How good a member of a squad is: their own body and head, and the practice of the club (or their own, if greater).</summary>
+        public float MemberLevel(CharacterState c, TeamState t, SportDef sport)
+        {
+            if (c == null || t == null || sport == null) return 0;
+            float sum = 0, weights = 0;
+            foreach (var kv in sport.attrs) { sum += c.attr.Get(kv.Key) * kv.Value; weights += kv.Value; }
+            float body = weights > 0 ? sum / weights : c.attr.Get("fitness");
+            return MathUtil.Clamp100(body * 0.55f + Math.Max(c.Skill("esporte"), Training(t)) * 0.45f);
+        }
+
         public float SquadAbility(TeamState t)
         {
             var sport = Sport(Def(t.id)?.sport);
             var squad = Squad(t);
             if (squad.Count == 0) return t.rating * 0.6f;
             float sum = 0;
-            foreach (var c in squad) sum += Ability(c, sport);
+            foreach (var c in squad) sum += MemberLevel(c, t, sport);
             return sum / squad.Count;
         }
 
@@ -296,7 +309,8 @@ namespace OpwnWorld.Sim
                 var def = Def(t.id);
                 if (def == null) continue;
                 t.played = t.wins = t.draws = t.losses = t.scored = t.conceded = t.points = 0;
-                if (!first) { t.rating = MathUtil.Clamp(t.rating * 0.9f + def.rating * 0.1f, 35f, 85f); t.morale = MathUtil.Lerp(t.morale, 50f, 0.6f); }
+                // A new year levels the field: what a side won last year is only part of what it is this year.
+                if (!first) { t.rating = MathUtil.Clamp(t.rating * 0.6f + def.rating * 0.4f, 35f, 85f); t.morale = MathUtil.Lerp(t.morale, 50f, 0.6f); }
             }
             RenewSquads(today);
             S.fixtures = new List<FixtureState>();
@@ -313,13 +327,16 @@ namespace OpwnWorld.Sim
             foreach (var def in sim.content.teamList) if (def.sport == sport.id) ids.Add(def.id);
             int n = ids.Count;
             if (n < 4 || n % 2 != 0) return;
-            // Circle method: the first stays, the others turn.
+            // Circle method: the first stays, the others turn. Whoever has played less at home so far hosts.
+            var hosted = new Dictionary<string, int>();
+            foreach (var id in ids) hosted[id] = 0;
             for (int round = 0; round < n - 1; round++)
             {
                 for (int i = 0; i < n / 2; i++)
                 {
                     string a = ids[i], b = ids[n - 1 - i];
-                    bool flip = (round + i) % 2 == 1;
+                    bool flip = hosted[a] != hosted[b] ? hosted[b] < hosted[a] : (round + i) % 2 == 1;
+                    hosted[flip ? b : a]++;
                     S.fixtures.Add(new FixtureState { sport = sport.id, stage = "liga", slot = round, day = SlotDay(sport, start, round), home = flip ? b : a, away = flip ? a : b });
                 }
                 string last = ids[n - 1];
@@ -417,8 +434,8 @@ namespace OpwnWorld.Sim
 
             if (sport.kind == "goals")
             {
-                f.homeScore = Poisson(sport.average * (float)Math.Exp(diff / 25f), Roll(f, 1));
-                f.awayScore = Poisson(sport.average * (float)Math.Exp(-diff / 25f), Roll(f, 2));
+                f.homeScore = Poisson(sport.average * (float)Math.Exp(diff / 40f), Roll(f, 1));
+                f.awayScore = Poisson(sport.average * (float)Math.Exp(-diff / 40f), Roll(f, 2));
                 if (mine && playerUnits > 0)
                 {
                     if (f.home == Me.teamId) f.homeScore = Math.Max(f.homeScore, playerUnits);
@@ -432,9 +449,9 @@ namespace OpwnWorld.Sim
             }
             else if (sport.kind == "points")
             {
-                float noiseH = (Roll(f, 1) + Roll(f, 2) + Roll(f, 3) - 1.5f) * 9f, noiseA = (Roll(f, 4) + Roll(f, 5) + Roll(f, 6) - 1.5f) * 9f;
-                f.homeScore = Math.Max(30, (int)Math.Round(sport.average + diff * 0.45f + noiseH));
-                f.awayScore = Math.Max(30, (int)Math.Round(sport.average - diff * 0.45f + noiseA));
+                float noiseH = (Roll(f, 1) + Roll(f, 2) + Roll(f, 3) - 1.5f) * 14f, noiseA = (Roll(f, 4) + Roll(f, 5) + Roll(f, 6) - 1.5f) * 14f;
+                f.homeScore = Math.Max(30, (int)Math.Round(sport.average + diff * 0.25f + noiseH));
+                f.awayScore = Math.Max(30, (int)Math.Round(sport.average - diff * 0.25f + noiseA));
                 if (f.homeScore == f.awayScore)
                 {
                     // Overtime.
@@ -444,7 +461,7 @@ namespace OpwnWorld.Sim
             }
             else
             {
-                float p = 1f / (1f + (float)Math.Exp(-diff / 12f));
+                float p = 1f / (1f + (float)Math.Exp(-diff / 25f));
                 int h = 0, a = 0, n = 1;
                 while (h < 3 && a < 3) { if (Roll(f, n++) < p) h++; else a++; }
                 f.homeScore = h; f.awayScore = a;
@@ -506,7 +523,7 @@ namespace OpwnWorld.Sim
             var champion = Team(f.winner);
             if (champion == null) return;
             champion.titles++;
-            champion.rating = MathUtil.Clamp(champion.rating + 2f, 35f, 85f);
+            champion.rating = MathUtil.Clamp(champion.rating + 1f, 35f, 85f);
             int year = GameCalendar.YearOf(f.day);
             S.titles.Add(new TitleRecord { year = year, sport = sport.id, team = champion.id });
             while (S.titles.Count > 60) S.titles.RemoveAt(0);

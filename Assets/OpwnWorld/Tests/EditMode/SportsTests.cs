@@ -37,9 +37,11 @@ namespace OpwnWorld.Tests
         }
 
         /// <summary>A member of a team of the town, in good standing and good shape.</summary>
-        static Simulation Athlete(out TeamState team, string sport = "futebol", long seed = 42)
+        static Simulation Athlete(out TeamState team, string sport = "futebol", long seed = 42, bool seasonStart = false)
         {
-            var sim = City(seed);
+            // Tests that need a full fixture list should not start part way through a season.
+            var sim = City(seed, seasonStart ? 0 : 20);
+            if (seasonStart) sim.Player.birthDay = sim.Today - 20L * GameCalendar.DaysPerYear;
             Fit(sim, 85);
             team = HomeTeam(sim, sport);
             var r = sim.sports.Tryout(team, 0f);
@@ -332,19 +334,20 @@ namespace OpwnWorld.Tests
         [Test]
         public void TrainingBuildsThePlayerAndThePlaceInTheTeam()
         {
-            var sim = Athlete(out var team);
+            var sim = Athlete(out var team, seasonStart: true);
             var me = sim.state.sports.me;
             var p = sim.Player;
+            // The weekly review and overnight events can change form before training.
+            GoTo(sim, sim.Today + 1, 9 * 60);
             me.standing = 40; me.form = 40;
             p.skills["esporte"] = 30;
             Assert.IsFalse(sim.sports.IsStarter);
-            GoTo(sim, sim.Today + 1, 9 * 60);
             var mate = sim.sports.Squad(team)[(int)(sim.Today % sim.sports.Squad(team).Count)];
             float affinity = p.GetRelationship(mate.id).affinity;
             var r = sim.sports.Train();
             Assert.IsTrue(r.success, r.message);
             Assert.Greater(me.standing, 40);
-            Assert.Greater(me.form, 40);
+            Assert.AreEqual(44f, me.form);
             Assert.Greater(p.Skill("esporte"), 30);
             Assert.Greater(p.GetRelationship(mate.id).affinity, affinity, "the squad gets to know the player");
             Assert.IsFalse(sim.sports.Train().success, "once a day");
@@ -438,10 +441,10 @@ namespace OpwnWorld.Tests
         [Test]
         public void TheCharacterGoesToTheMatchesByItselfOrIsMissed()
         {
-            var sim = Athlete(out var team);
+            var sim = Athlete(out var team, seasonStart: true);
             var me = sim.state.sports.me;
             var f = sim.sports.NextFixture(team.id);
-            Assume.That(f != null);
+            Assert.That(f != null);
             Assert.IsTrue(sim.state.sports.auto);
             GoTo(sim, f.day, 8 * 60);
             sim.sports.DayEnd(f.day);
@@ -450,7 +453,7 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(0, me.absences);
 
             // Without that, a match not attended is an absence; three and the club lets go.
-            var sim2 = Athlete(out var team2);
+            var sim2 = Athlete(out var team2, seasonStart: true);
             var me2 = sim2.state.sports.me;
             sim2.state.sports.auto = false;
             me2.pro = true; me2.pay = 400;
@@ -464,13 +467,13 @@ namespace OpwnWorld.Tests
                 if (match) missed++;
                 if (missed == 1 && match) { Assert.AreEqual(1, me2.absences); Assert.Less(me2.standing, standing); Assert.AreEqual(0, me2.matches); }
             }
-            Assume.That(missed >= SportsSystem.MaxAbsences, "three matches left this year");
+            Assert.That(missed >= SportsSystem.MaxAbsences, "three matches left this year");
             Assert.IsFalse(sim2.sports.InTeam, "dismissed");
             Assert.IsFalse(sim2.state.sports.me.pro);
             Assert.Less(sim2.npcs.MemoryBalance(coach), 0);
 
             // Nobody blames the injured.
-            var sim3 = Athlete(out var team3);
+            var sim3 = Athlete(out var team3, seasonStart: true);
             sim3.state.sports.auto = true;
             var f3 = sim3.sports.NextFixture(team3.id);
             sim3.sports.Injure(40);

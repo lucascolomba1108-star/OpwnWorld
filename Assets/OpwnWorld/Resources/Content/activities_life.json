@@ -2004,6 +2004,22 @@
    },
    "category": "trabalho",
    "frequency": "occasional"
+  },
+  {
+   "id": "trabalho_online",
+   "name": "Trabalho online",
+   "verb": "Trabalhando",
+   "minutes": 120,
+   "places": [],
+   "special": "gig",
+   "minAge": 14,
+   "needs": {
+    "energy": -3.0,
+    "stress": 1.5,
+    "happiness": -0.3
+   },
+   "category": "trabalho",
+   "frequency": "weekly"
   }
  ]
 }

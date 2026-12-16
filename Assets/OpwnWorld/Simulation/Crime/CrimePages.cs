@@ -84,6 +84,7 @@ namespace OpwnWorld.Sim
                 bool here = c.places.Contains(type);
                 if (type == "home") here = here && (c.kind == "cyber") == ownHome;   // one's own home is for the computer; the others are for breaking into
                 if (!here) continue;
+                if (c.kind == "cyber") continue;   // those are done at the computer itself, as a lock to pick (see Computer/ComputerSystem)
                 if (c.minRank >= 0 && !s.member) continue;
                 var crime = c;
                 bool ok = CanCommit(crime, place, out string why);

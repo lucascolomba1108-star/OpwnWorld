@@ -103,6 +103,7 @@ namespace OpwnWorld.Sim
             float skill = P.Skill(c.skill);
             float attr = c.attr != "" ? P.attr.Get(c.attr) : 50f;
             float ch = 0.9f - c.difficulty / 100f + skill / 130f + (attr - 50f) / 260f - S.heat / 300f + S.rank * 0.012f;
+            if ((c.id == "arrombamento" || c.id == "furto_carro") && P.HasItem("kit_arrombamento")) ch += 0.08f;   // the right tools
             if (c.kind == "physical")
             {
                 ch -= Presence(SectorOfPlace(placeId)) * 0.18f;
@@ -149,9 +150,15 @@ namespace OpwnWorld.Sim
             if (c.cooldownHours > 0) S.cooldown[c.id] = sim.Now + c.cooldownHours * 60L;
             S.crimes++;
             S.lastCrimeDay = sim.Today;
-            bool cyber = c.kind == "cyber";
 
-            if (sim.Rng.Chance(chance))
+            return Finish(c, placeId, sim.Rng.Chance(chance), skill, presence, cafe, true);
+        }
+
+        /// <summary>How a crime that was attempted ends: the loot and the attention it draws, or what a failure leaves behind.</summary>
+        ActionResult Finish(CrimeDef c, string placeId, bool success, float skill, float presence, bool cafe, bool investigate)
+        {
+            bool cyber = c.kind == "cyber";
+            if (success)
             {
                 P.AddSkill(c.skill, 2.2f);
                 P.needs.Add("stress", 4);
@@ -169,6 +176,7 @@ namespace OpwnWorld.Sim
             P.needs.Add("stress", 10);
             AddHeat(c.heat * 2f);
             if (cyber) AddTrace(c.trace * 1.6f * TraceFactor(cafe));
+            if (!investigate) return ActionResult.Ok("Deu errado: o acesso foi barrado.");   // the failure was paid for in another way
             var k = OpenCase(c.id, c.name, cyber, c.severity, c.evidence * sim.Rng.Range(1.2f, 2f) + 12f);
             if (!cyber && sim.Rng.Chance(0.2f + presence * 0.45f))
             {

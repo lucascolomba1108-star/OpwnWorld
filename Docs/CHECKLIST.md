@@ -120,6 +120,57 @@ Detalhes em `Docs/ESPORTES.md`.
 Ainda não feitos, da mesma lista de pedidos: treinador de time, empresário de atletas e artistas, carreira de cantor e
 compositor, aulas de instrumento e de canto, gravadoras e estádios. Detalhes em `Docs/POLITICA.md`.
 
+## Lista de pedidos em andamento
+
+Pedidos feitos depois do checklist original, com o estado de cada um.
+
+| # | Pedido | Estado |
+|---|---|---|
+| 1 | Partidos para frequentar e subir até a candidatura | feito |
+| 2 | Carreira política e votações | feito |
+| 3 | Deputado, senador, presidente, ministro | feito |
+| 4 | Eleição depender de reputação e feitos | feito |
+| 5 | Oportunidades (sorte com preparação) | feito |
+| 6 | Corrupção na política | feito |
+| 7 | Redes sociais | já existia |
+| 8 | Influencers | já existia |
+| 9 | Carreira de treinador do time | em andamento (ramo separado) |
+| 10 | Empresário de atletas | em andamento (ramo separado) |
+| 11 | Cantor e compositor | em andamento (ramo separado) |
+| 12 | Aulas de instrumentos | em andamento (ramo separado) |
+| 13 | Aula de canto | em andamento (ramo separado) |
+| 14 | Gravadoras | em andamento (ramo separado) |
+| 15 | Estádios | não feito |
+| 16 | Agências de banco | já existiam (11) |
+| 17 | Banco central | feito (lugar no mapa) |
+| 18 | Câmara e residência do presidente | feito (Assembleia Nacional e Palácio do Governo; prefeituras nas quatro cidades) |
+| 19 | Computador comprável, em casa | feito (tela própria) |
+| 20 | Aplicativos no computador | feito (trabalhos, mercado, invasões) |
+| 21 | Empregos online | feito |
+| 22 | Hacks como quebra-cabeça, com perda ao errar | feito |
+| 23 | Contrabando na darkweb | feito (mercado anônimo com retirada) |
+| 24 | Assalto a joalherias | não feito (as joalherias já estão no mapa) |
+| 25 | Assalto a agências de banco | não feito |
+| 26 | Assalto ao banco central | não feito |
+| 27 | Roubo de carros | já existia |
+| 28 | Desmanche | já existia |
+| 29 | Lojas de carro por categoria e bairro | feito |
+| 30 | Tráfico de drogas | não feito |
+| 31 | Compra de armas | parcial (pistola pelo mercado anônimo; ainda sem uso em assaltos) |
+| 32 | Contrabandear armas da polícia | não feito |
+| 33 | Policial corrupto | não feito |
+| 34 | Dinâmica de tiroteio | não feito |
+| 35 | Dinâmica de dirigir | parcial (veículos, habilitação, combustível; sem perseguição nem direção manual) |
+| 36 | Design de tudo | telas organizadas do lado da simulação; ver "O que aparece na tela" |
+| 37–42 | Prisão: trabalho voluntário, fuga, rebelião, suborno, gangue, briga | em andamento (ramo separado) |
+
+### O que aparece na tela
+
+Tudo o que foi acrescentado nesta lista é regra, conteúdo e tela (menus, páginas, decisões em texto). Não há
+animação nova: durante qualquer ação o personagem assume uma de seis poses por menos de um segundo, um cartão mostra
+o verbo e o salto do relógio, e o resultado vem em texto. Um assalto, uma partida, um comício ou um debate não são
+encenados no mundo 3D. Encenar essas ações é trabalho da camada visual.
+
 ## Como conferir
 
 ```bash
@@ -152,4 +203,5 @@ Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
 | Aplicativos do celular | `Simulation/Smartphone` | `Docs/CELULAR.md` |
 | Esportes, times e campeonatos | `Simulation/Sports` | `Docs/ESPORTES.md` |
 | Política, eleições e oportunidades | `Simulation/Politics`, `Simulation/Opportunity` | `Docs/POLITICA.md` |
+| Computador: trabalhos online, invasões e mercado anônimo | `Simulation/Computer`, `Simulation/Crime/CrimeCyber.cs` | `Docs/COMPUTADOR.md` |
 | Arquivo dos mortos antigos | `Simulation/NPC/NpcArchive.cs` | este documento |

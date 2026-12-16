@@ -253,10 +253,13 @@ namespace OpwnWorld.Game
                 ShowOptions(option.label, title, kids, () => ShowOptions(title, subtitle, siblings, back));
                 return;
             }
-            if (option.execute == null) return;
+            if (option.execute == null && option.page == null) return;
             pickingOption = true;
             sheet.Hide();
             pickingOption = false;
+            // An option with a screen of its own (the computer at home) opens it like a page of the phone.
+            if (option.page != null) { var screen = option.page(); if (screen != null) { OpenPage(screen); return; } }
+            if (option.execute == null) return;
             if (option.instant)
             {
                 var done = option.execute();

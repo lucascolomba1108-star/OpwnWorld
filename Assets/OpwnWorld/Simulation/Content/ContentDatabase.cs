@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -59,6 +59,10 @@ namespace OpwnWorld.Sim
         public readonly Dictionary<string, BillDef> bills = new Dictionary<string, BillDef>();
         public readonly List<BillDef> billList = new List<BillDef>();
         public readonly List<DeedDef> deedList = new List<DeedDef>();
+        /// <summary>Work found on the net, the anonymous market and intrusions for hire (computer.json).</summary>
+        public readonly List<GigDef> gigs = new List<GigDef>();
+        public readonly List<MarketDef> market = new List<MarketDef>();
+        public readonly List<ContractDef> contracts = new List<ContractDef>();
         /// <summary>What the car shops of each neighbourhood sell (vehicles.json).</summary>
         public readonly Dictionary<string, List<string>> dealerTiers = new Dictionary<string, List<string>>();
         /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
@@ -188,6 +192,26 @@ namespace OpwnWorld.Sim
             }
             foreach (var sp in db.sportList)
                 if (!perSport.TryGetValue(sp.id, out int n) || n < 4 || n % 2 != 0) throw new FormatException("sports.json: sport '" + sp.id + "' needs an even number of teams, four at least");
+            var computer = Json.Deserialize<ComputerFile>(loader("computer"));
+            foreach (var g in computer.gigs)
+            {
+                if (string.IsNullOrEmpty(g.id) || db.gigs.Exists(x => x.id == g.id)) throw new FormatException("computer.json: gig '" + g.id + "' is missing an id or defined twice");
+                if (!db.skillNames.ContainsKey(g.skill ?? "") || g.pay <= 0 || g.minutes <= 0) throw new FormatException("computer.json: gig '" + g.id + "' needs a known skill, a pay and a duration");
+                db.gigs.Add(g);
+            }
+            foreach (var m in computer.market)
+            {
+                if (string.IsNullOrEmpty(m.id) || db.market.Exists(x => x.id == m.id)) throw new FormatException("computer.json: market item '" + m.id + "' is missing an id or defined twice");
+                if (m.kind != "item" && m.kind != "goods" && m.kind != "anon") throw new FormatException("computer.json: market item '" + m.id + "' has unknown kind '" + m.kind + "'");
+                if (m.kind == "item" && !db.items.ContainsKey(m.item ?? "")) throw new FormatException("computer.json: market item '" + m.id + "' delivers unknown item '" + m.item + "'");
+                db.market.Add(m);
+            }
+            foreach (var c in computer.contracts)
+            {
+                if (string.IsNullOrEmpty(c.id) || db.contracts.Exists(x => x.id == c.id)) throw new FormatException("computer.json: contract '" + c.id + "' is missing an id or defined twice");
+                if (c.severity < 1 || c.severity > 4 || c.pay <= 0) throw new FormatException("computer.json: contract '" + c.id + "' needs a severity from 1 to 4 and a pay");
+                db.contracts.Add(c);
+            }
             var politics = Json.Deserialize<PoliticsFile>(loader("politics"));
             foreach (var x in politics.parties)
             {

@@ -48,6 +48,7 @@ namespace OpwnWorld.Sim
         public readonly BankSystem bank;
         public readonly YouthSystem youth;
         public readonly SportsSystem sports;
+        public readonly ComputerSystem computer;
         public readonly PoliticsSystem politics;
         public readonly OpportunitySystem opportunities;
         public readonly KinSystem kin;
@@ -109,6 +110,8 @@ namespace OpwnWorld.Sim
             work = new WorkLifeSystem(this);
             youth = new YouthSystem(this);
             interactions.Register(youth);
+            computer = new ComputerSystem(this);
+            interactions.Register(computer);
             sports = new SportsSystem(this);
             interactions.Register(sports);
             politics = new PoliticsSystem(this);

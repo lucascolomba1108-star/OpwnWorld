@@ -1,0 +1,207 @@
+{
+ "gigs": [
+  {
+   "id": "g_site",
+   "title": "Montar o site de uma padaria",
+   "skill": "programacao",
+   "minSkill": 15,
+   "minutes": 180,
+   "pay": 95,
+   "minRating": 0
+  },
+  {
+   "id": "g_planilha",
+   "title": "Automatizar a planilha de uma loja",
+   "skill": "programacao",
+   "minSkill": 10,
+   "minutes": 120,
+   "pay": 60,
+   "minRating": 0
+  },
+  {
+   "id": "g_app",
+   "title": "Corrigir os erros de um aplicativo",
+   "skill": "programacao",
+   "minSkill": 40,
+   "minutes": 240,
+   "pay": 190,
+   "minRating": 45
+  },
+  {
+   "id": "g_sistema",
+   "title": "Integrar o sistema de uma rede de lojas",
+   "skill": "programacao",
+   "minSkill": 65,
+   "minutes": 300,
+   "pay": 330,
+   "minRating": 65
+  },
+  {
+   "id": "g_logo",
+   "title": "Desenhar o logotipo de um café",
+   "skill": "design",
+   "minSkill": 15,
+   "minutes": 150,
+   "pay": 80,
+   "minRating": 0
+  },
+  {
+   "id": "g_cartaz",
+   "title": "Criar os cartazes de um festival",
+   "skill": "design",
+   "minSkill": 40,
+   "minutes": 210,
+   "pay": 160,
+   "minRating": 45
+  },
+  {
+   "id": "g_texto",
+   "title": "Revisar o texto de um cardápio",
+   "skill": "redacao",
+   "minSkill": 10,
+   "minutes": 90,
+   "pay": 45,
+   "minRating": 0
+  },
+  {
+   "id": "g_artigo",
+   "title": "Escrever artigos para um jornal de bairro",
+   "skill": "redacao",
+   "minSkill": 35,
+   "minutes": 180,
+   "pay": 120,
+   "minRating": 40
+  },
+  {
+   "id": "g_redes",
+   "title": "Cuidar das redes sociais de uma loja por uma semana",
+   "skill": "midia",
+   "minSkill": 20,
+   "minutes": 150,
+   "pay": 85,
+   "minRating": 0
+  },
+  {
+   "id": "g_campanha",
+   "title": "Planejar a campanha online de uma marca",
+   "skill": "midia",
+   "minSkill": 50,
+   "minutes": 240,
+   "pay": 210,
+   "minRating": 55
+  },
+  {
+   "id": "g_suporte",
+   "title": "Atender chamados de suporte de uma empresa",
+   "skill": "suporte",
+   "minSkill": 10,
+   "minutes": 180,
+   "pay": 70,
+   "minRating": 0
+  },
+  {
+   "id": "g_aula",
+   "title": "Dar aula particular por vídeo",
+   "skill": "ensino",
+   "minSkill": 20,
+   "minutes": 120,
+   "pay": 75,
+   "minRating": 0
+  },
+  {
+   "id": "g_balanco",
+   "title": "Fechar o balanço de um pequeno negócio",
+   "skill": "financas",
+   "minSkill": 35,
+   "minutes": 180,
+   "pay": 140,
+   "minRating": 40
+  },
+  {
+   "id": "g_dados",
+   "title": "Organizar os dados de uma pesquisa",
+   "skill": "organizacao",
+   "minSkill": 15,
+   "minutes": 150,
+   "pay": 65,
+   "minRating": 0
+  }
+ ],
+ "market": [
+  {
+   "id": "rede",
+   "name": "Rede anônima por 28 dias",
+   "desc": "Compras e invasões deixam menos rastro",
+   "kind": "anon",
+   "price": 40,
+   "days": 0
+  },
+  {
+   "id": "kit",
+   "name": "Kit de arrombamento",
+   "desc": "Fechaduras e travas cedem mais fácil",
+   "kind": "item",
+   "item": "kit_arrombamento",
+   "price": 220,
+   "days": 2,
+   "severity": 2
+  },
+  {
+   "id": "arma",
+   "name": "Pistola",
+   "desc": "Sem registro. Ser pego com ela é grave",
+   "kind": "item",
+   "item": "arma",
+   "price": 900,
+   "days": 3,
+   "severity": 3
+  },
+  {
+   "id": "lote",
+   "name": "Lote de mercadoria sem nota",
+   "desc": "Para revender a quem não pergunta a origem",
+   "kind": "goods",
+   "price": 600,
+   "value": 1.8,
+   "days": 3,
+   "severity": 2
+  }
+ ],
+ "contracts": [
+  {
+   "id": "c_site",
+   "title": "Tirar do ar o site de um concorrente",
+   "severity": 2,
+   "pay": 320,
+   "minSkill": 15
+  },
+  {
+   "id": "c_nota",
+   "title": "Alterar notas num sistema de escola",
+   "severity": 2,
+   "pay": 260,
+   "minSkill": 10
+  },
+  {
+   "id": "c_email",
+   "title": "Ler a correspondência de um diretor",
+   "severity": 3,
+   "pay": 620,
+   "minSkill": 35
+  },
+  {
+   "id": "c_multas",
+   "title": "Apagar multas de um cadastro público",
+   "severity": 3,
+   "pay": 700,
+   "minSkill": 40
+  },
+  {
+   "id": "c_cofre",
+   "title": "Abrir o cofre digital de uma seguradora",
+   "severity": 4,
+   "pay": 1500,
+   "minSkill": 60
+  }
+ ]
+}

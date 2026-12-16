@@ -47,6 +47,8 @@ namespace OpwnWorld.Sim
         public string dialogueNpcId = "";
         /// <summary>Runs at once, without the "doing it" moment and without time passing (opening a mode, not an activity).</summary>
         public bool instant;
+        /// <summary>Opens a screen of its own (a computer, a counter with a catalogue) instead of running an action.</summary>
+        public Func<UiPage> page;
 
         public static InteractionOption Disabled(string label, string reason) => new InteractionOption { label = label, detail = reason, enabled = false };
     }

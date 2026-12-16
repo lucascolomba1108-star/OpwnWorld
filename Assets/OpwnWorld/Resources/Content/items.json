@@ -315,6 +315,22 @@
    "price": 15,
    "category": "presentes",
    "gift": "sossego"
+  },
+  {
+   "id": "arma",
+   "name": "Pistola",
+   "desc": "Sem registro. Não se compra em loja.",
+   "price": 900,
+   "category": "",
+   "minAge": 18
+  },
+  {
+   "id": "kit_arrombamento",
+   "name": "Kit de arrombamento",
+   "desc": "Ferramentas para fechaduras e travas. Não se compra em loja.",
+   "price": 220,
+   "category": "",
+   "minAge": 18
   }
  ]
 }

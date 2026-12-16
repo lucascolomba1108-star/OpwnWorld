@@ -1,1 +1,5931 @@
-{"events": []}
+{
+ "events": [
+  {
+   "id": "a_dica_investimento",
+   "title": "Dica de investimento",
+   "text": "{npc} jura ter ouvido de alguém de dentro que uma empresa pequena está prestes a disparar. \"Entre agora com {money:300} e dobre o dinheiro\", diz.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 0.9,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Investir {money:300}",
+     "result": "Você transferiu o dinheiro e ficou de olho nas notícias.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "flag",
+       "key": "a_investidor",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_dica_balanco",
+       "value": 56
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 3,
+       "text": "Seguiu minha dica de investimento"
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Na primeira semana o papel subiu um pouco e você dormiu melhor.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.financas"
+      },
+      {
+       "weight": 1,
+       "result": "O papel oscilou feio logo na estreia e o seu estômago acompanhou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pesquisar antes de decidir",
+     "result": "Você passou noites lendo balanços e comparando números.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os números eram frágeis e você escapou de uma roubada. {npc} ficou sem graça.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Os dados eram confusos e você perdeu o fim de semana sem concluir nada.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar educadamente",
+     "result": "Você agradeceu a lembrança e disse que prefere não arriscar assim.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -1,
+       "text": "Não quis entrar na minha dica"
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_dica_balanco",
+   "title": "O balanço do investimento",
+   "text": "O dinheiro que você aplicou por dica de um amigo chegou a um momento decisivo: o papel está num ponto alto, mas instável.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_investidor",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Vender tudo agora",
+     "result": "Você mandou a ordem de venda.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_investidor",
+       "value": -1
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você vendeu perto do pico e voltou para casa com um lucro bem-vindo.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 550
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.financas"
+      },
+      {
+       "weight": 1,
+       "result": "Vendeu numa queda e recuperou só uma parte do que pôs.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 150
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Esperar mais um pouco",
+     "result": "Você decidiu aguentar a oscilação.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_investidor",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Esperar valeu a pena: o papel disparou e o saldo mais que dobrou.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 850
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.financas"
+      },
+      {
+       "weight": 1,
+       "result": "O papel despencou e quase tudo se perdeu.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 40
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Vender metade e guardar o resto",
+     "result": "Você dividiu o risco ao meio.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_investidor",
+       "value": -1
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": 330
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_compra_credito",
+   "title": "Compra a crédito",
+   "text": "Na vitrine está o aparelho que você deseja há meses. A loja oferece parcelar em muitas vezes, sem entrada: \"cabe no bolso\".",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Comprar a crédito",
+     "result": "Saiu da loja com a sacola na mão e a primeira parcela no cartão.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "flag",
+       "key": "a_endividado",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_parcelas",
+       "value": 28
+      }
+     ]
+    },
+    {
+     "label": "Comprar à vista",
+     "result": "Você pagou tudo de uma vez e ainda negociou um desconto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Escolher um modelo mais simples",
+     "result": "Você levou a versão básica e ficou satisfeito.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Juntar o dinheiro e esperar",
+     "result": "Você anotou o preço e foi para casa fazer as contas.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_parcelas",
+   "title": "As parcelas apertam",
+   "text": "As parcelas do aparelho que você comprou a crédito começam a pesar no orçamento do mês.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_endividado",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Quitar o saldo de uma vez",
+     "result": "Você liquidou a dívida e respirou.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -250
+      },
+      {
+       "type": "flag",
+       "key": "a_endividado",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 250
+      }
+     ]
+    },
+    {
+     "label": "Pagar só o mínimo",
+     "result": "Você manteve só o mínimo e torceu para o aperto passar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -40
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Um acordo na loja derrubou os juros e o aperto passou.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_endividado",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.financas"
+      },
+      {
+       "weight": 1,
+       "result": "Os juros engordaram a dívida e o mês seguinte ficou pior.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -80
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.financas",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Renegociar com a loja",
+     "result": "Você pediu para falar com o gerente.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O gerente aceitou refazer as parcelas com desconto.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -150
+        },
+        {
+         "type": "flag",
+         "key": "a_endividado",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -4
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "A loja só aceitou um pequeno ajuste e a dívida continua.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -60
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_fiador_pedido",
+   "title": "Pedido de fiador",
+   "text": "{npc} precisa de um fiador para alugar um lugar e pensou em você. \"É só uma assinatura\", diz, com um sorriso nervoso.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Assinar como fiador",
+     "result": "Você assinou, com o coração apertado e a esperança de que ficasse tudo bem.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_fiador",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_fiador_cobranca",
+       "value": 84
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "npcMood",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 6,
+       "text": "Foi meu fiador quando eu mais precisei"
+      }
+     ]
+    },
+    {
+     "label": "Emprestar {money:150} em vez disso",
+     "result": "Você ajudou com dinheiro, sem assinar nada.",
+     "effects": [
+      {
+       "type": "npcMoney",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 4,
+       "text": "Me emprestou dinheiro sem exigir nada"
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Recusar com jeito",
+     "result": "Você explicou que não costuma assinar por ninguém.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -3,
+       "text": "Não quis ser meu fiador"
+      }
+     ]
+    }
+   ],
+   "npcRole": "needy"
+  },
+  {
+   "id": "a_fiador_cobranca",
+   "title": "A dívida chegou ao seu nome",
+   "text": "O proprietário ligou: {npc} deixou de pagar e o contrato está no seu nome, com juros e multa.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_fiador",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pagar a dívida de uma vez",
+     "result": "Você pagou para não ver o nome sujo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "flag",
+       "key": "a_fiador",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Negociar um parcelamento",
+     "result": "Você sentou com o proprietário para achar um meio-termo.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_fiador",
+       "value": -1
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O proprietário aceitou parcelar com desconto.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -150
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Ele só aceitou com juros pesados.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -450
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar {npc} e cobrar",
+     "result": "Você foi atrás de {npc} para resolver de frente.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_fiador",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} ficou envergonhado e acertou a conta.",
+       "effects": [
+        {
+         "type": "npcMoney",
+         "key": "",
+         "value": 300
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} sumiu e você ficou com o prejuízo.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar o nome ir para a lista de maus pagadores",
+     "result": "Você decidiu não pagar o que não era seu.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_fiador",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -5
+      }
+     ]
+    }
+   ],
+   "npcRole": "needy"
+  },
+  {
+   "id": "a_golpe_telefone",
+   "title": "Ligação suspeita",
+   "text": "Uma voz solícita diz ser do seu banco: há uma compra suspeita e é preciso \"confirmar\" os dados e transferir {money:300} para uma conta segura.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Passar os dados",
+     "result": "Você acreditou na pressa da voz e foi respondendo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Na hora de transferir algo soou estranho e você desligou a tempo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "O dinheiro sumiu da conta e a voz nunca mais atendeu.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "flag",
+         "key": "a_golpe_sofrido",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Desligar e ligar para o número oficial",
+     "result": "Você nunca confia em quem liga pedindo dados.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Reconhecer o golpe de longe",
+     "result": "Depois do que já passou, você reconhece o roteiro na hora.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "flag",
+       "key": "a_golpe_sofrido",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_golpe_sofrido",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Fingir que acredita para enrolar o golpista",
+     "result": "Você entrou no jogo para ver até onde ia.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você enrolou o golpista por vinte minutos e riu muito depois.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A conversa escapou do controle e ele conseguiu arrancar uma transferência.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "flag",
+         "key": "a_golpe_sofrido",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_heranca_parente",
+   "title": "Herança inesperada",
+   "text": "Um advogado escreveu: um parente distante, que você mal conheceu, deixou uma herança em seu nome.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    }
+   ],
+   "weight": 0.6,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Aceitar a herança",
+     "result": "Você reuniu a papelada e esperou o processo andar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O processo andou sem custos e a herança veio inteira.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 2500
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "A herança veio dentro do que se esperava.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 1500
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "result": "Taxas e advogados comeram boa parte do valor.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 800
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dividir com os outros parentes",
+     "result": "Você chamou os primos para dividir.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 500
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Doar uma parte a uma causa",
+     "result": "Você usou parte do dinheiro para ajudar quem precisava.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 300
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "a_noite_jogo",
+   "title": "Noite de cartas",
+   "text": "Amigos chamam para uma noite de cartas valendo dinheiro. \"É só para se divertir\", dizem.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Jogar com limite de {money:50}",
+     "result": "Você pôs o limite no bolso e sentou à mesa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 50
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A noite foi boa e você saiu com um lucro pequeno.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 120
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Você perdeu o limite combinado, mas parou na hora.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -50
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Jogar sem limite",
+     "result": "A empolgação falou mais alto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A sorte esteve do seu lado e você saiu rico por uma noite.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 400
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você perdeu muito mais do que devia e saiu envergonhado.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "flag",
+         "key": "a_jogador",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Voltar para a mesa para recuperar o que perdeu",
+     "result": "A ideia de recuperar o prejuízo não saía da cabeça.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_jogador",
+       "value": 1
+      },
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Por pura sorte você recuperou parte do que perdeu.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 250
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você perdeu ainda mais e voltou para casa sem dormir.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -400
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Só olhar e tomar um refrigerante",
+     "result": "Você aproveitou a companhia sem arriscar nada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Voltar para casa cedo",
+     "result": "Você agradeceu o convite e foi dormir.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_seguro_escolha",
+   "title": "Seguro para a casa",
+   "text": "Um corretor oferece um seguro residencial que cobre vazamentos, roubos e incêndios. \"Sai mais barato que o prejuízo\", garante.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Contratar o plano completo",
+     "result": "Você assinou a apólice e guardou uma cópia.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "flag",
+       "key": "a_segurado",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Comparar propostas",
+     "result": "Você pediu três cotações e comparou item por item.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você achou um plano bom e barato.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -90
+        },
+        {
+         "type": "flag",
+         "key": "a_segurado",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "As propostas eram confusas e o plano ficou mais caro do que o esperado.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -150
+        },
+        {
+         "type": "flag",
+         "key": "a_segurado",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dispensar o seguro",
+     "result": "Você preferiu arriscar e não gastar agora.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_aluguel_sobe",
+   "title": "Aluguel mais alto",
+   "text": "O proprietário avisou que o aluguel vai subir {money:30} por semana a partir do mês que vem.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Aceitar o reajuste",
+     "result": "Você aceitou porque não tem tempo de procurar outro lugar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Negociar com o proprietário",
+     "result": "Você pediu uma conversa para chegar a um valor melhor.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele aceitou um reajuste menor e você ainda ganhou um prazo.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Ele não cedeu e ainda se mostrou aborrecido.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -30
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar outro lugar",
+     "result": "Você passou semanas vendo imóveis e acabou mudando.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_vizinho_barulho",
+   "title": "Barulho de madrugada",
+   "text": "O som da casa de {npc} vai até de madrugada, de novo. Você mal dormiu a semana toda.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Bater à porta e conversar",
+     "result": "Você respirou fundo e foi falar com {npc}.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} pediu desculpas e vocês combinaram horários.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} se irritou e a conversa acabou em discussão.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -6
+        },
+        {
+         "type": "flag",
+         "key": "a_vizinho_inimigo",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Reclamar com o administrador",
+     "result": "Você fez uma queixa formal.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "flag",
+       "key": "a_vizinho_inimigo",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Deixar um bilhete gentil",
+     "result": "Você escreveu um bilhete educado e o deixou na porta dele.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Usar protetor de ouvido e aguentar",
+     "result": "Você se acostumou a dormir com protetor.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "a_vazamento",
+   "title": "Vazamento no teto",
+   "text": "Uma mancha escura cresceu no teto e a água pinga no meio da noite. Há um vazamento.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Chamar o encanador",
+     "result": "Em poucas horas o cano foi trocado.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ]
+    },
+    {
+     "label": "Acionar o seguro",
+     "result": "Você ligou para a seguradora e mandou as fotos.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_segurado",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_segurado",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Consertar por conta própria",
+     "result": "Você foi atrás de ferramentas e vídeos de instrução.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Deu certo: o cano foi consertado e você ficou orgulhoso.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -40
+        },
+        {
+         "type": "skill",
+         "key": "construcao",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.construcao"
+      },
+      {
+       "weight": 1,
+       "result": "A gambiarra estourou o cano e o prejuízo dobrou.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.construcao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_arrombamento",
+   "title": "Casa arrombada",
+   "text": "Ao voltar de uma viagem curta, você encontrou a porta forçada e a casa revirada.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 0.7,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Fazer o registro na delegacia",
+     "result": "Você registrou a ocorrência e fez a lista do que sumiu.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -250
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Acionar o seguro",
+     "result": "Você abriu o sinistro e mandou o registro.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_segurado",
+       "value": -1
+      },
+      {
+       "type": "money",
+       "key": "",
+       "value": -50
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_segurado",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Contar com o vizinho que você ajudou",
+     "result": "O vizinho tinha anotado a placa de um carro e a polícia recuperou parte das coisas.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_ajudou_vizinho",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Perguntar ao vizinho se viu algo",
+     "result": "O vizinho com quem você brigou virou o rosto e disse que não viu nada.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -250
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_vizinho_inimigo",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Instalar fechaduras novas",
+     "result": "Você trocou todas as fechaduras no mesmo dia.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -370
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 370
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_amigo_cigarro",
+   "title": "Um cigarro na saída",
+   "text": "Na saída do bar, {npc} oferece um cigarro. \"Um só, para relaxar.\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 45
+    },
+    {
+     "type": "flag",
+     "key": "a_fumante",
+     "value": 0
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Aceitar e fumar",
+     "result": "A primeira tragada queimou, mas a segunda relaxou.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_fumante",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Fumar só essa noite",
+     "result": "Você aceitou, jurando que seria a única vez.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "De fato foi só uma vez e você nem pensou mais no assunto.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Um virou dois e logo estava comprando o próprio maço.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_fumante",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você agradeceu e ficou só com a companhia.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_tosse_check",
+   "title": "A tosse que não passa",
+   "text": "Uma tosse que não passa levou você ao médico. \"Os pulmões já mostram o desgaste do cigarro\", ele explica. \"Ainda dá para reverter.\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 28
+    },
+    {
+     "type": "flag",
+     "key": "a_fumante",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "a_fumante",
+     "value": 280
+    }
+   ],
+   "weight": 1.4,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Parar de fumar de vez",
+     "result": "Você jogou o maço fora na saída do consultório.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A vontade veio forte, mas você aguentou. Os pulmões agradeceram.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_fumante",
+         "value": -1
+        },
+        {
+         "type": "flag",
+         "key": "a_ex_fumante",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você tentou, mas dois dias depois estava de volta ao cigarro.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fazer o tratamento com acompanhamento",
+     "result": "Você entrou num programa para largar o cigarro.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "flag",
+       "key": "a_fumante",
+       "value": -1
+      },
+      {
+       "type": "flag",
+       "key": "a_ex_fumante",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ]
+    },
+    {
+     "label": "Ignorar o alerta",
+     "result": "Você saiu dali decidido a esquecer o assunto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "a_bebida_demais",
+   "title": "As noites que viraram rotina",
+   "text": "Depois de uma semana difícil, você percebe que as noites de bebida viraram rotina e a manhã seguinte pesa cada vez mais.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 21
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Seguir como está",
+     "result": "Você decidiu que merecia o descanso.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_bebedor",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Beber só no fim de semana",
+     "result": "Você estabeleceu uma regra e prometeu cumprir.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A regra funcionou e a cabeça ficou mais leve.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "A regra durou menos de um mês.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_bebedor",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar um grupo de apoio",
+     "result": "Você foi à primeira reunião com as mãos suadas.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_bebedor",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_check_up",
+   "title": "Check-up de rotina",
+   "text": "Você finalmente marcou os exames de rotina que vinha adiando.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 30
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Fazer o check-up completo",
+     "result": "Você passou a manhã entre salas de espera e agulhas.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Tudo em ordem. O médico até elogiou seus hábitos.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": 2
+        }
+       ],
+       "weightKey": "need.health"
+      },
+      {
+       "weight": 1,
+       "result": "Colesterol alto e pressão no limite: o médico quer rever os exames.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -4
+        },
+        {
+         "type": "later",
+         "key": "a_exame_retorno",
+         "value": 14
+        }
+       ],
+       "weightKey": "need.health",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Contar ao médico sobre a bebida",
+     "result": "Você falou a verdade sobre os hábitos.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_bebedor",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_bebedor",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Adiar de novo",
+     "result": "Você achou que não era hora.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_exame_retorno",
+   "title": "Retorno do exame",
+   "text": "O médico diz que tratar agora é simples, mas exige disciplina.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Seguir o tratamento à risca",
+     "result": "Você tomou os remédios e marcou os retornos.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 80
+      }
+     ]
+    },
+    {
+     "label": "Mudar a alimentação por conta própria",
+     "result": "Você cortou os excessos e passou a caminhar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A dieta e as caminhadas funcionaram melhor do que o esperado.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você desistiu na segunda semana.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar para lá",
+     "result": "Você preferiu não pensar no assunto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_lesao_esporte",
+   "title": "Joelho estalou",
+   "text": "Numa pelada de fim de semana, você sentiu algo estalar no joelho.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 55
+    },
+    {
+     "type": "attrAbove",
+     "key": "fitness",
+     "value": 25
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Fazer fisioterapia",
+     "result": "Você marcou as sessões e fez todos os exercícios.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Repousar uns dias",
+     "result": "Você ficou de molho com a perna para cima.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": -0.2
+      }
+     ]
+    },
+    {
+     "label": "Voltar a jogar no mesmo dia",
+     "result": "Você disse que não era nada e voltou para a quadra.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Passou. Você jogou até o fim e saiu orgulhoso.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 1,
+       "result": "O joelho cedeu de vez e você saiu carregado.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -12
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": -0.6
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_burnout",
+   "title": "Esgotamento no trabalho",
+   "text": "Você acorda sem vontade de nada. O trabalho virou um peso e até o que antes dava prazer perdeu a graça.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "hasJob",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "needAbove",
+     "key": "stress",
+     "value": 55
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Seguir em frente como se nada fosse",
+     "result": "Você respirou fundo e foi trabalhar.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_burnout",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Tirar uns dias de folga",
+     "result": "Você pediu uns dias e desligou o telefone.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 15
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Conversar com o chefe",
+     "result": "Você pediu uma conversa franca sobre a carga de trabalho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O chefe entendeu, redistribuiu tarefas e você respirou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -8
+        },
+        {
+         "type": "perf",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "O chefe ouviu, mas nada mudou. Você ficou ainda mais exausto.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_burnout",
+         "value": 1
+        },
+        {
+         "type": "perf",
+         "key": "",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_comecar_exercicio",
+   "title": "Hora de se mexer",
+   "text": "Você se olhou no espelho e decidiu: chega de sedentarismo.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 70
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Entrar numa academia",
+     "result": "Você se matriculou e comprou um tênis novo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você criou o hábito e passou a ir quase todos os dias.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_atleta",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Foi duas semanas e a matrícula virou lembrança.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.2
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Correr no parque",
+     "result": "Você calçou o tênis velho e saiu ao amanhecer.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A corrida virou rotina e a cabeça agradeceu.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_atleta",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.8
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você sentiu dor e voltou para o sofá.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.1
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Caminhar um pouco todo dia",
+     "result": "Você começou com uma caminhada leve depois do trabalho.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.fitness",
+   "weightInvert": true
+  },
+  {
+   "id": "a_terapia",
+   "title": "Falar com alguém",
+   "text": "Faz meses que a cabeça não para. Uma colega comentou que a terapia mudou a vida dela.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "needAbove",
+     "key": "stress",
+     "value": 40
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Marcar a primeira sessão",
+     "result": "Você anotou o horário no calendário.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "flag",
+       "key": "a_terapia",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_terapia_balanco",
+       "value": 84
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Conversar com um amigo",
+     "result": "Você chamou um amigo para um café e falou do que andava sentindo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não precisa",
+     "result": "Você disse a si mesmo que isso passa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "weightKey": "need.stress"
+  },
+  {
+   "id": "a_terapia_balanco",
+   "title": "Três meses de conversa",
+   "text": "Três meses de sessões depois, você percebe o que mudou na forma de lidar com as coisas.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_terapia",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Continuar o acompanhamento",
+     "result": "Você achou que ainda havia muito a conversar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "flag",
+       "key": "a_terapia",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Encerrar com alta",
+     "result": "Você e o terapeuta combinaram uma despedida tranquila.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "flag",
+       "key": "a_terapia",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_queda",
+   "title": "Escorregão",
+   "text": "Num degrau molhado, você escorregou e caiu. Nada quebrou, mas o susto ficou.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 60
+    }
+   ],
+   "weight": 0.9,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Ir ao hospital fazer exames",
+     "result": "Você passou a tarde na sala de espera, mas saiu tranquilo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Dar um tempo de repouso",
+     "result": "Você ficou uns dias de molho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "label": "Fingir que não foi nada",
+     "result": "Você levantou rindo e foi cuidar da vida.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Não foi nada mesmo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 1
+        }
+       ],
+       "weightKey": "need.health"
+      },
+      {
+       "weight": 1,
+       "result": "Era uma fratura que você só descobriu dias depois.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -15
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "need.health",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_festa_aposentadoria",
+   "title": "Uma nova fase",
+   "text": "Amigos e vizinhos prepararam uma festa para marcar a nova fase da vida, com bolo, discursos e fotos antigas.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 62
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Fazer um discurso",
+     "result": "Você subiu na cadeira e pediu a palavra.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O discurso emocionou todo mundo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 12
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.8
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A voz falhou e você mal terminou, mas todos aplaudiram.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Curtir sem discursos",
+     "result": "Você ficou conversando de mesa em mesa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Organizar um passeio com os amigos",
+     "result": "Você convidou todos para uma viagem curta.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "a_reencontro_turma",
+   "title": "Reencontro da turma",
+   "text": "Um grupo de ex-colegas marcou um reencontro depois de décadas. Alguém criou uma lista de presença.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 45
+    }
+   ],
+   "weight": 1.1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Ir ao reencontro",
+     "result": "Você se arrumou e foi, meio nervoso.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Horas de risadas e histórias de juventude. Você saiu leve.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 10
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Entre comparações de vidas, você saiu com um gosto estranho.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ajudar a organizar o encontro",
+     "result": "Você assumiu a lista e o espaço.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Mandar um abraço e não ir",
+     "result": "Você preferiu manter as lembranças como estavam.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "a_eleicao_apoio",
+   "title": "Candidato pede apoio",
+   "text": "Um candidato a vereador procurou você: \"Gente como você tem voz no bairro. Posso contar com seu apoio?\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 0.8,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Apoiar publicamente",
+     "result": "Você deixou sua foto na campanha.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_candidato_favor",
+       "value": 140
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Trabalhar na campanha como voluntário",
+     "result": "Você passou semanas distribuindo panfletos.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": 1
+      },
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_candidato_favor",
+       "value": 140
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Usar a fama de voluntário para organizar o bairro",
+     "result": "Você reuniu os vizinhos que já te conheciam das ações voluntárias.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_candidato_favor",
+       "value": 140
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1.2
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Recusar: o voto é secreto",
+     "result": "Você explicou que prefere não declarar apoio.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_candidato_favor",
+   "title": "O candidato venceu",
+   "text": "O candidato que você apoiou venceu a eleição e lembrou de você.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_apoiou_candidato",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pedir uma melhoria para a rua",
+     "result": "Você citou o buraco que incomoda todo mundo.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Pedir uma indicação de emprego",
+     "result": "Você contou que anda de olho em oportunidades.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": -1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O gabinete encontrou uma colocação temporária bem paga.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 500
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "A indicação não deu em nada e você ficou sem jeito.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.3
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Não pedir nada",
+     "result": "Você disse que apoiou por convicção.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_apoiou_candidato",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_praia_tempestade",
+   "title": "Ressaca na orla",
+   "text": "Uma tempestade forte alagou a orla e o mar invadiu casas de pescadores. Os moradores pedem ajuda.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "praia",
+     "value": 1
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Ajudar nos mutirões",
+     "result": "Você arregaçou as mangas e passou o dia carregando móveis.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1.2
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os vizinhos agradeceram e novas amizades surgiram.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "need.energy"
+      },
+      {
+       "weight": 1,
+       "result": "Você se machucou levantando peso.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -8
+        }
+       ],
+       "weightKey": "need.energy",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Doar suprimentos",
+     "result": "Você comprou comida e cobertores e deixou na associação.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa em segurança",
+     "result": "Você ficou longe do mar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_praia_pesca",
+   "title": "Pesca ao amanhecer",
+   "text": "Um pescador amigo convida você a sair de barco antes do nascer do sol.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "praia",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Ir pescar",
+     "result": "Você subiu no barco ainda de madrugada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A pesca rendeu e você vendeu parte do peixe na feira.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 80
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 1,
+       "result": "O mar estava agitado e você passou o tempo todo enjoado.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Aprender a consertar redes",
+     "result": "Você ficou na praia, aprendendo com ele.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "construcao",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Recusar e dormir mais",
+     "result": "Você preferiu aproveitar a manhã na cama.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_neve_nevasca",
+   "title": "Nevasca",
+   "text": "Uma nevasca isolou parte da cidade. Idosos ficaram sem aquecimento e alguns vizinhos pedem ajuda.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "neve",
+     "value": 1
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Levar cobertores e comida",
+     "result": "Você encheu as mochilas e saiu na neve.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você alcançou todas as casas e foi recebido com chá quente.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 1
+        },
+        {
+         "type": "personality",
+         "key": "kindness",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "need.health"
+      },
+      {
+       "weight": 1,
+       "result": "O frio entrou nos ossos e você passou dias de cama.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -8
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.6
+        }
+       ],
+       "weightKey": "need.health",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar aquecendo a própria casa",
+     "result": "Você usou o aquecedor o máximo possível.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "label": "Ligar para a prefeitura e vizinhos",
+     "result": "Você coordenou o socorro por telefone.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_neve_calcada",
+   "title": "Calçada coberta de neve",
+   "text": "A neve acumulou na calçada de {npc}, que é idoso e não consegue limpar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "neve",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Limpar a calçada dele",
+     "result": "Você pegou a pá e trabalhou até suar.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_ajudou_vizinho",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_vizinho_retribui",
+       "value": 84
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.3
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 6,
+       "text": "Limpou minha calçada na neve sem eu pedir"
+      }
+     ]
+    },
+    {
+     "label": "Chamar o serviço da cidade",
+     "result": "Você ligou e avisou o endereço.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Cada um cuida da sua",
+     "result": "Você manteve a pá na garagem.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "a_vizinho_retribui",
+   "title": "Sopa quente",
+   "text": "Quando você mais precisava, {npc} bateu à porta com uma panela de sopa quente e uma mão amiga.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_ajudou_vizinho",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Aceitar a ajuda com gratidão",
+     "result": "Vocês comeram juntos e conversaram até tarde.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_ajudou_vizinho",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "health",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não precisa",
+     "result": "Você agradeceu, mas recusou.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_ajudou_vizinho",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "a_neve_inverno",
+   "title": "Inverno comprido",
+   "text": "O inverno está longo e escuro. Você passa o dia dentro de casa e a energia vai se esgotando.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "neve",
+     "value": 1
+    },
+    {
+     "type": "needBelow",
+     "key": "happiness",
+     "value": 65
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Procurar um terapeuta",
+     "result": "Você buscou ajuda profissional para atravessar a estação.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "flag",
+       "key": "a_terapia",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_terapia_balanco",
+       "value": 84
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Criar uma rotina dentro de casa",
+     "result": "Você montou um horário de leituras e pequenos projetos.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Convidar amigos para um jantar",
+     "result": "Você encheu a casa de risadas e panelas fumegantes.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_campo_colheita",
+   "title": "Tempo de colheita",
+   "text": "É época da colheita e os vizinhos precisam de braços extras no campo.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "campo",
+     "value": 1
+    }
+   ],
+   "weight": 1.2,
+   "cooldownDays": 70,
+   "choices": [
+    {
+     "label": "Trabalhar pela diária",
+     "result": "Você passou o dia sob o sol, colhendo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 120
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -15
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.4
+      }
+     ]
+    },
+    {
+     "label": "Ajudar de graça",
+     "result": "Você foi ajudar sem cobrar nada.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Comprar parte da produção para revender",
+     "result": "Você fechou negócio com um produtor.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "skill",
+       "key": "vendas",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você revendeu tudo na feira com lucro.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 450
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.vendas"
+      },
+      {
+       "weight": 1,
+       "result": "Os preços caíram e você revendeu quase pelo que pagou.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 100
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.vendas",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_campo_seca",
+   "title": "Estiagem",
+   "text": "A estiagem secou o poço da vizinhança e a água está acabando.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "city",
+     "key": "campo",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Dividir a água do seu poço",
+     "result": "Você abriu o portão para os vizinhos.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -50
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Cavar um novo poço em mutirão",
+     "result": "Você organizou os vizinhos com enxadas e ferramentas.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_voluntario",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Comprar água de caminhão",
+     "result": "Você pagou o caminhão-pipa para sua casa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_amigo_reaparece",
+   "title": "Um velho amigo reaparece",
+   "text": "{npc}, um amigo de muitos anos atrás, apareceu do nada e quer te encontrar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 0.8,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Marcar um café",
+     "result": "Vocês riram como nos velhos tempos.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 5,
+       "text": "Voltou a me procurar como se o tempo não tivesse passado"
+      }
+     ]
+    },
+    {
+     "label": "Aproveitar para pedir uma indicação de serviço",
+     "result": "Você contou que está atrás de oportunidades.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_favor_devido",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "a_favor_cobrado",
+       "value": 84
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} indicou você a um cliente e o serviço rendeu.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 300
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} ficou sem jeito e não soube como ajudar.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Responder com educação, mas não marcar",
+     "result": "Você agradeceu e deixou a conversa esfriar.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_favor_cobrado",
+   "title": "Hora de retribuir",
+   "text": "{npc} lembrou da ajuda que deu a você e agora precisa de um favor: uma mão numa mudança no fim de semana.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "a_favor_devido",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Ajudar de bom grado",
+     "result": "Você passou o sábado carregando caixas.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_favor_devido",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 6,
+       "text": "Retribuiu o favor sem reclamar"
+      }
+     ]
+    },
+    {
+     "label": "Pagar alguém para ajudar no seu lugar",
+     "result": "Você contratou um ajudante.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "flag",
+       "key": "a_favor_devido",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Dar uma desculpa",
+     "result": "Você inventou um compromisso.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "a_favor_devido",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -10
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.6
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -6,
+       "text": "Fugiu quando precisei de volta"
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_amigo_muda_cidade",
+   "title": "Despedida",
+   "text": "{npc} avisou que vai se mudar para outra cidade por causa do emprego.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Fazer uma despedida",
+     "result": "Você reuniu os amigos para uma noite de brindes.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 80
+      }
+     ]
+    },
+    {
+     "label": "Prometer visitar",
+     "result": "Você garantiu que iria vê-lo em breve.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Vocês se falaram toda semana e a amizade seguiu firme.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "trait.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "A promessa ficou no ar e a conversa foi minguando.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "trait.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Seguir a vida",
+     "result": "Você disse que era uma boa oportunidade e voltou à rotina.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_amigo_inveja",
+   "title": "Promoção do amigo",
+   "text": "{npc} conseguiu uma promoção e todos só falam disso. Você sente uma pontada de inveja.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Parabenizar de coração",
+     "result": "Você abraçou {npc} e brindou à conquista.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A alegria foi sincera e você se sentiu bem.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ],
+       "weightKey": "trait.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "O sorriso saiu forçado e a noite pesou.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "trait.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir dicas de como chegou lá",
+     "result": "Você aproveitou para aprender.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Se afastar por uns tempos",
+     "result": "Você inventou compromissos para evitar.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_padrinho_casamento",
+   "title": "Convite para padrinho",
+   "text": "{npc} convidou você para ser padrinho no casamento.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 60
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Aceitar e ajudar a organizar",
+     "result": "Você se jogou nos preparativos.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Aceitar sem se envolver muito",
+     "result": "Você apareceu no dia e fez o que foi pedido.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -40
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Recusar por falta de tempo",
+     "result": "Você explicou que não daria conta.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "a_proposta_mudar",
+   "title": "Proposta em outra cidade",
+   "text": "Uma empresa de outra cidade fez uma proposta: salário melhor e novos ares, mas longe de tudo que você conhece.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 55
+    },
+    {
+     "type": "hasJob",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Aceitar e mudar",
+     "result": "Você fechou a mala e partiu.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 300
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Pedir para trabalhar de forma remota",
+     "result": "Você contrapôs com uma proposta de trabalho à distância.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A empresa topou e acrescentou um bônus de boas-vindas.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 400
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "A empresa recusou e deu o assunto por encerrado.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar e ficar",
+     "result": "Você agradeceu e ficou onde estava.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_estudar_adulto",
+   "title": "Voltar a estudar",
+   "text": "Um curso noturno abriu inscrições, e você sempre sonhou em voltar a estudar.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 60
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Se inscrever",
+     "result": "Você fez a matrícula e abriu o caderno novo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "flag",
+       "key": "a_estudante",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ]
+    },
+    {
+     "label": "Estudar sozinho com materiais gratuitos",
+     "result": "Você montou seu próprio plano de estudos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A disciplina venceu: você aprendeu bastante e criou o hábito.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "a_estudante",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.8
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "A rotina esfriou e os livros ficaram na mesa.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.2
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar para depois",
+     "result": "Você disse que ainda não era o momento.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a_talento_tardio",
+   "title": "Um talento escondido",
+   "text": "Numa oficina do bairro, você descobriu um talento que nunca soube ter: desenhar, cozinhar ou tocar um instrumento.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 30
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Investir tempo e dinheiro",
+     "result": "Você se inscreveu em aulas regulares.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "flag",
+       "key": "a_talento",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Fazer só por hobby",
+     "result": "Você passou a dedicar as noites livres.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Levar a sério e fazer um curso",
+     "result": "Você usou o gosto pelo estudo para se aprofundar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "flag",
+       "key": "a_talento",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 1.2
+      },
+      {
+       "type": "skill",
+       "key": "design",
+       "value": 1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_estudante",
+       "value": 1
+      },
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Achar bobagem",
+     "result": "Você achou que já passou da idade.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "a_crise_meia_idade",
+   "title": "E se fosse diferente?",
+   "text": "Num fim de semana você se pegou pensando: é isso? Os anos passaram e você quer mudar tudo.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 40
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 58
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Mudar de rumo de forma planejada",
+     "result": "Você fez uma lista de metas e prazos.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A mudança deu certo: você se sente com novo propósito.",
+       "effects": [
+        {
+         "type": "personality",
+         "key": "ambition",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "attr",
+         "key": "creativity",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O plano não aguentou a rotina e você gastou à toa.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Fazer uma viagem sozinho",
+     "result": "Você pegou a mochila e sumiu por uma semana.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -10
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ]
+    },
+    {
+     "label": "Fazer uma compra impulsiva",
+     "result": "Você saiu da loja com um objeto brilhante.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -500
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 500
+      }
+     ]
+    },
+    {
+     "label": "Investir no talento que descobriu",
+     "result": "Você enfim se dedicou ao que descobriu gostar.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "a_talento",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "once": true
+  }
+ ],
+ "marks": [
+  {
+   "id": "a_fumante",
+   "name": "Fumante",
+   "desc": "O cigarro cobra a conta aos poucos.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": -1.5
+    }
+   ]
+  },
+  {
+   "id": "a_ex_fumante",
+   "name": "Ex-fumante",
+   "desc": "Você largou o cigarro e o corpo agradece.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "a_bebedor",
+   "name": "Bebe demais",
+   "desc": "A bebida virou rotina e pesa no corpo.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "id": "a_fiador",
+   "name": "Fiador de alguém",
+   "desc": "Seu nome está num contrato que não é seu.",
+   "tone": "bad",
+   "fadeDays": 280,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_endividado",
+   "name": "Parcelas em aberto",
+   "desc": "Uma compra a crédito ainda aperta o orçamento.",
+   "tone": "bad",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "a_investidor",
+   "name": "Dinheiro aplicado",
+   "desc": "Você pôs dinheiro numa dica de investimento.",
+   "tone": "",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_golpe_sofrido",
+   "name": "Vítima de golpe",
+   "desc": "Você caiu num golpe e hoje desconfia de tudo.",
+   "tone": "bad",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_segurado",
+   "name": "Casa segurada",
+   "desc": "Seguro residencial em dia.",
+   "tone": "good",
+   "fadeDays": 140,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_jogador",
+   "name": "Mesa de jogo",
+   "desc": "Uma noite de jogo deixou marcas.",
+   "tone": "bad",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 1.5
+    }
+   ]
+  },
+  {
+   "id": "a_vizinho_inimigo",
+   "name": "Briga com vizinho",
+   "desc": "Um vizinho que não vai ajudar tão cedo.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_ajudou_vizinho",
+   "name": "Ajudou um vizinho",
+   "desc": "Boas ações têm retorno.",
+   "tone": "good",
+   "fadeDays": 112,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_voluntario",
+   "name": "Voluntário",
+   "desc": "Você se doou quando a comunidade precisou.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_terapia",
+   "name": "Em terapia",
+   "desc": "Conversar ajuda a atravessar os dias.",
+   "tone": "good",
+   "fadeDays": 28,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "id": "a_burnout",
+   "name": "Esgotamento",
+   "desc": "O corpo pede pausa.",
+   "tone": "bad",
+   "fadeDays": 14,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "energy",
+     "value": -3
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -2
+    }
+   ]
+  },
+  {
+   "id": "a_atleta",
+   "name": "Em forma",
+   "desc": "O exercício virou rotina.",
+   "tone": "good",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "a_estudante",
+   "name": "Voltou a estudar",
+   "desc": "Você retomou os estudos na vida adulta.",
+   "tone": "good",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_apoiou_candidato",
+   "name": "Apoiou um candidato",
+   "desc": "Seu apoio ainda pode render favores.",
+   "tone": "",
+   "fadeDays": 140,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_favor_devido",
+   "name": "Favor a retribuir",
+   "desc": "Você deve algo a um amigo.",
+   "tone": "",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "a_talento",
+   "name": "Talento descoberto",
+   "desc": "Você descobriu que levava jeito para algo.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  }
+ ]
+}

@@ -1,1 +1,3315 @@
-{"events": []}
+{
+ "events": [
+  {
+   "id": "f_ciume",
+   "title": "Mensagem no celular",
+   "text": "{npc} viu uma mensagem de um colega de trabalho no seu celular e o clima esfriou de repente.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasPartner",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Explicar com calma e mostrar tudo",
+     "result": "Você pôs o celular na mesa e contou a história inteira.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} entendeu e vocês riram do mal-entendido.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A explicação soou ensaiada e a desconfiança ficou.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar na defensiva",
+     "result": "Você disse que não devia satisfação.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "flag",
+       "key": "f_ciumento",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -4,
+       "text": "Reagiu mal quando perguntei"
+      }
+     ]
+    },
+    {
+     "label": "Propor um jantar para conversar",
+     "result": "Você chamou {npc} para um jantar tranquilo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 5,
+       "text": "Me levou para jantar para resolver as coisas"
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 80
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_aniversario_esquecido",
+   "title": "Data esquecida",
+   "text": "Hoje é uma data importante para vocês, e você só lembrou quando {npc} perguntou, devagar: \"não vai dizer nada?\"",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasPartner",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Assumir o erro e compensar com um jantar",
+     "result": "Você pediu desculpas e reservou uma mesa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -120
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 120
+      }
+     ]
+    },
+    {
+     "label": "Inventar uma desculpa",
+     "result": "Você disse que estava preparando uma surpresa.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} acreditou e riu da sua cara de susto.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} percebeu na hora e ficou magoado.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Escrever uma carta sincera",
+     "result": "Você passou a noite escrevendo o que sente.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.2
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.3
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 4,
+       "text": "Escreveu uma carta de coração depois de esquecer a data"
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_planejar_casamento",
+   "title": "Vamos nos casar?",
+   "text": "Você e {npc} decidiram: é hora de casar. Resta saber como.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "hasPartner",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "married",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Festa grande com toda a família",
+     "result": "Vocês reservaram o salão e mandaram centenas de convites.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -1500
+      },
+      {
+       "type": "flag",
+       "key": "f_casamento_grande",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_dia_casamento",
+       "value": 28
+      },
+      {
+       "type": "later",
+       "key": "f_dividas_casamento",
+       "value": 84
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 1500
+      }
+     ]
+    },
+    {
+     "label": "Cerimônia simples com poucos convidados",
+     "result": "Vocês chamaram só quem importa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "flag",
+       "key": "f_casamento_simples",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_dia_casamento",
+       "value": 28
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Casar só no registro civil",
+     "result": "Vocês foram ao registro civil de manhã e almoçaram juntos.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "flag",
+       "key": "f_casamento_simples",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_dia_casamento",
+       "value": 14
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 100
+      }
+     ]
+    },
+    {
+     "label": "Adiar para juntar dinheiro",
+     "result": "Vocês concordaram em esperar um pouco.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "once": true,
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_dia_casamento",
+   "title": "O grande dia",
+   "text": "O dia chegou. Todo mundo está nervoso, e {npc} sorri para você no fim do corredor.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Fazer um brinde emocionado",
+     "result": "Você levantou a taça para dizer o que sentia.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O brinde arrancou lágrimas e aplausos.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 14
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A voz falhou, mas todos entenderam o que você queria dizer.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar tudo na mão do cerimonialista e curtir",
+     "result": "Você relaxou e aproveitou cada minuto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_dividas_casamento",
+   "title": "A fatura da festa",
+   "text": "A festa foi linda, mas a fatura chegou e é bem maior do que vocês lembravam.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "f_casamento_grande",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Quitar tudo de uma vez",
+     "result": "Vocês zeraram a conta e dormiram aliviados.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -500
+      },
+      {
+       "type": "flag",
+       "key": "f_casamento_grande",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 500
+      }
+     ]
+    },
+    {
+     "label": "Parcelar em muitas vezes",
+     "result": "Vocês aceitaram as parcelas e apertaram o cinto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "flag",
+       "key": "f_casamento_grande",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Cortar gastos por uns meses",
+     "result": "Vocês cancelaram viagens e jantares.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_casamento_grande",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "skill",
+       "key": "financas",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_crise_casal",
+   "title": "Dormindo de costas",
+   "text": "Você e {npc} discutem por tudo, e à noite cada um dorme virado para um lado.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "married",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Conversar com franqueza",
+     "result": "Você chamou {npc} para uma conversa sem telefone.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A conversa foi dura, mas vocês saíram mais perto um do outro.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A conversa virou outra briga.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar aconselhamento de casal",
+     "result": "Vocês marcaram um terapeuta de casais.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "flag",
+       "key": "f_terapia_casal",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_crise_balanco",
+       "value": 56
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Dar um tempo e se distanciar",
+     "result": "Você passou uns dias na casa de um amigo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "later",
+       "key": "f_crise_balanco",
+       "value": 28
+      }
+     ]
+    },
+    {
+     "label": "Admitir que o ciúme estragou tudo",
+     "result": "Você reconheceu o que andava errando.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "flag",
+       "key": "f_ciumento",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_ciumento",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Lembrar do começo, simples e feliz",
+     "result": "Você lembrou do casamento sem pompa e de como era leve.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_casamento_simples",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_crise_balanco",
+   "title": "Depois da tempestade",
+   "text": "Algumas semanas depois da crise, o clima em casa mostra o que mudou.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Seguir as dicas do terapeuta",
+     "result": "Vocês tentaram cada exercício proposto.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_terapia_casal",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 9
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_terapia_casal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Reconstruir passo a passo",
+     "result": "Vocês passaram a conversar toda noite.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Cada conversa trouxe vocês um pouco mais perto.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O esforço se perdeu na rotina e voltaram os silêncios.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Renovar os votos numa viagem",
+     "result": "Vocês viajaram só os dois.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 12
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -8
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Aceitar que acabou",
+     "result": "Vocês concordaram que não dava mais.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -8
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_tentacao",
+   "title": "Um convite perigoso",
+   "text": "Um colega de trabalho tem demonstrado interesse e hoje convidou você para jantar. {npc} não sabe de nada.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 22
+    },
+    {
+     "type": "hasPartner",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 0.9,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Recusar e contar a {npc}",
+     "result": "Você foi sincero, mesmo sem ter feito nada.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 4,
+       "text": "Me contou até o que não precisava"
+      }
+     ]
+    },
+    {
+     "label": "Recusar e seguir em frente",
+     "result": "Você disse que está bem como está.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Conversar com o colega e deixar claro seus limites",
+     "result": "Você pediu uma conversa e foi direto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O colega entendeu e o clima voltou ao normal.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "O clima ficou estranho no trabalho por semanas.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Aceitar o jantar",
+     "result": "Você foi, dizendo a si mesmo que não era nada.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_segredo_descoberto",
+       "value": 56
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_segredo_descoberto",
+   "title": "O segredo veio à tona",
+   "text": "Alguém comentou o que viu, e a história chegou até {npc}.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "f_traiu",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Confessar tudo e pedir perdão",
+     "result": "Você contou a verdade, sem rodeios.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} chorou, mas quer tentar de novo. Há muito a reconstruir.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        },
+        {
+         "type": "flag",
+         "key": "f_traiu",
+         "value": -1
+        },
+        {
+         "type": "flag",
+         "key": "f_terapia_casal",
+         "value": 1
+        }
+       ],
+       "weightKey": "trait.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} não quis ouvir e saiu de casa.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -15
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -12
+        }
+       ],
+       "weightKey": "trait.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Negar tudo",
+     "result": "Você jurou que era mentira.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} quis acreditar e a história esfriou, por ora.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "As provas apareceram e a mentira piorou tudo.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -18
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -10
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Sair de casa por uns dias",
+     "result": "Você fez uma mala e sumiu.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_separacao_bens",
+   "title": "A conversa que vocês evitavam",
+   "text": "Você e {npc} finalmente falaram em separar. E em dividir o que construíram juntos.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    },
+    {
+     "type": "married",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "needBelow",
+     "key": "happiness",
+     "value": 50
+    }
+   ],
+   "weight": 0.7,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Dividir de comum acordo",
+     "result": "Vocês sentaram com os papéis e uma planilha.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A divisão foi civilizada e todos saíram sem ressentimento.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A conversa azedou e cada item virou briga.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -700
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 10
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Tentar mais uma vez antes de decidir",
+     "result": "Vocês concordaram em dar uma última chance.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_terapia_casal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Assumir a culpa e ceder a maior parte",
+     "result": "Você abriu mão do que podia, sabendo o que fez.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -800
+      },
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": -1
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": 1
+      },
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 800
+      }
+     ]
+    },
+    {
+     "label": "Contratar um advogado e disputar",
+     "result": "Você chamou um advogado para negociar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você conseguiu uma divisão favorável.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 800
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "O processo se arrastou e custou mais do que rendeu.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -600
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -14
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "partner"
+  },
+  {
+   "id": "f_bebe_noite",
+   "title": "Noites em claro",
+   "text": "O bebê acorda de hora em hora e você não dorme uma noite inteira há dias.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 45
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Revezar as noites com a família",
+     "result": "Você pediu ajuda e dividiu os turnos.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Pagar ajuda por algumas noites",
+     "result": "Você contratou uma babá noturna por uma semana.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 150
+      }
+     ]
+    },
+    {
+     "label": "Aguentar sozinho",
+     "result": "Você assumiu cada mamada, embalo e troca.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "flag",
+       "key": "f_pai_presente",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_primeiro_dia_escola",
+   "title": "Primeiro dia de aula",
+   "text": "Hoje é o primeiro dia de aula do seu filho ou filha. Mochila nova, olhos arregalados e um aperto no peito.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 50
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Levar até a porta e ficar por perto",
+     "result": "Você esperou do lado de fora até o fim da manhã.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "flag",
+       "key": "f_pai_presente",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Preparar um lanche especial e tirar fotos",
+     "result": "Você caprichou na lancheira e na máquina fotográfica.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 20
+      }
+     ]
+    },
+    {
+     "label": "Pedir a um parente que leve",
+     "result": "Você não conseguiu faltar ao trabalho.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "f_boletim_ruim",
+   "title": "Boletim vermelho",
+   "text": "O boletim chegou cheio de notas vermelhas. A criança evita olhar para você.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 55
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Sentar e estudar junto",
+     "result": "Você abriu o caderno ao lado da criança.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "As notas foram melhorando e a criança ganhou confiança.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A criança se fechou e a noite acabou em choro.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Contratar um professor particular",
+     "result": "Você achou um professor paciente.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ]
+    },
+    {
+     "label": "Dar uma bronca",
+     "result": "Você disse tudo o que pensava.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_adolescente_rebelde",
+   "title": "Porta batida",
+   "text": "Seu adolescente voltou tarde, respondeu mal e bateu a porta do quarto.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 35
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 60
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Conversar com calma",
+     "result": "Você bateu na porta e esperou.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Depois de um silêncio, a porta se abriu e vocês conversaram de verdade.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A porta permaneceu fechada a noite toda.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Lembrar de que você também foi assim",
+     "result": "Você deixou passar, lembrando da própria juventude.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "flag",
+       "key": "f_pai_presente",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_pai_presente",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Impor um castigo",
+     "result": "Você cortou o celular por uma semana.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_estudos_filho",
+   "title": "A mensalidade da faculdade",
+   "text": "Chegou a hora de seu filho ou filha ir para um curso superior. A mensalidade pesa no orçamento.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 38
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 60
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pagar integralmente",
+     "result": "Você assumiu todas as parcelas.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -800
+      },
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_filho_sai_de_casa",
+       "value": 140
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 800
+      }
+     ]
+    },
+    {
+     "label": "Pagar metade",
+     "result": "Você pagou a metade e o resto ficou por conta da criança.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_filho_sai_de_casa",
+       "value": 140
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Incentivar a conseguir uma bolsa",
+     "result": "Você ajudou a montar o projeto da inscrição.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_filho_sai_de_casa",
+       "value": 140
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A bolsa saiu e a criança estudará sem custos.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A bolsa não saiu e foi preciso pagar uma parte.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": -300
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não dá",
+     "result": "Você explicou que não conseguiria pagar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "f_filho_sai_de_casa",
+   "title": "O quarto vazio",
+   "text": "O quarto está um pouco mais vazio: chegou a hora de seu filho ou filha ir morar sozinho.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "hasChild",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Celebrar o diploma e a nova etapa",
+     "result": "Você abriu uma garrafa e fez um brinde ao que construíram.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ajudar com a mudança e as primeiras contas",
+     "result": "Você carregou caixas e deixou uma ajuda para o aluguel.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -200
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 200
+      }
+     ]
+    },
+    {
+     "label": "Despedir-se com um jantar",
+     "result": "Você fez o prato favorito e conversou até tarde.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -40
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "flag",
+       "key": "f_estudos_filho",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Pedir para ficar mais um tempo",
+     "result": "Você pediu para a criança esperar mais um pouco.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_pai_idoso",
+   "title": "Mais frágil a cada dia",
+   "text": "{npc} está mais frágil e precisa de companhia e cuidados no dia a dia.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 38
+    }
+   ],
+   "weight": 1.1,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Cuidar pessoalmente",
+     "result": "Você passou a visitar toda tarde.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_cuidador",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "f_heranca_irmaos",
+       "value": 280
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 10
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 8,
+       "text": "Cuidou de mim quando mais precisei"
+      }
+     ]
+    },
+    {
+     "label": "Pagar uma cuidadora",
+     "result": "Você contratou ajuda profissional.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ]
+    },
+    {
+     "label": "Dividir os cuidados com os irmãos",
+     "result": "Você chamou os irmãos para uma reunião.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "later",
+       "key": "f_heranca_irmaos",
+       "value": 280
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os irmãos se organizaram e cada um cuidou de um dia.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A reunião acabou em briga sobre quem faz mais.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "parent"
+  },
+  {
+   "id": "f_heranca_irmaos",
+   "title": "A divisão do patrimônio",
+   "text": "Seus pais decidiram organizar o patrimônio em vida e reuniram os filhos para dividir um terreno e algumas economias.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 40
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Propor divisão igual",
+     "result": "Você sugeriu dividir igualmente.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Todos aceitaram e a conversa terminou em abraços.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 400
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Um dos irmãos reclamou e a reunião virou briga.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 100
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ceder sua parte",
+     "result": "Você abriu mão do que lhe cabia.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Reclamar uma parte maior por ter cuidado",
+     "result": "Você lembrou quem esteve presente.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 900
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "flag",
+       "key": "f_cuidador",
+       "value": -1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_cuidador",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Contratar um advogado",
+     "result": "Você deixou o advogado negociar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A negociação saiu a seu favor.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 1000
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "A disputa se arrastou e rendeu pouco.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "",
+         "value": 150
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_almoco_briga",
+   "title": "Almoço de domingo",
+   "text": "O almoço de domingo começou com risadas e terminou com {npc} e um tio discutindo à mesa.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Mudar de assunto com uma piada",
+     "result": "Você soltou uma piada no momento certo.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A mesa riu e o clima voltou a ser leve.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A piada caiu mal e piorou o clima.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Defender um dos lados",
+     "result": "Você entrou na discussão com firmeza.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Levantar e recolher os pratos",
+     "result": "Você começou a tirar a mesa em silêncio.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Lembrar que tudo já está decidido no testamento",
+     "result": "Você lembrou que a divisão já está combinada e pediu paz.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_testamento",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "parent"
+  },
+  {
+   "id": "f_testamento",
+   "title": "Pôr as coisas em ordem",
+   "text": "Você decidiu organizar o que deixará para a família, para evitar brigas depois.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 60
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Registrar o testamento com um advogado",
+     "result": "Você deixou tudo escrito e assinado.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "flag",
+       "key": "f_testamento",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 300
+      }
+     ]
+    },
+    {
+     "label": "Fazer doações ainda em vida",
+     "result": "Você presenteou parentes e entidades com o que poderia dar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -400
+      },
+      {
+       "type": "flag",
+       "key": "f_testamento",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 400
+      }
+     ]
+    },
+    {
+     "label": "Deixar como está",
+     "result": "Você achou que ainda é cedo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "f_parente_hospede",
+   "title": "Só por uns dias",
+   "text": "Um primo ligou: perdeu o aluguel e precisa ficar na sua casa \"só por uns dias\".",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Receber de braços abertos",
+     "result": "Você arrumou o sofá e abriu a geladeira.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -100
+      },
+      {
+       "type": "flag",
+       "key": "f_hospede",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Aceitar por no máximo uma semana",
+     "result": "Você combinou um prazo claro.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele partiu no prazo e a relação ficou melhor do que antes.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A semana virou um mês e a casa ficou apertada.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "f_hospede",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ajudar a pagar um quarto",
+     "result": "Você ajudou com uma parte do aluguel dele.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -250
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 250
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você explicou que não tem espaço.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f_boato",
+   "title": "Comentário no bairro",
+   "text": "Pelo bairro corre um comentário sobre a sua vida particular, e {npc} veio contar com cara de preocupada.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Desmentir com firmeza",
+     "result": "Você garantiu que era mentira.",
+     "effects": [],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": 0
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ninguém duvidou de você e o assunto morreu.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "Quanto mais desmentia, mais o boato crescia.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "f_boato",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.3
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Desmentir mesmo sendo verdade",
+     "result": "Você manteve a pose e negou tudo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ninguém conseguiu provar nada e o assunto esfriou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Alguém tinha provas e a sua credibilidade foi por água abaixo.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "f_boato",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Assumir e pedir discrição",
+     "result": "Você falou com {npc} com franqueza.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_traiu",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ignorar",
+     "result": "Você fingiu que não era com você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "flag",
+       "key": "f_boato",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "neighbor"
+  },
+  {
+   "id": "f_segredo_contado",
+   "title": "Fica entre nós",
+   "text": "{npc} te contou um segredo pesado e pediu que ficasse só entre vocês.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Guardar o segredo",
+     "result": "Você prometeu e cumpriu.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "f_guardou_segredo",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 8,
+       "text": "Guardou meu segredo"
+      }
+     ]
+    },
+    {
+     "label": "Contar a outro amigo só para desabafar",
+     "result": "Você achou que não haveria problema.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ficou só entre vocês dois.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -2
+        }
+       ],
+       "weightKey": "trait.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "O segredo correu pelo bairro e {npc} descobriu.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -12
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.5
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -8,
+         "text": "Contou meu segredo"
+        }
+       ],
+       "weightKey": "trait.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Aconselhar {npc} a procurar ajuda",
+     "result": "Você ouviu e sugeriu caminhos.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  },
+  {
+   "id": "f_tomar_lado",
+   "title": "Escolher um lado",
+   "text": "Dois amigos brigaram e cada um quer que você fique do seu lado, {npc} inclusive.",
+   "context": "life",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1.0,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Ficar do lado de {npc}",
+     "result": "Você disse que estava com {npc}.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      }
+     ]
+    },
+    {
+     "label": "Tentar reconciliar os dois",
+     "result": "Você marcou uma conversa a três.",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os dois fizeram as pazes e agradeceram.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.6
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A conversa saiu do controle e os dois ficaram bravos com você.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Não tomar partido",
+     "result": "Você disse que não ia entrar nisso.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Lembrar que quem guarda segredo sabe ficar de fora",
+     "result": "Você usou a fama de discreto.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_guardou_segredo",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Lembrar de quando foi vítima de boato",
+     "result": "Você defendeu que cada um escute a versão do outro.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "f_boato",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "npcRole": "friend"
+  }
+ ],
+ "marks": [
+  {
+   "id": "f_casamento_grande",
+   "name": "Casamento grande",
+   "desc": "A festa foi enorme, e a fatura também.",
+   "tone": "",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_casamento_simples",
+   "name": "Casamento simples",
+   "desc": "Um começo leve, sem dívidas.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "f_traiu",
+   "name": "Traição",
+   "desc": "Algo que você fez e não conseguiu esquecer.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "f_terapia_casal",
+   "name": "Terapia de casal",
+   "desc": "Vocês aprenderam a conversar.",
+   "tone": "good",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_ciumento",
+   "name": "Ciúme",
+   "desc": "A desconfiança entrou na casa.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_testamento",
+   "name": "Testamento feito",
+   "desc": "Tudo decidido, sem brigas.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_cuidador",
+   "name": "Cuidou dos pais",
+   "desc": "Você esteve presente quando precisaram.",
+   "tone": "",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 1.5
+    }
+   ]
+  },
+  {
+   "id": "f_boato",
+   "name": "Boato no bairro",
+   "desc": "O bairro comenta, com ou sem razão.",
+   "tone": "bad",
+   "fadeDays": 28,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -1
+    }
+   ]
+  },
+  {
+   "id": "f_guardou_segredo",
+   "name": "Guardou um segredo",
+   "desc": "Quem confia em você sabe disso.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_pai_presente",
+   "name": "Presente na vida do filho",
+   "desc": "Você esteve perto nos momentos que importam.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_estudos_filho",
+   "name": "Pagou os estudos",
+   "desc": "Seu investimento no futuro de um filho.",
+   "tone": "good",
+   "fadeDays": 140,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "f_hospede",
+   "name": "Casa cheia",
+   "desc": "Um parente ficou mais do que o previsto.",
+   "tone": "",
+   "fadeDays": 7,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 1
+    }
+   ]
+  }
+ ]
+}

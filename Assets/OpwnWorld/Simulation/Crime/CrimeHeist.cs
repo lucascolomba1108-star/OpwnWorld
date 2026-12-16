@@ -66,7 +66,7 @@ namespace OpwnWorld.Sim
         {
             why = "";
             if (!Available) { why = "A partir dos " + Cfg.minAge + " anos"; return false; }
-            if (S.warrant || S.jailPending || S.serving) { why = "A polícia já está com você"; return false; }
+            if (Held) { why = "A polícia já está com você"; return false; }
             if (CooldownLeft(h, placeId) > 0) { why = "O lugar ainda está cheio de polícia: " + GameCalendar.FormatDays(CooldownLeft(h, placeId)); return false; }
             if (!sim.interactions.IsOpen(placeId)) { why = "Está fechado: só dá para observar com o lugar funcionando"; return false; }
             if (Intel(placeId) >= 100f) { why = "Você já conhece cada canto"; return false; }
@@ -178,7 +178,7 @@ namespace OpwnWorld.Sim
             var plan = PlanOf(placeId);
             if (!Available) { why = "A partir dos " + Cfg.minAge + " anos"; return false; }
             if (Busy) { why = "Agora não"; return false; }
-            if (S.warrant || S.jailPending || S.serving) { why = "A polícia já está com você"; return false; }
+            if (Held) { why = "A polícia já está com você"; return false; }
             if (CooldownLeft(h, placeId) > 0) { why = "O lugar ainda está cheio de polícia: " + GameCalendar.FormatDays(CooldownLeft(h, placeId)); return false; }
             if (S.rep < h.minRep) { why = "Ninguém leva você a sério para isso (nome na rua " + S.rep.ToString("0") + " de " + h.minRep.ToString("0") + ")"; return false; }
             if (Intel(placeId) < h.intelNeeded) { why = "Você conhece pouco o lugar (" + Intel(placeId).ToString("0") + "% de " + h.intelNeeded.ToString("0") + "%)"; return false; }

@@ -118,7 +118,7 @@ namespace OpwnWorld.Sim
         {
             reason = "";
             if (!Available) { reason = "A partir dos " + Cfg.minAge + " anos"; return false; }
-            if (S.warrant || S.jailPending || S.serving) { reason = "A polícia já está com você"; return false; }
+            if (Held) { reason = "A polícia já está com você"; return false; }
             if (c.minRank >= 0 && (!S.member || S.rank < c.minRank)) { reason = "Só com o respaldo da facção (" + RankName(c.minRank) + ")"; return false; }
             if (c.night && !IsNight) { reason = "Só de madrugada, das 22h às 5h"; return false; }
             if (!c.night && c.kind == "physical" && !sim.interactions.IsOpen(placeId)) { reason = "Está fechado"; return false; }
@@ -268,7 +268,8 @@ namespace OpwnWorld.Sim
         /// <summary>Once a day: attention fades, the police works on its cases, warrants come out.</summary>
         public void DayStart(long day)
         {
-            if (!Enabled || S.serving || sim.Player == null || !sim.Player.alive) return;
+            if (!Enabled || sim.Player == null || !sim.Player.alive) return;
+            if (S.serving) { PrisonDay(day); return; }
             var s = S;
             bool quiet = day - s.lastCrimeDay >= 3;
             if (s.heat > 0) s.heat = MathUtil.Clamp100(s.heat - (quiet ? 4f : 2f));
@@ -317,13 +318,18 @@ namespace OpwnWorld.Sim
                     s.arrestText = "Uma abordagem de rotina encontrou o que você escondia.";
                 }
             }
-            if (s.warrant) TryArrest();
+            if (OnTheRun) FugitiveDay(day);
+            if (s.warrant && !OnTheRun) TryArrest();
         }
 
         // ------------------------------------------------------------------------------------------ arrest and trial
 
+        /// <summary>The police already has the player, or is about to. Somebody on the run from prison is wanted, not held: they can still act.</summary>
+        bool Held => (S.warrant && !OnTheRun) || S.jailPending || S.serving;
+
         void Arrest(string text)
         {
+            if (OnTheRun) { Recapture(text); return; }   // caught again: what was left of the sentence comes first
             S.warrant = true;
             S.arrestText = text;
             if (!TryArrest()) Resolve("serve");   // caught in the act: there is no waiting for a better day
@@ -393,9 +399,9 @@ namespace OpwnWorld.Sim
         public string Fill(string text)
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
-            return text.Replace("{arrest}", S.arrestText).Replace("{charges}", ChargesText()).Replace("{days}", ExpectedDays().ToString())
+            return FillPrison(text.Replace("{arrest}", S.arrestText).Replace("{charges}", ChargesText()).Replace("{days}", ExpectedDays().ToString())
                        .Replace("{lawyer}", GameCalendar.Money(LawyerFee())).Replace("{bribe}", GameCalendar.Money(BribeCost()))
-                       .Replace("{gang}", Cfg.gangName).Replace("{outcome}", lastOutcome);
+                       .Replace("{gang}", Cfg.gangName).Replace("{outcome}", lastOutcome));
         }
 
         string ChargesText()
@@ -511,44 +517,14 @@ namespace OpwnWorld.Sim
             if (S.jailPending && !S.serving) Serve();
         }
 
-        /// <summary>Prison: the days go by behind bars. There is food and a bed, and not much else.</summary>
-        void Serve()
-        {
-            var s = S;
-            if (!s.jailPending || s.serving) return;
-            s.jailPending = false;
-            s.serving = true;
-            int days = s.jailDays;
-            try
-            {
-                sim.travel.Relocate(Cfg.prison);
-                long release = (sim.Today + days) * GameCalendar.MinutesPerDay + 8 * 60;
-                int guard = 0;
-                while (sim.Now < release && !sim.state.meta.gameOver && guard++ < days * 8 + 16)
-                {
-                    sim.time.Advance((int)Math.Min(360, release - sim.Now));
-                    var n = P.needs;
-                    n.satiety = Math.Max(n.satiety, 55);
-                    n.energy = Math.Max(n.energy, 55);
-                    n.hygiene = Math.Max(n.hygiene, 40);
-                    n.Add("stress", 1.5f);
-                    n.Add("happiness", -1.2f);
-                }
-            }
-            finally { s.serving = false; }
-            s.jailDays = 0;
-            s.daysServed += days;
-            P.attr.Add("fitness", Math.Min(3f, days * 0.15f));
-            if (s.member) AddRep(Math.Min(8f, days * 0.4f));
-            if (sim.state.meta.gameOver) return;
-            sim.travel.Relocate(Cfg.prison);
-            sim.Log(LogKind.Life, "Você cumpriu " + GameCalendar.FormatDays(days) + " em " + sim.content.PlaceName(Cfg.prison) + " e está em liberdade. A ficha fica.", true);
-        }
+        /// <summary>Prison: a short sentence passes at once, a long one week by week (CrimePrison.cs).</summary>
+        void Serve() => BeginSentence();
 
         /// <summary>Some careers do not take people with a record.</summary>
         public bool BarsProfession(ProfessionDef prof, out string reason)
         {
             reason = "";
+            if (FugitiveBars(prof, out reason)) return true;
             if (S.record.Count == 0 || !Cfg.cleanRecordProfessions.Contains(prof.id)) return false;
             reason = "Exige ficha limpa";
             return true;

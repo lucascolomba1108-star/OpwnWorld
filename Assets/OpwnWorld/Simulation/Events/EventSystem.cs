@@ -42,6 +42,7 @@ namespace OpwnWorld.Sim
         {
             if (!HasPending) sim.state.events.interview = null;   // an interview never outlives its questions
             if (HasPending || sim.state.meta.gameOver || DecidedToday(day)) return;
+            if (sim.crime.Inside) return;   // behind bars the days belong to the prison: life outside waits
             // What past choices set in motion comes first: a consequence does not depend on the luck of the day.
             if (FireScheduled(day)) return;
             if (!sim.Rng.Chance(DailyChance)) return;
@@ -314,6 +315,12 @@ namespace OpwnWorld.Sim
                 string lights = sim.politics.AfterDebateMoment();
                 if (lights != "") return result != "" ? result + " " + lights : lights;
                 return result;
+            }
+            if (ev.context == "prison")
+            {
+                sim.Log(LogKind.Life, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
+                string next = sim.crime.AfterPrisonMoment();
+                return next != "" ? (result != "" ? result + " " + next : next) : result;
             }
             if (ev.context == "interview")
             {

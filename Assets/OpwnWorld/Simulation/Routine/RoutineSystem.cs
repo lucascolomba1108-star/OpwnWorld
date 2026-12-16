@@ -104,6 +104,7 @@ namespace OpwnWorld.Sim
 
         void RunBlock(long blockEnd)
         {
+            if (sim.crime.ServingBlock(blockEnd)) return;   // behind bars the days belong to the prison
             var p = sim.Player;
             long day = sim.Today;
             long dayStart = day * GameCalendar.MinutesPerDay;

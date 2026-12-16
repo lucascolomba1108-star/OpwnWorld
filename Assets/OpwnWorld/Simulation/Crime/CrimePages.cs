@@ -177,6 +177,8 @@ namespace OpwnWorld.Sim
             var s = S;
             var page = new UiPage { title = "Sombra", subtitle = "O que não aparece no extrato" };
             if (!Available) { page.Text("Nada por aqui."); return page; }
+            if (S.serving) return PrisonPage();
+            PrisonFugitive(page);
 
             page.Header("Situação");
             page.Stat("Atenção da polícia", s.heat / 100f, HeatLabel(s.heat));

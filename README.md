@@ -283,6 +283,8 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   a partida como filho, neto ou bisneto
 - Futebol, basquete e vôlei com ligas de seis times, tabela, semifinais e final todo ano; dá para entrar num time,
   treinar, decidir os lances das partidas, virar profissional ou só torcer ([Docs/ESPORTES.md](Docs/ESPORTES.md))
+- Três partidos, eleições em que cada morador vota e uma carreira de conselheiro a presidente, com campanha, debates,
+  projetos de lei que mudam impostos, polícia e escolas, promessas cobradas e escândalos ([Docs/POLITICA.md](Docs/POLITICA.md))
 - Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si

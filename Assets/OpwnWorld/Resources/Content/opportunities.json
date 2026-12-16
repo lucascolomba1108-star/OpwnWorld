@@ -1,3 +1,267 @@
 {
- "opportunities": []
+ "opportunities": [
+  {
+   "id": "op_convite_partido",
+   "domain": "politica",
+   "title": "Convite para um partido",
+   "text": "Gente de um partido reparou em você e quer o seu nome na ficha de filiação, sem fila e sem taxa.",
+   "needs": "Ter 16 anos, alguma reputação (20) e não ser de nenhum partido",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "value": 16
+    },
+    {
+     "type": "inParty",
+     "value": 0
+    },
+    {
+     "type": "attrAbove",
+     "key": "reputation",
+     "value": 20
+    }
+   ],
+   "boosts": [
+    {
+     "key": "attr.reputation",
+     "weight": 2
+    },
+    {
+     "key": "skill.politica",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    },
+    {
+     "key": "stat.followers",
+     "weight": 1
+    },
+    {
+     "key": "attr.communication",
+     "weight": 1
+    }
+   ],
+   "chance": 0.22,
+   "days": 14,
+   "cooldownDays": 112,
+   "effects": [
+    {
+     "type": "politics",
+     "key": "invite",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_vaga_na_chapa",
+   "domain": "politica",
+   "title": "Uma vaga na chapa",
+   "text": "A direção quer você como candidato a conselheiro municipal na próxima eleição: a indicação é sua, sem disputa interna.",
+   "needs": "Ser filiado, com prestígio no partido (20) e sem cargo",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "value": 18
+    },
+    {
+     "type": "inParty",
+     "value": 1
+    },
+    {
+     "type": "inOffice",
+     "value": 0
+    },
+    {
+     "type": "campaigning",
+     "value": 0
+    }
+   ],
+   "boosts": [
+    {
+     "key": "politics.standing",
+     "weight": 3
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    },
+    {
+     "key": "skill.politica",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 21,
+   "cooldownDays": 112,
+   "knock": "Pedir a vaga à direção",
+   "effects": [
+    {
+     "type": "politics",
+     "key": "ticket:council",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_apoio_lideranca",
+   "domain": "politica",
+   "title": "O apoio de uma liderança",
+   "text": "Uma liderança conhecida da cidade aceita subir no palanque com você.",
+   "needs": "Estar em campanha, com amigos e prestígio no partido",
+   "conditions": [
+    {
+     "type": "campaigning",
+     "value": 1
+    }
+   ],
+   "boosts": [
+    {
+     "key": "politics.standing",
+     "weight": 2
+    },
+    {
+     "key": "friends",
+     "weight": 2
+    },
+    {
+     "key": "attr.charisma",
+     "weight": 1
+    }
+   ],
+   "chance": 0.5,
+   "days": 7,
+   "cooldownDays": 28,
+   "knock": "Procurar uma liderança",
+   "effects": [
+    {
+     "type": "politics",
+     "key": "endorse",
+     "value": 10
+    },
+    {
+     "type": "politics",
+     "key": "standing",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "op_ministerio",
+   "domain": "politica",
+   "title": "Convite para o ministério",
+   "text": "O governo é do seu partido e o presidente quer você na equipe. Ministro não se elege: serve enquanto o governo durar e quiser.",
+   "needs": "Ter 25 anos, ser de prestígio (50) no partido que governa o país, conhecer o ofício e não ter outro cargo",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "value": 25
+    },
+    {
+     "type": "govParty",
+     "value": 1
+    },
+    {
+     "type": "inOffice",
+     "value": 0
+    },
+    {
+     "type": "campaigning",
+     "value": 0
+    },
+    {
+     "type": "skillAbove",
+     "key": "politica",
+     "value": 30
+    }
+   ],
+   "boosts": [
+    {
+     "key": "politics.standing",
+     "weight": 3
+    },
+    {
+     "key": "skill.politica",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 2
+    },
+    {
+     "key": "skill.gestao",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 14,
+   "cooldownDays": 112,
+   "effects": [
+    {
+     "type": "politics",
+     "key": "minister",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_palestra",
+   "domain": "politica",
+   "title": "Convite para falar em público",
+   "text": "O centro comunitário quer ouvir você numa noite de debate sobre a cidade.",
+   "needs": "Saber falar em público (habilidade de política 20)",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "value": 16
+    },
+    {
+     "type": "skillAbove",
+     "key": "politica",
+     "value": 20
+    }
+   ],
+   "boosts": [
+    {
+     "key": "skill.politica",
+     "weight": 2
+    },
+    {
+     "key": "attr.communication",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    }
+   ],
+   "chance": 0.25,
+   "days": 10,
+   "cooldownDays": 84,
+   "knock": "Oferecer-se para falar",
+   "effects": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 1.2
+    },
+    {
+     "type": "skill",
+     "key": "politica",
+     "value": 2
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 4
+    },
+    {
+     "type": "politics",
+     "key": "standing",
+     "value": 3
+    }
+   ]
+  }
+ ]
 }

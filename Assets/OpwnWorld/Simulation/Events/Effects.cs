@@ -17,7 +17,7 @@ namespace OpwnWorld.Sim
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
             "grounded", "popularityAbove", "popularityBelow", "crowd",
             "inTeam", "proAthlete", "fan", "sport",
-            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove"
+            "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -88,7 +88,7 @@ namespace OpwnWorld.Sim
                 case "grounded": case "popularityAbove": case "popularityBelow": case "crowd": return sim.youth.Check(c);
                 case "inTeam": case "proAthlete": case "fan": case "sport": return sim.sports.Check(c);
                 case "inParty": case "party": case "campaigning": case "inOffice": case "office": case "executive":
-                case "approvalAbove": case "approvalBelow": case "exposureAbove": return sim.politics.Check(c);
+                case "approvalAbove": case "approvalBelow": case "exposureAbove": case "govParty": return sim.politics.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;

@@ -166,6 +166,22 @@
    "glyph": "E"
   },
   {
+   "id": "politica",
+   "name": "Política",
+   "minAge": 14,
+   "requiresItem": "smartphone",
+   "color": "#34495E",
+   "glyph": "P"
+  },
+  {
+   "id": "oportunidades",
+   "name": "Oportunidades",
+   "minAge": 14,
+   "requiresItem": "smartphone",
+   "color": "#D35400",
+   "glyph": "O"
+  },
+  {
    "id": "sombra",
    "name": "Sombra",
    "minAge": 18,

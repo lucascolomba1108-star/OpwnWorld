@@ -58,6 +58,7 @@ namespace OpwnWorld.Sim
         public readonly List<PromiseDef> promiseList = new List<PromiseDef>();
         public readonly Dictionary<string, BillDef> bills = new Dictionary<string, BillDef>();
         public readonly List<BillDef> billList = new List<BillDef>();
+        public readonly List<DeedDef> deedList = new List<DeedDef>();
         /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
         public readonly Dictionary<string, OpportunityDef> opportunities = new Dictionary<string, OpportunityDef>();
         public readonly List<OpportunityDef> opportunityList = new List<OpportunityDef>();
@@ -199,6 +200,11 @@ namespace OpwnWorld.Sim
             {
                 foreach (var id in x.after) if (!db.offices.ContainsKey(id)) throw new FormatException("politics.json: office '" + x.id + "' comes after unknown office '" + id + "'");
                 if (x.chamber != "" && !db.offices.ContainsKey(x.chamber)) throw new FormatException("politics.json: office '" + x.id + "' answers to unknown chamber '" + x.chamber + "'");
+            }
+            foreach (var x in politics.deeds)
+            {
+                if (!db.marks.ContainsKey(x.mark ?? "")) throw new FormatException("politics.json: a deed counts unknown life mark '" + x.mark + "'");
+                db.deedList.Add(x);
             }
             foreach (var x in politics.promises)
             {

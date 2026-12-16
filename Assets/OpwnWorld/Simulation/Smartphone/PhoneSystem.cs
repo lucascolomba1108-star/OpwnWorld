@@ -42,6 +42,8 @@ namespace OpwnWorld.Sim
             builders["musica"] = () => media.MusicPage();
             builders["galeria"] = () => media.GalleryPage();
             builders["esportes"] = () => sim.sports.Page();
+            builders["politica"] = () => sim.politics.Page();
+            builders["oportunidades"] = () => sim.opportunities.Page();
             builders["banco"] = Bank;
             builders["mensagens"] = () => chat.Page();
             builders["empregos"] = Jobs;
@@ -82,6 +84,7 @@ namespace OpwnWorld.Sim
                 else if (def.id == "social") v.badge = Math.Min(9, pixy.Unseen);
                 else if (def.id == "avisos") v.badge = notices.Unread;
                 else if (def.id == "entregas") v.badge = orders.ActiveCount;
+                else if (def.id == "oportunidades") v.badge = sim.opportunities.OpenCount;
                 list.Add(v);
             }
             return list;

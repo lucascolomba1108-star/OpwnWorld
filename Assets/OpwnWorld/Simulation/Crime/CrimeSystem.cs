@@ -73,7 +73,8 @@ namespace OpwnWorld.Sim
 
         string TypeId(string placeId) => sim.content.TypeOf(placeId)?.id ?? "";
         string SectorOfPlace(string placeId) => sim.content.places.TryGetValue(placeId ?? "", out var p) ? p.district : null;
-        public float Presence(string sector) => sector != null && Cfg.presence.TryGetValue(sector, out var v) ? v : 0.5f;
+        /// <summary>Police on the street of a neighbourhood: what the place always had, plus or minus what its town council decided.</summary>
+        public float Presence(string sector) => MathUtil.Clamp01((sector != null && Cfg.presence.TryGetValue(sector, out var v) ? v : 0.5f) + sim.politics.PoliceOfSector(sector) * 0.15f);
         bool IsNight { get { int h = GameCalendar.MinuteOfDay(sim.Now) / 60; return h >= 22 || h < 5; } }
         public bool Hostile => S.hostileUntilDay >= sim.Today;
         public bool Anonymous => S.anonUntilDay >= sim.Today;

@@ -25,6 +25,7 @@ namespace OpwnWorld.Sim
         public float salary;               // per season at wage index 1, paid by the treasury
         public float fee;                  // to register a candidacy, at price index 1
         public float minReputation;        // what the name must be worth before anybody takes the candidacy seriously
+        public float minRecord;            // deeds behind the name (see PoliticsSystem.Record)
         public List<string> after = new List<string>();   // offices one of which must have been held before...
         public float orReputation = 101;   // ...unless the name is this big
         public string chamber = "";        // legislative office whose chamber votes what this executive proposes
@@ -51,8 +52,17 @@ namespace OpwnWorld.Sim
         public float appeal;               // -3..3: how the street takes it whatever its side (a pay rise for politicians: -3)
     }
 
+    /// <summary>Something done in life that voters count for (or against) a candidate: a life mark and what it is worth.</summary>
+    public class DeedDef
+    {
+        public string mark = "";
+        public float points;
+        public string text = "";
+    }
+
     public class PoliticsFile
     {
+        public List<DeedDef> deeds = new List<DeedDef>();
         public List<PartyDef> parties = new List<PartyDef>();
         public List<OfficeDef> offices = new List<OfficeDef>();
         public List<PromiseDef> promises = new List<PromiseDef>();

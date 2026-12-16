@@ -209,7 +209,9 @@ namespace OpwnWorld.Sim
             st.family = new FamilyState();
             st.social = new SocialState();
             st.youth = new YouthState();
-            SportsSystem.OnNewPlayer(st.sports, heir, day);   // the city's leagues go on; the heir has their own place in them
+            SportsSystem.OnNewPlayer(st.sports, heir, day);
+            PoliticsSystem.OnNewPlayer(st.politics, sim.Player);   // the governments stay; the career in public life was the parent's
+            st.opportunities = new OpportunityState();   // the city's leagues go on; the heir has their own place in them
             if (!sameHome) { st.furniture = new FurnitureState(); st.garage = new GarageState(); }
             st.kin = new KinState { generation = generation, ancestors = S.ancestors, pets = sameHome ? S.pets : new List<PetState>() };
             st.meta = new PlayerMeta

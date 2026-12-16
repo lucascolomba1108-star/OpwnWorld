@@ -309,6 +309,12 @@ namespace OpwnWorld.Sim
                 if (whistle != "") return result != "" ? result + " " + whistle : whistle;
                 return result;
             }
+            if (ev.context == "debate")
+            {
+                string lights = sim.politics.AfterDebateMoment();
+                if (lights != "") return result != "" ? result + " " + lights : lights;
+                return result;
+            }
             if (ev.context == "interview")
             {
                 string verdict = sim.career.AfterInterviewAnswer();

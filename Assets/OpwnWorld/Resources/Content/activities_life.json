@@ -1885,6 +1885,125 @@
    ],
    "category": "lazer",
    "frequency": "weekly"
+  },
+  {
+   "id": "reuniao_partido",
+   "name": "Reunião do partido",
+   "verb": "Em reunião",
+   "minutes": 120,
+   "places": [],
+   "special": "civic",
+   "minAge": 16,
+   "needs": {
+    "energy": -3.0,
+    "stress": 1.0,
+    "happiness": 0.5
+   },
+   "gains": {
+    "politica": 0.35,
+    "communication": 0.03
+   },
+   "category": "social",
+   "frequency": "weekly"
+  },
+  {
+   "id": "panfletagem",
+   "name": "Panfletagem",
+   "verb": "Panfletando",
+   "minutes": 120,
+   "places": [],
+   "special": "civic",
+   "minAge": 16,
+   "needs": {
+    "energy": -5.0,
+    "hygiene": -2.0,
+    "happiness": 0.5
+   },
+   "gains": {
+    "politica": 0.2,
+    "charisma": 0.03
+   },
+   "category": "social",
+   "frequency": "weekly"
+  },
+  {
+   "id": "comicio",
+   "name": "Comício",
+   "verb": "Discursando",
+   "minutes": 180,
+   "places": [],
+   "special": "civic",
+   "minAge": 18,
+   "needs": {
+    "energy": -6.0,
+    "stress": 2.0,
+    "happiness": 2.0
+   },
+   "gains": {
+    "politica": 0.5,
+    "communication": 0.06,
+    "charisma": 0.04
+   },
+   "category": "trabalho",
+   "frequency": "occasional"
+  },
+  {
+   "id": "porta_a_porta",
+   "name": "Campanha de porta em porta",
+   "verb": "Conversando",
+   "minutes": 120,
+   "places": [],
+   "special": "civic",
+   "minAge": 18,
+   "needs": {
+    "energy": -6.0,
+    "hygiene": -3.0,
+    "stress": 0.5
+   },
+   "gains": {
+    "politica": 0.3,
+    "charisma": 0.05
+   },
+   "category": "trabalho",
+   "frequency": "occasional"
+  },
+  {
+   "id": "atender_moradores",
+   "name": "Atender os moradores",
+   "verb": "Atendendo",
+   "minutes": 120,
+   "places": [],
+   "special": "civic",
+   "minAge": 18,
+   "needs": {
+    "energy": -4.0,
+    "stress": 2.0
+   },
+   "gains": {
+    "politica": 0.3,
+    "communication": 0.04
+   },
+   "category": "trabalho",
+   "frequency": "weekly"
+  },
+  {
+   "id": "debate_eleitoral",
+   "name": "Debate eleitoral",
+   "verb": "Debatendo",
+   "minutes": 120,
+   "places": [],
+   "special": "civic",
+   "minAge": 18,
+   "needs": {
+    "energy": -6.0,
+    "stress": 6.0
+   },
+   "gains": {
+    "politica": 0.6,
+    "communication": 0.08
+   },
+   "category": "trabalho",
+   "frequency": "occasional"
   }
  ]
 }

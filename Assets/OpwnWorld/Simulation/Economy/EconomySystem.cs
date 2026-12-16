@@ -187,7 +187,7 @@ namespace OpwnWorld.Sim
         {
             var brackets = Cfg.taxBrackets;
             if (brackets == null || brackets.Count == 0)
-                return Math.Round(Math.Max(0, gross - Wage(Cfg.taxFreeLimit)) * Cfg.incomeTaxRate);
+                return Math.Round(Math.Max(0, gross - Wage(Cfg.taxFreeLimit)) * Cfg.incomeTaxRate * sim.politics.IncomeTaxFactor);
             double tax = 0;
             for (int i = 0; i < brackets.Count; i++)
             {
@@ -196,7 +196,7 @@ namespace OpwnWorld.Sim
                 double to = i + 1 < brackets.Count ? Wage(brackets[i + 1].from) : double.MaxValue;
                 tax += (Math.Min(gross, to) - from) * brackets[i].rate;
             }
-            return Math.Round(tax);
+            return Math.Round(tax * sim.politics.IncomeTaxFactor);   // what the governments of the country decided
         }
 
         /// <summary>Share of a weekly pay that goes in income tax (0..1), for the screens that explain a salary.</summary>
@@ -271,7 +271,8 @@ namespace OpwnWorld.Sim
             foreach (var c in sim.state.characters)
             {
                 if (!c.alive) continue;
-                if (c.retired && Transfer(Eco.treasuryAccountId, c.accountId, Wage(Cfg.pension), "Aposentadoria") && c == sim.Player) NoteEarned(Wage(Cfg.pension));
+                double pension = Math.Round(Wage(Cfg.pension) * sim.politics.SpendingFactor);   // pensions follow what the country decided to spend
+                if (c.retired && Transfer(Eco.treasuryAccountId, c.accountId, pension, "Aposentadoria") && c == sim.Player) NoteEarned(pension);
                 if (c.informalIncome > 0 && c.job == null && !c.retired)
                 {
                     float factor = (Eco.phase == 2 ? 0.7f : 1f) * sim.Rng.Range(0.6f, 1.25f);

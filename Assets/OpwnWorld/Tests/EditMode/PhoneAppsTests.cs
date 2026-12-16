@@ -85,9 +85,10 @@ namespace OpwnWorld.Tests
             Assert.That(buttons.Count, Is.InRange(3, 4), string.Join("|", buttons));
             float before = Aff(sim, npc);
             int minutes = (int)sim.Now;
+            int lines = t.lines.Count;   // whatever this person already wrote in the years before
             var res = sim.phone.chat.Talk(t, npc, "greet");
             Assert.IsTrue(res.success);
-            Assert.AreEqual(2, t.lines.Count, "what was said and the answer are saved");
+            Assert.AreEqual(Math.Min(PhoneChat.MaxLines, lines + 2), t.lines.Count, "what was said and the answer are saved");
             Assert.AreNotEqual(before, Aff(sim, npc), "every answer has a consequence");
             Assert.Greater(sim.Now, minutes, "talking takes time");
         }

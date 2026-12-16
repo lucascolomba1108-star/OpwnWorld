@@ -66,7 +66,7 @@ namespace OpwnWorld.Sim
                 if (type == null) continue;
                 if (type.publicFunded)
                 {
-                    double budget = Math.Round(WageBill(b) * 1.12 + sim.economy.Price(type.externalRevenue));
+                    double budget = Math.Round(WageBill(b) * 1.12 + sim.economy.Price(type.externalRevenue) * sim.politics.SpendingFactor);
                     sim.economy.Transfer(Eco.treasuryAccountId, b.accountId, budget, "Orçamento público");
                     b.weekRevenue += budget;
                     continue;
@@ -97,7 +97,7 @@ namespace OpwnWorld.Sim
                 double profit = b.weekRevenue - b.weekCosts;
                 if (!type.publicFunded && profit > 0)
                 {
-                    double tax = sim.economy.TransferUpTo(b.accountId, Eco.treasuryAccountId, profit * sim.content.economy.businessTaxRate, "Impostos");
+                    double tax = sim.economy.TransferUpTo(b.accountId, Eco.treasuryAccountId, profit * sim.content.economy.businessTaxRate * sim.politics.BusinessTaxFactor, "Impostos");
                     profit -= tax;
                     b.weekCosts += tax;
                 }

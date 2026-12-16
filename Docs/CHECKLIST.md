@@ -106,6 +106,20 @@ camada visual do celular, que não foi tocada.
 
 Detalhes em `Docs/ESPORTES.md`.
 
+## Depois do checklist — política e oportunidades
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Partidos | feito | Três partidos; começa-se frequentando as reuniões e sobe-se de posto até a indicação. |
+| Votações | feito | Cada morador adulto vota em cada eleição; no mandato há um projeto por semana para votar, sancionar ou vetar. |
+| Carreira política | feito | Conselheiro, prefeito, deputado, senador, ministro (por nomeação) e presidente, com requisitos de idade, reputação, feitos e prestígio no partido. |
+| Reputação e feitos | feito | O nome pesa antes da campanha, e a campanha só rende na medida da credibilidade. |
+| Consequências | feito | O que passa muda impostos, gasto público, polícia e escolas; promessas são cobradas; escândalos custam o mandato. |
+| Oportunidades | feito | Mecanismo geral: preparo decide quais portas existem, sorte decide quando abrem, e dá para bater na porta. |
+
+Ainda não feitos, da mesma lista de pedidos: treinador de time, empresário de atletas e artistas, carreira de cantor e
+compositor, aulas de instrumento e de canto, gravadoras e estádios. Detalhes em `Docs/POLITICA.md`.
+
 ## Como conferir
 
 ```bash
@@ -137,4 +151,5 @@ Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
 | Casamento, divórcio, animais e gerações | `Simulation/Relationships/KinSystem.cs`, `Succession.cs` | `Docs/CONTEUDO.md` |
 | Aplicativos do celular | `Simulation/Smartphone` | `Docs/CELULAR.md` |
 | Esportes, times e campeonatos | `Simulation/Sports` | `Docs/ESPORTES.md` |
+| Política, eleições e oportunidades | `Simulation/Politics`, `Simulation/Opportunity` | `Docs/POLITICA.md` |
 | Arquivo dos mortos antigos | `Simulation/NPC/NpcArchive.cs` | este documento |

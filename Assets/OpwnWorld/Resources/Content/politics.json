@@ -35,7 +35,8 @@
    "minAge": 18,
    "salary": 520,
    "fee": 40,
-   "minReputation": 15
+   "minReputation": 15,
+   "minRecord": 0
   },
   {
    "id": "mayor",
@@ -51,7 +52,8 @@
     "council"
    ],
    "orReputation": 55,
-   "chamber": "council"
+   "chamber": "council",
+   "minRecord": 12
   },
   {
    "id": "deputy",
@@ -67,7 +69,8 @@
     "council",
     "mayor"
    ],
-   "orReputation": 60
+   "orReputation": 60,
+   "minRecord": 15
   },
   {
    "id": "senator",
@@ -84,7 +87,8 @@
     "mayor",
     "minister"
    ],
-   "orReputation": 70
+   "orReputation": 70,
+   "minRecord": 25
   },
   {
    "id": "president",
@@ -103,7 +107,8 @@
     "minister"
    ],
    "orReputation": 80,
-   "chamber": "deputy"
+   "chamber": "deputy",
+   "minRecord": 40
   },
   {
    "id": "minister",
@@ -115,7 +120,8 @@
    "minAge": 25,
    "salary": 1900,
    "fee": 0,
-   "minReputation": 40
+   "minReputation": 40,
+   "minRecord": 15
   }
  ],
  "promises": [
@@ -510,6 +516,103 @@
    "lever": "businessTax",
    "delta": -0.05,
    "appeal": 1
+  }
+ ],
+ "deeds": [
+  {
+   "mark": "a_voluntario",
+   "points": 5,
+   "text": "Trabalho voluntário"
+  },
+  {
+   "mark": "y_voluntario",
+   "points": 3,
+   "text": "Voluntário desde a escola"
+  },
+  {
+   "mark": "a_ajudou_vizinho",
+   "points": 3,
+   "text": "Ajudou um vizinho quando precisou"
+  },
+  {
+   "mark": "w_lideranca",
+   "points": 5,
+   "text": "Foi a voz dos colegas no trabalho"
+  },
+  {
+   "mark": "w_lider_projeto",
+   "points": 4,
+   "text": "Esteve à frente de um projeto"
+  },
+  {
+   "mark": "w_honesto",
+   "points": 3,
+   "text": "Conhecido por assumir os próprios erros"
+  },
+  {
+   "mark": "m_predio_cuidado",
+   "points": 2,
+   "text": "Cuidou do prédio onde mora"
+  },
+  {
+   "mark": "y_defendeu_colega",
+   "points": 2,
+   "text": "Defendeu quem precisava"
+  },
+  {
+   "mark": "y_generoso",
+   "points": 2,
+   "text": "Generoso desde cedo"
+  },
+  {
+   "mark": "f_pai_presente",
+   "points": 2,
+   "text": "Presente na vida dos filhos"
+  },
+  {
+   "mark": "s_campeao",
+   "points": 5,
+   "text": "Campeão pelo time da cidade"
+  },
+  {
+   "mark": "s_craque",
+   "points": 4,
+   "text": "Craque de uma temporada"
+  },
+  {
+   "mark": "y_campeao",
+   "points": 2,
+   "text": "Campeão pela escola"
+  },
+  {
+   "mark": "p_palavra",
+   "points": 10,
+   "text": "Cumpriu o que prometeu em campanha"
+  },
+  {
+   "mark": "p_estadista",
+   "points": 10,
+   "text": "Governou o país"
+  },
+  {
+   "mark": "p_promessa_quebrada",
+   "points": -8,
+   "text": "Prometeu e não cumpriu"
+  },
+  {
+   "mark": "p_escandalo",
+   "points": -15,
+   "text": "Envolvido num escândalo"
+  },
+  {
+   "mark": "p_cassado",
+   "points": -20,
+   "text": "Perdeu um mandato"
+  },
+  {
+   "mark": "y_trapaceiro",
+   "points": -1,
+   "text": "Colou na prova, e lembram disso"
   }
  ]
 }

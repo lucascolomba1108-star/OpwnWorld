@@ -64,6 +64,7 @@ namespace OpwnWorld.Sim
             float rate = 0.55f + c.attr.intelligence / 200f + c.attr.discipline / 400f;
             if (c.needs.energy < 25 || c.needs.satiety < 25) rate *= 0.6f;
             if (c.needs.stress > 80) rate *= 0.8f;
+            rate *= 1f + sim.politics.Schools(sim.politics.TownOf(c)) * 0.08f;   // what the town decided to give its schools
             return rate;
         }
 

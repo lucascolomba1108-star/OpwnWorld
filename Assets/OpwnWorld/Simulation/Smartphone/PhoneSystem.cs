@@ -107,9 +107,9 @@ namespace OpwnWorld.Sim
             chat.Receive(from, text);
         }
 
-        public void AddNews(string title, string body)
+        public void AddNews(string title, string body, string topic = "")
         {
-            Phone.news.Add(new NewsItem { day = sim.Today, title = title, body = body });
+            Phone.news.Add(new NewsItem { day = sim.Today, title = title, body = body, topic = topic ?? "" });
             if (Phone.news.Count > 150) Phone.news.RemoveAt(0);   // about two years of headlines, now that the world makes news too
         }
 
@@ -428,11 +428,23 @@ namespace OpwnWorld.Sim
             page.Row("Crescimento", EconomySystem.Pct(e.growth));
             page.Row("Custo de vida", "×" + e.priceIndex.ToString("0.00"), "Em relação a " + GameCalendar.StartYear);
             page.Button("Economia e mundo", "Câmbio, juros, preços e os países com que o país negocia", () => sim.macro.Page());
-            page.Header("Manchetes");
-            if (Phone.news.Count == 0) page.Text("Sem novidades por enquanto.");
-            for (int i = Phone.news.Count - 1; i >= 0 && i >= Phone.news.Count - 10; i--)
-                page.Row(Phone.news[i].title, GameCalendar.FormatDay(Phone.news[i].day), Phone.news[i].body);
+            if (Phone.news.Count == 0) { page.Header("Manchetes"); page.Text("Sem novidades por enquanto."); }
+            // The country and the town first, then the economy and the world: each with its latest headlines.
+            Headlines(page, "Manchetes", n => n.topic == "", 8);
+            Headlines(page, "Economia", n => n.topic == "economia", 6);
+            Headlines(page, "Mundo", n => n.topic == "mundo", 6);
             return page;
+        }
+
+        void Headlines(UiPage page, string header, Func<NewsItem, bool> which, int most)
+        {
+            int shown = 0;
+            for (int i = Phone.news.Count - 1; i >= 0 && shown < most; i--)
+            {
+                if (!which(Phone.news[i])) continue;
+                if (shown++ == 0) page.Header(header);
+                page.Row(Phone.news[i].title, GameCalendar.FormatDay(Phone.news[i].day), Phone.news[i].body);
+            }
         }
 
         UiPage Agenda()

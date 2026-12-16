@@ -70,8 +70,8 @@ namespace OpwnWorld.Sim
             if (Math.Abs(move) >= 0.03)
             {
                 string pct = EconomySystem.Pct((float)Math.Abs(move));
-                if (move < 0) sim.phone.AddNews("Bolsa despenca " + pct + " num só dia", "O " + M.indexName + " fechou em " + S.index.ToString("0") + " pontos. Quem tem ações acordou mais pobre.");
-                else sim.phone.AddNews("Bolsa dispara " + pct + " num só dia", "O " + M.indexName + " fechou em " + S.index.ToString("0") + " pontos, com compras em quase todos os setores.");
+                if (move < 0) sim.phone.AddNews("Bolsa despenca " + pct + " num só dia", "O " + M.indexName + " fechou em " + S.index.ToString("0") + " pontos. Quem tem ações acordou mais pobre.", "economia");
+                else sim.phone.AddNews("Bolsa dispara " + pct + " num só dia", "O " + M.indexName + " fechou em " + S.index.ToString("0") + " pontos, com compras em quase todos os setores.", "economia");
             }
         }
 

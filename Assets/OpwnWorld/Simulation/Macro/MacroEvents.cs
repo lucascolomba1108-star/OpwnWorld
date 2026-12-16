@@ -91,7 +91,7 @@ namespace OpwnWorld.Sim
             string title = Fill(ev.title, country), text = Fill(ev.text, country);
             string impact = Impact(ev, country);
             if (impact != "") text += " O que muda: " + impact + ".";
-            sim.phone.AddNews(title, text);
+            sim.phone.AddNews(title, text, country != null && country != "" ? "mundo" : "economia");
             if (ev.important) sim.Log(LogKind.Economy, title + ". " + text, false);
             foreach (var next in ev.chain)
             {

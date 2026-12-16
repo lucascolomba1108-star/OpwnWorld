@@ -171,6 +171,7 @@ namespace OpwnWorld.Sim
         public long day;
         public string title;
         public string body;
+        public string topic = "";   // "" the country and the town; "economia" the central bank, prices and the market; "mundo" other countries
     }
 
     public class PhoneState

@@ -224,7 +224,7 @@ namespace OpwnWorld.Sim
             if (GameCalendar.SeasonOf(day) == 1)
             {
                 var e = Eco;
-                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".");
+                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".", "economia");
             }
         }
 
@@ -247,7 +247,7 @@ namespace OpwnWorld.Sim
                     string body = e.phase == 0 ? "Empresas voltam a contratar e os salários tendem a subir acima da inflação."
                         : e.phase == 2 ? "Vendas caem, demissões aumentam e as vagas ficam mais disputadas."
                         : "Indicadores voltam ao normal após período de turbulência.";
-                    sim.phone.AddNews(title, body);
+                    sim.phone.AddNews(title, body, "economia");
                     sim.Log(LogKind.Economy, title + ". " + body, e.phase == 2);
                 }
             }

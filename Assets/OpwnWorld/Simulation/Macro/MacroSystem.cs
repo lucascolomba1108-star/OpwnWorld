@@ -243,10 +243,10 @@ namespace OpwnWorld.Sim
             string rate = EconomySystem.Pct(c.rate);
             if (step > 0)
                 sim.phone.AddNews("Banco central de " + def.name + " sobe os juros para " + rate,
-                    "Dinheiro do mundo tende a ir para onde rende mais: o " + def.currency + " ganha força, as bolsas sentem e cresce a pressão para o Banco Central daqui acompanhar.");
+                    "Dinheiro do mundo tende a ir para onde rende mais: o " + def.currency + " ganha força, as bolsas sentem e cresce a pressão para o Banco Central daqui acompanhar.", "mundo");
             else
                 sim.phone.AddNews("Banco central de " + def.name + " corta os juros para " + rate,
-                    "Com o dinheiro rendendo menos por lá, parte dele procura outros mercados: alívio para as bolsas e para a moeda daqui, e mais espaço para juros menores.");
+                    "Com o dinheiro rendendo menos por lá, parte dele procura outros mercados: alívio para as bolsas e para a moeda daqui, e mais espaço para juros menores.", "mundo");
         }
 
         // ------------------------------------------------------------------ the central bank
@@ -300,7 +300,7 @@ namespace OpwnWorld.Sim
                 why = "O comitê preferiu esperar os próximos números de preços e de atividade.";
             }
             S.lastDecision = title;
-            sim.phone.AddNews(title, why);
+            sim.phone.AddNews(title, why, "economia");
             if (Math.Abs(step) >= 0.0075f) sim.Log(LogKind.Economy, title + ". " + why, false);
             // Dearer money takes air out of the market at once; cheaper money puts it back.
             if (step != 0) Push("sentiment", -step * 4f, 7);
@@ -319,19 +319,19 @@ namespace OpwnWorld.Sim
                 case "businessTax":
                     Push("sentiment", -moved * 0.4f, 21);
                     sim.phone.AddNews(up ? "Bolsa recua com imposto maior sobre empresas" : "Bolsa sobe com imposto menor sobre empresas",
-                        up ? "Com mais imposto sobre o lucro, sobra menos para os acionistas e para novos investimentos." : "Com menos imposto sobre o lucro, as empresas prometem investir e contratar.");
+                        up ? "Com mais imposto sobre o lucro, sobra menos para os acionistas e para novos investimentos." : "Com menos imposto sobre o lucro, as empresas prometem investir e contratar.", "economia");
                     break;
                 case "incomeTax":
                     Push("sector:varejo", -moved * 0.3f, 28);
                     Push("sector:lazer", -moved * 0.2f, 28);
                     sim.phone.AddNews(up ? "Imposto de renda maior esfria o comércio" : "Imposto de renda menor anima o comércio",
-                        up ? "Com menos dinheiro no bolso, as famílias adiam compras. As contas públicas melhoram." : "Com mais dinheiro no bolso, as famílias voltam às lojas. As contas públicas pioram.");
+                        up ? "Com menos dinheiro no bolso, as famílias adiam compras. As contas públicas melhoram." : "Com mais dinheiro no bolso, as famílias voltam às lojas. As contas públicas pioram.", "economia");
                     break;
                 case "spending":
                     Push("sector:construcao", moved * 0.4f, 42);
                     Push("growth", moved * 0.02f, 42);
                     sim.phone.AddNews(up ? "Governo abre os cofres" : "Governo corta gastos",
-                        up ? "Mais obras e mais contratos públicos aquecem a economia. Economistas alertam para a inflação e para o câmbio." : "Menos obras e contratos esfriam a economia agora. Economistas veem alívio para a inflação e para os juros.");
+                        up ? "Mais obras e mais contratos públicos aquecem a economia. Economistas alertam para a inflação e para o câmbio." : "Menos obras e contratos esfriam a economia agora. Economistas veem alívio para a inflação e para os juros.", "economia");
                     break;
             }
         }
@@ -343,7 +343,7 @@ namespace OpwnWorld.Sim
             Ensure();
             Push("sentiment", -0.03f, 20);
             Push("fx", 0.02f, 20);
-            sim.phone.AddNews("Incerteza eleitoral segura os investimentos", "Sem saber quem vai governar, empresas adiam planos e parte do dinheiro espera fora do país.");
+            sim.phone.AddNews("Incerteza eleitoral segura os investimentos", "Sem saber quem vai governar, empresas adiam planos e parte do dinheiro espera fora do país.", "economia");
         }
 
         /// <summary>The country has a president: whoever it is, the doubt is over.</summary>
@@ -352,7 +352,7 @@ namespace OpwnWorld.Sim
             if (!Enabled) return;
             Ensure();
             Push("sentiment", 0.03f, 14);
-            sim.phone.AddNews("Mercado respira depois da eleição", "Com o resultado conhecido, as empresas voltam a fazer planos.");
+            sim.phone.AddNews("Mercado respira depois da eleição", "Com o resultado conhecido, as empresas voltam a fazer planos.", "economia");
         }
 
         // ------------------------------------------------------------------ the clock

@@ -539,7 +539,15 @@ namespace OpwnWorld.Tests
         public void ThePhoneShowsTheEconomyTheWorldAndTheBroker()
         {
             var sim = Adult();
+            sim.macro.Fire(sim.macro.WorldEvent("seca"), "meridia", sim.Today);
+            sim.macro.Meeting(sim.Today);
+            sim.phone.AddNews("Feira do bairro", "A praça recebe a feira de sábado.");
             var news = sim.phone.Open("noticias");
+            // The town and the country, the economy and the world: each has its own corner of the page.
+            foreach (string header in new[] { "Manchetes", "Economia", "Mundo" }) Assert.IsTrue(news.items.Exists(i => i.kind == UiKind.Header && i.title == header), header);
+            Assert.AreEqual("mundo", sim.state.phone.news.Find(n => n.title.Contains("Meridia")).topic);
+            Assert.AreEqual("economia", sim.state.phone.news.Find(n => n.title.StartsWith("Banco Central")).topic);
+            Assert.AreEqual("", sim.state.phone.news.Find(n => n.title == "Feira do bairro").topic);
             var button = news.items.Find(i => i.title == "Economia e mundo");
             Assert.IsNotNull(button);
             var page = button.onTap();

@@ -752,7 +752,8 @@
     "promotor": 0.5,
     "notario": 0.3,
     "defensor_publico": 0.5
-   }
+   },
+   "remote": true
   },
   {
    "id": "programador",
@@ -831,7 +832,8 @@
     "desenvolvedor_jogos": 0.5,
     "analista_dados": 0.4,
     "seguranca_digital": 0.4
-   }
+   },
+   "remote": true
   },
   {
    "id": "analista_financeiro",
@@ -891,7 +893,8 @@
     "bancario": 0.4,
     "auditor": 0.4,
     "analista_dados": 0.3
-   }
+   },
+   "remote": true
   },
   {
    "id": "corretor",
@@ -2307,7 +2310,8 @@
      "end": 12,
      "pay": 0.5
     }
-   ]
+   ],
+   "remote": true
   },
   {
    "id": "recepcionista",
@@ -2445,7 +2449,8 @@
     "analista_financeiro": 0.6,
     "bancario": 0.3,
     "auditor": 0.5
-   }
+   },
+   "remote": true
   },
   {
    "id": "bancario",
@@ -2582,7 +2587,8 @@
      "end": 24,
      "pay": 1.1
     }
-   ]
+   ],
+   "remote": true
   },
   {
    "id": "tecnico_informatica",
@@ -2724,7 +2730,8 @@
     "analista_dados": 0.4,
     "seguranca_digital": 0.4,
     "desenvolvedor_jogos": 0.3
-   }
+   },
+   "remote": true
   },
   {
    "id": "designer",
@@ -2799,7 +2806,8 @@
     "editor_video": 0.3,
     "arquiteto": 0.3,
     "joalheiro": 0.2
-   }
+   },
+   "remote": true
   },
   {
    "id": "assistente_juridico",
@@ -2853,7 +2861,8 @@
     "advogado": 0.3,
     "notario": 0.3,
     "secretario_executivo": 0.2
-   }
+   },
+   "remote": true
   },
   {
    "id": "juiz",
@@ -3326,7 +3335,8 @@
     "designer": 0.2,
     "tradutor": 0.2,
     "editor_video": 0.2
-   }
+   },
+   "remote": true
   },
   {
    "id": "fotografo",
@@ -4002,7 +4012,8 @@
     "designer": 0.4,
     "fotografo": 0.4,
     "jornalista": 0.2
-   }
+   },
+   "remote": true
   },
   {
    "id": "produtor_cultural",
@@ -5732,7 +5743,8 @@
     "assistente_administrativo": 0.5,
     "recepcionista": 0.2,
     "operador_telemarketing": 0.2
-   }
+   },
+   "remote": true
   },
   {
    "id": "auditor",
@@ -5786,7 +5798,8 @@
     "analista_financeiro": 0.5,
     "bancario": 0.3
    },
-   "requiredExperience": 24
+   "requiredExperience": 24,
+   "remote": true
   },
   {
    "id": "analista_dados",
@@ -5856,7 +5869,8 @@
     "programador": 0.5,
     "analista_sistemas": 0.5,
     "analista_financeiro": 0.3
-   }
+   },
+   "remote": true
   },
   {
    "id": "seguranca_digital",
@@ -5910,7 +5924,8 @@
     "programador": 0.5,
     "analista_sistemas": 0.5
    },
-   "requiredExperience": 12
+   "requiredExperience": 12,
+   "remote": true
   },
   {
    "id": "tecnico_redes",
@@ -6029,7 +6044,8 @@
     "programador": 0.6,
     "designer": 0.4,
     "analista_sistemas": 0.3
-   }
+   },
+   "remote": true
   },
   {
    "id": "arquiteto",
@@ -6079,7 +6095,8 @@
     "designer": 0.4,
     "engenheiro_civil": 0.5,
     "pedreiro": 0.1
-   }
+   },
+   "remote": true
   },
   {
    "id": "promotor",

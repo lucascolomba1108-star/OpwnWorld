@@ -8,6 +8,7 @@ namespace OpwnWorld.Sim
         public string businessId, professionId, title, placeName;
         public int level;
         public bool partTime, apprentice, eligible;
+        public bool intern;              // taken before the diploma, half a day
         public string reason = "";
         public double salary;
         public string shiftId = "";      // "" = the profession's standard hours (or the student half day)
@@ -365,9 +366,15 @@ namespace OpwnWorld.Sim
         {
             var o = new JobOpening { businessId = businessId, professionId = prof.id, placeName = placeName, area = prof.area, freelance = IsFreelance(prof) };
             o.eligible = CheckRequirements(c, prof, out o.reason, out o.apprentice);
-            o.partTime = o.apprentice || c.education.InBasicSchool;
-            o.level = o.apprentice ? 0 : StartLevel(c, prof);
-            o.title = o.apprentice ? "Aprendiz (" + prof.name + ")" : prof.levels[o.level].title;
+            // A student of the course the profession asks for can start before the diploma, as an intern.
+            if (!o.eligible && !o.apprentice)
+            {
+                if (sim.work.CanIntern(c, prof, out string internReason)) { o.eligible = true; o.intern = true; o.reason = ""; }
+                else if (internReason != "") o.reason = internReason;
+            }
+            o.partTime = o.apprentice || o.intern || c.education.InBasicSchool;
+            o.level = o.apprentice || o.intern ? 0 : StartLevel(c, prof);
+            o.title = o.apprentice ? "Aprendiz (" + prof.name + ")" : o.intern ? "Estágio (" + prof.name + ")" : prof.levels[o.level].title;
             o.salary = Math.Round(sim.economy.Wage(prof.levels[o.level].salary) * (o.partTime ? 0.5 : 1.0));
             o.shiftName = o.partTime ? "Meio período" : "Período integral";
             o.hours = o.partTime ? Hour(PartStart) + "–" + Hour(ShiftEnd) : Hour(prof.workStart * 60) + "–" + Hour(prof.workEnd * 60);
@@ -384,7 +391,7 @@ namespace OpwnWorld.Sim
                 o.reason = "Tente novamente em " + (until - sim.Today) + " dias";
             }
             list.Add(o);
-            if (!o.eligible || o.apprentice) return;
+            if (!o.eligible || o.apprentice || o.intern) return;
             foreach (var s in prof.shifts)
             {
                 if (!FitsStudies(c, s)) continue;
@@ -455,6 +462,7 @@ namespace OpwnWorld.Sim
             if (score >= prof.difficulty + 15)
             {
                 Hire(p, sim.GetBusiness(o.businessId), prof, o.level, o.partTime, o.apprentice, o.shiftId);
+                p.job.intern = o.intern;
                 p.needs.Add("happiness", 12);
                 string msg = "Contratado! Você agora é " + o.title + " em " + o.placeName + " (" + GameCalendar.Money(o.salary) + " por semana, " + ShiftLabel(p).ToLowerInvariant() + ").";
                 sim.Log(LogKind.Career, msg, true);
@@ -488,7 +496,7 @@ namespace OpwnWorld.Sim
             var st = new InterviewState
             {
                 businessId = o.businessId ?? "", professionId = o.professionId, title = o.title, placeName = o.placeName, shiftId = o.shiftId,
-                level = o.level, partTime = o.partTime, apprentice = o.apprentice, salary = o.salary, cooldownKey = CooldownKey(o),
+                level = o.level, partTime = o.partTime, apprentice = o.apprentice, intern = o.intern, salary = o.salary, cooldownKey = CooldownKey(o),
                 npcId = Interviewer(sim.GetBusiness(o.businessId)),
                 points = sim.bonds.ReferralBonus(o.businessId)   // somebody who works there put in a word
             };
@@ -580,6 +588,7 @@ namespace OpwnWorld.Sim
             if (b != null && score >= prof.difficulty + 15)
             {
                 Hire(p, b, prof, st.level, st.partTime, st.apprentice, st.shiftId);
+                p.job.intern = st.intern;
                 if (st.raise > 0) p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + st.raise / 100f));
                 p.needs.Add("happiness", 12);
                 string msg = "Contratado! Você agora é " + st.title + " em " + st.placeName + " (" + GameCalendar.Money(WeeklyGross(p)) + " por semana, " + ShiftLabel(p).ToLowerInvariant() + ").";
@@ -768,6 +777,7 @@ namespace OpwnWorld.Sim
             {
                 p.job.weekManual++;
                 p.job.performance = MathUtil.Clamp100(p.job.performance + 0.6f);
+                sim.work.OnShift();
             }
             sim.events.TriggerContext(IsManager(p) ? "manager" : "work");
             return ActionResult.Ok("Turno concluído.");
@@ -803,21 +813,8 @@ namespace OpwnWorld.Sim
         {
             var p = sim.Player;
             if (!HasShiftJob(p)) return ActionResult.Fail("Você não tem um emprego");
-            if (IsFreelance(Prof(p))) return ActionResult.Fail("Quem trabalha por conta própria não tem a quem pedir aumento");
-            if (sim.state.meta.cooldowns.TryGetValue("raise", out long until) && until > sim.Today)
-                return ActionResult.Fail("Você pediu aumento há pouco tempo. Aguarde " + (until - sim.Today) + " dias.");
-            sim.time.Advance(15);
-            sim.state.meta.cooldowns["raise"] = sim.Today + RaiseCooldownDays;
-            float chance = (p.job.performance - 55) / 40f + (p.attr.communication - 50) / 200f;
-            if (sim.Rng.Value() < chance)
-            {
-                p.job.raise = Math.Min(RaiseCap, p.job.raise * 1.06f);
-                string msg = "Aumento concedido! Seu salário passou para " + GameCalendar.Money(WeeklyGross(p)) + ".";
-                sim.Log(LogKind.Career, msg, true);
-                return ActionResult.Ok(msg);
-            }
-            p.needs.Add("stress", 4);
-            return ActionResult.Fail("O gerente disse que ainda não é o momento. Melhore seu desempenho e tente de novo.");
+            // Who the boss is, how the team sees the player and what is on the table all weigh: see WorkLifeSystem.
+            return sim.work.Negotiate("merit");
         }
 
         public void DayEnd(long day)
@@ -829,6 +826,7 @@ namespace OpwnWorld.Sim
                 p.job.weekWorkdays++;
                 if (p.job.workedToday) p.job.weekWorked++;
             }
+            sim.work.DayEnd(day, p.job.workedToday);
             p.job.workedToday = false;
             p.job.minutesToday = 0;
         }
@@ -923,14 +921,15 @@ namespace OpwnWorld.Sim
                 job.apprentice = false;
                 sim.Log(LogKind.Career, "Seu contrato de aprendiz terminou e você foi efetivado como " + Level(c).title + ".", true);
             }
-            if (job.partTime && !job.apprentice && !c.education.InBasicSchool)
+            if (job.intern && !sim.work.InternSeason(c, prof)) return;
+            if (job.partTime && !job.apprentice && !job.intern && !c.education.InBasicSchool)
             {
                 job.partTime = false;
                 sim.Log(LogKind.Career, "Você passou a trabalhar em período integral. Novo salário: " + GameCalendar.Money(WeeklyGross(c)) + ".", true);
             }
 
             float target = 22 + WeightedAttributes(c, prof) * 0.4f + c.Skill(prof.mainSkill) * 0.3f + (c.needs.energy - 50) * 0.1f
-                           - c.needs.stress * 0.1f + Math.Min(15, job.weekManual * 3) + (ratio - 0.9f) * 60f;
+                           - c.needs.stress * 0.1f + Math.Min(15, job.weekManual * 3) + (ratio - 0.9f) * 60f + sim.work.ReviewBonus();
             // A season's review weighs as much as three monthly ones did.
             job.performance = MathUtil.Clamp100(MathUtil.Lerp(job.performance, target, GameCalendar.PerSeason(0.4f)) + sim.Rng.Noise(4));
 
@@ -940,7 +939,7 @@ namespace OpwnWorld.Sim
                 job.warnings++;
                 sim.Log(LogKind.Career, "Advertência por faltas no trabalho (" + job.warnings + "/2).", true);
             }
-            else if (job.performance < 22)
+            else if (job.performance < sim.work.WarnLine())
             {
                 job.warnings++;
                 sim.Log(LogKind.Career, "Advertência por baixo desempenho (" + job.warnings + "/2).", true);
@@ -989,6 +988,7 @@ namespace OpwnWorld.Sim
                 }
                 if (incumbent != null) chance *= 0.3f;
             }
+            if (isPlayer) chance *= sim.work.PromotionFactor();
             if (!sim.Rng.Chance(chance)) return;
             if (incumbent != null)
             {

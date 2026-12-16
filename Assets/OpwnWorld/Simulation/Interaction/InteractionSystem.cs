@@ -254,11 +254,13 @@ namespace OpwnWorld.Sim
                 into.Add(new InteractionOption
                 {
                     id = "boss", label = "Conversar com o gerente", detail = sim.career.Title(p) + " · desempenho " + p.job.performance.ToString("0"),
-                    children = () => new List<InteractionOption>
+                    children = () =>
                     {
-                        new InteractionOption { id = "raise", label = "Pedir aumento", detail = "15 min · depende do seu desempenho", progressVerb = "Negociando", execute = () => sim.career.AskRaise() },
-                        new InteractionOption { id = "quit", label = "Pedir demissão", detail = "Você deixa o cargo imediatamente", progressVerb = "Conversando",
-                            execute = () => { sim.career.Quit(p); return ActionResult.Ok("Você pediu demissão."); } }
+                        // Pay and terms depend on who the boss is and on what the player brings to the table (see Career/WorkLife).
+                        var talk = sim.work.BossOptions();
+                        talk.Add(new InteractionOption { id = "quit", label = "Pedir demissão", detail = "Você deixa o cargo imediatamente", progressVerb = "Conversando",
+                            execute = () => { sim.career.Quit(p); return ActionResult.Ok("Você pediu demissão."); } });
+                        return talk;
                     }
                 });
             }

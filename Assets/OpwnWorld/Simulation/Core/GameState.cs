@@ -69,6 +69,13 @@ namespace OpwnWorld.Sim
         public double lastMarketing;
         // Factories (see Business/Production).
         public List<ProductState> products = new List<ProductState>();
+        // Competition (see Business/Competition).
+        public string rivalId = "";       // the competitor that is cutting prices against this business
+        public int warSeasons;            // seasons the price war still lasts
+        public float pressure;            // share of the customers the rival is taking (0..0.3)
+        public bool matching;             // the owner is matching the rival's prices while the war lasts
+        public int warsWon, warsLost;
+        public long warEndDay = -1000;
         public double weekProductRevenue;  // part of weekRevenue that came from own products (their materials are paid apart)
         public double lastProductRevenue, lastMaterials;
         public float lastCapacityUse;      // 0..1+: labour hours the orders asked for, over the hours the line has
@@ -129,7 +136,7 @@ namespace OpwnWorld.Sim
     {
         public string businessId = "", professionId = "", title = "", placeName = "", shiftId = "", npcId = "", cooldownKey = "";
         public int level;
-        public bool partTime, apprentice;
+        public bool partTime, apprentice, intern;
         public double salary;
         public float points;                   // what the answers added to (or took from) the interview score
         public float raise;                    // percent negotiated on top of the offer
@@ -218,6 +225,7 @@ namespace OpwnWorld.Sim
         public CrimeState crime = new CrimeState();
         public SocialState social = new SocialState();               // what the player found out about the people around (see NPC/BondSystem)
         public CreditState credit = new CreditState();               // score, loans, homes owned, the property market and the will (see Economy/BankSystem)
+        public WorkState work = new WorkState();                     // the boss, offers from outside and days worked from home (see Career/WorkLife)
         public KinState kin = new KinState();                        // engagement, wedding, divorce, pets and the generations played (see Relationships/KinSystem)
         public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }

@@ -184,6 +184,57 @@ Regras em `Simulation/Economy/BankSystem.cs` (`sim.bank`); o estado fica em `Gam
 Todo o dinheiro continua em circuito fechado: empréstimo sai do banco, juros voltam para ele, impostos vão para o
 tesouro e compra e venda passam pela conta do mundo.
 
+## Trabalho: chefe, colegas, salário, casa e estágio
+
+Código em `Simulation/Career/WorkLife.cs` (`sim.work`, estado em `GameState.work`). Aparece na conversa com o
+gerente, no local de trabalho, e nas linhas "O dia a dia" do aplicativo de carreira.
+
+**O chefe** é quem está acima do jogador no mesmo estabelecimento (ou o dono). O jeito de chefiar vem da
+personalidade dessa pessoa:
+
+| Estilo | Quando | O que muda |
+|---|---|---|
+| Exigente | dedicado e pouco gentil | adverte mais cedo (desempenho < 28), dias mais estressantes, aumento mais raro e maior (8%), promove quem passa de 75 |
+| Parceiro | muito gentil | adverte tarde (< 17), dias mais leves, aumento e trabalho de casa mais fáceis |
+| Político | muito ambicioso | a afinidade com ele pesa nos aumentos e multiplica a chance de promoção (0,5 a 1,5) |
+| Ausente | pouco dedicado | quase não adverte (< 15), aceita trabalho de casa, mas repara menos em quem merece |
+| Equilibrado | os demais | decide pelo desempenho |
+
+**Colegas.** O clima é a média da afinidade com quem trabalha no mesmo lugar; entra na avaliação da estação
+(de -3 a +5 pontos) e no estresse dos dias trabalhados. Um colega com mágoa do jogador tira 3 pontos da avaliação e,
+uma estação em cada quatro, espalha uma versão ruim do seu trabalho (-4 de desempenho).
+
+**Salário.** Três conversas possíveis, com o mesmo intervalo entre pedidos:
+
+- *Pelo que você entrega*: depende do desempenho, da comunicação, do estilo do chefe e da afinidade com ele. +6% (+8% com chefe exigente).
+- *Com uma proposta de fora*: quem tem desempenho de 68 para cima recebe, de tempos em tempos, uma proposta de outra empresa
+  do mesmo ramo (8% a 20% a mais, válida por 14 dias). O chefe cobre (até +18%) ou não; a proposta pode ser aceita:
+  mesmo nível, o salário prometido, e metade do caminho até a próxima promoção recomeça.
+- *Blefe*: +10% se colar. Se o chefe pedir para ver a proposta: -10 de afinidade, -5 de desempenho, a próxima
+  conversa fica mais difícil e, com chefe exigente ou político, uma advertência (duas demitem).
+
+**Trabalho de casa.** Profissões com `"remote": true` em `professions.json` (escritório e tecnologia) permitem combinar
+de 1 a 3 dias por semana em casa, sempre os últimos da semana. A chance depende do chefe, do desempenho e do tempo de casa.
+Num dia em casa: menos estresse, um pouco menos de alegria, e o desempenho anda conforme a disciplina (foco de 55% a 145%).
+Cada dia combinado tira 7% da chance de promoção. Com o desempenho abaixo de 40, o chefe chama de volta.
+O turno é cumprido pelo aplicativo de carreira, estando em casa.
+
+**Estágio.** Quem cursa a formação que uma profissão exige (a partir de um terço do curso, 16 anos) pode ser contratado
+antes do diploma: meio período, metade do salário de entrada. Com o diploma, a vaga vira emprego em período integral;
+quem larga o curso perde o estágio.
+
+## Concorrência entre empresas
+
+Código em `Simulation/Business/Competition.cs`. Vale para as empresas do jogador que têm concorrentes do mesmo tipo
+na mesma cidade.
+
+- Uma casa cheia provoca os vizinhos: a cada estação há de 5% a 35% de chance (conforme o movimento) de um concorrente
+  baixar os preços. A guerra dura 4 estações e tira 15% das vendas; metade do que o jogador perde vai para o caixa do concorrente.
+- **Esperar**: ao fim, parte da clientela não volta (qualidade -0,02).
+- **Igualar os preços**: margem 7% menor, 70% dos clientes ficam, a guerra dura a metade e o concorrente sai pior (qualidade -0,03).
+- **Investir num diferencial**: dinheiro do caixa (250 x nível de reforma, pelo índice de preços); a pressão cai para 5% e a qualidade sobe 0,05 de vez.
+- Depois de uma guerra há pelo menos um ano de paz.
+
 ## Família: casamento, divórcio, animais e gerações
 
 Código em `Simulation/Relationships/KinSystem.cs` e `Succession.cs` (`sim.kin`, estado em `GameState.kin`).

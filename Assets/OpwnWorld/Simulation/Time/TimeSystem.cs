@@ -72,6 +72,7 @@ namespace OpwnWorld.Sim
             sim.economy.MacroTick(newDay);
             sim.business.CollectRevenue(newDay);
             sim.career.Payroll(newDay);
+            sim.work.SeasonTick(newDay);   // offers from other employers, colleagues with a grudge, the terms agreed with the boss
             sim.economy.PublicTransfers(newDay);
             sim.economy.HouseholdBills(newDay);
             sim.vehicles.SeasonTick(newDay);

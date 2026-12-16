@@ -263,7 +263,10 @@ namespace OpwnWorld.Tests
             Assert.GreaterOrEqual(p.education.level, EducationLevel.Fundamental, "finished at least Ensino Fundamental");
             Assert.IsNotNull(p.job, "got a first job");
             Assert.Greater(p.TotalExperience(), 6f);
-            Assert.Greater(sim.PlayerMoney + sim.AccountOf(p).savings, 1000, "earned money from work");
+            // What the job paid, whatever a young life then spent it on (outings, a share of the bills at home, the events of the year).
+            double wages = 0;
+            foreach (var t in sim.AccountOf(p).statement) if (t.amount > 0 && t.memo.StartsWith("Salário")) wages += t.amount;
+            Assert.Greater(wages, 1000, "earned money from work");
 
             // Use the money to improve living conditions: buy a bed upgrade for the home.
             var bed = sim.content.items["cama"];

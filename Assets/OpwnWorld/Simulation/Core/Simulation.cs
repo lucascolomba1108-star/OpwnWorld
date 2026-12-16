@@ -48,6 +48,7 @@ namespace OpwnWorld.Sim
         public readonly BankSystem bank;
         public readonly YouthSystem youth;
         public readonly KinSystem kin;
+        public readonly WorkLifeSystem work;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -101,6 +102,7 @@ namespace OpwnWorld.Sim
             crime = new CrimeSystem(this);
             interactions.Register(crime);
             kin = new KinSystem(this);
+            work = new WorkLifeSystem(this);
             youth = new YouthSystem(this);
             interactions.Register(youth);
         }

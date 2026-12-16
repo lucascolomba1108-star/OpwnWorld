@@ -184,6 +184,7 @@ namespace OpwnWorld.Sim
         public string businessId;
         public bool partTime;
         public bool apprentice;
+        public bool intern;               // student of the course the profession asks for: half a day until the diploma
         public float performance = 50;
         public float monthsInLevel;
         public long startDay;

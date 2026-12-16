@@ -263,6 +263,7 @@ namespace OpwnWorld.Tests
             var set = new HashSet<string>();
             var read = new HashSet<string>();
             foreach (var fx in AllEffects(content)) if (fx.type == "flag" && fx.value >= 0) set.Add(fx.key);
+            foreach (var id in KinSystem.CodeMarks) set.Add(id);   // a divorce, the death of a pet: given by the family system itself
             foreach (var c in AllConditions(content)) if (c.type == "flag" || c.type == "flagDays") read.Add(c.key);
             foreach (var m in content.markList)
             {
@@ -279,6 +280,7 @@ namespace OpwnWorld.Tests
             var content = TestSupport.Content();
             var scheduled = new HashSet<string>();
             foreach (var fx in AllEffects(content)) if (fx.type == "later") scheduled.Add(fx.key);
+            foreach (var id in KinSystem.CodeFollowUps) scheduled.Add(id);   // relatives who call and old friends met by chance
             foreach (var e in content.eventList)
                 if (e.context == "followup") Assert.IsTrue(scheduled.Contains(e.id), "follow-up '" + e.id + "' is never scheduled");
         }

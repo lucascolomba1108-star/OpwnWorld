@@ -129,6 +129,7 @@ namespace OpwnWorld.Sim
         /// <summary>Who pays: "" employer salary | "clients" freelance paid by the city | "followers" audience | "owner" business profits.</summary>
         public string incomeModel = "";
         public float requiredExperience;       // months in this or related professions needed to be hired (senior entry roles)
+        public bool remote;                    // can be done from home on the days agreed with the boss
 
         public EducationLevel RequiredLevel => (EducationLevel)Enum.Parse(typeof(EducationLevel), requiredEducation, true);
     }

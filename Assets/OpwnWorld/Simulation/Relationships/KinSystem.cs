@@ -125,6 +125,9 @@ namespace OpwnWorld.Sim
         public const int PetAskCooldown = 28;
         public const int GatheringEvery = 21;           // days, at least, between family occasions
         public const int EncounterEvery = 10;
+        /// <summary>Marks this system gives by itself, and follow-up events it schedules without an event asking for them.</summary>
+        public static readonly string[] CodeMarks = { "k_divorcio", "k_luto_pet" };
+        public static readonly string[] CodeFollowUps = { "k_reuniao_familia", "k_encontro_rua" };
         public const string GatheringEvent = "k_reuniao_familia", EncounterEvent = "k_encontro_rua";
 
         public static WeddingStyle Style(string id)

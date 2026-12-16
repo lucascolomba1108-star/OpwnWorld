@@ -302,7 +302,7 @@ namespace OpwnWorld.Sim
             page.Button(o.title + " — " + GameCalendar.Money(o.salary) + " por semana",
                 OpeningPlace(o) + " · " + (o.eligible ? contract + (o.freelance ? " · começar (1 h)" : " · candidatar-se (1 h)") : o.reason), () =>
                 {
-                    var r = sim.career.Apply(opening);
+                    var r = sim.career.Interview(opening);
                     sim.Notify(r.message);
                     return null;
                 }, o.eligible);

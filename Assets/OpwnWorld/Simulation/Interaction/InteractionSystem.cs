@@ -287,7 +287,7 @@ namespace OpwnWorld.Sim
                             {
                                 id = "apply:" + o.professionId, label = o.title + " — " + GameCalendar.Money(o.salary) + " por semana",
                                 detail = o.eligible ? (o.partTime ? "Meio período · entrevista de 1 h" : "Período integral · entrevista de 1 h") : o.reason,
-                                enabled = o.eligible, progressVerb = "Em entrevista", execute = () => sim.career.Apply(opening)
+                                enabled = o.eligible, progressVerb = "Em entrevista", execute = () => sim.career.Interview(opening)
                             });
                         }
                         return list;

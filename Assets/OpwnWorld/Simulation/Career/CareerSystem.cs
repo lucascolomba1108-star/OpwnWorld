@@ -459,6 +459,129 @@ namespace OpwnWorld.Sim
             return ActionResult.Fail(fail);
         }
 
+        // ------------------------------------------------------------------ the interview, question by question
+
+        public const int InterviewQuestions = 3;
+        /// <summary>What chance is left in an interview that was answered (the instant one swings four times as much).</summary>
+        public const float InterviewNoise = 3f;
+
+        /// <summary>
+        /// The player applies and sits the interview: a few questions (events of context "interview") whose answers add to
+        /// or take from the score that attributes, skill and the job market already give. Who interviews matters: the same
+        /// answer lands differently with a kind manager and with a demanding one. Without questions to ask, or for
+        /// self-employed work, it falls back to <see cref="Apply"/>.
+        /// </summary>
+        public ActionResult Interview(JobOpening o)
+        {
+            if (o == null) return ActionResult.Fail("Vaga indisponível.");
+            if (!o.eligible || o.freelance || sim.events.HasPending || sim.state.events.interview != null) return Apply(o);
+            var prof = sim.content.professions[o.professionId];
+            var st = new InterviewState
+            {
+                businessId = o.businessId ?? "", professionId = o.professionId, title = o.title, placeName = o.placeName, shiftId = o.shiftId,
+                level = o.level, partTime = o.partTime, apprentice = o.apprentice, salary = o.salary, cooldownKey = CooldownKey(o),
+                npcId = Interviewer(sim.GetBusiness(o.businessId))
+            };
+            sim.state.events.interview = st;
+            if (PickQuestion(st, prof) == null) { sim.state.events.interview = null; return Apply(o); }
+            sim.time.Advance(60);
+            if (sim.events.HasPending || sim.state.meta.gameOver) { sim.state.events.interview = null; return ActionResult.Fail("A entrevista foi interrompida."); }
+            AskNext();
+            return ActionResult.Ok("Entrevista para " + o.title + " em " + o.placeName + ".");
+        }
+
+        /// <summary>Whoever runs the place talks to the candidates: the highest-ranking employee, a manager when there is one.</summary>
+        string Interviewer(BusinessState b)
+        {
+            if (b == null) return "";
+            CharacterState best = null;
+            int bestRank = -1;
+            foreach (var id in b.employeeIds)
+            {
+                var c = sim.GetCharacter(id);
+                if (c == null || !c.alive || c == sim.Player || c.job == null) continue;
+                int rank = c.job.level + (IsManager(c) ? 10 : 0);
+                if (rank > bestRank) { bestRank = rank; best = c; }
+            }
+            return best != null ? best.id : "";
+        }
+
+        /// <summary>Professional family of the vacancy being interviewed for ("" when there is no interview).</summary>
+        public string InterviewArea
+        {
+            get
+            {
+                var st = sim.state.events.interview;
+                return st != null && sim.content.professions.TryGetValue(st.professionId, out var prof) ? prof.area : "";
+            }
+        }
+
+        EventDef PickQuestion(InterviewState st, ProfessionDef prof)
+        {
+            var pool = new List<EventDef>();
+            float total = 0;
+            foreach (var ev in sim.content.eventList)
+            {
+                if (ev.context != "interview" || st.used.Contains(ev.id) || ev.choices.Count < 2) continue;
+                if (!Conditions.Check(sim, ev.conditions)) continue;
+                pool.Add(ev);
+                total += Math.Max(0.01f, ev.weight);
+            }
+            if (pool.Count == 0) return null;
+            float r = sim.Rng.Value() * total;
+            foreach (var ev in pool) { r -= Math.Max(0.01f, ev.weight); if (r <= 0) return ev; }
+            return pool[pool.Count - 1];
+        }
+
+        bool AskNext()
+        {
+            var st = sim.state.events.interview;
+            if (st == null || !sim.content.professions.TryGetValue(st.professionId, out var prof)) return false;
+            var q = PickQuestion(st, prof);
+            if (q == null) return false;
+            st.used.Add(q.id);
+            sim.events.Ask(q, st.npcId);
+            return true;
+        }
+
+        /// <summary>Effect "interview": points on the score (key ""), or percent on top of the offer (key "raise").</summary>
+        public void InterviewEffect(string key, float value)
+        {
+            var st = sim.state.events.interview;
+            if (st == null) return;
+            if (key == "raise") st.raise = MathUtil.Clamp(st.raise + value, 0f, 15f);
+            else st.points = MathUtil.Clamp(st.points + value, -24f, 24f);
+        }
+
+        /// <summary>An interview question was answered: the next one comes, or the verdict. Returns what to tell the player.</summary>
+        public string AfterInterviewAnswer()
+        {
+            var st = sim.state.events.interview;
+            if (st == null) return "";
+            st.asked++;
+            if (st.asked < InterviewQuestions && !sim.state.meta.gameOver && AskNext()) return "";
+            sim.state.events.interview = null;
+            var p = sim.Player;
+            if (!sim.content.professions.TryGetValue(st.professionId, out var prof) || sim.state.meta.gameOver) return "";
+            var b = sim.GetBusiness(st.businessId);
+            float score = InterviewScore(p, prof) + st.points + sim.Rng.Noise(InterviewNoise) + (st.apprentice ? 10 : 0);
+            if (b != null && score >= prof.difficulty + 15)
+            {
+                Hire(p, b, prof, st.level, st.partTime, st.apprentice, st.shiftId);
+                if (st.raise > 0) p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + st.raise / 100f));
+                p.needs.Add("happiness", 12);
+                string msg = "Contratado! Você agora é " + st.title + " em " + st.placeName + " (" + GameCalendar.Money(WeeklyGross(p)) + " por semana, " + ShiftLabel(p).ToLowerInvariant() + ").";
+                sim.Log(LogKind.Career, msg, true);
+                return msg;
+            }
+            sim.state.meta.cooldowns[st.cooldownKey] = sim.Today + ReapplyDays;
+            p.needs.Add("happiness", -5);
+            p.attr.Add("communication", 0.4f);
+            string fail = "Não foi dessa vez: " + st.placeName + " escolheu outro candidato para " + st.title + ".";
+            sim.Log(LogKind.Career, fail);
+            return fail;
+        }
+
         public void Hire(CharacterState c, BusinessState b, ProfessionDef prof, int level, bool partTime, bool apprentice, string shift = "")
         {
             if (c.job != null) Leave(c);
@@ -644,6 +767,20 @@ namespace OpwnWorld.Sim
             return ActionResult.Ok("Reunião de gestão concluída.");
         }
 
+        /// <summary>The most negotiated raises can add up to, over the pay of the level.</summary>
+        public const float RaiseCap = 1.8f;
+
+        /// <summary>Effect "raise": a percent on top of the current pay, from an event (a negotiation, a counter-offer).</summary>
+        public void GrantRaise(float percent)
+        {
+            var p = sim.Player;
+            if (percent <= 0 || !HasShiftJob(p) || IsFreelance(Prof(p))) return;
+            float before = p.job.raise;
+            p.job.raise = Math.Min(RaiseCap, p.job.raise * (1f + percent / 100f));
+            if (p.job.raise > before)
+                sim.Log(LogKind.Career, "Seu salário passou para " + GameCalendar.Money(WeeklyGross(p)) + ".", true);
+        }
+
         public ActionResult AskRaise()
         {
             var p = sim.Player;
@@ -656,7 +793,7 @@ namespace OpwnWorld.Sim
             float chance = (p.job.performance - 55) / 40f + (p.attr.communication - 50) / 200f;
             if (sim.Rng.Value() < chance)
             {
-                p.job.raise *= 1.06f;
+                p.job.raise = Math.Min(RaiseCap, p.job.raise * 1.06f);
                 string msg = "Aumento concedido! Seu salário passou para " + GameCalendar.Money(WeeklyGross(p)) + ".";
                 sim.Log(LogKind.Career, msg, true);
                 return ActionResult.Ok(msg);

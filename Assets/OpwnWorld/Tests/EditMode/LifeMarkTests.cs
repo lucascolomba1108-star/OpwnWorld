@@ -87,7 +87,7 @@ namespace OpwnWorld.Tests
             var sim = Game(content);
             sim.events.Schedule("t_espera", null, 1);
             sim.events.Schedule("t_espera", null, 1);
-            Assert.AreEqual(1, sim.state.events.scheduled.Count, "the same consequence is not queued twice");
+            Assert.AreEqual(1, sim.state.events.scheduled.FindAll(x => x.eventId == "t_espera").Count, "the same consequence is not queued twice");
             for (int i = 0; i < EventSystem.ScheduledGraceDays + 3; i++)
             {
                 sim.routine.RunUntil((sim.Today + 1) * GameCalendar.MinutesPerDay + 6 * 60);
@@ -95,7 +95,8 @@ namespace OpwnWorld.Tests
                 TestSupport.ResolvePending(sim);
                 if (sim.state.meta.gameOver) break;
             }
-            Assert.AreEqual(0, sim.state.events.scheduled.Count, "dropped after the grace period");
+            // Real events answered on the way may have queued consequences of their own: only this one is looked at.
+            Assert.IsFalse(sim.state.events.scheduled.Exists(x => x.eventId == "t_espera"), "dropped after the grace period");
         }
 
         [Test]

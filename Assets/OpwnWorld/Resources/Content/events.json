@@ -2129,6 +2129,17 @@
       {
        "type": "perf",
        "value": 2
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 5,
+       "text": "você me cobriu quando precisei"
+      },
+      {
+       "type": "later",
+       "key": "w_colega_retribui",
+       "value": 7
       }
      ]
     },

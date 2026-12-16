@@ -1,1 +1,5014 @@
-{"events": []}
+{
+ "events": [
+  {
+   "id": "iv_fale_sobre_voce",
+   "title": "Entrevista: quem é você",
+   "text": "{npc} abre a pasta com o seu nome e pede: \"Fale um pouco sobre você.\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Contar sua história com calma",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você foi claro e {npc} acompanhou com interesse.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Você se perdeu nos detalhes e {npc} olhou o relógio.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir direto às suas qualidades",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Soou confiante na medida certa.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Soou como propaganda de si mesmo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Admitir que está nervoso",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} sorriu e disse para você respirar; a conversa ficou leve.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} anotou alguma coisa sem levantar os olhos.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -4
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_ponto_fraco",
+   "title": "Entrevista: o seu defeito",
+   "text": "\"Qual é o seu maior defeito?\", pergunta {npc}.",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Dizer um defeito real e como lida com ele",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O exemplo foi concreto e convenceu.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O exemplo saiu vago, mas a sinceridade contou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que é perfeccionista",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} já ouviu essa resposta muitas vezes e não disfarçou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -4
+        }
+       ],
+       "weightKey": "npc.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} aceitou a resposta e seguiu em frente.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "npc.diligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Responder com uma brincadeira",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} riu, e depois você respondeu a sério.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "A brincadeira caiu no vazio.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_por_que_aqui",
+   "title": "Entrevista: por que aqui",
+   "text": "\"Por que você quer trabalhar em {place}?\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Falar do que você sabe sobre o lugar",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você citou detalhes que mostraram preparo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Você sabia pouco, mas tentou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que precisa do emprego",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} respeitou a franqueza.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} queria ouvir mais do que isso.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Elogiar a empresa sem parar",
+     "result": "O elogio soou decorado.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_conflito",
+   "title": "Entrevista: um conflito",
+   "text": "\"Conte uma vez em que você se desentendeu com alguém e o que fez.\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Contar como resolveu conversando",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A história mostrou maturidade.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A história ficou confusa, mas a intenção era boa.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que nunca teve conflitos",
+     "result": "{npc} levantou uma sobrancelha.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Contar e pôr a culpa na outra pessoa",
+     "result": "{npc} parou de anotar.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -6
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_pressao",
+   "title": "Entrevista: pressão",
+   "text": "\"Como você reage quando tudo dá errado ao mesmo tempo?\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Dar um exemplo real",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você contou com a voz firme.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "need.stress",
+       "weightInvert": true
+      },
+      {
+       "weight": 1,
+       "result": "Sua voz tremeu ao lembrar, e {npc} percebeu.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "need.stress"
+      }
+     ]
+    },
+    {
+     "label": "Dizer que rende mais sob pressão",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Seu histórico sustenta a frase.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "A frase ficou solta, sem exemplo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que para, respira e faz uma lista",
+     "result": "Simples e honesto.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_cinco_anos",
+   "title": "Entrevista: o futuro",
+   "text": "\"Onde você se vê daqui a cinco anos?\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Crescendo aqui dentro",
+     "result": "",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Dava para ver que você falava sério.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "trait.ambition"
+      },
+      {
+       "weight": 1,
+       "result": "Soou educado, sem muita convicção.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "trait.ambition",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que ainda não sabe",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} disse que quase ninguém sabe.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} esperava um plano.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -4
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "\"No seu lugar\"",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} deu risada e gostou da ousadia.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "O silêncio que veio depois foi longo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_salario",
+   "title": "Entrevista: quanto você quer",
+   "text": "\"A vaga de {job} paga o que está no anúncio. Está de acordo?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Aceitar o valor anunciado",
+     "result": "{npc} anotou: sem exigências.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Pedir um pouco mais, com argumentos",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} concordou em melhorar a proposta se você for aprovado.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "raise",
+         "value": 6
+        },
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} disse que o valor é aquele.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir bem mais",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Seu nome pesa: {npc} vai levar o pedido adiante.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "raise",
+         "value": 12
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} fechou a pasta por um instante.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -8
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_buraco",
+   "title": "Entrevista: o tempo parado",
+   "text": "\"Aqui há um bom tempo sem trabalho nem estudo. O que houve?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 21
+    },
+    {
+     "type": "hasJob",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Explicar com franqueza",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} entendeu e mudou de assunto.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} ouviu sem comentar.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Inventar um curso que não fez",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} acreditou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 3
+        },
+        {
+         "type": "personality",
+         "key": "kindness",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} pediu o certificado. Você não tinha o que mostrar.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -9
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que cuidou de assuntos de família",
+     "result": "Verdade ou não, é uma resposta que se respeita.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_teste",
+   "title": "Entrevista: um teste surpresa",
+   "text": "{npc} empurra uma folha na sua direção: um exercício prático, dez minutos.",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Fazer com calma, do começo ao fim",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você terminou e acertou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Faltou tempo para a última parte.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Explicar o raciocínio em voz alta",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} gostou de ver como você pensa.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Explicar atrapalhou a conta, mas {npc} viu o esforço.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Responder rápido para impressionar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Rápido e certo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "need.energy"
+      },
+      {
+       "weight": 1,
+       "result": "Rápido e errado.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -6
+        }
+       ],
+       "weightKey": "need.energy",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_atraso",
+   "title": "Entrevista: cinco minutos",
+   "text": "Você chegou cinco minutos depois da hora. {npc} já esperava na sala.",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1.2,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pedir desculpas e seguir",
+     "result": "{npc} acenou com a cabeça. Assunto encerrado.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Inventar uma desculpa",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} não acreditou em nenhuma palavra.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -6
+        }
+       ],
+       "weightKey": "npc.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} deixou passar.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "npc.diligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Agir como se nada tivesse acontecido",
+     "result": "{npc} olhou o relógio de propósito.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -4
+      }
+     ]
+    }
+   ],
+   "weightKey": "attr.discipline",
+   "weightInvert": true
+  },
+  {
+   "id": "iv_pergunta_final",
+   "title": "Entrevista: a sua vez",
+   "text": "\"Você tem alguma pergunta para mim?\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Perguntar como é o dia a dia da função",
+     "result": "{npc} respondeu com gosto: você parecia mesmo interessado.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Perguntar sobre folgas e férias",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} explicou tudo sem problema.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} achou cedo demais para essa pergunta.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não",
+     "result": "A entrevista terminou um pouco seca.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_equipe",
+   "title": "Entrevista: sozinho ou em grupo",
+   "text": "\"Você prefere trabalhar sozinho ou com outras pessoas?\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Com outras pessoas",
+     "result": "",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você falou de equipe com brilho nos olhos.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "trait.extroversion"
+      },
+      {
+       "weight": 1,
+       "result": "A resposta veio certa, mas sem vontade.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "trait.extroversion",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Sozinho, rendo mais",
+     "result": "",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "diligence",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você mostrou como se organiza, e convenceu.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "trait.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} ficou em dúvida se você se entende com colegas.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        }
+       ],
+       "weightKey": "trait.diligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Depende da tarefa",
+     "result": "Resposta sensata.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_erro",
+   "title": "Entrevista: um erro seu",
+   "text": "\"Conte um erro que você cometeu.\"",
+   "context": "interview",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Contar e dizer o que aprendeu",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} gostou de ouvir sem rodeios.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Você se enrolou um pouco, mas contou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Escolher um erro bem pequeno",
+     "result": "{npc} percebeu a manobra.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não costuma errar",
+     "result": "Ninguém na sala acreditou.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_estudante",
+   "title": "Entrevista: a escola",
+   "text": "\"Você ainda estuda. Como vai dar conta das duas coisas?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Mostrar seus horários anotados",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A folha organizada falou por você.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Os horários tinham mais buracos do que você lembrava.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que a escola vem primeiro",
+     "result": "",
+     "effects": [
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} disse que é assim que tem de ser.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} queria alguém mais disponível.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que dá um jeito",
+     "result": "{npc} não pareceu convencido.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_com_cliente",
+   "title": "Entrevista: o cliente irritado",
+   "text": "\"Um cliente grita com você por um erro que não foi seu. O que você faz?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "comercio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Ouvir até o fim e resolver",
+     "result": "",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "atendimento",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Era a resposta que {npc} queria ouvir.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A ideia era boa; a explicação, nem tanto.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Chamar o gerente",
+     "result": "Seguro, mas {npc} esperava mais iniciativa.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Explicar que a culpa não é sua",
+     "result": "{npc} franziu a testa.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_serv_pressa",
+   "title": "Entrevista: tudo ao mesmo tempo",
+   "text": "\"A casa está cheia, faltou um colega e três pessoas chamam você. Por onde começa?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "servicos",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pelo que está esperando há mais tempo",
+     "result": "",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "atendimento",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} viu que você tem método.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "A resposta veio hesitante.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Avisar os três de quanto vai demorar",
+     "result": "Bom senso que agrada a qualquer gerente.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Correr e fazer tudo de uma vez",
+     "result": "{npc} já viu isso acabar em bandeja no chão.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_ofi_seguranca",
+   "title": "Entrevista: o prazo e o capacete",
+   "text": "\"O prazo aperta e o equipamento de segurança atrasa o serviço. E aí?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "oficios",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Segurança primeiro, e avisar do atraso",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} assentiu: é assim que se trabalha aqui.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "npc.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} concordou, sem entusiasmo.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "npc.diligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Depende do risco",
+     "result": "{npc} quis saber quem decide o risco.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Entregar no prazo de qualquer jeito",
+     "result": "{npc} riscou alguma coisa na ficha.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_sau_urgencia",
+   "title": "Entrevista: a noite difícil",
+   "text": "\"Duas pessoas precisam de você ao mesmo tempo e só uma pode ser atendida agora.\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "saude",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Avaliar a gravidade e chamar ajuda",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você descreveu o passo a passo sem tropeçar.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "A ordem das coisas saiu trocada.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Atender quem chegou primeiro",
+     "result": "Não é assim que funciona, e {npc} explicou por quê.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Dizer que seguiria o protocolo da casa",
+     "result": "Correto e prudente.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_edu_turma",
+   "title": "Entrevista: a turma agitada",
+   "text": "\"A turma não para de conversar e a aula não anda. O que você faz?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "educacao",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Mudar a atividade na hora",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Sua ideia fez {npc} sorrir.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1,
+       "result": "A ideia era simples demais, mas mostrou jogo de cintura.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Combinar regras com a turma",
+     "result": "{npc} gostou: firmeza sem gritar.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Levantar a voz até fazerem silêncio",
+     "result": "{npc} anotou e não comentou.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_esc_planilha",
+   "title": "Entrevista: o número errado",
+   "text": "{npc} mostra uma tabela: o total não fecha e alguém precisa achar o erro.",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "escritorio",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Conferir linha por linha",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Achou: dois números trocados.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O tempo acabou antes de você achar.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar primeiro o valor da diferença",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Atalho certo: o erro apareceu em um minuto.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "O atalho não levou a lugar nenhum.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer como faria com mais tempo",
+     "result": "{npc} aceitou a explicação.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_tec_quadro",
+   "title": "Entrevista: o problema no quadro",
+   "text": "{npc} entrega um marcador: \"Resolva isto no quadro e vá falando.\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "tecnologia",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Pensar em voz alta, passo a passo",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A solução saiu limpa.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Você travou no meio, mas o caminho era bom.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Perguntar os detalhes antes de começar",
+     "result": "{npc} esperava exatamente essas perguntas.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Escrever a primeira ideia que vier",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A primeira ideia era boa.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1,
+       "result": "A primeira ideia tinha um furo, e {npc} apontou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": -5
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_dir_etica",
+   "title": "Entrevista: o pedido do cliente",
+   "text": "\"Um cliente importante pede que você esqueça um documento. Como responde?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "direito",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Recusar e explicar as consequências",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Firme e educado: {npc} gostou.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "Firme, mas atrapalhado nas palavras.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que consultaria um superior",
+     "result": "Prudente.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Dizer que cliente importante se atende",
+     "result": "A sala esfriou.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_pub_regra",
+   "title": "Entrevista: a regra e a fila",
+   "text": "\"A regra diz uma coisa, a pessoa no balcão precisa de outra e a fila cresce.\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "publico",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Seguir a regra e explicar o caminho certo",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você mostrou que dá para ser correto e gentil.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 1,
+       "result": "A explicação saiu burocrática.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Procurar quem pode autorizar a exceção",
+     "result": "{npc} aprovou: resolver sem atropelar.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Dar um jeito por conta própria",
+     "result": "Aqui isso tem nome, e não é bom.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iv_art_portfolio",
+   "title": "Entrevista: o seu trabalho",
+   "text": "{npc} folheia o que você trouxe e para numa página: \"Este aqui. Por quê?\"",
+   "context": "interview",
+   "conditions": [
+    {
+     "type": "interviewArea",
+     "key": "artes",
+     "value": 1
+    }
+   ],
+   "weight": 2.5,
+   "cooldownDays": 0,
+   "choices": [
+    {
+     "label": "Contar a ideia por trás",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} ficou mais tempo naquela página.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.creativity"
+      },
+      {
+       "weight": 1,
+       "result": "A ideia era melhor do que a explicação.",
+       "effects": [
+        {
+         "type": "interview",
+         "key": "",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.creativity",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer o que mudaria hoje",
+     "result": "Autocrítica na medida.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Dizer que simplesmente gosta dele",
+     "result": "{npc} virou a página.",
+     "effects": [
+      {
+       "type": "interview",
+       "key": "",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_chefe_credito",
+   "title": "A ideia era sua",
+   "text": "Na reunião, {npc} apresentou a sua ideia como se fosse dele(a). Todos elogiaram.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Falar com {npc} em particular",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} reconheceu e corrigiu a história diante de todos.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 3
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": 3,
+         "text": "você falou comigo com respeito"
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} não gostou de ser cobrado(a).",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -5
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -4,
+         "text": "você me cobrou por uma ideia"
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar passar",
+     "result": "Você engoliu em seco e voltou para a mesa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Contar aos colegas de quem era a ideia",
+     "result": "A história correu pelos corredores.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -6
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -5,
+       "text": "você falou de mim pelas costas"
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "npcRole": "boss"
+  },
+  {
+   "id": "w_colega_retribui",
+   "title": "Uma mão lava a outra",
+   "text": "{npc} não esqueceu o turno que você cobriu e apareceu com uma proposta.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Aceitar que {npc} fale bem de você ao chefe",
+     "result": "O elogio chegou aonde devia.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Pedir que {npc} cubra um dia seu",
+     "result": "Um dia inteiro só para você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 14
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_oferta_concorrente",
+   "title": "Uma proposta por fora",
+   "text": "Um concorrente procurou você: mesma função, um pouco mais de dinheiro.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "attrAbove",
+     "key": "reputation",
+     "value": 40
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Usar a proposta para negociar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Seu chefe cobriu a oferta.",
+       "effects": [
+        {
+         "type": "raise",
+         "key": "",
+         "value": 7
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Seu chefe disse que a porta é serventia da casa.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -3
+        },
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": -5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Recusar e contar ao chefe",
+     "result": "Lealdade anotada.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 4
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "flag",
+       "key": "w_leal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Recusar e não contar a ninguém",
+     "result": "Você guardou o cartão na gaveta, por via das dúvidas.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_projeto",
+   "title": "O projeto é seu, se quiser",
+   "text": "A empresa precisa de alguém para tocar um projeto difícil. Seu nome foi lembrado.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O projeto andou, e todos viram quem estava à frente.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 8
+        },
+        {
+         "type": "jobskill",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "flag",
+         "key": "w_lider_projeto",
+         "value": 1
+        },
+        {
+         "type": "later",
+         "key": "w_projeto_reconhecido",
+         "value": 28
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "O projeto atrasou e a conta ficou com você.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 10
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Aceitar e dividir com um colega",
+     "result": "Duas cabeças, metade do peso.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 3
+      },
+      {
+       "type": "jobskill",
+       "key": "",
+       "value": 0.8
+      }
+     ]
+    },
+    {
+     "label": "Recusar",
+     "result": "Você preferiu não se expor agora.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_projeto_reconhecido",
+   "title": "O projeto deu certo",
+   "text": "Um ano depois, o projeto que você tocou virou exemplo dentro da empresa.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "w_lider_projeto",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Pedir que isso apareça no salário",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Pedido aceito.",
+       "effects": [
+        {
+         "type": "raise",
+         "key": "",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "Veio um bônus no lugar do aumento.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "employer",
+         "value": 250
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Agradecer à equipe diante de todos",
+     "result": "A equipe não vai esquecer.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_remoto",
+   "title": "Trabalhar de casa",
+   "text": "A empresa oferece a quem quiser trabalhar de casa alguns dias da semana.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "w_remoto",
+     "value": 0
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Menos trânsito, mais silêncio.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "w_remoto",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      },
+      {
+       "type": "later",
+       "key": "w_remoto_isolamento",
+       "value": 56
+      }
+     ]
+    },
+    {
+     "label": "Preferir continuar indo todos os dias",
+     "result": "Você gosta do movimento e dos colegas.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_remoto_isolamento",
+   "title": "Dias iguais",
+   "text": "Faz tempo que você trabalha de casa. Os dias andam parecidos e os colegas viraram nomes numa tela.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "w_remoto",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Voltar a ir todos os dias",
+     "result": "Barulho, café e gente: você sentia falta.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "w_remoto",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Continuar em casa e alugar uma mesa num espaço compartilhado",
+     "result": "Gente por perto, sem abrir mão do sossego.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "label": "Continuar como está",
+     "result": "O sossego compensa, por enquanto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_boato_cortes",
+   "title": "Boato de cortes",
+   "text": "Corre no corredor que a empresa vai dispensar gente. Ninguém confirma, ninguém nega.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "recession",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Trabalhar dobrado para aparecer",
+     "result": "Se cortarem alguém, que não seja você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Atualizar o currículo e reativar contatos",
+     "result": "Se o pior vier, você tem para onde ir.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "w_plano_b",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Não dar ouvidos",
+     "result": "Você preferiu não sofrer por antecipação.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_corte",
+   "title": "A lista saiu",
+   "text": "A empresa anunciou os cortes. Seu chefe chama um por um na sala.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "recession",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 0.6,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Esperar a sua vez",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você ficou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "perf",
+         "key": "",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "Seu nome estava na lista.",
+       "effects": [
+        {
+         "type": "fire",
+         "key": "",
+         "value": 0,
+         "text": "a empresa cortou pessoal"
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -12
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Lembrar ao chefe a proposta que você recusou",
+     "result": "Lealdade tem memória: seu nome saiu da lista.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "w_leal",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Negociar a saída e ir para o que já estava encaminhado",
+     "result": "Você saiu com um acordo e uma porta aberta.",
+     "effects": [
+      {
+       "type": "fire",
+       "key": "",
+       "value": 0,
+       "text": "saiu em acordo"
+      },
+      {
+       "type": "money",
+       "key": "employer",
+       "value": 600
+      },
+      {
+       "type": "flag",
+       "key": "w_plano_b",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "flag",
+       "key": "w_plano_b",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_piada",
+   "title": "A piada de sempre",
+   "text": "{npc} voltou a fazer piada com o jeito de uma colega nova. Alguns riem, ela não.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 112,
+   "choices": [
+    {
+     "label": "Cortar a piada na hora",
+     "result": "O riso parou. A colega olhou para você, agradecida.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -3,
+       "text": "você me cortou na frente de todos"
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      }
+     ]
+    },
+    {
+     "label": "Levar o caso ao chefe",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O chefe chamou {npc} para uma conversa séria.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "rel",
+         "key": "coworkers",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "O chefe disse que é só brincadeira.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Rir junto",
+     "result": "Mais fácil assim. Menos bonito também.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.4
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "w_erro_grave",
+   "title": "Ninguém viu",
+   "text": "Você percebeu que cometeu um erro caro no trabalho. Por enquanto, ninguém notou.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Contar ao chefe",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "\"Erro contado é erro pela metade.\" Vocês consertaram juntos.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": 3
+        },
+        {
+         "type": "flag",
+         "key": "w_honesto",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "A bronca foi grande e o prejuízo saiu do seu bolso.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -8
+        },
+        {
+         "type": "money",
+         "key": "employer",
+         "value": -100
+        },
+        {
+         "type": "flag",
+         "key": "w_honesto",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Consertar em silêncio, depois do expediente",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Consertado. Ninguém nunca soube.",
+       "effects": [
+        {
+         "type": "jobskill",
+         "key": "",
+         "value": 0.8
+        }
+       ],
+       "weightKey": "attr.intelligence"
+      },
+      {
+       "weight": 1,
+       "result": "Você remendou, mas não tem certeza de que ficou bom.",
+       "effects": [
+        {
+         "type": "later",
+         "key": "w_erro_descoberto",
+         "value": 14
+        }
+       ],
+       "weightKey": "attr.intelligence",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar como está e torcer",
+     "result": "Pode ser que ninguém perceba.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "later",
+       "key": "w_erro_descoberto",
+       "value": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_erro_descoberto",
+   "title": "Descobriram",
+   "text": "O erro que você escondeu apareceu, e seu chefe quer saber quem foi.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Assumir agora",
+     "result": "Tarde, mas assumiu.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": -6
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    },
+    {
+     "label": "Negar",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ninguém conseguiu provar nada.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "personality",
+         "key": "kindness",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "As provas estavam todas lá.",
+       "effects": [
+        {
+         "type": "fire",
+         "key": "",
+         "value": 0,
+         "text": "escondeu um erro grave"
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_confianca",
+   "title": "As chaves",
+   "text": "Desde aquele dia em que você assumiu um erro, seu chefe confia em você. Hoje pediu que fique responsável pelas chaves e pelo fechamento.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "w_honesto",
+     "value": 28
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 28,
+   "choices": [
+    {
+     "label": "Aceitar a responsabilidade",
+     "result": "Mais trabalho, mais confiança, um pouco mais de dinheiro.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 4
+      },
+      {
+       "type": "raise",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e indicar um colega",
+     "result": "Seu chefe respeitou a escolha, e o colega ficou grato.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 4
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "w_mentor",
+   "title": "Posso te dar umas dicas?",
+   "text": "{npc}, que conhece a casa há anos, se ofereceu para ensinar a você os atalhos do ofício.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "w_mentorado",
+     "value": 0
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Aceitar",
+     "result": "Uma hora por semana com quem sabe.",
+     "effects": [
+      {
+       "type": "jobskill",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 3,
+       "text": "você quis aprender comigo"
+      },
+      {
+       "type": "flag",
+       "key": "w_mentorado",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "w_mentor_indica",
+       "value": 56
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e seguir sozinho",
+     "result": "{npc} deu de ombros.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "w_mentor_indica",
+   "title": "Quem ensinou não esqueceu",
+   "text": "Abriu uma oportunidade melhor na empresa, e {npc} disse ao chefe que o nome é o seu.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "w_mentorado",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Agradecer a {npc} diante da equipe",
+     "result": "O reconhecimento voltou em dobro.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 10
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 5,
+       "text": "você reconheceu o que fiz por você"
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Aproveitar a chance sem alarde",
+     "result": "Você deixou o trabalho falar.",
+     "effects": [
+      {
+       "type": "perf",
+       "key": "",
+       "value": 10
+      },
+      {
+       "type": "jobskill",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_refazer",
+   "title": "Às seis da tarde",
+   "text": "Faltam dez minutos para o fim do dia e {npc} quer o trabalho refeito para amanhã cedo.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Ficar e refazer",
+     "result": "Você saiu com a rua já escura.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Propor entregar até o meio-dia",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} aceitou o novo prazo.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": -3
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "\"Amanhã cedo.\" Fim de conversa.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "energy",
+         "value": -12
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        },
+        {
+         "type": "perf",
+         "key": "",
+         "value": 3
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não pode ficar",
+     "result": "Você foi embora na hora. {npc} não gostou.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -4,
+       "text": "você me deixou na mão"
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "boss"
+  },
+  {
+   "id": "w_salario_colega",
+   "title": "Mesmo trabalho, outro valor",
+   "text": "Você descobriu que {npc}, com a mesma função, ganha mais do que você.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Pedir a mesma coisa ao chefe",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O chefe reconheceu a diferença e ajustou.",
+       "effects": [
+        {
+         "type": "raise",
+         "key": "",
+         "value": 5
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "O chefe disse que cada caso é um caso.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": -3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Tirar satisfação com {npc}",
+     "result": "{npc} não tinha culpa, e ficou ofendido(a).",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": -4,
+       "text": "você me culpou pelo meu salário"
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Deixar para a próxima avaliação",
+     "result": "Você engoliu, por ora.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "w_festa_firma",
+   "title": "Festa da empresa",
+   "text": "Fim de ano, música alta e o chefe de camisa florida.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "season",
+     "key": "",
+     "value": 4
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 28,
+   "choices": [
+    {
+     "label": "Circular e conversar com todo mundo",
+     "result": "Você conheceu gente de outros setores.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Aproveitar a bebida liberada",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "ageMin",
+       "key": "",
+       "value": 18
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Noite divertida, sem exageros.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "coworkers",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 1,
+       "result": "Você subiu na mesa. Há fotos.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -1
+        },
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": -4
+        },
+        {
+         "type": "flag",
+         "key": "w_vexame",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dar uma passada e ir embora cedo",
+     "result": "Presença registrada.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_abaixo_assinado",
+   "title": "A folha passando",
+   "text": "Os colegas organizam um pedido coletivo por melhores condições. A folha chegou à sua mesa.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Assinar",
+     "result": "Seu nome está lá, com os outros.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 4
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": -3
+      },
+      {
+       "type": "later",
+       "key": "w_abaixo_resultado",
+       "value": 14
+      }
+     ]
+    },
+    {
+     "label": "Assinar e ajudar a organizar",
+     "result": "Agora sabem a quem procurar.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "flag",
+       "key": "w_lideranca",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "w_abaixo_resultado",
+       "value": 14
+      }
+     ]
+    },
+    {
+     "label": "Não assinar",
+     "result": "Alguns colegas repararam.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_abaixo_resultado",
+   "title": "A resposta da empresa",
+   "text": "A direção respondeu ao pedido dos funcionários.",
+   "context": "followup",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 56,
+   "choices": [
+    {
+     "label": "Ler o comunicado",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Parte do pedido foi atendida, com reflexo no salário.",
+       "effects": [
+        {
+         "type": "raise",
+         "key": "",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.reputation"
+      },
+      {
+       "weight": 1,
+       "result": "\"O momento não permite.\" Nada mudou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.reputation",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_agrado_cliente",
+   "title": "Um agrado",
+   "text": "Um cliente satisfeito quer deixar um dinheiro para você. As regras da casa não permitem.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Aceitar discretamente",
+     "result": "",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 40
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ninguém viu.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Um colega viu e comentou com o chefe.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -6
+        },
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": -3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e recusar",
+     "result": "O cliente respeitou, e elogiou você na saída.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Recusar e contar ao chefe",
+     "result": "O chefe gostou de saber.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "boss",
+       "value": 3
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_promocao_disputa",
+   "title": "A vaga de cima",
+   "text": "Abriu uma vaga acima da sua, e só há dois nomes na mesa: o seu e o de {npc}.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "attrAbove",
+     "key": "discipline",
+     "value": 35
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Deixar os resultados falarem",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Seus números eram melhores, e todo mundo viu.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.organizacao"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} apresentou melhor o próprio trabalho.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        }
+       ],
+       "weightKey": "skill.organizacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer a {npc} que vença o melhor",
+     "result": "Vocês apertaram as mãos. Seja quem for, ninguém sai inimigo.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "npcMemory",
+       "key": "",
+       "value": 4,
+       "text": "você disputou comigo de forma limpa"
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Lembrar o chefe dos erros de {npc}",
+     "result": "",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O chefe ouviu e anotou. {npc} ficou sabendo de onde veio.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 6
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -8,
+         "text": "você me queimou com o chefe"
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "O chefe não gostou de ouvir um colega falar mal do outro.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -4
+        },
+        {
+         "type": "rel",
+         "key": "boss",
+         "value": -4
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -8,
+         "text": "você me queimou com o chefe"
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "coworker"
+  },
+  {
+   "id": "w_chefe_novo",
+   "title": "Chefe novo",
+   "text": "{npc} assumiu a chefia há pouco e quer mudar o jeito de fazer tudo, a começar pela sua rotina.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "employed",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "weight": 1,
+   "cooldownDays": 168,
+   "choices": [
+    {
+     "label": "Adaptar-se sem reclamar",
+     "result": "Você refez seus hábitos. Cansou, mas {npc} notou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "perf",
+       "key": "",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Mostrar o que já funciona e propor um meio-termo",
+     "result": "",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} ouviu e ficou com metade das suas sugestões.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 4
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": 4,
+         "text": "você me ajudou a entender a casa"
+        }
+       ],
+       "weightKey": "npc.kindness"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} entendeu como resistência.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -2
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -4
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -3,
+         "text": "você resistiu às minhas mudanças"
+        }
+       ],
+       "weightKey": "npc.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Continuar fazendo do seu jeito",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "{npc} percebeu e cobrou, na frente dos outros.",
+       "effects": [
+        {
+         "type": "perf",
+         "key": "",
+         "value": -5
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -5
+        },
+        {
+         "type": "npcMemory",
+         "key": "",
+         "value": -4,
+         "text": "você ignorou o que pedi"
+        }
+       ],
+       "weightKey": "npc.diligence"
+      },
+      {
+       "weight": 1,
+       "result": "{npc} tinha coisas maiores para resolver e não reparou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        }
+       ],
+       "weightKey": "npc.diligence",
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "npcRole": "boss"
+  },
+  {
+   "id": "wp_aut_contrato",
+   "title": "Cliente fixo",
+   "text": "Um cliente quer contratar você por um ano inteiro: pagamento certo a cada estação, em troca de prioridade na sua agenda.",
+   "context": "work",
+   "conditions": [
+    {
+     "type": "area",
+     "key": "autonomo",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "w_cliente_fixo",
+     "value": 0
+    }
+   ],
+   "weight": 2,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Fechar o contrato",
+     "result": "Dinheiro certo, agenda mais presa.",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "w_cliente_fixo",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Fechar por um valor maior",
+     "result": "",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O cliente aceitou o seu preço.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "w_cliente_fixo",
+         "value": 1
+        },
+        {
+         "type": "money",
+         "key": "",
+         "value": 120
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 1,
+       "result": "O cliente achou caro e procurou outra pessoa.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Preferir a liberdade",
+     "result": "Sua agenda continua sua.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_funcionario_fraco",
+   "title": "Quem não rende",
+   "text": "Um funcionário da sua equipe erra muito e atrasa os outros.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 84,
+   "choices": [
+    {
+     "label": "Pagar um treinamento para ele",
+     "result": "Custou, mas ele melhorou.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "quality",
+       "key": "",
+       "value": 0.03
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Ter uma conversa dura",
+     "result": "Ele entendeu o recado. O clima, nem tanto.",
+     "effects": [
+      {
+       "type": "quality",
+       "key": "",
+       "value": 0.01
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "coworkers",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Cobrir as falhas você mesmo",
+     "result": "Ninguém reclamou, e você saiu exausto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "quality",
+       "key": "",
+       "value": 0.01
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_concorrente",
+   "title": "Abriu ao lado",
+   "text": "Um concorrente abriu as portas a poucos metros, com faixa de inauguração e preço baixo.",
+   "context": "manager",
+   "conditions": [],
+   "weight": 1,
+   "cooldownDays": 140,
+   "choices": [
+    {
+     "label": "Responder com uma promoção",
+     "result": "",
+     "effects": [
+      {
+       "type": "bizcash",
+       "key": "",
+       "value": -200
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A promoção encheu a casa.",
+       "effects": [
+        {
+         "type": "bizcash",
+         "key": "",
+         "value": 350
+        },
+        {
+         "type": "quality",
+         "key": "",
+         "value": 0.01
+        }
+       ],
+       "weightKey": "skill.gestao"
+      },
+      {
+       "weight": 1,
+       "result": "A promoção passou e os clientes foram ver a novidade.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightKey": "skill.gestao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Investir em qualidade",
+     "result": "Quem vem pelo preço vai embora; quem vem pela qualidade volta.",
+     "effects": [
+      {
+       "type": "bizcash",
+       "key": "",
+       "value": -300
+      },
+      {
+       "type": "quality",
+       "key": "",
+       "value": 0.05
+      }
+     ]
+    },
+    {
+     "label": "Esperar a novidade passar",
+     "result": "Algumas mesas ficaram vazias.",
+     "effects": [
+      {
+       "type": "quality",
+       "key": "",
+       "value": -0.02
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "w_leal",
+   "name": "Lealdade provada",
+   "desc": "Recusou uma proposta de fora e contou ao chefe.",
+   "tone": "good"
+  },
+  {
+   "id": "w_lider_projeto",
+   "name": "Esteve à frente de um projeto",
+   "desc": "Tocou um projeto difícil até o fim.",
+   "tone": "good"
+  },
+  {
+   "id": "w_remoto",
+   "name": "Trabalha de casa",
+   "desc": "Menos estresse a cada estação, e menos convívio com os colegas.",
+   "tone": "",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -2
+    },
+    {
+     "type": "rel",
+     "key": "coworkers",
+     "value": -0.5
+    }
+   ]
+  },
+  {
+   "id": "w_plano_b",
+   "name": "Plano B pronto",
+   "desc": "Currículo em dia e contatos avisados.",
+   "tone": "good",
+   "fadeDays": 84
+  },
+  {
+   "id": "w_honesto",
+   "name": "Assume os próprios erros",
+   "desc": "Contou um erro que ninguém tinha visto.",
+   "tone": "good"
+  },
+  {
+   "id": "w_cliente_fixo",
+   "name": "Cliente fixo",
+   "desc": "Um contrato de um ano: pagamento certo a cada estação e a agenda mais presa.",
+   "tone": "good",
+   "fadeDays": 28,
+   "seasonal": [
+    {
+     "type": "money",
+     "key": "",
+     "value": 90
+    },
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "w_mentorado",
+   "name": "Aprendeu com quem sabe",
+   "desc": "Teve um mentor no trabalho.",
+   "tone": "good"
+  },
+  {
+   "id": "w_vexame",
+   "name": "O vexame da festa",
+   "desc": "Há fotos. A reputação sofre até a história esfriar.",
+   "tone": "bad",
+   "fadeDays": 28,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": -0.4
+    }
+   ]
+  },
+  {
+   "id": "w_lideranca",
+   "name": "Voz dos colegas",
+   "desc": "Organizou um pedido coletivo; os colegas procuram você.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.2
+    }
+   ]
+  }
+ ]
+}

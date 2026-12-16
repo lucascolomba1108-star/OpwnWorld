@@ -38,6 +38,7 @@ namespace OpwnWorld.Sim
 
         public void DailyRoll(long day)
         {
+            if (!HasPending) sim.state.events.interview = null;   // an interview never outlives its questions
             if (HasPending || sim.state.meta.gameOver || DecidedToday(day)) return;
             // What past choices set in motion comes first: a consequence does not depend on the luck of the day.
             if (FireScheduled(day)) return;
@@ -93,10 +94,17 @@ namespace OpwnWorld.Sim
         /// How much a quality of the player pulls a weight: 1 at the middle of the scale, 0 at one end and 2 at the other.
         /// The key is "need.x", "attr.x", "skill.x" or "trait.x"; an empty key leaves the weight alone.
         /// </summary>
-        float Scale(string key, bool invert)
+        float Scale(string key, bool invert, string npcId = null)
         {
             if (string.IsNullOrEmpty(key)) return 1f;
             var p = sim.Player;
+            if (key.StartsWith("npc."))
+            {
+                // A trait of the person of the event: the same answer lands differently with different people.
+                var npc = sim.GetCharacter(npcId);
+                float t = npc != null ? Conditions.Trait(npc, key.Substring(4)) : 50f;
+                return (invert ? 100 - t : t) / 50f;
+            }
             float v = key.StartsWith("need.") ? p.needs.Get(key.Substring(5))
                     : key.StartsWith("attr.") ? p.attr.Get(key.Substring(5))
                     : key.StartsWith("skill.") ? p.Skill(key.Substring(6))
@@ -181,6 +189,13 @@ namespace OpwnWorld.Sim
             if (faded != null) foreach (var id in faded) flags.Remove(id);
         }
 
+        /// <summary>Puts a given event in front of the player now (a question of an interview, a scripted moment).</summary>
+        public void Ask(EventDef ev, string npcId)
+        {
+            if (ev == null || HasPending) return;
+            Fire(ev, npcId, sim.Today);
+        }
+
         void Fire(EventDef ev, string npcId, long day)
         {
             sim.state.events.lastFired[ev.id] = day;
@@ -197,7 +212,10 @@ namespace OpwnWorld.Sim
         {
             if (string.IsNullOrEmpty(text)) return "";
             var npc = sim.GetCharacter(npcId);
-            text = text.Replace("{npc}", npc != null ? npc.firstName : "alguém").Replace("{player}", sim.Player.firstName);
+            var interview = sim.state.events.interview;
+            text = text.Replace("{npc}", npc != null ? npc.firstName : interview != null ? "o entrevistador" : "alguém").Replace("{player}", sim.Player.firstName);
+            if (interview != null) text = text.Replace("{job}", interview.title).Replace("{place}", interview.placeName);
+            if (text.Length > 0 && char.IsLower(text[0])) text = char.ToUpperInvariant(text[0]) + text.Substring(1);
             text = sim.crime.Fill(text);
             // {money:N} is rendered with the shared currency format so content never hardcodes a symbol.
             return System.Text.RegularExpressions.Regex.Replace(text, @"\{money:(\d+)\}",
@@ -215,7 +233,7 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>Draws how a risky choice turns out: one of its outcomes, by weight, among those that are possible now.</summary>
-        OutcomeDef Draw(ChoiceDef choice)
+        OutcomeDef Draw(ChoiceDef choice, string npcId)
         {
             if (choice.outcomes == null || choice.outcomes.Count == 0) return null;
             float total = 0;
@@ -223,7 +241,7 @@ namespace OpwnWorld.Sim
             for (int i = 0; i < weights.Length; i++)
             {
                 var o = choice.outcomes[i];
-                weights[i] = Conditions.Check(sim, o.conditions) ? Math.Max(0f, o.weight * Scale(o.weightKey, o.weightInvert)) : 0f;
+                weights[i] = Conditions.Check(sim, o.conditions) ? Math.Max(0f, o.weight * Scale(o.weightKey, o.weightInvert, npcId)) : 0f;
                 total += weights[i];
             }
             if (total <= 0) return null;
@@ -252,7 +270,7 @@ namespace OpwnWorld.Sim
             Effects.Apply(sim, choice.effects, pe.npcId);
             sim.npcs.OnEventEffects(choice.effects, pe.npcId);
             string result = Format(choice.result, pe.npcId);
-            var outcome = Draw(choice);
+            var outcome = Draw(choice, pe.npcId);
             if (outcome != null)
             {
                 Effects.Apply(sim, outcome.effects, pe.npcId);
@@ -260,7 +278,13 @@ namespace OpwnWorld.Sim
                 string more = Format(outcome.result, pe.npcId);
                 if (more != "") result = result != "" ? result + " " + more : more;
             }
-            sim.Log(ev.context == "life" || ev.context == "street" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
+            if (ev.context == "interview")
+            {
+                string verdict = sim.career.AfterInterviewAnswer();
+                if (verdict != "") return result != "" ? result + " " + verdict : verdict;
+                return result;
+            }
+            sim.Log(ev.context == "life" || ev.context == "street" || ev.context == "followup" ? LogKind.Life : LogKind.Career, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
             return result;
         }
     }

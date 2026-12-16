@@ -315,6 +315,12 @@ namespace OpwnWorld.Sim
                 if (lights != "") return result != "" ? result + " " + lights : lights;
                 return result;
             }
+            if (ev.context == "prison")
+            {
+                sim.Log(LogKind.Life, ev.title + ": " + (result != "" ? result : Format(choice.label, pe.npcId)), true);
+                string next = sim.crime.AfterPrisonMoment();
+                return next != "" ? (result != "" ? result + " " + next : next) : result;
+            }
             if (ev.context == "interview")
             {
                 string verdict = sim.career.AfterInterviewAnswer();

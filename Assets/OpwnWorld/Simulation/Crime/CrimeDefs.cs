@@ -57,6 +57,7 @@ namespace OpwnWorld.Sim
         public List<GangJobDef> jobs = new List<GangJobDef>();
         public List<string> pickups = new List<string>();         // place types where smuggled packages arrive
         public List<string> cleanRecordProfessions = new List<string>();
+        public PrisonConfig jail = new PrisonConfig();             // life behind bars (CrimePrison.cs)
     }
 
     /// <summary>An investigation the police keeps open on the player.</summary>
@@ -110,5 +111,6 @@ namespace OpwnWorld.Sim
         public bool surrendered;
         public bool jailPending, serving;
         public int jailDays;
+        public PrisonState prison;             // the term in course, or what it left (CrimePrison.cs); null in a save from before the weeks
     }
 }

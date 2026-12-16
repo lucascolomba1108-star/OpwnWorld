@@ -1,0 +1,1622 @@
+{
+ "events": [
+  {
+   "id": "pr_provocacao",
+   "title": "Olhar atravessado",
+   "text": "No pátio, um detento mais forte que você encara sem piscar e para na sua frente: quer ver se você abaixa os olhos.",
+   "context": "prison",
+   "weight": 1.5,
+   "cooldownDays": 21,
+   "conditions": [
+    {
+     "type": "prison",
+     "key": "protected",
+     "value": 0
+    }
+   ],
+   "choices": [
+    {
+     "label": "Baixar a cabeça e seguir em frente",
+     "result": "Você desvia. Ninguém bate, mas a ala nota.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -3
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Encarar e partir para cima",
+     "result": "Os dois se pegam no meio do pátio.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "fight",
+       "value": 55
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pedir proteção à gangue da ala",
+     "result": "Um homem da gangue se aproxima e o outro se afasta. Agora você deve um favor.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "protect",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "favor",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_pedagio",
+   "title": "Pedágio no corredor",
+   "text": "Três detentos fecham o corredor do refeitório. Querem a sua parte, hoje e toda semana.",
+   "context": "prison",
+   "weight": 1.2,
+   "cooldownDays": 21,
+   "conditions": [
+    {
+     "type": "prison",
+     "key": "protected",
+     "value": 0
+    },
+    {
+     "type": "prison",
+     "key": "weeksAbove",
+     "value": 0
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pagar o que pedem",
+     "result": "Você paga e passa. O dinheiro some no bolso de alguém.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -15
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -2
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "canPay",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "label": "Entregar o seu prato",
+     "result": "Você fica sem comer, mas ninguém levanta a mão.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "satiety",
+       "value": -12
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Reagir",
+     "result": "Você não se entrega sem lutar.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "fight",
+       "value": 60
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_favor_gangue",
+   "title": "A gangue cobra",
+   "text": "O homem que cuida da sua proteção aparece na cela: chegou a hora de pagar um favor.",
+   "context": "prison",
+   "weight": 2,
+   "cooldownDays": 21,
+   "conditions": [
+    {
+     "type": "prison",
+     "key": "protected",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Guardar um pacote na cela",
+     "result": "Você guarda o pacote sem perguntar o que tem dentro.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "favor",
+       "value": -1
+      },
+      {
+       "type": "prison",
+       "key": "contraband",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 3
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pagar em dinheiro",
+     "result": "A gangue aceita o dinheiro e anota que você paga em dia.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "prison",
+       "key": "favor",
+       "value": -1
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "canPay",
+       "value": 25
+      }
+     ]
+    },
+    {
+     "label": "Recusar o favor",
+     "result": "Sem proteção, você volta a depender de si mesmo.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "protect",
+       "value": 0
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -5
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 4
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_guarda_corrupto",
+   "title": "Um agente puxa conversa",
+   "text": "{npc} passa devagar pela sua cela e comenta que há quem consiga facilidades por aqui, para quem souber pedir.",
+   "context": "prison",
+   "weight": 1.2,
+   "cooldownDays": 21,
+   "conditions": [
+    {
+     "type": "prison",
+     "key": "weeksAbove",
+     "value": 0
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recusar a conversa",
+     "result": "Você finge que não ouviu. O agente segue o corredor.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Oferecer dinheiro por uma cela melhor",
+     "result": "Você deixa o dinheiro onde o agente combinou.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "bribe",
+       "value": 50
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 3,
+       "result": "Na manhã seguinte você está numa cela com janela.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "tension",
+         "value": -5
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": 6
+        },
+        {
+         "type": "prison",
+         "key": "behavior",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "result": "O agente guarda o dinheiro e escreve um relatório sobre você.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "behavior",
+         "value": -20
+        },
+        {
+         "type": "prison",
+         "key": "days",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "canPay",
+       "value": 50
+      }
+     ]
+    },
+    {
+     "label": "Perguntar sobre o plantão",
+     "result": "Algumas notas, algumas respostas.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "bribe",
+       "value": 20
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 2,
+       "result": "O agente conta quando os guardas trocam de turno e o que anda no ar na ala.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "plan",
+         "value": 8
+        },
+        {
+         "type": "prison",
+         "key": "tension",
+         "value": -2
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "result": "O agente acha que você está planejando algo e avisa a chefia.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "behavior",
+         "value": -12
+        },
+        {
+         "type": "prison",
+         "key": "days",
+         "value": 3
+        }
+       ]
+      }
+     ],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "canPay",
+       "value": 20
+      }
+     ]
+    }
+   ],
+   "npcRole": "guard"
+  },
+  {
+   "id": "pv_visita",
+   "title": "Dia de visita",
+   "text": "{npc} atravessa a revista e se senta do outro lado do vidro. Há meia hora para tudo o que ficou por dizer.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Conversar com calma",
+     "result": "O tempo passa depressa. Você volta para a cela mais leve.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pedir que traga dinheiro para a cantina",
+     "result": "{npc} deixa algum dinheiro na sua conta, sem muita alegria.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": 10
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Dizer que não volte mais",
+     "result": "Você não quer que ninguém veja você assim. Dói dos dois lados.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -6
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_oficina",
+   "title": "Turno extra na oficina",
+   "text": "O encarregado da oficina precisa de mãos para uma encomenda. Dá trabalho, e conta para a pena.",
+   "context": "prison",
+   "weight": 1.2,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Aceitar o turno extra",
+     "result": "Você volta com as mãos doloridas e um dia a menos na conta.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "work",
+       "value": 7
+      },
+      {
+       "type": "skill",
+       "key": "construcao",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Recusar e descansar",
+     "result": "A cama sempre foi mais convidativa que a serra.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 6
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_aula",
+   "title": "Professor voluntário",
+   "text": "Um professor voluntário abre uma turma de leitura e escrita no fim do corredor.",
+   "context": "prison",
+   "weight": 1,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Entrar na turma",
+     "result": "Você aprende mais do que esperava.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "redacao",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.5
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Ficar na cela",
+     "result": "A tarde se arrasta.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_contrabando_oferta",
+   "title": "Oferta de contrabando",
+   "text": "Um detento mostra o que tem escondido no colchão: celular velho, cigarros, uma lâmina de serra. Tem preço.",
+   "context": "prison",
+   "weight": 1,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Recusar",
+     "result": "Você não quer problema com os guardas.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Comprar para si",
+     "result": "O pacote vai para dentro do seu colchão.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "prison",
+       "key": "contraband",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 2
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "canPay",
+       "value": 20
+      },
+      {
+       "type": "prison",
+       "key": "contraband",
+       "value": 0
+      }
+     ]
+    },
+    {
+     "label": "Revender para a gangue",
+     "result": "A gangue paga bem e anota o seu nome.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 25
+      },
+      {
+       "type": "prison",
+       "key": "contraband",
+       "value": 0
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 3
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "contraband",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_doenca",
+   "title": "Febre na ala",
+   "text": "Meia ala está com febre, e a sua cabeça lateja. A enfermaria é longe, e a fila, longa.",
+   "context": "prison",
+   "weight": 0.8,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ir à enfermaria",
+     "result": "Horas de fila, mas o remédio chega.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Aguentar sozinho",
+     "result": "Você passa a noite suando. Ninguém viu você ceder.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -6
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_plano_fuga",
+   "title": "Plano que corre a ala",
+   "text": "Corre a notícia de que um grupo está planejando sair. Um deles chama você para ouvir.",
+   "context": "prison",
+   "weight": 1,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Dizer que não quer saber",
+     "result": "Você diz que está aqui para cumprir o que deve.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Ouvir o plano",
+     "result": "O plano é arriscado, mas tem partes aproveitáveis.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "plan",
+       "value": 12
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -4
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Denunciar aos guardas",
+     "result": "Os guardas agradecem. A ala não.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 15
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -15
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 3
+      },
+      {
+       "type": "prison",
+       "key": "days",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_novato",
+   "title": "O novato",
+   "text": "Um rapaz chega à ala com os olhos arregalados, sem saber onde dormir nem a quem pedir nada.",
+   "context": "prison",
+   "weight": 1,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ajudar o novato",
+     "result": "Você mostra os cantos e as regras. Ele não esquece.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 4
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Tomar a comida dele",
+     "result": "Você aprende cedo que a ala respeita quem toma.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 5
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -5
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Fingir que não viu",
+     "result": "Ele se vira como pode.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_calor",
+   "title": "Noite de calor",
+   "text": "O pavilhão vira um forno. Ninguém dorme, e os ânimos esquentam junto.",
+   "context": "prison",
+   "weight": 0.8,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Aguentar quieto",
+     "result": "Uma noite longa, mas sem incidentes.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Gritar com a ala inteira",
+     "result": "Alguns riem, outros respondem. O corredor vira um coro.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 4
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_reincidente",
+   "title": "Rosto conhecido",
+   "text": "O agente de plantão olha a sua ficha e o seu rosto: não é a primeira vez que você passa por aqui.",
+   "context": "prison",
+   "weight": 1.4,
+   "cooldownDays": 21,
+   "conditions": [
+    {
+     "type": "flag",
+     "key": "pris_cumpriu",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Mostrar respeito",
+     "result": "Você responde baixo. Ele anota e passa.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 3
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Retrucar",
+     "result": "Você responde à altura. Fica na lista do plantão.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": -5
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 4
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pr_carta",
+   "title": "Carta de casa",
+   "text": "Uma carta chega, depois de passar pela revista. Alguém lá fora lembrou de você.",
+   "context": "prison",
+   "weight": 0.8,
+   "cooldownDays": 21,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ler com calma",
+     "result": "As linhas se repetem na cabeça por dias.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Guardar sem abrir",
+     "result": "Você não está pronto para ler.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pe_1",
+   "title": "Fora da cela",
+   "text": "A madrugada, o corredor vazio e o ferro frio da grade. É agora ou a próxima oportunidade só vem daqui a muitas semanas.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Recuar e voltar para a cama",
+     "result": "Você guarda o que tem e espera outra noite.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "retreat",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "plan",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Usar a ferramenta na grade",
+     "result": "O ferro cede com um estalo que parece um tiro.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 1.5
+      },
+      {
+       "type": "prison",
+       "key": "tools",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "tools",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Esperar a troca de turno",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você passa sem ser visto.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.furtividade"
+      },
+      {
+       "weight": 0.8,
+       "result": "Um guarda quase vê você.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.furtividade",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Contar com o cúmplice",
+     "result": "O cúmplice distrai o corredor no momento certo.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "accomplice",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pe_2",
+   "title": "O pátio",
+   "text": "O pátio é largo e iluminado. Do outro lado, a sombra do muro externo.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Recuar e voltar para a cela",
+     "result": "A coragem acabou antes do pátio.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "retreat",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "plan",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Atravessar rente ao muro",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você cruza sem barulho.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.furtividade"
+      },
+      {
+       "weight": 0.9,
+       "result": "A luz do holofote pega você de lado.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.furtividade",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Criar uma distração",
+     "result": "Um barulho do outro lado do pavilhão leva todos os olhos para lá.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "tension",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "accomplice",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Passar pelo guarda que olha para o outro lado",
+     "result": "O guarda cumpre o que foi pago e não vê nada.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 2.5
+      },
+      {
+       "type": "prison",
+       "key": "lookaway",
+       "value": 0
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "lookAway",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pe_3",
+   "title": "O último obstáculo",
+   "text": "O portão de serviço, uma cerca, e do outro lado a rua. Faltam poucos metros.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Recuar enquanto dá tempo",
+     "result": "Você volta pelo mesmo caminho.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "retreat",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "plan",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Correr para o portão",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Seus pés não falham e você passa pela cerca.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 2.5
+        },
+        {
+         "type": "need",
+         "key": "energy",
+         "value": -10
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.9,
+       "result": "Você tropeça no último lance, e o alarme dispara.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -2.5
+        },
+        {
+         "type": "prison",
+         "key": "hurt",
+         "value": 6
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Esconder-se num caminhão de entrega",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O caminhão sai sem revista.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 2.5
+        }
+       ],
+       "weightKey": "skill.furtividade"
+      },
+      {
+       "weight": 0.9,
+       "result": "O motorista vê você pelo retrovisor.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -2.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.furtividade",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Usar a ferramenta na cerca",
+     "result": "A cerca abre como uma cortina.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "tools",
+       "value": -1
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "tools",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pt_1",
+   "title": "A ala explode",
+   "text": "Gritos no outro pavilhão, portas batendo, fumaça. Os guardas recuam. A rebelião começou, e todo mundo olha para ver de que lado você está.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Se esconder na cela",
+     "result": "Você fecha a porta e espera.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Participar da rebelião",
+     "result": "Você corre para o corredor com os outros.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 1
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Ajudar os guardas",
+     "result": "Você abre a cela dos fundos para os guardas passarem.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 3
+      },
+      {
+       "type": "prison",
+       "key": "behavior",
+       "value": 5
+      },
+      {
+       "type": "prison",
+       "key": "respect",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "pt_2",
+   "title": "O que fica de pé",
+   "text": "A confusão toma a ala inteira. Chamas num dos corredores, gente correndo, portas arrombadas.",
+   "context": "prison",
+   "weight": 0,
+   "cooldownDays": 0,
+   "conditions": [],
+   "choices": [
+    {
+     "label": "Ficar quieto até acabar",
+     "result": "O barulho vai passando. Você sai inteiro.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "lance",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Avançar com os outros",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você ajuda a tomar o corredor e sai sem um arranhão.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 1.5
+        },
+        {
+         "type": "prison",
+         "key": "respect",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.fitness"
+      },
+      {
+       "weight": 0.8,
+       "result": "Uma barra de ferro acerta você em cheio.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "hurt",
+         "value": 10
+        },
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.fitness",
+       "weightInvert": true
+      }
+     ],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Abrir o corredor para os guardas",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Os guardas entram por onde você abriu.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": 1.5
+        },
+        {
+         "type": "prison",
+         "key": "behavior",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.furtividade"
+      },
+      {
+       "weight": 0.8,
+       "result": "Um grupo percebe e parte para cima de você.",
+       "effects": [
+        {
+         "type": "prison",
+         "key": "hurt",
+         "value": 8
+        },
+        {
+         "type": "prison",
+         "key": "lance",
+         "value": -1
+        }
+       ],
+       "weightKey": "skill.furtividade",
+       "weightInvert": true
+      }
+     ],
+     "conditions": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Largar tudo e se jogar no chão",
+     "result": "Você fica no chão, de cabeça baixa, até o fim.",
+     "effects": [
+      {
+       "type": "prison",
+       "key": "side",
+       "value": 2
+      },
+      {
+       "type": "prison",
+       "key": "hurt",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "pris_cumpriu",
+   "name": "Cumpriu pena",
+   "desc": "Passou um tempo preso e saiu pela porta da frente. Quem conhece a ficha lembra.",
+   "tone": "",
+   "fadeDays": 0,
+   "seasonal": []
+  },
+  {
+   "id": "pris_foragido",
+   "name": "Foragido",
+   "desc": "Fugiu da prisão. A pena fica pendente e a polícia procura.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "id": "pris_respeitado",
+   "name": "Respeitado lá dentro",
+   "desc": "Saiu da prisão com nome entre os detentos, e isso abre portas em certos lugares.",
+   "tone": "",
+   "fadeDays": 0,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "pris_devedor",
+   "name": "Devendo à gangue da prisão",
+   "desc": "Saiu devendo favores à gangue de dentro. Eles sabem onde você mora.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 4
+    },
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -2
+    }
+   ]
+  }
+ ]
+}

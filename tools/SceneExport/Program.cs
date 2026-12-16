@@ -90,7 +90,9 @@ namespace OpwnWorld.SceneExport
                     Console.WriteLine("TRAFFIC " + parts[0] + " " + TrafficManager.SpawnPreview(layout, view, people) + " cars");
                     Settle();
                     Console.WriteLine("   STREAM " + parts[0] + ": " + view.ChunkCount + " chunks of " + view.ChunkSize + " m, " + view.buildings.Count + " buildings");
-                    index.Add(Report(parts[0], exporter.Export(parts[0], Roots(view, people), Meta(layout, inside))));
+                    var meta = Meta(layout, inside);
+                    if (inside == null) meta["focus"] = new[] { at.x, 0f, at.z };
+                    index.Add(Report(parts[0], exporter.Export(parts[0], Roots(view, people), meta)));
                     if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Kinds(view.root);
                 }
                 File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));

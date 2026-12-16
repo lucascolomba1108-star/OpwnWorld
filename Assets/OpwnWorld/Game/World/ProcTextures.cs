@@ -16,10 +16,11 @@ namespace OpwnWorld.Game
             public int size;
             public float[] lum;   // multiplier around 1 (mean 1)
             public float[] hue;   // -1 (cooler) .. +1 (warmer), mean 0
-            public float peak;    // brightest channel multiplier, computed on first use
         }
 
         static readonly Dictionary<SurfaceKind, Pattern> Patterns = new Dictionary<SurfaceKind, Pattern>();
+        // Tinting only needs the normalization factor once the shared texture is uploaded.
+        static readonly Dictionary<SurfaceKind, float> Peaks = new Dictionary<SurfaceKind, float>();
         static byte[] gammaLut;
 
         /// <summary>World size in meters of one texture repeat; 0 = the texture is stretched once over each face (mesh UVs kept).</summary>
@@ -98,6 +99,7 @@ namespace OpwnWorld.Game
             bool linear = LinearColorSpace();
             EnsureGammaLut();
             float inv = 1f / Peak(kind);
+            Patterns.Remove(kind);
             var px = new Color32[n * n];
             for (int i = 0; i < px.Length; i++)
             {
@@ -128,15 +130,15 @@ namespace OpwnWorld.Game
         /// <summary>Brightest channel value of a kind's pattern (warm/cool shift included); 1 or more.</summary>
         static float Peak(SurfaceKind kind)
         {
+            if (Peaks.TryGetValue(kind, out float existing)) return existing;
             var p = GetPattern(kind);
-            if (p.peak > 0f) return p.peak;
             float peak = 1f;
             for (int i = 0; i < p.lum.Length; i++)
             {
                 float h = p.hue[i] * 0.05f;
                 peak = Mathf.Max(peak, p.lum[i] * Mathf.Max(1f + h, 1f - h));
             }
-            p.peak = peak;
+            Peaks[kind] = peak;
             return peak;
         }
 
@@ -247,7 +249,11 @@ namespace OpwnWorld.Game
                 {
                     // Concrete slabs of 0.5 m with recessed joints.
                     int cx = x / 32, cy = y / 32, lx = x % 32, ly = y % 32;
-                    if (lx < 2 || ly < 2) { l = 0.78f; break; }
+                    // A darker recessed joint and small chips along its lip, at the same texel density.
+                    float wear = H(x, y, 27);
+                    if (lx < 2 || ly < 2) { l = 0.65f + wear * 0.13f; break; }
+                    if ((lx == 2 || ly == 2) && wear < 0.14f) l -= 0.18f;
+                    l += 0.045f * VN(u * 8f, v * 8f, 8, 8, 26);
                     l += (H(cx, cy, 21) - 0.5f) * 0.10f + (H(x, y, 22) - 0.5f) * 0.05f;
                     if (lx == 2 || ly == 2) l += 0.05f;
                     if (lx == 31 || ly == 31) l -= 0.04f;
@@ -314,7 +320,7 @@ namespace OpwnWorld.Game
                     int row = y / 16, ly = y % 16;
                     int xo = (x + (row & 1) * 16) % n;
                     int bx = xo % 32, bi = xo / 32;
-                    if (ly < 2 || bx < 2) { l = 1.12f; break; }
+                    if (ly < 2 || bx < 2) { l = 1.04f + H(x, y, 87) * 0.14f; break; }
                     l += (H(bi, row, 81) - 0.5f) * 0.22f + (H(x, y, 82) - 0.5f) * 0.06f + 0.04f * VN(u * 3f, v * 3f, 3, 3, 84);
                     float burnt = H(bi, row, 85);
                     if (burnt < 0.07f) l -= 0.14f; else if (burnt > 0.95f) l += 0.08f;   // overfired and pale bricks
@@ -340,7 +346,9 @@ namespace OpwnWorld.Game
                     int col = x / 32, row = y / 32, lx = x % 32, ly = y % 32;
                     l += 0.16f * Mathf.Sin(Mathf.PI * (lx + 0.5f) / 32f) - 0.10f;
                     if (lx < 2) l -= 0.12f;
-                    if (ly < 3) l -= 0.22f;
+                    if (ly < 3) l -= 0.29f;
+                    else if (ly < 7) l -= (7 - ly) * 0.035f;
+                    if (ly == 31) l += 0.08f;
                     l += 0.05f * Mathf.Sin(Mathf.PI * ly / 32f) + (H(col, row, 101) - 0.5f) * 0.14f + (H(x, y, 102) - 0.5f) * 0.03f;
                     hue = (H(col, row, 103) - 0.5f) * 1.4f;
                     break;
@@ -436,7 +444,10 @@ namespace OpwnWorld.Game
                 {
                     // Sky gradient (lighter and cooler towards the top) with two diagonal reflections and a shaded rim.
                     float uu = (x + 0.5f) / n, vv = (y + 0.5f) / n;
-                    l = 0.84f + 0.26f * vv;
+                    float sky = vv + 0.045f * VN(uu * 4f, vv * 2f, 4, 2, 177);
+                    l = 0.72f + 0.51f * sky;
+                    // Soft reflected horizon with a cool sky and a shaded street below it.
+                    l -= 0.09f * Mathf.Clamp01((0.48f - sky) * 9f);
                     float d = uu + vv * 0.8f;
                     l += 0.30f * Band(d, 0.78f, 0.98f) + 0.18f * Band(d, 1.08f, 1.14f);
                     if (uu < 0.06f || uu > 0.94f || vv < 0.06f || vv > 0.94f) l -= 0.10f;
@@ -448,6 +459,6 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Drops the cached patterns (they are rebuilt on demand).</summary>
-        public static void ClearPatterns() => Patterns.Clear();
+        public static void ClearPatterns() { Patterns.Clear(); Peaks.Clear(); }
     }
 }

@@ -268,6 +268,7 @@ namespace OpwnWorld.Game
         {
             shownDistrict = game.Sim.world.DistrictId;
             shownSector = "";
+            mapPage = -1;
             frame.Show();
             Render();
         }
@@ -321,6 +322,7 @@ namespace OpwnWorld.Game
 
         /// <summary>Neighbourhood on screen; "" follows the player.</summary>
         string shownSector = "";
+        int mapPage = -1;
 
         void Render()
         {
@@ -338,7 +340,7 @@ namespace OpwnWorld.Game
                 foreach (var d in sim.world.Districts)
                 {
                     string id = d.id;
-                    var tab = Ui.Button(tabs, d.name, () => { shownDistrict = id; shownSector = ""; Render(); }, id == shownDistrict, 88f);
+                    var tab = Ui.Button(tabs, d.name, () => { shownDistrict = id; shownSector = ""; mapPage = -1; Render(); }, id == shownDistrict, 88f);
                     tab.GetComponent<LayoutElement>().preferredWidth = 0f;   // equal widths whatever the name
                 }
             }
@@ -350,13 +352,13 @@ namespace OpwnWorld.Game
             {
                 sector = layout.sectors.Find(x => x.id == shownSector) ?? layout.sectors.Find(x => x.id == mine) ?? layout.sectors[0];
                 shownSector = sector.id;
-                for (int i = 0; i < layout.sectors.Count; i += 4)
+                for (int i = 0; i < layout.sectors.Count; i += 3)
                 {
                     var tabs = Ui.HStack(list, 8f);
-                    for (int k = i; k < Mathf.Min(i + 4, layout.sectors.Count); k++)
+                    for (int k = i; k < Mathf.Min(i + 3, layout.sectors.Count); k++)
                     {
                         string id = layout.sectors[k].id;
-                        var tab = Ui.Button(tabs, layout.sectors[k].name + (id == mine ? " •" : ""), () => { shownSector = id; Render(); }, id == shownSector, 72f);
+                        var tab = Ui.Button(tabs, layout.sectors[k].name + (id == mine ? " •" : ""), () => { shownSector = id; mapPage = -1; Render(); }, id == shownSector, 96f);
                         tab.GetComponent<LayoutElement>().preferredWidth = 0f;
                     }
                 }
@@ -369,7 +371,26 @@ namespace OpwnWorld.Game
             // Window of the map on screen: the neighbourhood, or the whole layout when it has none.
             float vx = sector != null ? Mathf.Max(0, sector.x) : 0, vz = sector != null ? Mathf.Max(0, sector.z) : 0;
             float vw = sector != null ? Mathf.Min(sector.w, layout.width - vx) : layout.width, vd = sector != null ? Mathf.Min(sector.d, layout.depth - vz) : layout.depth;
-            if (vw > vd * 2.2f) vw = vd * 2.2f;   // a wide strip (the outskirts) would be drawn too small
+            // Never discard the east end of a wide sector. Open the player's slice first.
+            int pages = Mathf.Max(1, Mathf.CeilToInt(vw / (vd * 2.2f)));
+            if (pages > 1)
+            {
+                float span = vw / pages;
+                if (mapPage < 0)
+                    mapPage = here && game.Player != null && (sector == null || sector.id == mine)
+                        ? Mathf.Clamp(Mathf.FloorToInt((game.Player.transform.position.x - vx) / span), 0, pages - 1) : 0;
+                mapPage = Mathf.Min(mapPage, pages - 1);
+                var sections = Ui.HStack(list, 8f);
+                for (int i = 0; i < pages; i++)
+                {
+                    int page = i;
+                    string side = i == 0 ? "Oeste" : i == pages - 1 ? "Leste" : "Centro";
+                    var button = Ui.Button(sections, side, () => { mapPage = page; Render(); }, mapPage == page, 96f);
+                    button.GetComponent<LayoutElement>().preferredWidth = 0f;
+                }
+                vx += mapPage * span;
+                vw = span;
+            }
             System.Func<float, float, float, float, bool> inView = (x, z, w, d) => x < vx + vw && vx < x + w && z < vz + vd && vz < z + d;
 
             float scale = MapWidth / vw;

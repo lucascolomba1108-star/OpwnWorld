@@ -27,6 +27,8 @@ function closestSite(){
 function actionButton(){
  near=steps.length?null:closestSite()
  const button=$('target')
+ $('district').textContent=destination?label(destination):layout.name
+ $('day').textContent=destination?'A caminho':'Dia '+s.day+' de 3'
  button.hidden=!(steps.length||near)
  if(!button.hidden){
   const text=steps.length?(destination?'Chegar agora':'Parar'):label(near)
@@ -35,20 +37,24 @@ function actionButton(){
  }
 }
 function hud(){
+ dirty=true
  $('age').textContent=age()
  $('clock').textContent=hour().slice(0,2)+':00'
- $('day').textContent='Dia '+s.day+'/3'
  $('power').textContent=s.energy
  $('bar').style.width=s.energy+'%'
  $('wallet').textContent=money(s.cash)
- $('district').textContent=layout.name
  $('name').textContent=s.name
  $('travel').textContent=s.room?'Sair':'Ônibus'
+ $('place').title=layout.name
+ $('energy').classList.toggle('low',s.energy<=20)
  actionButton()
- scene.background.set(s.room?0x35433f:s.hour>=18?0x9e96ac:0xa4c891)
+ $('contacts').classList.toggle('today',s.plan?.day===s.days)
+ scene.background.set(s.room?0x35433f:s.hour>=18?0x605e76:0xa4c891)
+ sun.color.set(s.hour>=18?0xffac76:0xffedce)
+ sky.color.set(s.hour>=18?0x9eb6f1:0xe0ebff)
  sun.intensity=s.hour>=18?.65:2.55
 }
-function closePanel(){$('panel').hidden=$('veil').hidden=true}
+function closePanel(){dirty=true;$('panel').hidden=$('veil').hidden=true}
 $('veil').onclick=closePanel
 function show(title,desc,items){
  releaseStick()
@@ -76,20 +82,33 @@ function intersects(x,z,b){
 function free(x,z){
  return x>0&&z>0&&x<layout.width&&z<layout.depth&&!blocks.some(b=>intersects(x,z,b))&&!obstacles.some(b=>intersects(x,z,b))
 }
+// Obstacles are static until load(). Reuse the same grid for every destination.
+let walkable,queue,previous
+function prepareRoutes(){
+ const {width:w,depth:h}=layout
+ walkable=new Uint8Array(w*h)
+ queue=new Int32Array(w*h)
+ previous=new Int32Array(w*h)
+ for(let i=0;i<w*h;i++)walkable[i]=free(i%w+.5,Math.floor(i/w)+.5)
+}
 function path(x,z){
  const w=layout.width,idx=(x,z)=>Math.floor(x)+Math.floor(z)*w
- const start=idx(s.x,s.z),end=idx(x,z),queue=[start],prev=new Map([[start,null]])
- for(let i=0;i<queue.length;i++){
-  const a=queue[i],ax=a%w+.5,az=Math.floor(a/w)+.5
+ const start=idx(s.x,s.z),end=idx(x,z)
+ previous.fill(-1);previous[start]=start;queue[0]=start
+ let count=1
+ function add(b,from){
+  if(walkable[b]&&previous[b]===-1){previous[b]=from;queue[count++]=b}
+ }
+ for(let i=0;i<count;i++){
+  const a=queue[i]
   if(a===end){
    const route=[]
-   for(let k=a;k!==start;k=prev.get(k))route.unshift([k%w+.5,Math.floor(k/w)+.5])
-   return route
+   for(let k=a;k!==start;k=previous[k])route.push([k%w+.5,Math.floor(k/w)+.5])
+   return route.reverse()
   }
-  for(const [x,z] of [[ax+1,az],[ax-1,az],[ax,az+1],[ax,az-1]]){
-   const b=idx(x,z)
-   if(!prev.has(b)&&free(x,z)){queue.push(b);prev.set(b,a)}
-  }
+  if(a%w<w-1)add(a+1,a)
+  if(a%w>0)add(a-1,a)
+  add(a+w,a);add(a-w,a)
  }
 }
 function go(p){
@@ -118,7 +137,7 @@ function go(p){
 function stop(){steps=[];destination=null;hud();save()}
 function arrive(){
  const p=destination
- stop();save()
+ stop()
  if(p)visit(p)
 }
 $('target').onclick=()=>{
@@ -128,7 +147,8 @@ $('target').onclick=()=>{
 }
 function map(){
  stop()
- show(layout.name,'Toque para caminhar. Durante o trajeto, use “Chegar agora” para pular a caminhada.',sites.map(p=>[label(p),Math.round(Math.hypot(s.x-p.x,s.z-p.z))+' m',()=>go(p)]))
+ const rows=sites.map(p=>({p,distance:path(p.x,p.z)?.length})).sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity))
+ show(layout.name,'Escolha um destino. Toque em “Chegar agora” para pular o trajeto.',rows.map(({p,distance})=>[label(p),distance==null?'Sem caminho':distance===0?'Aqui':distance+' m a pé',distance==null?null:()=>go(p)]))
 }
 $('map').onclick=map
 $('bus').onclick=()=>s.room?outside():go(where(layout.busStop||'bus_stop'))
@@ -142,6 +162,7 @@ function load(n,travel){
   sun.shadow.camera.updateProjectionMatrix()
   buildCity(n)
  }
+ prepareRoutes()
  zoom=s.room?Math.min(13,Math.max(5,5.55*innerHeight/innerWidth)):7.5
  resize()
  for(const person of pedestrians)person.visible=!s.room
@@ -198,8 +219,14 @@ function visit(p){
  show(label(p),s.energy+' de energia · '+money(s.cash)+' na carteira',items)
 }
 function resize(){
+ dirty=true
  const w=innerWidth,h=innerHeight
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(w,h)
+ projection()
+}
+function projection(){
+ dirty=true
+ const w=innerWidth,h=innerHeight
  camera.top=zoom;camera.bottom=-zoom;camera.right=zoom*w/h;camera.left=-camera.right;camera.updateProjectionMatrix()
 }
 window.onresize=resize
@@ -226,7 +253,10 @@ const distance=()=>{
  const [a,b]=[...fingers.values()]
  return Math.hypot(a.x-b.x,a.y-b.y)
 }
-function adjust(value){zoom=T.MathUtils.clamp(value,3.5,17);resize()}
+function adjust(value){
+ zoom=T.MathUtils.clamp(value,3.5,17)
+ projection()
+}
 canvas.onwheel=e=>adjust(zoom+e.deltaY*.009)
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId)
@@ -282,8 +312,15 @@ canvas.onpointerup=e=>{
 const marker=new T.Mesh(new T.RingGeometry(.32,.42,36),ring.material)
 marker.rotation.x=-Math.PI/2;scene.add(marker)
 const yaw=.52,sin=Math.sin(yaw),cos=Math.cos(yaw)
-let last=0,facing=yaw
+let last=0,facing=yaw,dirty=true
+const lookAt=new T.Vector3(),offset=new T.Vector3(26*sin,19,26*cos)
 function render(t){
+ // Menus cover the world. There is no animation in a settled empty room either.
+ if(!dirty&&(!$('panel').hidden||document.hidden||
+    (s.room&&!steps.length&&joystick===null&&!walking&&focus.distanceToSquared(lookAt)<.00001&&Math.abs(Math.sin(hero.rotation.y-facing))<.002))){
+  last=t;requestAnimationFrame(render);return
+ }
+ dirty=false
  const delta=Math.min(.14,(t-last)/1000);last=t
  const ox=s.x,oz=s.z
  if(joystick!==null){
@@ -315,16 +352,17 @@ function render(t){
  const y=elev(s.z)
  hero.scale.setScalar(.92+Math.min(12,s.age-6)*.018)
  hero.position.set(s.x,y+.075+Math.abs(Math.sin(walking))*.045,-s.z);hero.walk(walking)
- ring.position.set(s.x,y+.13,-s.z);arrow.visible=false
- arrow.position.set(s.x,y+hero.scale.x*2.38+.065*Math.cos(t/280),-s.z)
- pedestrians.forEach((a,i)=>{
+ ring.position.set(s.x,y+.13,-s.z)
+ if(!s.room)pedestrians.forEach((a,i)=>{
   const x=layout.width*(.5+.47*Math.sin(t/12000+i*1.07))
   let z=([7.55,11.5][s.n]||8.15)+i%2*.73
   if(Math.abs(s.z-z)<.8)z+=(s.z>z?-.85:.85)*Math.max(0,1-Math.abs(s.x-x)/1.5)
   a.position.set(x,elev(z)+.065,-z);a.rotation.y=Math.cos(t/12000+i*1.07)>0?1.57:-1.57;a.walk(t/138+i)
  })
- focus.lerp(s.room&&zoom*camera.right/camera.top>=5?new T.Vector3(4,.74,-3.5):new T.Vector3(s.x,y+.68,-s.z),1-Math.exp(-delta*13))
- camera.position.copy(focus).add(new T.Vector3(26*sin,19,26*cos));camera.lookAt(focus)
+ if(s.room&&camera.right>=5)lookAt.set(4,.74,-3.5)
+ else lookAt.set(s.x,y+.68,-s.z)
+ focus.lerp(lookAt,1-Math.exp(-delta*13))
+ camera.position.copy(focus).add(offset);camera.lookAt(focus)
  for(const m of city.children){
   const b=m.userData.block
   if(!b||b.prop)continue

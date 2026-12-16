@@ -65,7 +65,12 @@ namespace OpwnWorld.Game
         public void LoadAround(Vector3 point, float radius)
         {
             SetFocus(point);
-            view.ForEachChunk((cx, cz) => { if (Distance(cx, cz, point) <= radius) BuildNow(cx, cz); });
+            // Include a boundary chunk even when the circle is tangent to its far edge.
+            view.ChunkAt(point.x - radius, point.z - radius, out int x0, out int z0);
+            view.ChunkAt(point.x + radius, point.z + radius, out int x1, out int z1);
+            for (int z = z0 - 1; z <= z1; z++)
+                for (int x = x0 - 1; x <= x1; x++)
+                    if (view.ChunkExists(x, z) && Distance(x, z, point) <= radius) BuildNow(x, z);
         }
 
         void SetFocus(Vector3 p)

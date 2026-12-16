@@ -4,7 +4,8 @@ const renderer=new T.WebGLRenderer({antialias:true})
 document.body.append(renderer.domElement)
 const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.1,150)
 scene.background=new T.Color(0xa4c891)
-scene.add(new T.HemisphereLight(0xe0ebff,0xfacbc3,1.5))
+const sky=new T.HemisphereLight(0xe0ebff,0xfacbc3,1.5)
+scene.add(sky)
 const sun=new T.DirectionalLight(0xffedce,2.55)
 sun.position.set(-9,16,8);scene.add(sun)
 const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,14,10),tube=new T.CylinderGeometry(.5,.5,1,16)
@@ -48,8 +49,28 @@ function surface(type,u,v){
   const g=ctx.createLinearGradient(0,0,60,256)
   g.addColorStop(0,'#213952');g.addColorStop(.45,'#6997a2');g.addColorStop(1,'#aeceda')
   rect(g,0,0,256,256)
-  ctx.transform(1,0,-.55,1,0,0)
+  // Skyline refletido e bordas sombreadas do caixilho.
+  for(let i=0;i<256;i+=28){
+   const y=120+Math.floor(rand()*48)
+   rect('#17354d52',i,y,29,256-y)
+   for(let k=y+6;k<256;k+=11)rect('#fffde520',i+4,k,18,4)
+  }
+  rect('#081f3688',0,0,256,8);rect('#081f3655',0,0,7,256)
+  ctx.save();ctx.transform(1,0,-.55,1,0,0)
   for(const x of [99,167,328])rect('#ffffff44',x,0,x===99?54:17,256)
+  ctx.restore()
+ }else if(type==='grass'){
+  for(let i=0;i<1500;i++){
+   const x=rand()*256,y=rand()*256
+   rect(i%2?'#60813956':'#f4eaae69',x,y,1.4,4)
+   rect('#355e391f',x-1,y+2,4,2)
+  }
+ }else if(type==='road'){
+  for(let i=0;i<160;i++){
+   const x=rand()*256,y=rand()*256
+   rect('#39475b22',x,y,2+rand()*6,2)
+   rect('#ffffff80',x,y,1.6,1.6)
+  }
  }else if(type==='wood'){
   for(let x=0;x<256;x+=32){
    rect('#845748',x,0,2,256)
@@ -64,12 +85,22 @@ function surface(type,u,v){
  return shape
 }
 const tiles=surface('tiles',2,1),glassPane=surface('glass',1,1),wood=surface('wood',1,1),brick=surface('bricks',3,2)
-const groundSurfaces=new Map()
+const groundSurfaces=new Map(),groundMaterials=new Map()
 function ground(c,w){
  const type=({[0xdad6c9]:'slabs',[0x526076]:'road',[0x97c47a]:'grass',[0xc6da8a]:'grass'})[c]
  if(!type)return cube
  const key=type+w
- if(!groundSurfaces.has(key))groundSurfaces.set(key,surface(type,w/2,.5))
+ if(!groundSurfaces.has(key)){
+  // O número de repetições pertence à geometria. Uma textura por piso, independentemente da largura da rua.
+  if(!groundMaterials.has(type)){
+   const base=surface(type,1,1)
+   groundMaterials.set(type,surfaces.get(base));surfaces.delete(base);base.dispose()
+  }
+  const shape=cube.clone(),uv=shape.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/2,uv.getY(i)*.5)
+  surfaces.set(shape,groundMaterials.get(type))
+  groundSurfaces.set(key,shape)
+ }
  return groundSurfaces.get(key)
 }
 // Uma malha com cores por vértice para cada parte articulada.
@@ -149,8 +180,7 @@ function shade(){
 let hero=actor(0xba7048,0xffad24,0x372431)
 const ring=new T.Mesh(new T.RingGeometry(.56,.64,48),new T.MeshBasicMaterial({color:0xffffff}))
 ring.rotation.x=-Math.PI/2;scene.add(ring)
-const arrow=new T.Mesh(new T.ConeGeometry(.19,.34,5),new T.MeshBasicMaterial({color:0x03ffd0}))
-arrow.rotation.z=Math.PI;scene.add(arrow)
+
 const pedestrians=Array.from({length:6},(_,i)=>actor([0x884a31,0xf5bc91,0x995d44][i%3],[0xb899f4,0xf26b61,0x27ada6][i%3],i%2?0x4b2b1c:0x251e29))
 const shadows=[hero,...pedestrians].map(shade)
 const districts=data.world

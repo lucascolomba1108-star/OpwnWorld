@@ -147,7 +147,13 @@ function inside(p){
 }
 function contacts(){
  stop()
- show('Pessoas',s.plan?'Amanhã você tem um encontro com '+names[s.plan.i]+'.':'Escolha alguém para conversar ou combinar um passeio.',names.map((name,i)=>[name+(s.partner===i?(s.married?' · casamento':' · namoro'):''),'Amizade '+(s.bonds['p'+i]||0)+' · '+(s.memory[i]||'Ainda não conversamos'),()=>talk(i)]))
+ const today=s.plan?.day===s.days
+ const list=names.map((name,i)=>[name+(s.partner===i?(s.married?' · casamento':' · namoro'):''),'Amizade '+(s.bonds['p'+i]||0)+' · '+(s.memory[i]||'Ainda não conversamos'),()=>talk(i)])
+ if(today)list.unshift(['Ir ao encontro com '+names[s.plan.i],'Na praça deste bairro',()=>{
+  if(s.room)outside()
+  go(where('plaza')||where('praca_centro'))
+ }])
+ show('Pessoas',s.plan?(today?'Hoje':'Amanhã')+' você tem um encontro com '+names[s.plan.i]+'.':'Escolha alguém para conversar ou combinar um passeio.',list)
 }
 function talk(i){
  stop()

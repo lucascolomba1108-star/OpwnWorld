@@ -44,8 +44,10 @@ namespace OpwnWorld.SceneExport
             var checkedMeshes = new HashSet<int>();
             int renderers = 0, textCount = 0, drawCalls = 0, shadowDraws = 0;
             long tris = 0, shadowTris = 0;
-            // What a phone would draw around the spawn point (portrait 9:18 view, default and widest zoom).
-            var focus = extra != null && extra.TryGetValue("spawn", out var sp) && sp is float[] spa && spa.Length >= 2 ? new Vector3(spa[0], 0f, spa[1]) : (Vector3?)null;
+            // Use the requested view, falling back to spawn only for whole-city exports.
+            var focus = extra != null && extra.TryGetValue("focus", out var focalPoint) && focalPoint is float[] center && center.Length >= 3
+                ? new Vector3(center[0], center[1], center[2])
+                : extra != null && extra.TryGetValue("spawn", out var sp) && sp is float[] spa && spa.Length >= 2 ? new Vector3(spa[0], 0f, spa[1]) : (Vector3?)null;
             var views = new[] { new ViewCount { size = 9f }, new ViewCount { size = 16f } };
             // Geometry that exists but is not drawn now (closed interiors, night overlays): costs memory and build time.
             long hiddenTris = 0, meshBytes = 0;

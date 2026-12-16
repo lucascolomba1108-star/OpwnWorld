@@ -1,0 +1,889 @@
+{
+ "world": [
+  {
+   "id": "pobre",
+   "name": "Vila Esperança",
+   "busStop": "bus_stop",
+   "width": 56,
+   "depth": 44,
+   "zones": [
+    {
+     "kind": "yard",
+     "x": 1,
+     "z": 9,
+     "w": 24,
+     "d": 11
+    },
+    {
+     "kind": "yard",
+     "x": 1,
+     "z": 28,
+     "w": 24,
+     "d": 15
+    },
+    {
+     "kind": "yard",
+     "x": 33,
+     "z": 28,
+     "w": 23,
+     "d": 16
+    },
+    {
+     "kind": "plaza",
+     "x": 33,
+     "z": 9,
+     "w": 15,
+     "d": 11
+    },
+    {
+     "kind": "sidewalk",
+     "x": 48,
+     "z": 9,
+     "w": 1,
+     "d": 11
+    },
+    {
+     "kind": "yard",
+     "x": 49,
+     "z": 9,
+     "w": 7,
+     "d": 11
+    },
+    {
+     "kind": "parking",
+     "x": 35,
+     "z": 28,
+     "w": 16,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 2,
+     "w": 56,
+     "d": 1
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 7,
+     "w": 56,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 20,
+     "w": 56,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 26,
+     "w": 56,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 25,
+     "z": 2,
+     "w": 2,
+     "d": 42
+    },
+    {
+     "kind": "sidewalk",
+     "x": 31,
+     "z": 2,
+     "w": 2,
+     "d": 42
+    },
+    {
+     "kind": "dirt",
+     "x": 5,
+     "z": 9,
+     "w": 1,
+     "d": 2
+    },
+    {
+     "kind": "dirt",
+     "x": 14,
+     "z": 9,
+     "w": 1,
+     "d": 3
+    },
+    {
+     "kind": "dirt",
+     "x": 21,
+     "z": 9,
+     "w": 1,
+     "d": 3
+    },
+    {
+     "kind": "dirt",
+     "x": 10,
+     "z": 9,
+     "w": 2,
+     "d": 11
+    },
+    {
+     "kind": "sidewalk",
+     "x": 10,
+     "z": 28,
+     "w": 2,
+     "d": 2
+    },
+    {
+     "kind": "dirt",
+     "x": 22,
+     "z": 28,
+     "w": 1,
+     "d": 2
+    },
+    {
+     "kind": "road",
+     "x": 0,
+     "z": 3,
+     "w": 56,
+     "d": 4
+    },
+    {
+     "kind": "road",
+     "x": 0,
+     "z": 22,
+     "w": 56,
+     "d": 4
+    },
+    {
+     "kind": "road",
+     "x": 27,
+     "z": 3,
+     "w": 4,
+     "d": 41
+    },
+    {
+     "kind": "crosswalk",
+     "x": 25,
+     "z": 22,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 31,
+     "z": 22,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 27,
+     "z": 20,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 27,
+     "z": 26,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 27,
+     "z": 7,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 10,
+     "z": 22,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 42,
+     "z": 22,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 25,
+     "z": 3,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 31,
+     "z": 3,
+     "w": 2,
+     "d": 4
+    }
+   ],
+   "buildings": [
+    {
+     "placeId": "home_player",
+     "x": 2,
+     "z": 11,
+     "w": 8,
+     "d": 7,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#F2D9B8",
+     "roof": "#C96A4A",
+     "floor": "#D8B894",
+     "trim": "#FFF6E8",
+     "roofType": "gable"
+    },
+    {
+     "placeId": "home_2",
+     "x": 12,
+     "z": 12,
+     "w": 6,
+     "d": 6,
+     "door": {
+      "side": "S",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#BFD8E6",
+     "roof": "#5E7F99",
+     "floor": "#D9C7A8",
+     "trim": "#FFFFFF",
+     "roofType": "gable"
+    },
+    {
+     "placeId": "home_3",
+     "x": 19,
+     "z": 12,
+     "w": 6,
+     "d": 6,
+     "door": {
+      "side": "S",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#F4C9C4",
+     "roof": "#A05A5A",
+     "floor": "#DCC3A1",
+     "trim": "#FFFFFF",
+     "roofType": "gable"
+    },
+    {
+     "placeId": "bazar",
+     "x": 49,
+     "z": 15,
+     "w": 7,
+     "d": 5,
+     "door": {
+      "side": "W",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#E3D0F2",
+     "roof": "#8667A8",
+     "floor": "#D9CDE3",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Bazar"
+    },
+    {
+     "placeId": "lanchonete",
+     "x": 49,
+     "z": 9,
+     "w": 7,
+     "d": 5,
+     "door": {
+      "side": "W",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#FFD1A6",
+     "roof": "#D9534F",
+     "floor": "#E8D2B8",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Lanchonete"
+    },
+    {
+     "placeId": "school_public",
+     "x": 4,
+     "z": 30,
+     "w": 14,
+     "d": 11,
+     "door": {
+      "side": "S",
+      "offset": 6,
+      "width": 2
+     },
+     "height": 3.6,
+     "wall": "#FCE7A2",
+     "roof": "#E08E45",
+     "floor": "#E6D9B8",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Escola"
+    },
+    {
+     "placeId": "kitnet",
+     "x": 20,
+     "z": 30,
+     "w": 5,
+     "d": 5,
+     "door": {
+      "side": "S",
+      "offset": 2,
+      "width": 1
+     },
+     "height": 2.8,
+     "wall": "#D8E6C3",
+     "roof": "#6E8F5E",
+     "floor": "#D6CDB5",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Kitnet"
+    },
+    {
+     "placeId": "supermarket",
+     "x": 35,
+     "z": 30,
+     "w": 16,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 7,
+      "width": 2
+     },
+     "height": 3.8,
+     "wall": "#F7F3EA",
+     "roof": "#3FA7A0",
+     "floor": "#E4E7E2",
+     "trim": "#3FA7A0",
+     "roofType": "flat",
+     "sign": "Mercado"
+    }
+   ],
+   "areas": [
+    {
+     "placeId": "plaza",
+     "x": 33,
+     "z": 9,
+     "w": 15,
+     "d": 11
+    },
+    {
+     "placeId": "bus_stop",
+     "x": 50,
+     "z": 26,
+     "w": 3,
+     "d": 2
+    }
+   ],
+   "spawnX": 5.5,
+   "spawnZ": 10.5
+  },
+  {
+   "id": "comercial",
+   "name": "Centro",
+   "busStop": "bus_stop_centro",
+   "width": 64,
+   "depth": 48,
+   "zones": [
+    {
+     "kind": "yard",
+     "x": 1,
+     "z": 14,
+     "w": 27,
+     "d": 16
+    },
+    {
+     "kind": "yard",
+     "x": 36,
+     "z": 14,
+     "w": 27,
+     "d": 16
+    },
+    {
+     "kind": "yard",
+     "x": 1,
+     "z": 38,
+     "w": 27,
+     "d": 9
+    },
+    {
+     "kind": "yard",
+     "x": 36,
+     "z": 38,
+     "w": 27,
+     "d": 9
+    },
+    {
+     "kind": "plaza",
+     "x": 2,
+     "z": 14,
+     "w": 18,
+     "d": 9
+    },
+    {
+     "kind": "parking",
+     "x": 38,
+     "z": 25,
+     "w": 22,
+     "d": 5
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 2,
+     "w": 64,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 11,
+     "w": 30,
+     "d": 3
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 11,
+     "w": 30,
+     "d": 3
+    },
+    {
+     "kind": "sidewalk",
+     "x": 28,
+     "z": 14,
+     "w": 2,
+     "d": 16
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 14,
+     "w": 2,
+     "d": 16
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 30,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 30,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 0,
+     "z": 36,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 36,
+     "w": 30,
+     "d": 2
+    },
+    {
+     "kind": "sidewalk",
+     "x": 28,
+     "z": 38,
+     "w": 2,
+     "d": 10
+    },
+    {
+     "kind": "sidewalk",
+     "x": 34,
+     "z": 38,
+     "w": 2,
+     "d": 10
+    },
+    {
+     "kind": "road",
+     "x": 0,
+     "z": 4,
+     "w": 64,
+     "d": 7
+    },
+    {
+     "kind": "road",
+     "x": 30,
+     "z": 4,
+     "w": 4,
+     "d": 44
+    },
+    {
+     "kind": "road",
+     "x": 0,
+     "z": 32,
+     "w": 64,
+     "d": 4
+    },
+    {
+     "kind": "yard",
+     "x": 0,
+     "z": 7,
+     "w": 12,
+     "d": 1
+    },
+    {
+     "kind": "yard",
+     "x": 14,
+     "z": 7,
+     "w": 14,
+     "d": 1
+    },
+    {
+     "kind": "yard",
+     "x": 36,
+     "z": 7,
+     "w": 14,
+     "d": 1
+    },
+    {
+     "kind": "yard",
+     "x": 52,
+     "z": 7,
+     "w": 12,
+     "d": 1
+    },
+    {
+     "kind": "crosswalk",
+     "x": 12,
+     "z": 4,
+     "w": 2,
+     "d": 7
+    },
+    {
+     "kind": "crosswalk",
+     "x": 28,
+     "z": 4,
+     "w": 2,
+     "d": 7
+    },
+    {
+     "kind": "crosswalk",
+     "x": 34,
+     "z": 4,
+     "w": 2,
+     "d": 7
+    },
+    {
+     "kind": "crosswalk",
+     "x": 50,
+     "z": 4,
+     "w": 2,
+     "d": 7
+    },
+    {
+     "kind": "crosswalk",
+     "x": 30,
+     "z": 11,
+     "w": 4,
+     "d": 3
+    },
+    {
+     "kind": "crosswalk",
+     "x": 30,
+     "z": 30,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 30,
+     "z": 36,
+     "w": 4,
+     "d": 2
+    },
+    {
+     "kind": "crosswalk",
+     "x": 10,
+     "z": 32,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 28,
+     "z": 32,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 34,
+     "z": 32,
+     "w": 2,
+     "d": 4
+    },
+    {
+     "kind": "crosswalk",
+     "x": 48,
+     "z": 32,
+     "w": 2,
+     "d": 4
+    }
+   ],
+   "buildings": [
+    {
+     "placeId": "restaurante_centro",
+     "x": 20,
+     "z": 14,
+     "w": 8,
+     "d": 9,
+     "door": {
+      "side": "W",
+      "offset": 4,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#FFF1C9",
+     "roof": "#E2954A",
+     "floor": "#EBD9BC",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Restaurante"
+    },
+    {
+     "placeId": "escritorio_adv",
+     "x": 2,
+     "z": 23,
+     "w": 8,
+     "d": 7,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 2
+     },
+     "height": 3.2,
+     "wall": "#EFE6D6",
+     "roof": "#8C7260",
+     "floor": "#DCCDB6",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Advocacia"
+    },
+    {
+     "placeId": "imobiliaria",
+     "x": 11,
+     "z": 23,
+     "w": 7,
+     "d": 7,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#E4F1DA",
+     "roof": "#7FAE6B",
+     "floor": "#D9D2BC",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Imobiliária"
+    },
+    {
+     "placeId": "banco",
+     "x": 37,
+     "z": 14,
+     "w": 9,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 3.8,
+     "wall": "#E7EEF5",
+     "roof": "#4F7CAC",
+     "floor": "#DDE3E8",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Banco"
+    },
+    {
+     "placeId": "loja_centro",
+     "x": 47,
+     "z": 14,
+     "w": 13,
+     "d": 10,
+     "door": {
+      "side": "S",
+      "offset": 5,
+      "width": 2
+     },
+     "height": 4.0,
+     "wall": "#FBE6DA",
+     "roof": "#E07A5F",
+     "floor": "#EADFD3",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Magazine"
+    },
+    {
+     "placeId": "faculdade",
+     "x": 3,
+     "z": 38,
+     "w": 14,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 6,
+      "width": 2
+     },
+     "height": 4.2,
+     "wall": "#ECE0F4",
+     "roof": "#7D6BAE",
+     "floor": "#DDD6E4",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Faculdade"
+    },
+    {
+     "placeId": "tech_company",
+     "x": 18,
+     "z": 38,
+     "w": 9,
+     "d": 8,
+     "door": {
+      "side": "S",
+      "offset": 4,
+      "width": 1
+     },
+     "height": 3.6,
+     "wall": "#DFF1F7",
+     "roof": "#4FA3C7",
+     "floor": "#D6E2E6",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Nuvem"
+    },
+    {
+     "placeId": "hospital",
+     "x": 37,
+     "z": 38,
+     "w": 15,
+     "d": 9,
+     "door": {
+      "side": "S",
+      "offset": 6,
+      "width": 2
+     },
+     "height": 4.2,
+     "wall": "#F5F9F8",
+     "roof": "#6FBFB3",
+     "floor": "#E1EBE8",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Hospital"
+    },
+    {
+     "placeId": "clinica_odonto",
+     "x": 53,
+     "z": 38,
+     "w": 7,
+     "d": 7,
+     "door": {
+      "side": "S",
+      "offset": 3,
+      "width": 1
+     },
+     "height": 3.0,
+     "wall": "#FDE4EC",
+     "roof": "#E58FB1",
+     "floor": "#E9DCDF",
+     "trim": "#FFFFFF",
+     "roofType": "flat",
+     "sign": "Clínica"
+    }
+   ],
+   "areas": [
+    {
+     "placeId": "praca_centro",
+     "x": 2,
+     "z": 14,
+     "w": 18,
+     "d": 9
+    },
+    {
+     "placeId": "bus_stop_centro",
+     "x": 9,
+     "z": 11,
+     "w": 3,
+     "d": 2
+    }
+   ],
+   "spawnX": 10.5,
+   "spawnZ": 11.5
+  }
+ ],
+ "names": {
+  "home_player": "Casa da família",
+  "home_2": "Casa dos Oliveira",
+  "home_3": "Casa dos Santos",
+  "kitnet": "Kitnet da Rua de Cima",
+  "school_public": "Escola Municipal Esperança",
+  "supermarket": "Supermercado Bom Preço",
+  "plaza": "Praça da Amizade",
+  "bazar": "Bazar do Bairro",
+  "lanchonete": "Lanchonete do Zé",
+  "bus_stop": "Ponto de ônibus",
+  "praca_centro": "Praça da Fonte",
+  "bus_stop_centro": "Ponto de ônibus do Centro",
+  "banco": "Banco Popular",
+  "hospital": "Hospital Municipal",
+  "faculdade": "Faculdade Horizonte",
+  "escritorio_adv": "Moraes & Associados Advocacia",
+  "tech_company": "Nuvem Tecnologia",
+  "transportadora": "Transportadora Rota Certa",
+  "imobiliaria": "Imobiliária Novo Lar",
+  "clinica_odonto": "Clínica Sorriso",
+  "loja_centro": "Magazine Central",
+  "restaurante_centro": "Restaurante Sabor da Praça",
+  "offmap_residencial": "Outros bairros",
+  "farmacia": "Drogaria Vida",
+  "padaria": "Padaria Pão Quente",
+  "salao": "Salão Bela Vida",
+  "oficina": "Auto Mecânica Dois Irmãos",
+  "construtora": "Construtora Alicerce",
+  "confeccao": "Confecção Linha Fina",
+  "entregas": "Vai Rápido Entregas",
+  "condominio": "Condomínio Jardim das Acácias",
+  "seguranca_patrimonial": "Guardiã Segurança Patrimonial",
+  "contabilidade": "Contábil Exata",
+  "central_atendimento": "Alô Central de Atendimento",
+  "agencia": "Agência Lume Publicidade",
+  "jornal": "Jornal Folha da Cidade",
+  "casa_shows": "Casa de Shows Lua Cheia",
+  "posto_saude": "Posto de Saúde Vila Esperança",
+  "creche": "Creche Municipal Pequenos Passos",
+  "prefeitura": "Prefeitura Municipal",
+  "batalhao": "Batalhão da Polícia Militar",
+  "bombeiros": "Quartel do Corpo de Bombeiros",
+  "forum": "Fórum da Comarca"
+ }
+}

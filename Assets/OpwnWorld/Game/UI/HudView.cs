@@ -12,7 +12,7 @@ namespace OpwnWorld.Game
     /// </summary>
     public class HudView : MonoBehaviour
     {
-        const float Margin = 24f, TopHeight = 96f, NeedsHeight = 56f, BottomHeight = 148f;
+        const float Margin = 24f, TopHeight = 96f, NeedsHeight = 86f, BottomHeight = 148f;
 
         static readonly string[] GaugeKeys = { "health", "energy", "satiety", "happiness" };
         static readonly IconId[] GaugeIcons = { IconId.Heart, IconId.Bolt, IconId.Food, IconId.Smile };
@@ -37,17 +37,30 @@ namespace OpwnWorld.Game
             return hud;
         }
 
+        static void Column(Text label, float from, float to)
+        {
+            var rect = label.rectTransform;
+            rect.anchorMin = new Vector2(from, 0);
+            rect.anchorMax = new Vector2(to, 1);
+            rect.offsetMin = new Vector2(from == 0f ? Theme.PadSmall : 6f, 0f);
+            rect.offsetMax = new Vector2(to == 1f ? -Theme.PadSmall : -6f, 0f);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Theme.FontTiny - 2;
+            label.resizeTextMaxSize = Theme.FontSmall + 2;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
         void Build(RectTransform root, GameUI ui)
         {
             // ---- top bar: age | date and time | money
             var top = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.94f), Theme.RadiusLarge, "TopBar");
             Ui.AnchorTop(top.rectTransform, TopHeight, Margin, Margin, 12f);
             ageLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Stretch(ageLabel.rectTransform, Theme.Pad, 0f, Theme.Pad, 0f);
-            dateLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.InkSoft, TextAnchor.MiddleCenter);
-            Ui.Stretch(dateLabel.rectTransform, Theme.Pad, 0f, Theme.Pad, 0f);
+            Column(ageLabel, 0f, .21f);
+            dateLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleCenter);
+            Column(dateLabel, .21f, .74f);
             moneyLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleRight, true);
-            Ui.Stretch(moneyLabel.rectTransform, Theme.Pad, 0f, Theme.Pad, 0f);
+            Column(moneyLabel, .74f, 1f);
 
             // ---- need gauges (tap to expand)
             var needs = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.9f), Theme.Radius, "Needs");
@@ -61,9 +74,9 @@ namespace OpwnWorld.Game
             Ui.Stretch(strip);
             for (int i = 0; i < 4; i++)
             {
-                gaugeIcons[i] = Ui.Icon(strip, GaugeIcons[i], 30f, Theme.InkSoft);
+                gaugeIcons[i] = Ui.Icon(strip, GaugeIcons[i], 36f, Theme.InkSoft);
                 gauges[i] = Ui.Bar(strip, 1f, Theme.Good, 10f);
-                Ui.Size(gauges[i], -1f, 10f, 1f);
+                Ui.Size(gauges[i], -1f, 14f, 1f);
             }
 
             // ---- expanded details
@@ -98,7 +111,7 @@ namespace OpwnWorld.Game
             Ui.AnchorBottom(bottom.rectTransform, BottomHeight, Margin, Margin, 12f);
             var bar = Ui.HStack(bottom.transform, 0f, 12, 0);
             Ui.Stretch(bar);
-            Shortcut(bar, IconId.Person, "Personagem", ui.OpenCharacter);
+            Shortcut(bar, IconId.Person, "Perfil", ui.OpenCharacter);
             var phone = Shortcut(bar, IconId.Phone, "Celular", ui.OpenPhone);
             Shortcut(bar, IconId.Map, "Mapa", ui.OpenMap);
             Shortcut(bar, IconId.Agenda, "Agenda", ui.OpenAgenda);
@@ -151,15 +164,31 @@ namespace OpwnWorld.Game
             if (expanded) Refresh();
         }
 
+        long lastClock = long.MinValue;
+        int lastAge = -1;
+        double lastMoney = double.NaN;
+
         public void Refresh()
         {
             var sim = game.Sim;
             if (sim == null) return;
             var p = sim.Player;
-            ageLabel.text = sim.PlayerAge + " anos";
-            dateLabel.text = GameCalendar.FormatDate(sim.Now) + "  ·  " + GameCalendar.FormatTime(sim.Now);
+            if (lastAge != sim.PlayerAge)
+            {
+                lastAge = sim.PlayerAge;
+                ageLabel.text = lastAge + " anos";
+            }
+            if (lastClock != sim.Now)
+            {
+                lastClock = sim.Now;
+                dateLabel.text = GameCalendar.FormatDate(lastClock) + "  ·  " + GameCalendar.FormatTime(lastClock);
+            }
             double money = sim.PlayerMoney;
-            moneyLabel.text = money >= 100000 ? GameCalendar.MoneyShort(money) : GameCalendar.Money(money);
+            if (money != lastMoney)
+            {
+                lastMoney = money;
+                moneyLabel.text = Math.Abs(money) >= 100000 ? GameCalendar.MoneyShort(money) : GameCalendar.Money(money);
+            }
 
             for (int i = 0; i < 4; i++)
             {

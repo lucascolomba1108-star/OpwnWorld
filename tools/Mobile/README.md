@@ -1,6 +1,6 @@
-# OpwnWorld • Teste móvel 0.3
+# OpwnWorld • Teste móvel 0.4
 
-Versão experimental offline independente do Unity. O empacotamento lê world.json, places.json e professions.json do projeto. A simulação JavaScript usa regras próprias e o Three.js desenha modelos próprios. As seis regiões adicionais são versões compactas exclusivas deste teste. As partidas não são compatíveis com a simulação C#.
+Versão experimental offline independente do Unity. O empacotamento usa compact.json para os dois bairros originais e os nomes dos locais da versão 0.3. Lê de professions.json apenas os campos usados pelo protótipo. A simulação JavaScript usa regras próprias e o Three.js desenha modelos próprios. As seis regiões adicionais são versões compactas exclusivas deste teste. As partidas não são compatíveis com a simulação C#.
 
 Comece aos 6 anos, sem uma missão fixa. O relógio avança com as escolhas. Cada três dias formam um ano. Para experimentar uma fase mais tarde, abra Ações e escolha Dormir ou avançar o ano. Avançar diretamente até o aniversário pula a mesada, mantém a cobrança do aluguel e pode fazer você perder encontros.
 
@@ -40,6 +40,8 @@ Para gerar só o HTML, instale three@0.160.0 e rode `python3 build.py node_modul
 node controls.cjs http://127.0.0.1:8777
 node freedom.cjs http://127.0.0.1:8777
 node interior.cjs http://127.0.0.1:8777
+node smoke.cjs http://127.0.0.1:8777
+node performance.cjs http://127.0.0.1:8777
 ```
 
 Cada teste usa uma sessão temporária do Chromium. SHOTS pode indicar uma pasta existente para capturas em controls.cjs e interior.cjs.

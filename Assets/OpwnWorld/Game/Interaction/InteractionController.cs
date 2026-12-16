@@ -26,11 +26,12 @@ namespace OpwnWorld.Game
             float tx = point.x, tz = point.z;
             if (!Sim.world.grid.Walkable(x, z))
             {
-                if (!Sim.world.grid.NearestWalkable(ref x, ref z, 4)) return;
+                if (!Sim.world.grid.NearestWalkable(ref x, ref z, 4)) { game.UI.Toast("Toque numa rua ou calçada próxima."); return; }
                 tx = x + 0.5f; tz = z + 0.5f;
             }
             else { tx = x + 0.5f; tz = z + 0.5f; }
             if (game.Player.MoveTo(tx, tz)) ShowMarker(tx, tz);
+            else game.UI.Toast("Não há caminho até esse ponto.");
         }
 
         public void TapInteractable(Interactable it, Vector3 hitPoint)

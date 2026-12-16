@@ -25,6 +25,10 @@ const page0 = 'http://127.0.0.1:' + server.address().port + '/preview.html';
 
 const phone = { width: 540, height: 960 }, wide = { width: 1600, height: 1000 }, sq = { width: 1200, height: 900 };
 const shots = [
+  ['review_start', {width:720,height:900}, 'scene=spawn&view=wide&hour=11&zoom=8'],
+  ['review_tiles', {width:720,height:900}, 'scene=vila&view=wide&hour=15&fx=495&fz=326&zoom=6'],
+  ['review_snow', {width:720,height:900}, 'scene=neve&view=wide&hour=12&zoom=11'],
+  ['review_farm', {width:720,height:900}, 'scene=campo&view=wide&hour=10&zoom=11'],
   // The single city (scenes from SPOTS=..., see tools/SceneExport/Program.cs).
   ['cid_01_vila', sq, 'scene=vila&view=wide&hour=11&fx=495&fz=326&zoom=15'],
   ['cid_02_moderno', sq, 'scene=moderno&view=wide&hour=11&fx=439&fz=132&zoom=15'],
@@ -155,12 +159,12 @@ if (fs.existsSync(castFile)) {
   });
 }
 const extra = (process.env.PREVIEW_QUERY ? '&' + process.env.PREVIEW_QUERY : '') + (base !== 'scene' ? '&base=' + base : '');
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [name, viewport, query] of shots) {
   if (filter && !filter.split(',').some(f => name.includes(f))) continue;
   const scene = new URLSearchParams(query).get('scene');
   if (!fs.existsSync(path.join(root, base, scene + '.json'))) { console.log(name, 'pulado (cena ' + scene + ' não exportada)'); continue; }
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: Number(process.env.SHOT_SCALE || 2) });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

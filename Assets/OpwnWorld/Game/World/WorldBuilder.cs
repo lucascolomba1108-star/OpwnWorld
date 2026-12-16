@@ -193,6 +193,7 @@ namespace OpwnWorld.Game
             var layout = view.layout;
             var content = view.content;
             var grid = (GroundGrid)view.groundGrid;
+            var nearby = grid.Near(cx, cz);
             var resources = view.root.GetComponent<WorldResources>();
             climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
             float size = StreamChunkSize;
@@ -211,7 +212,7 @@ namespace OpwnWorld.Game
                 scatterDensity = Mathf.Clamp(2464f / Mathf.Max(1f, Mathf.Min(layout.width * layout.depth, 10000f)), 0.34f, 1f) * GraphicsQuality.ScatterDensity;
                 var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
                 var ground = Prims.Empty(stat, "GroundVisual", Vector3.zero).transform;
-                SetRegion(region, layout);
+                SetRegion(region, nearby);
                 try
                 {
                     ChunkGround(layout, region, ground);
@@ -233,7 +234,7 @@ namespace OpwnWorld.Game
 
             // Buildings whose footprint center is in the chunk, one per step.
             Transform buildingsStatic = null, buildingsDynamic = null;
-            foreach (var laid in layout.buildings)
+            foreach (var laid in nearby.buildings)
             {
                 // A building rebuilt from newer data (furniture moved by the player) comes back with that data.
                 var b = view.rebuilt.TryGetValue(laid.placeId, out var newer) ? newer : laid;
@@ -268,7 +269,7 @@ namespace OpwnWorld.Game
                 var props = Prims.Empty(stat, "Props", Vector3.zero).transform;
                 int lamps = PropBuilder.Lamps.Count;
                 int placed = 0;
-                foreach (var p in layout.props)
+                foreach (var p in nearby.props)
                 {
                     if (!region.Contains(new Vector2(p.x, p.z))) continue;
                     BuildProp(view, p, props);
@@ -395,15 +396,51 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Which zone owns each map cell (later zones win), so surfaces never overlap and edges are known exactly.</summary>
+        // Candidate lists preserve definition order. The original bounds tests below still
+        // decide ownership, including objects whose center lies exactly on a chunk edge.
+        sealed class Candidates
+        {
+            public readonly List<BuildingDef> buildings = new List<BuildingDef>();
+            public readonly List<PropDef> props = new List<PropDef>();
+            public readonly List<int> zones = new List<int>();
+        }
+
         sealed class GroundGrid
         {
             public readonly int width, depth;
             readonly int[] zone;
             readonly WorldLayoutDef layout;
 
+            readonly Dictionary<long, Candidates> index = new Dictionary<long, Candidates>();
+            static readonly Candidates Empty = new Candidates();
+            static long Key(int x, int z) => ((long)x << 32) | (uint)z;
+            public Candidates Near(int x, int z) => index.TryGetValue(Key(x,z), out var c) ? c : Empty;
+
+            void Index(float x0, float z0, float x1, float z1, BuildingDef building = null, PropDef prop = null, int zoneId = -1)
+            {
+                int firstX = Mathf.FloorToInt(x0 / StreamChunkSize), lastX = Mathf.FloorToInt(x1 / StreamChunkSize);
+                int firstZ = Mathf.FloorToInt(z0 / StreamChunkSize), lastZ = Mathf.FloorToInt(z1 / StreamChunkSize);
+                for (int z = firstZ; z <= lastZ; z++)
+                    for (int x = firstX; x <= lastX; x++)
+                    {
+                        long key = Key(x,z);
+                        if (!index.TryGetValue(key, out var c)) index[key] = c = new Candidates();
+                        if (building != null) c.buildings.Add(building);
+                        else if (prop != null) c.props.Add(prop);
+                        else c.zones.Add(zoneId);
+                    }
+            }
+
             public GroundGrid(WorldLayoutDef layout)
             {
                 this.layout = layout;
+                foreach (var b in layout.buildings)
+                    Index(b.x-2, b.z-2, b.x+b.w+2, b.z+b.d+2, building:b);
+                foreach (var p in layout.props)
+                {
+                    float r = PropReach(p);
+                    Index(p.x-r, p.z-r, p.x+r, p.z+r, prop:p);
+                }
                 width = Mathf.Max(1, layout.width);
                 depth = Mathf.Max(1, layout.depth);
                 zone = new int[width * depth];
@@ -411,6 +448,7 @@ namespace OpwnWorld.Game
                 for (int i = 0; i < layout.zones.Count; i++)
                 {
                     var z = layout.zones[i];
+                    Index(z.x-3, z.z-3, z.x+z.w+3, z.z+z.d+3, zoneId:i);
                     // A "none" zone gives its cells back to the plain ground: that is how a lake gets a natural shore.
                     int mark = z.kind == "none" ? -1 : i;
                     for (int cz = Mathf.Max(0, z.z); cz < Mathf.Min(depth, z.z + z.d); cz++)
@@ -577,15 +615,20 @@ namespace OpwnWorld.Game
         static bool Away(float x, float z)
             => regionOn && (x < regionRect.xMin - 2f || x > regionRect.xMax + 2f || z < regionRect.yMin - 2f || z > regionRect.yMax + 2f);
 
-        static void SetRegion(Rect r, WorldLayoutDef layout)
+        static float PropReach(PropDef p)
+            => Covers(p.type, out float rx, out float rz) ? Mathf.Max(rx, rz) + 2f : 2f;
+
+        static List<int> regionZones;
+        static void SetRegion(Rect r, Candidates nearby)
         {
+            regionZones = nearby.zones;
             regionBuildings.Clear();
             regionProps.Clear();
-            foreach (var b in layout.buildings)
+            foreach (var b in nearby.buildings)
                 if (b.x < r.xMax + 2f && b.x + b.w > r.xMin - 2f && b.z < r.yMax + 2f && b.z + b.d > r.yMin - 2f) regionBuildings.Add(b);
-            foreach (var p in layout.props)
+            foreach (var p in nearby.props)
             {
-                float reach = Covers(p.type, out float rx, out float rz) ? Mathf.Max(rx, rz) + 2f : 2f;
+                float reach = PropReach(p);
                 if (p.x < r.xMax + reach && p.x > r.xMin - reach && p.z < r.yMax + reach && p.z > r.yMin - reach) regionProps.Add(p);
             }
             regionOn = true;
@@ -594,7 +637,7 @@ namespace OpwnWorld.Game
             regionX1 = Mathf.RoundToInt(r.xMax); regionZ1 = Mathf.RoundToInt(r.yMax);
         }
 
-        static void ClearRegion() => regionOn = false;
+        static void ClearRegion() { regionOn = false; regionZones = null; regionBuildings.Clear(); regionProps.Clear(); }
 
         /// <summary>Clamps a cell range [a0, a1) to the region along x (or z).</summary>
         static void CellRange(bool alongX, int a0, int a1, out int from, out int to)
@@ -654,8 +697,9 @@ namespace OpwnWorld.Game
 
         static bool InsideOtherRoad(WorldLayoutDef layout, ZoneDef self, float x, float z)
         {
-            foreach (var o in layout.zones)
+            foreach (int zoneIndex in regionZones)
             {
+                var o = layout.zones[zoneIndex];
                 if (o == self || !IsRoadLike(o.kind)) continue;
                 if (x >= o.x && x <= o.x + o.w && z >= o.z && z <= o.z + o.d) return true;
             }
@@ -700,7 +744,7 @@ namespace OpwnWorld.Game
             var rects = new List<int>();
             var wide = regionOn ? Prims.Empty(zones, "ZoneWide", Vector3.zero).transform : zones;
             iceGrid = grid;
-            for (int i = 0; i < layout.zones.Count; i++)
+            foreach (int i in regionZones)
             {
                 var z = layout.zones[i];
                 if (z.w <= 0 || z.d <= 0 || z.kind == "none" || !ZoneTouchesRegion(z)) continue;
@@ -1365,8 +1409,9 @@ namespace OpwnWorld.Game
             var lily = MaterialCache.Get(MaterialCache.Hex("#F7C6D9"));
             // Plain colour: the deep water is laid in rows that follow the shore, and a sheen per row would show as stripes.
             var deep = MaterialCache.Get(PondDeep);
-            foreach (var z in layout.zones)
+            foreach (int zoneIndex in regionZones)
             {
+                var z = layout.zones[zoneIndex];
                 if (z.kind != "water" && z.kind != "pool") continue;
                 if (!ZoneTouchesRegion(z)) continue;
                 bool pool = z.kind == "pool";

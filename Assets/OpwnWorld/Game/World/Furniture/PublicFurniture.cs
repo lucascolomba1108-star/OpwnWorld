@@ -503,7 +503,7 @@ namespace OpwnWorld.Game
         static void Arcade(Kit k, Ctx c)
         {
             float W = Mathf.Min(c.w - Margin * 2f - 0.3f, 0.66f);
-            float cx = 0f, zb = c.d * 0.5f - Margin;
+            float zb = c.d * 0.5f - Margin;
             Color artC = c.accent, cab = k.Pick(new[] { Pal.Black, Hex("#2E3D5E"), Hex("#5E2E5E"), Hex("#3D4148") }, 1);
             Material body = Plastic(cab), art = Plastic(artC), dark = Plastic(Pal.Rubber), chrome = Metal(Pal.Chrome);
             float zB = zb - 0.0f;
@@ -552,7 +552,6 @@ namespace OpwnWorld.Game
                     k.Cyl(V(0.06f, 0.04f, 0.1f), 0.013f, 0.008f, Plastic(Pal.Orange), 8);
                 }
                 // Screen: bezel, glass, little invaders.
-                float sy = 1.38f;
                 using (k.At(V(0f, 1.32f, 0.1f), Pitch(-12f)))
                 {
                     k.Panel(V(0f, 0.18f, 0f), W - 0.1f, 0.5f, 0.02f, 0.01f, 0.004f, Plastic(Pal.Black), 2);

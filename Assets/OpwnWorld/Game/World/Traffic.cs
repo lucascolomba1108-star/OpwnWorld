@@ -170,7 +170,7 @@ namespace OpwnWorld.Game
             totalLength = TrafficNetwork.TotalLength(lanes);
             entries.Clear();
             for (int i = 0; i < lanes.Count; i++) if (lanes[i].entersAtEdge) entries.Add(i);
-            random = new System.Random(layout.id.GetHashCode() ^ 0x5EED);
+            random = new System.Random(unchecked((int)Rng.StableHash(layout.id)) ^ 0x5EED);
             if (lanes.Count == 0 || !Enabled) return;
             // Start with the street already in motion: cars spread over the lanes (only around the player on a streamed map).
             int wanted = Wanted();
@@ -246,10 +246,15 @@ namespace OpwnWorld.Game
             return Mathf.Clamp(Mathf.RoundToInt(length / MetresPerCar * busy), busy > 0.2f ? Mathf.Min(2, most) : 1, most);
         }
 
-        bool Free(int lane, float s, float gap)
+        bool Free(int lane, float s, float gap, Car self = null)
         {
+            Vector2 point = lanes[lane].At(s);
             foreach (var c in cars)
+            {
+                if (c == self) continue;
+                if ((c.pos - point).sqrMagnitude < CarLength * CarLength) return false;
                 if ((c.turning ? c.toLane : c.lane) == lane && Mathf.Abs((c.turning ? c.toS : c.s) - s) < gap) return false;
+            }
             return true;
         }
 
@@ -383,12 +388,12 @@ namespace OpwnWorld.Game
             // Any other car right in front of the bonnet (crossing, turning or merging). When two cars see each
             // other this way, the one that came first into the list moves on, so nobody waits for ever.
             bool assertive = car.push > 0f;   // waited long enough: goes through carefully instead of waiting for ever
-            for (int j = 0; j < cars.Count && !assertive; j++)
+            for (int j = 0; j < cars.Count; j++)
             {
                 if (j == index) continue;
                 var o = cars[j];
                 if (!o.turning && !car.turning && o.lane == car.lane) continue;
-                if (!o.turning && o.speed < 0.3f && BehindStopLine(o)) continue;   // waiting its turn out of the way
+                if (!o.turning && o.speed < 0.3f && BehindStopLine(o) && (car.pos - o.pos).sqrMagnitude > 20f) continue;   // waiting its turn out of the way
                 float along = Ahead(car, o);
                 if (along > 0f && !(index < j && Ahead(o, car) > 0f)) clear = Mathf.Min(clear, along - CarLength - 0.3f);
             }
@@ -439,7 +444,7 @@ namespace OpwnWorld.Game
             Vector2 rel = other.pos - car.pos;
             float along = Vector2.Dot(rel, car.heading);
             if (along < 0.5f || along > (car.turning ? 4.6f : 6.5f)) return 0f;
-            return Mathf.Abs(rel.x * car.heading.y - rel.y * car.heading.x) < 1.35f ? along : 0f;
+            return Mathf.Abs(rel.x * car.heading.y - rel.y * car.heading.x) < 1.85f ? along : 0f;
         }
 
         /// <summary>Moves the car along its lane or its turn. False when it has left the district.</summary>
@@ -503,7 +508,7 @@ namespace OpwnWorld.Game
             float room = other.length - node.otherS;
             if (room < TurnRadius + 4f && !other.exitsAtEdge) return false;
             if (room < TurnRadius + 1f) return false;
-            if (!Free(node.lane, node.otherS + TurnRadius, CarLength + 1.5f)) return false;
+            if (!Free(node.lane, node.otherS + TurnRadius, CarLength + 1.5f, car)) return false;
             // A street that ends here leaves no choice: take the last crossing that leads somewhere.
             if (!lane.exitsAtEdge)
             {

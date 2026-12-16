@@ -43,6 +43,7 @@ namespace OpwnWorld.Game
             {
                 var t = Input.GetTouch(0);
                 if (t.phase == TouchPhase.Began) Press(t.position, IsOverUi(t.fingerId));
+                else if (t.phase == TouchPhase.Moved && Vector2.Distance(t.position, pressPos) > Screen.height * TapMaxPixelsFactor) pressing = false;
                 else if (t.phase == TouchPhase.Ended) Release(t.position);
                 else if (t.phase == TouchPhase.Canceled) pressing = false;
                 return;
@@ -53,6 +54,11 @@ namespace OpwnWorld.Game
             if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(-1)) game.Rig.ZoomBy(-wheel * 0.9f);
             if (Input.GetMouseButtonDown(0)) Press(Input.mousePosition, IsOverUi(-1));
             else if (Input.GetMouseButtonUp(0)) Release(Input.mousePosition);
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) { pressing = false; pinching = false; }
         }
 
         static bool IsOverUi(int fingerId)
@@ -85,7 +91,10 @@ namespace OpwnWorld.Game
             var cam = game.Rig.Cam;
             if (cam == null) return;
             Ray ray = cam.ScreenPointToRay(screenPos);
-            int n = Physics.RaycastNonAlloc(ray, Hits, 500f);
+            var hits = Hits;
+            int n = Physics.RaycastNonAlloc(ray, hits, 500f);
+            // A full non-alloc buffer can contain an arbitrary subset, omitting the closest target.
+            if (n == hits.Length) { hits = Physics.RaycastAll(ray, 500f); n = hits.Length; }
             Interactable best = null;
             float bestDist = float.MaxValue;
             Vector3 bestPoint = Vector3.zero;
@@ -94,7 +103,7 @@ namespace OpwnWorld.Game
             float groundDist = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
-                var hit = Hits[i];
+                var hit = hits[i];
                 var it = hit.collider.GetComponentInParent<Interactable>();
                 if (it != null)
                 {

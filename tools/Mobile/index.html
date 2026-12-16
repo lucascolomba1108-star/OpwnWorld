@@ -9,7 +9,7 @@ button:active{opacity:.68}
 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 header,footer,#toast,#panel{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:1}
 body:before,body:after{content:'';position:fixed;inset:0 0 auto;height:155px;background:linear-gradient(#0b130fea,transparent);pointer-events:none;z-index:1}
-body:after{inset:auto 0 0;height:180px;background:linear-gradient(transparent,#09130fb0)}
+body:after{inset:auto 0 0;height:220px;background:linear-gradient(transparent,#09130fca 70%)}
 header,footer{pointer-events:none;color:#fffdf3;text-shadow:0 1px 5px #14170977}
 header button,footer button{pointer-events:auto;text-shadow:inherit}
 header{top:max(15px,env(safe-area-inset-top));padding:0 18px}
@@ -18,6 +18,7 @@ header{top:max(15px,env(safe-area-inset-top));padding:0 18px}
 #profile strong,#clock{font:700 24px Georgia,serif;letter-spacing:-.6px}
 #age{margin-left:7px;font-size:13px}
 #energy{justify-content:flex-start;font-size:12px;font-weight:700;gap:5px;margin-top:5px}
+#energy.low #bar{background:#ff9170}#energy.low{color:#ffd2bf}
 #energy svg{width:12px;height:14px;fill:#ffda76;stroke:#ffda76}
 #track{height:4px;width:71px;background:#ffffff50}
 #bar{height:100%;background:#ffda76;display:block}
@@ -27,12 +28,13 @@ header{top:max(15px,env(safe-area-inset-top));padding:0 18px}
 footer{bottom:0;z-index:2}
 #corner{margin:0 18px 13px;align-items:end;min-height:54px}
 #place{text-align:left}
-#district{font:700 20px/1.06 Georgia,serif;display:block;letter-spacing:-.35px}
+#district{font:700 20px/1.12 Georgia,serif;overflow-wrap:anywhere;display:block;letter-spacing:-.35px}
 #day,#kicker{font-size:10px;letter-spacing:1.6px;font-weight:800;text-transform:uppercase;display:block;margin-bottom:6px}
 #target{max-width:50%;text-shadow:none;background:#ffdb76;color:#252319;gap:12px;padding:11px 15px;font-weight:750;font-size:14px;border-radius:3px;box-shadow:0 3px #7b411d}
 #target svg{width:18px}
 nav{background:var(--paper);color:var(--ink);padding:10px 8px var(--edge);gap:0;text-shadow:none;border-top:1px solid #fff;box-shadow:0 -3px 16px #0001;pointer-events:auto}
 nav button{flex:1;display:grid;justify-items:center;align-content:center;font-size:11px;font-weight:650;gap:4px}
+#contacts.today{color:var(--rust);font-weight:800}#contacts.today svg{stroke-width:2.6}
 #actions{color:var(--rust)}
 #actions svg{stroke-width:2.8}
 #stick{pointer-events:none;position:fixed;width:88px;height:88px;translate:-50% -50%;z-index:2;display:grid;place-items:center;border-radius:50%;background:#19221e40;border:1px solid white}

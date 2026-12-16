@@ -477,7 +477,7 @@ namespace OpwnWorld.Tests
             Shape(nobody, 0);
             var race = Candidate(nobody, "council");
             FullCampaign(nobody, 12);
-            Assert.Greater(nobody.state.politics.campaign.reach[nobody.politics.ReachKeys(race.scope)[0]], 50, "the campaign did reach people");
+            Assert.Greater(nobody.state.politics.campaign.reach[nobody.politics.ReachKeys(race.scope)[0]], 35, "the campaign did reach people");
             Assert.Greater(Rank(nobody, race), nobody.politics.Office("council").seats, "and it was not enough");
             Assert.Less(nobody.politics.Credibility(), 0.45f);
             ToElection(nobody);

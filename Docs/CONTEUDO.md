@@ -12,6 +12,8 @@ na hora, com o nome do item errado.
 | `activities.json`, `activities_city.json`, `activities_life.json` | Atividades. As três partes têm o mesmo formato (`{"activities": [...]}`) |
 | `events.json`, `events_youth.json`, `events_adult.json`, `events_family.json`, `events_work.json` | Eventos. Mesmo formato (`{"events": [...], "marks": [...]}`); `marks` é opcional |
 | `marks.json` | Marcas da vida usadas por mais de uma parte |
+| `tastes.json` | Gostos que as pessoas podem ter (e os lugares que cada gosto abrange) |
+| `items.json` | Itens à venda; os que têm `gift` são presentes e falam a um ou mais gostos |
 | `street.json` | Encontros de rua (têm marcador e horário; ver `StreetEventDef`) |
 
 Um id repetido em duas partes é erro. Para acrescentar uma parte nova, inclua o nome em `ContentDatabase.EventParts`
@@ -42,10 +44,12 @@ o do jogador como `{player}`.
 ```
 
 - `context`: `life` (sorteio diário), `work` (turno de trabalho feito à mão), `manager` (decisão de quem gerencia),
-  `arrest`, `followup` (só acontece quando um efeito `later` o agenda).
+  `arrest`, `followup` (só acontece quando um efeito `later` o agenda), `interview` (pergunta de entrevista de
+  emprego; ver abaixo).
 - `cooldownDays`: o ano tem 28 dias. 28 = no máximo uma vez por ano.
 - `once`: acontece no máximo uma vez na vida.
-- `weightKey`: `need.x`, `attr.x`, `skill.x` ou `trait.x`. Peso multiplicado por valor/50 (0 no mínimo da escala, 2 no
+- `weightKey`: `need.x`, `attr.x`, `skill.x`, `trait.x` (jeito de ser do jogador) ou `npc.x` (jeito de ser da pessoa
+  do evento: `npc.kindness`, `npc.diligence`...). Peso multiplicado por valor/50 (0 no mínimo da escala, 2 no
   máximo); `weightInvert` inverte.
 - `npcRole`: `classmate`, `friend`, `parent`, `coworker`, `boss`, `neighbor`, `partner`, `rival`, `inviter`,
   `birthday`, `needy`, `sad_friend`. Sem alguém nesse papel o evento não acontece.
@@ -62,7 +66,10 @@ o do jogador como `{player}`.
 `married`, `hasChild`, `hasRival`, `hasVehicle` (key `any` ou `motor`), `ownsBusiness`, `retired`, `educationMin`
 (key `Fundamental`, `Medio` ou `Superior`), `weekend`, `season` (1–4), `city` (key: `cidade`, `praia`, `neve`,
 `campo`), `recession`, `crime` (key), `flag` (key: marca; value 1 tem, 0 não tem), `flagDays` (tem a marca há pelo
-menos `value` dias).
+menos `value` dias), `interviewArea` (key: família profissional da vaga da entrevista em curso).
+
+Não existe "ou" entre condições: um evento que duas marcas diferentes destravam se escreve como dois eventos, ou com
+a ramificação nas escolhas (cada escolha tem as próprias condições).
 
 Nas condições de sim/não, `value` 1 exige e 0 exige o contrário.
 
@@ -82,7 +89,19 @@ Nas condições de sim/não, `value` 1 exige e 0 exige o contrário.
 | `flag` | id da marca | 1 ganha, -1 perde |
 | `later` | id de um evento `followup` | dias até acontecer; a pessoa do evento é a mesma |
 | `npcMood`, `npcMemory` (text), `npcMoney` | — | o que a pessoa do evento sente, lembra e paga ou recebe |
+| `raise` | — | por cento sobre o salário atual (o total negociado tem teto: `CareerSystem.RaiseCap`) |
+| `interview` | `""` ou `raise` | pontos na entrevista em curso (soma limitada a ±24), ou por cento a mais na proposta (até 15) |
 | `stat`, `food`, `item`, `job`, `fire`, `log`, `crime`, `quality`, `bizcash` | ver `Effects.cs` | |
+
+### Pergunta de entrevista
+
+Candidatar-se a uma vaga com patrão abre uma entrevista de três perguntas, sorteadas entre os eventos de contexto
+`interview` cujas condições valem (as de `interviewArea` pesam mais para a família da vaga). `{npc}` é quem
+entrevista (o funcionário de cargo mais alto do lugar), `{job}` o cargo e `{place}` o lugar. Cada resposta precisa
+ter um efeito `interview`, direto ou nos `outcomes`, e nenhuma resposta pode ter condição: sempre dá para responder.
+Usar `npc.kindness` e `npc.diligence` nos pesos faz a mesma resposta cair de um jeito com um gerente gentil e de
+outro com um exigente. Os testes de `InterviewTests` cobram essas regras e que cada família profissional com patrão
+tenha a sua pergunta.
 
 ## Marca da vida
 
@@ -96,6 +115,18 @@ efeito a cada estação (`seasonal`), pode passar sozinha (`fadeDays`) e, princi
 eventos: a decisão dos dez anos volta aos trinta. Toda marca precisa ser ganha em algum lugar e precisa mudar algo
 (condição de outro evento ou efeito sazonal); os testes de `LifeMarkTests` cobram as duas coisas.
 
+## Gosto e presente
+
+```json
+{"id": "livros", "name": "livros", "places": ["library", "bookstore"], "trait": "diligence", "minAge": 6, "maxAge": 120}
+```
+
+Cada pessoa ama dois gostos e não gosta de um, sorteados uma vez por fase da vida (criança, adolescente, adulto) e
+guardados no save; `trait` puxa o sorteio para quem tem aquele jeito de ser. O jogador descobre os gostos
+conversando, presenteando e saindo junto. `places` são os tipos de lugar que o gosto abrange: um passeio num lugar
+amado rende mais, e num lugar de que a pessoa não gosta rende menos. Um item com `"gift": "livros"` é um presente
+que vale mais para quem ama esse gosto e menos para quem não gosta dele (`"gift": ""` agrada um pouco a qualquer um).
+
 ## Atividade
 
 Ver `ActivityDef` em `ContentDefs.cs`. Em resumo: `places` (tipos de lugar ou de objeto que a oferecem), `minutes`,
@@ -106,5 +137,5 @@ Uma atividade precisa mexer em necessidade, atributo, habilidade, casa ou relaç
 ## Como conferir
 
 ```sh
-dotnet test tools/SimTests -c Release --filter "FullyQualifiedName~LifeMarkTests|FullyQualifiedName~HouseholdTests|FullyQualifiedName~InternationalSettingTests|FullyQualifiedName~ProfessionCatalogTests"
+dotnet test tools/SimTests -c Release --filter "FullyQualifiedName~LifeMarkTests|FullyQualifiedName~InterviewTests|FullyQualifiedName~BondTests|FullyQualifiedName~HouseholdTests|FullyQualifiedName~InternationalSettingTests|FullyQualifiedName~ProfessionCatalogTests"
 ```

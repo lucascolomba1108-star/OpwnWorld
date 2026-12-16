@@ -27,9 +27,11 @@ namespace OpwnWorld.Sim
 
         /// <summary>
         /// Chance that the day draws a life event. Life events keep their per-YEAR odds through cooldowns expressed in the
-        /// short year (content), and the daily draw is tuned so that, on average, something happens every two days or so.
+        /// short year (content), and the daily draw is tuned so that, on average, something happens every two days or so:
+        /// with a catalogue large enough that some event is always possible, this chance IS the pace of the random ones
+        /// (the consequences of past choices and what happens in the street come on top).
         /// </summary>
-        public const float DailyChance = 0.75f;
+        public const float DailyChance = 0.62f;
 
         public bool HasPending => sim.state.events.pending != null;
 

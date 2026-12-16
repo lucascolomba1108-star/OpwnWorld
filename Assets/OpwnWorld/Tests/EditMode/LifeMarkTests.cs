@@ -100,6 +100,27 @@ namespace OpwnWorld.Tests
         }
 
         [Test]
+        public void WhatWasLivedOftenComesBackLess()
+        {
+            var content = TestSupport.FreshContent();
+            Add(content, "t_velho", "test", Choice("Ok", Fx("stat", "t_velho", 1)));
+            Add(content, "t_novo", "test", Choice("Ok", Fx("stat", "t_novo", 1)));
+            var sim = Game(content);
+            sim.state.events.seen["t_velho"] = 12;
+            for (int i = 0; i < 24; i++)
+            {
+                sim.state.events.lastDecisionDay = -1;
+                Assert.IsTrue(sim.events.TriggerContext("test"));
+            }
+            float old = sim.state.meta.Stat("t_velho"), fresh = sim.state.meta.Stat("t_novo");
+            Assert.AreEqual(24, old + fresh, 0.001f);
+            Assert.Greater(fresh, old * 2, "the event never lived comes far more often than the one lived a dozen times");
+            Assert.AreEqual(12 + (int)old, sim.state.events.seen["t_velho"]);
+            var loaded = Simulation.FromState(content, SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.AreEqual(sim.state.events.seen["t_novo"], loaded.state.events.seen["t_novo"], "the count is part of the save");
+        }
+
+        [Test]
         public void ARiskyChoiceTurnsOnTheQualitiesOfThePlayer()
         {
             var content = TestSupport.FreshContent();

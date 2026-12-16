@@ -266,6 +266,12 @@ namespace OpwnWorld.Sim
                 }
             }
             ValidateEvents();
+            float lastFrom = -1;
+            foreach (var b in economy.taxBrackets)
+            {
+                if (b.from <= lastFrom || b.rate < 0 || b.rate > 0.6f) throw new FormatException("economy.json: tax brackets must rise and keep rates between 0 and 0.6");
+                lastFrom = b.from;
+            }
             foreach (var t in tasteList)
                 foreach (var place in t.places)
                     if (!placeTypes.ContainsKey(place)) throw new FormatException("tastes.json: taste '" + t.id + "' names unknown place type '" + place + "'");

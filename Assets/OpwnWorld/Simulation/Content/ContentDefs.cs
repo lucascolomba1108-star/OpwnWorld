@@ -147,6 +147,13 @@ namespace OpwnWorld.Sim
         public EducationLevel RequiredLevel => (EducationLevel)Enum.Parse(typeof(EducationLevel), requiredEducation, true);
     }
 
+    /// <summary>A slice of the weekly pay: what is earned above <see cref="from"/> (and below the next slice) pays this rate.</summary>
+    public class TaxBracketDef
+    {
+        public float from;
+        public float rate;
+    }
+
     public class ItemDef
     {
         public string id, name;
@@ -265,6 +272,8 @@ namespace OpwnWorld.Sim
         public float leisureShare = 0.06f;     // share of household balance spent on local leisure/shops
         public float incomeTaxRate = 0.08f;
         public float taxFreeLimit = 2200;
+        /// <summary>Income tax by slices of the weekly pay (at wage index 1), lowest first. Empty: the flat rate above the free limit.</summary>
+        public List<TaxBracketDef> taxBrackets = new List<TaxBracketDef>();
         public float businessTaxRate = 0.15f;
         public float pension = 1500;
         public float busFare = 5;

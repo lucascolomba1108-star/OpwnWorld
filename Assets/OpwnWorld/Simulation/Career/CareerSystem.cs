@@ -851,7 +851,7 @@ namespace OpwnWorld.Sim
                 if (freelance) paid = FreelanceIncome(c, prof, gross);
                 else if (biz != null && gross > 0)
                 {
-                    double tax = Math.Round(Math.Max(0, gross - sim.economy.Wage(sim.content.economy.taxFreeLimit)) * sim.content.economy.incomeTaxRate);
+                    double tax = sim.economy.IncomeTax(gross);
                     var bacc = sim.GetAccount(biz.accountId);
                     if (bacc.balance >= gross)
                     {
@@ -897,7 +897,7 @@ namespace OpwnWorld.Sim
             float demand = (eco.phase == 2 ? 0.8f : eco.phase == 0 ? 1.1f : 1f) * sim.Rng.Range(0.8f, 1.2f) * (0.6f + c.job.performance / 125f);
             double gross = Math.Round(fullWeek * demand);
             if (gross <= 0) return 0;
-            double tax = Math.Round(Math.Max(0, gross - sim.economy.Wage(sim.content.economy.taxFreeLimit)) * sim.content.economy.incomeTaxRate);
+            double tax = sim.economy.IncomeTax(gross);
             sim.economy.Transfer(eco.worldAccountId, c.accountId, gross - tax, "Clientes: " + prof.name);
             sim.economy.Transfer(eco.worldAccountId, eco.treasuryAccountId, tax, "Imposto sobre a renda");
             return gross - tax;

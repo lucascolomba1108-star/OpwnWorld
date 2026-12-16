@@ -4,6 +4,12 @@
  "leisureShare": 0.8,
  "incomeTaxRate": 0.08,
  "taxFreeLimit": 550,
+ "taxBrackets": [
+  {"from": 550, "rate": 0.08},
+  {"from": 1500, "rate": 0.14},
+  {"from": 3000, "rate": 0.2},
+  {"from": 5000, "rate": 0.27}
+ ],
  "businessTaxRate": 0.15,
  "pension": 375,
  "busFare": 5,

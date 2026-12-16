@@ -176,6 +176,29 @@ namespace OpwnWorld.Sim
             else if (meta.lifestyle >= 2) { p.needs.Add("happiness", 4); p.needs.Add("stress", -4); }
         }
 
+        /// <summary>
+        /// Income tax on one week of pay. Whoever earns more pays a larger share: the pay is cut in slices (economy.json,
+        /// at wage index 1, so the slices follow the wages over the decades) and each slice has its own rate.
+        /// </summary>
+        public double IncomeTax(double gross)
+        {
+            var brackets = Cfg.taxBrackets;
+            if (brackets == null || brackets.Count == 0)
+                return Math.Round(Math.Max(0, gross - Wage(Cfg.taxFreeLimit)) * Cfg.incomeTaxRate);
+            double tax = 0;
+            for (int i = 0; i < brackets.Count; i++)
+            {
+                double from = Wage(brackets[i].from);
+                if (gross <= from) break;
+                double to = i + 1 < brackets.Count ? Wage(brackets[i + 1].from) : double.MaxValue;
+                tax += (Math.Min(gross, to) - from) * brackets[i].rate;
+            }
+            return Math.Round(tax);
+        }
+
+        /// <summary>Share of a weekly pay that goes in income tax (0..1), for the screens that explain a salary.</summary>
+        public double IncomeTaxShare(double gross) => gross > 0 ? IncomeTax(gross) / gross : 0;
+
         public float SavingsYearlyYield => Eco.interestRate * Cfg.savingsSpread;
 
         /// <summary>Cash a household keeps untouched before spending on leisure (at price index 1; a stock, sized for the short year).</summary>

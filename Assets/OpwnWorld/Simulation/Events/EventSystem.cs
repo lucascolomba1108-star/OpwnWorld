@@ -46,7 +46,11 @@ namespace OpwnWorld.Sim
             if (FireScheduled(day)) return;
             if (!sim.Rng.Chance(DailyChance)) return;
             var ev = Pick("life", day, out string npcId);
-            if (ev != null) Fire(ev, npcId, day);
+            if (ev == null) return;
+            // When the best the day has to offer was already lived many times, the day may as well stay quiet.
+            int times = sim.state.events.seen.TryGetValue(ev.id, out int n) ? n : 0;
+            if (!sim.Rng.Chance(1f / (1f + Staleness * times))) return;
+            Fire(ev, npcId, day);
         }
 
         /// <summary>Raises an event of a given context right now (used by manual work shifts and management).</summary>
@@ -77,7 +81,7 @@ namespace OpwnWorld.Sim
                     npc = sim.relationships.PickByRole(ev.npcRole);
                     if (npc == null) continue;
                 }
-                float w = ev.weight * Scale(ev.weightKey, ev.weightInvert);
+                float w = ev.weight * Scale(ev.weightKey, ev.weightInvert) * Novelty(ev.id);
                 if (w <= 0) continue;
                 candidates.Add(ev); npcs.Add(npc); weights.Add(w); total += w;
             }
@@ -198,9 +202,22 @@ namespace OpwnWorld.Sim
             Fire(ev, npcId, sim.Today);
         }
 
+        /// <summary>How much each time an event was already lived takes from its odds of coming back.</summary>
+        public const float Repetition = 0.6f;
+        /// <summary>How much each time takes from the odds that the event happens at all once the day drew it.</summary>
+        public const float Staleness = 0.12f;
+
+        /// <summary>
+        /// A long life draws from the same catalogue a thousand times: what already happened three times is three times
+        /// less likely than what never did, so the years do not repeat themselves.
+        /// </summary>
+        float Novelty(string eventId) =>
+            sim.state.events.seen.TryGetValue(eventId, out int times) ? 1f / (1f + Repetition * times) : 1f;
+
         void Fire(EventDef ev, string npcId, long day)
         {
             sim.state.events.lastFired[ev.id] = day;
+            sim.state.events.seen[ev.id] = (sim.state.events.seen.TryGetValue(ev.id, out int times) ? times : 0) + 1;
             int available = 0, only = -1;
             for (int i = 0; i < ev.choices.Count; i++)
                 if (Conditions.Check(sim, ev.choices[i].conditions)) { available++; only = i; }

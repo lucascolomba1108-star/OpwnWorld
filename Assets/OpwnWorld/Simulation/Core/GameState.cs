@@ -140,6 +140,8 @@ namespace OpwnWorld.Sim
     public class EventsState
     {
         public InterviewState interview;
+        /// <summary>How many times each event already happened in this life: what was lived often comes back less.</summary>
+        public Dictionary<string, int> seen = new Dictionary<string, int>();
         /// <summary>Life marks the player carries, with the day each was earned (see MarkDef).</summary>
         public Dictionary<string, long> flags = new Dictionary<string, long>();
         public List<ScheduledEvent> scheduled = new List<ScheduledEvent>();

@@ -186,7 +186,7 @@ STYLE = {
     "sitios": _st(tier=1, sizes=((14, 11), (13, 11), (15, 11)), arch="farmhouse", kw=dict(roofType="gable", height=3.0, trim="#FFFFFF"), floors=(1, 2),
                   walls=("#F7F4EA", "#F3E7C9", "#E9EEE4", "#F5EBD9"), roofs=("#7C3F33", "#6E7780", "#5E6B4A", "#8A5A40"),
                   floor=("#C4A27C", "#CDAE86"), rent=(260, 360), comfort=(0.42, 0.58), ground="yard", green=0.55, cars=0.25,
-                  streets=("Estrada do Pomar", "Estrada do Salgueiro", "Estrada da Colina", "Estrada do Açude")),
+                  streets=("Estrada do Pomar", "Estrada do Salgueiro", "Estrada da Colina", "Estrada do Lago")),
     "fazendas": _st(tier=1, sizes=((14, 11), (15, 11)), arch="farmhouse", kw=dict(roofType="gable", height=3.0, trim="#FFFFFF"), floors=(2, 2),
                     walls=("#F7F4EA", "#F3E7C9", "#F5EBD9"), roofs=("#7C3F33", "#6E7780", "#5E6B4A"),
                     floor=("#C4A27C", "#CDAE86"), rent=(300, 420), comfort=(0.5, 0.64), ground="yard", green=0.4, cars=0.2,
@@ -1277,6 +1277,7 @@ def mountain_foot(city, oz, d):
     city.prop("ski_rack", mid - 6.5, oz + 17.5, rot=0)
     city.prop("ski_rack", mid + 6.5, oz + 17.5, rot=0)
     for (bx, bz) in ((mid - 10.5, oz + 11.5), (mid + 10.5, oz + 11.5)): city.prop("lamp", bx, bz, solid=False)
+    bus_stop(city, gen_place("bus_stop_sp_pico", "Ponto de ônibus Summit Base", "bus_stop", "pico"), mid - 17, oz + 1, rot=180)
     # the slope
     city.zone("piste", px0, oz + 24, px1 - px0, d - 24)
     gen_place("pista_sp", "Pista de esqui de Silverpine", "ski_slope", "pico")
@@ -1410,13 +1411,14 @@ def farmland(city, oz, d):
         ox = 4 + k * (fw + 6)
         if k: city.vstreet(ox - 5, oz - 2, oz + d - 2, walk_w=0, walk_e=0, width=4)
         farmstead(city, k, ox, oz, fw, d, name, red)
+    bus_stop(city, gen_place("bus_stop_wc_fazendas", "Ponto de ônibus Willow Farms", "bus_stop", "fazendas"), 4 + 63, oz + 1, rot=180)
     # the pond
     wx = 4 + 3 * (fw + 6)
     if W - wx > 16:
         pw = W - wx - 4
         city.zone("water", wx + 1, oz + 30, pw - 2, 26)
         city.zone("deck", wx + pw // 2, oz + 24, 2, 12)
-        gen_place("acude_wc", "Açude de Willow Creek", "pier", "fazendas")
+        gen_place("acude_wc", "Lago de Willow Creek", "pier", "fazendas")
         city.area("acude_wc", wx + pw // 2, oz + 24, 2, 6)
         city.prop("bench", wx + pw // 2 - 2.5, oz + 23.5, rot=0, id="banco_acude", placeId="acude_wc")
         for n in range(8): city.prop("reeds", wx + 1.5 + int(h01(n, 3, 667) * (pw - 3)), oz + (29.5 if n % 2 else 56.5), solid=False)
@@ -1443,12 +1445,16 @@ def build_farm():
     farmland(city, WC_ROWS[1], WC_FARMS)
     sectors.append({"id": "fazendas", "name": "Willow Farms", "x": 0, "z": WC_ROWS[1] - A // 2, "w": WC_W, "d": WC_D - WC_ROWS[1] + A // 2})
     city.spawn = (WC_COLS[0] + 15.5, WC_ROWS[0] + 1.5)
-    # market stalls on the square
+    # market stalls on the square: they stand where the generic square had its four trees and flower beds
     for a in city.areas:
         if a["placeId"] == "feira_wc":
-            for k, (sx, sz) in enumerate(((3.5, 3.5), (a["w"] - 3.5, 3.5), (3.5, a["d"] - 3.5), (a["w"] - 3.5, a["d"] - 3.5))):
-                if cell_free(city, int(a["x"] + sx), int(a["z"] + sz)):
-                    city.prop("market_stall", a["x"] + sx, a["z"] + sz, rot=0 if k < 2 else 180, **({"id": "barraca_feira", "placeId": "feira_wc"} if k == 0 else {}))
+            x0, z0, x1, z1 = a["x"], a["z"], a["x"] + a["w"], a["z"] + a["d"]
+            inside = lambda q: x0 <= q["x"] < x1 and z0 <= q["z"] < z1
+            spots = [(q["x"], q["z"]) for q in city.props if q["type"] == "tree_ornamental" and inside(q)]
+            city.props = [q for q in city.props if not (inside(q) and q["type"] in ("tree_ornamental", "rose_bed", "planter"))]
+            mid = (z0 + z1) / 2
+            for k, (sx, sz) in enumerate(sorted(spots)):
+                city.prop("market_stall", sx, sz + (0.6 if sz < mid else -0.6), rot=0 if sz < mid else 180, **({"id": "barraca_feira", "placeId": "feira_wc"} if k == 0 else {}))
     clear_props_on_roads(city)
     yards(city, sectors)
     crossings(city)

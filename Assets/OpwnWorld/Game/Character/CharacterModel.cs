@@ -227,6 +227,7 @@ namespace OpwnWorld.Game
         {
             if (!built) return;
             spec = CharacterSpec.Derive(look, gender, age, outfit, detail);
+            dressedForCold = CharacterSpec.ColdWeather;
             var b = spec.body;
             HoldBody();
             HoldHead();
@@ -372,9 +373,13 @@ namespace OpwnWorld.Game
 
         float hiddenTime;
 
+        bool dressedForCold;
+
         void Update()
         {
             if (!built) return;
+            // Whoever arrives in the snow (or leaves it) changes clothes: the player's model outlives the trip.
+            if (dressedForCold != CharacterSpec.ColdWeather) Rebuild();
             float dt = Time.deltaTime;
             // Off screen (and out of the shadow map) nobody sees the pose: keep the walk cycle, turns and blinks going
             // at a few updates per second instead of every frame.

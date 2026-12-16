@@ -146,7 +146,7 @@ namespace OpwnWorld.Game
         public static WorldView Begin(WorldLayoutDef layout, ContentDatabase content, Transform parent)
         {
             buildContent = content;
-            climate = layout.climate ?? "";
+            climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
             var view = new WorldView();
             view.layout = layout;
             view.content = content;
@@ -189,7 +189,7 @@ namespace OpwnWorld.Game
             var content = view.content;
             var grid = (GroundGrid)view.groundGrid;
             var resources = view.root.GetComponent<WorldResources>();
-            climate = layout.climate ?? "";
+            climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
             float size = StreamChunkSize;
             var region = new Rect(cx * size, cz * size, size, size);
             string label = "Chunk_" + cx + "_" + cz;
@@ -236,7 +236,7 @@ namespace OpwnWorld.Game
                     buildingsDynamic = Prims.Empty(dyn, "Buildings", Vector3.zero).transform;
                 }
                 buildContent = content;
-                climate = layout.climate ?? "";
+                climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
                 var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
                 BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner);
                 chunk.buildings.Add(b.placeId);
@@ -2234,7 +2234,7 @@ namespace OpwnWorld.Game
                         var p = new Vector3(k == 0 ? sa + 0.6f : sb - 0.6f, 0f, wa - 0.35f);
                         if (ds && p.x > g0 - 0.6f && p.x < g1 + 0.6f) continue;
                         Prims.RoundedCube(south, "Tub", p + Vector3.up * 0.2f, new Vector3(0.7f, 0.34f, 0.4f), 0.04f, MaterialCache.Get(WoodDark, SurfaceKind.Wood));
-                        Prims.Sphere(south, "Flowers", p + Vector3.up * 0.46f, new Vector3(0.66f, 0.3f, 0.4f), k == 0 ? MaterialCache.Hex("#E36C8E") : MaterialCache.Hex("#F2C14E"));
+                        Prims.Ball(south, "Flowers", p + Vector3.up * 0.46f, new Vector3(0.66f, 0.3f, 0.4f), k == 0 ? MaterialCache.Hex("#E36C8E") : MaterialCache.Hex("#F2C14E"));
                     }
                     break;
                 }
@@ -2269,7 +2269,7 @@ namespace OpwnWorld.Game
                         if (ds && px > g0 - 0.7f && px < g1 + 0.7f) continue;
                         float hk = Prims.Hash(b.x + k * 3.7f, b.z, 331);
                         Prims.Cylinder(south, "Pot", new Vector3(px, 0.2f, wa - 0.34f), 0.4f, 0.4f, clay, 10);
-                        Prims.Sphere(south, "PotPlant", new Vector3(px, 0.58f, wa - 0.34f), new Vector3(0.6f, 0.5f + hk * 0.2f, 0.6f), hk < 0.5f ? Greens[1] : MaterialCache.Hex("#D9567A"));
+                        Prims.Ball(south, "PotPlant", new Vector3(px, 0.58f, wa - 0.34f), new Vector3(0.6f, 0.5f + hk * 0.2f, 0.6f), hk < 0.5f ? Greens[1] : MaterialCache.Hex("#D9567A"));
                     }
                     if (h2 < 0.6f)
                     {
@@ -2300,7 +2300,7 @@ namespace OpwnWorld.Game
                         float hk = Prims.Hash(x, b.z, 337);
                         Prims.RoundedCube(south, "Planter", new Vector3(x, 0.22f, wa - 0.36f), new Vector3(1.5f, 0.44f, 0.5f), 0.04f, sandstone);
                         for (int k = 0; k < 3; k++)
-                            Prims.Sphere(south, "Leaves", new Vector3(x + (k - 1) * 0.45f, 0.62f + (k % 2) * 0.12f + hk * 0.1f, wa - 0.36f), new Vector3(0.6f, 0.55f, 0.5f), MaterialCache.Shade(Greens[(k + (int)(hk * 4f)) % 4], 0.95f + hk * 0.1f));
+                            Prims.Ball(south, "Leaves", new Vector3(x + (k - 1) * 0.45f, 0.62f + (k % 2) * 0.12f + hk * 0.1f, wa - 0.36f), new Vector3(0.6f, 0.55f, 0.5f), MaterialCache.Shade(Greens[(k + (int)(hk * 4f)) % 4], 0.95f + hk * 0.1f));
                     }
                     break;
                 }
@@ -2953,7 +2953,7 @@ namespace OpwnWorld.Game
             {
                 // A potted plant in the corner of the balcony.
                 Prims.Cylinder(f, "Pot", new Vector3(w * 0.5f - 0.28f, 0.36f, zf - 0.35f), 0.3f, 0.32f, Terracotta, false, 10);
-                Prims.Sphere(f, "Leaves", new Vector3(w * 0.5f - 0.28f, 0.7f, zf - 0.35f), new Vector3(0.48f, 0.5f, 0.48f), Greens[(int)(hash * 40f) % 4]);
+                Prims.Ball(f, "Leaves", new Vector3(w * 0.5f - 0.28f, 0.7f, zf - 0.35f), new Vector3(0.48f, 0.5f, 0.48f), Greens[(int)(hash * 40f) % 4]);
             }
             if (hash > 0.35f) Glow(look, f, new Vector3(0f, 0.22f + dh * 0.5f, zf - 0.068f), new Vector3(w * 0.62f, dh, 0.004f));
         }
@@ -3335,7 +3335,7 @@ namespace OpwnWorld.Game
                 var box = new Vector3(dx, y + 0.2f, dz + dd * 0.5f + 0.25f);
                 Prims.RoundedCube(roof, "Planter", box, new Vector3(dw, 0.4f, 0.4f), 0.04f, MaterialCache.Hex("#8A8D91"));
                 for (float px = -dw * 0.42f; px <= dw * 0.42f; px += 0.55f)
-                    Prims.Sphere(roof, "Shrub", box + new Vector3(px, 0.32f, 0f), new Vector3(0.55f, 0.5f, 0.45f), px > 0 ? MaterialCache.Hex("#5E9B5A") : MaterialCache.Hex("#7CB56B"));
+                    Prims.Ball(roof, "Shrub", box + new Vector3(px, 0.32f, 0f), new Vector3(0.55f, 0.5f, 0.45f), px > 0 ? MaterialCache.Hex("#5E9B5A") : MaterialCache.Hex("#7CB56B"));
             }
             else if (program == 2)
             {
@@ -3351,7 +3351,7 @@ namespace OpwnWorld.Game
                     for (int q = 0; q < 3; q++)
                     {
                         float h = Prims.Hash(k * 3.1f + q, rw, 233);
-                        Prims.Sphere(roof, "Shrub", p + new Vector3((h - 0.5f) * bw * 0.4f, 0.42f + h * 0.12f, (q - 1) * bd * 0.3f), new Vector3(0.5f + h * 0.3f, 0.45f + h * 0.35f, 0.5f + h * 0.3f),
+                        Prims.Ball(roof, "Shrub", p + new Vector3((h - 0.5f) * bw * 0.4f, 0.42f + h * 0.12f, (q - 1) * bd * 0.3f), new Vector3(0.5f + h * 0.3f, 0.45f + h * 0.35f, 0.5f + h * 0.3f),
                             q == 1 ? MaterialCache.Hex("#E58FA6") : h > 0.5f ? MaterialCache.Hex("#4F8F4F") : MaterialCache.Hex("#7CB56B"));
                     }
                 }
@@ -3386,7 +3386,7 @@ namespace OpwnWorld.Game
         {
             Prims.Cube(roof, "AcFootL", at + new Vector3(-0.4f, 0.04f, 0f), new Vector3(0.1f, 0.08f, 0.7f), MetalDark);
             Prims.Cube(roof, "AcFootR", at + new Vector3(0.4f, 0.04f, 0f), new Vector3(0.1f, 0.08f, 0.7f), MetalDark);
-            Prims.RoundedCube(roof, "AcBody", at + Vector3.up * 0.33f, new Vector3(1.1f, 0.5f, 0.8f), 0.05f, Steel, 2);
+            Prims.RoundedCube(roof, "AcBody", at + Vector3.up * 0.33f, new Vector3(1.1f, 0.5f, 0.8f), 0.05f, Steel);
             Prims.Cylinder(roof, "AcGrill", at + Vector3.up * 0.585f, 0.56f, 0.02f, MetalDark, false, 16);
             Prims.Cylinder(roof, "AcHub", at + Vector3.up * 0.6f, 0.16f, 0.03f, Metal, false, 12);
             for (int k = 0; k < 4; k++)
@@ -3889,8 +3889,8 @@ namespace OpwnWorld.Game
                     break;
                 }
                 case "bush":
-                    Prims.Sphere(t, "Bush", new Vector3(0f, 0.3f, 0f), new Vector3(0.95f, 0.62f, 0.95f) * (0.85f + h * 0.3f), Greens[(int)(h2 * 4f) % 4]);
-                    Prims.Sphere(t, "Bush2", new Vector3(0.3f, 0.25f, 0.2f), new Vector3(0.6f, 0.5f, 0.6f), Greens[((int)(h2 * 4f) + 1) % 4]);
+                    Prims.Ball(t, "Bush", new Vector3(0f, 0.3f, 0f), new Vector3(0.95f, 0.62f, 0.95f) * (0.85f + h * 0.3f), Greens[(int)(h2 * 4f) % 4]);
+                    Prims.Ball(t, "Bush2", new Vector3(0.3f, 0.25f, 0.2f), new Vector3(0.6f, 0.5f, 0.6f), Greens[((int)(h2 * 4f) + 1) % 4]);
                     colCenter = new Vector3(0f, 0.35f, 0f); colSize = new Vector3(1.1f, 0.7f, 1.1f);
                     break;
                 case "car":

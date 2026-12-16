@@ -94,6 +94,12 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Low-poly ellipsoid centered at <paramref name="localCenter"/>; <paramref name="size"/> are the diameters.</summary>
+        /// <summary>A leafy ball (potted plant, roof shrub): the full sphere on the high tier, the lighter one below it.</summary>
+        public static GameObject Ball(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color)
+        {
+            return Spawn(parent, name, GraphicsQuality.PropDetail > 0 ? BeadMesh : SphereMesh, MaterialCache.Get(color), localCenter, size);
+        }
+
         /// <summary>A small ball (door knob, lantern bulb, float, flower head): the sphere at a third of the triangles.</summary>
         public static GameObject Bead(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color)
         {

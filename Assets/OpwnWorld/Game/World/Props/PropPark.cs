@@ -304,7 +304,8 @@ namespace OpwnWorld.Game
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(Hex("#4C8F55"), Hex("#62A86A"), Hex("#3B7A46"), CSoil);
             s.Use(OutdoorSurface.Ground, 3).Flat(V(0f, 0.02f, 0f), 2.0f, 0.8f);
-            int g = s.Group(Vector3.zero, OutdoorMotion.Rustle, 0.6f);
+            // A clipped hedge hardly stirs: it is static, so a whole row of them merges into the chunk's meshes.
+            const int g = 0;
             s.Use(OutdoorSurface.Foliage, 0, g).RBox(V(0f, 0.5f, 0f), V(1.9f, 0.9f, 0.7f), 0.2f, lod > 0 ? 1 : 2);
             // Sprigs that break the clipped outline: all round on the full model, a few on the simplified one.
             var rng = new Rng(611);

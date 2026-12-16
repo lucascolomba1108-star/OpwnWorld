@@ -272,6 +272,9 @@ namespace OpwnWorld.Game
             return set[variant];
         }
 
+        /// <summary>True while the town on screen is under snow (set by the world builder): people dress for it.</summary>
+        public static bool ColdWeather;
+
         public static CharacterSpec Derive(Appearance look, Gender gender, int age, OutfitKind outfit, int lodLevel)
         {
             var s = new CharacterSpec();
@@ -414,6 +417,20 @@ namespace OpwnWorld.Game
                     s.backpack = s.stage <= AgeStage.Teen && s.Chance(19, 30);
                     s.carry = female && grown && s.Chance(20, 28) ? CarryKind.Handbag : CarryKind.None;
                     break;
+            }
+            if (ColdWeather && s.outfit != OutfitKind.Sleepwear)
+            {
+                // In the snow nobody is out in short sleeves or with bare legs: same wardrobe and colours, winter cut.
+                if (s.outfit == OutfitKind.Casual && (s.top == TopKind.TShirt || s.top == TopKind.Polo || s.top == TopKind.DressTop))
+                { s.top = s.Chance(21, 60) ? TopKind.Hoodie : TopKind.Shirt; s.print = 0; s.tucked = false; }
+                s.longSleeves = true;
+                if (s.bottom == BottomKind.Shorts || s.bottom == BottomKind.Skirt || s.bottom == BottomKind.Dress)
+                {
+                    if (s.bottom == BottomKind.Dress) bottom = MaterialCache.Shade(top, 0.55f);
+                    s.bottom = s.Chance(22, 50) ? BottomKind.Jeans : BottomKind.Trousers;
+                }
+                if (s.shoes == ShoeKind.Flat) s.shoes = ShoeKind.Sneaker;
+                s.socks = true;
             }
             if (s.bottom == BottomKind.Dress) bottom = top;
             s.belt = s.tucked && (s.bottom == BottomKind.Trousers || s.bottom == BottomKind.Jeans || s.bottom == BottomKind.Shorts) && outfit != OutfitKind.Scrubs;

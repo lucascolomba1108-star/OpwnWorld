@@ -272,10 +272,17 @@ namespace OpwnWorld.Game
             Render();
         }
 
-        static Color ZoneColor(string kind)
+        /// <summary>Colour of a zone on the map; a town in the snow is white where the others are green.</summary>
+        static Color ZoneColor(string kind, bool snow = false)
         {
             switch (kind)
             {
+                case "piste": return Theme.Hex("#DCEAF6");
+                case "ice": return Theme.Hex("#A9DCEB");
+                case "crop": return Theme.Hex("#7DB36A");
+                case "wheat": return Theme.Hex("#E6C766");
+                case "pasture": return Theme.Hex("#B4DC9A");
+                case "track": return Theme.Hex("#D2B98F");
                 case "road": return Theme.Hex("#B8C0C8");
                 case "crosswalk": return Theme.Hex("#D5DAE0");
                 case "sidewalk": return Theme.Hex("#E4E0DA");
@@ -285,9 +292,9 @@ namespace OpwnWorld.Game
                 case "taxiway": return Theme.Hex("#A9B0B8");
                 case "apron": return Theme.Hex("#D2D5D8");
                 case "airfield": return Theme.Hex("#A9D39B");
-                case "dirt": return Theme.Hex("#D8C3A0");
-                case "yard": return Theme.Hex("#A9D39B");
-                case "lawn": return Theme.Hex("#9ED08C");
+                case "dirt": return snow ? Theme.Hex("#E6EBF0") : Theme.Hex("#D8C3A0");
+                case "yard": return snow ? Theme.Hex("#F4F7FA") : Theme.Hex("#A9D39B");
+                case "lawn": return snow ? Theme.Hex("#ECF1F6") : Theme.Hex("#9ED08C");
                 case "path": return Theme.Hex("#E2D3B3");
                 case "court": return Theme.Hex("#5E9C84");
                 case "water": return Theme.Hex("#8CC7D8");
@@ -296,7 +303,7 @@ namespace OpwnWorld.Game
                 case "shallows": return Theme.Hex("#86D2DC");
                 case "sand": return Theme.Hex("#F0E0B4");
                 case "deck": return Theme.Hex("#B8906A");
-                default: return Theme.Hex("#BFE0B0");
+                default: return snow ? Theme.Hex("#F4F7FA") : Theme.Hex("#BFE0B0");
             }
         }
 
@@ -366,7 +373,8 @@ namespace OpwnWorld.Game
             System.Func<float, float, float, float, bool> inView = (x, z, w, d) => x < vx + vw && vx < x + w && z < vz + vd && vz < z + d;
 
             float scale = MapWidth / vw;
-            var map = Ui.Panel(list, Theme.Hex("#BFE0B0"), Theme.Radius, "Map");
+            bool snow = layout.climate == "snow";
+            var map = Ui.Panel(list, ZoneColor("", snow), Theme.Radius, "Map");
             map.raycastTarget = false;
             Ui.Size(map, -1f, vd * scale);
             var area = Ui.Rect("Area", map.transform);
@@ -377,7 +385,7 @@ namespace OpwnWorld.Game
             map.gameObject.AddComponent<RectMask2D>();
 
             foreach (var z in layout.zones)
-                if (z.kind != "crosswalk" && inView(z.x, z.z, z.w, z.d)) Box(area, z.kind, z.x - vx, z.z - vz, z.w, z.d, scale, ZoneColor(z.kind));
+                if (z.kind != "crosswalk" && inView(z.x, z.z, z.w, z.d)) Box(area, z.kind, z.x - vx, z.z - vz, z.w, z.d, scale, ZoneColor(z.kind, snow));
             foreach (var a in layout.areas)
             {
                 if (!inView(a.x, a.z, a.w, a.d)) continue;

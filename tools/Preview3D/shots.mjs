@@ -63,6 +63,7 @@ const shots = [
   ['sp_05_lago', sq, 'scene=sp_lago&view=wide&hour=11&fx=240&fz=165&zoom=18'],
   ['sp_06_cabanas', sq, 'scene=sp_cab&view=wide&hour=11&fx=230&fz=70&zoom=18'],
   ['sp_07_cabana_perto', sq, 'scene=sp_cab&view=wide&hour=16&fx=222&fz=62&zoom=9'],
+  ['sp_08_base', sq, 'scene=sp_base&view=wide&hour=11&fx=156&fz=140&zoom=12'],
   // Willow Creek, the town in the country (SPOTS="wc_main@campo:60,70,50;wc_faz@campo:50,160,55;wc_sitios@campo:240,70,45;wc_acude@campo:300,165,40")
   ['wc_01_main', sq, 'scene=wc_main&view=wide&hour=11&fx=60&fz=70&zoom=20'],
   ['wc_02_main_perto', sq, 'scene=wc_main&view=wide&hour=16&fx=48&fz=60&zoom=10'],
@@ -70,6 +71,7 @@ const shots = [
   ['wc_04_celeiro', sq, 'scene=wc_faz&view=wide&hour=16&fx=30&fz=140&zoom=12'],
   ['wc_05_sitios', sq, 'scene=wc_sitios&view=wide&hour=11&fx=240&fz=70&zoom=18'],
   ['wc_06_acude', sq, 'scene=wc_acude&view=wide&hour=11&fx=300&fz=165&zoom=18'],
+  ['wc_07_feira', sq, 'scene=wc_feira&view=wide&hour=11&fx=73&fz=58&zoom=11'],
   ['cid_10_presidio', sq, 'scene=presidio&view=wide&hour=11&fx=521&fz=598&zoom=18'],
   ['cid_11_casa_quartos', sq, 'scene=casa_quartos&view=wide&hour=11&fx=227.5&fz=385.5&zoom=6.5'],
   ['cid_12_mansao_quartos', sq, 'scene=mansao_quartos&view=wide&hour=11&fx=495.5&fz=338.5&zoom=8'],

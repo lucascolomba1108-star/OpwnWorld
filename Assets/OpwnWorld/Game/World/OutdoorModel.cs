@@ -143,7 +143,11 @@ namespace OpwnWorld.Game
                 var part = parts[i];
                 Transform parent;
                 Vector3 offset = Vector3.zero;
-                if (part.group == 0)
+                // Where nothing sways (the low tier), a moving group is just more static geometry: it joins the chunk's
+                // merged meshes instead of costing a draw call of its own. Groups without motion stay apart on purpose
+                // (a lantern glass that is swapped at night).
+                bool still = part.group == 0 || (!GraphicsQuality.AmbientMotion && motions[part.group] != OutdoorMotion.None);
+                if (still)
                 {
                     if (staticHolder == null) staticHolder = Holder(Child(root, "Static"), plain, localPosition, scale, yawDeg);
                     parent = staticHolder;

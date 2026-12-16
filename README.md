@@ -65,7 +65,7 @@ dotnet build tools/UnityCompileCheck -p:UnityRefs=/caminho/para/unityrefs
 
 Dentro do Unity os mesmos testes aparecem em *Window → General → Test Runner → EditMode*.
 
-Regerar os mapas das duas cidades (`world.json` e a parte gerada de `places.json`) e os eventos de rua
+Regerar os mapas das quatro cidades (`world.json` e a parte gerada de `places.json`) e os eventos de rua
 (`street.json`) a partir dos scripts que os descrevem:
 
 ```bash
@@ -107,8 +107,8 @@ Para ver a casa do jogador mobiliada pelas regras do jogo, com uma peça "na mã
 cd tools/SceneExport && FURNISH=1 INTERIORS=home_player dotnet run -c Release -- ../Preview3D/out/scene
 ```
 
-Para exportar só um trecho do mapa (nome, centro `x,z` e raio em metros; `@praia` escolhe Coral Bay, sem ele é
-Northvale) e fotografá-lo, com uma entrada correspondente em `tools/Preview3D/shots.mjs`:
+Para exportar só um trecho do mapa (nome, centro `x,z` e raio em metros; `@praia` escolhe Coral Bay, `@neve`
+Silverpine e `@campo` Willow Creek; sem ele é Northvale) e fotografá-lo, com uma entrada correspondente em `tools/Preview3D/shots.mjs`:
 
 ```bash
 cd tools/SceneExport && SPOTS="pier@praia:205,22,45;parque:300,150,40" dotnet run -c Release -- ../Preview3D/out/scene
@@ -138,8 +138,14 @@ texturas de superfície, sem tufos de grama, raio do mundo menor, personagens si
 F3 no teclado) e mostra FPS, tempo de quadro, draw calls, triângulos e memória (quando o build expõe esses
 contadores), o nível atual e um botão para trocar de nível. É a única fonte de números reais de um aparelho.
 
+Além disso, os níveis Média e Baixa usam versões mais leves dos mesmos modelos: sebes, arbustos e copas de árvore
+com menos folhas soltas na Média; as árvores simplificadas na Baixa, onde nada balança e por isso a vegetação se
+funde nas malhas de cada pedaço (uma chamada de desenho por material, não por planta). O relevo dos telhados
+(telhas em meia-cana, costuras do metal) só existe na Alta.
+
 Para medir cada nível sem o Unity, a exportação aceita `QUALITY=low|medium|high` (padrão: high). `CHUNKS=1` lista os
-triângulos de cada pedaço; as cenas `*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido:
+triângulos de cada pedaço e `BREAKDOWN=1` os soma por tipo de objeto (com `NOCOMBINE=1`, peça por peça); as cenas
+`*_perto` são o que um celular mantém ao redor do ponto inicial no nível escolhido:
 
 ```bash
 cd tools/SceneExport && QUALITY=low CHUNKS=1 dotnet run -c Release -- ../Preview3D/out/scene
@@ -197,6 +203,16 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   salva-vidas e vôlei de praia; dá para tomar banho de mar, tomar sol e pescar. A arquitetura é outra: casas
   caiadas de telha de barro com portas e janelas coloridas na vila, prédios brancos com sacadas na orla. Quem mora
   em cada cidade trabalha e passeia na própria cidade
+- Viajar de ônibus de viagem para duas cidades pequenas, cada uma com a sua arquitetura: **Silverpine**, na neve
+  (330 x 218 m; chalés de base de pedra e madeira escura, cabanas de tora, telhados íngremes cobertos de neve,
+  pista de esqui com teleférico, lago congelado para patinar, bosque de pinheiros e montanhas ao fundo), e
+  **Willow Creek**, no interior (330 x 228 m; casas de tábua com varanda, lojas de fachada alta com calçada de
+  madeira, celeiros vermelhos de telhado em mansarda, três fazendas com lavoura, trigo, pasto, silos e lago).
+  Dá para esquiar, descer de trenó, patinar, colher frutas e ajudar na colheita; a fazenda emprega agricultores.
+  Em Silverpine todo mundo anda de manga comprida e calça; a praça de Willow Creek tem barracas de feira. A base
+  da pista e as fazendas têm ponto de ônibus.
+  Não há aeroporto nem escola nelas. Um emprego só pode ser assumido na cidade onde se mora: as vagas das outras
+  cidades aparecem com o aviso de que é preciso se mudar (alugando uma casa lá)
 - Crime e polícia (a partir dos 18 anos): furtos, arrombamento, assalto e golpes virtuais com chance de dar certo,
   rastros que a polícia investiga e formas de apagá-los; contrabando; a gangue de Blackwater, com seis
   degraus de hierarquia (de Olheiro a Chefe) e serviços próprios; investigação, multa e presídio (de 2 a 28 dias). Ficha
@@ -239,10 +255,11 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;
   personagens com corpo contínuo (malha única com esqueleto de 13 ossos), mãos com dedos, rosto esculpido,
   cabelo modelado e roupas (a calça é uma peça só da cintura a cada perna); janelas e postes acendem à noite
-- Cidades habitadas: cerca de 700 moradores de todas as idades; toda casa de família tem duas pessoas ou mais e
+- Cidades habitadas: cerca de 970 moradores de todas as idades nas quatro cidades (uns 530 em Northvale, 180 em
+  Coral Bay, 140 em Silverpine e 100 em Willow Creek); toda casa de família tem duas pessoas ou mais e
   toda empresa tem ao menos um funcionário, do primeiro dia em diante. Uma vez por semana, casa que esvaziou
   recebe uma família, quem ficou sozinho recebe um parente e empresa sem ninguém contrata (as economias de quem
-  chega vêm de fora, sem criar dinheiro). O teto é de 1.000 moradores (`NpcSystem.MaxPopulation`)
+  chega vêm de fora, sem criar dinheiro). O teto é de 1.400 moradores (`NpcSystem.MaxPopulation`)
 
 NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, família e paqueras mandam convites pelo celular (sair, visitar, pedir uma mão, encontro), com lugar, dia e janela de horário; o convite aparece em **Mensagens** e pode ser aceito ou recusado ali ou pessoalmente. Um convite aceito é um compromisso de verdade: o NPC muda o próprio dia para estar lá, espera, e lembra se você faltou (faltar pesa bem mais do que recusar a tempo; ignorar fica no meio). Quem recebeu ajuda fica devendo um favor e aparece numa semana ruim (mensagem de apoio ou compras pagas do próprio bolso). Depois de dois bons encontros, é o NPC quem pede em namoro. Com a agenda rodando sozinha (avançar tempo, pulos), o personagem responde e comparece por conta própria. Na rua, até duas pessoas por dia vêm cumprimentar.
 
@@ -257,14 +274,18 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
 - Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
-- As duas cidades, a viagem entre elas, o mar, a tela de diálogo, as luzes noturnas, as torres translúcidas, os
+- As quatro cidades, a viagem entre elas, o mar, a tela de diálogo, as luzes noturnas, as torres translúcidas, os
   eventos de rua e as telas de crime nunca foram vistos rodando no Unity, só na prévia fora dele (ou nos testes).
-- O mundo só existe em 3D perto da câmera, mas um trecho de 40 a 60 m de raio na qualidade Alta tem de 300 mil a
-  1 milhão de triângulos (os bairros arborizados são os mais pesados). O desempenho em celular não foi medido; as
-  qualidades Média e Baixa reduzem a carga.
-- Com cerca de 700 moradores, um dia de jogo custa uns 5 ms de simulação e o save tem de 2,4 MB (vida nova) a
-  4,6 MB (60 anos de jogo), medidos num servidor, não num celular. As 367 empresas têm 1.394 vagas, então a
-  maioria funciona com equipe reduzida. Na tela aparecem no máximo 12, 22 ou 36 moradores de uma vez (qualidade
+- O mundo só existe em 3D perto da câmera. Nos três trechos de referência (um bairro arborizado de Northvale, as
+  cabanas de Silverpine e os sítios de Willow Creek) a exportação fora do Unity conta de 615 mil a 790 mil
+  triângulos na qualidade Alta, de 440 mil a 470 mil na Média e cerca de 230 mil a 240 mil na Baixa (com 370 a
+  620 objetos desenhados). São contagens da exportação, não medições de quadros por segundo: o desempenho em
+  celular nunca foi medido.
+- Com cerca de 970 moradores, um dia comum de jogo custa de 2 a 4 ms de simulação e o dia que abre a estação
+  (acerto semanal e um trimestre da vida dos moradores) de 20 a 30 ms, com picos de até 85 ms; o save tem 1,3 MB
+  numa vida nova e 4,6 MB depois de 60 anos de jogo (gravar leva de 70 a 160 ms). Tudo medido num servidor, não
+  num celular. As 438 empresas têm 1.646 vagas para uns 550 a 600 empregados, então a maioria funciona com
+  equipe reduzida. Na tela aparecem no máximo 12, 22 ou 36 moradores de uma vez (qualidade
   Baixa, Média ou Alta; conhecidos do personagem sempre aparecem); esse limite nunca foi visto no Unity.
 - Prédios de apartamentos contam como uma casa só, e as casas para alugar ficam vazias até o jogador alugar.
 - Cada personagem tem cerca de 14 mil triângulos no detalhe máximo (zoom próximo), 8 mil no zoom normal e

@@ -9651,6 +9651,13 @@
    "generated": true
   },
   {
+   "id": "bus_stop_sp_pico",
+   "name": "Ponto de ônibus Summit Base",
+   "type": "bus_stop",
+   "district": "pico",
+   "generated": true
+  },
+  {
    "id": "pista_sp",
    "name": "Pista de esqui de Silverpine",
    "type": "ski_slope",
@@ -10235,7 +10242,7 @@
   },
   {
    "id": "g_sitios_casa_7",
-   "name": "Casa, Estrada do Açude 24",
+   "name": "Casa, Estrada do Lago 24",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10244,7 +10251,7 @@
   },
   {
    "id": "g_sitios_casa_8",
-   "name": "Sobrado, Estrada do Açude 26",
+   "name": "Sobrado, Estrada do Lago 26",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10319,7 +10326,7 @@
   },
   {
    "id": "g_sitios_casa_16",
-   "name": "Casa, Estrada do Açude 42",
+   "name": "Casa, Estrada do Lago 42",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10328,7 +10335,7 @@
   },
   {
    "id": "g_sitios_casa_17",
-   "name": "Sobrado, Estrada do Açude 44",
+   "name": "Sobrado, Estrada do Lago 44",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10337,7 +10344,7 @@
   },
   {
    "id": "g_sitios_casa_18",
-   "name": "Casa para alugar, Estrada do Açude 46",
+   "name": "Casa para alugar, Estrada do Lago 46",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10347,7 +10354,7 @@
   },
   {
    "id": "g_sitios_casa_19",
-   "name": "Casa, Estrada do Açude 48",
+   "name": "Casa, Estrada do Lago 48",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10403,7 +10410,7 @@
   },
   {
    "id": "g_sitios_casa_25",
-   "name": "Casa, Estrada do Açude 60",
+   "name": "Casa, Estrada do Lago 60",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10412,7 +10419,7 @@
   },
   {
    "id": "g_sitios_casa_26",
-   "name": "Sobrado, Estrada do Açude 62",
+   "name": "Sobrado, Estrada do Lago 62",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10431,7 +10438,7 @@
   },
   {
    "id": "g_sitios_casa_28",
-   "name": "Sobrado, Estrada do Açude 66",
+   "name": "Sobrado, Estrada do Lago 66",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10440,7 +10447,7 @@
   },
   {
    "id": "g_sitios_casa_29",
-   "name": "Sobrado, Estrada do Açude 68",
+   "name": "Sobrado, Estrada do Lago 68",
    "type": "home",
    "district": "sitios",
    "generated": true,
@@ -10572,8 +10579,15 @@
    "rentable": true
   },
   {
+   "id": "bus_stop_wc_fazendas",
+   "name": "Ponto de ônibus Willow Farms",
+   "type": "bus_stop",
+   "district": "fazendas",
+   "generated": true
+  },
+  {
    "id": "acude_wc",
-   "name": "Açude de Willow Creek",
+   "name": "Lago de Willow Creek",
    "type": "pier",
    "district": "fazendas",
    "generated": true

@@ -223,7 +223,8 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(sim.bank.SetLet(pr, true).success);
             double rents = 0;
             int seasonsLet = 0;
-            for (int i = 0; i < 24; i++)
+            const int seasons = 80;   // long enough for tenants to come and to go, whatever the luck of the first weeks
+            for (int i = 0; i < seasons; i++)
             {
                 double earned = sim.state.meta.earnedThisWeek;
                 sim.bank.SeasonTick(sim.Today);
@@ -235,8 +236,8 @@ namespace OpwnWorld.Tests
                 }
                 sim.state.meta.earnedThisWeek = earned;
             }
-            Assert.Greater(seasonsLet, 6, "a tenant shows up");
-            Assert.Less(seasonsLet, 24, "and not at once");
+            Assert.Greater(seasonsLet, seasons / 4, "tenants show up");
+            Assert.Less(seasonsLet, seasons, "and the place is not let every single week");
             Assert.AreEqual(sim.economy.Price(home.rent) * (1 - BankSystem.LettingFee) * seasonsLet, rents, seasonsLet * 1.0);
 
             c.market[home.district] = sim.bank.MarketFactor(home.district) * 1.5f;   // the neighbourhood became fashionable

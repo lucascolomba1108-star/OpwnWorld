@@ -18,6 +18,7 @@ namespace OpwnWorld.Tests
             if (age > sim.PlayerAge) TestSupport.LiveUntilAge(sim, age);
             // Whatever the years before did (a grounding, a promise to the parents, a club), each test starts clean.
             sim.state.youth = new YouthState();
+            sim.state.events.lastDecisionDay = -1;   // and with a day in which nothing was decided yet
             return sim;
         }
 
@@ -755,8 +756,10 @@ namespace OpwnWorld.Tests
             half.state.youth.weekSchoolDays = 5; half.state.youth.weekAttended = 0;
             float none = half.Player.attr.intelligence;
             half.youth.WeekTick(half.Today + 7);
-            Assert.Greater(gainFull, 0.1f);
-            Assert.AreEqual(none, half.Player.attr.intelligence, 0.001f, "no school, no session");
+            // Whatever else the week gives (the crowd the child runs with), the session is what makes the difference.
+            float gainNone = half.Player.attr.intelligence - none;
+            Assert.Greater(gainFull - gainNone, 0.1f);
+            Assert.Less(gainNone, 0.06f, "no school, no session");
         }
 
         [Test]

@@ -348,12 +348,16 @@ namespace OpwnWorld.Sim
                 {
                     int age = player.AgeYears(day);
                     var list = Cfg.allowanceByAge;
-                    if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(AllowanceFloor) && h.debt <= 0)
-                        if (Transfer(h.accountId, player.accountId, Price(list[age]), "Mesada"))
+                    if (age < list.Count && list[age] > 0 && acc != null && acc.balance > Price(AllowanceFloor) && h.debt <= 0 && !sim.youth.AllowanceSuspended())
+                    {
+                        // The allowance is the base of the age times what the player negotiated with the parents (YouthSystem).
+                        double allowance = sim.youth.AllowanceNow(age);
+                        if (Transfer(h.accountId, player.accountId, allowance, "Mesada"))
                         {
-                            NoteEarned(Price(list[age]));
-                            sim.Log(LogKind.Money, "Você recebeu a mesada: " + GameCalendar.Money(Price(list[age])) + ".");
+                            NoteEarned(allowance);
+                            sim.Log(LogKind.Money, "Você recebeu a mesada: " + GameCalendar.Money(allowance) + ".");
                         }
+                    }
                 }
             }
         }

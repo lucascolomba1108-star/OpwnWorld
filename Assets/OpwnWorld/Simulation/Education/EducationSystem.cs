@@ -156,6 +156,7 @@ namespace OpwnWorld.Sim
             p.needs.Add("stress", grade < 5 ? 8 : -3);
             sim.Log(LogKind.Education, "Prova da estação: nota " + grade.ToString("0.0") + ".", grade < 5 || grade >= 9);
             sim.relationships.FamilyReaction(grade >= 7 ? 2 : grade < 5 ? -3 : 0);
+            sim.youth.OnExam(grade);
         }
 
         void YearEnd(long day)
@@ -208,6 +209,7 @@ namespace OpwnWorld.Sim
             e.yearAttended = 0;
             e.knowledge = 0;
             e.periodSchoolDays = 0;
+            sim.youth.OnReportCard(final, passed);
         }
 
         public bool CanDropOut => sim.Player.education.InBasicSchool && sim.PlayerAge >= 15;
@@ -231,7 +233,9 @@ namespace OpwnWorld.Sim
             float sum = 0; int n = 0;
             foreach (var y in c.education.transcript) if (y.stage == "medio" && y.passed) { sum += y.finalGrade; n++; }
             float avg = n > 0 ? sum / n : 5f;
-            return MathUtil.Clamp(avg * 0.6f + c.attr.intelligence * 0.04f, 0, 10);
+            // Academic finales of the school clubs leave a lasting bonus (the player's own score only).
+            float bonus = c == sim.Player ? sim.youth.EntranceBonus : 0f;
+            return MathUtil.Clamp(avg * 0.6f + c.attr.intelligence * 0.04f + bonus, 0, 10);
         }
 
         public bool CanEnroll(CourseDef course, out string reason)

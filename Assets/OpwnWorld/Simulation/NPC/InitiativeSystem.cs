@@ -23,6 +23,7 @@ namespace OpwnWorld.Sim
         public InviteStatus status;
         public bool arrived;                   // the player was told that the NPC is there
         public bool byPlayer;                  // the player was the one who asked
+        public bool sneaking;                  // agreed while grounded: the player slips out behind the parents' backs
     }
 
     public class InitiativeState
@@ -155,7 +156,7 @@ namespace OpwnWorld.Sim
                 if (S.lastAsk.TryGetValue(npc.id, out long last) && day - last < AskCooldownDays) continue;
                 // Outgoing people who like the player and have not seen them for a while are the ones who call.
                 float idle = Math.Min(14, Math.Max(1, day - r.lastDay)) / 7f;
-                float w = (r.affinity - 25f) / 50f * (0.4f + npc.personality.extroversion) * (0.6f + idle);
+                float w = (r.affinity - 25f) / 50f * (0.4f + npc.personality.extroversion) * (0.6f + idle) * sim.youth.InviteFactor(npc);
                 if (npc.needs.happiness < NpcSystem.SadMood) w *= 0.4f;
                 if (w <= 0) continue;
                 candidates.Add(new KeyValuePair<CharacterState, float>(npc, w));
@@ -239,6 +240,8 @@ namespace OpwnWorld.Sim
             S.lastAsk[npc.id] = day;
             sim.phone.AddMessage(npc, inv.text);
             sim.Log(LogKind.Social, npc.firstName + " mandou mensagem: " + KindLabel(inv).ToLowerInvariant() + " para " + When(inv) + ". Responda no celular.", !Quiet);
+            // Grounded: the invitation is turned down for the player, unless they choose to sneak out.
+            if (sim.youth.Grounded && kind != InviteKind.Visit) sim.youth.InviteWhileGrounded(inv);
             return inv;
         }
 
@@ -332,6 +335,7 @@ namespace OpwnWorld.Sim
             if (npc == null || !npc.alive) return "Não é possível";
             var r = sim.relationships.Ensure(npc);
             if (sim.bonds.Holds(npc)) return npc.firstName + " está magoado(a) com você";
+            if (sim.youth.Grounded) return "Você está de castigo";
             if (r.kind == RelationKind.Rival) return npc.firstName + " não quer saber de você";
             if (r.affinity < InviteAffinity) return "Vocês ainda mal se conhecem";
             foreach (var o in Open()) if (o.npcId == npc.id) return "Vocês já têm algo combinado";
@@ -440,6 +444,7 @@ namespace OpwnWorld.Sim
             if (i == null || i.status != InviteStatus.Pending) return ActionResult.Fail("Esse convite não está mais de pé.");
             var npc = sim.GetCharacter(i.npcId);
             if (npc == null || !npc.alive) { i.status = InviteStatus.Expired; return ActionResult.Fail("Não foi possível responder."); }
+            if (sim.youth.Grounded && !i.sneaking && i.kind != InviteKind.Visit && i.kind != InviteKind.Dating) return ActionResult.Fail("Você está de castigo: seus pais não deixam você sair.");
             if (i.kind == InviteKind.Dating)
             {
                 i.status = InviteStatus.Done;
@@ -468,6 +473,42 @@ namespace OpwnWorld.Sim
             }
             sim.relationships.Converse(npc, agreed ? -2.5f : -0.8f);
             return ActionResult.Ok(agreed ? "Você desmarcou com " + npc.firstName + "." : "Você avisou " + npc.firstName + " que não vai dar.");
+        }
+
+        // ------------------------------------------------------------------ grounding
+
+        /// <summary>The player was grounded: what was open outside the home is called off, without blaming anybody.</summary>
+        public int CancelForGrounding()
+        {
+            int n = 0;
+            foreach (var i in Open())
+            {
+                if (i.sneaking || i.kind == InviteKind.Visit || i.kind == InviteKind.Dating) continue;
+                DeclineForGrounding(i);
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Turns an invitation down because of the grounding: the friend is told, and understands.</summary>
+        public void DeclineForGrounding(Invitation i)
+        {
+            if (i == null || (i.status != InviteStatus.Pending && i.status != InviteStatus.Accepted)) return;
+            i.status = InviteStatus.Declined;
+            var npc = sim.GetCharacter(i.npcId);
+            if (npc == null) return;
+            sim.phone.AddMessage(npc, "Soube que você está de castigo. Fica para a próxima!");
+            sim.Log(LogKind.Social, "Convite de " + npc.firstName + " recusado: você está de castigo.", !Quiet);
+        }
+
+        /// <summary>The player chose to sneak out and was not caught: the invitation is agreed, and kept at the player's own risk.</summary>
+        public void AcceptSneaking(Invitation i)
+        {
+            if (i == null || i.status != InviteStatus.Pending) return;
+            i.status = InviteStatus.Accepted;
+            i.sneaking = true;
+            var npc = sim.GetCharacter(i.npcId);
+            if (npc != null) sim.relationships.Converse(npc, 1f);
         }
 
         void Expire(Invitation i)
@@ -535,6 +576,7 @@ namespace OpwnWorld.Sim
         {
             var npc = sim.GetCharacter(i.npcId);
             if (npc == null || !npc.alive) return false;
+            if (sim.youth.Grounded && !i.sneaking && i.kind != InviteKind.Visit) return false;
             return Fit && sim.relationships.Ensure(npc).affinity >= 45;
         }
 
@@ -562,6 +604,7 @@ namespace OpwnWorld.Sim
         {
             reason = "";
             if (i == null || i.status != InviteStatus.Accepted || i.kind == InviteKind.Dating) { reason = "Nada combinado"; return false; }
+            if (sim.youth.Grounded && !i.sneaking && i.kind != InviteKind.Visit) { reason = "Você está de castigo"; return false; }
             int minute = GameCalendar.MinuteOfDay(sim.Now);
             if (i.day != sim.Today || minute < i.start - 10) { reason = "Combinado para " + When(i); return false; }
             if (minute >= i.end) { reason = "Já passou da hora"; return false; }

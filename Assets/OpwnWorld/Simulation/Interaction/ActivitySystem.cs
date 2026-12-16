@@ -20,7 +20,7 @@ namespace OpwnWorld.Sim
 
         public ActivityDef Get(string id) => sim.content.activities.TryGetValue(id, out var a) ? a : null;
 
-        public bool CanPerform(ActivityDef a, out string reason, string placeId = null)
+        public bool CanPerform(ActivityDef a, out string reason, string placeId = null, bool ignoreGrounding = false)
         {
             reason = "";
             var p = sim.Player;
@@ -36,6 +36,8 @@ namespace OpwnWorld.Sim
             int hour = GameCalendar.MinuteOfDay(sim.Now) / 60;
             if (a.openFrom >= 0 && (hour < a.openFrom || hour >= a.openTo)) { reason = "Disponível das " + a.openFrom + "h às " + a.openTo + "h"; return false; }
             if (a.cost > 0 && sim.PlayerMoney < sim.economy.Price(a.cost)) { reason = "Custa " + GameCalendar.Money(sim.economy.Price(a.cost)); return false; }
+            // Grounded: no leisure or social outing outside home (school, courses, work, health and chores go on).
+            if (!ignoreGrounding && sim.youth.BlocksActivity(a, placeId, out string grounded)) { reason = grounded; return false; }
             if (a.IsBundle)
             {
                 // A bundle is offered while at least one of its steps can be done now.
@@ -80,9 +82,9 @@ namespace OpwnWorld.Sim
             return a.minutes;
         }
 
-        public ActionResult PerformManual(ActivityDef a, string placeId = null)
+        public ActionResult PerformManual(ActivityDef a, string placeId = null, bool sneaking = false)
         {
-            if (!CanPerform(a, out string reason, placeId)) return ActionResult.Fail(reason);
+            if (!CanPerform(a, out string reason, placeId, sneaking)) return ActionResult.Fail(reason);
             var snap = Snapshot.Take(sim);
             var home = sim.household.Snapshot();
             int minutes = ManualMinutes(a);
@@ -116,7 +118,7 @@ namespace OpwnWorld.Sim
                 else p.AddSkill(kv.Key, kv.Value * pace);
             }
             if (a.effects.Count > 0) Effects.Apply(sim, a.effects, null, a.special == "shower" ? 1f : scale);
-            if (a.household.Count > 0) sim.household.Apply(a, scale, manual);
+            if (a.household.Count > 0) { sim.household.Apply(a, scale, manual); sim.youth.OnChore(a, scale); }
 
             switch (a.special)
             {

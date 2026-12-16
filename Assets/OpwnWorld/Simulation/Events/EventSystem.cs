@@ -98,7 +98,7 @@ namespace OpwnWorld.Sim
 
         /// <summary>
         /// How much a quality of the player pulls a weight: 1 at the middle of the scale, 0 at one end and 2 at the other.
-        /// The key is "need.x", "attr.x", "skill.x" or "trait.x"; an empty key leaves the weight alone.
+        /// The key is "need.x", "attr.x", "skill.x", "trait.x" or "youth.popularity"; an empty key leaves the weight alone.
         /// </summary>
         float Scale(string key, bool invert, string npcId = null)
         {
@@ -114,7 +114,8 @@ namespace OpwnWorld.Sim
             float v = key.StartsWith("need.") ? p.needs.Get(key.Substring(5))
                     : key.StartsWith("attr.") ? p.attr.Get(key.Substring(5))
                     : key.StartsWith("skill.") ? p.Skill(key.Substring(6))
-                    : key.StartsWith("trait.") ? Conditions.Trait(p, key.Substring(6)) : 50f;
+                    : key.StartsWith("trait.") ? Conditions.Trait(p, key.Substring(6))
+                    : key == "youth.popularity" ? sim.youth.Popularity : 50f;
             v = MathUtil.Clamp100(v);
             return (invert ? 100 - v : v) / 50f;
         }
@@ -296,6 +297,11 @@ namespace OpwnWorld.Sim
                 sim.npcs.OnEventEffects(outcome.effects, pe.npcId);
                 string more = Format(outcome.result, pe.npcId);
                 if (more != "") result = result != "" ? result + " " + more : more;
+            }
+            if (ev.context == "youth")
+            {
+                string extra = sim.youth.AfterEvent(ev.id, Math.Min(Math.Max(0, choiceIndex), ev.choices.Count - 1));
+                if (extra != "") result = result != "" ? result + " " + extra : extra;
             }
             if (ev.context == "interview")
             {

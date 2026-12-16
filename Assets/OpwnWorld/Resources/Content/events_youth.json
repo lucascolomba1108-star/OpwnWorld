@@ -16,6 +16,11 @@
      "type": "ageMax",
      "key": "",
      "value": 17
+    },
+    {
+     "type": "grounded",
+     "key": "",
+     "value": 0
     }
    ],
    "choices": [
@@ -842,6 +847,11 @@
        "type": "need",
        "key": "happiness",
        "value": 5
+      },
+      {
+       "type": "popularity",
+       "key": "",
+       "value": 4
       }
      ]
     },
@@ -931,7 +941,8 @@
     }
    ],
    "cooldownDays": 56,
-   "npcRole": "classmate"
+   "npcRole": "classmate",
+   "weightKey": "youth.popularity"
   },
   {
    "id": "y_defender_colega",
@@ -1023,6 +1034,11 @@
          "type": "personality",
          "key": "kindness",
          "value": 4
+        },
+        {
+         "type": "popularity",
+         "key": "",
+         "value": 3
         }
        ]
       },
@@ -1702,6 +1718,11 @@
          "type": "later",
          "key": "y_f_final_campeonato",
          "value": 21
+        },
+        {
+         "type": "popularity",
+         "key": "",
+         "value": 5
         }
        ]
       },
@@ -1719,6 +1740,11 @@
          "type": "attr",
          "key": "discipline",
          "value": 0.3
+        },
+        {
+         "type": "popularity",
+         "key": "",
+         "value": -1
         }
        ],
        "weightInvert": true
@@ -1755,6 +1781,11 @@
          "type": "later",
          "key": "y_f_final_campeonato",
          "value": 21
+        },
+        {
+         "type": "popularity",
+         "key": "",
+         "value": 4
         }
        ]
       },
@@ -2259,6 +2290,11 @@
          "type": "attr",
          "key": "charisma",
          "value": 0.4
+        },
+        {
+         "type": "popularity",
+         "key": "",
+         "value": 4
         }
        ]
       },
@@ -2539,6 +2575,11 @@
        "type": "flag",
        "key": "y_mentiu_pais",
        "value": -1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 1
       }
      ]
     },
@@ -2560,6 +2601,11 @@
        "type": "attr",
        "key": "reputation",
        "value": -0.5
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 5
       }
      ]
     },
@@ -2586,6 +2632,11 @@
        "type": "flag",
        "key": "y_castigado",
        "value": 1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 2
       }
      ]
     }
@@ -2717,6 +2768,11 @@
      "type": "ageMax",
      "key": "",
      "value": 16
+    },
+    {
+     "type": "grounded",
+     "key": "",
+     "value": 0
     }
    ],
    "choices": [
@@ -2743,6 +2799,11 @@
        "type": "flag",
        "key": "y_castigado",
        "value": 1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 5
       }
      ]
     },
@@ -2769,6 +2830,11 @@
        "type": "flag",
        "key": "y_castigado",
        "value": 1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 7
       }
      ]
     },
@@ -2785,6 +2851,11 @@
        "type": "flag",
        "key": "y_mentiu_pais",
        "value": 1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 5
       }
      ],
      "outcomes": [
@@ -2824,6 +2895,11 @@
          "type": "later",
          "key": "y_f_pais_descobrem",
          "value": 3
+        },
+        {
+         "type": "ground",
+         "key": "",
+         "value": 5
         }
        ],
        "weightInvert": true
@@ -3234,6 +3310,11 @@
        "type": "flag",
        "key": "y_gazeteiro",
        "value": 1
+      },
+      {
+       "type": "popularity",
+       "key": "",
+       "value": 2
       }
      ],
      "outcomes": [
@@ -3278,6 +3359,11 @@
          "type": "flag",
          "key": "y_mentiu_pais",
          "value": 1
+        },
+        {
+         "type": "ground",
+         "key": "",
+         "value": 3
         }
        ],
        "weightInvert": true
@@ -3379,6 +3465,11 @@
          "type": "flag",
          "key": "y_festeiro_cedo",
          "value": 1
+        },
+        {
+         "type": "ground",
+         "key": "",
+         "value": 5
         }
        ],
        "weightInvert": true
@@ -3610,6 +3701,11 @@
        "type": "flag",
        "key": "y_trapaceiro",
        "value": -1
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 2
       }
      ]
     },
@@ -3636,6 +3732,11 @@
        "type": "knowledge",
        "key": "",
        "value": -1.5
+      },
+      {
+       "type": "ground",
+       "key": "",
+       "value": 5
       }
      ]
     }
@@ -4835,6 +4936,140 @@
    "cooldownDays": 84,
    "once": true,
    "npcRole": "classmate"
+  },
+  {
+   "id": "youth_convite_castigo",
+   "title": "Convite proibido",
+   "text": "{npc} chamou você para sair, mas você está de castigo e seus pais estão em casa.",
+   "context": "youth",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recusar e ficar em casa",
+     "result": "Você avisou que não dá e ficou no quarto, remoendo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Escapar escondido",
+     "result": "Você esperou o corredor ficar em silêncio e foi pé ante pé até a porta.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "youth_final_decisao",
+   "title": "A final está chegando",
+   "text": "Falta pouco para a final do seu clube. O que você faz nesses últimos dias?",
+   "context": "youth",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Treinar mais forte",
+     "result": "Você ficou depois do treino e repetiu cada lance até acertar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Descansar para chegar inteiro",
+     "result": "Você dormiu cedo, comeu bem e deixou o corpo recuperar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -5
+      }
+     ]
+    },
+    {
+     "label": "Ajudar um colega nervoso",
+     "result": "Você passou o tempo acalmando quem estava com o estômago embrulhado.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "classmates",
+       "value": 3
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ]
+    }
+   ]
   }
  ],
  "marks": [

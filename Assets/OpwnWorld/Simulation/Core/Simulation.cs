@@ -46,6 +46,7 @@ namespace OpwnWorld.Sim
         public readonly CrimeSystem crime;
         public readonly BondSystem bonds;
         public readonly BankSystem bank;
+        public readonly YouthSystem youth;
 
         readonly Dictionary<string, CharacterState> charIndex = new Dictionary<string, CharacterState>();
         readonly Dictionary<string, AccountState> accountIndex = new Dictionary<string, AccountState>();
@@ -98,6 +99,8 @@ namespace OpwnWorld.Sim
             interactions.Register(initiative);
             crime = new CrimeSystem(this);
             interactions.Register(crime);
+            youth = new YouthSystem(this);
+            interactions.Register(youth);
         }
 
         public static Simulation NewGame(ContentDatabase content, NewGameOptions options)

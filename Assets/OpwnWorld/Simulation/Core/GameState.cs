@@ -216,7 +216,8 @@ namespace OpwnWorld.Sim
         public FurnitureState furniture = new FurnitureState();      // bought furniture and the layout of the home (see Household/FurnitureSystem)
         public FamilyState family = new FamilyState();               // the player's own family (see Relationships/FamilySystem)
         public CrimeState crime = new CrimeState();
-        public SocialState social = new SocialState();
-        public CreditState credit = new CreditState();               // what the player found out about the people around (see NPC/BondSystem)                  // life outside the law (see Crime/CrimeSystem)
+        public SocialState social = new SocialState();               // what the player found out about the people around (see NPC/BondSystem)
+        public CreditState credit = new CreditState();               // score, loans, homes owned, the property market and the will (see Economy/BankSystem)
+        public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }
 }

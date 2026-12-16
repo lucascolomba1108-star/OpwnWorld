@@ -39,6 +39,10 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "nutricionista",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -64,6 +68,10 @@
     {
      "profession": "padeiro",
      "slots": 1
+    },
+    {
+     "profession": "acougueiro",
+     "slots": 1
     }
    ],
    "sells": [
@@ -85,6 +93,10 @@
     {
      "profession": "vendedor",
      "slots": 2
+    },
+    {
+     "profession": "florista",
+     "slots": 1
     }
    ],
    "sells": [
@@ -97,7 +109,7 @@
    ],
    "openFrom": 9,
    "openTo": 19,
-   "externalRevenue": 3500,
+   "externalRevenue": 4750,
    "supplyRatio": 0.55,
    "canBuy": true,
    "startCash": 1250
@@ -149,6 +161,22 @@
     {
      "profession": "tecnico_informatica",
      "slots": 1
+    },
+    {
+     "profession": "analista_rh",
+     "slots": 1
+    },
+    {
+     "profession": "analista_dados",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca_digital",
+     "slots": 1
+    },
+    {
+     "profession": "auditor",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -197,6 +225,26 @@
     {
      "profession": "assistente_administrativo",
      "slots": 1
+    },
+    {
+     "profession": "fisioterapeuta",
+     "slots": 1
+    },
+    {
+     "profession": "psicologo",
+     "slots": 1
+    },
+    {
+     "profession": "nutricionista",
+     "slots": 1
+    },
+    {
+     "profession": "paramedico",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_laboratorio",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -230,6 +278,10 @@
     {
      "profession": "porteiro",
      "slots": 1
+    },
+    {
+     "profession": "bibliotecario",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -253,6 +305,10 @@
     },
     {
      "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "secretario_executivo",
      "slots": 1
     }
    ],
@@ -285,6 +341,26 @@
     },
     {
      "profession": "assistente_administrativo",
+     "slots": 1
+    },
+    {
+     "profession": "secretario_executivo",
+     "slots": 1
+    },
+    {
+     "profession": "analista_rh",
+     "slots": 1
+    },
+    {
+     "profession": "analista_dados",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_redes",
+     "slots": 1
+    },
+    {
+     "profession": "desenvolvedor_jogos",
      "slots": 1
     }
    ],
@@ -454,6 +530,22 @@
     {
      "profession": "assistente_administrativo",
      "slots": 1
+    },
+    {
+     "profession": "encanador",
+     "slots": 1
+    },
+    {
+     "profession": "marceneiro",
+     "slots": 1
+    },
+    {
+     "profession": "engenheiro_civil",
+     "slots": 1
+    },
+    {
+     "profession": "arquiteto",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -514,6 +606,10 @@
     {
      "profession": "seguranca",
      "slots": 1
+    },
+    {
+     "profession": "jardineiro",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -558,6 +654,14 @@
     {
      "profession": "recepcionista",
      "slots": 1
+    },
+    {
+     "profession": "secretario_executivo",
+     "slots": 1
+    },
+    {
+     "profession": "auditor",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -577,6 +681,10 @@
     },
     {
      "profession": "tecnico_informatica",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_redes",
      "slots": 1
     }
    ],
@@ -602,6 +710,10 @@
     {
      "profession": "recepcionista",
      "slots": 1
+    },
+    {
+     "profession": "editor_video",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -626,6 +738,10 @@
     {
      "profession": "designer",
      "slots": 1
+    },
+    {
+     "profession": "editor_video",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -645,6 +761,10 @@
     },
     {
      "profession": "seguranca",
+     "slots": 1
+    },
+    {
+     "profession": "produtor_cultural",
      "slots": 1
     }
    ],
@@ -673,6 +793,22 @@
     },
     {
      "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "fisioterapeuta",
+     "slots": 1
+    },
+    {
+     "profession": "psicologo",
+     "slots": 1
+    },
+    {
+     "profession": "tecnico_laboratorio",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_social",
      "slots": 1
     }
    ],
@@ -720,6 +856,18 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "engenheiro_civil",
+     "slots": 1
+    },
+    {
+     "profession": "arquiteto",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_social",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -754,6 +902,10 @@
     {
      "profession": "bombeiro",
      "slots": 3
+    },
+    {
+     "profession": "paramedico",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -775,6 +927,18 @@
     {
      "profession": "assistente_juridico",
      "slots": 2
+    },
+    {
+     "profession": "promotor",
+     "slots": 1
+    },
+    {
+     "profession": "notario",
+     "slots": 1
+    },
+    {
+     "profession": "defensor_publico",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -800,6 +964,10 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "treinador_esportivo",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -821,6 +989,10 @@
     {
      "profession": "cozinheiro",
      "slots": 1
+    },
+    {
+     "profession": "bartender",
+     "slots": 1
     }
    ],
    "sells": [
@@ -829,7 +1001,7 @@
    ],
    "openFrom": 16,
    "openTo": 24,
-   "externalRevenue": 4000,
+   "externalRevenue": 5000,
    "supplyRatio": 0.45,
    "canBuy": true,
    "startCash": 1250
@@ -845,6 +1017,10 @@
     {
      "profession": "padeiro",
      "slots": 1
+    },
+    {
+     "profession": "barista",
+     "slots": 1
     }
    ],
    "sells": [
@@ -853,7 +1029,7 @@
    ],
    "openFrom": 7,
    "openTo": 20,
-   "externalRevenue": 3500,
+   "externalRevenue": 4500,
    "supplyRatio": 0.45,
    "canBuy": true,
    "startCash": 1250
@@ -912,6 +1088,10 @@
     {
      "profession": "atendente",
      "slots": 2
+    },
+    {
+     "profession": "acougueiro",
+     "slots": 1
     }
    ],
    "sells": [
@@ -919,7 +1099,7 @@
    ],
    "openFrom": 7,
    "openTo": 19,
-   "externalRevenue": 3750,
+   "externalRevenue": 5000,
    "supplyRatio": 0.6,
    "canBuy": true,
    "startCash": 1250
@@ -1041,12 +1221,16 @@
     {
      "profession": "atendente",
      "slots": 1
+    },
+    {
+     "profession": "veterinario",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 8,
    "openTo": 19,
-   "externalRevenue": 3750,
+   "externalRevenue": 5000,
    "supplyRatio": 0.3,
    "canBuy": true,
    "startCash": 2080
@@ -1182,6 +1366,10 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "bibliotecario",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -1234,6 +1422,10 @@
     {
      "profession": "seguranca",
      "slots": 2
+    },
+    {
+     "profession": "bartender",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1241,7 +1433,7 @@
    ],
    "openFrom": 20,
    "openTo": 24,
-   "externalRevenue": 7500,
+   "externalRevenue": 9000,
    "supplyRatio": 0.4,
    "canBuy": true,
    "startCash": 2500
@@ -1265,6 +1457,14 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 2
+    },
+    {
+     "profession": "florista",
+     "slots": 1
+    },
+    {
+     "profession": "joalheiro",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1289,6 +1489,10 @@
    "jobs": [
     {
      "profession": "gari",
+     "slots": 1
+    },
+    {
+     "profession": "jardineiro",
      "slots": 1
     }
    ],
@@ -1329,6 +1533,14 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "treinador_esportivo",
+     "slots": 1
+    },
+    {
+     "profession": "salva_vidas",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1336,7 +1548,7 @@
    ],
    "openFrom": 7,
    "openTo": 21,
-   "externalRevenue": 6250,
+   "externalRevenue": 7500,
    "supplyRatio": 0.3,
    "canBuy": true,
    "startCash": 3330
@@ -1395,6 +1607,10 @@
     {
      "profession": "vendedor",
      "slots": 2
+    },
+    {
+     "profession": "marceneiro",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1474,6 +1690,14 @@
     {
      "profession": "seguranca",
      "slots": 1
+    },
+    {
+     "profession": "agente_viagens",
+     "slots": 1
+    },
+    {
+     "profession": "concierge",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1495,6 +1719,10 @@
     },
     {
      "profession": "seguranca",
+     "slots": 1
+    },
+    {
+     "profession": "guia_turismo",
      "slots": 1
     }
    ],
@@ -1521,12 +1749,20 @@
     {
      "profession": "seguranca",
      "slots": 1
+    },
+    {
+     "profession": "ator",
+     "slots": 1
+    },
+    {
+     "profession": "produtor_cultural",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 14,
    "openTo": 24,
-   "externalRevenue": 6250,
+   "externalRevenue": 7500,
    "supplyRatio": 0.35,
    "startCash": 3330
   },
@@ -1549,6 +1785,14 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "psicologo",
+     "slots": 1
+    },
+    {
+     "profession": "treinador_esportivo",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -1568,6 +1812,10 @@
     },
     {
      "profession": "auxiliar_limpeza",
+     "slots": 1
+    },
+    {
+     "profession": "assistente_social",
      "slots": 1
     }
    ],
@@ -1611,6 +1859,10 @@
     {
      "profession": "tecnico_informatica",
      "slots": 1
+    },
+    {
+     "profession": "barista",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -1648,12 +1900,20 @@
     {
      "profession": "auxiliar_limpeza",
      "slots": 1
+    },
+    {
+     "profession": "soldador",
+     "slots": 1
+    },
+    {
+     "profession": "supervisor_producao",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 6,
    "openTo": 22,
-   "externalRevenue": 12500,
+   "externalRevenue": 16000,
    "supplyRatio": 0.5,
    "canBuy": true,
    "startCash": 4170
@@ -1677,12 +1937,16 @@
     {
      "profession": "assistente_administrativo",
      "slots": 1
+    },
+    {
+     "profession": "operador_empilhadeira",
+     "slots": 1
     }
    ],
    "sells": [],
    "openFrom": 6,
    "openTo": 20,
-   "externalRevenue": 7500,
+   "externalRevenue": 9500,
    "supplyRatio": 0.45,
    "startCash": 2500
   },
@@ -1768,6 +2032,10 @@
     {
      "profession": "cozinheiro",
      "slots": 1
+    },
+    {
+     "profession": "agente_penitenciario",
+     "slots": 1
     }
    ],
    "sells": [],
@@ -1823,6 +2091,22 @@
     {
      "profession": "vendedor",
      "slots": 1
+    },
+    {
+     "profession": "agente_viagens",
+     "slots": 1
+    },
+    {
+     "profession": "mecanico_aeronaves",
+     "slots": 1
+    },
+    {
+     "profession": "comissario_bordo",
+     "slots": 1
+    },
+    {
+     "profession": "piloto",
+     "slots": 1
     }
    ],
    "sells": [
@@ -1830,7 +2114,7 @@
    ],
    "openFrom": 0,
    "openTo": 24,
-   "externalRevenue": 15000,
+   "externalRevenue": 21000,
    "supplyRatio": 0.4,
    "startCash": 5000
   },
@@ -1840,6 +2124,14 @@
    "jobs": [
     {
      "profession": "gari",
+     "slots": 1
+    },
+    {
+     "profession": "guia_turismo",
+     "slots": 1
+    },
+    {
+     "profession": "salva_vidas",
      "slots": 1
     }
    ],
@@ -1875,6 +2167,10 @@
     },
     {
      "profession": "seguranca",
+     "slots": 1
+    },
+    {
+     "profession": "instrutor_esqui",
      "slots": 1
     }
    ],

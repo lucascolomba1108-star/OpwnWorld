@@ -131,7 +131,8 @@
    "related": {
     "caixa": 0.3,
     "auxiliar_limpeza": 0.3,
-    "entregador": 0.3
+    "entregador": 0.3,
+    "operador_empilhadeira": 0.3
    },
    "shifts": [
     {
@@ -215,7 +216,10 @@
     "atendente": 0.5,
     "caixa": 0.4,
     "corretor": 0.4,
-    "operador_telemarketing": 0.4
+    "operador_telemarketing": 0.4,
+    "florista": 0.3,
+    "joalheiro": 0.3,
+    "agente_viagens": 0.3
    },
    "shifts": [
     {
@@ -285,7 +289,10 @@
    "related": {
     "atendente": 0.5,
     "cozinheiro": 0.2,
-    "entregador": 0.2
+    "entregador": 0.2,
+    "bartender": 0.5,
+    "barista": 0.3,
+    "concierge": 0.2
    },
    "shifts": [
     {
@@ -377,7 +384,9 @@
    "area": "servicos",
    "related": {
     "padeiro": 0.5,
-    "garcom": 0.2
+    "garcom": 0.2,
+    "acougueiro": 0.3,
+    "barista": 0.2
    },
    "shifts": [
     {
@@ -525,7 +534,9 @@
     "professor_infantil": 0.5,
     "professor_universitario": 0.5,
     "auxiliar_classe": 0.3,
-    "professor_particular": 0.3
+    "professor_particular": 0.3,
+    "bibliotecario": 0.2,
+    "treinador_esportivo": 0.2
    },
    "shifts": [
     {
@@ -737,7 +748,10 @@
    "area": "direito",
    "related": {
     "juiz": 0.5,
-    "assistente_juridico": 0.4
+    "assistente_juridico": 0.4,
+    "promotor": 0.5,
+    "notario": 0.3,
+    "defensor_publico": 0.5
    }
   },
   {
@@ -813,7 +827,10 @@
    ],
    "related": {
     "analista_sistemas": 0.7,
-    "tecnico_informatica": 0.3
+    "tecnico_informatica": 0.3,
+    "desenvolvedor_jogos": 0.5,
+    "analista_dados": 0.4,
+    "seguranca_digital": 0.4
    }
   },
   {
@@ -871,7 +888,9 @@
    ],
    "related": {
     "contador": 0.6,
-    "bancario": 0.4
+    "bancario": 0.4,
+    "auditor": 0.4,
+    "analista_dados": 0.3
    }
   },
   {
@@ -926,7 +945,8 @@
    ],
    "area": "comercio",
    "related": {
-    "vendedor": 0.5
+    "vendedor": 0.5,
+    "agente_viagens": 0.2
    }
   },
   {
@@ -1077,7 +1097,11 @@
     "caixa": 0.6,
     "garcom": 0.5,
     "vendedor": 0.4,
-    "recepcionista": 0.4
+    "recepcionista": 0.4,
+    "barista": 0.4,
+    "acougueiro": 0.4,
+    "guia_turismo": 0.3,
+    "florista": 0.3
    },
    "shifts": [
     {
@@ -1214,7 +1238,8 @@
    "area": "servicos",
    "related": {
     "seguranca": 0.5,
-    "recepcionista": 0.3
+    "recepcionista": 0.3,
+    "concierge": 0.3
    },
    "shifts": [
     {
@@ -1282,7 +1307,9 @@
    "related": {
     "porteiro": 0.5,
     "policial": 0.5,
-    "bombeiro": 0.3
+    "bombeiro": 0.3,
+    "agente_penitenciario": 0.4,
+    "salva_vidas": 0.3
    },
    "shifts": [
     {
@@ -1340,7 +1367,8 @@
    "related": {
     "diarista": 0.7,
     "gari": 0.4,
-    "repositor": 0.3
+    "repositor": 0.3,
+    "jardineiro": 0.2
    },
    "shifts": [
     {
@@ -1421,7 +1449,10 @@
    "area": "oficios",
    "related": {
     "eletricista": 0.3,
-    "gari": 0.2
+    "gari": 0.2,
+    "encanador": 0.3,
+    "marceneiro": 0.3,
+    "engenheiro_civil": 0.3
    },
    "workStart": 7,
    "workEnd": 16
@@ -1480,7 +1511,8 @@
    "related": {
     "pedreiro": 0.3,
     "mecanico": 0.3,
-    "tecnico_informatica": 0.2
+    "tecnico_informatica": 0.2,
+    "encanador": 0.3
    }
   },
   {
@@ -1536,7 +1568,9 @@
    "area": "oficios",
    "related": {
     "eletricista": 0.3,
-    "motorista": 0.2
+    "motorista": 0.2,
+    "mecanico_aeronaves": 0.4,
+    "soldador": 0.3
    }
   },
   {
@@ -1612,7 +1646,11 @@
       5
      ]
     }
-   ]
+   ],
+   "related": {
+    "manicure": 0.4,
+    "tatuador": 0.2
+   }
   },
   {
    "id": "costureira",
@@ -1790,7 +1828,9 @@
    ],
    "related": {
     "agente_saude": 0.4,
-    "enfermeiro": 0.3
+    "enfermeiro": 0.3,
+    "paramedico": 0.4,
+    "tecnico_laboratorio": 0.2
    },
    "shifts": [
     {
@@ -1871,7 +1911,9 @@
    ],
    "area": "saude",
    "related": {
-    "tecnico_enfermagem": 0.5
+    "tecnico_enfermagem": 0.5,
+    "paramedico": 0.3,
+    "fisioterapeuta": 0.2
    },
    "shifts": [
     {
@@ -1933,7 +1975,11 @@
      "managerial": true
     }
    ],
-   "area": "saude"
+   "area": "saude",
+   "related": {
+    "tecnico_laboratorio": 0.3,
+    "nutricionista": 0.2
+   }
   },
   {
    "id": "agente_saude",
@@ -1981,7 +2027,8 @@
    "area": "saude",
    "related": {
     "tecnico_enfermagem": 0.3,
-    "recepcionista": 0.2
+    "recepcionista": 0.2,
+    "assistente_social": 0.4
    }
   },
   {
@@ -2098,7 +2145,8 @@
    ],
    "related": {
     "auxiliar_classe": 0.6,
-    "professor": 0.5
+    "professor": 0.5,
+    "psicologo": 0.2
    },
    "shifts": [
     {
@@ -2246,7 +2294,10 @@
     "recepcionista": 0.5,
     "funcionario_publico": 0.5,
     "bancario": 0.4,
-    "operador_telemarketing": 0.3
+    "operador_telemarketing": 0.3,
+    "secretario_executivo": 0.5,
+    "analista_rh": 0.3,
+    "produtor_cultural": 0.2
    },
    "shifts": [
     {
@@ -2305,7 +2356,10 @@
    "related": {
     "atendente": 0.5,
     "assistente_administrativo": 0.4,
-    "operador_telemarketing": 0.4
+    "operador_telemarketing": 0.4,
+    "concierge": 0.3,
+    "agente_viagens": 0.3,
+    "secretario_executivo": 0.3
    },
    "shifts": [
     {
@@ -2389,7 +2443,8 @@
    ],
    "related": {
     "analista_financeiro": 0.6,
-    "bancario": 0.3
+    "bancario": 0.3,
+    "auditor": 0.5
    }
   },
   {
@@ -2450,7 +2505,8 @@
    "related": {
     "caixa": 0.4,
     "assistente_administrativo": 0.4,
-    "analista_financeiro": 0.4
+    "analista_financeiro": 0.4,
+    "auditor": 0.3
    }
   },
   {
@@ -2506,7 +2562,8 @@
    "related": {
     "recepcionista": 0.4,
     "vendedor": 0.4,
-    "atendente": 0.4
+    "atendente": 0.4,
+    "analista_rh": 0.2
    },
    "workStart": 7,
    "workEnd": 13,
@@ -2585,7 +2642,9 @@
    "related": {
     "analista_sistemas": 0.3,
     "programador": 0.2,
-    "eletricista": 0.2
+    "eletricista": 0.2,
+    "tecnico_redes": 0.5,
+    "seguranca_digital": 0.4
    }
   },
   {
@@ -2661,7 +2720,10 @@
    ],
    "related": {
     "programador": 0.7,
-    "tecnico_informatica": 0.4
+    "tecnico_informatica": 0.4,
+    "analista_dados": 0.4,
+    "seguranca_digital": 0.4,
+    "desenvolvedor_jogos": 0.3
    }
   },
   {
@@ -2733,7 +2795,10 @@
    ],
    "area": "tecnologia",
    "related": {
-    "fotografo": 0.4
+    "fotografo": 0.4,
+    "editor_video": 0.3,
+    "arquiteto": 0.3,
+    "joalheiro": 0.2
    }
   },
   {
@@ -2785,7 +2850,9 @@
    ],
    "related": {
     "assistente_administrativo": 0.4,
-    "advogado": 0.3
+    "advogado": 0.3,
+    "notario": 0.3,
+    "secretario_executivo": 0.2
    }
   },
   {
@@ -2834,7 +2901,8 @@
    "area": "direito",
    "related": {
     "advogado": 0.6,
-    "assistente_juridico": 0.2
+    "assistente_juridico": 0.2,
+    "promotor": 0.3
    },
    "requiredExperience": 36
   },
@@ -2891,7 +2959,9 @@
    "area": "publico",
    "related": {
     "assistente_administrativo": 0.5,
-    "bancario": 0.2
+    "bancario": 0.2,
+    "assistente_social": 0.3,
+    "bibliotecario": 0.3
    }
   },
   {
@@ -2964,7 +3034,8 @@
    "area": "publico",
    "related": {
     "seguranca": 0.5,
-    "bombeiro": 0.3
+    "bombeiro": 0.3,
+    "agente_penitenciario": 0.5
    },
    "shifts": [
     {
@@ -3028,7 +3099,9 @@
    "area": "publico",
    "related": {
     "policial": 0.3,
-    "seguranca": 0.3
+    "seguranca": 0.3,
+    "paramedico": 0.3,
+    "salva_vidas": 0.3
    },
    "shifts": [
     {
@@ -3086,7 +3159,8 @@
    "related": {
     "auxiliar_limpeza": 0.5,
     "catador": 0.5,
-    "pedreiro": 0.2
+    "pedreiro": 0.2,
+    "jardineiro": 0.4
    },
    "workStart": 6,
    "workEnd": 14
@@ -3173,7 +3247,11 @@
       6
      ]
     }
-   ]
+   ],
+   "related": {
+    "ator": 0.3,
+    "produtor_cultural": 0.2
+   }
   },
   {
    "id": "jornalista",
@@ -3245,7 +3323,9 @@
    "area": "artes",
    "related": {
     "fotografo": 0.3,
-    "designer": 0.2
+    "designer": 0.2,
+    "tradutor": 0.2,
+    "editor_video": 0.2
    }
   },
   {
@@ -3294,7 +3374,8 @@
    "area": "artes",
    "related": {
     "designer": 0.4,
-    "jornalista": 0.2
+    "jornalista": 0.2,
+    "editor_video": 0.4
    }
   },
   {
@@ -3528,7 +3609,8 @@
    "area": "autonomo",
    "related": {
     "gari": 0.5,
-    "auxiliar_limpeza": 0.3
+    "auxiliar_limpeza": 0.3,
+    "pescador": 0.2
    },
    "workStart": 7,
    "workEnd": 16,
@@ -3578,7 +3660,8 @@
    "area": "autonomo",
    "related": {
     "auxiliar_classe": 0.4,
-    "professor": 0.3
+    "professor": 0.3,
+    "tradutor": 0.2
    },
    "shifts": [
     {
@@ -3671,7 +3754,10 @@
    "related": {
     "mecanico": 0.3,
     "repositor": 0.3,
-    "pedreiro": 0.2
+    "pedreiro": 0.2,
+    "soldador": 0.4,
+    "supervisor_producao": 0.3,
+    "marceneiro": 0.3
    },
    "workStart": 6,
    "workEnd": 14,
@@ -3738,7 +3824,8 @@
    "related": {
     "repositor": 0.5,
     "assistente_administrativo": 0.3,
-    "operario": 0.3
+    "operario": 0.3,
+    "operador_empilhadeira": 0.4
    },
    "workStart": 7,
    "workEnd": 16
@@ -3796,10 +3883,2822 @@
    "related": {
     "operario": 0.3,
     "motorista": 0.2,
-    "pedreiro": 0.2
+    "pedreiro": 0.2,
+    "jardineiro": 0.4,
+    "pescador": 0.3
    },
    "workStart": 6,
    "workEnd": 14
+  },
+  {
+   "id": "ator",
+   "name": "Ator",
+   "employerType": "theater",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "artes_cenicas",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "atuacao",
+   "weights": {
+    "creativity": 1.5,
+    "charisma": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Figurante",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Ator",
+     "salary": 600,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Ator principal",
+     "salary": 900,
+     "minExperience": 36,
+     "minSkill": 45
+    },
+    {
+     "title": "Diretor de cena",
+     "salary": 1375,
+     "minExperience": 72,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "artes",
+   "related": {
+    "musico": 0.3,
+    "produtor_cultural": 0.3
+   },
+   "workStart": 14,
+   "workEnd": 22,
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 14,
+     "end": 22,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "editor_video",
+   "name": "Editor de vídeo",
+   "employerType": "agency",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "edicao_video",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "design",
+   "weights": {
+    "creativity": 1.5,
+    "discipline": 0.5,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 44,
+   "levels": [
+    {
+     "title": "Assistente de edição",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Editor de vídeo",
+     "salary": 650,
+     "minExperience": 12,
+     "minSkill": 30
+    },
+    {
+     "title": "Editor sênior",
+     "salary": 950,
+     "minExperience": 36,
+     "minSkill": 48
+    },
+    {
+     "title": "Chefe de pós-produção",
+     "salary": 1350,
+     "minExperience": 72,
+     "minSkill": 62,
+     "managerial": true
+    }
+   ],
+   "area": "artes",
+   "related": {
+    "designer": 0.4,
+    "fotografo": 0.4,
+    "jornalista": 0.2
+   }
+  },
+  {
+   "id": "produtor_cultural",
+   "name": "Produtor cultural",
+   "employerType": "theater",
+   "requiredEducation": "Medio",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "gestao",
+   "weights": {
+    "communication": 1,
+    "creativity": 1,
+    "discipline": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 48,
+   "levels": [
+    {
+     "title": "Assistente de produção",
+     "salary": 475,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Produtor cultural",
+     "salary": 700,
+     "minExperience": 18,
+     "minSkill": 30
+    },
+    {
+     "title": "Produtor executivo",
+     "salary": 1050,
+     "minExperience": 48,
+     "minSkill": 45
+    },
+    {
+     "title": "Diretor cultural",
+     "salary": 1550,
+     "minExperience": 84,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "artes",
+   "related": {
+    "musico": 0.3,
+    "ator": 0.3,
+    "assistente_administrativo": 0.4
+   }
+  },
+  {
+   "id": "acougueiro",
+   "name": "Açougueiro",
+   "employerType": "butcher",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "culinaria",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 38,
+   "levels": [
+    {
+     "title": "Auxiliar de açougue",
+     "salary": 375,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Açougueiro",
+     "salary": 500,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Açougueiro mestre",
+     "salary": 675,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Encarregado de açougue",
+     "salary": 900,
+     "minExperience": 54,
+     "minSkill": 50,
+     "managerial": true
+    }
+   ],
+   "area": "comercio",
+   "related": {
+    "atendente": 0.5,
+    "cozinheiro": 0.3,
+    "padeiro": 0.3
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 8,
+     "end": 16,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "florista",
+   "name": "Florista",
+   "employerType": "shop",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "vendas",
+   "weights": {
+    "creativity": 1,
+    "charisma": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 36,
+   "levels": [
+    {
+     "title": "Auxiliar de floricultura",
+     "salary": 375,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Florista",
+     "salary": 475,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Florista sênior",
+     "salary": 650,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Gerente de floricultura",
+     "salary": 900,
+     "minExperience": 54,
+     "minSkill": 50,
+     "managerial": true
+    }
+   ],
+   "area": "comercio",
+   "related": {
+    "vendedor": 0.5,
+    "atendente": 0.3,
+    "jardineiro": 0.3
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 9,
+     "end": 17,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agente_viagens",
+   "name": "Agente de viagens",
+   "employerType": "airport",
+   "requiredEducation": "Medio",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "vendas",
+   "weights": {
+    "communication": 1,
+    "charisma": 1,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 44,
+   "levels": [
+    {
+     "title": "Agente de viagens",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Consultor de viagens",
+     "salary": 650,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Agente sênior",
+     "salary": 900,
+     "minExperience": 36,
+     "minSkill": 42
+    },
+    {
+     "title": "Gerente de agência",
+     "salary": 1300,
+     "minExperience": 72,
+     "minSkill": 55,
+     "managerial": true
+    }
+   ],
+   "area": "comercio",
+   "related": {
+    "vendedor": 0.4,
+    "recepcionista": 0.4,
+    "corretor": 0.3
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 9,
+     "end": 17,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "joalheiro",
+   "name": "Joalheiro",
+   "employerType": "mall",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "joalheria",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "design",
+   "weights": {
+    "creativity": 1,
+    "discipline": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Aprendiz de joalheria",
+     "salary": 425,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Joalheiro",
+     "salary": 650,
+     "minExperience": 18,
+     "minSkill": 30
+    },
+    {
+     "title": "Joalheiro mestre",
+     "salary": 975,
+     "minExperience": 48,
+     "minSkill": 46
+    },
+    {
+     "title": "Gerente de joalheria",
+     "salary": 1450,
+     "minExperience": 84,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "comercio",
+   "related": {
+    "vendedor": 0.4,
+    "designer": 0.3
+   }
+  },
+  {
+   "id": "encanador",
+   "name": "Encanador",
+   "employerType": "construction",
+   "requiredEducation": "None",
+   "requiredCourse": "encanamento",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "construcao",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 40,
+   "levels": [
+    {
+     "title": "Ajudante de instalador",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Encanador",
+     "salary": 575,
+     "minExperience": 12,
+     "minSkill": 25
+    },
+    {
+     "title": "Encanador sênior",
+     "salary": 800,
+     "minExperience": 36,
+     "minSkill": 40
+    },
+    {
+     "title": "Mestre de instalações",
+     "salary": 1150,
+     "minExperience": 66,
+     "minSkill": 54,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "pedreiro": 0.5,
+    "eletricista": 0.4
+   }
+  },
+  {
+   "id": "soldador",
+   "name": "Soldador",
+   "employerType": "factory",
+   "requiredEducation": "None",
+   "requiredCourse": "soldagem",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "producao",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1.5
+   },
+   "selfEmployed": false,
+   "difficulty": 42,
+   "levels": [
+    {
+     "title": "Ajudante de soldagem",
+     "salary": 425,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Soldador",
+     "salary": 600,
+     "minExperience": 12,
+     "minSkill": 25
+    },
+    {
+     "title": "Soldador especializado",
+     "salary": 825,
+     "minExperience": 36,
+     "minSkill": 42
+    },
+    {
+     "title": "Supervisor de soldagem",
+     "salary": 1150,
+     "minExperience": 66,
+     "minSkill": 55,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "operario": 0.5,
+    "mecanico": 0.3,
+    "pedreiro": 0.2
+   },
+   "workStart": 6,
+   "workEnd": 14,
+   "shifts": [
+    {
+     "id": "tarde",
+     "name": "Turno da tarde",
+     "start": 14,
+     "end": 22,
+     "pay": 1.1
+    }
+   ]
+  },
+  {
+   "id": "marceneiro",
+   "name": "Marceneiro",
+   "employerType": "furniture_store",
+   "requiredEducation": "None",
+   "requiredCourse": "marcenaria",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "construcao",
+   "weights": {
+    "creativity": 1,
+    "discipline": 1,
+    "fitness": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 40,
+   "levels": [
+    {
+     "title": "Ajudante de marcenaria",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Marceneiro",
+     "salary": 575,
+     "minExperience": 12,
+     "minSkill": 25
+    },
+    {
+     "title": "Marceneiro mestre",
+     "salary": 800,
+     "minExperience": 36,
+     "minSkill": 40
+    },
+    {
+     "title": "Chefe de marcenaria",
+     "salary": 1125,
+     "minExperience": 66,
+     "minSkill": 54,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "pedreiro": 0.3,
+    "operario": 0.3
+   }
+  },
+  {
+   "id": "operador_empilhadeira",
+   "name": "Operador de empilhadeira",
+   "employerType": "warehouse",
+   "requiredEducation": "None",
+   "requiredCourse": "empilhadeira",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "producao",
+   "weights": {
+    "discipline": 1,
+    "fitness": 0.5,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 38,
+   "levels": [
+    {
+     "title": "Operador de empilhadeira",
+     "salary": 425,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Operador sênior",
+     "salary": 525,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Líder de pátio",
+     "salary": 700,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Supervisor de movimentação",
+     "salary": 950,
+     "minExperience": 54,
+     "minSkill": 50,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "almoxarife": 0.5,
+    "repositor": 0.3,
+    "operario": 0.3
+   },
+   "workStart": 7,
+   "workEnd": 16,
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Turno da noite",
+     "start": 14,
+     "end": 22,
+     "pay": 1.1
+    }
+   ]
+  },
+  {
+   "id": "supervisor_producao",
+   "name": "Supervisor de produção",
+   "employerType": "factory",
+   "requiredEducation": "Medio",
+   "requiredCourse": "",
+   "minAge": 21,
+   "apprenticeAge": 0,
+   "mainSkill": "producao",
+   "weights": {
+    "discipline": 1.5,
+    "intelligence": 1,
+    "communication": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 52,
+   "levels": [
+    {
+     "title": "Líder de linha",
+     "salary": 650,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Supervisor de produção",
+     "salary": 850,
+     "minExperience": 18,
+     "minSkill": 35
+    },
+    {
+     "title": "Gerente de produção",
+     "salary": 1250,
+     "minExperience": 54,
+     "minSkill": 50,
+     "managerial": true
+    },
+    {
+     "title": "Diretor industrial",
+     "salary": 1900,
+     "minExperience": 102,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "operario": 0.8,
+    "almoxarife": 0.3,
+    "soldador": 0.4
+   },
+   "workStart": 6,
+   "workEnd": 14,
+   "requiredExperience": 24
+  },
+  {
+   "id": "mecanico_aeronaves",
+   "name": "Mecânico de aeronaves",
+   "employerType": "airport",
+   "requiredEducation": "Medio",
+   "requiredCourse": "mecanica_aeronaves",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "mecanica",
+   "weights": {
+    "intelligence": 1,
+    "discipline": 1.5,
+    "fitness": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 56,
+   "levels": [
+    {
+     "title": "Auxiliar de manutenção aeronáutica",
+     "salary": 700,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Técnico de manutenção",
+     "salary": 950,
+     "minExperience": 18,
+     "minSkill": 35
+    },
+    {
+     "title": "Técnico sênior",
+     "salary": 1275,
+     "minExperience": 48,
+     "minSkill": 50
+    },
+    {
+     "title": "Inspetor de aeronavegabilidade",
+     "salary": 1750,
+     "minExperience": 90,
+     "minSkill": 62,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "mecanico": 0.6,
+    "eletricista": 0.3
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Turno da noite",
+     "start": 16,
+     "end": 24,
+     "pay": 1.25
+    }
+   ]
+  },
+  {
+   "id": "jardineiro",
+   "name": "Jardineiro",
+   "employerType": "park",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "producao",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1,
+    "creativity": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 32,
+   "levels": [
+    {
+     "title": "Auxiliar de jardinagem",
+     "salary": 375,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Jardineiro",
+     "salary": 450,
+     "minExperience": 12,
+     "minSkill": 20
+    },
+    {
+     "title": "Jardineiro sênior",
+     "salary": 600,
+     "minExperience": 30,
+     "minSkill": 35
+    },
+    {
+     "title": "Chefe de jardinagem",
+     "salary": 825,
+     "minExperience": 54,
+     "minSkill": 48,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "gari": 0.5,
+    "agricultor": 0.5,
+    "auxiliar_limpeza": 0.3
+   },
+   "workStart": 7,
+   "workEnd": 16
+  },
+  {
+   "id": "engenheiro_civil",
+   "name": "Engenheiro civil",
+   "employerType": "construction",
+   "requiredEducation": "Superior",
+   "requiredCourse": "engenharia_civil",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "engenharia",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 64,
+   "levels": [
+    {
+     "title": "Engenheiro trainee",
+     "salary": 900,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Engenheiro civil",
+     "salary": 1650,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Engenheiro sênior",
+     "salary": 2650,
+     "minExperience": 60,
+     "minSkill": 58,
+     "branches": [
+      "projetos"
+     ]
+    },
+    {
+     "title": "Gerente de obras",
+     "salary": 3700,
+     "minExperience": 108,
+     "minSkill": 70,
+     "managerial": true
+    },
+    {
+     "title": "Diretor de engenharia",
+     "salary": 5200,
+     "minExperience": 168,
+     "minSkill": 80,
+     "managerial": true
+    },
+    {
+     "title": "Engenheiro de projetos",
+     "salary": 3300,
+     "minExperience": 96,
+     "minSkill": 66,
+     "track": "projetos"
+    },
+    {
+     "title": "Especialista estrutural",
+     "salary": 4400,
+     "minExperience": 144,
+     "minSkill": 76,
+     "track": "projetos"
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "arquiteto": 0.5,
+    "pedreiro": 0.3,
+    "encanador": 0.2
+   }
+  },
+  {
+   "id": "barista",
+   "name": "Barista",
+   "employerType": "cafe",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "atendimento",
+   "weights": {
+    "charisma": 1,
+    "communication": 1,
+    "discipline": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 36,
+   "levels": [
+    {
+     "title": "Barista",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Barista sênior",
+     "salary": 500,
+     "minExperience": 12,
+     "minSkill": 20
+    },
+    {
+     "title": "Barista chefe",
+     "salary": 650,
+     "minExperience": 30,
+     "minSkill": 36
+    },
+    {
+     "title": "Gerente de café",
+     "salary": 900,
+     "minExperience": 54,
+     "minSkill": 48,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "atendente": 0.6,
+    "garcom": 0.4,
+    "cozinheiro": 0.2
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 8,
+     "end": 16,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bartender",
+   "name": "Bartender",
+   "employerType": "bar",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "atendimento",
+   "weights": {
+    "charisma": 1.5,
+    "communication": 1,
+    "creativity": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 40,
+   "levels": [
+    {
+     "title": "Ajudante de bar",
+     "salary": 375,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Bartender",
+     "salary": 500,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Bartender sênior",
+     "salary": 675,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Chefe de bar",
+     "salary": 950,
+     "minExperience": 54,
+     "minSkill": 50,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "garcom": 0.6,
+    "atendente": 0.3,
+    "barista": 0.4
+   },
+   "workStart": 16,
+   "workEnd": 24,
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 16,
+     "end": 24,
+     "pay": 0.6,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "concierge",
+   "name": "Mensageiro de hotel",
+   "employerType": "hotel",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "atendimento",
+   "weights": {
+    "communication": 1,
+    "charisma": 1,
+    "discipline": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 42,
+   "levels": [
+    {
+     "title": "Mensageiro",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Concierge",
+     "salary": 550,
+     "minExperience": 12,
+     "minSkill": 25
+    },
+    {
+     "title": "Concierge-chefe",
+     "salary": 775,
+     "minExperience": 36,
+     "minSkill": 42
+    },
+    {
+     "title": "Chefe de recepção",
+     "salary": 1100,
+     "minExperience": 66,
+     "minSkill": 55,
+     "managerial": true
+    },
+    {
+     "title": "Gerente de hotel",
+     "salary": 1700,
+     "minExperience": 108,
+     "minSkill": 66,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "recepcionista": 0.6,
+    "garcom": 0.3,
+    "porteiro": 0.4
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Turno da noite",
+     "start": 16,
+     "end": 24,
+     "pay": 1.2
+    },
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 8,
+     "end": 16,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guia_turismo",
+   "name": "Guia de turismo",
+   "employerType": "museum",
+   "requiredEducation": "Medio",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "atendimento",
+   "weights": {
+    "communication": 1.5,
+    "charisma": 1,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 42,
+   "levels": [
+    {
+     "title": "Guia assistente",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Guia de turismo",
+     "salary": 600,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Guia sênior",
+     "salary": 825,
+     "minExperience": 36,
+     "minSkill": 42
+    },
+    {
+     "title": "Coordenador de passeios",
+     "salary": 1150,
+     "minExperience": 66,
+     "minSkill": 55,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "atendente": 0.5,
+    "vendedor": 0.3,
+    "agente_viagens": 0.3
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 9,
+     "end": 17,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "instrutor_esqui",
+   "name": "Instrutor de esqui",
+   "employerType": "ski_slope",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "instrutor_esporte",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "esporte",
+   "weights": {
+    "fitness": 1.5,
+    "communication": 1,
+    "charisma": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Auxiliar de pista",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Instrutor de esqui",
+     "salary": 650,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Instrutor sênior",
+     "salary": 900,
+     "minExperience": 36,
+     "minSkill": 44
+    },
+    {
+     "title": "Chefe de escola de esqui",
+     "salary": 1300,
+     "minExperience": 66,
+     "minSkill": 58,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "treinador_esportivo": 0.4,
+    "salva_vidas": 0.3,
+    "seguranca": 0.2
+   }
+  },
+  {
+   "id": "comissario_bordo",
+   "name": "Comissário de bordo",
+   "employerType": "airport",
+   "requiredEducation": "Medio",
+   "requiredCourse": "comissario_bordo",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "atendimento",
+   "weights": {
+    "communication": 1,
+    "charisma": 1,
+    "discipline": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 52,
+   "levels": [
+    {
+     "title": "Comissário de bordo",
+     "salary": 650,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Comissário sênior",
+     "salary": 850,
+     "minExperience": 18,
+     "minSkill": 32
+    },
+    {
+     "title": "Chefe de cabine",
+     "salary": 1150,
+     "minExperience": 48,
+     "minSkill": 48
+    },
+    {
+     "title": "Supervisor de cabine",
+     "salary": 1600,
+     "minExperience": 90,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "recepcionista": 0.4,
+    "garcom": 0.3,
+    "atendente": 0.3
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Voo noturno",
+     "start": 16,
+     "end": 24,
+     "pay": 1.25
+    }
+   ]
+  },
+  {
+   "id": "piloto",
+   "name": "Piloto",
+   "employerType": "airport",
+   "requiredEducation": "Medio",
+   "requiredCourse": "piloto_comercial",
+   "minAge": 21,
+   "apprenticeAge": 0,
+   "mainSkill": "aviacao",
+   "weights": {
+    "intelligence": 1,
+    "discipline": 1.5,
+    "fitness": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 66,
+   "levels": [
+    {
+     "title": "Copiloto",
+     "salary": 1300,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Piloto",
+     "salary": 2100,
+     "minExperience": 36,
+     "minSkill": 45
+    },
+    {
+     "title": "Comandante",
+     "salary": 3200,
+     "minExperience": 84,
+     "minSkill": 60
+    },
+    {
+     "title": "Chefe de pilotos",
+     "salary": 4500,
+     "minExperience": 144,
+     "minSkill": 72,
+     "managerial": true
+    }
+   ],
+   "area": "servicos",
+   "related": {
+    "comissario_bordo": 0.2,
+    "motorista": 0.1
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Voo noturno",
+     "start": 16,
+     "end": 24,
+     "pay": 1.2
+    }
+   ]
+  },
+  {
+   "id": "veterinario",
+   "name": "Veterinário",
+   "employerType": "vet",
+   "requiredEducation": "Superior",
+   "requiredCourse": "veterinaria",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "veterinaria",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "charisma": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 60,
+   "levels": [
+    {
+     "title": "Veterinário residente",
+     "salary": 850,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Veterinário",
+     "salary": 1400,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Veterinário sênior",
+     "salary": 2000,
+     "minExperience": 60,
+     "minSkill": 58
+    },
+    {
+     "title": "Diretor de clínica veterinária",
+     "salary": 2900,
+     "minExperience": 108,
+     "minSkill": 70,
+     "managerial": true
+    }
+   ],
+   "area": "saude",
+   "related": {
+    "enfermeiro": 0.2,
+    "tecnico_enfermagem": 0.2
+   }
+  },
+  {
+   "id": "fisioterapeuta",
+   "name": "Fisioterapeuta",
+   "employerType": "hospital",
+   "requiredEducation": "Superior",
+   "requiredCourse": "fisioterapia",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "fisioterapia",
+   "weights": {
+    "intelligence": 1,
+    "fitness": 1,
+    "communication": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 56,
+   "levels": [
+    {
+     "title": "Fisioterapeuta júnior",
+     "salary": 850,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Fisioterapeuta",
+     "salary": 1250,
+     "minExperience": 24,
+     "minSkill": 40
+    },
+    {
+     "title": "Fisioterapeuta sênior",
+     "salary": 1700,
+     "minExperience": 54,
+     "minSkill": 55
+    },
+    {
+     "title": "Coordenador de reabilitação",
+     "salary": 2400,
+     "minExperience": 96,
+     "minSkill": 68,
+     "managerial": true
+    }
+   ],
+   "area": "saude",
+   "related": {
+    "enfermeiro": 0.3,
+    "treinador_esportivo": 0.3,
+    "tecnico_enfermagem": 0.2
+   }
+  },
+  {
+   "id": "psicologo",
+   "name": "Psicólogo",
+   "employerType": "hospital",
+   "requiredEducation": "Superior",
+   "requiredCourse": "psicologia",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "psicologia",
+   "weights": {
+    "intelligence": 1,
+    "communication": 1.5,
+    "discipline": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 58,
+   "levels": [
+    {
+     "title": "Psicólogo júnior",
+     "salary": 800,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Psicólogo",
+     "salary": 1200,
+     "minExperience": 24,
+     "minSkill": 40
+    },
+    {
+     "title": "Psicólogo sênior",
+     "salary": 1700,
+     "minExperience": 60,
+     "minSkill": 56,
+     "branches": [
+      "clinica"
+     ]
+    },
+    {
+     "title": "Coordenador de saúde mental",
+     "salary": 2400,
+     "minExperience": 108,
+     "minSkill": 68,
+     "managerial": true
+    },
+    {
+     "title": "Psicoterapeuta",
+     "salary": 2100,
+     "minExperience": 90,
+     "minSkill": 64,
+     "track": "clinica"
+    },
+    {
+     "title": "Psicoterapeuta sênior",
+     "salary": 2800,
+     "minExperience": 144,
+     "minSkill": 74,
+     "track": "clinica"
+    }
+   ],
+   "area": "saude",
+   "related": {
+    "assistente_social": 0.4,
+    "professor": 0.2,
+    "enfermeiro": 0.2
+   }
+  },
+  {
+   "id": "nutricionista",
+   "name": "Nutricionista",
+   "employerType": "hospital",
+   "requiredEducation": "Superior",
+   "requiredCourse": "nutricao",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "nutricao",
+   "weights": {
+    "intelligence": 1,
+    "communication": 1,
+    "discipline": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 52,
+   "levels": [
+    {
+     "title": "Nutricionista júnior",
+     "salary": 750,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Nutricionista",
+     "salary": 1100,
+     "minExperience": 24,
+     "minSkill": 38
+    },
+    {
+     "title": "Nutricionista sênior",
+     "salary": 1500,
+     "minExperience": 54,
+     "minSkill": 52
+    },
+    {
+     "title": "Coordenador de nutrição",
+     "salary": 2100,
+     "minExperience": 96,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "saude",
+   "related": {
+    "farmaceutico": 0.3,
+    "cozinheiro": 0.2,
+    "treinador_esportivo": 0.2
+   }
+  },
+  {
+   "id": "paramedico",
+   "name": "Paramédico",
+   "employerType": "hospital",
+   "requiredEducation": "Medio",
+   "requiredCourse": "socorrista",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "enfermagem",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 54,
+   "levels": [
+    {
+     "title": "Socorrista",
+     "salary": 700,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Paramédico",
+     "salary": 900,
+     "minExperience": 18,
+     "minSkill": 32
+    },
+    {
+     "title": "Paramédico sênior",
+     "salary": 1175,
+     "minExperience": 48,
+     "minSkill": 48
+    },
+    {
+     "title": "Coordenador de resgate",
+     "salary": 1650,
+     "minExperience": 90,
+     "minSkill": 62,
+     "managerial": true
+    }
+   ],
+   "area": "saude",
+   "altCourses": [
+    "tec_enfermagem"
+   ],
+   "related": {
+    "tecnico_enfermagem": 0.5,
+    "enfermeiro": 0.4,
+    "bombeiro": 0.3
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Plantão noturno",
+     "start": 16,
+     "end": 24,
+     "pay": 1.2
+    }
+   ]
+  },
+  {
+   "id": "tecnico_laboratorio",
+   "name": "Técnico de laboratório",
+   "employerType": "hospital",
+   "requiredEducation": "Medio",
+   "requiredCourse": "tec_laboratorio",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "farmacia",
+   "weights": {
+    "intelligence": 1,
+    "discipline": 1.5
+   },
+   "selfEmployed": false,
+   "difficulty": 48,
+   "levels": [
+    {
+     "title": "Técnico de laboratório",
+     "salary": 575,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Técnico sênior",
+     "salary": 725,
+     "minExperience": 18,
+     "minSkill": 30
+    },
+    {
+     "title": "Analista de laboratório",
+     "salary": 950,
+     "minExperience": 48,
+     "minSkill": 45
+    },
+    {
+     "title": "Responsável técnico",
+     "salary": 1350,
+     "minExperience": 90,
+     "minSkill": 58,
+     "managerial": true
+    }
+   ],
+   "area": "saude",
+   "altCourses": [
+    "farmacia"
+   ],
+   "related": {
+    "farmaceutico": 0.4,
+    "tecnico_enfermagem": 0.3
+   }
+  },
+  {
+   "id": "bibliotecario",
+   "name": "Bibliotecário",
+   "employerType": "library",
+   "requiredEducation": "Superior",
+   "requiredCourse": "biblioteconomia",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "organizacao",
+   "weights": {
+    "intelligence": 1,
+    "discipline": 1.5,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Bibliotecário auxiliar",
+     "salary": 575,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Bibliotecário",
+     "salary": 850,
+     "minExperience": 24,
+     "minSkill": 35
+    },
+    {
+     "title": "Bibliotecário sênior",
+     "salary": 1150,
+     "minExperience": 60,
+     "minSkill": 50
+    },
+    {
+     "title": "Diretor de biblioteca",
+     "salary": 1600,
+     "minExperience": 108,
+     "minSkill": 62,
+     "managerial": true
+    }
+   ],
+   "area": "educacao",
+   "related": {
+    "funcionario_publico": 0.4,
+    "assistente_administrativo": 0.3,
+    "professor": 0.3
+   }
+  },
+  {
+   "id": "treinador_esportivo",
+   "name": "Treinador esportivo",
+   "employerType": "gym",
+   "requiredEducation": "Superior",
+   "requiredCourse": "educacao_fisica",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "esporte",
+   "weights": {
+    "fitness": 1.5,
+    "communication": 1,
+    "discipline": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 48,
+   "levels": [
+    {
+     "title": "Auxiliar técnico",
+     "salary": 600,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Treinador esportivo",
+     "salary": 900,
+     "minExperience": 18,
+     "minSkill": 32
+    },
+    {
+     "title": "Treinador sênior",
+     "salary": 1250,
+     "minExperience": 48,
+     "minSkill": 48
+    },
+    {
+     "title": "Coordenador esportivo",
+     "salary": 1750,
+     "minExperience": 90,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "educacao",
+   "related": {
+    "professor": 0.3,
+    "instrutor_esqui": 0.3,
+    "personal_trainer": 0.3
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 8,
+     "end": 16,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secretario_executivo",
+   "name": "Secretário executivo",
+   "employerType": "office_law",
+   "requiredEducation": "Medio",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "organizacao",
+   "weights": {
+    "discipline": 1.5,
+    "communication": 1,
+    "intelligence": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Auxiliar de secretaria",
+     "salary": 475,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Secretário executivo",
+     "salary": 650,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Secretário sênior",
+     "salary": 875,
+     "minExperience": 36,
+     "minSkill": 42
+    },
+    {
+     "title": "Chefe de gabinete",
+     "salary": 1250,
+     "minExperience": 72,
+     "minSkill": 55,
+     "managerial": true
+    }
+   ],
+   "area": "escritorio",
+   "related": {
+    "assistente_administrativo": 0.6,
+    "recepcionista": 0.4,
+    "assistente_juridico": 0.3
+   },
+   "shifts": [
+    {
+     "id": "manha",
+     "name": "Meio período",
+     "start": 8,
+     "end": 12,
+     "pay": 0.5
+    }
+   ]
+  },
+  {
+   "id": "analista_rh",
+   "name": "Analista de recursos humanos",
+   "employerType": "tech",
+   "requiredEducation": "Superior",
+   "requiredCourse": "administracao",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "gestao",
+   "weights": {
+    "communication": 1.5,
+    "intelligence": 1,
+    "charisma": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 52,
+   "levels": [
+    {
+     "title": "Assistente de RH",
+     "salary": 700,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Analista de RH",
+     "salary": 1000,
+     "minExperience": 24,
+     "minSkill": 38
+    },
+    {
+     "title": "Analista de RH sênior",
+     "salary": 1500,
+     "minExperience": 54,
+     "minSkill": 52
+    },
+    {
+     "title": "Gerente de RH",
+     "salary": 2200,
+     "minExperience": 96,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "escritorio",
+   "related": {
+    "assistente_administrativo": 0.5,
+    "recepcionista": 0.2,
+    "operador_telemarketing": 0.2
+   }
+  },
+  {
+   "id": "auditor",
+   "name": "Auditor",
+   "employerType": "accounting",
+   "requiredEducation": "Superior",
+   "requiredCourse": "contabilidade",
+   "minAge": 21,
+   "apprenticeAge": 0,
+   "mainSkill": "financas",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1.5,
+    "reputation": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 60,
+   "levels": [
+    {
+     "title": "Auditor júnior",
+     "salary": 1000,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Auditor",
+     "salary": 1500,
+     "minExperience": 24,
+     "minSkill": 40
+    },
+    {
+     "title": "Auditor sênior",
+     "salary": 2250,
+     "minExperience": 60,
+     "minSkill": 56
+    },
+    {
+     "title": "Gerente de auditoria",
+     "salary": 3300,
+     "minExperience": 108,
+     "minSkill": 68,
+     "managerial": true
+    }
+   ],
+   "area": "escritorio",
+   "altCourses": [
+    "administracao"
+   ],
+   "related": {
+    "contador": 0.7,
+    "analista_financeiro": 0.5,
+    "bancario": 0.3
+   },
+   "requiredExperience": 24
+  },
+  {
+   "id": "analista_dados",
+   "name": "Analista de dados",
+   "employerType": "tech",
+   "requiredEducation": "Superior",
+   "requiredCourse": "computacao",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "programacao",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 58,
+   "levels": [
+    {
+     "title": "Analista de dados júnior",
+     "salary": 950,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Analista de dados",
+     "salary": 1550,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Analista de dados sênior",
+     "salary": 2400,
+     "minExperience": 60,
+     "minSkill": 58,
+     "branches": [
+      "ciencia_dados"
+     ]
+    },
+    {
+     "title": "Líder de dados",
+     "salary": 4500,
+     "minExperience": 150,
+     "minSkill": 78,
+     "managerial": true
+    },
+    {
+     "title": "Cientista de dados",
+     "salary": 3300,
+     "minExperience": 108,
+     "minSkill": 68,
+     "track": "ciencia_dados"
+    },
+    {
+     "title": "Cientista de dados sênior",
+     "salary": 4200,
+     "minExperience": 150,
+     "minSkill": 78,
+     "track": "ciencia_dados"
+    }
+   ],
+   "area": "tecnologia",
+   "altCourses": [
+    "ads"
+   ],
+   "related": {
+    "programador": 0.5,
+    "analista_sistemas": 0.5,
+    "analista_financeiro": 0.3
+   }
+  },
+  {
+   "id": "seguranca_digital",
+   "name": "Especialista em segurança digital",
+   "employerType": "bank",
+   "requiredEducation": "Superior",
+   "requiredCourse": "ads",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "suporte",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "creativity": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 62,
+   "levels": [
+    {
+     "title": "Analista de segurança júnior",
+     "salary": 1000,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Analista de segurança",
+     "salary": 1700,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Especialista em segurança",
+     "salary": 2600,
+     "minExperience": 60,
+     "minSkill": 58
+    },
+    {
+     "title": "Gerente de segurança da informação",
+     "salary": 3800,
+     "minExperience": 108,
+     "minSkill": 70,
+     "managerial": true
+    }
+   ],
+   "area": "tecnologia",
+   "altCourses": [
+    "computacao"
+   ],
+   "related": {
+    "tecnico_informatica": 0.6,
+    "programador": 0.5,
+    "analista_sistemas": 0.5
+   },
+   "requiredExperience": 12
+  },
+  {
+   "id": "tecnico_redes",
+   "name": "Técnico de redes",
+   "employerType": "tech",
+   "requiredEducation": "Medio",
+   "requiredCourse": "tec_redes",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "suporte",
+   "weights": {
+    "intelligence": 1,
+    "discipline": 1,
+    "fitness": 0.3
+   },
+   "selfEmployed": false,
+   "difficulty": 50,
+   "levels": [
+    {
+     "title": "Técnico de redes júnior",
+     "salary": 550,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Técnico de redes",
+     "salary": 750,
+     "minExperience": 18,
+     "minSkill": 32
+    },
+    {
+     "title": "Técnico de redes sênior",
+     "salary": 1050,
+     "minExperience": 42,
+     "minSkill": 48
+    },
+    {
+     "title": "Coordenador de infraestrutura",
+     "salary": 1500,
+     "minExperience": 84,
+     "minSkill": 60,
+     "managerial": true
+    }
+   ],
+   "area": "tecnologia",
+   "related": {
+    "tecnico_informatica": 0.6,
+    "programador": 0.2
+   }
+  },
+  {
+   "id": "desenvolvedor_jogos",
+   "name": "Desenvolvedor de jogos",
+   "employerType": "tech",
+   "requiredEducation": "Superior",
+   "requiredCourse": "computacao",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "programacao",
+   "weights": {
+    "creativity": 1.2,
+    "intelligence": 1.2,
+    "discipline": 0.6
+   },
+   "selfEmployed": false,
+   "difficulty": 60,
+   "levels": [
+    {
+     "title": "Desenvolvedor de jogos júnior",
+     "salary": 900,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Desenvolvedor de jogos",
+     "salary": 1600,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Desenvolvedor de jogos sênior",
+     "salary": 2500,
+     "minExperience": 60,
+     "minSkill": 58,
+     "branches": [
+      "game_design"
+     ]
+    },
+    {
+     "title": "Diretor técnico de jogos",
+     "salary": 3700,
+     "minExperience": 108,
+     "minSkill": 70,
+     "managerial": true
+    },
+    {
+     "title": "Game designer",
+     "salary": 3000,
+     "minExperience": 96,
+     "minSkill": 66,
+     "track": "game_design"
+    },
+    {
+     "title": "Diretor criativo de jogos",
+     "salary": 4000,
+     "minExperience": 144,
+     "minSkill": 76,
+     "track": "game_design"
+    }
+   ],
+   "area": "tecnologia",
+   "altCourses": [
+    "ads"
+   ],
+   "related": {
+    "programador": 0.6,
+    "designer": 0.4,
+    "analista_sistemas": 0.3
+   }
+  },
+  {
+   "id": "arquiteto",
+   "name": "Arquiteto",
+   "employerType": "construction",
+   "requiredEducation": "Superior",
+   "requiredCourse": "arquitetura",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "engenharia",
+   "weights": {
+    "creativity": 1.5,
+    "intelligence": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 62,
+   "levels": [
+    {
+     "title": "Arquiteto júnior",
+     "salary": 900,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Arquiteto",
+     "salary": 1500,
+     "minExperience": 24,
+     "minSkill": 42
+    },
+    {
+     "title": "Arquiteto sênior",
+     "salary": 2300,
+     "minExperience": 60,
+     "minSkill": 58
+    },
+    {
+     "title": "Diretor de projetos",
+     "salary": 3300,
+     "minExperience": 108,
+     "minSkill": 70,
+     "managerial": true
+    }
+   ],
+   "area": "tecnologia",
+   "related": {
+    "designer": 0.4,
+    "engenheiro_civil": 0.5,
+    "pedreiro": 0.1
+   }
+  },
+  {
+   "id": "promotor",
+   "name": "Promotor",
+   "employerType": "courthouse",
+   "requiredEducation": "Superior",
+   "requiredCourse": "direito",
+   "minAge": 24,
+   "apprenticeAge": 0,
+   "mainSkill": "direito",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "reputation": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 70,
+   "levels": [
+    {
+     "title": "Promotor substituto",
+     "salary": 4500,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Promotor",
+     "salary": 5800,
+     "minExperience": 66,
+     "minSkill": 62
+    },
+    {
+     "title": "Promotor titular",
+     "salary": 7200,
+     "minExperience": 120,
+     "minSkill": 74
+    },
+    {
+     "title": "Procurador-chefe",
+     "salary": 8800,
+     "minExperience": 200,
+     "minSkill": 84,
+     "managerial": true
+    }
+   ],
+   "area": "direito",
+   "related": {
+    "advogado": 0.6,
+    "assistente_juridico": 0.2,
+    "juiz": 0.2
+   },
+   "requiredExperience": 24
+  },
+  {
+   "id": "notario",
+   "name": "Notário",
+   "employerType": "courthouse",
+   "requiredEducation": "Superior",
+   "requiredCourse": "direito",
+   "minAge": 21,
+   "apprenticeAge": 0,
+   "mainSkill": "direito",
+   "weights": {
+    "discipline": 1.5,
+    "intelligence": 1,
+    "reputation": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 60,
+   "levels": [
+    {
+     "title": "Escrevente de notas",
+     "salary": 900,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Notário substituto",
+     "salary": 1800,
+     "minExperience": 36,
+     "minSkill": 40
+    },
+    {
+     "title": "Notário",
+     "salary": 3000,
+     "minExperience": 84,
+     "minSkill": 58
+    },
+    {
+     "title": "Notário titular",
+     "salary": 4200,
+     "minExperience": 144,
+     "minSkill": 70,
+     "managerial": true
+    }
+   ],
+   "area": "direito",
+   "related": {
+    "advogado": 0.5,
+    "assistente_juridico": 0.4
+   }
+  },
+  {
+   "id": "defensor_publico",
+   "name": "Defensor público",
+   "employerType": "courthouse",
+   "requiredEducation": "Superior",
+   "requiredCourse": "direito",
+   "minAge": 24,
+   "apprenticeAge": 0,
+   "mainSkill": "direito",
+   "weights": {
+    "intelligence": 1,
+    "communication": 1.5,
+    "reputation": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 66,
+   "levels": [
+    {
+     "title": "Defensor substituto",
+     "salary": 3200,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Defensor público",
+     "salary": 4300,
+     "minExperience": 60,
+     "minSkill": 58
+    },
+    {
+     "title": "Defensor titular",
+     "salary": 5500,
+     "minExperience": 108,
+     "minSkill": 70
+    },
+    {
+     "title": "Defensor-geral",
+     "salary": 7000,
+     "minExperience": 180,
+     "minSkill": 80,
+     "managerial": true
+    }
+   ],
+   "area": "direito",
+   "related": {
+    "advogado": 0.6,
+    "assistente_juridico": 0.3
+   },
+   "requiredExperience": 24
+  },
+  {
+   "id": "assistente_social",
+   "name": "Assistente social",
+   "employerType": "health_post",
+   "requiredEducation": "Superior",
+   "requiredCourse": "servico_social",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "psicologia",
+   "weights": {
+    "communication": 1.5,
+    "charisma": 1,
+    "discipline": 0.5
+   },
+   "selfEmployed": false,
+   "difficulty": 50,
+   "levels": [
+    {
+     "title": "Assistente social júnior",
+     "salary": 700,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Assistente social",
+     "salary": 1000,
+     "minExperience": 24,
+     "minSkill": 36
+    },
+    {
+     "title": "Assistente social sênior",
+     "salary": 1400,
+     "minExperience": 60,
+     "minSkill": 52
+    },
+    {
+     "title": "Coordenador de assistência",
+     "salary": 2000,
+     "minExperience": 108,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "publico",
+   "related": {
+    "psicologo": 0.4,
+    "agente_saude": 0.4,
+    "funcionario_publico": 0.3
+   }
+  },
+  {
+   "id": "salva_vidas",
+   "name": "Salva-vidas",
+   "employerType": "beach",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "salvamento",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "seguranca",
+   "weights": {
+    "fitness": 1.5,
+    "discipline": 1,
+    "communication": 0.3
+   },
+   "selfEmployed": false,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Salva-vidas",
+     "salary": 550,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Salva-vidas sênior",
+     "salary": 700,
+     "minExperience": 18,
+     "minSkill": 30
+    },
+    {
+     "title": "Chefe de guarda-vidas",
+     "salary": 950,
+     "minExperience": 48,
+     "minSkill": 45
+    },
+    {
+     "title": "Coordenador de resgate aquático",
+     "salary": 1300,
+     "minExperience": 84,
+     "minSkill": 58,
+     "managerial": true
+    }
+   ],
+   "area": "publico",
+   "related": {
+    "bombeiro": 0.3,
+    "seguranca": 0.3,
+    "instrutor_esqui": 0.3
+   },
+   "workStart": 8,
+   "workEnd": 17,
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 8,
+     "end": 16,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agente_penitenciario",
+   "name": "Agente penitenciário",
+   "employerType": "prison",
+   "requiredEducation": "Medio",
+   "requiredCourse": "formacao_militar",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "seguranca",
+   "weights": {
+    "fitness": 1,
+    "discipline": 1.5,
+    "communication": 0.3
+   },
+   "selfEmployed": false,
+   "difficulty": 58,
+   "levels": [
+    {
+     "title": "Agente penitenciário",
+     "salary": 750,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Agente sênior",
+     "salary": 925,
+     "minExperience": 24,
+     "minSkill": 30
+    },
+    {
+     "title": "Chefe de plantão",
+     "salary": 1175,
+     "minExperience": 60,
+     "minSkill": 45
+    },
+    {
+     "title": "Diretor de unidade prisional",
+     "salary": 1850,
+     "minExperience": 108,
+     "minSkill": 62,
+     "managerial": true
+    }
+   ],
+   "area": "publico",
+   "related": {
+    "policial": 0.5,
+    "seguranca": 0.4,
+    "bombeiro": 0.2
+   },
+   "shifts": [
+    {
+     "id": "noite",
+     "name": "Plantão noturno",
+     "start": 16,
+     "end": 24,
+     "pay": 1.2
+    }
+   ]
+  },
+  {
+   "id": "tatuador",
+   "name": "Tatuador",
+   "employerType": "",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "tatuagem",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "design",
+   "weights": {
+    "creativity": 1.5,
+    "discipline": 1,
+    "charisma": 0.5
+   },
+   "selfEmployed": true,
+   "difficulty": 40,
+   "levels": [
+    {
+     "title": "Aprendiz de tatuagem",
+     "salary": 400,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Tatuador",
+     "salary": 650,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Tatuador renomado",
+     "salary": 1000,
+     "minExperience": 36,
+     "minSkill": 45
+    },
+    {
+     "title": "Mestre tatuador",
+     "salary": 1500,
+     "minExperience": 72,
+     "minSkill": 60
+    }
+   ],
+   "area": "autonomo",
+   "related": {
+    "designer": 0.3,
+    "cabeleireiro": 0.2
+   },
+   "shifts": [
+    {
+     "id": "tarde",
+     "name": "Tarde de atendimento",
+     "start": 13,
+     "end": 19,
+     "pay": 0.75
+    }
+   ],
+   "incomeModel": "clients"
+  },
+  {
+   "id": "pescador",
+   "name": "Pescador",
+   "employerType": "",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "producao",
+   "weights": {
+    "fitness": 1.5,
+    "discipline": 1
+   },
+   "selfEmployed": true,
+   "difficulty": 30,
+   "levels": [
+    {
+     "title": "Pescador iniciante",
+     "salary": 350,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Pescador",
+     "salary": 475,
+     "minExperience": 12,
+     "minSkill": 20
+    },
+    {
+     "title": "Pescador experiente",
+     "salary": 650,
+     "minExperience": 36,
+     "minSkill": 38
+    },
+    {
+     "title": "Mestre pescador",
+     "salary": 950,
+     "minExperience": 72,
+     "minSkill": 52
+    }
+   ],
+   "area": "autonomo",
+   "related": {
+    "agricultor": 0.4,
+    "catador": 0.2
+   },
+   "workStart": 6,
+   "workEnd": 14,
+   "shifts": [
+    {
+     "id": "manha",
+     "name": "Pesca de manhã",
+     "start": 6,
+     "end": 10,
+     "pay": 0.55
+    }
+   ],
+   "incomeModel": "clients"
+  },
+  {
+   "id": "personal_trainer",
+   "name": "Personal trainer",
+   "employerType": "",
+   "requiredEducation": "Fundamental",
+   "requiredCourse": "instrutor_esporte",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "esporte",
+   "weights": {
+    "fitness": 1.5,
+    "communication": 1,
+    "charisma": 0.5
+   },
+   "selfEmployed": true,
+   "difficulty": 44,
+   "levels": [
+    {
+     "title": "Personal trainer iniciante",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Personal trainer",
+     "salary": 700,
+     "minExperience": 12,
+     "minSkill": 28
+    },
+    {
+     "title": "Personal trainer sênior",
+     "salary": 1000,
+     "minExperience": 36,
+     "minSkill": 44
+    },
+    {
+     "title": "Treinador de elite",
+     "salary": 1500,
+     "minExperience": 72,
+     "minSkill": 58
+    }
+   ],
+   "area": "autonomo",
+   "altCourses": [
+    "educacao_fisica"
+   ],
+   "related": {
+    "treinador_esportivo": 0.5,
+    "instrutor_esqui": 0.3
+   },
+   "shifts": [
+    {
+     "id": "manha",
+     "name": "Treinos de manhã",
+     "start": 6,
+     "end": 10,
+     "pay": 0.55
+    },
+    {
+     "id": "noite",
+     "name": "Treinos à noite",
+     "start": 18,
+     "end": 22,
+     "pay": 0.55
+    }
+   ],
+   "incomeModel": "clients"
+  },
+  {
+   "id": "tradutor",
+   "name": "Tradutor",
+   "employerType": "",
+   "requiredEducation": "Medio",
+   "requiredCourse": "traducao",
+   "minAge": 18,
+   "apprenticeAge": 0,
+   "mainSkill": "redacao",
+   "weights": {
+    "intelligence": 1.5,
+    "discipline": 1,
+    "communication": 0.5
+   },
+   "selfEmployed": true,
+   "difficulty": 46,
+   "levels": [
+    {
+     "title": "Tradutor iniciante",
+     "salary": 450,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Tradutor",
+     "salary": 700,
+     "minExperience": 12,
+     "minSkill": 30
+    },
+    {
+     "title": "Tradutor sênior",
+     "salary": 1000,
+     "minExperience": 36,
+     "minSkill": 46
+    },
+    {
+     "title": "Intérprete especializado",
+     "salary": 1500,
+     "minExperience": 72,
+     "minSkill": 60
+    }
+   ],
+   "area": "autonomo",
+   "related": {
+    "jornalista": 0.3,
+    "professor_particular": 0.3
+   },
+   "incomeModel": "clients"
+  },
+  {
+   "id": "manicure",
+   "name": "Manicure",
+   "employerType": "",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 16,
+   "apprenticeAge": 14,
+   "mainSkill": "beleza",
+   "weights": {
+    "charisma": 1,
+    "communication": 0.5,
+    "creativity": 0.5
+   },
+   "selfEmployed": true,
+   "difficulty": 32,
+   "levels": [
+    {
+     "title": "Manicure iniciante",
+     "salary": 375,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Manicure",
+     "salary": 475,
+     "minExperience": 12,
+     "minSkill": 22
+    },
+    {
+     "title": "Manicure experiente",
+     "salary": 650,
+     "minExperience": 30,
+     "minSkill": 38
+    },
+    {
+     "title": "Esteticista autônoma",
+     "salary": 925,
+     "minExperience": 60,
+     "minSkill": 50
+    }
+   ],
+   "area": "autonomo",
+   "related": {
+    "cabeleireiro": 0.6
+   },
+   "shifts": [
+    {
+     "id": "fds",
+     "name": "Fim de semana",
+     "start": 9,
+     "end": 17,
+     "pay": 0.45,
+     "days": [
+      5,
+      6
+     ]
+    }
+   ],
+   "incomeModel": "clients"
   }
  ],
  "skills": {
@@ -3830,7 +6729,15 @@
   "musica": "Música",
   "redacao": "Redação",
   "producao": "Produção industrial",
-  "furtividade": "Furtividade"
+  "furtividade": "Furtividade",
+  "atuacao": "Atuação",
+  "esporte": "Esporte e condicionamento",
+  "veterinaria": "Veterinária",
+  "fisioterapia": "Fisioterapia",
+  "psicologia": "Psicologia e assistência social",
+  "nutricao": "Nutrição",
+  "engenharia": "Engenharia e arquitetura",
+  "aviacao": "Aviação"
  },
  "areas": {
   "comercio": "Comércio e vendas",

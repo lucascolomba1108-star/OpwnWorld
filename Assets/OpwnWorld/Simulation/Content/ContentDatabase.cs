@@ -15,12 +15,12 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "sports", "sports_careers", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
         public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life", "activities_music" };
-        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_music", "events_politics", "events_prison" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "events_music", "events_politics", "events_prison" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -49,6 +49,8 @@ namespace OpwnWorld.Sim
         public readonly List<SportDef> sportList = new List<SportDef>();
         public readonly Dictionary<string, TeamDef> teams = new Dictionary<string, TeamDef>();
         public readonly List<TeamDef> teamList = new List<TeamDef>();
+        /// <summary>Numbers of the coach and agent careers (sports_careers.json).</summary>
+        public SportsCareerFile careers = new SportsCareerFile();
         /// <summary>Parties, offices, campaign promises and bills (politics.json).</summary>
         public readonly Dictionary<string, PartyDef> parties = new Dictionary<string, PartyDef>();
         public readonly List<PartyDef> partyList = new List<PartyDef>();
@@ -200,6 +202,7 @@ namespace OpwnWorld.Sim
             }
             foreach (var sp in db.sportList)
                 if (!perSport.TryGetValue(sp.id, out int n) || n < 4 || n % 2 != 0) throw new FormatException("sports.json: sport '" + sp.id + "' needs an even number of teams, four at least");
+            db.careers = Json.Deserialize<SportsCareerFile>(loader("sports_careers"));
             var computer = Json.Deserialize<ComputerFile>(loader("computer"));
             foreach (var g in computer.gigs)
             {

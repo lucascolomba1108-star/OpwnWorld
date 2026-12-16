@@ -285,9 +285,21 @@ Estado: `sim.state.music` (instrumentos e níveis, canções, agenda de shows, s
 - Fama: cinco degraus (de desconhecido a ídolo) sem nenhum sinal no mundo: cartazes, fãs pedindo foto, gente reconhecendo na rua.
 - Som: não existe áudio de instrumento nem das canções (seis estilos).
 
+### 6.8 Treinador e empresário de atletas — `Docs/ESPORTES.md`
+
+Estado: `sim.state.sports.coaching` (papel, time, foco da semana, confiança da diretoria, partida em curso) e `sim.state.sports.agency` (clientes, reputação, negócios).
+
+- Treinador à beira do campo: em pé na área técnica, gesticulando, prancheta, conversa no intervalo, substituição.
+- Os 11 lances de contexto `coach` (`events_sports_careers.json`) são cartões de texto.
+- Dirigir e auxiliar o treino: os quatro focos da semana (físico, tático, descanso, base) com o elenco em campo.
+- Tela de escalação (quem começa, quem fica no banco, quem está lesionado): hoje uma lista.
+- Diretoria: sala de reunião, barra de confiança, demissão, apresentação de novo treinador, taça como treinador.
+- Vaga aberta num clube: anúncio, candidatura, escolha.
+- Empresário: observar treino e peneira, propor representação a um atleta, reunião de contrato com o clube, assinatura, transferência (atleta com a camisa nova).
+- Carteira de clientes e mercado: hoje listas no aplicativo Esportes.
+
 ## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
 
-- **Treinador e empresário de atletas:** beira do campo, prancheta, decisão no intervalo, reunião com a diretoria, negociação de contrato.
 - **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
 - **Estádios** (ainda não começado).
 

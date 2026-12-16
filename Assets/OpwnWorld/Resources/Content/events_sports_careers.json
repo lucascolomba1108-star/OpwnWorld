@@ -1,0 +1,2105 @@
+{
+ "events": [
+  {
+   "id": "mc_intervalo",
+   "title": "Intervalo difícil",
+   "text": "O intervalo chega e o time joga abaixo do que treinou. {npc} olha para você esperando uma palavra.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Mexer no esquema tático",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A mudança funciona: o time volta outro para o segundo tempo.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2.5
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.8,
+       "result": "A mudança bagunça o time, que não entende o que deve fazer.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1.5
+        },
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": -2
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Cobrar mais intensidade",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O vestiário ouve e o time volta de cara nova.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.7,
+       "result": "O grito cai mal e o grupo volta tenso.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Manter o plano e confiar",
+     "result": "Você respira fundo e diz que o plano é bom. O grupo se acalma.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 0.5
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_segurar",
+   "title": "Resultado a defender",
+   "text": "O time está na frente e faltam poucos minutos. Cada segundo pesa.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recuar e proteger o resultado",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O time se fecha bem e o relógio trabalha a seu favor.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.discipline"
+      },
+      {
+       "weight": 0.6,
+       "result": "Recuar demais convida a pressão, e o adversário cerca a área.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.discipline",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Seguir atacando",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.8,
+       "result": "A pressão alta sufoca o adversário e o jogo fica resolvido.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.8,
+       "result": "O espaço nas costas da defesa dá o que falar.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Trocar por gente descansada",
+     "result": "As pernas novas seguram o ritmo até o apito.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_tudo_ou_nada",
+   "title": "Tudo ou nada",
+   "text": "O resultado não serve e o relógio corre. Dá para arriscar tudo, ou jogar com a cabeça fria.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Mandar o time inteiro para frente",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.7,
+       "result": "O risco compensa: o time se joga e o adversário não aguenta.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 3
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 3
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 1,
+       "result": "A defesa fica exposta e o contra-ataque machuca.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -2.5
+        },
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Trocar só uma peça",
+     "result": "A troca dá fôlego e uma saída de bola melhor.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Manter o jogo controlado",
+     "result": "Sem risco, sem susto: o time segue o plano.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 0.3
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_lesao_titular",
+   "title": "Titular no chão",
+   "text": "{npc} avisa que um titular sentiu o músculo. Ele quer continuar.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tirar e poupar",
+     "result": "O grupo vê que você cuida de quem joga. A saída dele pesa um pouco no jogo.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": -0.5
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Deixar em campo",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele aguenta firme e decide uma jogada importante.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.5,
+       "result": "O músculo estoura e ele sai carregado. O time sente.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1
+        },
+        {
+         "type": "coach",
+         "key": "hurt",
+         "value": 10
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mc_arbitro",
+   "title": "Lance polêmico",
+   "text": "O árbitro marca contra o seu time e o banco explode. {npc} pede que você vá reclamar.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Reclamar com o árbitro",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.6,
+       "result": "O árbitro ouve com calma e o time se sente defendido.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 1
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 1,
+       "result": "Cartão para o banco. O time se desconcentra.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 4
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Acalmar o time",
+     "result": "Você pede foco. O grupo respira e volta para o jogo.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_pedido_tempo",
+   "title": "Pedido de tempo",
+   "text": "O adversário embala e o jogo escapa. Dá para parar tudo e desenhar uma saída.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir tempo e desenhar a jogada",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Em trinta segundos você desenha o que o time precisava.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.gestao"
+      },
+      {
+       "weight": 0.7,
+       "result": "A ideia chega confusa e o time volta sem saber o que fazer.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -0.5
+        }
+       ],
+       "weightKey": "skill.gestao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar o time se resolver",
+     "result": "Você confia nos jogadores. Eles entendem o recado.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 0.3
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_aposta_base",
+   "title": "Aposta da base",
+   "text": "Um garoto da base, que você tem treinado, pede a chance. {npc} acha cedo.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Colocar o garoto",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 0.8,
+       "result": "O garoto aparece, corre por três e muda o jogo.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2.5
+        },
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 1
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.8,
+       "result": "O garoto sente o peso do jogo e se perde.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Manter os titulares",
+     "result": "Você agradece a coragem do garoto e promete uma chance em outro jogo.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 0.4
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_torcida_contra",
+   "title": "A torcida contra",
+   "text": "A torcida começa a vaiar e o time sente o peso.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir apoio da arquibancada",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você abre os braços e a torcida muda de lado.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.7,
+       "result": "O gesto cai mal e as vaias aumentam.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -0.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 3
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ignorar e seguir o plano",
+     "result": "Você não olha para a arquibancada e faz o que combinou.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_fut_bola_parada",
+   "title": "Bola parada decisiva",
+   "text": "Escanteio a favor nos minutos finais. Dá para tentar a jogada ensaiada no treino.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    },
+    {
+     "type": "sport",
+     "key": "futebol",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fazer a jogada ensaiada",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A jogada sai exatamente como no treino e o time ganha a bola na área.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2.5
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.6,
+       "result": "A marcação leu a jogada e o chute sai fraco.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -0.5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Mandar todo mundo para a área",
+     "result": "A bola sobra, pelo menos, e o time fica por cima.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_bas_ultima_posse",
+   "title": "Última posse",
+   "text": "Uma posse para decidir e o pedido de tempo na mão. {npc} espera a jogada.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    },
+    {
+     "type": "sport",
+     "key": "basquete",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Desenhar o arremesso do melhor",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A jogada abre o espaço e o arremesso sai limpo.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2.5
+        }
+       ],
+       "weightKey": "skill.gestao"
+      },
+      {
+       "weight": 0.9,
+       "result": "A defesa fecha o melhor e a bola queima nas mãos.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -1.5
+        }
+       ],
+       "weightKey": "skill.gestao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar o armador decidir",
+     "result": "O armador lê a defesa e escolhe bem.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      },
+      {
+       "type": "rel",
+       "key": "teammates",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_vol_sequencia",
+   "title": "Sequência do adversário",
+   "text": "O adversário encaixa uma sequência de saques e o placar vira.",
+   "context": "coach",
+   "weight": 1,
+   "cooldownDays": 0,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    },
+    {
+     "type": "sport",
+     "key": "volei",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir tempo técnico",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O tempo quebra o ritmo do adversário e o time volta firme.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.esporte"
+      },
+      {
+       "weight": 0.5,
+       "result": "O tempo não adianta: o adversário volta no mesmo ritmo.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "edge",
+         "value": -0.5
+        }
+       ],
+       "weightKey": "skill.esporte",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Trocar o sacador",
+     "result": "A troca desconcentra o adversário por um momento.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "edge",
+       "value": 1
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_conversa_diretoria",
+   "title": "Conversa com a diretoria",
+   "text": "Um dirigente do clube chama você para conversar sobre os resultados da temporada.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Apresentar um plano com números",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A diretoria gosta do que ouve e confirma o apoio.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "trust",
+         "value": 8
+        }
+       ],
+       "weightKey": "skill.gestao"
+      },
+      {
+       "weight": 0.6,
+       "result": "Os números não convencem e o dirigente sai de cara fechada.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "trust",
+         "value": -2
+        }
+       ],
+       "weightKey": "skill.gestao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Pedir paciência e tempo",
+     "result": "O dirigente concorda a contragosto. O elenco, ao menos, ganha um respiro.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "trust",
+       "value": -2
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_craque_reclama",
+   "title": "O craque reclama",
+   "text": "O melhor jogador do elenco diz que o time joga mal para ele e que pensa em sair.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Conversar a sós",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele ouve, entende e volta a treinar com vontade.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.7,
+       "result": "A conversa sai torta e ele fica mais irritado.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": -3
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Lembrar que o time vem primeiro",
+     "result": "O recado é dado e o grupo repara. O craque fica calado, mas o time treina mais concentrado.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": -2
+      },
+      {
+       "type": "coach",
+       "key": "tactics",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_sonda_outro_clube",
+   "title": "Um clube sonda você",
+   "text": "Um dirigente de um clube vizinho liga e pergunta se você ouviria uma proposta.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 140,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ouvir a proposta",
+     "result": "A conversa fica no ar e na cidade, e o seu nome circula. A diretoria nota.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "coach",
+       "key": "trust",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Dizer que está focado no time",
+     "result": "A diretoria fica sabendo e gosta da lealdade.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "trust",
+       "value": 4
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_briga_treino",
+   "title": "Briga no treino",
+   "text": "Dois jogadores se empurram no meio do treino e o elenco inteiro para para olhar.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Separar e conversar com os dois",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você acalma os dois e o treino segue com o grupo mais unido.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": 2
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.6,
+       "result": "A conversa não adianta: o clima segue pesado.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "morale",
+         "value": -2
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Suspender os dois do próximo treino",
+     "result": "O elenco entende que há regras. Ninguém gosta, mas todo mundo respeita.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": -3
+      },
+      {
+       "type": "coach",
+       "key": "trust",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_curso_treinadores",
+   "title": "Curso para treinadores",
+   "text": "Abrem inscrições num curso de atualização para quem trabalha em comissões técnicas.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fazer o curso",
+     "result": "Três tardes de aula e uma prancheta cheia de ideias novas.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -80
+      },
+      {
+       "type": "skill",
+       "key": "esporte",
+       "value": 1.5
+      },
+      {
+       "type": "skill",
+       "key": "gestao",
+       "value": 1.2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Seguir com o que sabe",
+     "result": "Você economiza o dinheiro e o cansaço.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_velho_tecnico",
+   "title": "O conselho do velho técnico",
+   "text": "Um velho técnico aposentado da cidade oferece um café e um conselho sobre como lidar com um elenco.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 140,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ouvir com atenção",
+     "result": "A tarde rende mais do que um curso: histórias de vestiário e erros que ninguém conta.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "gestao",
+       "value": 1
+      },
+      {
+       "type": "skill",
+       "key": "esporte",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 2
+      },
+      {
+       "type": "coach",
+       "key": "merit",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Agradecer e seguir",
+     "result": "Você educadamente dispensa o conselho e aproveita o resto do dia.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_imprensa_critica",
+   "title": "A crítica no jornal",
+   "text": "O jornal da cidade critica a sua escalação e pede mudanças.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "head",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Responder com bom humor",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A resposta pega bem: a cidade ri junto e o clube agradece.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.8
+        },
+        {
+         "type": "coach",
+         "key": "trust",
+         "value": 2
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.6,
+       "result": "A ironia cai mal e rende mais crítica.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.5
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Não responder",
+     "result": "Você deixa a crítica passar. O elenco vê a calma e imita.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "coach",
+       "key": "morale",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_aux_prancheta",
+   "title": "A prancheta do treinador",
+   "text": "O treinador pede que você prepare o plano de jogo da semana inteira.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 56,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "assistant",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Preparar com cuidado, virando a noite",
+     "result": "O plano fica redondo e o treinador percebe o capricho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "coach",
+       "key": "merit",
+       "value": 8
+      },
+      {
+       "type": "skill",
+       "key": "gestao",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Fazer o básico",
+     "result": "O plano serve, e só isso. O treinador agradece sem entusiasmo.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "merit",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "mc_aux_ciume",
+   "title": "Ciúme de um colega da comissão",
+   "text": "Um colega da comissão técnica repara que o treinador ouve mais você do que ele.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "coach",
+     "key": "assistant",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dividir os créditos",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele agradece a generosidade e vira seu aliado nos treinos.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "merit",
+         "value": 4
+        },
+        {
+         "type": "rel",
+         "key": "teammates",
+         "value": 1.5
+        }
+       ],
+       "weightKey": "attr.kindness"
+      },
+      {
+       "weight": 0.6,
+       "result": "Ele aceita, mas continua desconfiado.",
+       "effects": [
+        {
+         "type": "coach",
+         "key": "merit",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.kindness",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Seguir fazendo o seu trabalho",
+     "result": "Você deixa o resultado falar. O clima na sala da comissão esfria.",
+     "effects": [
+      {
+       "type": "coach",
+       "key": "merit",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_cliente_reclama",
+   "title": "O cliente que ninguém procura",
+   "text": "Um cliente liga reclamando que ninguém procura por ele e que está esquecido.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "clients",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Marcar uma visita ainda hoje",
+     "result": "Você aparece no treino dele no fim da tarde. A conversa conserta o resto.",
+     "effects": [
+      {
+       "type": "agent",
+       "key": "trust",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -4
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Dizer que o mercado está difícil",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Ele entende e pede só um pouco mais de atenção.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "Ele desliga contrariado e comenta com os colegas.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": -6
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ag_rival_empresario",
+   "title": "Outro empresário na porta",
+   "text": "Outro empresário tenta levar um dos seus atletas com promessas grandes.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "clients",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ligar para o atleta e reforçar a parceria",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você fala o que ele precisava ouvir e a parceria sai mais firme.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": 6
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 0.6,
+       "result": "Ele já estava balançado e agradece sem prometer nada.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": -4
+        },
+        {
+         "type": "agent",
+         "key": "reputation",
+         "value": -1
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Deixar quem quiser ir embora",
+     "result": "Você não corre atrás. Os atletas leem isso de um jeito ou de outro.",
+     "effects": [
+      {
+       "type": "agent",
+       "key": "trust",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_pai_do_garoto",
+   "title": "O pai do garoto",
+   "text": "O pai de um garoto promissor da cidade pede conselhos de graça sobre o futuro do filho.",
+   "context": "life",
+   "weight": 1.2,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dar uma hora de conversa",
+     "result": "A conversa vira um favor lembrado: o seu nome passa de boca em boca no bairro.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "agent",
+       "key": "reputation",
+       "value": 1
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -3
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Pedir que procure o escritório depois",
+     "result": "O pai entende, mas sai com a sensação de que não era bem-vindo.",
+     "effects": [
+      {
+       "type": "agent",
+       "key": "reputation",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -1
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_clausula_pesada",
+   "title": "Cláusula pesada",
+   "text": "Um clube oferece um contrato com uma cláusula pesada para o atleta e quer resposta rápida.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recusar e renegociar",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "O clube cede e o contrato sai mais justo. O seu nome sobe.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "reputation",
+         "value": 2
+        }
+       ],
+       "weightKey": "skill.negociacao"
+      },
+      {
+       "weight": 0.6,
+       "result": "O clube fecha a porta e deixa um recado frio.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "reputation",
+         "value": -1
+        },
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": -3
+        }
+       ],
+       "weightKey": "skill.negociacao",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Assinar logo",
+     "result": "O dinheiro entra rápido, mas o atleta e a cidade sabem o que foi assinado.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 120
+      },
+      {
+       "type": "agent",
+       "key": "reputation",
+       "value": -1.5
+      },
+      {
+       "type": "agent",
+       "key": "trust",
+       "value": -4
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_jantar_dirigente",
+   "title": "Jantar com o dirigente",
+   "text": "Um dirigente de clube convida você para um jantar e uma conversa sobre o mercado.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 84,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir e conversar",
+     "result": "O jantar sai caro, mas a conversa rende contatos e boas histórias de bastidor.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -60
+      },
+      {
+       "type": "agent",
+       "key": "reputation",
+       "value": 1.5
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 1
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Recusar com educação",
+     "result": "Você agradece e fica em casa. O dirigente não esquece o convite recusado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 3
+      },
+      {
+       "type": "agent",
+       "key": "reputation",
+       "value": -0.3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_cliente_lesionado",
+   "title": "Cliente machucado",
+   "text": "Um cliente se machucou e o tratamento é caro. O clube está demorando para ajudar.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "clients",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cobrir as despesas",
+     "result": "Ele nunca vai esquecer quem pagou a conta numa hora difícil.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -150
+      },
+      {
+       "type": "agent",
+       "key": "trust",
+       "value": 10
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Ajudar a achar um bom médico",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "Você acha o médico certo e o atleta volta mais cedo.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": 5
+        }
+       ],
+       "weightKey": "attr.communication"
+      },
+      {
+       "weight": 0.7,
+       "result": "A indicação demora e ele sente o abandono.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": 1
+        }
+       ],
+       "weightKey": "attr.communication",
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ag_seminario_contratos",
+   "title": "Seminário de contratos",
+   "text": "Abrem vagas num seminário sobre contratos e negociação no esporte.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Participar",
+     "result": "Dois dias de aula e muitos casos reais para anotar.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -90
+      },
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ],
+     "outcomes": []
+    },
+    {
+     "label": "Estudar sozinho",
+     "result": "Você pega os materiais emprestados e vira algumas noites.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "negociacao",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  },
+  {
+   "id": "ag_polemica_redes",
+   "title": "Polêmica nas redes",
+   "text": "Um cliente aparece numa polêmica nas redes sociais e a cidade comenta.",
+   "context": "life",
+   "weight": 1,
+   "cooldownDays": 112,
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "clients",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Defender em público",
+     "result": "",
+     "effects": [],
+     "outcomes": [
+      {
+       "weight": 1,
+       "result": "A sua defesa é firme e justa, e o atleta e a cidade respeitam.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": 4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        }
+       ],
+       "weightKey": "attr.charisma"
+      },
+      {
+       "weight": 0.8,
+       "result": "A defesa piora a fervura e a polêmica cresce.",
+       "effects": [
+        {
+         "type": "agent",
+         "key": "trust",
+         "value": -2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -1
+        }
+       ],
+       "weightKey": "attr.charisma",
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Cuidar do caso em silêncio",
+     "result": "Você resolve nos bastidores. Ninguém vê, mas o atleta sabe.",
+     "effects": [
+      {
+       "type": "agent",
+       "key": "trust",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": []
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "id": "s_auxiliar",
+   "name": "Na comissão técnica",
+   "desc": "Entrou numa comissão técnica: o primeiro degrau do banco.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "skill",
+     "key": "esporte",
+     "value": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s_treinador",
+   "name": "Treinador",
+   "desc": "Foi escolhido para comandar um time da cidade.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s_treinador_campeao",
+   "name": "Treinador campeão",
+   "desc": "Levou um time ao título. O banco tem o seu nome.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s_demitido",
+   "name": "Demitido pela diretoria",
+   "desc": "A diretoria perdeu a confiança. Clubes têm memória.",
+   "tone": "bad",
+   "fadeDays": 112,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -0.5
+    }
+   ]
+  },
+  {
+   "id": "s_empresario",
+   "name": "Empresário de atletas",
+   "desc": "Assinou o primeiro cliente.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "skill",
+     "key": "negociacao",
+     "value": 0.1
+    }
+   ]
+  },
+  {
+   "id": "s_empresario_nome",
+   "name": "Empresário de nome",
+   "desc": "Quando um atleta pensa em contrato, pensa em você.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s_grande_negocio",
+   "name": "Grande negócio",
+   "desc": "Fechou a transferência de um atleta entre dois clubes.",
+   "tone": "good",
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.15
+    }
+   ]
+  }
+ ]
+}

@@ -134,8 +134,8 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 6 | Corrupção na política | feito |
 | 7 | Redes sociais | já existia |
 | 8 | Influencers | já existia |
-| 9 | Carreira de treinador do time | em andamento (ramo separado) |
-| 10 | Empresário de atletas | em andamento (ramo separado) |
+| 9 | Carreira de treinador do time | feito (auxiliar, treinador, foco da semana, escalação, lances à beira do campo, diretoria e demissão; ver `Docs/ESPORTES.md`) |
+| 10 | Empresário de atletas | feito (carteira de clientes, contratos com comissão, transferências entre clubes, escada de reputação) |
 | 11 | Cantor e compositor | feito (compor, tocar, vender canção e receber direitos; ver `Docs/MUSICA.md`) |
 | 12 | Aulas de instrumentos | feito (violão, teclado, bateria: prática e aula com morador músico) |
 | 13 | Aula de canto | feito (canto como quarto instrumento, sem precisar de item) |

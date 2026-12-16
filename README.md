@@ -293,6 +293,9 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Assaltos planejados (joalheria, agência, Banco Central), troca de tiros e fuga, decididos escolha a escolha
   ([Docs/ASSALTOS.md](Docs/ASSALTOS.md)); venda na rua ([Docs/TRAFICO.md](Docs/TRAFICO.md))
 - Prisão semana a semana: rotinas, gangue, brigas, suborno, fuga, rebelião e visitas ([Docs/PRISAO.md](Docs/PRISAO.md))
+- Cinco outros países, câmbio, Banco Central com reuniões, preços de comida, combustível, energia e importados,
+  notícias que disparam outras notícias e uma bolsa com doze empresas ([Docs/ECONOMIA.md](Docs/ECONOMIA.md))
+- Policial por fora: armas desviadas, influência, proteção, inquérito ([Docs/POLICIA.md](Docs/POLICIA.md))
 - O que ainda não tem animação nem visual, item por item: [Docs/ANIMACOES.md](Docs/ANIMACOES.md)
 - Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor

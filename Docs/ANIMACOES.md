@@ -323,6 +323,20 @@ Estado: `sim.state.crime.badge` (suspeita, armas desviadas, estoque do depósito
 - Os 13 acontecimentos de `events_badge.json` são cartões de texto.
 - Farda e viatura do jogador policial não existem no visual.
 
+### 6.11 Economia, mundo e bolsa — `Docs/ECONOMIA.md`
+
+Estado: `sim.state.macro` (países, câmbio, ações com histórico de 28 dias, carteira, notícias na fila).
+
+- Gráfico de linha para cada ação e para o índice (hoje só números e uma barra entre mínima e máxima).
+- Faixa de cotações, setas de alta e baixa, cores de ganho e perda na carteira.
+- Painel de câmbio; bandeira e mapa para os cinco países inventados (Valdória, Meridia, Aurélia, Ilhas Kestrel, Zantara).
+- Noticiário: a manchete do dia num telejornal, numa banca ou num letreiro da cidade (hoje só lista no celular).
+- Preços visíveis no mundo: placa do posto e etiquetas do mercado mudando com combustível e alimentos.
+- Comunicado do Banco Central em dia de reunião; fachada do Banco Central com movimento.
+- Dias de pânico e de euforia na bolsa: tela vermelha ou verde, gente comentando na rua.
+- Ícones próprios para os aplicativos Investimentos e Economia.
+- Os 10 eventos de `events_macro.json` são cartões de texto.
+
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 
 | Verbo | Pose de hoje |

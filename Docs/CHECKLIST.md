@@ -164,6 +164,21 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 36 | Design de tudo | telas organizadas do lado da simulação; ver "O que aparece na tela" |
 | 37–42 | Prisão: trabalho voluntário, fuga, rebelião, suborno, gangue, briga | feito (pena semana a semana; ver `Docs/PRISAO.md`) |
 
+### Economia e mundo (pedido seguinte)
+
+| # | Pedido | Estado |
+|---|---|---|
+| 43 | Outros países, sem poder viajar no primeiro momento | feito (cinco países com moeda, crescimento, inflação e juros próprios; ver `Docs/ECONOMIA.md`) |
+| 44 | Países influenciando economia e câmbio | feito (câmbio diário; importados, combustível, exportações e inflação reagem) |
+| 45 | Definir os preços dos produtos da empresa | em andamento (ramo separado) |
+| 46 | Reajustes | em andamento (ramo separado: preços da empresa, salário e aluguel do jogador) |
+| 47 | Inflação | já existia como índice geral; agora com quatro famílias de preços, inflação de 12 meses e repasse do câmbio |
+| 48 | Taxa de juros | feito (Banco Central com reuniões, passos de 0,25 ponto e motivo no noticiário) |
+| 49 | Tudo com noticiário | feito (83 notícias, cada uma dizendo o que muda) |
+| 50 | Impacto na economia e na bolsa de valores | feito (bolsa com 12 empresas, índice, dividendos, compra e venda; aplicativo Investimentos) |
+| 51 | Eventos aleatórios que encadeiam outros | feito (notícias que disparam outras dias depois) |
+| 52 | Juros de fora mexendo na bolsa e nos juros daqui | feito (bancos centrais estrangeiros se reúnem e viram manchete) |
+
 ### O que aparece na tela
 
 Tudo o que foi acrescentado nesta lista é regra, conteúdo e tela (menus, páginas, decisões em texto). Não há

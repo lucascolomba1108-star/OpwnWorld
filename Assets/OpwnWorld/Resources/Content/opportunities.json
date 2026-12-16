@@ -262,6 +262,213 @@
      "value": 3
     }
    ]
+  },
+  {
+   "id": "op_auxiliar_tecnico",
+   "domain": "esporte",
+   "title": "Uma vaga de auxiliar técnico",
+   "text": "A comissão técnica de um time pequeno da cidade precisa de gente para ajudar nos treinos e aprender o ofício.",
+   "needs": "Ter 18 anos e não trabalhar numa comissão técnica; ajudam a carreira de atleta, a habilidade em esporte, o estudo de Educação Física e a reputação",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "coach",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "boosts": [
+    {
+     "key": "skill.esporte",
+     "weight": 2
+    },
+    {
+     "key": "mark.s_veterano",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    },
+    {
+     "key": "skill.gestao",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 14,
+   "cooldownDays": 56,
+   "knock": "Oferecer-se como auxiliar técnico",
+   "effects": [
+    {
+     "type": "coach",
+     "key": "assistant",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "op_convite_comissao",
+   "domain": "esporte",
+   "title": "Convite para a comissão técnica",
+   "text": "Um velho conhecido dos campos soube que você se despediu do esporte e quer você ao lado dele, na comissão técnica de um time da cidade.",
+   "needs": "Ter se despedido do esporte como veterano (uma carreira inteira de partidas) e não trabalhar numa comissão técnica",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 25
+    },
+    {
+     "type": "flag",
+     "key": "s_veterano",
+     "value": 1
+    },
+    {
+     "type": "coach",
+     "key": "",
+     "value": 0
+    }
+   ],
+   "boosts": [
+    {
+     "key": "mark.s_veterano",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 2
+    },
+    {
+     "key": "skill.esporte",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    }
+   ],
+   "chance": 0.5,
+   "days": 21,
+   "cooldownDays": 84,
+   "effects": [
+    {
+     "type": "coach",
+     "key": "assistant",
+     "value": 1
+    },
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "op_talento_jovem",
+   "domain": "esporte",
+   "title": "Um talento jovem aparece",
+   "text": "Nas peneiras da cidade surgiu um garoto com muito mais futuro do que contrato. Vale chegar antes dos outros empresários.",
+   "needs": "Já ter começado a carreira de empresário (observar treinos); ajudam a negociação, a reputação e os amigos pela cidade",
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "boosts": [
+    {
+     "key": "skill.negociacao",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 1
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    }
+   ],
+   "chance": 0.3,
+   "days": 14,
+   "cooldownDays": 84,
+   "knock": "Procurar talentos nas peneiras",
+   "effects": [
+    {
+     "type": "agent",
+     "key": "prospect",
+     "value": 1
+    },
+    {
+     "type": "agent",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "op_clube_procura_reforco",
+   "domain": "esporte",
+   "title": "Um clube procura reforço",
+   "text": "A diretoria de um time da cidade avisa que gastaria bem por um reforço, e que ouviria uma proposta de transferência sua.",
+   "needs": "Ter ao menos um cliente; ajudam a negociação e a reputação no ramo",
+   "conditions": [
+    {
+     "type": "agent",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "clients",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "boosts": [
+    {
+     "key": "skill.negociacao",
+     "weight": 2
+    },
+    {
+     "key": "attr.reputation",
+     "weight": 2
+    },
+    {
+     "key": "friends",
+     "weight": 1
+    }
+   ],
+   "chance": 0.35,
+   "days": 14,
+   "cooldownDays": 56,
+   "knock": "Oferecer os seus atletas aos clubes",
+   "effects": [
+    {
+     "type": "agent",
+     "key": "request",
+     "value": 1
+    },
+    {
+     "type": "agent",
+     "key": "reputation",
+     "value": 0.3
+    }
+   ]
   }
  ]
 }

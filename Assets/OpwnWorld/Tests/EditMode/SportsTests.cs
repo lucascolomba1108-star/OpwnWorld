@@ -339,6 +339,7 @@ namespace OpwnWorld.Tests
             p.skills["esporte"] = 30;
             Assert.IsFalse(sim.sports.IsStarter);
             GoTo(sim, sim.Today + 1, 9 * 60);
+            me.standing = 40; me.form = 40;   // whatever the morning's random event or the week's tally did, the session is what is measured
             var mate = sim.sports.Squad(team)[(int)(sim.Today % sim.sports.Squad(team).Count)];
             float affinity = p.GetRelationship(mate.id).affinity;
             var r = sim.sports.Train();

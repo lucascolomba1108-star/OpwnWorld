@@ -16,7 +16,7 @@ namespace OpwnWorld.Sim
             "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea",
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
             "grounded", "popularityAbove", "popularityBelow", "crowd",
-            "inTeam", "proAthlete", "fan", "sport",
+            "inTeam", "proAthlete", "fan", "sport", "coach", "agent", "agentRep", "clients",
             "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty"
         };
 
@@ -86,7 +86,7 @@ namespace OpwnWorld.Sim
                 case "traitBelow": return Trait(p, c.key) < c.value;
                 case "interviewArea": return (sim.career.InterviewArea == c.key) == (c.value != 0);
                 case "grounded": case "popularityAbove": case "popularityBelow": case "crowd": return sim.youth.Check(c);
-                case "inTeam": case "proAthlete": case "fan": case "sport": return sim.sports.Check(c);
+                case "inTeam": case "proAthlete": case "fan": case "sport": case "coach": case "agent": case "agentRep": case "clients": return sim.sports.Check(c);
                 case "inParty": case "party": case "campaigning": case "inOffice": case "office": case "executive":
                 case "approvalAbove": case "approvalBelow": case "exposureAbove": case "govParty": return sim.politics.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
@@ -131,7 +131,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity", "match", "politics"
+            "ground", "popularity", "match", "politics", "coach", "agent"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -198,6 +198,7 @@ namespace OpwnWorld.Sim
                     case "interview": sim.career.InterviewEffect(e.key, v); break;
                     case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
                     case "match": sim.sports.ApplyEffect(e, v); break;
+                    case "coach": case "agent": sim.sports.ApplyCareerEffect(e, v); break;
                     case "politics": sim.politics.ApplyEffect(e, v, npcId); break;
                 }
             }

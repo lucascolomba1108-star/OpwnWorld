@@ -66,6 +66,8 @@ namespace OpwnWorld.Sim
                         enabled = can, progressVerb = "Na peneira", execute = () => Tryout(team)
                     });
                 }
+                CollectCoaching(t, def, sport, into);
+                CollectAgency(t, def, sport, into);
                 bool fan = FanOf(sport.id) == t.id;
                 into.Add(new InteractionOption
                 {
@@ -92,6 +94,9 @@ namespace OpwnWorld.Sim
                 if (Me.matches > 0) page.Row("Carreira", Me.matches + " partidas", Me.titles + (Me.titles == 1 ? " título" : " títulos"));
             }
             else AthleteRows(page, t);
+
+            CoachSection(page);
+            AgencySection(page);
 
             page.Header("Campeonatos");
             foreach (var sport in sim.content.sportList)
@@ -195,6 +200,8 @@ namespace OpwnWorld.Sim
             page.Header("Elenco");
             foreach (var c in Squad(t)) page.Row(c.FullName, c.AgeYears(sim.Today) + " anos", "Nível " + Math.Round(MemberLevel(c, t, sport)));
             if (Me.teamId == t.id) page.Row(P.FullName + " (você)", sim.PlayerAge + " anos", "Nível " + Math.Round(Ability(P, sport)));
+            if (sim.PlayerAge >= 18) page.Button("Atletas do time (empresário)", "Propor representação a quem joga aqui", () => MarketPage(t));
+            if (VacancyOpen(t)) page.Row("Cargo de treinador", "Vago", "Candidaturas pelo aplicativo, na seção Comissão técnica");
             bool fan = FanOf(sport.id) == t.id;
             page.Button(fan ? "Deixar de torcer por este time" : "Torcer por este time", fan ? "" : "Vitórias e títulos dele passam a alegrar você", () => { sim.Notify(Support(t.id).message); return null; });
             if (Me.teamId != t.id)

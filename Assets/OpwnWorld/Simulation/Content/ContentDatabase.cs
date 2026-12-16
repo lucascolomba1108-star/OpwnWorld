@@ -15,12 +15,12 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
         public static readonly string[] ActivityParts = { "activities", "activities_city", "activities_life" };
-        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports" };
+        public static readonly string[] EventParts = { "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_politics" };
 
         public readonly Dictionary<string, ActivityDef> activities = new Dictionary<string, ActivityDef>();
         public readonly List<ActivityDef> activityList = new List<ActivityDef>();
@@ -49,6 +49,19 @@ namespace OpwnWorld.Sim
         public readonly List<SportDef> sportList = new List<SportDef>();
         public readonly Dictionary<string, TeamDef> teams = new Dictionary<string, TeamDef>();
         public readonly List<TeamDef> teamList = new List<TeamDef>();
+        /// <summary>Parties, offices, campaign promises and bills (politics.json).</summary>
+        public readonly Dictionary<string, PartyDef> parties = new Dictionary<string, PartyDef>();
+        public readonly List<PartyDef> partyList = new List<PartyDef>();
+        public readonly Dictionary<string, OfficeDef> offices = new Dictionary<string, OfficeDef>();
+        public readonly List<OfficeDef> officeList = new List<OfficeDef>();
+        public readonly Dictionary<string, PromiseDef> promises = new Dictionary<string, PromiseDef>();
+        public readonly List<PromiseDef> promiseList = new List<PromiseDef>();
+        public readonly Dictionary<string, BillDef> bills = new Dictionary<string, BillDef>();
+        public readonly List<BillDef> billList = new List<BillDef>();
+        /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
+        public readonly Dictionary<string, OpportunityDef> opportunities = new Dictionary<string, OpportunityDef>();
+        public readonly List<OpportunityDef> opportunityList = new List<OpportunityDef>();
+        public static readonly string[] Levers = { "", "incomeTax", "businessTax", "spending", "police", "schools" };
 
         /// <summary>Life marks (marks.json).</summary>
         public readonly Dictionary<string, MarkDef> marks = new Dictionary<string, MarkDef>();
@@ -170,6 +183,45 @@ namespace OpwnWorld.Sim
             }
             foreach (var sp in db.sportList)
                 if (!perSport.TryGetValue(sp.id, out int n) || n < 4 || n % 2 != 0) throw new FormatException("sports.json: sport '" + sp.id + "' needs an even number of teams, four at least");
+            var politics = Json.Deserialize<PoliticsFile>(loader("politics"));
+            foreach (var x in politics.parties)
+            {
+                if (string.IsNullOrEmpty(x.id) || db.parties.ContainsKey(x.id)) throw new FormatException("politics.json: party '" + x.id + "' is missing an id or defined twice");
+                db.parties[x.id] = x; db.partyList.Add(x);
+            }
+            foreach (var x in politics.offices)
+            {
+                if (string.IsNullOrEmpty(x.id) || db.offices.ContainsKey(x.id)) throw new FormatException("politics.json: office '" + x.id + "' is missing an id or defined twice");
+                if (x.level != "town" && x.level != "country") throw new FormatException("politics.json: office '" + x.id + "' has unknown level '" + x.level + "'");
+                db.offices[x.id] = x; db.officeList.Add(x);
+            }
+            foreach (var x in db.officeList)
+            {
+                foreach (var id in x.after) if (!db.offices.ContainsKey(id)) throw new FormatException("politics.json: office '" + x.id + "' comes after unknown office '" + id + "'");
+                if (x.chamber != "" && !db.offices.ContainsKey(x.chamber)) throw new FormatException("politics.json: office '" + x.id + "' answers to unknown chamber '" + x.chamber + "'");
+            }
+            foreach (var x in politics.promises)
+            {
+                if (string.IsNullOrEmpty(x.id) || db.promises.ContainsKey(x.id)) throw new FormatException("politics.json: promise '" + x.id + "' is missing an id or defined twice");
+                if (Array.IndexOf(Levers, x.lever) < 1) throw new FormatException("politics.json: promise '" + x.id + "' needs a lever to be kept by");
+                if (x.level != "town" && x.level != "country") throw new FormatException("politics.json: promise '" + x.id + "' has unknown level '" + x.level + "'");
+                db.promises[x.id] = x; db.promiseList.Add(x);
+            }
+            foreach (var x in politics.bills)
+            {
+                if (string.IsNullOrEmpty(x.id) || db.bills.ContainsKey(x.id)) throw new FormatException("politics.json: bill '" + x.id + "' is missing an id or defined twice");
+                if (Array.IndexOf(Levers, x.lever) < 0) throw new FormatException("politics.json: bill '" + x.id + "' moves unknown lever '" + x.lever + "'");
+                if (x.level != "town" && x.level != "country") throw new FormatException("politics.json: bill '" + x.id + "' has unknown level '" + x.level + "'");
+                if (x.lever != "" && x.delta == 0) throw new FormatException("politics.json: bill '" + x.id + "' names a lever and does not move it");
+                db.bills[x.id] = x; db.billList.Add(x);
+            }
+            foreach (var x in Json.Deserialize<OpportunityFile>(loader("opportunities")).opportunities)
+            {
+                if (string.IsNullOrEmpty(x.id) || db.opportunities.ContainsKey(x.id)) throw new FormatException("opportunities.json: '" + x.id + "' is missing an id or defined twice");
+                db.CheckConditions("opportunity " + x.id, x.conditions);
+                db.CheckEffects("opportunity " + x.id, x.effects);
+                db.opportunities[x.id] = x; db.opportunityList.Add(x);
+            }
             db.Validate();
             return db;
         }

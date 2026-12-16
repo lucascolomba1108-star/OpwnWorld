@@ -792,6 +792,32 @@
    "skill": "psicologia",
    "skillGain": 45,
    "grants": "Superior"
+  },
+  {
+   "id": "oratoria",
+   "name": "Oratória e Debate",
+   "kind": "curso",
+   "months": 3,
+   "tuition": 35,
+   "cutoff": -1,
+   "minAge": 14,
+   "requiredEducation": "None",
+   "skill": "politica",
+   "skillGain": 18,
+   "grants": ""
+  },
+  {
+   "id": "gestao_publica",
+   "name": "Gestão Pública",
+   "kind": "curso",
+   "months": 6,
+   "tuition": 50,
+   "cutoff": -1,
+   "minAge": 16,
+   "requiredEducation": "Fundamental",
+   "skill": "politica",
+   "skillGain": 30,
+   "grants": ""
   }
  ]
 }

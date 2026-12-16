@@ -1,0 +1,123 @@
+{
+ "parties": [
+  {
+   "id": "solidaria",
+   "name": "Aliança Solidária",
+   "tag": "AS",
+   "motto": "Serviços públicos fortes, pagos por quem pode mais.",
+   "axis": 0.7,
+   "color": "#C0392B"
+  },
+  {
+   "id": "civica",
+   "name": "União Cívica",
+   "tag": "UC",
+   "motto": "Contas em ordem e um passo de cada vez.",
+   "axis": 0.0,
+   "color": "#2980B9"
+  },
+  {
+   "id": "liberal",
+   "name": "Frente Liberal",
+   "tag": "FL",
+   "motto": "Menos imposto, mais espaço para quem trabalha e empreende.",
+   "axis": -0.7,
+   "color": "#F39C12"
+  }
+ ],
+ "offices": [
+  {
+   "id": "council",
+   "name": "Conselheiro municipal",
+   "level": "town",
+   "executive": false,
+   "seats": 9,
+   "minAge": 18,
+   "salary": 520,
+   "fee": 40,
+   "minReputation": 15
+  },
+  {
+   "id": "mayor",
+   "name": "Prefeito",
+   "level": "town",
+   "executive": true,
+   "seats": 1,
+   "minAge": 21,
+   "salary": 1100,
+   "fee": 120,
+   "minReputation": 35,
+   "after": [
+    "council"
+   ],
+   "orReputation": 55,
+   "chamber": "council"
+  },
+  {
+   "id": "deputy",
+   "name": "Deputado",
+   "level": "country",
+   "executive": false,
+   "seats": 15,
+   "minAge": 21,
+   "salary": 1300,
+   "fee": 150,
+   "minReputation": 40,
+   "after": [
+    "council",
+    "mayor"
+   ],
+   "orReputation": 60
+  },
+  {
+   "id": "senator",
+   "name": "Senador",
+   "level": "country",
+   "executive": false,
+   "seats": 7,
+   "minAge": 30,
+   "salary": 1600,
+   "fee": 200,
+   "minReputation": 50,
+   "after": [
+    "deputy",
+    "mayor",
+    "minister"
+   ],
+   "orReputation": 70
+  },
+  {
+   "id": "president",
+   "name": "Presidente",
+   "level": "country",
+   "executive": true,
+   "seats": 1,
+   "minAge": 35,
+   "salary": 2600,
+   "fee": 400,
+   "minReputation": 60,
+   "after": [
+    "deputy",
+    "senator",
+    "mayor",
+    "minister"
+   ],
+   "orReputation": 80,
+   "chamber": "deputy"
+  },
+  {
+   "id": "minister",
+   "name": "Ministro",
+   "level": "country",
+   "executive": false,
+   "appointed": true,
+   "seats": 1,
+   "minAge": 25,
+   "salary": 1900,
+   "fee": 0,
+   "minReputation": 40
+  }
+ ],
+ "promises": [],
+ "bills": []
+}

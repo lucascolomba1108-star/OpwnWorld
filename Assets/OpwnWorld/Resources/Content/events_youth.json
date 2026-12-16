@@ -1,1 +1,5091 @@
-{"events": []}
+{
+ "events": [
+  {
+   "id": "y_mesada_aumento",
+   "title": "Hora de pedir aumento",
+   "text": "Faz tempo que sua mesada não muda, e tudo ficou mais caro. Hoje seus pais estão de bom humor na mesa do jantar.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir aumento com argumentos",
+     "result": "Você chegou com números e uma lista do que faria em troca.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.communication",
+       "result": "Seus pais gostaram da iniciativa e subiram a mesada: {money:15} a mais.",
+       "effects": [
+        {
+         "type": "money",
+         "key": "family",
+         "value": -15
+        },
+        {
+         "type": "money",
+         "key": "",
+         "value": 15
+        },
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.communication",
+       "result": "Eles acharam cedo para isso. Ficou combinado de conversar de novo no ano que vem.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        },
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": -1
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Oferecer tarefas extras em troca",
+     "result": "Você propôs lavar a louça e arrumar a garagem toda semana.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 12
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Aceitar como está",
+     "result": "Melhor não arriscar o bom humor deles. Você guardou o pedido para outra hora.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "weightKey": "attr.communication",
+   "weightInvert": true
+  },
+  {
+   "id": "y_economizar_ou_gastar",
+   "title": "O brinquedo da vitrine",
+   "text": "Você viu na vitrine uma coisa que quer muito. Tem exatamente {money:30} guardados, mas ela custa um pouco mais do que isso.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 15
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pedir aos seus pais para completar o valor",
+     "result": "Eles toparam completar, com a condição de você ajudar mais em casa.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "family",
+       "value": -15
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 7
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.2
+      }
+     ]
+    },
+    {
+     "label": "Gastar tudo em doces e jogos",
+     "result": "Foi uma tarde ótima. À noite o dinheiro tinha acabado.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 9
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.3
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    },
+    {
+     "label": "Guardar até conseguir comprar",
+     "result": "Você anotou quanto falta e escondeu o dinheiro na gaveta.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "personality",
+       "key": "diligence",
+       "value": 3
+      },
+      {
+       "type": "flag",
+       "key": "y_poupador",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_poupanca",
+       "value": 56
+      }
+     ]
+    },
+    {
+     "label": "Comprar um presente para a família",
+     "result": "Seu pai e sua mãe ficaram sem palavras com o cartão feito à mão e o presente.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -30
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 6
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 30
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_f_poupanca",
+   "title": "O cofrinho encheu",
+   "text": "Meses depois, o que você guardou finalmente deu. A vitrine ainda tem a mesma coisa esperando.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    },
+    {
+     "type": "flag",
+     "key": "y_poupador",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Comprar o que queria",
+     "result": "Valeu cada dia de espera. Você cuida daquilo como ninguém.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -25
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 25
+      }
+     ]
+    },
+    {
+     "label": "Manter na poupança e esperar mais",
+     "result": "Você gostou de ver o dinheiro crescer e resolveu mirar algo maior.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 15
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.6
+      },
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_irmao_empresta",
+   "title": "Pedido de empréstimo",
+   "text": "Seu irmão perdeu a mesada num jogo e te procura com cara de culpado. Quer {money:15} emprestados, prometendo devolver sem falta.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dizer que não",
+     "result": "Ele saiu de braços cruzados. Sua mesada está intacta.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -1
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Emprestar",
+     "result": "Ele agradeceu três vezes. Você só espera que não esqueça.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -15
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "flag",
+       "key": "y_generoso",
+       "value": 1
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 15
+      }
+     ]
+    },
+    {
+     "label": "Emprestar metade e dar um conselho",
+     "result": "Ele não gostou muito do sermão, mas aceitou.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -7
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 7
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_autorizacao_passeio",
+   "title": "Passeio da turma",
+   "text": "A escola vai levar a turma a um passeio de um dia. Falta a autorização assinada e o dinheiro do transporte, {money:20}.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Não ir",
+     "result": "Você fingiu que não ligava. A turma voltou cheia de histórias.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Pedir o dinheiro aos seus pais",
+     "result": "Eles assinaram e ainda mandaram um lanche extra.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "family",
+       "value": -20
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "later",
+       "key": "y_f_passeio",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "label": "Pagar com suas economias",
+     "result": "Você mesmo entregou o valor e a autorização.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "later",
+       "key": "y_f_passeio",
+       "value": 7
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 20
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_f_passeio",
+   "title": "O dia do passeio",
+   "text": "No ônibus, o professor fez a contagem e liberou o grupo para explorar. Você pode ficar com a turma toda, seguir um amigo ou escapar para ver o que todos estão evitando.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ficar com o grupo e anotar tudo",
+     "result": "Seu caderno voltou cheio. Na prova seguinte você lembrou de detalhes que ninguém mais tinha.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 1.5
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Explorar com os amigos",
+     "result": "Vocês riram o dia todo, tiraram fotos e voltaram exaustos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Se afastar para ver algo proibido",
+     "result": "Você se afastou por um corredor fechado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Foi só uma sala bonita, e ninguém notou. Você voltou com um segredo bom.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "creativity",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "O professor te achou longe do grupo e deu uma bronca na frente de todos.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "rel",
+         "key": "classmates",
+         "value": -2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.4
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_baile_escola",
+   "title": "Baile da escola",
+   "text": "A escola vai fazer um baile na sexta. Todo mundo está falando do que vestir e com quem ir.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 13
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Convidar {npc} para ir junto",
+     "result": "Você ensaiou a frase no espelho. Chegou a hora de dizê-la.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "{npc} aceitou sorrindo. A noite foi uma das melhores do ano.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 12
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "{npc} agradeceu e disse que já tinha companhia. Dói, mas passou.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -1
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir com o grupo de amigos",
+     "result": "Vocês dançaram desajeitados e riram dos próprios passos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 10
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Ficar em casa",
+     "result": "Você alegou cansaço. No fundo, sentiu que aquilo não era para você.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "npcRole": "classmate",
+   "weightKey": "attr.charisma"
+  },
+  {
+   "id": "y_grupo_convite",
+   "title": "O grupo popular",
+   "text": "{npc} chamou você para sentar com o grupo mais popular no recreio. Parecem divertidos, mas nem sempre gentis com os outros.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 10
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Entrar para o grupo",
+     "result": "Todo mundo passou a te cumprimentar nos corredores. Alguns velhos amigos estranharam.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Ficar com seus amigos de sempre",
+     "result": "Você declinou com educação. Seus amigos gostaram.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Tentar ficar nos dois grupos",
+     "result": "Você passou o recreio indo de uma mesa para outra.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Os dois grupos acabaram aceitando você, cada um do seu jeito.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 3
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Ninguém confiou totalmente em você. Cada lado achou que você era do outro.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": -3
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -2
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -5
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "npcRole": "classmate"
+  },
+  {
+   "id": "y_defender_colega",
+   "title": "Na frente de todos",
+   "text": "Um colega calado está sendo humilhado por {npc} e seus amigos. Ninguém fala nada. Ele olha para o chão.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 9
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Chamar um adulto",
+     "result": "Você correu até a sala dos professores. O problema foi resolvido, mas sem muita marca em ninguém.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -2
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Defender o colega",
+     "result": "Sua voz saiu mais firme do que esperava.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "flag",
+       "key": "y_defendeu_colega",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_coragem_colega",
+       "value": 14
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "{npc} recuou. O colega agradeceu baixinho, e a turma passou a te olhar diferente.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 1
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -3
+        },
+        {
+         "type": "personality",
+         "key": "kindness",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "{npc} virou o alvo para você por alguns dias, mas você manteve a cabeça erguida.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        },
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -6
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        },
+        {
+         "type": "personality",
+         "key": "kindness",
+         "value": 4
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar quieto",
+     "result": "Você preferiu não se meter. O sentimento de ter ficado parado demorou a passar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "npcRole": "classmate"
+  },
+  {
+   "id": "y_f_coragem_colega",
+   "title": "Um novo amigo",
+   "text": "O colega que você defendeu apareceu no seu lugar com uma caixa de lanche e um desenho. Disse que não esquece o que você fez.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 9
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    },
+    {
+     "type": "flag",
+     "key": "y_defendeu_colega",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Convidar para o seu grupo",
+     "result": "Aos poucos ele se soltou. É o tipo de amigo que aparece nas horas difíceis.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Agradecer e seguir cada um com a sua turma",
+     "result": "Vocês continuaram se cumprimentando, de longe.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_segredo_amigo",
+   "title": "Um segredo",
+   "text": "{npc} te puxou para um canto e contou algo que ninguém sabe. Pediu que ficasse só entre vocês.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Guardar o segredo",
+     "result": "Nem sob pressão você deixou escapar. {npc} percebeu.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 10
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "flag",
+       "key": "y_melhor_amigo",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Contar a um amigo de confiança",
+     "result": "Você achou que não faria mal, mas a notícia correu.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Por sorte ficou entre os dois. Ninguém soube.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.2
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "{npc} descobriu que o segredo vazou e ficou meses sem falar com você.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "npc",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.5
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não quer saber",
+     "result": "{npc} ficou magoado e foi procurar outra pessoa.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "npcRole": "friend"
+  },
+  {
+   "id": "y_amigo_mudou",
+   "title": "Despedida",
+   "text": "Seu melhor amigo vai se mudar para outra cidade no fim do mês. As caixas já estão na porta.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "flag",
+     "key": "y_melhor_amigo",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Fingir que não liga",
+     "result": "Você ficou de cara fechada até o dia da mudança.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -9
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Preparar uma despedida só de vocês",
+     "result": "Você montou um álbum com as melhores fotos e escreveu um bilhete.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "later",
+       "key": "y_f_amigo_volta",
+       "value": 140
+      }
+     ]
+    },
+    {
+     "label": "Prometer escrever toda semana",
+     "result": "Vocês trocaram endereços e prometeram não perder o contato.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "later",
+       "key": "y_f_amigo_volta",
+       "value": 140
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_f_amigo_volta",
+   "title": "Uma mensagem inesperada",
+   "text": "Anos depois, seu melhor amigo escreveu: está de volta à cidade e quer te ver. Parece que o tempo não passou tanto assim.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 12
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 40
+    },
+    {
+     "type": "flag",
+     "key": "y_melhor_amigo",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "y_melhor_amigo",
+     "value": 100
+    }
+   ],
+   "choices": [
+    {
+     "label": "Marcar logo um encontro",
+     "result": "Vocês conversaram horas, como se nunca tivessem se separado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 14
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Responder, mas deixar para depois",
+     "result": "Você respondeu com carinho e foi adiando. Alguma coisa se perdeu no caminho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_rival_nasce",
+   "title": "Quem é o melhor?",
+   "text": "{npc} está sempre um passo à frente: nota mais alta, tênis novo, resposta pronta. A professora comparou vocês dois diante da turma.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 7
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tentar fazer amizade",
+     "result": "Você estendeu a mão. {npc} hesitou, mas aceitou o convite para estudar juntos.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Aceitar o desafio",
+     "result": "Você decidiu superar {npc}, nem que levasse o ano todo.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -5
+      },
+      {
+       "type": "flag",
+       "key": "y_rival_infancia",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_rival_adulto",
+       "value": 280
+      }
+     ]
+    },
+    {
+     "label": "Ignorar a comparação",
+     "result": "Você sorriu e continuou fazendo o seu trabalho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true,
+   "npcRole": "rival"
+  },
+  {
+   "id": "y_f_rival_adulto",
+   "title": "Velhos conhecidos",
+   "text": "Você encontrou {npc}, do tempo da escola, na fila de um evento. Os dois se reconheceram na hora. Um sorriso tenso, e depois uma pergunta: e agora, o que você anda fazendo?",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 60
+    },
+    {
+     "type": "flag",
+     "key": "y_rival_infancia",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "y_rival_infancia",
+     "value": 168
+    }
+   ],
+   "choices": [
+    {
+     "label": "Contar suas conquistas com orgulho",
+     "result": "Você não escondeu nada. {npc} ouviu com cara de quem fazia contas.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Reconhecer o mérito de {npc}",
+     "result": "Você disse que sempre admirou a dedicação dele. Ele ficou sem jeito e agradeceu.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 8
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "npcRole": "rival"
+  },
+  {
+   "id": "y_selecao_time",
+   "title": "Seleção do time",
+   "text": "O treinador abriu as vagas para o time da escola. Há mais candidatos do que lugares.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 9
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Desistir antes do teste",
+     "result": "Você achou melhor nem tentar, para não sofrer.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Treinar forte durante a semana",
+     "result": "Você acordou cedo todos os dias e voltou com os músculos doloridos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Você foi chamado para o time! O treinador disse que gostou da sua garra.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 12
+        },
+        {
+         "type": "flag",
+         "key": "y_atleta",
+         "value": 1
+        },
+        {
+         "type": "later",
+         "key": "y_f_final_campeonato",
+         "value": 21
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Você ficou como reserva, mas já é um começo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 2
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.3
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir só no dia, sem treino",
+     "result": "Você contou com o talento natural e a sorte.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Funcionou. Você entrou entre os últimos selecionados.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "flag",
+         "key": "y_atleta",
+         "value": 1
+        },
+        {
+         "type": "later",
+         "key": "y_f_final_campeonato",
+         "value": 21
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Você ficou de fora na primeira rodada. Faltou preparo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -7
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": -0.2
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true,
+   "weightKey": "attr.fitness"
+  },
+  {
+   "id": "y_f_final_campeonato",
+   "title": "A grande final",
+   "text": "É a final do campeonato escolar. O ginásio está lotado e o placar está empatado no último minuto.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 9
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    },
+    {
+     "type": "flag",
+     "key": "y_atleta",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Arriscar a jogada decisiva",
+     "result": "Você pediu a bola, sabendo que podia ser o herói ou o vilão.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Deu certo. O ginásio explodiu e o troféu é de vocês.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 16
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 1
+        },
+        {
+         "type": "flag",
+         "key": "y_campeao",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Errou. O time perdeu a final, mas ninguém duvidou da sua entrega.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.2
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Passar para o colega melhor posicionado",
+     "result": "Você confiou no time inteiro.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "classmates",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_olimpiada",
+   "title": "Olimpíada de matemática",
+   "text": "Um professor convidou você para a olimpíada de matemática da região. Seria um sábado inteiro de problemas difíceis.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 11
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dizer que não tem interesse",
+     "result": "O professor lamentou e chamou outro colega.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Estudar a fundo as questões antigas",
+     "result": "Você resolveu dezenas de problemas à noite.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.4
+      },
+      {
+       "type": "flag",
+       "key": "y_estudioso",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_resultado_olimpiada",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "label": "Ir sem se preparar",
+     "result": "Você pensou que o raciocínio seria suficiente.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.1
+      },
+      {
+       "type": "later",
+       "key": "y_f_resultado_olimpiada",
+       "value": 7
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56,
+   "weightKey": "attr.intelligence"
+  },
+  {
+   "id": "y_f_resultado_olimpiada",
+   "title": "Resultado da olimpíada",
+   "text": "A professora chegou com um envelope e um sorriso curioso. Ela leu o resultado em voz alta.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 11
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 18
+    }
+   ],
+   "choices": [
+    {
+     "label": "Abrir a nota com calma",
+     "result": "Você respirou fundo antes de olhar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "Medalha! Seu nome foi aplaudido no pátio.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 14
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 1
+        },
+        {
+         "type": "knowledge",
+         "key": "",
+         "value": 1.5
+        },
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "Você ficou fora do pódio, mas aprendeu um tipo de problema que nunca tinha visto.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        },
+        {
+         "type": "knowledge",
+         "key": "",
+         "value": 0.8
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.3
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_escolher_atividade",
+   "title": "Atividade depois da aula",
+   "text": "A escola oferece clubes depois das aulas: música, teatro, programação, artes e um grupo juvenil de aventuras ao ar livre. Só dá tempo de escolher um.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 7
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Música",
+     "result": "Os primeiros acordes foram desajeitados, mas você gostou.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 1.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.4
+      },
+      {
+       "type": "flag",
+       "key": "y_musico",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Teatro",
+     "result": "Você aprendeu a respirar, a projetar a voz e a perder a vergonha.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "label": "Clube de programação",
+     "result": "Seu primeiro programa só escrevia uma frase na tela, e você achou incrível.",
+     "effects": [
+      {
+       "type": "skill",
+       "key": "programacao",
+       "value": 1.5
+      },
+      {
+       "type": "attr",
+       "key": "intelligence",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Grupo juvenil ao ar livre",
+     "result": "Acampamentos, nós e trilhas. Você voltou sujo e feliz.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": 0.5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_recital",
+   "title": "Recital",
+   "text": "Chegou o dia do recital. A plateia tem seus pais, seus amigos e um professor de olho em você.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 10
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "flag",
+     "key": "y_musico",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "y_musico",
+     "value": 21
+    }
+   ],
+   "choices": [
+    {
+     "label": "Tocar a peça mais difícil",
+     "result": "Você deu um passo largo, na frente de todos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 0.8
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Foi impecável. A sala inteira aplaudiu de pé.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 14
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.8
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Você errou no meio e travou, mas recomeçou e terminou a música.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -2
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.5
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Tocar a peça que você domina",
+     "result": "Segurança antes de tudo. Saiu tudo certo e sem sustos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "skill",
+       "key": "musica",
+       "value": 0.5
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_voluntariado",
+   "title": "Dia de voluntariado",
+   "text": "Um grupo da comunidade precisa de gente para organizar doações no sábado. Dá um trabalho enorme e ninguém paga nada.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 12
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ajudar o dia todo",
+     "result": "Você carregou caixas, separou roupas e voltou exausto e orgulhoso.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -12
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.5
+      },
+      {
+       "type": "flag",
+       "key": "y_voluntario",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Ajudar por algumas horas",
+     "result": "Você fez o que pôde e foi para casa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 4
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Dizer que está ocupado",
+     "result": "Você ficou em casa descansando. Ninguém cobrou, mas você pensou nisso à noite.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": 5
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_vidraca_quebrada",
+   "title": "Vidraça quebrada",
+   "text": "Sua bola atravessou a janela do vizinho com um estrondo. Ninguém viu, e os cacos estão espalhados na sala dele.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 14
+    }
+   ],
+   "choices": [
+    {
+     "label": "Contar a verdade e oferecer ajuda",
+     "result": "Você bateu na porta, pediu desculpas e ofereceu a mesada para pagar o conserto.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -10
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.4
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Sair correndo e não falar nada",
+     "result": "Você fugiu pelo fundo, o coração batendo forte.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_pais_descobrem",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "label": "Culpar a bola de outro garoto",
+     "result": "Você sugeriu que foram os meninos da outra rua. Deu certo por enquanto.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_pais_descobrem",
+       "value": 7
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_f_pais_descobrem",
+   "title": "A verdade vem à tona",
+   "text": "Seus pais te chamaram à sala com expressão séria. Alguém contou a eles sobre o que você escondeu.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 6
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "flag",
+     "key": "y_mentiu_pais",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Confessar tudo, de uma vez",
+     "result": "Você contou do começo ao fim. Eles ficaram bravos, mas respeitaram a franqueza.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Insistir na mentira",
+     "result": "Eles não acreditaram em você. Ficou um clima ruim em casa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 8
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -8
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      }
+     ]
+    },
+    {
+     "label": "Chorar e pedir perdão",
+     "result": "As lágrimas foram sinceras. O castigo foi mais leve do que você temia.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -1
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": -1
+      },
+      {
+       "type": "flag",
+       "key": "y_castigado",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_boletim_ruim",
+   "title": "O boletim",
+   "text": "O boletim chegou e as notas desabaram em algumas matérias. Seus pais vão assinar hoje à noite.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "attrBelow",
+     "key": "intelligence",
+     "value": 55
+    }
+   ],
+   "choices": [
+    {
+     "label": "Mostrar e pedir ajuda para melhorar",
+     "result": "Eles respiraram fundo e combinaram um horário de estudo juntos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Esconder o boletim",
+     "result": "Você enfiou o papel no fundo da mochila.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 7
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_pais_descobrem",
+       "value": 7
+      }
+     ]
+    },
+    {
+     "label": "Falsificar a assinatura",
+     "result": "Foi mais fácil do que você pensava. E pior do que imaginou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 9
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.5
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_pais_descobrem",
+       "value": 7
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_castigo",
+   "title": "De castigo",
+   "text": "Você chegou tarde de novo e agora está sem telas por uma semana. Seu amigo te chamou para uma saída escondida.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 8
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "choices": [
+    {
+     "label": "Cumprir o castigo",
+     "result": "Você leu, desenhou e ajudou na cozinha. Foi chato, mas passou.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      },
+      {
+       "type": "flag",
+       "key": "y_castigado",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Reclamar e discutir",
+     "result": "Os ânimos esquentaram. A semana ficou mais longa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -4
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      },
+      {
+       "type": "flag",
+       "key": "y_castigado",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "label": "Sair escondido",
+     "result": "Você pulou a janela, com o coração acelerado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 5
+      },
+      {
+       "type": "flag",
+       "key": "y_mentiu_pais",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Ninguém percebeu. Foi emocionante, mas você ficou com um nó no estômago.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 6
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": -0.3
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Seus pais te viram voltando. O castigo dobrou e a confiança sumiu.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "later",
+         "key": "y_f_pais_descobrem",
+         "value": 3
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_pais_discutem",
+   "title": "Voz alta na cozinha",
+   "text": "Seus pais estão discutindo de novo, a voz subindo pelo corredor. Você está no quarto, ouvindo tudo.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 5
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 14
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ficar com o irmão, brincando baixinho",
+     "result": "Você tentou distrair quem estava perto.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Ir até a cozinha e pedir calma",
+     "result": "Você apareceu, e os dois silenciaram na hora. Ficou um clima esquisito.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "label": "Fechar a porta e colocar fones",
+     "result": "Você se escondeu no seu mundo. Deu um alívio parcial.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_cigarro",
+   "title": "Cigarro oferecido",
+   "text": "Num intervalo, um grupo de veteranos passou um cigarro e parou diante de você. Esperam sua resposta, em silêncio.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 13
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recusar com firmeza",
+     "result": "Você disse que não quer, sem se justificar. Alguns riram, mas ninguém insistiu.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.2
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Um dos veteranos disse que fez bem em recusar.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Zombaram de você por uns dias, mas passou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -4
+        },
+        {
+         "type": "rel",
+         "key": "classmates",
+         "value": -1
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Experimentar uma vez",
+     "result": "Você tragou e tossiu forte.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Foi desagradável e você decidiu nunca mais repetir.",
+       "effects": [
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.3
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "O grupo te chamou de novo e de novo, até virar hábito.",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "y_fumou_cedo",
+         "value": 1
+        },
+        {
+         "type": "need",
+         "key": "health",
+         "value": -5
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": -0.6
+        },
+        {
+         "type": "later",
+         "key": "y_f_tosse",
+         "value": 56
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Sair do grupo sem dizer nada",
+     "result": "Você deu meia-volta. Era melhor evitar a situação inteira.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_f_tosse",
+   "title": "A tosse não passa",
+   "text": "Há semanas você acorda com tosse seca e falta de fôlego na quadra. Seu corpo está dando sinais.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 13
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 30
+    },
+    {
+     "type": "flag",
+     "key": "y_fumou_cedo",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Parar agora e pedir ajuda",
+     "result": "Você contou a verdade a seus pais e procurou um médico. Parar foi duro, mas o corpo começou a se recuperar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": 6
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.6
+      },
+      {
+       "type": "flag",
+       "key": "y_fumou_cedo",
+       "value": -1
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Reduzir aos poucos, em segredo",
+     "result": "Você tentou cortar sozinho. Algumas semanas depois, a tosse seguia lá.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Ignorar o sinal",
+     "result": "Você abafou a tosse e continuou. O corpo cobra mais cedo ou mais tarde.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "health",
+       "value": -6
+      },
+      {
+       "type": "attr",
+       "key": "fitness",
+       "value": -0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_matar_aula",
+   "title": "Matar aula",
+   "text": "Alguns amigos vão sair da escola antes da última aula para jogar no parque. Você ouviu o convite no corredor.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 11
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Dizer que não e ficar na aula",
+     "result": "Você ficou, ouviu a matéria e contou aos amigos o que perderam depois.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Ir com eles",
+     "result": "Vocês pularam o muro dos fundos, com o coração aos pulos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      },
+      {
+       "type": "flag",
+       "key": "y_gazeteiro",
+       "value": 1
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Ninguém percebeu. O dia foi divertido.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "A escola ligou para os seus pais naquela noite. A conversa foi longa.",
+       "effects": [
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": -5
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 6
+        },
+        {
+         "type": "later",
+         "key": "y_f_pais_descobrem",
+         "value": 3
+        },
+        {
+         "type": "flag",
+         "key": "y_mentiu_pais",
+         "value": 1
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Contar para a professora",
+     "result": "Você achou melhor avisar. Seus amigos perderam a confiança em você.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -5
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_festa_alcool",
+   "title": "Festa sem adultos",
+   "text": "Você foi convidado para uma festa com bebida alcoólica, longe de qualquer adulto. Quase todo mundo vai.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Ir e beber com moderação",
+     "result": "Você segurou o mesmo copo a noite toda.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "A noite foi tranquila e você voltou em segurança.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 8
+        },
+        {
+         "type": "rel",
+         "key": "friends",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.discipline",
+       "result": "Você exagerou e acordou passando mal, sem lembrar de metade da noite.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -8
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": -0.7
+        },
+        {
+         "type": "flag",
+         "key": "y_festeiro_cedo",
+         "value": 1
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir sem beber e ficar de olho nos amigos",
+     "result": "Você garantiu que ninguém dirigisse bêbado e chamou um táxi para quem precisou.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -6
+      }
+     ]
+    },
+    {
+     "label": "Não ir",
+     "result": "Você ficou em casa. No dia seguinte soube de uma briga feia na festa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.3
+      }
+     ]
+    },
+    {
+     "label": "Ligar para seus pais se precisar",
+     "result": "Você deixou combinado um sinal para eles te buscarem, sem perguntas.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_cola_esquema",
+   "title": "Esquema de respostas",
+   "text": "Um colega está vendendo cópias das respostas da prova de amanhã por {money:20}. Tem muita gente comprando.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 13
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Recusar e estudar",
+     "result": "Você passou a noite no livro e fez a prova com a cabeça tranquila.",
+     "effects": [
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 1.2
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Comprar e usar as respostas",
+     "result": "Você decorou os números e fez a prova rápido.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": -20
+      },
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "flag",
+       "key": "y_trapaceiro",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_cola_descoberta",
+       "value": 14
+      }
+     ],
+     "conditions": [
+      {
+       "type": "moneyAbove",
+       "key": "",
+       "value": 20
+      }
+     ]
+    },
+    {
+     "label": "Avisar a professora",
+     "result": "Você contou, preocupado com as consequências. A prova foi trocada e os envolvidos foram punidos.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "classmates",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_f_cola_descoberta",
+   "title": "A conta chegou",
+   "text": "A direção descobriu o esquema das respostas. Os envolvidos foram chamados um por um, e você está na lista.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 13
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 18
+    },
+    {
+     "type": "flag",
+     "key": "y_trapaceiro",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Admitir e aceitar a punição",
+     "result": "Você ficou sem uma prova e levou advertência. A franqueza reduziu o estrago.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -0.5
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -3
+      },
+      {
+       "type": "flag",
+       "key": "y_trapaceiro",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Negar tudo",
+     "result": "A diretora tinha provas. Você levou punição dupla, e seus pais ficaram sabendo de tudo.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": -1.2
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -8
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 10
+      },
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": -1.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_desafio_perigoso",
+   "title": "Pular da ponte",
+   "text": "Seus colegas estão pulando de uma ponte baixa no rio. Dizem que é seguro, e que só os covardes ficam de fora.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 10
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 16
+    }
+   ],
+   "choices": [
+    {
+     "label": "Pular também",
+     "result": "Você tomou impulso e saltou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "A água estava funda, o salto foi um sucesso e você ganhou a admiração do grupo.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 10
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.5
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": 0.3
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.fitness",
+       "result": "Você bateu mal na água e torceu o ombro. Foi levado ao pronto-socorro.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "health",
+         "value": -10
+        },
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "rel",
+         "key": "parents",
+         "value": -3
+        },
+        {
+         "type": "attr",
+         "key": "fitness",
+         "value": -0.4
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ficar olhando de longe",
+     "result": "Você preferiu não arriscar o pescoço por aplauso.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -1
+      }
+     ]
+    },
+    {
+     "label": "Tentar convencer os outros a parar",
+     "result": "Alguns te ouviram, outros riram. Quem ouviu foi embora com você.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -1
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_preparar_exame",
+   "title": "Preparação para o exame",
+   "text": "O exame de admissão da universidade está chegando. Os colegas já se organizam em grupos de estudo e em aulas particulares.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Deixar para a última hora",
+     "result": "Você achou que tinha tempo de sobra. Tinha menos, e a inscrição no exame foi adiada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.3
+      }
+     ]
+    },
+    {
+     "label": "Montar um plano de estudos rigoroso",
+     "result": "Você dividiu as semanas por matéria e passou a acordar mais cedo.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "energy",
+       "value": -10
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 7
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.8
+      },
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 2
+      },
+      {
+       "type": "flag",
+       "key": "y_estudioso",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_resultado_exame",
+       "value": 28
+      }
+     ]
+    },
+    {
+     "label": "Estudar em grupo com os amigos",
+     "result": "Vocês dividiram as matérias. Rendeu menos, mas foi mais leve.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "knowledge",
+       "key": "",
+       "value": 1
+      },
+      {
+       "type": "later",
+       "key": "y_f_resultado_exame",
+       "value": 28
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_f_resultado_exame",
+   "title": "Resultado do exame",
+   "text": "O resultado do exame de admissão da universidade saiu. Seus pais estão na porta do seu quarto, esperando.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    }
+   ],
+   "choices": [
+    {
+     "label": "Abrir o resultado",
+     "result": "Você respirou fundo e clicou.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "Aprovado! Sua vaga está garantida.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 18
+        },
+        {
+         "type": "attr",
+         "key": "intelligence",
+         "value": 0.4
+        },
+        {
+         "type": "attr",
+         "key": "reputation",
+         "value": 0.6
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "Dessa vez não deu. Você vai refazer o caminho com mais maturidade.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -8
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.5
+        },
+        {
+         "type": "need",
+         "key": "stress",
+         "value": 5
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "once": true
+  },
+  {
+   "id": "y_bolsa_estudos",
+   "title": "Bolsa de estudos",
+   "text": "A universidade abriu uma seleção de bolsas para quem se destaca. O prazo é curto e exige carta de apresentação e histórico.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "flag",
+     "key": "y_estudioso",
+     "value": 1
+    },
+    {
+     "type": "flagDays",
+     "key": "y_estudioso",
+     "value": 14
+    }
+   ],
+   "choices": [
+    {
+     "label": "Preparar tudo com cuidado",
+     "result": "Você escreveu a carta várias vezes e juntou cada certificado.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "Você recebeu a bolsa! O futuro ficou mais leve.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 16
+        },
+        {
+         "type": "flag",
+         "key": "y_bolsista",
+         "value": 1
+        },
+        {
+         "type": "money",
+         "key": "",
+         "value": 30
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.intelligence",
+       "result": "A bolsa foi para outro candidato. A carta ficou guardada para a próxima.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.3
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Entregar às pressas",
+     "result": "Você enviou o que tinha, sem revisar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.2
+      }
+     ]
+    },
+    {
+     "label": "Não se inscrever",
+     "result": "Você achou que não faria diferença e deixou passar.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -3
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_intercambio_oferta",
+   "title": "Intercâmbio",
+   "text": "A escola recebeu um programa de intercâmbio de um ano no exterior. Há só uma vaga, e o processo exige idioma, notas e coragem.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 15
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Conversar com seus pais antes de decidir",
+     "result": "Vocês fizeram as contas e conversaram sobre a distância.",
+     "effects": [
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.2
+      }
+     ]
+    },
+    {
+     "label": "Se candidatar de verdade",
+     "result": "Você estudou o idioma toda noite durante semanas.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.5
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.communication",
+       "result": "Você foi aprovado! Seus pais ficaram orgulhosos e um pouco aflitos.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 18
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.8
+        },
+        {
+         "type": "attr",
+         "key": "charisma",
+         "value": 0.4
+        },
+        {
+         "type": "flag",
+         "key": "y_intercambio",
+         "value": 1
+        },
+        {
+         "type": "later",
+         "key": "y_f_intercambio_volta",
+         "value": 56
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.communication",
+       "result": "A vaga foi para outro colega, mas você ganhou um bom nível no idioma.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -5
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.4
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Desistir logo de cara",
+     "result": "O medo falou mais alto. Você deixou a vaga para outro.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_f_intercambio_volta",
+   "title": "De volta do intercâmbio",
+   "text": "Você voltou do ano no exterior com novos hábitos, novas gírias e uma mala cheia de lembranças. A rotina antiga parece menor.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 16
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 20
+    },
+    {
+     "type": "flag",
+     "key": "y_intercambio",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Compartilhar a experiência com a turma",
+     "result": "Você fez uma apresentação na escola. A turma ficou fascinada.",
+     "effects": [
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.6
+      },
+      {
+       "type": "attr",
+       "key": "reputation",
+       "value": 0.6
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "label": "Guardar as lembranças para você",
+     "result": "Você sentia falta daquilo e ficou um pouco distante dos antigos amigos.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "creativity",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_primeira_entrevista",
+   "title": "Primeira entrevista",
+   "text": "Uma loja do bairro está contratando ajudantes de meio período. Você marcou a sua primeira entrevista de emprego.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 17
+    }
+   ],
+   "choices": [
+    {
+     "label": "Desistir na porta",
+     "result": "Você ficou na calçada, olhando a vitrine, e voltou para casa.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": -4
+      }
+     ]
+    },
+    {
+     "label": "Ir de roupa arrumada e levar um currículo simples",
+     "result": "Você se preparou com perguntas e respostas treinadas no espelho.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "O dono gostou da sua postura e te contratou na hora!",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 14
+        },
+        {
+         "type": "flag",
+         "key": "y_primeiro_emprego",
+         "value": 1
+        },
+        {
+         "type": "attr",
+         "key": "discipline",
+         "value": 0.4
+        },
+        {
+         "type": "later",
+         "key": "y_f_primeiro_pagamento",
+         "value": 14
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "O dono achou você muito novo e disse que ligaria. Não ligou.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        },
+        {
+         "type": "attr",
+         "key": "communication",
+         "value": 0.3
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Ir como estava, no improviso",
+     "result": "Você chegou sem ensaiar nada, só com a cara e a coragem.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Sua simpatia fez o dono sorrir. Ele deu uma chance.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 10
+        },
+        {
+         "type": "flag",
+         "key": "y_primeiro_emprego",
+         "value": 1
+        },
+        {
+         "type": "later",
+         "key": "y_f_primeiro_pagamento",
+         "value": 14
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "A conversa foi atrapalhada e você saiu sem resposta.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -6
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true
+  },
+  {
+   "id": "y_f_primeiro_pagamento",
+   "title": "Seu primeiro pagamento",
+   "text": "Depois de duas semanas de trabalho, o envelope chegou: {money:60} que você ganhou com o próprio esforço.",
+   "context": "followup",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 14
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 19
+    },
+    {
+     "type": "flag",
+     "key": "y_primeiro_emprego",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Guardar quase tudo",
+     "result": "Você abriu a primeira conta e anotou o saldo com orgulho.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 60
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.5
+      },
+      {
+       "type": "personality",
+       "key": "ambition",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "label": "Gastar com um presente para você",
+     "result": "Você comprou algo que queria há tempos. Valeu cada centavo.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 25
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 12
+      }
+     ]
+    },
+    {
+     "label": "Dar uma parte à família",
+     "result": "Seus pais ficaram emocionados e recusaram, mas você insistiu.",
+     "effects": [
+      {
+       "type": "money",
+       "key": "",
+       "value": 30
+      },
+      {
+       "type": "money",
+       "key": "family",
+       "value": 30
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 8
+      },
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y_dividir_brinquedo",
+   "title": "Brinquedo novo",
+   "text": "Você ganhou um brinquedo novo e a vizinha da sua idade ficou olhando para ele de longe, sem pedir nada.",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 4
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 9
+    }
+   ],
+   "choices": [
+    {
+     "label": "Chamar para brincar junto",
+     "result": "Vocês passaram a tarde inteira inventando histórias.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 4
+      },
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "label": "Emprestar só por um instante",
+     "result": "Você deixou, mas ficou vigiando de perto.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "label": "Guardar só para você",
+     "result": "Você escondeu o brinquedo atrás das costas.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "friends",
+       "value": -2
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_dizer_verdade",
+   "title": "Quem pegou o doce?",
+   "text": "Faltou um doce na mesa da cozinha, e foi você quem comeu. Sua mãe pergunta com calma: quem foi?",
+   "context": "life",
+   "weight": 0.8,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 4
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 10
+    }
+   ],
+   "choices": [
+    {
+     "label": "Contar que foi você",
+     "result": "Sua voz saiu baixinha. Ela agradeceu a sinceridade.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": 2
+      },
+      {
+       "type": "personality",
+       "key": "diligence",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "label": "Dizer que não sabe",
+     "result": "Você olhou para os pés. Ela suspirou e deixou passar, desconfiada.",
+     "effects": [
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      },
+      {
+       "type": "attr",
+       "key": "discipline",
+       "value": -0.2
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -2
+      }
+     ]
+    },
+    {
+     "label": "Culpar o irmão ou o cachorro",
+     "result": "Você apontou para outro. Ela olhou séria, e você sentiu o rosto esquentar.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "kindness",
+       "value": -3
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 6
+      },
+      {
+       "type": "rel",
+       "key": "parents",
+       "value": -4
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 56
+  },
+  {
+   "id": "y_escola_nova_timida",
+   "title": "Primeiro dia na escola nova",
+   "text": "É o seu primeiro dia numa escola nova. Todos os colegas já se conhecem, e a professora pede que você se apresente.",
+   "context": "life",
+   "weight": 1,
+   "conditions": [
+    {
+     "type": "ageMin",
+     "key": "",
+     "value": 5
+    },
+    {
+     "type": "ageMax",
+     "key": "",
+     "value": 11
+    },
+    {
+     "type": "student",
+     "key": "",
+     "value": 1
+    },
+    {
+     "type": "inTerm",
+     "key": "",
+     "value": 1
+    }
+   ],
+   "choices": [
+    {
+     "label": "Se apresentar e contar algo engraçado",
+     "result": "A sala riu junto, e alguém logo reservou um lugar ao lado.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": 5
+      },
+      {
+       "type": "attr",
+       "key": "charisma",
+       "value": 0.4
+      },
+      {
+       "type": "rel",
+       "key": "classmates",
+       "value": 4
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 4
+      }
+     ],
+     "outcomes": [
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "Funcionou melhor do que esperava. Você ganhou um amigo no primeiro dia.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": 10
+        },
+        {
+         "type": "rel",
+         "key": "classmates",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "weight": 1,
+       "weightKey": "attr.charisma",
+       "result": "A piada não pegou, e o silêncio foi longo. Você sentiu as bochechas ferverem.",
+       "effects": [
+        {
+         "type": "need",
+         "key": "happiness",
+         "value": -5
+        },
+        {
+         "type": "personality",
+         "key": "extroversion",
+         "value": -2
+        }
+       ],
+       "weightInvert": true
+      }
+     ]
+    },
+    {
+     "label": "Falar baixinho e sentar",
+     "result": "Você disse seu nome e foi para a carteira. Ficou observando o dia todo.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": -2
+      },
+      {
+       "type": "need",
+       "key": "stress",
+       "value": 3
+      },
+      {
+       "type": "attr",
+       "key": "communication",
+       "value": 0.1
+      }
+     ]
+    },
+    {
+     "label": "Pedir a {npc} que mostre a escola",
+     "result": "Você criou coragem e perguntou. {npc} sorriu e foi apresentando você a todos.",
+     "effects": [
+      {
+       "type": "personality",
+       "key": "extroversion",
+       "value": 3
+      },
+      {
+       "type": "rel",
+       "key": "npc",
+       "value": 5
+      },
+      {
+       "type": "need",
+       "key": "happiness",
+       "value": 6
+      }
+     ]
+    }
+   ],
+   "cooldownDays": 84,
+   "once": true,
+   "npcRole": "classmate"
+  }
+ ],
+ "marks": [
+  {
+   "id": "y_melhor_amigo",
+   "name": "Melhor amigo",
+   "desc": "Alguém que guarda seus segredos e te conhece de verdade.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_rival_infancia",
+   "name": "Rival de infância",
+   "desc": "Uma disputa antiga que pode voltar a qualquer momento.",
+   "tone": "",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_atleta",
+   "name": "Atleta da escola",
+   "desc": "Você entrou para o time e carrega o espírito de equipe.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_campeao",
+   "name": "Campeão da escola",
+   "desc": "Um troféu na estante e uma memória que ninguém tira.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "id": "y_fumou_cedo",
+   "name": "Fumou cedo",
+   "desc": "O cigarro começou cedo e cobra a conta aos poucos.",
+   "tone": "bad",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": -1.5
+    }
+   ]
+  },
+  {
+   "id": "y_bolsista",
+   "name": "Bolsista",
+   "desc": "Você ganhou uma bolsa por mérito próprio.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": -0.5
+    }
+   ]
+  },
+  {
+   "id": "y_intercambio",
+   "name": "Viveu no exterior",
+   "desc": "Um ano longe de casa mudou seu olhar.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "communication",
+     "value": 0.1
+    }
+   ]
+  },
+  {
+   "id": "y_mentiu_pais",
+   "name": "Mentiu para os pais",
+   "desc": "Um segredo que pesa até a verdade aparecer.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "stress",
+     "value": 0.8
+    }
+   ]
+  },
+  {
+   "id": "y_primeiro_emprego",
+   "name": "Primeiro emprego",
+   "desc": "Você já sabe o que é ganhar o próprio dinheiro.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_musico",
+   "name": "Músico da escola",
+   "desc": "Um instrumento nas mãos e uma rotina de ensaios.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "y_gazeteiro",
+   "name": "Matou aula",
+   "desc": "O hábito de fugir da sala deixa suas notas mais frágeis.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "discipline",
+     "value": -0.1
+    }
+   ]
+  },
+  {
+   "id": "y_trapaceiro",
+   "name": "Colou na prova",
+   "desc": "Quem cola uma vez perde um pouco da confiança dos outros.",
+   "tone": "bad",
+   "fadeDays": 84,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "reputation",
+     "value": -0.2
+    }
+   ]
+  },
+  {
+   "id": "y_defendeu_colega",
+   "name": "Defendeu um colega",
+   "desc": "Você mostrou coragem quando era mais fácil se calar.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_generoso",
+   "name": "Generoso",
+   "desc": "Quem ajuda a família é lembrado por ela.",
+   "tone": "good",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "y_poupador",
+   "name": "Poupador",
+   "desc": "Você aprendeu cedo a guardar o dinheiro.",
+   "tone": "good",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": []
+  },
+  {
+   "id": "y_estudioso",
+   "name": "Estudioso",
+   "desc": "Você aprendeu a estudar de verdade, e isso abre portas.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "attr",
+     "key": "discipline",
+     "value": 0.1
+    }
+   ]
+  },
+  {
+   "id": "y_voluntario",
+   "name": "Voluntário",
+   "desc": "Ajudar os outros virou parte de quem você é.",
+   "tone": "good",
+   "fadeDays": 0,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": 0.5
+    }
+   ]
+  },
+  {
+   "id": "y_festeiro_cedo",
+   "name": "Festa sem limites",
+   "desc": "Uma noite exagerada que deixou marcas no corpo e na fama.",
+   "tone": "bad",
+   "fadeDays": 56,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "health",
+     "value": -0.5
+    }
+   ]
+  },
+  {
+   "id": "y_castigado",
+   "name": "De castigo",
+   "desc": "Uma fase de portas fechadas em casa.",
+   "tone": "bad",
+   "fadeDays": 14,
+   "hidden": false,
+   "seasonal": [
+    {
+     "type": "need",
+     "key": "happiness",
+     "value": -1
+    }
+   ]
+  }
+ ]
+}

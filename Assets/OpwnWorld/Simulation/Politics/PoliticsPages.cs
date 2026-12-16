@@ -50,7 +50,8 @@ namespace OpwnWorld.Sim
                     }
                 }
             }
-            if (place.type == "city_hall")
+            // The town hall of each city, the national assembly and the seat of the government.
+            if (place.type == "city_hall" || place.type == "parliament" || place.type == "palace")
             {
                 if (S.mandate != null)
                 {

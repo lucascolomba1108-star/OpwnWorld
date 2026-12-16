@@ -59,6 +59,8 @@ namespace OpwnWorld.Sim
         public readonly Dictionary<string, BillDef> bills = new Dictionary<string, BillDef>();
         public readonly List<BillDef> billList = new List<BillDef>();
         public readonly List<DeedDef> deedList = new List<DeedDef>();
+        /// <summary>What the car shops of each neighbourhood sell (vehicles.json).</summary>
+        public readonly Dictionary<string, List<string>> dealerTiers = new Dictionary<string, List<string>>();
         /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
         public readonly Dictionary<string, OpportunityDef> opportunities = new Dictionary<string, OpportunityDef>();
         public readonly List<OpportunityDef> opportunityList = new List<OpportunityDef>();
@@ -147,7 +149,9 @@ namespace OpwnWorld.Sim
                 if (db.events.ContainsKey(e.id)) throw new FormatException("street.json: event '" + e.id + "' is defined twice");
                 db.events[e.id] = e; db.streetEvents.Add(e);
             }
-            foreach (var v in Json.Deserialize<VehicleFile>(loader("vehicles")).vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
+            var vehicleFile = Json.Deserialize<VehicleFile>(loader("vehicles"));
+            foreach (var v in vehicleFile.vehicles) { db.vehicles[v.id] = v; db.vehicleList.Add(v); }
+            foreach (var dt in vehicleFile.dealers) db.dealerTiers[dt.sector] = dt.tiers;
             foreach (var f in Json.Deserialize<FurnitureFile>(loader("furniture")).furniture) { db.furniture[f.id] = f; db.furnitureList.Add(f); }
             foreach (var t in Json.Deserialize<TasteFile>(loader("tastes")).tastes) { db.tastes[t.id] = t; db.tasteList.Add(t); }
             foreach (var sp in Json.Deserialize<PetFile>(loader("pets")).species)

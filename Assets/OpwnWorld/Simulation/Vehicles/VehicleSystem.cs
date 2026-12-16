@@ -15,9 +15,21 @@ namespace OpwnWorld.Sim
         public bool license;                   // needs a driving licence
         public float status;                   // how much it impresses: a little happiness and reputation every week
         public float wear = 0.4f;              // condition lost per trip
+        public string tier = "medio";          // popular | medio | luxo: which dealers carry it
     }
 
-    public class VehicleFile { public List<VehicleDef> vehicles = new List<VehicleDef>(); }
+    /// <summary>What the car shops of a neighbourhood sell: used and cheap where money is short, the expensive ones where it is not.</summary>
+    public class DealerTierDef
+    {
+        public string sector = "";
+        public List<string> tiers = new List<string>();
+    }
+
+    public class VehicleFile
+    {
+        public List<VehicleDef> vehicles = new List<VehicleDef>();
+        public List<DealerTierDef> dealers = new List<DealerTierDef>();
+    }
 
     public class VehicleState
     {
@@ -43,7 +55,7 @@ namespace OpwnWorld.Sim
     /// The player's vehicles: buying and selling, the driving licence, fuel, weekly upkeep, wear and repairs.
     /// A vehicle replaces the bus between districts: faster, no walk to the stop, but it costs every week.
     /// </summary>
-    public class VehicleSystem
+    public class VehicleSystem : IInteractionProvider
     {
         readonly Simulation sim;
         public VehicleSystem(Simulation sim) { this.sim = sim; }
@@ -195,6 +207,7 @@ namespace OpwnWorld.Sim
             if (sim.PlayerAge < def.minAge) { reason = "A partir de " + def.minAge + " anos"; return false; }
             if (def.license && !G.license) { reason = "Exige carteira de motorista"; return false; }
             foreach (var v in G.vehicles) if (v.defId == def.id) { reason = "Você já tem um"; return false; }
+            if (DealerFor(def) == null) { reason = "À venda em " + WhereSold(def); return false; }
             double price = sim.economy.Price(def.price);
             if (sim.PlayerMoney < price) { reason = "Precisa de " + GameCalendar.MoneyShort(price); return false; }
             return true;
@@ -203,13 +216,73 @@ namespace OpwnWorld.Sim
         public ActionResult Buy(VehicleDef def)
         {
             if (!CanBuy(def, out string reason)) return ActionResult.Fail(reason);
-            if (!sim.economy.PlayerPay(sim.economy.Price(def.price), Dealer, "Compra: " + def.name)) return ActionResult.Fail("Dinheiro insuficiente.");
+            if (!sim.economy.PlayerPay(sim.economy.Price(def.price), DealerFor(def).id, "Compra: " + def.name)) return ActionResult.Fail("Dinheiro insuficiente.");
             var v = new VehicleState { id = sim.NewId("veh"), defId = def.id, boughtDay = sim.Today };
             G.vehicles.Add(v);
             G.activeId = v.id;
             P.needs.Add("happiness", 6 + def.status);
             sim.Log(LogKind.Life, "Você comprou: " + def.name + ".", true);
             return ActionResult.Ok(def.name + " é seu. Use-o para ir a outros bairros sem depender do ônibus.");
+        }
+
+        // ------------------------------------------------------------------ car shops
+
+        public static string TierName(string tier) => tier == "popular" ? "populares e usados" : tier == "luxo" ? "de luxo" : "novos de linha";
+
+        /// <summary>What a car shop sells: it depends on the neighbourhood it stands in.</summary>
+        public List<string> TiersAt(PlaceDef place)
+        {
+            if (place != null && place.type == "car_dealer" && sim.content.dealerTiers.TryGetValue(place.district, out var tiers)) return tiers;
+            return new List<string> { "popular", "medio" };
+        }
+
+        string PlayerTown { get { string d = sim.state.meta.districtId; return string.IsNullOrEmpty(d) ? sim.content.world.startDistrict : d; } }
+
+        /// <summary>A shop of the town the player is in that sells this model, or null.</summary>
+        public PlaceDef DealerFor(VehicleDef def)
+        {
+            foreach (var place in sim.content.placeList)
+                if (place.type == "car_dealer" && !place.offMap && sim.world.DistrictOf(place.id) == PlayerTown && TiersAt(place).Contains(def.tier)) return place;
+            return null;
+        }
+
+        /// <summary>Where a model can be found, for whoever is in the wrong town.</summary>
+        public string WhereSold(VehicleDef def)
+        {
+            var names = new List<string>();
+            foreach (var place in sim.content.placeList)
+                if (place.type == "car_dealer" && !place.offMap && TiersAt(place).Contains(def.tier))
+                    names.Add(place.name + " (" + sim.travel.DistrictName(sim.world.DistrictOf(place.id)) + ")");
+            return names.Count > 0 ? string.Join(", ", names) : "nenhuma loja";
+        }
+
+        public void Collect(InteractionTarget target, List<InteractionOption> into)
+        {
+            if (target.kind != TargetKind.Place || !sim.content.places.TryGetValue(target.placeId ?? "", out var place) || place.type != "car_dealer") return;
+            var tiers = TiersAt(place);
+            var names = new List<string>();
+            foreach (var t in tiers) names.Add(TierName(t));
+            into.Add(new InteractionOption
+            {
+                id = "cars", label = "Ver os veículos", detail = "Aqui vendem " + string.Join(" e ", names),
+                children = () =>
+                {
+                    var list = new List<InteractionOption>();
+                    foreach (var def in sim.content.vehicleList)
+                    {
+                        if (!tiers.Contains(def.tier)) continue;
+                        var d = def;
+                        bool can = CanBuy(d, out string why);
+                        list.Add(new InteractionOption
+                        {
+                            id = "buy_" + d.id, label = d.name + " — " + GameCalendar.MoneyShort(sim.economy.Price(d.price)),
+                            detail = can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" : why,
+                            enabled = can, instant = true, execute = () => Buy(d)
+                        });
+                    }
+                    return list;
+                }
+            });
         }
 
         /// <summary>What a buyer pays today: it loses value with the years and with bad condition.</summary>
@@ -339,7 +412,7 @@ namespace OpwnWorld.Sim
                 var d = def;
                 bool can = CanBuy(d, out string why);
                 page.Button(d.name + " — " + GameCalendar.MoneyShort(sim.economy.Price(d.price)),
-                    can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" + (d.license ? "" : " · sem carteira") : why,
+                    can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" + (d.license ? "" : " · sem carteira") + " · " + DealerFor(d).name : why,
                     () => { sim.Notify(Buy(d).message); return null; }, can);
             }
             return page;

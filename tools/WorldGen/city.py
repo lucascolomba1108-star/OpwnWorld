@@ -215,39 +215,48 @@ KIND = {
     "library": ("Biblioteca", (14, 11)), "museum": ("Galeria", (14, 11)), "police": ("Posto policial", (12, 10)), "fire_station": ("Bombeiros", (14, 11)),
     "post_office": ("Correio", (11, 9)), "nightclub": ("Clube", (14, 11)), "pawn_shop": ("Penhores", (10, 9)), "warehouse": ("Armazém", (20, 14)),
     "factory": ("Fábrica", (22, 15)), "scrapyard": ("Ferro-velho", (14, 11)), "school": ("Escola", (18, 13)),
+    # Places that take the lot of another kind ("jewelry@restaurant" in MIX): the footprint is the other's, so nothing around moves.
+    "jewelry": ("Joalheria", (10, 9)), "car_dealer": ("Concessionária", (12, 10)), "central_bank": ("Banco Central", (13, 11)),
+    "parliament": ("Assembleia Nacional", (13, 11)), "palace": ("Palácio do Governo", (15, 12)), "city_hall": ("Prefeitura", (13, 10)),
 }
-OFFICE = {"tech", "coworking", "office_law", "accounting", "agency", "newsroom", "bank", "hotel", "clinic"}
+# Institutions with a name of their own instead of a brand ({town} is the city they stand in).
+PROPER = {"central_bank": "Banco Central", "parliament": "Assembleia Nacional", "palace": "Palácio do Governo", "city_hall": "Prefeitura de {town}"}
+TOWN_OF = {}
+for _s in ("orla", "vila", "palmar", "porto"): TOWN_OF[_s] = "Coral Bay"
+for _s in ("chales", "cabanas", "pico"): TOWN_OF[_s] = "Silverpine"
+for _s in ("vilarejo", "sitios", "fazendas"): TOWN_OF[_s] = "Willow Creek"
+OFFICE = {"tech", "coworking", "office_law", "accounting", "agency", "newsroom", "bank", "hotel", "clinic", "central_bank", "parliament", "city_hall"}
 SHOP_COLORS = (("#F6E2C0", "#B5743E"), ("#E3F2E6", "#3E9C6A"), ("#DDE6F0", "#3B5B8C"), ("#F5DCDC", "#A33B3B"), ("#E9F3D6", "#6E9E3A"), ("#FFD1A6", "#D9534F"),
                ("#E3D0F2", "#8667A8"), ("#F7F3EA", "#3FA7A0"), ("#E7C9A9", "#7A4A2E"), ("#D7ECF5", "#4A9CC2"), ("#F4EFE4", "#3E4A3D"), ("#EFE3CF", "#C58A2A"))
 # what a neighbourhood of each class has besides houses (in order of importance)
 MIX = {
     "pobre": "convenience bakery bar pharmacy barber laundromat butcher greengrocer restaurant shop gym internet_cafe garage hardware ice_cream pizzeria "
-             "health_post community_center daycare pet_shop stationery bar convenience police".split(),
+             "health_post community_center daycare pet_shop stationery car_dealer@bar convenience police".split(),
     "gangue": "bar convenience pawn_shop internet_cafe garage barber restaurant shop laundromat bar gym pizzeria hardware pharmacy".split(),
     "velha": "bakery cafe restaurant bar bookstore pharmacy shop clothing_store barber salon stationery hardware museum library post_office pizzeria "
              "greengrocer butcher convenience ice_cream toy_store bank community_center gym".split(),
     "medio": "supermarket bakery cafe pizzeria restaurant bar pharmacy gym salon barber pet_shop vet bookstore stationery hardware clothing_store ice_cream bank "
-             "clinic laundromat toy_store electronics_store coworking daycare police fire_station".split(),
+             "clinic laundromat car_dealer@toy_store electronics_store coworking daycare police fire_station".split(),
     "lago": "cafe restaurant bakery supermarket pharmacy gym spa salon bookstore pet_shop vet ice_cream clothing_store bar pizzeria clinic bank library".split(),
-    "nobre": "restaurant cafe spa gym clothing_store salon bookstore pharmacy vet bank agency furniture_store hotel clinic museum restaurant cafe bakery "
+    "nobre": "restaurant cafe spa gym clothing_store salon bookstore pharmacy vet bank agency furniture_store palace@hotel clinic museum jewelry@restaurant cafe bakery "
              "electronics_store toy_store".split(),
     "colina": "restaurant cafe spa clothing_store gym bakery pharmacy bank museum salon vet agency hotel".split(),
     "comercial": "tech office_law accounting agency newsroom realestate coworking bank hotel restaurant cafe bar nightclub clothing_store electronics_store "
-                 "bookstore pharmacy convenience gym clinic restaurant cafe tech coworking shop pizzeria supermarket bakery police".split(),
+                 "bookstore pharmacy convenience gym clinic jewelry@restaurant cafe central_bank@tech parliament@coworking shop pizzeria supermarket bakery police".split(),
     "industrial": "warehouse factory garage restaurant bar convenience hardware warehouse gas_station".split(),
     "arredores": "gas_station restaurant hotel convenience".split(),
     "orla": "hotel restaurant bar cafe ice_cream clothing_store nightclub spa shop convenience pharmacy pizzeria gym bakery bank "
-            "hotel restaurant bar cafe ice_cream shop restaurant hotel bookstore salon toy_store pizzeria bar cafe electronics_store".split(),
+            "hotel restaurant bar cafe ice_cream shop restaurant city_hall@hotel bookstore salon toy_store pizzeria car_dealer@bar cafe electronics_store".split(),
     "vila": "bakery convenience bar restaurant greengrocer butcher pharmacy barber shop hardware laundromat cafe health_post community_center police "
             "bookstore pet_shop supermarket ice_cream post_office".split(),
-    "palmar": "restaurant spa cafe clothing_store gym bank vet salon museum bakery".split(),
+    "palmar": "restaurant spa cafe clothing_store gym bank vet jewelry@salon museum bakery".split(),
     "porto": "hotel restaurant gas_station convenience garage warehouse".split(),
     "chales": "bakery cafe restaurant convenience pharmacy bar clothing_store supermarket barber bookstore health_post police hardware ice_cream "
-              "pizzeria salon gym bank post_office laundromat".split(),
+              "car_dealer@pizzeria salon gym bank post_office city_hall@laundromat".split(),
     "cabanas": "convenience bar hardware garage cafe".split(),
     "pico": "restaurant cafe clothing_store spa bar shop".split(),
     "vilarejo": "shop restaurant bar bakery hardware pharmacy bank post_office greengrocer butcher barber cafe convenience health_post police "
-                "garage gas_station clothing_store salon vet bookstore community_center ice_cream".split(),
+                "garage gas_station clothing_store salon vet city_hall@bookstore community_center car_dealer@ice_cream".split(),
     "sitios": "convenience greengrocer vet garage".split(),
     "fazendas": "warehouse greengrocer".split(),
 }
@@ -266,11 +275,16 @@ def brand():
 
 def shop_item(sector, ptype):
     """A new establishment of the given kind, dressed for the neighbourhood's class."""
-    prefix, (w, d) = KIND[ptype]
+    like = ptype
+    if "@" in ptype: ptype, like = ptype.split("@")   # takes the lot another kind would have had
+    prefix, (w, d) = KIND[ptype][0], KIND[like][1]
     COUNT[sector + ptype] += 1
     st = STYLE[sector]
     b = brand()
-    pid = gen_place("g_%s_%s_%d" % (sector, ptype, COUNT[sector + ptype]), prefix + " " + b, ptype, sector)
+    name = prefix + " " + b
+    if ptype in PROPER: name = b = PROPER[ptype].format(town=TOWN_OF.get(sector, ""))
+    elif ptype == "car_dealer" and sector in ("pobre", "vilarejo"): name = "Revenda de usados " + b
+    pid = gen_place("g_%s_%s_%d" % (sector, ptype, COUNT[sector + ptype]), name, ptype, sector)
     n = BRAND_AT[0]
     wall, roof = SHOP_COLORS[n % len(SHOP_COLORS)]
     kw = dict(height=3.3, wall=wall, roof=roof, floor="#D9CDB8", sign=b, roofType="flat")

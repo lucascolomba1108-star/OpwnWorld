@@ -100,6 +100,7 @@ namespace OpwnWorld.Sim
             household = new HouseholdSystem(this);
             family = new FamilySystem(this);
             vehicles = new VehicleSystem(this);
+            interactions.Register(vehicles);
             initiative = new InitiativeSystem(this);
             interactions.Register(initiative);
             crime = new CrimeSystem(this);
@@ -131,6 +132,7 @@ namespace OpwnWorld.Sim
         {
             var sim = new Simulation(content, state);
             sim.Reindex();
+            PlaceMigration.Apply(sim);   // lots of the map that became something else since the save was written
             if (sim.state.routine.slots.Count != 28) sim.routine.ApplyDefaults();
             return sim;
         }

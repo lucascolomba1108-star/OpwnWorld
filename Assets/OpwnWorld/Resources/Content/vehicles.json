@@ -1,12 +1,201 @@
 {
  "vehicles": [
-  { "id": "bike", "name": "Bicicleta", "kind": "bike", "price": 160, "weeklyCost": 0, "tripCost": 0, "tripMinutes": 40, "minAge": 8, "license": false, "status": 0, "wear": 0.15 },
-  { "id": "ebike", "name": "Bicicleta elétrica", "kind": "bike", "price": 620, "weeklyCost": 4, "tripCost": 0.2, "tripMinutes": 28, "minAge": 14, "license": false, "status": 1, "wear": 0.25 },
-  { "id": "scooter", "name": "Scooter", "kind": "moped", "price": 950, "weeklyCost": 16, "tripCost": 1.2, "tripMinutes": 18, "minAge": 16, "license": true, "status": 1, "wear": 0.4 },
-  { "id": "used_car", "name": "Carro usado", "kind": "car", "price": 2400, "weeklyCost": 46, "tripCost": 3.2, "tripMinutes": 13, "minAge": 18, "license": true, "status": 2, "wear": 0.7 },
-  { "id": "compact", "name": "Compacto novo", "kind": "car", "price": 6200, "weeklyCost": 54, "tripCost": 2.6, "tripMinutes": 12, "minAge": 18, "license": true, "status": 4, "wear": 0.35 },
-  { "id": "sedan", "name": "Sedã", "kind": "car", "price": 11500, "weeklyCost": 82, "tripCost": 3.0, "tripMinutes": 11, "minAge": 18, "license": true, "status": 7, "wear": 0.3 },
-  { "id": "suv", "name": "SUV", "kind": "car", "price": 18500, "weeklyCost": 112, "tripCost": 3.8, "tripMinutes": 11, "minAge": 18, "license": true, "status": 10, "wear": 0.3 },
-  { "id": "sports", "name": "Esportivo", "kind": "car", "price": 42000, "weeklyCost": 210, "tripCost": 5.0, "tripMinutes": 9, "minAge": 18, "license": true, "status": 16, "wear": 0.45 }
+  {
+   "id": "bike",
+   "name": "Bicicleta",
+   "kind": "bike",
+   "price": 160,
+   "weeklyCost": 0,
+   "tripCost": 0,
+   "tripMinutes": 40,
+   "minAge": 8,
+   "license": false,
+   "status": 0,
+   "wear": 0.15,
+   "tier": "popular"
+  },
+  {
+   "id": "ebike",
+   "name": "Bicicleta elétrica",
+   "kind": "bike",
+   "price": 620,
+   "weeklyCost": 4,
+   "tripCost": 0.2,
+   "tripMinutes": 28,
+   "minAge": 14,
+   "license": false,
+   "status": 1,
+   "wear": 0.25,
+   "tier": "popular"
+  },
+  {
+   "id": "scooter",
+   "name": "Scooter",
+   "kind": "moped",
+   "price": 950,
+   "weeklyCost": 16,
+   "tripCost": 1.2,
+   "tripMinutes": 18,
+   "minAge": 16,
+   "license": true,
+   "status": 1,
+   "wear": 0.4,
+   "tier": "popular"
+  },
+  {
+   "id": "used_car",
+   "name": "Carro usado",
+   "kind": "car",
+   "price": 2400,
+   "weeklyCost": 46,
+   "tripCost": 3.2,
+   "tripMinutes": 13,
+   "minAge": 18,
+   "license": true,
+   "status": 2,
+   "wear": 0.7,
+   "tier": "popular"
+  },
+  {
+   "id": "compact",
+   "name": "Compacto novo",
+   "kind": "car",
+   "price": 6200,
+   "weeklyCost": 54,
+   "tripCost": 2.6,
+   "tripMinutes": 12,
+   "minAge": 18,
+   "license": true,
+   "status": 4,
+   "wear": 0.35,
+   "tier": "medio"
+  },
+  {
+   "id": "sedan",
+   "name": "Sedã",
+   "kind": "car",
+   "price": 11500,
+   "weeklyCost": 82,
+   "tripCost": 3.0,
+   "tripMinutes": 11,
+   "minAge": 18,
+   "license": true,
+   "status": 7,
+   "wear": 0.3,
+   "tier": "medio"
+  },
+  {
+   "id": "suv",
+   "name": "SUV",
+   "kind": "car",
+   "price": 18500,
+   "weeklyCost": 112,
+   "tripCost": 3.8,
+   "tripMinutes": 11,
+   "minAge": 18,
+   "license": true,
+   "status": 10,
+   "wear": 0.3,
+   "tier": "luxo"
+  },
+  {
+   "id": "sports",
+   "name": "Esportivo",
+   "kind": "car",
+   "price": 42000,
+   "weeklyCost": 210,
+   "tripCost": 5.0,
+   "tripMinutes": 9,
+   "minAge": 18,
+   "license": true,
+   "status": 16,
+   "wear": 0.45,
+   "tier": "luxo"
+  },
+  {
+   "id": "moto",
+   "name": "Motocicleta",
+   "kind": "moped",
+   "price": 2900,
+   "weeklyCost": 30,
+   "tripCost": 1.6,
+   "tripMinutes": 11,
+   "minAge": 18,
+   "license": true,
+   "status": 2,
+   "wear": 0.6,
+   "tier": "popular"
+  },
+  {
+   "id": "pickup",
+   "name": "Picape",
+   "kind": "car",
+   "price": 9800,
+   "weeklyCost": 95,
+   "tripCost": 4.6,
+   "tripMinutes": 12,
+   "minAge": 18,
+   "license": true,
+   "status": 4,
+   "wear": 0.4,
+   "tier": "medio"
+  },
+  {
+   "id": "luxury",
+   "name": "Sedã de luxo",
+   "kind": "car",
+   "price": 29000,
+   "weeklyCost": 240,
+   "tripCost": 5.2,
+   "tripMinutes": 9,
+   "minAge": 18,
+   "license": true,
+   "status": 9,
+   "wear": 0.3,
+   "tier": "luxo"
+  }
+ ],
+ "dealers": [
+  {
+   "sector": "pobre",
+   "tiers": [
+    "popular"
+   ]
+  },
+  {
+   "sector": "vilarejo",
+   "tiers": [
+    "popular",
+    "medio"
+   ]
+  },
+  {
+   "sector": "medio",
+   "tiers": [
+    "popular",
+    "medio"
+   ]
+  },
+  {
+   "sector": "orla",
+   "tiers": [
+    "popular",
+    "medio"
+   ]
+  },
+  {
+   "sector": "chales",
+   "tiers": [
+    "popular",
+    "medio"
+   ]
+  },
+  {
+   "sector": "nobre",
+   "tiers": [
+    "medio",
+    "luxo"
+   ]
+  }
  ]
 }

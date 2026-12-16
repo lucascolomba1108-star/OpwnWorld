@@ -2223,6 +2223,118 @@
    "supplyRatio": 0.45,
    "canBuy": true,
    "startCash": 3330
+  },
+  {
+   "id": "jewelry",
+   "name": "Joalheria",
+   "jobs": [
+    {
+     "profession": "vendedor",
+     "slots": 2
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 10,
+   "openTo": 19,
+   "externalRevenue": 9000,
+   "supplyRatio": 0.6,
+   "canBuy": true,
+   "startCash": 6000
+  },
+  {
+   "id": "central_bank",
+   "name": "Banco Central",
+   "jobs": [
+    {
+     "profession": "analista_financeiro",
+     "slots": 3
+    },
+    {
+     "profession": "auditor",
+     "slots": 2
+    },
+    {
+     "profession": "seguranca",
+     "slots": 4
+    },
+    {
+     "profession": "seguranca_digital",
+     "slots": 2
+    },
+    {
+     "profession": "analista_dados",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 10,
+   "openTo": 16,
+   "externalRevenue": 6000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 40000
+  },
+  {
+   "id": "parliament",
+   "name": "Assembleia Nacional",
+   "jobs": [
+    {
+     "profession": "funcionario_publico",
+     "slots": 3
+    },
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "assistente_juridico",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 19,
+   "externalRevenue": 2000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 4000
+  },
+  {
+   "id": "palace",
+   "name": "Palácio do Governo",
+   "jobs": [
+    {
+     "profession": "seguranca",
+     "slots": 3
+    },
+    {
+     "profession": "funcionario_publico",
+     "slots": 2
+    },
+    {
+     "profession": "cozinheiro",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 2000,
+   "supplyRatio": 0,
+   "publicFunded": true,
+   "startCash": 4000
   }
  ],
  "places": [
@@ -3327,9 +3439,9 @@
    "generated": true
   },
   {
-   "id": "g_medio_toy_store_1",
-   "name": "Brinquedos Mint",
-   "type": "toy_store",
+   "id": "g_medio_car_dealer_1",
+   "name": "Concessionária Mint",
+   "type": "car_dealer",
    "district": "medio",
    "generated": true
   },
@@ -3705,9 +3817,9 @@
    "generated": true
   },
   {
-   "id": "g_comercial_restaurant_2",
-   "name": "Restaurante Cedar",
-   "type": "restaurant",
+   "id": "g_comercial_jewelry_1",
+   "name": "Joalheria Cedar",
+   "type": "jewelry",
    "district": "comercial",
    "generated": true
   },
@@ -3719,16 +3831,16 @@
    "generated": true
   },
   {
-   "id": "g_comercial_tech_2",
-   "name": "Estúdio de software Iris",
-   "type": "tech",
+   "id": "g_comercial_central_bank_1",
+   "name": "Banco Central",
+   "type": "central_bank",
    "district": "comercial",
    "generated": true
   },
   {
-   "id": "g_comercial_coworking_2",
-   "name": "Coworking Velvet",
-   "type": "coworking",
+   "id": "g_comercial_parliament_1",
+   "name": "Assembleia Nacional",
+   "type": "parliament",
    "district": "comercial",
    "generated": true
   },
@@ -3906,9 +4018,9 @@
    "generated": true
   },
   {
-   "id": "g_nobre_hotel_1",
-   "name": "Hotel Halo",
-   "type": "hotel",
+   "id": "g_nobre_palace_1",
+   "name": "Palácio do Governo",
+   "type": "palace",
    "district": "nobre",
    "generated": true
   },
@@ -3927,9 +4039,9 @@
    "generated": true
   },
   {
-   "id": "g_nobre_restaurant_2",
-   "name": "Restaurante Garnet Bridge",
-   "type": "restaurant",
+   "id": "g_nobre_jewelry_1",
+   "name": "Joalheria Garnet Bridge",
+   "type": "jewelry",
    "district": "nobre",
    "generated": true
   },
@@ -4253,9 +4365,9 @@
    "generated": true
   },
   {
-   "id": "g_pobre_bar_2",
-   "name": "Bar Quartz Field",
-   "type": "bar",
+   "id": "g_pobre_car_dealer_1",
+   "name": "Revenda de usados Quartz Field",
+   "type": "car_dealer",
    "district": "pobre",
    "generated": true
   },
@@ -7744,9 +7856,9 @@
    "generated": true
   },
   {
-   "id": "g_orla_hotel_3",
-   "name": "Hotel Breeze Court",
-   "type": "hotel",
+   "id": "g_orla_city_hall_1",
+   "name": "Prefeitura de Coral Bay",
+   "type": "city_hall",
    "district": "orla",
    "generated": true
   },
@@ -7779,9 +7891,9 @@
    "generated": true
   },
   {
-   "id": "g_orla_bar_3",
-   "name": "Bar Garnet Yard",
-   "type": "bar",
+   "id": "g_orla_car_dealer_1",
+   "name": "Concessionária Garnet Yard",
+   "type": "car_dealer",
    "district": "orla",
    "generated": true
   },
@@ -8674,9 +8786,9 @@
    "generated": true
   },
   {
-   "id": "g_palmar_salon_1",
-   "name": "Salão Ember Yard",
-   "type": "salon",
+   "id": "g_palmar_jewelry_1",
+   "name": "Joalheria Ember Yard",
+   "type": "jewelry",
    "district": "palmar",
    "generated": true
   },
@@ -9178,9 +9290,9 @@
    "generated": true
   },
   {
-   "id": "g_chales_pizzeria_1",
-   "name": "Pizzaria Jasper Corner",
-   "type": "pizzeria",
+   "id": "g_chales_car_dealer_1",
+   "name": "Concessionária Jasper Corner",
+   "type": "car_dealer",
    "district": "chales",
    "generated": true
   },
@@ -9213,9 +9325,9 @@
    "generated": true
   },
   {
-   "id": "g_chales_laundromat_1",
-   "name": "Lavanderia Onyx Hill",
-   "type": "laundromat",
+   "id": "g_chales_city_hall_1",
+   "name": "Prefeitura de Silverpine",
+   "type": "city_hall",
    "district": "chales",
    "generated": true
   },
@@ -10278,9 +10390,9 @@
    "generated": true
   },
   {
-   "id": "g_vilarejo_bookstore_1",
-   "name": "Livraria Thistle Hill",
-   "type": "bookstore",
+   "id": "g_vilarejo_city_hall_1",
+   "name": "Prefeitura de Willow Creek",
+   "type": "city_hall",
    "district": "vilarejo",
    "generated": true
   },
@@ -10292,9 +10404,9 @@
    "generated": true
   },
   {
-   "id": "g_vilarejo_ice_cream_1",
-   "name": "Sorveteria Echo Bay",
-   "type": "ice_cream",
+   "id": "g_vilarejo_car_dealer_1",
+   "name": "Revenda de usados Echo Bay",
+   "type": "car_dealer",
    "district": "vilarejo",
    "generated": true
   },

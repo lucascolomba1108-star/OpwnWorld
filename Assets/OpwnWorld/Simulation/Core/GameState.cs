@@ -170,6 +170,7 @@ namespace OpwnWorld.Sim
     {
         public List<PhoneMessage> messages = new List<PhoneMessage>();
         public List<NewsItem> news = new List<NewsItem>();
+        public PhoneExtras extras = new PhoneExtras();   // chats, Pixy, orders, notices, music, photos (see Smartphone/PhoneExtras.cs)
     }
 
     public class PlayerMeta

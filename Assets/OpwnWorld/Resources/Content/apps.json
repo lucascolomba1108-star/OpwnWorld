@@ -91,9 +91,9 @@
    "id": "marketplace",
    "name": "Marketplace",
    "minAge": 16,
+   "requiresItem": "smartphone",
    "color": "#F2A93B",
-   "glyph": "K",
-   "soon": true
+   "glyph": "K"
   },
   {
    "id": "relacionamentos",
@@ -116,6 +116,46 @@
    "minAge": 8,
    "color": "#6C8AE4",
    "glyph": "T"
+  },
+  {
+   "id": "entregas",
+   "name": "Entregas",
+   "minAge": 14,
+   "requiresItem": "smartphone",
+   "color": "#E8613C",
+   "glyph": "D"
+  },
+  {
+   "id": "corridas",
+   "name": "Corridas",
+   "minAge": 14,
+   "requiresItem": "smartphone",
+   "color": "#2E3A59",
+   "glyph": "R"
+  },
+  {
+   "id": "avisos",
+   "name": "Avisos",
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "color": "#D9A400",
+   "glyph": "!"
+  },
+  {
+   "id": "musica",
+   "name": "Música",
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "color": "#8E44AD",
+   "glyph": "♪"
+  },
+  {
+   "id": "galeria",
+   "name": "Galeria",
+   "minAge": 8,
+   "requiresItem": "smartphone",
+   "color": "#16A085",
+   "glyph": "G"
   },
   {
    "id": "sombra",

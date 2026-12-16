@@ -20,11 +20,29 @@ namespace OpwnWorld.Sim
         readonly Simulation sim;
         readonly Dictionary<string, Func<UiPage>> builders = new Dictionary<string, Func<UiPage>>();
 
+        // The apps beyond the first ones live in their own files (see Docs/CELULAR.md).
+        public readonly PhoneChat chat;
+        public readonly PhonePixy pixy;
+        public readonly PhoneOrders orders;
+        public readonly PhoneNotices notices;
+        public readonly PhoneMedia media;
+
         public PhoneSystem(Simulation sim)
         {
             this.sim = sim;
+            chat = new PhoneChat(sim);
+            pixy = new PhonePixy(sim);
+            orders = new PhoneOrders(sim);
+            notices = new PhoneNotices(sim);
+            media = new PhoneMedia(sim);
+            builders["entregas"] = () => orders.FoodPage();
+            builders["marketplace"] = () => orders.ShopPage();
+            builders["corridas"] = () => orders.RidePage();
+            builders["avisos"] = () => notices.Page();
+            builders["musica"] = () => media.MusicPage();
+            builders["galeria"] = () => media.GalleryPage();
             builders["banco"] = Bank;
-            builders["mensagens"] = Messages;
+            builders["mensagens"] = () => chat.Page();
             builders["empregos"] = Jobs;
             builders["educacao"] = Education;
             builders["saude"] = Health;
@@ -57,9 +75,12 @@ namespace OpwnWorld.Sim
                 }
                 if (def.id == "mensagens")
                 {
-                    foreach (var m in Phone.messages) if (!m.read) v.badge++;
-                    v.badge = Math.Max(v.badge, sim.initiative.PendingCount);
+                    foreach (var m in Phone.messages) if (!m.read && m.fromId == "") v.badge++;
+                    v.badge += chat.Unread + sim.initiative.PendingCount;
                 }
+                else if (def.id == "social") v.badge = Math.Min(9, pixy.Unseen);
+                else if (def.id == "avisos") v.badge = notices.Unread;
+                else if (def.id == "entregas") v.badge = orders.ActiveCount;
                 list.Add(v);
             }
             return list;
@@ -77,6 +98,7 @@ namespace OpwnWorld.Sim
         {
             Phone.messages.Add(new PhoneMessage { day = sim.Today, fromId = from != null ? from.id : "", from = from != null ? from.firstName : "Sistema", text = text });
             if (Phone.messages.Count > 60) Phone.messages.RemoveAt(0);
+            chat.Receive(from, text);
         }
 
         public void AddNews(string title, string body)
@@ -91,6 +113,28 @@ namespace OpwnWorld.Sim
             var meta = sim.state.meta;
             if (meta.Stat("followers") > 0 && meta.Stat("postedThisWeek") <= 0) meta.stats["followers"] = (float)Math.Floor(meta.Stat("followers") * Math.Pow(0.97, GameCalendar.MonthsPerSeason));
             meta.stats["postedThisWeek"] = 0;
+            media.SeasonTick(day);
+        }
+
+        /// <summary>Start of a day (called by the time system): groups, the feed, the notice centre, orders and photos catch up with the world.</summary>
+        public void DayStart(long day)
+        {
+            chat.DayStart(day);
+            pixy.DayStart(day);
+            orders.DayStart(day);
+            notices.DayStart(day);
+            media.DayStart(day);
+        }
+
+        /// <summary>After every movement of the clock: deliveries that arrived and the music that played.</summary>
+        public void Tick()
+        {
+            var x = Phone.extras;
+            long from = x.lastTick;
+            x.lastTick = sim.Now;
+            if (sim.Player == null || !sim.Player.alive) return;
+            orders.Tick();
+            media.Tick(from, sim.Now);
         }
 
         // ------------------------------------------------------------------ apps
@@ -137,42 +181,6 @@ namespace OpwnWorld.Sim
             {
                 var t = acc.statement[i];
                 page.Row(t.memo, (t.amount >= 0 ? "+" : "−") + GameCalendar.Money(Math.Abs(t.amount)), GameCalendar.FormatDay(t.day));
-            }
-            return page;
-        }
-
-        UiPage Messages()
-        {
-            var p = sim.Player;
-            var page = new UiPage { title = "Mensagens" };
-            sim.initiative.AddTo(page);
-            page.Header("Recebidas");
-            if (Phone.messages.Count == 0) page.Text("Nenhuma mensagem.");
-            for (int i = Phone.messages.Count - 1; i >= 0 && i >= Phone.messages.Count - 12; i--)
-            {
-                var m = Phone.messages[i];
-                page.Row(m.from, GameCalendar.FormatDay(m.day), m.text);
-                m.read = true;
-            }
-            page.Header("Contatos");
-            var rels = new List<Relationship>(p.relationships);
-            rels.Sort((a, b) => b.affinity.CompareTo(a.affinity));
-            foreach (var r in rels)
-            {
-                var npc = sim.GetCharacter(r.otherId);
-                if (npc == null || !npc.alive || npc.AgeYears(sim.Today) < 8) continue;
-                var person = npc;
-                var rel = r;
-                string key = "msg:" + person.id;
-                bool cooled = sim.state.meta.cooldowns.TryGetValue(key, out long until) && until > sim.Today;
-                page.Button(person.FullName, RelationshipSystem.KindLabel(rel.kind) + " · afinidade " + rel.affinity.ToString("0") + (cooled ? " · já conversaram hoje" : " · mandar mensagem (5 min)"), () =>
-                {
-                    sim.state.meta.cooldowns[key] = sim.Today + 1;
-                    sim.time.Advance(5);
-                    sim.relationships.Adjust("npc", person.id, 1.2f);
-                    sim.Notify(person.firstName + " respondeu sua mensagem.");
-                    return null;
-                }, !cooled);
             }
             return page;
         }
@@ -425,42 +433,33 @@ namespace OpwnWorld.Sim
             page.Header("Hoje");
             for (int i = 0; i < 4; i++) page.Row(GameCalendar.PeriodName((DayPeriod)i), sim.routine.Describe(sim.Today, (DayPeriod)i));
             page.Header("Próximos compromissos");
-            sim.initiative.AddToAgenda(page);
-            long since = (sim.Today - p.birthDay) % GameCalendar.DaysPerYear;
-            page.Row("Seu aniversário", "em " + GameCalendar.FormatDays(GameCalendar.DaysPerYear - since));
-            if (p.job != null && sim.career.HasShiftJob(p))
-                page.Row("Próximo pagamento", "em " + GameCalendar.FormatDays(GameCalendar.DaysPerSeason - GameCalendar.DayOfSeason(sim.Today) + 1), GameCalendar.Money(sim.career.WeeklyGross(p)) + " brutos");
-            if (p.education.InBasicSchool)
-            {
-                long day = sim.Today;
-                for (int k = 0; k < GameCalendar.DaysPerSeason; k++, day++)
-                    if (EducationSystem.IsExamDay(day)) { page.Row("Próxima prova", k == 0 ? "hoje" : "em " + GameCalendar.FormatDays(k), GameCalendar.FormatDay(day)); break; }
-            }
+            notices.AddTo(page, Agenda);
             page.Text("Use o botão Agenda na tela principal para montar sua rotina semanal.");
             return page;
         }
 
         UiPage Social()
         {
-            var p = sim.Player;
-            var page = new UiPage { title = "Pixy", subtitle = "@" + p.firstName.ToLowerInvariant() };
-            float followers = sim.state.meta.Stat("followers");
-            page.Row("Seguidores", followers.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.'));
-            page.Row("Receita semanal estimada", followers >= 1000 ? GameCalendar.Money(Math.Round(followers * CareerSystem.AdIncomePerFollower * sim.state.economy.priceIndex)) : "A partir de 1.000 seguidores");
-            var act = sim.activities.Get("create_content");
-            if (act != null)
+            return pixy.Page(() =>
             {
-                bool can = sim.activities.CanPerform(act, out string reason);
-                page.Button("Publicar conteúdo", can ? "1 h · criatividade e carisma atraem seguidores" : reason, () =>
+                var extra = new UiPage();
+                var act = sim.activities.Get("create_content");
+                if (act != null)
                 {
-                    float before = sim.state.meta.Stat("followers");
-                    sim.activities.PerformManual(act);
-                    sim.Notify("+" + (sim.state.meta.Stat("followers") - before).ToString("0") + " seguidores");
-                    return null;
-                }, can);
-            }
-            page.Text("Perfis parados perdem seguidores. Dá para agendar \"Criar conteúdo\" na rotina.");
-            return page;
+                    bool can = sim.activities.CanPerform(act, out string reason);
+                    extra.Button("Gravar vídeo", can ? "1 h · criatividade e carisma atraem seguidores" : reason, () =>
+                    {
+                        float before = sim.state.meta.Stat("followers");
+                        sim.activities.PerformManual(act);
+                        float gained = sim.state.meta.Stat("followers") - before;
+                        pixy.RegisterVideo(gained);
+                        sim.Notify("+" + gained.ToString("0") + " seguidores");
+                        return null;
+                    }, can);
+                }
+                extra.Text("Perfis parados perdem seguidores. Dá para agendar \"Criar conteúdo\" na rotina.");
+                return extra;
+            });
         }
 
         UiPage Housing()

@@ -34,6 +34,7 @@ namespace OpwnWorld.Sim
             }
             finally { depth--; }
             sim.initiative.Tick();
+            sim.phone.Tick();
             // A prison sentence handed down while the clock was moving starts once it has stopped.
             if (depth == 0) sim.crime.AfterAdvance();
         }
@@ -55,6 +56,7 @@ namespace OpwnWorld.Sim
             sim.family.DayStart(newDay);
             sim.initiative.DayStart(newDay);
             sim.bonds.DayStart(newDay);
+            sim.phone.DayStart(newDay);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);

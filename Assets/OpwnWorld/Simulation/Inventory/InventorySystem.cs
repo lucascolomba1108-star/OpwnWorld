@@ -43,6 +43,16 @@ namespace OpwnWorld.Sim
             double price = sim.economy.Price(item.price);
             if (!sim.economy.PlayerPay(price, placeId, item.name)) return ActionResult.Fail("Dinheiro insuficiente.");
             sim.time.Advance(Math.Max(5, item.minutes));
+            Receive(item);
+            var r = ActionResult.Ok("Comprou " + item.name + ".");
+            r.deltas = snap.Diff(sim);
+            return r;
+        }
+
+        /// <summary>The thing is in the player's hands (bought here or delivered): it goes where it belongs and does what it does.</summary>
+        public void Receive(ItemDef item)
+        {
+            var p = sim.Player;
             var h = sim.HouseholdOf(p);
             if (item.meals > 0 && h != null)
             {
@@ -69,9 +79,6 @@ namespace OpwnWorld.Sim
                     else if (kv.Key != "comfort") p.AddSkill(kv.Key, kv.Value);
                 }
             }
-            var r = ActionResult.Ok("Comprou " + item.name + ".");
-            r.deltas = snap.Diff(sim);
-            return r;
         }
     }
 }

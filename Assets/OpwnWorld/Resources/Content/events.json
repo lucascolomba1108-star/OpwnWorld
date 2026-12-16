@@ -94,7 +94,7 @@
      ]
     }
    ],
-   "weightKey": "attr.charisma",
+   "weightKey": "youth.popularity",
    "weightInvert": true,
    "npcRole": "classmate"
   },

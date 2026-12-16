@@ -319,6 +319,8 @@ namespace OpwnWorld.Sim
             // Someone deeply hurt does not want company: first make peace.
             if (sim.bonds.HoldsDeep(npc))
                 into.Add(InteractionOption.Disabled(pa < 13 && na < 13 ? "Brincar juntos" : "Passar um tempo juntos", npc.firstName + " não quer ficar perto de você"));
+            else if (sim.youth.Grounded && sim.state.meta.locationPlaceId != "" && sim.housing.PlayerHome != sim.state.meta.locationPlaceId && ((pa < 13 && na < 13) || (pa >= 13 && na >= 13)))
+                into.Add(InteractionOption.Disabled(pa < 13 && na < 13 ? "Brincar juntos" : "Passar um tempo juntos", "Você está de castigo: nada de sair"));
             else if (pa < 13 && na < 13)
                 into.Add(Social("play", "Brincar juntos", "1 h", "Brincando", 60, () =>
                 {
@@ -404,6 +406,7 @@ namespace OpwnWorld.Sim
                 });
                 opt.enabled = !cooled;
                 into.Add(opt);
+                sim.youth.CollectParentActions(npc, r, into);
             }
 
             if (CanRomance(npc, r))

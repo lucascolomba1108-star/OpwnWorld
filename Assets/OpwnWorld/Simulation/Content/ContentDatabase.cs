@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "marks", "tastes", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -59,6 +59,10 @@ namespace OpwnWorld.Sim
 
         /// <summary>What factories can make (products.json).</summary>
         public ProductFile products = new ProductFile();
+
+        /// <summary>School clubs and their finales (clubs.json).</summary>
+        public readonly Dictionary<string, ClubDef> clubs = new Dictionary<string, ClubDef>();
+        public readonly List<ClubDef> clubList = new List<ClubDef>();
 
         /// <summary>Life outside the law (crime.json).</summary>
         public CrimeFile crime = new CrimeFile();
@@ -125,6 +129,11 @@ namespace OpwnWorld.Sim
             foreach (var t in Json.Deserialize<TasteFile>(loader("tastes")).tastes) { db.tastes[t.id] = t; db.tasteList.Add(t); }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
+            foreach (var c in Json.Deserialize<ClubFile>(loader("clubs")).clubs)
+            {
+                if (db.clubs.ContainsKey(c.id)) throw new FormatException("clubs.json: club '" + c.id + "' is defined twice");
+                db.clubs[c.id] = c; db.clubList.Add(c);
+            }
             db.Validate();
             return db;
         }
@@ -146,6 +155,34 @@ namespace OpwnWorld.Sim
                 }
             }
             foreach (var a in activityList) CheckEffects("activity '" + a.id + "'", a.effects);
+        }
+
+        static readonly string[] FinaleKinds = { "match", "recital", "olympiad", "none" };
+
+        void ValidateClubs()
+        {
+            foreach (var c in clubList)
+            {
+                string who = "clubs.json: club '" + c.id + "'";
+                if (string.IsNullOrEmpty(c.name)) throw new FormatException(who + " has no name");
+                if (c.minAge < 6 || c.maxAge > 17 || c.minAge > c.maxAge) throw new FormatException(who + " has an invalid age range (clubs are for ages 6 to 17)");
+                if (c.sessions < 1 || c.sessions > 5) throw new FormatException(who + " must have 1 to 5 sessions a week");
+                if (c.energy < 0 || c.energy > 20) throw new FormatException(who + " has an invalid energy cost");
+                if (c.trains.Count == 0) throw new FormatException(who + " trains nothing");
+                foreach (var kv in c.trains)
+                    if (kv.Value <= 0 || (Array.IndexOf(Attributes.Keys, kv.Key) < 0 && !skillNames.ContainsKey(kv.Key)))
+                        throw new FormatException(who + " trains '" + kv.Key + "', which is not an attribute or skill (or has no gain)");
+                if (c.crowd != "" && Array.IndexOf(YouthSystem.Crowds, c.crowd) < 0) throw new FormatException(who + " leans to unknown crowd '" + c.crowd + "'");
+                if (Array.IndexOf(FinaleKinds, c.finale) < 0) throw new FormatException(who + " has unknown finale '" + c.finale + "'");
+                if (c.finale != "none")
+                {
+                    if (c.finaleName == "") throw new FormatException(who + " has a finale without a name");
+                    if (Array.IndexOf(Attributes.Keys, c.finaleKey) < 0 && !skillNames.ContainsKey(c.finaleKey))
+                        throw new FormatException(who + " has a finale decided by unknown quality '" + c.finaleKey + "'");
+                }
+                foreach (var mark in new[] { c.joinMark, c.winMark })
+                    if (mark != "" && !marks.ContainsKey(mark)) throw new FormatException(who + " names unknown life mark '" + mark + "'");
+            }
         }
 
         void CheckConditions(string who, List<ConditionDef> list)
@@ -266,6 +303,7 @@ namespace OpwnWorld.Sim
                 }
             }
             ValidateEvents();
+            ValidateClubs();
             float lastFrom = -1;
             foreach (var b in economy.taxBrackets)
             {

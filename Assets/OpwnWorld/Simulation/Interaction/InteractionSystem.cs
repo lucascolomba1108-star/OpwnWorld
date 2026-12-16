@@ -138,12 +138,24 @@ namespace OpwnWorld.Sim
                 bool ok = sim.activities.CanPerform(act, out string reason, t.placeId);
                 string detail = GameCalendar.FormatDuration(sim.activities.ManualMinutes(act));
                 if (act.cost > 0) detail += " · " + GameCalendar.Money(sim.economy.Price(act.cost));
-                found.Add(new KeyValuePair<ActivityDef, InteractionOption>(act, new InteractionOption
+                // Grounded: the outing is refused, but the player may choose to sneak out (a risk drawn from the parents' diligence).
+                bool sneak = !ok && sim.youth.CanSneak(act, t.placeId);
+                var option = new InteractionOption
                 {
-                    id = "act:" + act.id, label = act.name, detail = ok ? detail : reason, enabled = ok,
+                    id = "act:" + act.id, label = act.name, detail = ok ? detail : sneak ? reason + " · dá para escapar, com risco" : reason, enabled = ok || sneak,
                     progressVerb = act.verb != "" ? act.verb : act.name,
-                    execute = () => sim.activities.PerformManual(act, t.placeId)
-                }));
+                    execute = ok ? (Func<ActionResult>)(() => sim.activities.PerformManual(act, t.placeId)) : null
+                };
+                if (sneak)
+                    option.children = () => new List<InteractionOption>
+                    {
+                        new InteractionOption
+                        {
+                            id = "sneak:" + act.id, label = "Sair escondido", progressVerb = "Saindo de fininho",
+                            detail = detail + " · se os pais perceberem, o castigo aumenta", execute = () => sim.youth.SneakOut(act, t.placeId)
+                        }
+                    };
+                found.Add(new KeyValuePair<ActivityDef, InteractionOption>(act, option));
             }
             AddGrouped(t, found, into);
         }

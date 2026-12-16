@@ -45,10 +45,12 @@ namespace OpwnWorld.Sim
         void DayEnded(long endedDay)
         {
             long newDay = endedDay + 1;
+            sim.youth.DayEnd(endedDay);     // before school closes the day: it reads who attended
             sim.education.DayEnd(endedDay);
             sim.career.DayEnd(endedDay);
             if (GameCalendar.IsSeasonStart(newDay)) SeasonStarted(newDay);
-            if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); sim.bonds.WeekTick(newDay); }
+            if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); sim.bonds.WeekTick(newDay); sim.youth.WeekTick(newDay); }
+            sim.youth.DayStart(newDay);
             sim.npcs.DayStart(newDay);
             sim.family.DayStart(newDay);
             sim.initiative.DayStart(newDay);
@@ -96,6 +98,7 @@ namespace OpwnWorld.Sim
             sim.Log(LogKind.Life, msg, true);
             p.needs.Add("happiness", 8);
             sim.routine.OnBirthday(age);
+            sim.youth.OnBirthday(age);
         }
     }
 }

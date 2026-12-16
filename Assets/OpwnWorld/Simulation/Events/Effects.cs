@@ -13,7 +13,8 @@ namespace OpwnWorld.Sim
             "moneyAbove", "moneyBelow", "statAbove", "statBelow", "profession", "area", "shift", "managerial", "dependent", "familyArrears",
             "hasFriend", "hasPartner", "crime", "recession",
             "flag", "flagDays", "skillAbove", "skillBelow", "educationMin", "married", "hasChild", "hasVehicle", "ownsBusiness", "retired",
-            "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea"
+            "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea",
+            "grounded", "popularityAbove", "popularityBelow", "crowd"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -76,6 +77,7 @@ namespace OpwnWorld.Sim
                 case "traitAbove": return Trait(p, c.key) > c.value;
                 case "traitBelow": return Trait(p, c.key) < c.value;
                 case "interviewArea": return (sim.career.InterviewArea == c.key) == (c.value != 0);
+                case "grounded": case "popularityAbove": case "popularityBelow": case "crowd": return sim.youth.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;
@@ -117,7 +119,8 @@ namespace OpwnWorld.Sim
         public static readonly string[] Known =
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
-            "job", "fire", "raise", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney"
+            "job", "fire", "raise", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
+            "ground", "popularity"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -181,6 +184,7 @@ namespace OpwnWorld.Sim
                     case "later": sim.events.Schedule(e.key, npcId, (int)Math.Max(1, e.value)); break;
                     case "personality": Conditions.AddTrait(p, e.key, v / 100f); break;
                     case "interview": sim.career.InterviewEffect(e.key, v); break;
+                    case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
                 }
             }
         }

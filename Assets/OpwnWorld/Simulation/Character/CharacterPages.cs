@@ -29,6 +29,8 @@ namespace OpwnWorld.Sim
                 foreach (var kv in p.skills) if (kv.Value >= 0.5f) page.Stat(sim.content.SkillName(kv.Key), kv.Value / 100f, kv.Value.ToString("0"));
             }
 
+            sim.youth.AddTo(page);
+
             page.Header("Vida");
             page.Button("Relacionamentos", p.relationships.Count == 1 ? "1 pessoa" : p.relationships.Count + " pessoas", () => Relationships(sim));
             page.Button("Bens", Possessions(sim).items.Count > 0 ? "Itens e melhorias da casa" : "", () => Possessions(sim));
@@ -52,6 +54,7 @@ namespace OpwnWorld.Sim
                 float v = Conditions.Trait(p, Effects.Traits[i]);
                 page.Stat(TraitLabels[i], v / 100f, v.ToString("0"));
             }
+            sim.youth.AddUpbringing(page);
             page.Header("Marcas");
             int shown = 0;
             foreach (var m in sim.events.Marks())

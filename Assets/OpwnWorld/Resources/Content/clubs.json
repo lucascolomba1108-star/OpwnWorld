@@ -1,0 +1,58 @@
+{
+ "clubs": [
+  {
+   "id": "futebol", "name": "Time de futebol da escola", "desc": "Treinos depois da aula e o campeonato entre as escolas no fim do ano.",
+   "minAge": 9, "maxAge": 17, "trains": {"fitness": 0.45, "discipline": 0.10}, "sessions": 3, "energy": 4, "stress": -1.5,
+   "crowd": "atletas", "finale": "match", "finaleName": "Campeonato escolar de futebol", "finaleKey": "fitness",
+   "joinMark": "y_atleta", "winMark": "y_campeao"
+  },
+  {
+   "id": "basquete", "name": "Time de basquete da escola", "desc": "Quadra, bola e jogo coletivo. A final é entre as escolas do bairro.",
+   "minAge": 10, "maxAge": 17, "trains": {"fitness": 0.40, "communication": 0.10}, "sessions": 3, "energy": 4, "stress": -1.5,
+   "crowd": "atletas", "finale": "match", "finaleName": "Torneio escolar de basquete", "finaleKey": "fitness",
+   "joinMark": "y_atleta", "winMark": "y_campeao"
+  },
+  {
+   "id": "natacao", "name": "Equipe de natação", "desc": "Piscina cedo, braçadas contadas e uma competição no fim do ano.",
+   "minAge": 8, "maxAge": 17, "trains": {"fitness": 0.50, "discipline": 0.15}, "sessions": 2, "energy": 5, "stress": -2,
+   "crowd": "atletas", "finale": "match", "finaleName": "Competição de natação", "finaleKey": "fitness",
+   "joinMark": "y_atleta", "winMark": "y_campeao"
+  },
+  {
+   "id": "banda", "name": "Banda da escola", "desc": "Ensaios depois da aula e um recital para as famílias.",
+   "minAge": 8, "maxAge": 17, "trains": {"musica": 0.50, "creativity": 0.15}, "sessions": 2, "energy": 3, "stress": -1,
+   "crowd": "artistas", "finale": "recital", "finaleName": "Recital da banda", "finaleKey": "musica",
+   "joinMark": "", "winMark": "y_musico"
+  },
+  {
+   "id": "teatro", "name": "Grupo de teatro", "desc": "Texto decorado, cenário pintado e uma peça para a escola inteira.",
+   "minAge": 8, "maxAge": 17, "trains": {"creativity": 0.35, "communication": 0.25, "charisma": 0.15}, "sessions": 2, "energy": 3, "stress": 0,
+   "crowd": "artistas", "finale": "recital", "finaleName": "Peça de fim de ano", "finaleKey": "creativity",
+   "joinMark": "", "winMark": "y_campeao"
+  },
+  {
+   "id": "xadrez", "name": "Clube de xadrez", "desc": "Partidas lentas e um torneio de olimpíada no fim do ano.",
+   "minAge": 8, "maxAge": 17, "trains": {"intelligence": 0.35, "discipline": 0.15}, "sessions": 2, "energy": 2, "stress": 1,
+   "crowd": "estudiosos", "finale": "olympiad", "finaleName": "Olimpíada de xadrez", "finaleKey": "intelligence",
+   "joinMark": "", "winMark": "y_estudioso"
+  },
+  {
+   "id": "ciencias", "name": "Clube de ciências", "desc": "Experimentos, feira de projetos e a olimpíada de ciências.",
+   "minAge": 10, "maxAge": 17, "trains": {"intelligence": 0.30, "creativity": 0.20, "programacao": 0.10}, "sessions": 2, "energy": 2, "stress": 1,
+   "crowd": "estudiosos", "finale": "olympiad", "finaleName": "Olimpíada de ciências", "finaleKey": "intelligence",
+   "joinMark": "", "winMark": "y_bolsista"
+  },
+  {
+   "id": "debate", "name": "Clube de debate", "desc": "Argumentos, réplicas e um torneio de debates entre as escolas.",
+   "minAge": 12, "maxAge": 17, "trains": {"communication": 0.35, "intelligence": 0.15, "charisma": 0.10}, "sessions": 2, "energy": 2, "stress": 1.5,
+   "crowd": "populares", "finale": "olympiad", "finaleName": "Torneio de debates", "finaleKey": "communication",
+   "joinMark": "", "winMark": "y_estudioso"
+  },
+  {
+   "id": "voluntariado", "name": "Grupo de voluntariado", "desc": "Ajudar o bairro depois da aula: sem competição, só gente que faz a diferença.",
+   "minAge": 10, "maxAge": 17, "trains": {"reputation": 0.25, "communication": 0.10}, "sessions": 1, "energy": 3, "stress": -1,
+   "crowd": "", "finale": "none", "finaleName": "", "finaleKey": "", "service": true,
+   "joinMark": "y_voluntario", "winMark": ""
+  }
+ ]
+}

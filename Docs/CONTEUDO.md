@@ -11,6 +11,7 @@ na hora, com o nome do item errado.
 |---|---|
 | `activities.json`, `activities_city.json`, `activities_life.json` | Atividades. As três partes têm o mesmo formato (`{"activities": [...]}`) |
 | `events.json`, `events_youth.json`, `events_adult.json`, `events_family.json`, `events_work.json` | Eventos. Mesmo formato (`{"events": [...], "marks": [...]}`); `marks` é opcional |
+| `clubs.json` | Clubes da escola (ver "Clube" abaixo) |
 | `marks.json` | Marcas da vida usadas por mais de uma parte |
 | `tastes.json` | Gostos que as pessoas podem ter (e os lugares que cada gosto abrange) |
 | `items.json` | Itens à venda; os que têm `gift` são presentes e falam a um ou mais gostos |
@@ -45,12 +46,14 @@ o do jogador como `{player}`.
 
 - `context`: `life` (sorteio diário), `work` (turno de trabalho feito à mão), `manager` (decisão de quem gerencia),
   `arrest`, `followup` (só acontece quando um efeito `later` o agenda), `interview` (pergunta de entrevista de
-  emprego; ver abaixo).
+  emprego; ver abaixo), `youth` (decisão da juventude levantada pelo código, nunca sorteada; ver `YouthSystem`:
+  convite durante o castigo e a final do clube).
 - `cooldownDays`: o ano tem 28 dias. 28 = no máximo uma vez por ano.
 - `once`: acontece no máximo uma vez na vida.
 - `weightKey`: `need.x`, `attr.x`, `skill.x`, `trait.x` (jeito de ser do jogador) ou `npc.x` (jeito de ser da pessoa
   do evento: `npc.kindness`, `npc.diligence`...). Peso multiplicado por valor/50 (0 no mínimo da escala, 2 no
-  máximo); `weightInvert` inverte.
+  máximo); `weightInvert` inverte. Também vale `youth.popularity` (a popularidade de 0 a 100 do jogador entre 6 e 17
+  anos; fora dessa idade pesa 1): é o que faz um colega popular sofrer menos com `bullying`.
 - `npcRole`: `classmate`, `friend`, `parent`, `coworker`, `boss`, `neighbor`, `partner`, `rival`, `inviter`,
   `birthday`, `needy`, `sad_friend`. Sem alguém nesse papel o evento não acontece.
 - `outcomes`: quando existem, um é sorteado (entre os que cumprem as próprias condições) e seus efeitos somam-se aos
@@ -66,7 +69,9 @@ o do jogador como `{player}`.
 `married`, `hasChild`, `hasRival`, `hasVehicle` (key `any` ou `motor`), `ownsBusiness`, `retired`, `educationMin`
 (key `Fundamental`, `Medio` ou `Superior`), `weekend`, `season` (1–4), `city` (key: `cidade`, `praia`, `neve`,
 `campo`), `recession`, `crime` (key), `flag` (key: marca; value 1 tem, 0 não tem), `flagDays` (tem a marca há pelo
-menos `value` dias), `interviewArea` (key: família profissional da vaga da entrevista em curso).
+menos `value` dias), `interviewArea` (key: família profissional da vaga da entrevista em curso), `grounded` (de castigo;
+value 1 exige, 0 exige o contrário), `popularityAbove`/`popularityBelow` (0–100), `crowd` (key: turma do jogador:
+`atletas`, `estudiosos`, `artistas`, `populares`, `rebeldes`; value 1 pertence, 0 não pertence).
 
 Não existe "ou" entre condições: um evento que duas marcas diferentes destravam se escreve como dois eventos, ou com
 a ramificação nas escolhas (cada escolha tem as próprias condições).
@@ -91,6 +96,8 @@ Nas condições de sim/não, `value` 1 exige e 0 exige o contrário.
 | `npcMood`, `npcMemory` (text), `npcMoney` | — | o que a pessoa do evento sente, lembra e paga ou recebe |
 | `raise` | — | por cento sobre o salário atual (o total negociado tem teto: `CareerSystem.RaiseCap`) |
 | `interview` | `""` ou `raise` | pontos na entrevista em curso (soma limitada a ±24), ou por cento a mais na proposta (até 15) |
+| `ground` | — | dias de castigo a somar (máximo 21 de uma vez); negativo encurta; sem efeito se o jogador não é dependente |
+| `popularity` | — | pontos de popularidade (0–100) de quem tem de 6 a 17 anos |
 | `stat`, `food`, `item`, `job`, `fire`, `log`, `crime`, `quality`, `bizcash` | ver `Effects.cs` | |
 
 ### Pergunta de entrevista
@@ -102,6 +109,29 @@ ter um efeito `interview`, direto ou nos `outcomes`, e nenhuma resposta pode ter
 Usar `npc.kindness` e `npc.diligence` nos pesos faz a mesma resposta cair de um jeito com um gerente gentil e de
 outro com um exigente. Os testes de `InterviewTests` cobram essas regras e que cada família profissional com patrão
 tenha a sua pergunta.
+
+## Clube
+
+`clubs.json`, formato `{"clubs": [...]}`. O jogador (6 a 17 anos) entra e sai no menu do lugar da escola; no máximo 2
+ao mesmo tempo.
+
+```json
+{"id": "futebol", "name": "Time de futebol", "desc": "Treino depois da aula.", "minAge": 8, "maxAge": 17,
+ "trains": {"fitness": 0.5, "charisma": 0.2}, "sessions": 2, "energy": 8, "stress": -1, "crowd": "atletas",
+ "finale": "match", "finaleName": "Campeonato escolar", "finaleKey": "fitness",
+ "joinMark": "y_atleta", "winMark": "y_campeao", "service": false}
+```
+
+- `trains`: atributo ou habilidade e pontos por sessão. As sessões da semana (`sessions`, de 1 a 5) valem na
+  proporção dos dias de aula frequentados; de castigo, com pais exigentes, não acontecem.
+- `crowd`: turma que o clube alimenta (vazio ou uma das cinco).
+- `finale`: `match`, `recital`, `olympiad` ou `none`, no fim do ano. `finaleKey` é o atributo ou habilidade que
+  pesa no resultado. Vencer ou ir ao pódio dá popularidade, reação da família e a marca `winMark`; nos clubes
+  acadêmicos (`olympiad`) fica um bônus duradouro na nota do exame de admissão. Dias antes, um evento `youth` deixa
+  o jogador escolher como se preparar.
+- `joinMark`/`winMark`: ids de marca da vida existentes. `service` marca o clube de voluntariado.
+
+O `ContentDatabase` valida idades, sessões, chaves de `trains`, turma, tipo de final e marcas.
 
 ## Marca da vida
 

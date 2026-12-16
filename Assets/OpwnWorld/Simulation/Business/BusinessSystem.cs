@@ -59,6 +59,7 @@ namespace OpwnWorld.Sim
         /// <summary>Customers from the rest of the city (the world account) and public funding.</summary>
         public void CollectRevenue(long day)
         {
+            var rivalGains = RivalGains();
             foreach (var b in sim.state.businesses)
             {
                 var type = sim.content.TypeOf(b.placeId);
@@ -72,7 +73,8 @@ namespace OpwnWorld.Sim
                 }
                 // Outside customers spend out of their income, so sales follow nominal wages rather than prices alone.
                 double rev = type.externalRevenue * Eco.wageIndex * (1.0 + Eco.growth * 2.0) * b.quality * sim.Rng.Range(0.94f, 1.06f);
-                if (Managed(b)) rev *= DemandFactor(b);   // the owner's team, publicity and renovations
+                if (Managed(b)) rev *= DemandFactor(b) * CompetitionFactor(b);   // the owner's team, publicity and renovations, and whoever is fighting for the same customers
+                else if (rivalGains != null && rivalGains.TryGetValue(b.id, out float gain)) rev *= 1.0 + gain;
                 rev = Math.Round(rev + SeniorityRevenue(b, type));
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;

@@ -347,6 +347,7 @@ namespace OpwnWorld.Sim
             page.Row("Valor estimado", GameCalendar.MoneyShort(Valuation(b)));
             page.Stat("Qualidade", (b.quality - 0.6f) / 0.9f);
             page.Stat("Movimento", DemandFactor(b) / 1.8f, Math.Round(DemandFactor(b) * 100) + "%");
+            CompetitionRows(page, b);
 
             page.Header("Equipe");
             var staff = Staff(b);

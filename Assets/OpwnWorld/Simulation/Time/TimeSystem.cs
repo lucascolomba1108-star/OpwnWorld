@@ -80,6 +80,7 @@ namespace OpwnWorld.Sim
             sim.bank.SeasonTick(newDay);   // homes and installments come before the week's own spending
             sim.economy.PlayerBudget(newDay);
             sim.business.Settle(newDay);
+            sim.business.CompetitionSeason(newDay);   // price wars between businesses of the same kind
             sim.economy.SavingsInterest(newDay);
             sim.education.SeasonTick(newDay);
             sim.npcs.SeasonTick(newDay);

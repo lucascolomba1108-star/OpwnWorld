@@ -1,4 +1,4 @@
-# OpwnWorld • Teste móvel 0.4
+# OpwnWorld • Teste móvel 0.5
 
 Versão experimental offline independente do Unity. O empacotamento usa compact.json para os dois bairros originais e os nomes dos locais da versão 0.3. Lê de professions.json apenas os campos usados pelo protótipo. A simulação JavaScript usa regras próprias e o Three.js desenha modelos próprios. As seis regiões adicionais são versões compactas exclusivas deste teste. As partidas não são compatíveis com a simulação C#.
 
@@ -33,11 +33,13 @@ Para gerar só o HTML, instale three@0.160.0 e rode `python3 build.py node_modul
 ## Controles e testes
 
 - Toque no chão para caminhar ou arraste um dedo para guiar o personagem. Faça pinça ou use a roda do mouse para mudar o zoom.
+- Com teclado, use WASD ou setas, espaço para parar ou interagir e Esc para cancelar o trajeto. Na tela, o botão de enquadramento alterna o zoom e o X cancela a caminhada até um endereço.
 - Toque na fachada ou escolha um endereço no mapa. Durante a caminhada, use Chegar agora para pular o trajeto. Dentro de casa ou da escola toque no móvel ou use o mapa para chegar até ele. Para voltar à rua, escolha Sair.
 - Testes adicionais com o servidor acima e Node no diretório tools/Mobile
 
 ```sh
 node controls.cjs http://127.0.0.1:8777
+node hud.cjs http://127.0.0.1:8777
 node freedom.cjs http://127.0.0.1:8777
 node interior.cjs http://127.0.0.1:8777
 node smoke.cjs http://127.0.0.1:8777

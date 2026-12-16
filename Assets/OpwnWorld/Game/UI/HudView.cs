@@ -12,11 +12,17 @@ namespace OpwnWorld.Game
     /// </summary>
     public class HudView : MonoBehaviour
     {
-        const float Margin = 24f, TopHeight = 96f, NeedsHeight = 86f, BottomHeight = 148f;
+        const float Margin = 24f, TopHeight = 114f, NeedsHeight = 86f, BottomHeight = 148f;
 
         static readonly string[] GaugeKeys = { "health", "energy", "satiety", "happiness" };
         static readonly IconId[] GaugeIcons = { IconId.Heart, IconId.Bolt, IconId.Food, IconId.Smile };
 
+        static readonly Color Navy = Theme.Hex("#102D38"), Mint = Theme.Hex("#8CF1CD"), Gold = Theme.Hex("#FFD477");
+        RectTransform pad, thumb;
+        Image context;
+        Text contextTitle;
+        string lastPlace, lastName;
+        bool lastMoving;
         GameController game;
         Text ageLabel, dateLabel, moneyLabel;
         readonly UiBar[] gauges = new UiBar[4];
@@ -46,25 +52,25 @@ namespace OpwnWorld.Game
             rect.offsetMax = new Vector2(to == 1f ? -Theme.PadSmall : -6f, 0f);
             label.resizeTextForBestFit = true;
             label.resizeTextMinSize = Theme.FontTiny - 2;
-            label.resizeTextMaxSize = Theme.FontSmall + 2;
+            label.resizeTextMaxSize = Theme.FontBody;
             label.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         void Build(RectTransform root, GameUI ui)
         {
             // ---- top bar: age | date and time | money
-            var top = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.94f), Theme.RadiusLarge, "TopBar");
+            var top = Ui.Panel(root, Theme.WithAlpha(Navy, .96f), Theme.RadiusLarge, "TopBar");
             Ui.AnchorTop(top.rectTransform, TopHeight, Margin, Margin, 12f);
-            ageLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Column(ageLabel, 0f, .21f);
-            dateLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleCenter);
-            Column(dateLabel, .21f, .74f);
-            moneyLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.Ink, TextAnchor.MiddleRight, true);
+            ageLabel = Ui.Label(top.transform, "", Theme.FontSmall, Mint, TextAnchor.MiddleLeft, true);
+            Column(ageLabel, 0f, .26f);
+            dateLabel = Ui.Label(top.transform, "", Theme.FontSmall, Theme.White, TextAnchor.MiddleCenter);
+            Column(dateLabel, .26f, .74f);
+            moneyLabel = Ui.Label(top.transform, "", Theme.FontSmall, Gold, TextAnchor.MiddleRight, true);
             Column(moneyLabel, .74f, 1f);
 
             // ---- need gauges (tap to expand)
-            var needs = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.9f), Theme.Radius, "Needs");
-            Ui.AnchorTop(needs.rectTransform, NeedsHeight, Margin + 120f, Margin + 120f, 12f + TopHeight + 8f);
+            var needs = Ui.Panel(root, Theme.WithAlpha(Navy, .92f), Theme.Radius, "Needs");
+            Ui.AnchorTop(needs.rectTransform, NeedsHeight, Margin + 56f, Margin + 56f, 12f + TopHeight + 8f);
             var needsButton = needs.gameObject.AddComponent<Button>();
             needsButton.targetGraphic = needs;
             needsButton.transition = Selectable.Transition.None;
@@ -76,8 +82,24 @@ namespace OpwnWorld.Game
             {
                 gaugeIcons[i] = Ui.Icon(strip, GaugeIcons[i], 36f, Theme.InkSoft);
                 gauges[i] = Ui.Bar(strip, 1f, Theme.Good, 10f);
+                gauges[i].track.color = Theme.Hex("#38505B");
                 Ui.Size(gauges[i], -1f, 14f, 1f);
             }
+
+            var view = Ui.Panel(root, Navy, Theme.RadiusLarge, "Camera");
+            Ui.Place(view.rectTransform, Vector2.zero, new Vector2(Margin, BottomHeight + 38f), new Vector2(188, 116));
+            AddButton(view, () => game.Rig.CycleView());
+            Ui.Stretch(Ui.Label(view.transform, "Zoom", Theme.FontBody, Mint, TextAnchor.MiddleCenter, true).rectTransform);
+            context = Ui.Panel(root, Gold, Theme.RadiusLarge, "Local");
+            Ui.AnchorBottom(context.rectTransform, 116, Margin + 210, Margin, BottomHeight + 38f);
+            AddButton(context, game.Interaction.ActHere);
+            contextTitle = Ui.Label(context.transform, "", Theme.FontBody, Navy, TextAnchor.MiddleCenter, true);
+            Column(contextTitle, 0, 1);
+            context.gameObject.SetActive(false);
+
+            pad = Circle(root, 246, Theme.WithAlpha(Navy, .5f));
+            thumb = Circle(pad, 96, Mint);
+            pad.gameObject.SetActive(false);
 
             // ---- expanded details
             var panel = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.97f), Theme.Radius, "NeedDetails");
@@ -107,15 +129,15 @@ namespace OpwnWorld.Game
             details.gameObject.SetActive(false);
 
             // ---- bottom shortcuts
-            var bottom = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.96f), Theme.RadiusLarge, "Shortcuts");
+            var bottom = Ui.Panel(root, Theme.WithAlpha(Navy, .97f), Theme.RadiusLarge, "Shortcuts");
             Ui.AnchorBottom(bottom.rectTransform, BottomHeight, Margin, Margin, 12f);
             var bar = Ui.HStack(bottom.transform, 0f, 12, 0);
             Ui.Stretch(bar);
             Shortcut(bar, IconId.Person, "Perfil", ui.OpenCharacter);
             var phone = Shortcut(bar, IconId.Phone, "Celular", ui.OpenPhone);
-            Shortcut(bar, IconId.Map, "Mapa", ui.OpenMap);
+            Shortcut(bar, IconId.Map, "Mapa", ui.OpenMap, true);
             Shortcut(bar, IconId.Agenda, "Agenda", ui.OpenAgenda);
-            Shortcut(bar, IconId.Forward, "Avançar", ui.OpenSkip, true);
+            Shortcut(bar, IconId.Forward, "Avançar", ui.OpenSkip);
 
             var dot = Ui.Rect("Badge", phone);
             var dotImage = dot.gameObject.AddComponent<Image>();
@@ -144,17 +166,58 @@ namespace OpwnWorld.Game
                 var disc = Ui.Rect("Disc", cell);
                 var discImage = disc.gameObject.AddComponent<Image>();
                 discImage.sprite = Sprites.Circle;
-                discImage.color = Theme.Accent;
+                discImage.color = Mint;
                 discImage.raycastTarget = false;
                 Ui.Place(disc, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(80f, 80f));
                 disc.pivot = new Vector2(0.5f, 1f);
             }
-            var image = Ui.Icon(cell, icon, 52f, accent ? Theme.White : Theme.Ink);
+            var image = Ui.Icon(cell, icon, 52f, accent ? Navy : Theme.White);
             Ui.Place(image.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -28f), new Vector2(52f, 52f));
             image.rectTransform.pivot = new Vector2(0.5f, 1f);
-            var text = Ui.Label(cell, label, Theme.FontTiny, Theme.InkSoft, TextAnchor.MiddleCenter);
+            var text = Ui.Label(cell, label, Theme.FontSmall, accent ? Mint : Theme.White, TextAnchor.MiddleCenter);
             Ui.AnchorBottom(text.rectTransform, 40f, 0f, 0f, 10f);
             return cell;
+        }
+
+        static void AddButton(Image surface, Action click)
+        {
+            var button = surface.gameObject.AddComponent<Button>();
+            button.targetGraphic = surface;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(() => click());
+        }
+
+        static RectTransform Circle(RectTransform parent, float size, Color color)
+        {
+            var rt = Ui.Place(Ui.Rect("Stick", parent), Vector2.one * .5f, Vector2.zero, Vector2.one * size);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = Sprites.Circle;
+            image.color = color;
+            image.raycastTarget = false;
+            return rt;
+        }
+
+        public void Stick(bool show, Vector2 screen, Vector2 axis)
+        {
+            pad.gameObject.SetActive(show);
+            if (!show) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var local);
+            pad.anchoredPosition = local;
+            thumb.anchoredPosition = axis * 76f;
+        }
+
+        void LateUpdate()
+        {
+            if (game.Player == null || game.Sim == null) return;
+            var id = game.Player.CurrentPlaceId ?? "";
+            bool moving = game.Player.IsMoving;
+            if (lastPlace == id && lastMoving == moving) return;
+            lastPlace = id;
+            lastMoving = moving;
+            if (moving) contextTitle.text = "Parar caminhada";
+            else if (game.Sim.content.places.TryGetValue(id, out var place)) contextTitle.text = place.name + "  ›";
+            else { context.gameObject.SetActive(false); return; }
+            context.gameObject.SetActive(true);
         }
 
         void ToggleDetails()
@@ -173,15 +236,16 @@ namespace OpwnWorld.Game
             var sim = game.Sim;
             if (sim == null) return;
             var p = sim.Player;
-            if (lastAge != sim.PlayerAge)
+            if (lastAge != sim.PlayerAge || lastName != p.firstName)
             {
                 lastAge = sim.PlayerAge;
-                ageLabel.text = lastAge + " anos";
+                lastName = p.firstName;
+                ageLabel.text = lastName + "\n" + lastAge + " anos";
             }
             if (lastClock != sim.Now)
             {
                 lastClock = sim.Now;
-                dateLabel.text = GameCalendar.FormatDate(lastClock) + "  ·  " + GameCalendar.FormatTime(lastClock);
+                dateLabel.text = GameCalendar.FormatDate(lastClock) + "\n" + GameCalendar.FormatTime(lastClock);
             }
             double money = sim.PlayerMoney;
             if (money != lastMoney)
@@ -195,7 +259,7 @@ namespace OpwnWorld.Game
                 float v = p.needs.Get(GaugeKeys[i]) / 100f;
                 gauges[i].Value = v;
                 gauges[i].Color = Theme.Level(v);
-                gaugeIcons[i].color = v < 0.25f ? Theme.Danger : Theme.InkSoft;
+                gaugeIcons[i].color = v < 0.25f ? Theme.Danger : Mint;
             }
 
             bool unread = false;

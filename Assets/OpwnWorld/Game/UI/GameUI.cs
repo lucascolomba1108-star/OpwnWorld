@@ -131,6 +131,8 @@ namespace OpwnWorld.Game
 
         public void RefreshDecor() { if (decor.IsOpen) decor.Refresh(); }
 
+        public void Stick(bool show, Vector2 point, Vector2 axis) => hud.Stick(show, point, axis);
+
         public void RefreshHud()
         {
             if (Sim != null && hud.gameObject.activeSelf) hud.Refresh();

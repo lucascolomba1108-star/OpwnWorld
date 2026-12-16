@@ -52,7 +52,7 @@ function rename(){
 }
 function help(){
  show('Como jogar','O relógio avança com as ações. Cada três dias formam um ano.',[
- ['Andar','Toque no chão ou arraste o dedo na cena. Use dois dedos para dar zoom.',null,'record'],
+ ['Andar','Toque no chão ou arraste o dedo na cena. Use a pinça ou o botão de zoom. No teclado, use WASD e espaço.',null,'record'],
  ['Explorar','Toque em pessoas, fachadas e móveis. O mapa também mostra destinos do ambiente atual.',null,'record'],
  ['Escolher','Use Ações para criar, descansar ou avançar o tempo. Faça planos em Pessoas e consulte os resultados no Diário.',null,'record'],
  ['Partida',local?'Salva neste aparelho.':'O navegador bloqueou o salvamento.',null,'record']
@@ -229,6 +229,7 @@ const looks=[
  ['Pele','skin',[['Canela',0xba7048],['Marrom',0x76452f],['Cacau',0x512e26],['Dourada',0xd8945c],['Clara',0xf0be9d]]]
 ]
 function dress(){
+ for(const k of ['skin','shirt','hair'])$('portrait').style.setProperty('--'+k,'#'+s[k].toString(16).padStart(6,'0'))
  const old=hero
  hero=actor(s.skin,s.shirt,s.hair)
  hero.position.copy(old.position);hero.rotation.copy(old.rotation)

@@ -47,6 +47,32 @@ namespace OpwnWorld.Game
 
         static float GroundAt(float x, float z) => Ground != null ? Ground(x, z) : 0f;
 
+        // Direct steering uses the same walkable cells as tap navigation, without running A* every frame.
+        public void Steer(NavGrid grid, Vector3 direction)
+        {
+            if (points.Count > 0) Stop();
+            var pos = transform.position;
+            var start = pos;
+            var delta = direction * (speed * Mathf.Min(Time.deltaTime, 0.1f));
+            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / 0.12f));
+            delta /= steps;
+            for (int i = 0; i < steps; i++)
+            {
+                // Resolve axes separately to slide along walls without crossing a blocked corner.
+                if (grid.Walkable(Mathf.FloorToInt(pos.x + delta.x), Mathf.FloorToInt(pos.z))) pos.x += delta.x;
+                if (grid.Walkable(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.z + delta.z))) pos.z += delta.z;
+            }
+            var travel = pos - start;
+            IsMoving = travel.sqrMagnitude > 0.0000001f;
+            if (model != null)
+            {
+                model.SetMoving(IsMoving, speed * direction.magnitude);
+                if (IsMoving) model.Face(travel.normalized);
+            }
+            pos.y = GroundAt(pos.x, pos.z);
+            transform.position = pos;
+        }
+
         public void Teleport(float x, float z)
         {
             Stop();
@@ -55,7 +81,7 @@ namespace OpwnWorld.Game
 
         void Update()
         {
-            if (!IsMoving) return;
+            if (!IsMoving || points.Count == 0) return;
             float budget = speed * Time.deltaTime;
             var pos = transform.position;
             while (budget > 0f && index < points.Count)

@@ -11,28 +11,32 @@
   body.view-phone #frame { aspect-ratio: 9 / 16; height: 100%; max-width: 100%; }
   #stage { position: absolute; inset: 0; touch-action: none; cursor: grab; }
   #stage canvas { display: block; }
-  /* HUD: mesmas medidas de Game/UI/HudView.cs, em unidades de referência 1080 x 1920. */
-  #hud { position: absolute; left: 0; top: 0; width: 1080px; transform-origin: 0 0; pointer-events: none; color: #1F2933; }
+  /* Representação estática do HUD com medidas de Game/UI/HudView.cs, em unidades de referência 1080 x 1920. */
+  #hud { position: absolute; left: 0; top: 0; width: 1080px; transform-origin: 0 0; pointer-events: none; color: #8cf1cd; }
   body.no-hud #hud { display: none; }
   .panel { position: absolute; box-sizing: border-box; }
-  #top { left: 24px; right: 24px; top: 12px; height: 96px; border-radius: 44px; background: rgba(250,248,245,.94);
+  #top { left: 24px; right: 24px; top: 12px; height: 114px; border-radius: 44px; background: rgba(16,45,56,.94);
          display: flex; align-items: center; padding: 0 36px; font-size: 28px; }
   #top > div { flex: 1; }
   #top .l { font-weight: bold; text-align: left; }
-  #top .c { text-align: center; color: #52606D; flex: 1.6; white-space: pre; }
+  #top .c { text-align: center; color: white; flex: 1.6; white-space: pre; }
   #top .r { font-weight: bold; text-align: right; }
-  #needs { left: 144px; right: 144px; top: 116px; height: 56px; border-radius: 28px; background: rgba(250,248,245,.9);
+  #needs { left: 80px; right: 80px; top: 134px; height: 86px; border-radius: 28px; background: rgba(16,45,56,.9);
            display: flex; align-items: center; gap: 14px; padding: 0 26px; }
-  #needs svg { width: 30px; height: 30px; flex: none; fill: #52606D; }
+  #needs svg { width: 30px; height: 30px; flex: none; fill: #8cf1cd; }
   #needs .bar { flex: 1; height: 10px; border-radius: 5px; background: #E4E0DA; overflow: hidden; }
   #needs .bar i { display: block; height: 100%; border-radius: 5px; background: #3BB273; }
-  #bottom { left: 24px; right: 24px; height: 148px; border-radius: 44px; background: rgba(250,248,245,.96);
+  #bottom { left: 24px; right: 24px; height: 148px; border-radius: 44px; background: rgba(16,45,56,.96);
             display: flex; padding: 0 12px; }
   #bottom .cell { flex: 1; position: relative; }
-  #bottom svg { position: absolute; left: 50%; top: 28px; width: 52px; height: 52px; margin-left: -26px; fill: #1F2933; }
-  #bottom .lbl { position: absolute; left: 0; right: 0; bottom: 10px; height: 40px; line-height: 40px; text-align: center; font-size: 24px; color: #52606D; }
-  #bottom .disc { position: absolute; left: 50%; top: 14px; width: 80px; height: 80px; margin-left: -40px; border-radius: 50%; background: #2A9D8F; }
-  #bottom .accent svg { fill: #fff; }
+  #bottom svg { position: absolute; left: 50%; top: 28px; width: 52px; height: 52px; margin-left: -26px; fill: white; }
+  #bottom .lbl { position: absolute; left: 0; right: 0; bottom: 10px; height: 40px; line-height: 40px; text-align: center; font-size: 24px; color: white; }
+  #bottom .disc { position: absolute; left: 50%; top: 14px; width: 80px; height: 80px; margin-left: -40px; border-radius: 50%; background: #8cf1cd; }
+  #bottom .accent svg { fill: #102d38; }
+  nav {position:fixed; bottom:14px; left:50%; transform:translateX(-50%); display:flex; background:#102d38; border-radius:22px; padding:5px; box-shadow:0 4px 12px #081d2844}
+  button,select {background:#102d38;color:#fff;border:none;min-height:44px;min-width:44px;border-radius:18px;font:bold 15px system-ui;cursor:pointer}
+  select {color:#8cf1cd;padding:0 5px}
+  button:last-child {background:#8cf1cd;color:#102d38;padding:0 12px}
   #note { position: fixed; left: 8px; bottom: 6px; font-size: 11px; color: #9AA5B1; pointer-events: none; }
   body.view-phone #note { display: none; }
 </style>
@@ -41,7 +45,7 @@
 <div id="frame">
   <div id="stage"></div>
   <div id="hud">
-    <div class="panel" id="top"><div class="l">7 anos</div><div class="c" id="hud-date"></div><div class="r">$ 15,00</div></div>
+    <div class="panel" id="top"><div class="l">Lucas<br>6 anos</div><div class="c" id="hud-date"></div><div class="r">$ 15,00</div></div>
     <div class="panel" id="needs">
       <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.200 2.800 4.500 6.300 4.500c2 0 3.600 1.100 4.700 2.600h2c1.100-1.500 2.700-2.600 4.700-2.600 3.500 0 5.400 3.700 3.900 7.200C19.500 16.400 12 21 12 21z"/></svg><div class="bar"><i style="width:92%"></i></div>
       <svg viewBox="0 0 24 24"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 10h-5.800z"/></svg><div class="bar"><i style="width:84%"></i></div>
@@ -49,11 +53,11 @@
       <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.500 8a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zm7 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM12 18c-2.400 0-4.400-1.400-5.300-3.500h10.600C16.400 16.600 14.400 18 12 18z"/></svg><div class="bar"><i style="width:78%"></i></div>
     </div>
     <div class="panel" id="bottom">
-      <div class="cell"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="4.500"/><path d="M3.500 21c0-4.700 3.800-7.500 8.500-7.500s8.500 2.800 8.500 7.500z"/></svg><div class="lbl">Personagem</div></div>
+      <div class="cell"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="4.500"/><path d="M3.500 21c0-4.700 3.800-7.500 8.500-7.500s8.500 2.800 8.500 7.500z"/></svg><div class="lbl">Perfil</div></div>
       <div class="cell"><svg viewBox="0 0 24 24"><path d="M7.500 1.500h9A2.500 2.500 0 0 1 19 4v16a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 20V4a2.500 2.500 0 0 1 2.500-2.500zM7 5v13h10V5zm5 14.200a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><div class="lbl">Celular</div></div>
-      <div class="cell"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></svg><div class="lbl">Mapa</div></div>
+      <div class="cell accent"><div class="disc"></div><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></svg><div class="lbl">Mapa</div></div>
       <div class="cell"><svg viewBox="0 0 24 24"><path d="M6 2h2v2h8V2h2v2h1.500A2.500 2.500 0 0 1 22 6.500v13A2.500 2.500 0 0 1 19.500 22h-15A2.500 2.500 0 0 1 2 19.500v-13A2.500 2.500 0 0 1 4.500 4H6zm-2 8v9.500c0 .3.200.500.500.500h15c.300 0 .500-.200.500-.500V10z"/></svg><div class="lbl">Agenda</div></div>
-      <div class="cell accent"><div class="disc"></div><svg viewBox="0 0 24 24"><path d="M3 5l8.500 7L3 19zm9.500 0L21 12l-8.500 7z"/></svg><div class="lbl">Avançar</div></div>
+      <div class="cell"><svg viewBox="0 0 24 24"><path d="M3 5l8.500 7L3 19zm9.500 0L21 12l-8.500 7z"/></svg><div class="lbl">Avançar</div></div>
     </div>
   </div>
 </div>

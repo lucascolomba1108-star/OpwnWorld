@@ -5,7 +5,7 @@ namespace OpwnWorld.Game
 {
     /// <summary>
     /// One-hand controls: tap the ground to walk, tap people/objects/buildings to interact, pinch to zoom.
-    /// There is no virtual joystick. Works with touch on devices and with the mouse in the editor.
+    /// Drag to steer with a floating stick. Works with touch on devices and with the mouse in the editor.
     /// </summary>
     public class InputRouter : MonoBehaviour
     {
@@ -15,7 +15,7 @@ namespace OpwnWorld.Game
         GameController game;
         Vector2 pressPos;
         float pressTime;
-        bool pressing, pressOverUi, pinching;
+        bool pressing, pressOverUi, pinching, steering;
         float lastPinchDistance;
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
@@ -23,11 +23,12 @@ namespace OpwnWorld.Game
 
         void Update()
         {
-            if (game == null || game.Sim == null) return;
-            if (game.InputBlocked) { pressing = false; pinching = false; return; }
+            if (game == null) return;
+            if (game.InputBlocked || game.Player == null || game.PlacementPending) { ResetInput(); return; }
 
             if (Input.touchCount >= 2)
             {
+                EndSteer();
                 var a = Input.GetTouch(0);
                 var b = Input.GetTouch(1);
                 float dist = Vector2.Distance(a.position, b.position);
@@ -43,9 +44,9 @@ namespace OpwnWorld.Game
             {
                 var t = Input.GetTouch(0);
                 if (t.phase == TouchPhase.Began) Press(t.position, IsOverUi(t.fingerId));
-                else if (t.phase == TouchPhase.Moved && Vector2.Distance(t.position, pressPos) > Screen.height * TapMaxPixelsFactor) pressing = false;
+                else if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary) Drag(t.position);
                 else if (t.phase == TouchPhase.Ended) Release(t.position);
-                else if (t.phase == TouchPhase.Canceled) pressing = false;
+                else if (t.phase == TouchPhase.Canceled) ResetInput();
                 return;
             }
 
@@ -54,11 +55,53 @@ namespace OpwnWorld.Game
             if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(-1)) game.Rig.ZoomBy(-wheel * 0.9f);
             if (Input.GetMouseButtonDown(0)) Press(Input.mousePosition, IsOverUi(-1));
             else if (Input.GetMouseButtonUp(0)) Release(Input.mousePosition);
+            else if (Input.GetMouseButton(0)) Drag(Input.mousePosition);
+            else if (!game.Decor.Active)
+            {
+                var axis = new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0),
+                                       (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
+                if (axis != Vector2.zero) Steer(axis.normalized);
+                else EndSteer();
+                if (Input.GetKeyDown(KeyCode.Space)) game.Interaction.ActHere();
+            }
+        }
+
+        void Drag(Vector2 pos)
+        {
+            if (!pressing || pressOverUi || game.Decor.Active) return;
+            Vector2 offset = pos - pressPos;
+            float radius = Mathf.Min(Screen.width, Screen.height) * .12f;
+            if (!steering && offset.magnitude < radius * .28f) return;
+            var axis = Vector2.ClampMagnitude(offset / radius, 1f);
+            if (axis.magnitude < .15f) axis = Vector2.zero;
+            Steer(axis);
+            game.UI.Stick(true, pressPos, axis);
+        }
+
+        void Steer(Vector2 axis)
+        {
+            if (!steering) game.Interaction.CancelWalk();
+            steering = true;
+            game.Player.Steer(axis);
+        }
+
+        void EndSteer()
+        {
+            if (!steering) return;
+            steering = false;
+            if (game.Player != null) game.Player.Stop();
+            game.UI.Stick(false, Vector2.zero, Vector2.zero);
+        }
+
+        void ResetInput()
+        {
+            EndSteer();
+            pressing = pinching = false;
         }
 
         void OnApplicationFocus(bool focused)
         {
-            if (!focused) { pressing = false; pinching = false; }
+            if (!focused) ResetInput();
         }
 
         static bool IsOverUi(int fingerId)
@@ -70,6 +113,7 @@ namespace OpwnWorld.Game
 
         void Press(Vector2 pos, bool overUi)
         {
+            EndSteer();
             pressing = true;
             pressOverUi = overUi;
             pressPos = pos;
@@ -80,6 +124,7 @@ namespace OpwnWorld.Game
         {
             if (!pressing) return;
             pressing = false;
+            if (steering) { EndSteer(); return; }
             if (pressOverUi) return;
             if (Time.unscaledTime - pressTime > TapMaxSeconds) return;
             if (Vector2.Distance(pos, pressPos) > Screen.height * TapMaxPixelsFactor) return;

@@ -26,6 +26,7 @@ function closestSite(){
 }
 function actionButton(){
  near=steps.length?null:closestSite()
+ $('cancel').hidden=!destination
  const button=$('target')
  $('district').textContent=destination?label(destination):layout.name
  $('day').textContent=destination?'A caminho':'Dia '+s.day+' de 3'
@@ -38,6 +39,7 @@ function actionButton(){
 }
 function hud(){
  dirty=true
+ $('money').classList.toggle('night',s.hour>=18)
  $('age').textContent=age()
  $('clock').textContent=hour().slice(0,2)+':00'
  $('power').textContent=s.energy
@@ -140,6 +142,7 @@ function arrive(){
  stop()
  if(p)visit(p)
 }
+$('cancel').onclick=stop
 $('target').onclick=()=>{
  if(destination){s.x=destination.x;s.z=destination.z;focus.set(s.x,elev(s.z)+.8,-s.z);arrive()}
  else if(steps.length)stop()
@@ -236,7 +239,9 @@ canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})
 const names=['Ana','Ravi','Davi','Júlia','Bia','Leo']
 let joystick=null,vx=0,vz=0
 const stick=$('stick')
+const keys=new Set()
 function releaseStick(){
+ keys.clear()
  stick.hidden=true;joystick=null;vx=vz=0;$('knob').style.transform=''
 }
 function steer(e){
@@ -257,8 +262,28 @@ function adjust(value){
  zoom=T.MathUtils.clamp(value,3.5,17)
  projection()
 }
+$('zoom').onclick=()=>adjust(zoom<6?7.5:zoom<10?12:4.8)
+window.addEventListener('keydown',e=>{
+ if(!$('panel').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(e.code==='Space'){
+  e.preventDefault()
+  if(steps.length)stop()
+  else if(!keys.size&&near)visit(near)
+  return
+ }
+ if(e.code==='Escape'&&steps.length)stop()
+ if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)||fingers.size)return
+ e.preventDefault()
+ if(!keys.size)stop()
+ keys.add(e.code)
+})
+window.addEventListener('keyup',e=>{
+ if(keys.delete(e.code)&&!keys.size){save();actionButton()}
+})
+function axis(a,b){return keys.has(a)||keys.has(b)?1:0}
 canvas.onwheel=e=>adjust(zoom+e.deltaY*.009)
 canvas.onpointerdown=e=>{
+ keys.clear()
  canvas.setPointerCapture(e.pointerId)
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  drag=fingers.size>1
@@ -311,20 +336,45 @@ canvas.onpointerup=e=>{
 }
 const marker=new T.Mesh(new T.RingGeometry(.32,.42,36),ring.material)
 marker.rotation.x=-Math.PI/2;scene.add(marker)
+const dotGeometry=new T.CircleGeometry(.064,10)
+const breadcrumbs=Array.from({length:14},()=>{
+ const dot=new T.Mesh(dotGeometry,ring.material)
+ dot.rotation.x=-Math.PI/2;scene.add(dot)
+ return dot
+})
+function showRoute(){
+ let count=0,x=s.x,z=s.z,spacing=.78
+ for(const [a,b] of steps){
+  const length=Math.hypot(a-x,b-z)
+  while(spacing<length&&count<breadcrumbs.length){
+   const t=spacing/length,h=z+(b-z)*t,dot=breadcrumbs[count++]
+   dot.visible=true
+   dot.position.set(x+(a-x)*t,elev(h)+.13,-h)
+   spacing+=.55
+  }
+  if(count===breadcrumbs.length)break
+  spacing-=length;x=a;z=b
+ }
+ for(;count<breadcrumbs.length;count++)breadcrumbs[count].visible=false
+}
 const yaw=.52,sin=Math.sin(yaw),cos=Math.cos(yaw)
 let last=0,facing=yaw,dirty=true
 const lookAt=new T.Vector3(),offset=new T.Vector3(26*sin,19,26*cos)
 function render(t){
  // Menus cover the world. There is no animation in a settled empty room either.
  if(!dirty&&(!$('panel').hidden||document.hidden||
-    (s.room&&!steps.length&&joystick===null&&!walking&&focus.distanceToSquared(lookAt)<.00001&&Math.abs(Math.sin(hero.rotation.y-facing))<.002))){
+    (s.room&&!steps.length&&joystick===null&&!keys.size&&!walking&&focus.distanceToSquared(lookAt)<.00001&&Math.abs(Math.sin(hero.rotation.y-facing))<.002))){
   last=t;requestAnimationFrame(render);return
  }
  dirty=false
  const delta=Math.min(.14,(t-last)/1000);last=t
  const ox=s.x,oz=s.z
- if(joystick!==null){
-  const speed=delta*5.1
+ if(joystick!==null||keys.size){
+  if(keys.size){
+   vx=axis('KeyD','ArrowRight')-axis('KeyA','ArrowLeft')
+   vz=axis('KeyS','ArrowDown')-axis('KeyW','ArrowUp')
+  }
+  const speed=delta*5.1/Math.max(1,Math.hypot(vx,vz))
   const dx=(vx*cos+vz*sin)*speed,dz=(vx*sin-vz*cos)*speed
   const count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12))
   for(let i=0;i<count;i++){
@@ -339,6 +389,7 @@ function render(t){
   s.x+=dx*ratio;s.z+=dz*ratio
   if(ratio===1){steps.shift();if(!steps.length)arrive()}
  }
+ showRoute()
  marker.visible=!!steps.length
  if(marker.visible){
   const [x,z]=steps[steps.length-1]
@@ -360,8 +411,14 @@ function render(t){
   a.position.set(x,elev(z)+.065,-z);a.rotation.y=Math.cos(t/12000+i*1.07)>0?1.57:-1.57;a.walk(t/138+i)
  })
  if(s.room&&camera.right>=5)lookAt.set(4,.74,-3.5)
- else lookAt.set(s.x,y+.68,-s.z)
- focus.lerp(lookAt,1-Math.exp(-delta*13))
+ else {
+  lookAt.set(s.x,y+.68,-s.z)
+  if(!s.room&&moved>.001){
+   const lead=Math.min(.85,zoom*.1,moved/Math.max(delta,.001)*.14)
+   lookAt.x+=(s.x-ox)*lead/moved;lookAt.z-=(s.z-oz)*lead/moved
+  }
+ }
+ focus.lerp(lookAt,1-Math.exp(-delta*8))
  camera.position.copy(focus).add(offset);camera.lookAt(focus)
  for(const m of city.children){
   const b=m.userData.block

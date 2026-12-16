@@ -45,7 +45,7 @@ namespace OpwnWorld.Game
         public float Zoom
         {
             get => zoom;
-            set => zoom = Mathf.Clamp(value, MinZoom, MaxZoom);
+            set => zoom = Mathf.Clamp(value, MinZoom, Mathf.Min(MaxZoom, GraphicsQuality.MaxZoom));
         }
 
         public static IsoCameraRig Create(Transform parent)
@@ -131,7 +131,18 @@ namespace OpwnWorld.Game
         public void ClearBounds() => hasBounds = false;
 
         /// <summary>Zooms in (negative delta) or out (positive delta), in orthographic-size units.</summary>
-        public void ZoomBy(float delta) => Zoom = zoom + delta;
+        float roomSize = 6f;
+        public void ZoomBy(float delta)
+        {
+            if (indoor) roomSize = Mathf.Clamp(roomSize + delta, MinZoom, indoorZoom + 2f);
+            else Zoom += delta;
+        }
+
+        public void CycleView()
+        {
+            if (indoor) roomSize = roomSize > MinZoom + .1f ? MinZoom : indoorZoom;
+            else Zoom = zoom < 7f ? DefaultZoom : zoom <= DefaultZoom ? GraphicsQuality.MaxZoom : 5.5f;
+        }
 
         /// <summary>Eases to a closer framing while the player is inside a building, and back when leaving.</summary>
         public void SetIndoor(bool isIndoor) => indoor = isIndoor;
@@ -147,12 +158,12 @@ namespace OpwnWorld.Game
             PlaceCamera();
         }
 
-        float TargetSize() => indoor ? Mathf.Min(zoom, indoorZoom) : zoom;
+        float TargetSize() => indoor ? roomSize : zoom;
 
         Vector3 DesiredFocus()
         {
             Vector3 p = target != null ? target.position : focus;
-            p.y = 0f;
+            p.y += target != null ? 0.55f : 0f;
             if (verticalBias != 0f)
             {
                 // Shift along the camera's ground-projected up direction.

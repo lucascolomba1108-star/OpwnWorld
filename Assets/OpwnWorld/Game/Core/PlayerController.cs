@@ -48,6 +48,13 @@ namespace OpwnWorld.Game
 
         public bool MoveTo(float x, float z, Action arrived = null) => mover.MoveTo(game.Sim.world, x, z, arrived);
 
+        public void Steer(Vector2 axis)
+        {
+            var cam = game.Rig.Cam.transform;
+            var forward = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
+            mover.Steer(game.Sim.world.grid, cam.right * axis.x + forward * axis.y);
+        }
+
         public void Stop() => mover.Stop();
 
         public void Teleport(float x, float z)

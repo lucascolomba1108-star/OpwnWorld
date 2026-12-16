@@ -8,7 +8,15 @@
 
   const q = new URLSearchParams(location.search);
   const num = (k, d) => (q.has(k) ? parseFloat(q.get(k)) : d);
-  const sceneName = q.get('scene') || 'bairro';
+  const pack = window.scenes;
+  const sceneName = pack ? (Object.hasOwn(pack, location.hash.slice(1)) ? location.hash.slice(1) : Object.keys(pack)[0]) : q.get('scene') || 'bairro';
+  const entry = pack?.[sceneName];
+  if (pack) {
+    q.set('view','wide');
+    const presets = {elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
+    const [zoom,yaw,pitch] = presets[sceneName] || [9,45,50];
+    for (const [k,v] of Object.entries({zoom,yaw,pitch})) q.set(k,v);
+  }
   const base = (q.get('base') || 'scene') + '/';
 
   const rad = (d) => (d * Math.PI) / 180;
@@ -19,8 +27,9 @@
   const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
   const col = (c) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
 
-  const data = await (await fetch(base + sceneName + '.json')).json();
-  const bin = await (await fetch(base + data.bin)).arrayBuffer();
+  const data = entry?.data ?? await (await fetch(base + sceneName + '.json')).json();
+  const bin = entry ? await new Response(new Blob([Uint8Array.from(atob(entry.bytes), ch => ch.charCodeAt(0))])
+    .stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await (await fetch(base + data.bin)).arrayBuffer();
 
   const state = {
     hour: num('hour', 10),
@@ -47,7 +56,7 @@
   // ------------------------------------------------------------------ texturas e materiais
   const loader = new THREE.TextureLoader();
   const textures = await Promise.all((data.textures || []).map((t) => new Promise((resolve) => {
-    loader.load(base + t.file, (tex) => {
+    loader.load(entry ? t.file : base + t.file, (tex) => {
       tex.colorSpace = t.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
       tex.wrapS = tex.wrapT = t.wrap === 'Clamp' ? THREE.ClampToEdgeWrapping : t.wrap === 'Mirror' ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
       if (t.filter === 'Point') { tex.magFilter = THREE.NearestFilter; tex.minFilter = t.mips ? THREE.NearestMipmapNearestFilter : THREE.NearestFilter; }
@@ -217,7 +226,7 @@
   });
   el.addEventListener('wheel', (e) => {
     e.preventDefault();
-    state.zoom = Math.min(80, Math.max(1.2, state.zoom * (e.deltaY > 0 ? 1.1 : 0.9)));
+    state.zoom = Math.min(80, Math.max(pack ? .45 : 1.2, state.zoom * (e.deltaY > 0 ? 1.1 : 0.9)));
     placeCamera(); draw();
   }, { passive: false });
   window.addEventListener('resize', resize);
@@ -229,6 +238,28 @@
   if (dateEl) dateEl.textContent = '1 Fev 2026  ·  ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
   const note = document.getElementById('note');
   if (note) note.textContent = 'Prévia fora do Unity · cena "' + sceneName + '" · ' + triangles.toLocaleString('pt-BR') + ' triângulos · arraste para mover, roda do mouse para zoom';
+  if (pack) {
+    note.hidden = true;
+    const nav = document.createElement('nav');
+    const labels = {elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Cenário');
+    for (const name of Object.keys(pack)) select.add(new Option(labels[name] || name,name));
+    select.value = sceneName;
+    select.onchange = () => { location.hash = select.value; location.reload(); };
+    nav.append(select);
+    const initial = {...state};
+    function control(text, action) {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.onclick = () => {action(); placeCamera(); draw();};
+      nav.append(button);
+    }
+    control('−', () => state.zoom = Math.min(24,state.zoom*1.3));
+    control('+', () => state.zoom = Math.max(.45,state.zoom/1.3));
+    control('Voltar', () => Object.assign(state,initial));
+    document.body.append(nav);
+  }
   resize();
   window.__stats = data.stats;
   window.__ready = true;

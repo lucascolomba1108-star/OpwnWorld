@@ -12,11 +12,27 @@ namespace OpwnWorld.Game
     {
         readonly GameController game;
         GameObject marker;
-        float markerUntil;
+
 
         public InteractionController(GameController game) { this.game = game; }
 
         Simulation Sim => game.Sim;
+
+        public void CancelWalk()
+        {
+            game.Player.Stop();
+            game.Npcs.Engage(null);
+            game.UI.HideInteraction();
+            if (marker != null) marker.SetActive(false);
+        }
+
+        public void ActHere()
+        {
+            if (game.InputBlocked || game.Player == null) return;
+            if (game.Player.IsMoving) { CancelWalk(); return; }
+            string id = game.Player.CurrentPlaceId;
+            if (!string.IsNullOrEmpty(id)) Open(InteractionTarget.Place(id));
+        }
 
         public void TapGround(Vector3 point)
         {
@@ -36,7 +52,7 @@ namespace OpwnWorld.Game
 
         public void TapInteractable(Interactable it, Vector3 hitPoint)
         {
-            game.UI.HideInteraction();
+            CancelWalk();
             switch (it.kind)
             {
                 case InteractableKind.Npc: GoToNpc(it); break;
@@ -212,6 +228,7 @@ namespace OpwnWorld.Game
             }
             if ((game.Player.transform.position - npcPos).sqrMagnitude < 2.6f) { Arrived(); return; }
             if (!game.Player.MoveTo(x + 0.5f, z + 0.5f, Arrived)) { game.Npcs.Engage(null); game.UI.Toast("Não há caminho até lá."); }
+            else ShowMarker(x + 0.5f, z + 0.5f);
         }
 
         void Open(InteractionTarget target)
@@ -246,17 +263,15 @@ namespace OpwnWorld.Game
                 r.sharedMaterial = MaterialCache.Get(new Color(1f, 1f, 1f, 1f));
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            marker.transform.position = new Vector3(x, 0.03f, z);
+            marker.transform.position = new Vector3(x, (PathMover.Ground?.Invoke(x, z) ?? 0f) + 0.08f, z);
             marker.SetActive(true);
-            markerUntil = Time.time + 1.2f;
         }
 
-        /// <summary>Called every frame by the controller: fades the destination marker.</summary>
+        /// <summary>Called every frame by the controller: pulses the marker until arrival.</summary>
         public void Tick()
         {
             if (marker == null || !marker.activeSelf) return;
-            float left = markerUntil - Time.time;
-            if (left <= 0f || !game.Player.IsMoving) { marker.SetActive(false); return; }
+            if (game.Player == null || !game.Player.IsMoving) { marker.SetActive(false); return; }
             float s = 0.35f + 0.2f * Mathf.PingPong(Time.time * 1.5f, 1f);
             marker.transform.localScale = new Vector3(s, 0.01f, s);
         }

@@ -110,5 +110,9 @@ namespace OpwnWorld.Sim
         public bool surrendered;
         public bool jailPending, serving;
         public int jailDays;
+        public HeistState heist;               // a robbery under way (see HeistDefs)
+        public FightState fight;               // an exchange of fire under way
+        public ChaseState chase;               // a getaway under way
+        public Dictionary<string, HeistPlan> plans = new Dictionary<string, HeistPlan>();   // by place
     }
 }

@@ -149,20 +149,20 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 21 | Empregos online | feito |
 | 22 | Hacks como quebra-cabeça, com perda ao errar | feito |
 | 23 | Contrabando na darkweb | feito (mercado anônimo com retirada) |
-| 24 | Assalto a joalherias | não feito (as joalherias já estão no mapa) |
-| 25 | Assalto a agências de banco | não feito |
-| 26 | Assalto ao banco central | não feito |
+| 24 | Assalto a joalherias | feito (plano, grupo, alarme, saída; ver `Docs/ASSALTOS.md`) |
+| 25 | Assalto a agências de banco | feito |
+| 26 | Assalto ao banco central | feito (o maior: grupo completo e o lugar todo conhecido) |
 | 27 | Roubo de carros | já existia |
 | 28 | Desmanche | já existia |
 | 29 | Lojas de carro por categoria e bairro | feito |
 | 30 | Tráfico de drogas | não feito |
-| 31 | Compra de armas | parcial (pistola pelo mercado anônimo; ainda sem uso em assaltos) |
+| 31 | Compra de armas | feito (pistola pelo mercado anônimo; usada para entrar armado, na troca de tiros e no assalto ao caixa; apreendida na prisão) |
 | 32 | Contrabandear armas da polícia | não feito |
 | 33 | Policial corrupto | não feito |
-| 34 | Dinâmica de tiroteio | não feito |
-| 35 | Dinâmica de dirigir | parcial (veículos, habilitação, combustível; sem perseguição nem direção manual) |
+| 34 | Dinâmica de tiroteio | feito (rodada por rodada: atirar, se abaixar, correr, se render; pode matar) |
+| 35 | Dinâmica de dirigir | feito como perseguição (trecho por trecho; carro, direção e motorista contam); sem direção manual, que é da camada visual |
 | 36 | Design de tudo | telas organizadas do lado da simulação; ver "O que aparece na tela" |
-| 37–42 | Prisão: trabalho voluntário, fuga, rebelião, suborno, gangue, briga | em andamento (ramo separado) |
+| 37–42 | Prisão: trabalho voluntário, fuga, rebelião, suborno, gangue, briga | feito (pena semana a semana; ver `Docs/PRISAO.md`) |
 
 ### O que aparece na tela
 

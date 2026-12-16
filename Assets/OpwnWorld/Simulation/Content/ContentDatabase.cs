@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "sports", "events_politics", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -95,6 +95,8 @@ namespace OpwnWorld.Sim
 
         /// <summary>Life outside the law (crime.json).</summary>
         public CrimeFile crime = new CrimeFile();
+        /// <summary>Places robbed in a planned way, the jobs in a group and the stretches of a getaway (heists.json).</summary>
+        public HeistFile heists = new HeistFile();
 
         public ProductLineDef ProductLine(string id) { foreach (var l in products.lines) if (l.id == id) return l; return null; }
         public ProductStandardDef ProductStandard(string id) { foreach (var s in products.standards) if (s.id == id) return s; return null; }
@@ -166,6 +168,7 @@ namespace OpwnWorld.Sim
             }
             db.products = Json.Deserialize<ProductFile>(loader("products"));
             db.crime = Json.Deserialize<CrimeFile>(loader("crime"));
+            db.heists = Json.Deserialize<HeistFile>(loader("heists"));
             foreach (var c in Json.Deserialize<ClubFile>(loader("clubs")).clubs)
             {
                 if (db.clubs.ContainsKey(c.id)) throw new FormatException("clubs.json: club '" + c.id + "' is defined twice");
@@ -362,6 +365,18 @@ namespace OpwnWorld.Sim
                     if (!skillNames.ContainsKey(c.skill)) throw new FormatException("crime.json: crime '" + c.id + "' uses unknown skill '" + c.skill + "'");
                     if (c.requiresItem != "" && !items.ContainsKey(c.requiresItem)) throw new FormatException("crime.json: crime '" + c.id + "' requires unknown item '" + c.requiresItem + "'");
                 }
+                foreach (var h in heists.heists)
+                {
+                    foreach (var t in h.places) if (!placeTypes.ContainsKey(t)) throw new FormatException("heists.json: '" + h.id + "' happens at unknown place type '" + t + "'");
+                    if (h.loot != "cash" && h.loot != "goods") throw new FormatException("heists.json: '" + h.id + "' has unknown loot '" + h.loot + "'");
+                    if (h.victim != "business" && h.victim != "treasury") throw new FormatException("heists.json: '" + h.id + "' has unknown victim '" + h.victim + "'");
+                    if (h.severity < 1 || h.severity > 4 || h.lootMax < h.lootMin || h.lootMin <= 0) throw new FormatException("heists.json: '" + h.id + "' needs a severity from 1 to 4 and a haul");
+                    if (!h.quiet && !h.armed) throw new FormatException("heists.json: '" + h.id + "' has no way in");
+                    if (h.crewMin > h.crewMax || h.crewMax > heists.roles.Count) throw new FormatException("heists.json: '" + h.id + "' asks for a group that cannot be put together");
+                }
+                foreach (var r in heists.roles)
+                    if (r.skill != "" && !skillNames.ContainsKey(r.skill)) throw new FormatException("heists.json: role '" + r.id + "' uses unknown skill '" + r.skill + "'");
+                if (heists.heists.Count > 0 && heists.segments.Count == 0) throw new FormatException("heists.json: a getaway needs stretches of road");
                 foreach (var t in crime.pickups) if (!placeTypes.ContainsKey(t)) throw new FormatException("crime.json: unknown pick-up place type '" + t + "'");
                 foreach (var p in crime.cleanRecordProfessions) if (!professions.ContainsKey(p)) throw new FormatException("crime.json: unknown profession '" + p + "'");
             }

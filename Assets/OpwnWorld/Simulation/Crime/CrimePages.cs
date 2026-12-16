@@ -16,7 +16,9 @@ namespace OpwnWorld.Sim
             if (type == "") return;
             bool ownHome = type == "home" && sim.housing.PlayerHome == place;
 
+            if (Busy) { into.Add(new InteractionOption { id = "operation", label = "Voltar ao que estava acontecendo", detail = "Não dá para deixar isso pela metade", page = OperationPage }); return; }
             Legal(place, type, into);
+            HeistOptions(place, type, into);
 
             bool gangTurf = SectorOfPlace(place) == Cfg.gangSector && (type == "hideout" || type == "pawn_shop" || type == "scrapyard");
             if (Hostile && gangTurf)

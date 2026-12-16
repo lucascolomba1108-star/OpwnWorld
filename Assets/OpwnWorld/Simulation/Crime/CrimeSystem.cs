@@ -104,6 +104,7 @@ namespace OpwnWorld.Sim
             float attr = c.attr != "" ? P.attr.Get(c.attr) : 50f;
             float ch = 0.9f - c.difficulty / 100f + skill / 130f + (attr - 50f) / 260f - S.heat / 300f + S.rank * 0.012f;
             if ((c.id == "arrombamento" || c.id == "furto_carro") && P.HasItem("kit_arrombamento")) ch += 0.08f;   // the right tools
+            if (c.id == "assalto" && P.HasItem("arma")) ch += 0.12f;   // nobody argues
             if (c.kind == "physical")
             {
                 ch -= Presence(SectorOfPlace(placeId)) * 0.18f;
@@ -506,6 +507,7 @@ namespace OpwnWorld.Sim
         /// <summary>Called when the clock stops moving: a sentence handed down in the middle of a day starts here.</summary>
         public void AfterAdvance()
         {
+            WalkedAway();
             if (S.jailPending && !S.serving) Serve();
         }
 

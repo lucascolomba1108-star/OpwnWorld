@@ -335,10 +335,10 @@ namespace OpwnWorld.Tests
             var sim = Athlete(out var team);
             var me = sim.state.sports.me;
             var p = sim.Player;
-            me.standing = 40; me.form = 40;
             p.skills["esporte"] = 30;
-            Assert.IsFalse(sim.sports.IsStarter);
             GoTo(sim, sim.Today + 1, 9 * 60);
+            me.standing = 40; me.form = 40;   // set on the morning itself: the week's account may have just been closed
+            Assert.IsFalse(sim.sports.IsStarter);
             var mate = sim.sports.Squad(team)[(int)(sim.Today % sim.sports.Squad(team).Count)];
             float affinity = p.GetRelationship(mate.id).affinity;
             var r = sim.sports.Train();

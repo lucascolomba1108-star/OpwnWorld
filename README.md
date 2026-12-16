@@ -18,7 +18,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: 235 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: mais de 350 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -274,7 +274,14 @@ tools/               Projetos .NET para testar e compilar fora do Unity
 - Responder a eventos com decisões que mudam atributos, dinheiro e relações
 - Usar o celular (banco, mensagens, empregos, educação, saúde, notícias, agenda, social, imóveis, empresas, família, transporte, casa e móveis)
 - Envelhecer (o boneco muda), pedir aposentadoria a partir dos 60 (app Empregos; aos 75 a empresa aposenta você) e morrer; salvar e continuar
-- 57 profissões com ramos de carreira, turnos e trabalhos avulsos; 22 cursos
+- 107 profissões com ramos de carreira, turnos e trabalhos avulsos; 61 cursos; chefes com jeito próprio, negociação de
+  salário, dias de trabalho em casa e estágio
+- 382 atividades e 250 eventos com decisões, marcas que ficam para a vida e consequências que voltam anos depois
+- Infância com mesada negociada, castigo, popularidade, turmas e clubes; banco com score, empréstimo, financiamento,
+  imóveis e testamento
+- Noivado, casamento com festa, divórcio com partilha, animais de estimação, árvore da família e a opção de continuar
+  a partida como filho, neto ou bisneto
+- Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si
 - Visual procedural detalhado: casas com telhado, janelas e varanda; árvores, postes, praça, fonte e parquinho;

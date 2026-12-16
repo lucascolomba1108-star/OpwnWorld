@@ -1,0 +1,112 @@
+# Checklist de simulação — o que foi feito sobre a versão 0.7
+
+Base: commit `6e09d2b` (versão 0.7). Este documento acompanha o checklist de conteúdo, mecânicas e profundidade
+da simulação. HUD, câmera, movimentação, modelos 3D, editor de personagem e a arquitetura visual do celular
+não foram alterados (a única exceção está no fim, em "Mudanças fora da simulação").
+
+Legenda: **feito** (implementado, com testes), **já existia** (auditado, mantido), **parcial**, **não feito**.
+
+O jogo continua internacional: a cidade tem cara de grande metrópole, mas sem nomes, moedas ou instituições de
+um país específico (há testes que barram esses termos no conteúdo e no código).
+
+## P0 — Profundidade da jogabilidade
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| 160 → 300 atividades | feito | 382 atividades em três arquivos (`activities*.json`). |
+| 68 → 200 eventos | feito | 250 eventos: 123 da vida, 54 do trabalho, 8 de gestão, 2 de escola, 38 consequências agendadas, 24 perguntas de entrevista e 1 de prisão. |
+| Consequências a longo prazo | feito | 64 marcas da vida (pesam a cada estação ou somem com o tempo) e eventos que voltam dias ou anos depois. Qualidades do jogador decidem como um risco termina. |
+| Autonomia dos NPCs | parcial | Sobre o que já existia (rotina e iniciativa): aniversários lembrados, indicações para emprego, presentes, convites conforme a popularidade, parentes que chamam para reuniões, amigos antigos que aparecem, concorrentes que reagem, cônjuge que vai embora se for deixado de lado. |
+| Memórias, ressentimentos e preferências | feito | Cada NPC guarda lembranças com peso, mágoa que cresce e passa, e gostos (16 em `tastes.json`) que mudam como um presente ou um convite é recebido. |
+| Balanceamento econômico | parcial | Imposto de renda progressivo; funcionários experientes rendem o que custam (nenhuma das 377 empresas privadas termina uma vida sem caixa, medido em três vidas); eventos param de se repetir. Em aberto: tesouro e empresas acumulam caixa ao longo de décadas, e o jogador termina bem mais rico que a família média. |
+| Atividades repetitivas e opções sem consequência | feito | Testes barram escolha sem efeito, marca que nada muda e consequência que ninguém agenda; toda atividade é executada ao menos uma vez nos testes; eventos têm intervalo mínimo para não se repetirem. |
+
+## P1 — Infância e adolescência
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Mesada e negociação com os pais | feito | Pedido simples, por notas ou por tarefas; promessas cobradas depois; família em aperto recusa. |
+| Festas escolares e excursões | feito | Eventos de escola com custo, permissão dos pais e consequências. |
+| Grupos de amizade e popularidade | feito | Popularidade de 0 a 100 que anda toda semana; cinco turmas (atletas, estudiosos, artistas, populares, rebeldes). |
+| Rivalidades e amizades de infância | feito | Rival de classe derruba a popularidade enquanto durar; amizades antigas voltam na vida adulta. |
+| Campeonatos esportivos | feito | Clubes com temporada e final (9 em `clubs.json`); as escolhas antes da final contam. |
+| Atividades extracurriculares | feito | Os mesmos clubes: treino, presença e marcas que ficam. |
+| Castigos e conflitos familiares | feito | Castigo bloqueia saídas; dá para fugir e ser pego. |
+| Exame de admissão, bolsas e intercâmbio | parcial | Exame com nota de corte e bolsas já existiam; preparação, resultado, bolsa e intercâmbio entram como eventos com consequência. O intercâmbio ainda não é uma temporada jogável em outra cidade. |
+| Primeiro emprego e estágio | feito | Aprendiz a partir da idade mínima da profissão; estágio para quem cursa a formação exigida, efetivado com o diploma. |
+| Personalidade influenciada pela criação | feito | Aos 6, 12 e 18 anos o jeito da casa e as escolhas deixam atributos e marcas. |
+
+## P1 — Carreiras e dinheiro
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| 58 → 100 profissões | feito | 107 profissões, 61 cursos. |
+| Entrevistas interativas | feito | Três perguntas por entrevista; a mesma resposta cai diferente conforme quem entrevista. |
+| Chefes e colegas com personalidade | feito | Cinco jeitos de chefiar, tirados da personalidade de quem chefia; clima com a equipe; colega com mágoa atrapalha. |
+| Promoções, demissões e negociação salarial | feito | Aumento por resultado, com proposta de fora (que pode ser aceita) ou no blefe; advertências e demissão conforme o chefe. |
+| Trabalho remoto e freelancer | feito | 17 profissões de escritório e tecnologia combinam dias em casa; trabalho por conta própria já existia. |
+| Empreendimentos com funcionários e concorrência | feito | Equipe, salários, vagas e reformas já existiam; agora há guerra de preços com três respostas possíveis. |
+| Financiamentos, empréstimos e score | feito | Score de 0 a 1000, empréstimo pessoal, financiamento de imóvel, inadimplência com consequência. |
+| Aluguéis, condomínio e despesas domésticas | feito | Aluguel e contas já existiam; imóvel próprio paga condomínio e imposto; imóvel alugado rende. |
+| Mercado imobiliário dinâmico | feito | Valor dos imóveis sobe e desce com a economia e com a tendência do mercado. |
+| Heranças e testamentos | feito | Testamento com partes por herdeiro; a casa da família não é vendida; empresas passam ao herdeiro adulto. |
+
+## P2 — Celular
+
+Em andamento num ramo separado (conversas e grupos, rede social, entrega de comida, corridas, compras com prazo,
+avisos da cidade, música, galeria e agenda). Esta seção é atualizada quando o ramo entrar. Ver `Docs/CELULAR.md`.
+
+## P2 — Vida social e familiar
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Casamentos e festas personalizáveis | feito | Noivado, quatro estilos de festa, lista de convidados, data, lua de mel, presentes e gente que fica de fora. |
+| Divórcio e divisão de patrimônio | feito | Amigável ou na justiça, acordo pré-nupcial, parcelas do que ficou devendo, guarda e pensão. |
+| Adoção e criação dos filhos | já existia | Adoção, gravidez, cuidados e orçamento da casa vêm da 0.7. |
+| Animais de estimação | feito | Seis espécies; cuidado, custo, companhia, doença, fuga e luto. |
+| Árvore genealógica | feito | No aplicativo Família, com os antepassados das gerações já jogadas. |
+| Continuar pelos descendentes | feito | Filho, neto ou bisneto assume a partida na mesma cidade. |
+| Fofocas e reputação social | feito | A fofoca nas conversas vem da 0.7. Agora quem guarda mágoa forte conta aos amigos (eles se afastam e a reputação cai), quem guarda boa lembrança fala bem, e um pedido de desculpas pode desfazer a mágoa. |
+| Eventos familiares e encontros espontâneos | feito | Reuniões de família e encontros na rua chegam como decisões. |
+
+## P3 — Qualidade técnica
+
+| Item | Estado | Como ficou |
+|---|---|---|
+| Suíte completa | feito | Ver "Como conferir". Roda fora do Unity em cerca de dez minutos. |
+| Saves antigos | feito | Um save real da 0.7 fica guardado em `tools/SimTests/Fixtures` e precisa abrir, continuar e salvar de novo. |
+| Vazamentos de memória | feito | O save crescia sem parar porque os mortos nunca saíam. Agora, uma vez por ano, quem morreu há mais de oito anos e não era ninguém para o jogador sai do registro. No ano 100: 2.201 → 1.123 pessoas, 1.425 → 815 contas, save de 5,4 MB → 3,9 MB. |
+| Cálculos por frame | feito (revisão) | Nenhum sistema da simulação roda por frame: tudo acontece na virada do dia e da estação. Medido no servidor de testes, com cerca de 1.100 pessoas: dia comum 7 ms, virada de estação 23 ms (pico de 35 ms), salvar 97 ms, carregar 100 ms. Num celular esses números serão maiores; a virada de estação é o ponto a observar. |
+| Simulação de 100 anos | feito | Cem anos pela mesma cidade, por quantas gerações forem precisas, sem erro e sem dinheiro criado ou perdido. |
+| Inconsistências entre sistemas | feito | Corrigidas as encontradas: emprego mantido depois de mudar de cidade; ordem de dicionários diferente entre jogo contínuo e jogo carregado; casamento de save antigo sem registro; patrimônio calculado depois da morte. |
+
+## Como conferir
+
+```bash
+cd tools/SimTests && dotnet test -c Release
+```
+
+```bash
+cd tools && dotnet build UnityCompileCheck -p:IncludeEditor=true
+```
+
+O primeiro roda os testes da simulação; o segundo confere que a camada Unity compila contra a simulação.
+
+## Mudanças fora da simulação
+
+Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
+
+- `Game/Core/GameController.cs`: novo método `ContinueAs(string heirId)`.
+- `Game/UI/Overlays.cs`: a tela final lista `sim.kin.Successors()` como botões, antes de "Viver outra vida".
+
+## Onde está cada coisa
+
+| Assunto | Código | Documento |
+|---|---|---|
+| Eventos, marcas, condições e efeitos | `Simulation/Events` | `Docs/CONTEUDO.md` |
+| Infância e adolescência | `Simulation/Youth` | `Docs/CONTEUDO.md` |
+| Banco, crédito, imóveis e testamento | `Simulation/Economy/BankSystem.cs` | `Docs/CONTEUDO.md` |
+| Chefe, colegas, salário, casa e estágio | `Simulation/Career/WorkLife.cs` | `Docs/CONTEUDO.md` |
+| Concorrência entre empresas | `Simulation/Business/Competition.cs` | `Docs/CONTEUDO.md` |
+| Casamento, divórcio, animais e gerações | `Simulation/Relationships/KinSystem.cs`, `Succession.cs` | `Docs/CONTEUDO.md` |
+| Arquivo dos mortos antigos | `Simulation/NPC/NpcArchive.cs` | este documento |

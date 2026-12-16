@@ -216,6 +216,11 @@ namespace OpwnWorld.Tests
             Assert.IsFalse(sim.crime.Candidates(bank, sim.crime.Role("tecnico")).Exists(m => m.npcId == best.npcId), "nobody does two jobs");
             Assert.IsTrue(sim.crime.Dismiss(bank, best.npcId).success);
             Assert.AreEqual(0, sim.crime.PlanOf(bank).crew.Count);
+
+            // The phone keeps track of what is being planned.
+            var app = sim.crime.Page();
+            Assert.IsTrue(app.items.Exists(i => i.title == "Planos"));
+            Assert.IsTrue(app.items.Exists(i => i.title == sim.content.PlaceName(bank)));
         }
 
         [Test]

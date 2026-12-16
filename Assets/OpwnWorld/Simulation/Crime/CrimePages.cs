@@ -204,6 +204,7 @@ namespace OpwnWorld.Sim
                 page.Row("Entrega", s.run.carrying ? "Levar para " + sim.content.PlaceName(s.run.drop) : "Buscar em " + sim.content.PlaceName(s.run.pickup),
                     "Até " + GameCalendar.FormatDay(s.run.deadlineDay) + " · paga " + GameCalendar.Money(s.run.pay));
 
+            PlansSection(page);
             page.Header("Investigações");
             if (s.cases.Count == 0) page.Text("Nenhuma investigação aberta contra você.");
             foreach (var k in s.cases) page.Stat(k.title + (k.counts > 1 ? " ×" + k.counts : ""), k.evidence / 100f, Level(k.evidence));

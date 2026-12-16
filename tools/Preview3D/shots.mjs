@@ -52,6 +52,9 @@ const shots = [
   ['cb_04_marina', sq, 'scene=marina&view=wide&hour=16&fx=352&fz=24&zoom=20'],
   ['cb_05_vila', sq, 'scene=vila&view=wide&hour=11&fx=60&fz=150&zoom=20'],
   ['cb_06_vila_perto', sq, 'scene=vila&view=wide&hour=16&fx=66&fz=140&zoom=10'],
+  // Close-ups to compare the models of each quality tier (SPOTS="vila:60,60,36" with QUALITY=low|medium|high)
+  ['lod_01_carros', sq, 'scene=vila&view=wide&hour=11&fx=58&fz=44&zoom=6'],
+  ['lod_02_canteiros', sq, 'scene=vila&view=wide&hour=11&fx=72&fz=59&zoom=6'],
   ['cb_07_palmar', sq, 'scene=palmar&view=wide&hour=11&fx=300&fz=150&zoom=20'],
   ['cb_08_rodoviaria', sq, 'scene=rodov_cb&view=wide&hour=11&fx=42&fz=280&zoom=20'],
   ['cb_09_aeroporto', sq, 'scene=aero_cb&view=wide&hour=11&fx=280&fz=290&zoom=30'],

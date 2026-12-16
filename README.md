@@ -301,8 +301,9 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
   eventos de rua e as telas de crime nunca foram vistos rodando no Unity, só na prévia fora dele (ou nos testes).
 - O mundo só existe em 3D perto da câmera. Nos três trechos de referência (um bairro arborizado de Northvale, as
   cabanas de Silverpine e os sítios de Willow Creek) a exportação fora do Unity conta de 615 mil a 790 mil
-  triângulos na qualidade Alta, de 440 mil a 470 mil na Média e cerca de 230 mil a 240 mil na Baixa (com 370 a
-  620 objetos desenhados). São contagens da exportação, não medições de quadros por segundo: o desempenho em
+  triângulos na qualidade Alta, de 440 mil a 470 mil na Média e cerca de 200 mil a 220 mil na Baixa (com 370 a
+  620 objetos desenhados; na Baixa, carro, poste e canteiro têm um modelo próprio, mais leve: o carro caiu de
+  3.644 para 1.460 triângulos). São contagens da exportação, não medições de quadros por segundo: o desempenho em
   celular nunca foi medido.
 - Com cerca de 970 moradores, um dia comum de jogo custa de 2 a 4 ms de simulação e o dia que abre a estação
   (acerto semanal e um trimestre da vida dos moradores) de 20 a 30 ms, com picos de até 85 ms; o save tem 1,3 MB

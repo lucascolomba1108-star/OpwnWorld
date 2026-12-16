@@ -202,11 +202,14 @@ namespace OpwnWorld.Game
         /// </summary>
         static OutdoorModel RoseBedModel(int variant)
         {
-            string key = "rose_bed_v" + variant;
+            // The lightest tier keeps the three rings of colour with fewer flowers in each, no stems under them and a
+            // kerb turned with fewer sides.
+            bool light = detailNow >= 2;
+            string key = "rose_bed_v" + variant + (light ? "_low" : "");
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(ShrubTones[0][0], ShrubTones[0][1], ShrubTones[0][2], CSoil, CStone, Hex("#EF6F6C"), Hex("#F5F2EA"), Hex("#F7D460"));
-            s.Use(OutdoorSurface.Stone, 4).Torus(V(0f, 0.06f, 0f), Quaternion.identity, 1.25f, 0.075f, 28, 5, 1f);
-            s.Use(OutdoorSurface.Ground, 3).Lathe(Vector3.zero, P(1.22f, 0.08f, 0.8f, 0.15f, 0f, 0.2f), 24);
+            s.Use(OutdoorSurface.Stone, 4).Torus(V(0f, 0.06f, 0f), Quaternion.identity, 1.25f, 0.075f, light ? 16 : 28, light ? 4 : 5, 1f);
+            s.Use(OutdoorSurface.Ground, 3).Lathe(Vector3.zero, P(1.22f, 0.08f, 0.8f, 0.15f, 0f, 0.2f), light ? 14 : 24);
             int g = s.Group(V(0f, 0.2f, 0f), OutdoorMotion.Rustle, 1.0f);
             if (variant == 0)
                 Shrub(s, 0, g, V(0f, 0.62f, 0f), V(0.46f, 0.46f, 0.46f), 3, 811, 30, 0.13f);
@@ -224,7 +227,7 @@ namespace OpwnWorld.Game
                 }
             }
             var rng = new Rng(820 + variant);
-            int[] counts = { 9, 14, 19 };
+            int[] counts = light ? new[] { 7, 10, 13 } : new[] { 9, 14, 19 };
             float[] radii = { 0.56f, 0.84f, 1.08f };
             for (int ring = 0; ring < 3; ring++)
                 for (int i = 0; i < counts[ring]; i++)
@@ -233,8 +236,8 @@ namespace OpwnWorld.Game
                     float soil = 0.2f - 0.12f * Mathf.Clamp01((r - 0.3f) / 0.92f), top = rng.Range(0.2f, 0.32f) + (2 - ring) * 0.06f;
                     Vector3 foot = V(Mathf.Cos(a) * r, soil, Mathf.Sin(a) * r);
                     s.Use(OutdoorSurface.Foliage, (i + ring) % 3, g).Blob(foot + Vector3.up * 0.07f, V(0.11f, 0.09f, 0.11f), 1, 0.25f, 830 + i + ring * 31);
-                    s.Use(OutdoorSurface.Foliage, 2, g).Rod(foot, foot + Vector3.up * top, 0.008f, 3, false);
-                    Daisy(s, foot + Vector3.up * top, rng.Range(0.07f, 0.095f), 6, OutdoorSurface.Foliage, ring == 1 ? 6 : 5, 7, rng.Range(-22f, 22f), rng.Range(0f, 360f));
+                    if (!light) s.Use(OutdoorSurface.Foliage, 2, g).Rod(foot, foot + Vector3.up * top, 0.008f, 3, false);
+                    Daisy(s, foot + Vector3.up * top, rng.Range(0.07f, 0.095f) * (light ? 1.2f : 1f), light ? 5 : 6, OutdoorSurface.Foliage, ring == 1 ? 6 : 5, 7, rng.Range(-22f, 22f), rng.Range(0f, 360f));
                 }
             return s.Bake(key);
         }

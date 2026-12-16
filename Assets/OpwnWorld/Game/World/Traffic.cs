@@ -260,7 +260,7 @@ namespace OpwnWorld.Game
             var root = new GameObject("car_" + serial).transform;
             root.SetParent(transform, false);
             // The seed only picks the paint: every car gets its own.
-            PropBuilder.Build(root, "car", 3.7f + serial * 7.31f, 1.3f + serial * 3.17f, 0f);
+            PropBuilder.BuildWithDetail(root, "car", 3.7f + serial * 7.31f, 1.3f + serial * 3.17f, 0f, GraphicsQuality.PropDetail);
             serial++;
             var car = new Car { root = root, lane = laneIndex, s = s, cruise = CruiseSpeed * (0.85f + (float)random.NextDouble() * 0.3f), pos = p, heading = lane.dir };
             car.speed = car.cruise;

@@ -78,11 +78,11 @@ namespace OpwnWorld.Game
                     s.Use(OutdoorSurface.Metal, 4).Drum(c + Vector3.right * (k * 0.18f), Vector3.right, 0.08f, 0.04f, 8);
                 }
             s.Use(OutdoorSurface.Lamp, 5);
-            s.RBox(V(-0.88f, 0.98f, half + 0.01f), V(0.42f, 0.16f, 0.06f), 0.03f);
-            s.RBox(V(0.88f, 0.98f, half + 0.01f), V(0.42f, 0.16f, 0.06f), 0.03f);
+            s.RBox(V(-0.88f, 0.98f, half + 0.01f), V(0.42f, 0.16f, 0.06f), 0.025f);
+            s.RBox(V(0.88f, 0.98f, half + 0.01f), V(0.42f, 0.16f, 0.06f), 0.025f);
             s.Use(OutdoorSurface.Plastic, 6);
-            s.RBox(V(-0.98f, 1.2f, -half - 0.01f), V(0.2f, 0.46f, 0.06f), 0.03f);
-            s.RBox(V(0.98f, 1.2f, -half - 0.01f), V(0.2f, 0.46f, 0.06f), 0.03f);
+            s.RBox(V(-0.98f, 1.2f, -half - 0.01f), V(0.2f, 0.46f, 0.06f), 0.025f);
+            s.RBox(V(0.98f, 1.2f, -half - 0.01f), V(0.2f, 0.46f, 0.06f), 0.025f);
             return s.Bake("coach");
         }
     }

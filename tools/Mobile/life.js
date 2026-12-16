@@ -1,6 +1,6 @@
 // Os dados anteriores continuam válidos mesmo quando a partida já tem uma casa ou um emprego.
 function initLife(){
- const defaults={name:'Lucas',skin:0xba7048,shirt:0xffad24,hair:0x372431,journal:[],bonds:{},memory:{},books:0,food:0,cooking:0,sport:0,bank:0,days:0,plan:null,effects:[],income:0}
+ const defaults={minute:0,name:'Lucas',skin:0xba7048,shirt:0xffad24,hair:0x372431,journal:[],bonds:{},memory:{},books:0,food:0,cooking:0,sport:0,bank:0,days:0,plan:null,effects:[],income:0}
  for(const k in defaults)s[k]??=defaults[k]
  dress()
  if(s.house)s.due??=s.days+3
@@ -20,9 +20,9 @@ function activity(name,info,duration,cost,fn,reason){
   note(message);hud();save();notify(message)
  }]
 }
-function diary(){
+function historyApp(){
  stop()
- show('Meu diário',s.name+' · '+age()+' · '+(s.job||'Sem emprego formal'),[
+ show('Atividade recente',s.name+' · '+age()+' · '+(s.job||'Sem emprego formal'),[
  ['Minha ficha','Estudo '+s.study+' · criatividade '+s.skill+' · esporte '+s.sport,profile],
  ['Dinheiro e moradia',money(s.cash)+' em mãos · '+money(s.bank)+' no banco',finances],
  ...s.journal.map(e=>[e.text,e.when,null,'record']),
@@ -51,10 +51,10 @@ function rename(){
  $('panel').querySelector('p').after(input);input.focus();input.select()
 }
 function help(){
- show('Como jogar','O relógio avança com as ações. Cada três dias formam um ano.',[
- ['Andar','Toque no chão ou arraste o dedo na cena. Use a pinça ou o botão de zoom. No teclado, use WASD e espaço.',null,'record'],
- ['Explorar','Toque em pessoas, fachadas e móveis. O mapa também mostra destinos do ambiente atual.',null,'record'],
- ['Escolher','Use Ações para criar, descansar ou avançar o tempo. Faça planos em Pessoas e consulte os resultados no Diário.',null,'record'],
+ show('Como jogar','Controle o tempo no topo da tela. Os menus pausam o relógio. Cada três dias formam um ano.',[
+ ['Andar','Toque no chão ou arraste o dedo na cena. Gire dois dedos para mudar a vista. Use a pinça para o zoom. No teclado, use WASD e espaço.',null,'record'],
+ ['Explorar','Toque em pessoas, fachadas e móveis. Pressione e solte para ver opções próximas. O mapa também mostra destinos do ambiente atual.',null,'record'],
+ ['Escolher','Use Ações para criar, descansar ou avançar o tempo. Faça planos em Pessoas e consulte os resultados no Celular.',null,'record'],
  ['Partida',local?'Salva neste aparelho.':'O navegador bloqueou o salvamento.',null,'record']
  ])
 }
@@ -65,7 +65,7 @@ function finances(){
  ['Vendas acumuladas',money(s.income),null,'record'],
  ['Ocupação',s.job||'Livre',null,'record'],
  ...Object.entries(s.work).map(([k,x])=>[data.jobs[k]?.name||k,x+' turno(s)',null,'record']),
- ...(s.job?[['Pedir demissão','Você mantém a experiência.',()=>{note('Deixei o trabalho de '+s.job+'.');s.job=null;save();diary()}]]:[]),
+ ...(s.job?[['Pedir demissão','Você mantém a experiência.',()=>{note('Deixei o trabalho de '+s.job+'.');s.job=null;save();historyApp()}]]:[]),
  ...(s.house?[['Entregar a kitnet','Encerrar o contrato e voltar para a família',()=>show('Encerrar o aluguel?','O período pago não será reembolsado.',[['Confirmar mudança','Voltar à Vila Esperança',()=>{s.house=false;delete s.due;note('Voltei à casa da família.');wakeHome()}]])]]:[])
  ])
 }
@@ -102,10 +102,8 @@ function actions(){
  show('O que fazer?',s.energy+' de energia · '+money(s.cash)+' na carteira',[
  ...social,
  ['Mochila',s.books+' quadrinhos · '+s.food+' marmitas',inventory],
- sketch(),
- activity('Estudar por conta própria','+1 estudo',2,14,()=>s.study++),
- activity('Treinar corrida','+1 esporte',1,17,()=>s.sport++),
- activity('Descansar um pouco','+25 energia',1,0,()=>s.energy+=25),
+ ['Montar sequência','Organizar até seis atividades',()=>planner()],
+ ...tasks(),
  ['Dormir ou avançar o ano','Escolha quando acordar',sleep],
  ['Como jogar','Controles e dicas',help]
  ])
@@ -132,7 +130,7 @@ function inside(p){
    items.push(['Ligar para alguém','Ver contatos',contacts]);break
   case 'shelf':
    add('Ler um livro','+1 estudo · +1 criatividade',2,8,()=>{s.study++;s.skill++})
-   items.push(['Rever meu diário','Histórico da partida',diary]);break
+   items.push(['Ver atividade recente','Histórico da partida',historyApp]);break
   case 'classroom':
    add('Assistir à aula','+3 estudo · revisão amanhã',4,32,()=>{s.study+=3;s.effects.push('lesson')})
    add('Apresentar um trabalho','+2 amizades · +2 estudo',2,15,()=>{s.study+=2;s.friends+=2},s.study<3?'Requer 3 pontos de estudo':null);break
@@ -206,7 +204,7 @@ function advance(count,skip){
    }else{s.house=false;delete s.due;news.push('Sem dinheiro para o aluguel, voltei para a casa da família.')}
   }
  }
- s.energy=100;s.hour=8
+ s.energy=100;s.hour=8;s.minute=0
  if(s.plan)news.push('Hoje combinei de encontrar '+names[s.plan.i]+' em uma praça.')
  if(s.house&&s.due-s.days===1)news.push('Amanhã vence o aluguel de R$ 450.')
  news.forEach(note);wakeHome()

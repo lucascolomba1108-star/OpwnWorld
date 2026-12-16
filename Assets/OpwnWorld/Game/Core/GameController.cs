@@ -36,6 +36,15 @@ namespace OpwnWorld.Game
         /// <summary>World input is ignored while an action plays or a full-screen panel is open.</summary>
         public bool InputBlocked => Busy || UI.ModalOpen || Sim == null || Sim.state.meta.gameOver;
 
+        public int Playback { get; private set; } = 1;
+        public void SetPlayback(int rate)
+        {
+            Playback = rate == 0 || rate == 2 || rate == 4 ? rate : 1;
+            Time.timeScale = Playback;
+        }
+
+        void OnDestroy() { Time.timeScale = 1f; }
+
         float clockAccumulator;
         float appliedDaylight = -1f;
         bool lampsLit, lampsApplied;
@@ -209,6 +218,7 @@ namespace OpwnWorld.Game
             builtCustom = custom;
             foreach (var b in World.buildings.Values) b.SetCutaway(false);
 
+            SetPlayback(1);
             Sim = sim;
             appliedPlacement = Sim.travel.Placement;
             Sim.OnNotify += OnNotify;
@@ -363,11 +373,12 @@ namespace OpwnWorld.Game
 
         IEnumerator ActionRoutine(string verb, Func<ActionResult> execute, Action<ActionResult> done)
         {
+            if (Playback == 0) SetPlayback(1);
             Busy = true;
             Player.Stop();
             long before = Sim.Now;
             UI.ShowActionProgress(verb, before);
-            yield return new WaitForSecondsRealtime(0.85f);
+            yield return new WaitForSecondsRealtime(0.85f / Mathf.Max(1, Playback));
             ActionResult result;
             try { result = execute() ?? ActionResult.Ok(); }
             catch (Exception e)

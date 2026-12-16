@@ -1,10 +1,26 @@
-# Controles e prévias da versão 0.5
+# Controles e prévias da versão 0.6
 
 ## Projeto principal
 
 Toque no chão para definir uma rota ou arraste a partir de um ponto livre para assumir o controle. O direcional segue os eixos da câmera. No teclado, use WASD. A barra de espaço interrompe a caminhada ou abre as ações do local atual. Toque em pessoas, objetos e edifícios para abrir as opções específicas. A câmera acompanha a altura do terreno. A pinça e a roda do mouse ajustam a distância, com ajustes separados dentro e fora das construções.
 
 O painel superior mostra idade, nome, relógio e saldo. Toque nas barras para abrir as necessidades. O atalho acima da barra inferior troca entre o local atual e a opção de interromper uma caminhada. O mapa ocupa a posição central. A validação do HUD e do controle nativo em execução exige um build do Unity.
+
+### Controles da versão 0.6
+
+- Gire dois dedos na tela ou segure Q e E. R e o botão Vista restauram o ângulo original. O zoom continua independente. Gire também na casa e confira o recorte das paredes.
+- Mantenha o dedo parado e solte para abrir o menu contextual. Um toque curto mantém a rota automática.
+- Use Pausa, 1x, 2x ou 4x. O relógio e o movimento param na pausa. A câmera e os menus continuam disponíveis. Iniciar uma atividade durante a pausa retoma a velocidade normal.
+- Em um local ou móvel que ofereça atividades, escolha Montar sequência. Toque nas atividades para adicionar até seis. Toque numa entrada numerada para remover. Durante a execução, cancelar descarta as próximas atividades e preserva a atual. Uma decisão pendente, mudança de local ou falta de requisitos interrompe o plano. A fila é temporária.
+- Abra Celular. Use as setas para trocar de página e o dock para acessar Mensagens, Banco e Agenda. Toque na barra inferior ou arraste a partir dela para cima para voltar ao início e novamente para guardar o aparelho. Os cadeados indicam requisitos ou apps ainda em desenvolvimento.
+
+### Teste no aparelho
+
+1. Use a cena Main em retrato. Confira o console ao abrir o celular, trocar de aplicativo e fechar durante uma transição.
+2. Gire a câmera nas quatro direções, na rua, num declive e dentro de casa. Teste se dá para selecionar um pedestre atrás de um prédio translúcido e um móvel junto à parede.
+3. Troque a velocidade durante uma caminhada, pause, gire a câmera e retome. Monte uma fila, cancele as ações restantes e verifique se o saldo e o tempo mudaram apenas pelas ações realizadas.
+4. Use três dedos ou F3 para medir FPS, chamadas de desenho e memória no modo alto e no baixo. As duas paredes adicionais agora podem se mover de forma independente. Verifique o custo extra de desenho em áreas densas.
+5. Salve, coloque o jogo em segundo plano e volte. Confira a posição, os móveis e o histórico das ações.
 
 ## Como conferir a arte em um navegador moderno
 

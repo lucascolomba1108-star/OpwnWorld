@@ -66,6 +66,52 @@ p{margin:4px 0 17px;font:500 14px/1.4 system-ui;color:#44636a}
 @media(max-height:500px){header{top:5px}nav{padding:4px}#corner{margin-bottom:5px}#panel{max-height:91%}}
 @media(max-width:365px){header,footer{padding:0 8px}#portrait{width:44px;height:44px}#money{min-width:87px;padding:0 9px}#profile{padding-right:9px}#name{max-width:18vw;font-size:15px}#age{font-size:10px}#district{font-size:16px}#target{padding:10px;font-size:13px}}
 @media(max-height:500px){#profile,#money{height:53px}#portrait{width:42px;height:42px}#zoom{top:63px}footer{bottom:6px}#corner{margin-bottom:10px}nav button{min-height:43px}}
+#rates{display:flex;position:absolute;top:80px;left:14px;padding:2px;background:#102d38f5;border-radius:24px;box-shadow:0 3px #081e27ad}
+#rates button{width:44px;border-radius:50%;font-weight:750;font-size:14px}
+#rates [aria-pressed=true]{background:#8cf1cd;color:#102d38}
+#orbit{position:absolute;top:80px;right:68px;color:white;background:#102d38f5;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 3px #081e27ad}
+#device{position:fixed;inset:0;margin:auto;z-index:4;width:min(88vw,43vh,370px);aspect-ratio:1/2.04;isolation:isolate;container-type:inline-size;box-shadow:0 34px 60px #0009,0 6px 12px #09111e9c;border-radius:15% / 7.35%;background:linear-gradient(113deg,#b7bbc6,#555760 9%,#252933 30%,#9295a2 74%,#616572 93%,#ced3d9);border:1px solid #090d14}
+#device:before,#device:after{content:'';position:absolute;width:1.2%;border-radius:4px;background:linear-gradient(90deg,#181a22,#828999,#11141a);z-index:-1}
+#device:before{left:-1%;height:9%;top:24%;box-shadow:0 21cqw #303440}
+#device:after{right:-1%;height:14%;top:31%}
+#glass{position:absolute;inset:1.4% 2.8%;border-radius:13% / 6.4%;overflow:hidden;background:#132442 url('__WALLPAPER__') center/cover;box-shadow:0 0 0 2.2cqw #07080d,0 0 0 2.45cqw #ffffff54;color:white}
+#status{position:absolute;top:1.85%;left:8%;right:8%;display:flex;justify-content:space-between;align-items:center;font:750 3.55cqw system-ui;color:white;z-index:5;pointer-events:none}
+#status svg{width:17cqw;height:4cqw}
+#island{position:absolute;width:27%;height:7.1cqw;background:#03040a;left:36.5%;border-radius:30px;box-shadow:inset 0 0 0 1px #080b10}
+#island:after{content:'';position:absolute;right:7%;top:22%;height:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 60% 40%,#303973,#131529 24%,#04050d 56%,#162034)}
+#device #panel{position:absolute;inset:6.6% 0 5.5%;width:100%;max-height:none;transform:none;border-radius:6cqw 6cqw 0 0;padding:6cqw 5cqw 4cqw;z-index:3;color:#142644;scrollbar-width:none}
+#device #panel:before,#device #kicker{display:none}
+#device #panel h2{font-size:7.2cqw}
+#device #panel button.row{font-size:max(13px,4.4cqw)}
+#device #panel.phone{inset:0;background:none;padding:0;color:white;overflow:hidden;text-shadow:0 1px 4px #17244380}
+#phoneTime{position:absolute;inset:9% 0 auto;text-align:center;font-size:18cqw;font-weight:300;line-height:1;letter-spacing:-.9cqw;font-variant-numeric:tabular-nums}
+#location{position:absolute;inset:19.5% 0 auto;font-size:3.9cqw;font-weight:600;text-align:center}
+.apps{position:absolute;inset:27% 5% auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4.7cqw 1cqw}
+.apps button{position:relative;min-height:0;display:grid;justify-items:center;gap:1.4cqw;color:#fff;font-weight:650;font-size:3.55cqw;text-shadow:0 1px 4px #090e3bd9;transition:transform .13s}
+.apps button:active{transform:scale(.89)}
+.apps svg{width:16.4cqw;height:16.4cqw;padding:3.15cqw;background:linear-gradient(155deg,#ffffff42,transparent 66%),var(--tile);border-radius:26%;box-shadow:0 3px 6px #12143445,inset 0 1px #ffffff55;stroke-width:1.8}
+.apps .calendar svg{background:linear-gradient(#ff4e56 0 24%,#fff 24%);color:#263757;padding:4.9cqw 3.1cqw 1.8cqw}
+.apps .wallet svg{background:linear-gradient(140deg,#2ce2af,#009a78)}
+.apps .people svg{background:linear-gradient(155deg,#74d9ff,#155aea);fill:#ffffffba;stroke-width:1.3}
+.apps .map svg{background:linear-gradient(125deg,#79db94 42%,#fff6c8 43% 54%,#319dfa 55%);fill:#5171c055;stroke-width:2.2}
+.dock{inset:auto 4% 6.1%;padding:3.4cqw 1cqw;background:#dce6ff38;border-radius:8cqw;border:1px solid #ffffff40;backdrop-filter:blur(17px)}
+.dock button{gap:1cqw;font-size:3.25cqw}
+#homeKey{position:absolute;z-index:6;bottom:0;left:25%;width:50%;height:6%;min-height:0;touch-action:none}
+#panel:not(.phone)+#homeKey{background:var(--paper);width:100%;left:0}
+#panel:not(.phone)+#homeKey:after{width:35%}
+#homeKey:after{content:'';display:block;width:70%;height:1.25cqw;margin:3cqw auto 0;background:#192937;border-radius:8px}
+#panel.phone+#homeKey:after{background:white}
+#device #close{position:absolute;right:4%;top:2%;font-size:7cqw}
+#device #panel.phone #close{top:auto;bottom:22%;right:calc(50% - 22px);height:44px;min-width:44px;margin:0;display:grid;place-items:center}
+#device #panel.phone #close svg{height:8cqw;width:8cqw;background:#0e193a88;border-radius:50%;padding:1.4cqw}
+#veil.deviceOn{background:#070d2299;backdrop-filter:blur(5px)}
+#toast{z-index:6}
+.badge:after{content:'';position:absolute;background:#ffd477;top:-2px;left:calc(50% + 16px);width:12px;height:12px;border:2px solid #163542;border-radius:50%}
+#task{position:fixed;left:50%;transform:translateX(-50%);top:max(155px,calc(env(safe-area-inset-top) + 145px));z-index:2;border-radius:20px;background:#ffd477;color:#102d38;padding:8px 15px;width:max-content;max-width:92%;font-size:13px;font-weight:750}
+#task:not([hidden])~#toast{top:34%}
+#return{font-weight:750;color:#09725e;display:block;margin:-6px 0 0}
+#panel:before{content:'';display:block;width:38px;height:4px;border-radius:4px;margin:-7px auto 5px;background:currentColor;opacity:.2}
+@media(max-height:500px){#rates,#orbit{top:61px}#task{top:118px}}
 </style>
 <header class="row">
 <button id="profile"><svg id="portrait" viewBox="0 0 60 60" aria-hidden="true">
@@ -75,7 +121,9 @@ p{margin:4px 0 17px;font:500 14px/1.4 system-ui;color:#44636a}
 <g fill="#201f2c"><ellipse cx="23" cy="29" rx="2" ry="2.6"/><ellipse cx="37" cy="29" rx="2" ry="2.6"/></g>
 <path stroke="#422531" stroke-width="2" d="M26 36Q30 40 34 36"/></svg><div id="identity"><strong id="name">Lucas</strong><span id="age"></span><div id="energy" aria-label="Energia"><svg viewBox="0 0 24 24"><path d="M14 2L4 14h7l-1 8 10-13h-7z"/></svg><div id="track"><i id="bar"></i></div><span id="power"></span></div></div></button>
 <button id="money"><span id="clock"></span><b id="wallet"></b></button>
-<button id="zoom" aria-label="Alternar zoom"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3"/></svg></button></header>
+<button id="zoom" aria-label="Alternar zoom"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button id="orbit" aria-label="Girar câmera"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 1 0 2-6L3 10m0-6v6h6"/></svg></button>
+<div id="rates"><button data-rate="0" aria-label="Pausar"><svg viewBox="0 0 24 24" style="margin:auto;stroke-width:3"><path d="M9 6v12M15 6v12"/></svg></button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2">2×</button><button data-rate="4">4×</button></div></header>
+<button id="task" hidden></button>
 <div id="toast" hidden></div>
 <div id="stick" hidden><div id="knob"></div></div>
 <footer>
@@ -85,8 +133,12 @@ p{margin:4px 0 17px;font:500 14px/1.4 system-ui;color:#44636a}
 <button id="bus"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M8 15h1m6 0h1M7 19v2m10-2v2"/></svg><span id="travel">Ônibus</span></button>
 <button id="actions"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Ações</button>
 <button id="contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0114 0v2M16 5a4 4 0 010 7m2 2q4 1 4 6"/></svg>Pessoas</button>
-<button id="life"><svg viewBox="0 0 24 24"><path d="M4 19V5q0-2 3-2h13v18H7q-6-2 0-4h13M9 3v14M13 8h4"/></svg>Diário</button>
+<button id="life"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>Celular</button>
 </nav></footer>
 <div id="veil" hidden></div><section id="panel" hidden></section>
+<div id="device" hidden><div id="glass">
+<div id="status"><span id="deviceClock"></span><i id="island"></i>
+<svg viewBox="0 0 64 14"><path d="M1 12V9m4 3V7m4 5V4m4 8V2" stroke-width="3"/><path d="M20 5q7-6 14 0m-12 3q5-4 10 0m-8 3q3-2 6 0"/><rect x="40" y="1" width="20" height="12" rx="3" stroke-width="1"/><path d="M63 5v4"/><rect x="42" y="3" width="15" height="8" stroke="none" fill="white" rx="1"/></svg></div>
+<button id="homeKey" aria-label="Voltar ao início ou guardar celular"></button></div></div>
 <!--game-->
 </html>

@@ -13,6 +13,7 @@ namespace OpwnWorld.Game
 
         readonly List<Vector3> points = new List<Vector3>();
         int index;
+        float pace;
         Action onArrive;
 
         public bool IsMoving { get; private set; }
@@ -36,6 +37,7 @@ namespace OpwnWorld.Game
 
         public void Stop()
         {
+            pace = 0f;
             points.Clear();
             onArrive = null;
             if (IsMoving && model != null) model.SetMoving(false, 0f);
@@ -53,7 +55,8 @@ namespace OpwnWorld.Game
             if (points.Count > 0) Stop();
             var pos = transform.position;
             var start = pos;
-            var delta = direction * (speed * Mathf.Min(Time.deltaTime, 0.1f));
+            pace = Mathf.MoveTowards(pace, speed * direction.magnitude, 20f * Time.deltaTime);
+            var delta = direction.normalized * (pace * Mathf.Min(Time.deltaTime, 0.2f));
             int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / 0.12f));
             delta /= steps;
             for (int i = 0; i < steps; i++)
@@ -66,7 +69,7 @@ namespace OpwnWorld.Game
             IsMoving = travel.sqrMagnitude > 0.0000001f;
             if (model != null)
             {
-                model.SetMoving(IsMoving, speed * direction.magnitude);
+                model.SetMoving(IsMoving, travel.magnitude / Mathf.Max(.001f, Time.deltaTime));
                 if (IsMoving) model.Face(travel.normalized);
             }
             pos.y = GroundAt(pos.x, pos.z);
@@ -82,7 +85,13 @@ namespace OpwnWorld.Game
         void Update()
         {
             if (!IsMoving || points.Count == 0) return;
-            float budget = speed * Time.deltaTime;
+            if (Time.deltaTime <= 0f) return;
+            var remaining = Destination - transform.position;
+            remaining.y = 0;
+            float desired = index == points.Count - 1 ? Mathf.Min(speed, Mathf.Max(.7f, remaining.magnitude * 9f)) : speed;
+            pace = Mathf.MoveTowards(pace, desired, 20f * Time.deltaTime);
+            if (model != null) model.SetMoving(true, pace);
+            float budget = pace * Time.deltaTime;
             var pos = transform.position;
             while (budget > 0f && index < points.Count)
             {
@@ -107,6 +116,7 @@ namespace OpwnWorld.Game
             transform.position = pos;
             if (index >= points.Count)
             {
+                pace = 0f;
                 IsMoving = false;
                 if (model != null) model.SetMoving(false, 0f);
                 var cb = onArrive;

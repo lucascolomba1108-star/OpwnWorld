@@ -1,7 +1,7 @@
 // Os móveis compartilham a mesma grade e a busca de caminhos da rua.
 const roomNames={home_player:'Casa da família',kitnet:'Minha kitnet',school_public:'Sala de aula'}
 function furnish(id){
- if(city){city.children.forEach(m=>m.dispose());scene.remove(city)}
+ discardCity()
  city=new T.Group();scene.add(city);batches=new Map()
  layout={width:8,depth:7,name:roomNames[id]};sites=[];blocks=[];obstacles=[]
  const school=id==='school_public',studio=id==='kitnet',cream=0xffeed2,oak=0xb77144,dark=0x413732
@@ -12,9 +12,11 @@ function furnish(id){
  box(0x472e24,4,-.21,3.5,8.28,.38,7.28)
  for(let i=0;i<14;i++)for(let k=0;k<4;k++)
   solid(wood,[0xdca874,0xe6b984,0xe9b881,0xd89960][(k*3+i)%4],k*2+1,-.018,i*.5+.25,1.99,.036,.49)
+ flush()
  const wall=school?0x86b5a7:s.paint??(studio?0x739aab:0xe8b772)
- for(const [y,h,c] of [[1.6,3.2,cream],[.59,1.18,wall],[1.2,.075,oak],[.08,.16,dark],[3.21,.11,wall]]){
-  box(c,4,y,7.08,8.25,h,.19);box(c,-.08,y,3.5,.19,h,7)
+ const layers=[[1.6,3.2,cream],[.59,1.18,wall],[1.2,.075,oak],[.08,.16,dark],[3.21,.11,wall]]
+ for(const [y,h,c] of layers){
+  box(c,4,y,7.08,8.25,h,.19)
  }
  for(const x of [1.6,6.4]){
   box(0x805536,x,2.08,6.94,2.12,1.69,.13)
@@ -25,11 +27,14 @@ function furnish(id){
   for(const side of [-1,1])for(let i=0;i<3;i++)
    box(i%2?0xe87746:0xb84931,x+side*(.8+i*.115),2.1,6.69+i*.04,.13,1.79,.1)
  }
+ flush(null,'back')
+ for(const [y,h,c] of layers)box(c,-.08,y,3.5,.19,h,7)
  for(let i=0;i<3;i++){
   box(oak,.05,2.08,1.4+i*1.3,.13,.94,.8)
   box(cream,.13,2.08,1.4+i*1.3,.04,.84,.7)
   solid(ball,[0x587a68,0xe7a041,0xbc4d36][i],.16,2.08,1.4+i*1.3,.05,.56,.54)
  }
+ flush(null,'left')
  box(school?0x41776a:0xb34b36,4,.012,3.4,3.65,.021,2.32)
  for(let i=0;i<3;i++)for(const side of [-1,1])
   box(cream,4,.027,3.4+side*(.91+.075*i),3.65,.01,.028)
@@ -90,11 +95,16 @@ function furnish(id){
  for(let i=0;i<7;i++)box(cream,3.28+i*.24,.079,.43,.047,.01,.72)
  item('exit','Sair para a rua',3,0,2,1,4.5,1.5)
 }
+function doorway(){
+ animate(canvas,[{opacity:.35,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],330)
+}
 function enterRoom(id){
+ doorway()
  stop();s.room=id;s.x=4.5;s.z=2.5;load(s.n,false)
  notify('Toque em um móvel para usá-lo.')
 }
 function outside(){
+ doorway()
  const room=s.room
  stop();delete s.room;load(s.n,false)
  const door=where(room);s.x=door.x;s.z=door.z

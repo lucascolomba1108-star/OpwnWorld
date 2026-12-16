@@ -92,6 +92,7 @@ namespace OpwnWorld.Game
                 }
             content.anchoredPosition = Vector2.zero;
 
+            if (wasOpen) MenuMotion.Show(scrollView, 76);
             Resize();
             resizeFrames = 3;       // the canvas may not have its final size on the frame it was created
         }

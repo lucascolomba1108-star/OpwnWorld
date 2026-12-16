@@ -7,7 +7,8 @@ const assert=require('node:assert/strict')
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(process.argv[2])
-  const shot=async name=>{if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})}
+  const shot=async name=>{await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{}))))
+   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})}
   await page.waitForFunction(()=>last>0)
   await shot('Vila')
   const point=async (x,y,z)=>page.evaluate(([x,y,z])=>{

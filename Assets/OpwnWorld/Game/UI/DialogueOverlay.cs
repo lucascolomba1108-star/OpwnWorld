@@ -63,7 +63,7 @@ namespace OpwnWorld.Game
 
             game.Player.Stop();
             game.Npcs.Engage(npcId);
-            root.gameObject.SetActive(true);
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
             Render(view);
             return true;

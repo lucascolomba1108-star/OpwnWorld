@@ -75,7 +75,7 @@ namespace OpwnWorld.Game
         bool carrying = true, built;
 
         bool moving;
-        float moveSpeed = 3f;
+        float moveSpeed = 3f, gaitSpeed = 3f;
         float phase, blend, idleTime, poseTime, seed;
         float targetYaw, yaw;
         bool hasTargetYaw, idleTurn, idleFaceLock;
@@ -417,10 +417,11 @@ namespace OpwnWorld.Game
             }
 
             // Walk cycle: cadence follows the speed so the feet keep up with the ground.
-            blend = Mathf.MoveTowards(blend, moving ? 1f : 0f, dt * 5f);
+            blend = Mathf.MoveTowards(blend, moving ? 1f : 0f, dt * (moving ? 6f : 4.5f));
             float walk = blend * blend * (3f - 2f * blend);
             idleTime += dt; poseTime += dt;
-            float speed = moveSpeed / Mathf.Max(0.3f, bodyScale);
+            gaitSpeed = Mathf.Lerp(gaitSpeed, moveSpeed, 1f - Mathf.Exp(-dt * 12f));
+            float speed = gaitSpeed / Mathf.Max(0.3f, bodyScale);
             float run = Mathf.InverseLerp(2.3f, 4.4f, speed / Mathf.Sqrt(b.height / 1.8f));
             if (blend > 0.001f)
             {

@@ -16,7 +16,7 @@ function notify(msg){
  timer=setTimeout(()=>$('toast').hidden=true,2100)
 }
 $('profile').onclick=profile
-$('life').onclick=diary
+$('life').onclick=phone
 $('money').onclick=finances
 $('contacts').onclick=contacts
 $('actions').onclick=actions
@@ -37,11 +37,21 @@ function actionButton(){
   button.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>')
  }
 }
+let rate=1
+function setRate(value){
+ rate=value;dirty=true
+ for(const b of document.querySelectorAll('#rates button'))b.setAttribute('aria-pressed',String(+b.dataset.rate===rate))
+}
+for(const b of document.querySelectorAll('#rates button'))b.onclick=()=>setRate(+b.dataset.rate)
+$('task').onclick=()=>{clearPlan();notify('Sequência cancelada.')}
+function updateClock(){
+ $('clock').textContent=hour().slice(0,2)+':'+String(s.hour>=22?0:Math.floor(s.minute)).padStart(2,'0')
+}
 function hud(){
  dirty=true
  $('money').classList.toggle('night',s.hour>=18)
  $('age').textContent=age()
- $('clock').textContent=hour().slice(0,2)+':00'
+ updateClock()
  $('power').textContent=s.energy
  $('bar').style.width=s.energy+'%'
  $('wallet').textContent=money(s.cash)
@@ -56,17 +66,56 @@ function hud(){
  sky.color.set(s.hour>=18?0x9eb6f1:0xe0ebff)
  sun.intensity=s.hour>=18?.65:2.55
 }
-function closePanel(){dirty=true;$('panel').hidden=$('veil').hidden=true}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let leaving=null,switching=false
+function animate(el,frames,ms){
+ if(reduceMotion.matches||!el.animate)return
+ return el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.78,.26,1)'})
+}
+function closePanel(){
+ if(fromPhone){dismissPhone();return}
+ dirty=true;fromPhone=false
+ const panel=$('panel')
+ if(panel.hidden)return
+ panel.hidden=$('veil').hidden=true
+ // Navigation that replaces a sheet in this same tick should not flash the world.
+ queueMicrotask(()=>{
+  if(!panel.hidden||reduceMotion.matches)return
+  const slide=animate(panel,[{translate:'0 0',opacity:1},{translate:'0 55px',opacity:0}],145)
+  if(!slide)return
+  panel.hidden=$('veil').hidden=false
+  panel.inert=true;$('veil').style.pointerEvents='none'
+  animate($('veil'),[{opacity:1},{opacity:0}],145)
+  leaving=slide
+  slide.onfinish=()=>{
+   if(leaving!==slide)return
+   panel.hidden=$('veil').hidden=true;panel.inert=false;leaving=null;dirty=true
+  }
+ })
+}
 $('veil').onclick=closePanel
 function show(title,desc,items){
  releaseStick()
  const panel=$('panel')
+ const replacing=(!panel.hidden||switching)&&!leaving
+ if(leaving){leaving.cancel();leaving=null}
+ panel.inert=false;$('veil').style.pointerEvents='';panel.className=''
  panel.hidden=$('veil').hidden=false
+ for(const el of [panel,$('veil')])el.getAnimations?.().forEach(a=>a.cancel())
+ if(fromPhone)animate(panel,[{transform:'scale(.52)',opacity:.1},{transform:'none',opacity:1}],240)
+ else animate(panel,[{translate:replacing?'24px 0':'0 76px',opacity:0},{translate:'0 0',opacity:1}],replacing?160:235)
+ if(!fromPhone&&!replacing)animate($('veil'),[{opacity:0},{opacity:1}],190)
  panel.innerHTML='<div id="kicker"></div><div class="row"><h2></h2><button id="close" aria-label="Fechar">×</button></div><p></p>'
  $('kicker').textContent=layout.name+' / '+hour()
  panel.querySelector('h2').textContent=title
  panel.querySelector('p').textContent=desc
  $('close').onclick=closePanel
+ if(fromPhone){
+  const back=document.createElement('button')
+  back.id='return';back.textContent='‹ Celular'
+  back.onclick=phone
+  panel.prepend(back)
+ }
  for(const [title,detail,action,kind] of items){
   const row=document.createElement('button')
   row.className='row';row.disabled=!action
@@ -74,7 +123,12 @@ function show(title,desc,items){
   const span=document.createElement('span'),sub=document.createElement('small')
   span.textContent=title;sub.textContent=detail;span.append(sub);row.append(span)
   if(action){const arrow=document.createElement('b');arrow.textContent='›';row.append(arrow)}
-  row.onclick=()=>{closePanel();action()};panel.append(row)
+  row.onclick=()=>{
+   switching=true
+   panel.hidden=$('veil').hidden=true;dirty=true
+   try{action()}finally{switching=false}
+   if(panel.hidden&&fromPhone)undock()
+  };panel.append(row)
  }
  panel.scrollTop=0
 }
@@ -156,6 +210,7 @@ function map(){
 $('map').onclick=map
 $('bus').onclick=()=>s.room?outside():go(where(layout.busStop||'bus_stop'))
 function load(n,travel){
+ clearPlan()
  releaseStick()
  steps=[];destination=null;s.n=n
  if(travel)delete s.room
@@ -253,7 +308,15 @@ function steer(e){
  $('knob').style.transform='translate('+vx*radius+'px,'+vz*radius+'px)'
 }
 const fingers=new Map()
-let pinch=0,drag=false,start
+let pinch=0,drag=false,start,twist=0,pressedAt=0
+function angle(){
+ const [a,b]=fingers.values()
+ return Math.atan2(b.y-a.y,b.x-a.x)
+}
+function rotate(angle){
+ desiredYaw+=angle;dirty=true
+}
+$('orbit').onclick=()=>rotate(Math.PI/4)
 const distance=()=>{
  const [a,b]=[...fingers.values()]
  return Math.hypot(a.x-b.x,a.y-b.y)
@@ -265,6 +328,8 @@ function adjust(value){
 $('zoom').onclick=()=>adjust(zoom<6?7.5:zoom<10?12:4.8)
 window.addEventListener('keydown',e=>{
  if(!$('panel').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(e.code==='KeyQ'||e.code==='KeyE'){rotate((e.code==='KeyQ'?-1:1)*Math.PI/4);return}
+ if(e.code==='KeyR'){desiredYaw=.52;dirty=true;return}
  if(e.code==='Space'){
   e.preventDefault()
   if(steps.length)stop()
@@ -287,13 +352,18 @@ canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId)
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  drag=fingers.size>1
- if(drag){releaseStick();pinch=zoom*distance()}
- else start=[e.clientX,e.clientY]
+ if(drag){releaseStick();pinch=zoom*distance();twist=angle()}
+ else {start=[e.clientX,e.clientY];pressedAt=e.timeStamp}
 }
 canvas.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- if(fingers.size===2)adjust(pinch/Math.max(1,distance()))
+ if(fingers.size===2){
+  const next=angle(),delta=next-twist
+  if(distance()>25)rotate(Math.atan2(Math.sin(delta),Math.cos(delta)))
+  twist=next
+  adjust(pinch/Math.max(1,distance()))
+ }
  else if(!drag&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10){
   stop();drag=true;joystick=e.pointerId;stick.hidden=false
   stick.style.left=start[0]+'px';stick.style.top=start[1]+'px'
@@ -308,7 +378,7 @@ canvas.onpointerup=e=>{
  if(joystick===e.pointerId){releaseStick();save();actionButton();return}
  if(drag)return
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
- const hit=ray.intersectObjects(city.children.filter(m=>m.visible),false)[0]
+ const hit=ray.intersectObjects(city.children.filter(m=>m.visible&&!m.userData.ghost),false)[0]
  const person=!s.room&&ray.intersectObjects(pedestrians,true)[0]
  if(person&&(!hit||person.distance<hit.distance)){
   let a=person.object
@@ -332,6 +402,17 @@ canvas.onpointerup=e=>{
  const site=sites.find(({b})=>building?b===building:x>=b.x-.24&&x<=b.x+b.w+.24&&z>=b.z-.25&&z<=b.z+b.d+.25)
  if(building?.tree)return notify('Toque no chão ao lado da árvore.')
  if(building&&!site)return notify('Residência particular')
+ if(e.timeStamp-pressedAt>=450){
+  stop()
+  const point=site||{x,z}
+  const nearby=sites.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,3)
+  show(site?label(site):'Neste ponto',layout.name,[
+   ...(site?[['Ir e interagir','Ver as ações ao chegar',()=>go(site)]]:[]),
+   ['Caminhar até aqui','Sem abrir o menu',()=>go({x:point.x,z:point.z})],
+   ...nearby.filter(p=>p!==site).map(p=>[label(p),'Nos arredores',()=>go(p)])
+  ])
+  return
+ }
  go(site||{x,z})
 }
 const marker=new T.Mesh(new T.RingGeometry(.32,.42,36),ring.material)
@@ -357,17 +438,60 @@ function showRoute(){
  }
  for(;count<breadcrumbs.length;count++)breadcrumbs[count].visible=false
 }
-const yaw=.52,sin=Math.sin(yaw),cos=Math.cos(yaw)
+let yaw=.52,desiredYaw=yaw,sin=Math.sin(yaw),cos=Math.cos(yaw),stride=0,worldTime=0
+// Intersect the sight line with the footprint even when the camera crosses a cardinal axis.
+function obscures(b,y){
+ const x=26*sin,z=-26*cos
+ let low=0,high=(b.top+elev(b.z)-y-.45)/19
+ for(let k=0;k<2;k++){
+  const dir=k?z:x,near=k?b.z-s.z:b.x-s.x,far=near+(k?b.d:b.w)
+  if(Math.abs(dir)<.00001){if(near>0||far<0)return false;continue}
+  low=Math.max(low,(dir>0?near:far)/dir)
+  high=Math.min(high,(dir>0?far:near)/dir)
+ }
+ return high>low
+}
+function occlusion(m,hidden,dt){
+ if(hidden&&!m.userData.original){
+  m.userData.original=m.material
+  m.material=m.material.clone()
+  m.material.transparent=true;m.material.depthWrite=false
+ }
+ if(!m.userData.original)return
+ m.userData.ghost=hidden
+ m.material.opacity+=((hidden ? .12 : 1)-m.material.opacity)*(1-Math.exp(-dt*18))
+ if(!hidden&&m.material.opacity>.99){
+  m.material.dispose();m.material=m.userData.original;delete m.userData.original
+ }
+}
 let last=0,facing=yaw,dirty=true
 const lookAt=new T.Vector3(),offset=new T.Vector3(26*sin,19,26*cos)
 function render(t){
+ const frameTime=Math.min(.15,(t-last)/1000)
+ const playing=$('panel').hidden&&!document.hidden&&rate>0
+ const dt=playing?frameTime*rate:0
+ if(dt){
+  worldTime+=dt*1000
+  if(pending.length)tickPlan(dt)
+  else if(s.hour<22){
+   const before=Math.floor(s.minute)
+   s.minute+=dt
+   if(s.minute>=60){s.hour++;s.minute-=60;hud();save()}
+   else if(before!==Math.floor(s.minute))updateClock()
+  }
+ }
+ const turning=Math.abs(desiredYaw-yaw)>.0001
+ if(turning){
+  yaw+=(desiredYaw-yaw)*(1-Math.exp(-12*frameTime))
+  sin=Math.sin(yaw);cos=Math.cos(yaw);offset.set(26*sin,19,26*cos)
+ }
  // Menus cover the world. There is no animation in a settled empty room either.
- if(!dirty&&(!$('panel').hidden||document.hidden||
-    (s.room&&!steps.length&&joystick===null&&!keys.size&&!walking&&focus.distanceToSquared(lookAt)<.00001&&Math.abs(Math.sin(hero.rotation.y-facing))<.002))){
+ if(!dirty&&!turning&&(!playing||
+    (s.room&&!steps.length&&joystick===null&&!keys.size&&stride<.001&&focus.distanceToSquared(lookAt)<.00001&&Math.abs(Math.sin(hero.rotation.y-facing))<.002))){
   last=t;requestAnimationFrame(render);return
  }
  dirty=false
- const delta=Math.min(.14,(t-last)/1000);last=t
+ const delta=dt;last=t
  const ox=s.x,oz=s.z
  if(joystick!==null||keys.size){
   if(keys.size){
@@ -397,14 +521,16 @@ function render(t){
  }
  const moved=Math.hypot(s.x-ox,s.z-oz)
  if(moved>.0001){walking+=moved*2.85;facing=Math.atan2(s.x-ox,oz-s.z)}
- else walking=0
+ stride+=((moved>.0001?Math.min(1,moved/Math.max(.001,dt*4)):0)-stride)*(1-Math.exp(-delta*14))
+ if(stride<.001)walking=0
  const turn=facing-hero.rotation.y
  hero.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-delta*18))
  const y=elev(s.z)
  hero.scale.setScalar(.92+Math.min(12,s.age-6)*.018)
- hero.position.set(s.x,y+.075+Math.abs(Math.sin(walking))*.045,-s.z);hero.walk(walking)
+ hero.position.set(s.x,y+.075+Math.abs(Math.sin(walking))*.05*stride,-s.z);hero.walk(walking,stride)
  ring.position.set(s.x,y+.13,-s.z)
  if(!s.room)pedestrians.forEach((a,i)=>{
+  const t=worldTime
   const x=layout.width*(.5+.47*Math.sin(t/12000+i*1.07))
   let z=([7.55,11.5][s.n]||8.15)+i%2*.73
   if(Math.abs(s.z-z)<.8)z+=(s.z>z?-.85:.85)*Math.max(0,1-Math.abs(s.x-x)/1.5)
@@ -418,14 +544,12 @@ function render(t){
    lookAt.x+=(s.x-ox)*lead/moved;lookAt.z-=(s.z-oz)*lead/moved
   }
  }
- focus.lerp(lookAt,1-Math.exp(-delta*8))
+ focus.lerp(lookAt,1-Math.exp(-frameTime*9))
  camera.position.copy(focus).add(offset);camera.lookAt(focus)
  for(const m of city.children){
   const b=m.userData.block
-  if(!b||b.prop)continue
-  const height=b.top+elev(b.z)-y
-  const entry=Math.max(0,(s.z-b.z-b.d)/(26*cos),(b.x-s.x)/(26*sin))
-  m.visible=entry>=Math.min(height/19,(s.z-b.z)/(26*cos),(b.x+b.w-s.x)/(26*sin))
+  if(m.userData.wall)m.visible=m.userData.wall==='back'?cos>0:sin>0
+  else if(b&&!b.prop)occlusion(m,obscures(b,y),frameTime)
  }
  shadows.forEach((m,i)=>{
   const a=i?pedestrians[i-1]:hero

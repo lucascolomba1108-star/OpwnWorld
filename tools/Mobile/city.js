@@ -169,7 +169,7 @@ function actor(skin,shirt,hair){
  dot(0x193c58,0,.97,-.18,.51,.56,.25)
  for(let s of [-1,1])dot(0x244966,s*.162,1.078,.115,.06,.39,.08)
  ;[group,...legs,...arms].forEach(joinPieces)
- group.walk=t=>legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t+i*Math.PI)*.61;arms[i].rotation.x=-leg.rotation.x*.8})
+ group.walk=(t,amount=1)=>legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t+i*Math.PI)*.61*amount;arms[i].rotation.x=-leg.rotation.x*.8})
  scene.add(group);return group
 }
 const shadowMat=new T.MeshBasicMaterial({color:0x312039,opacity:.24,transparent:true,depthWrite:false})
@@ -208,18 +208,24 @@ function paving(x,z,w,d,c,y){
   solid(ground(c,w),c,x+w/2,y-.06,k+.5,w,.12,Math.hypot(1,diff)+.004,Math.atan(diff))
  }
 }
-function flush(building){
+function flush(building,wall){
  for(const [shape,list] of batches){
   const mesh=new T.InstancedMesh(shape,surfaces.get(shape)||paint,list.length)
   list.forEach(([mat,c],i)=>{mesh.setMatrixAt(i,mat);mesh.setColorAt(i,c)})
   mesh.castShadow=true;mesh.receiveShadow=true
+  mesh.userData.wall=wall
   mesh.userData.block=building
   city.add(mesh)
  }
  batches.clear()
 }
+function discardCity(){
+ if(!city)return
+ city.children.forEach(m=>{if(m.userData.original)m.material.dispose();m.dispose()})
+ scene.remove(city)
+}
 function buildCity(n){
- if(city){city.children.forEach(m=>m.dispose());scene.remove(city)}
+ discardCity()
  city=new T.Group();scene.add(city);batches=new Map()
  sun.target.position.set(26,0,-22)
  sun.position.set(-12,54,-4);renderer.shadowMap.needsUpdate=true

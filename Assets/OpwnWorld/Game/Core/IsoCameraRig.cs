@@ -131,6 +131,9 @@ namespace OpwnWorld.Game
         public void ClearBounds() => hasBounds = false;
 
         /// <summary>Zooms in (negative delta) or out (positive delta), in orthographic-size units.</summary>
+        float desiredYaw = Yaw, currentYaw = Yaw, angularSpeed;
+        public void Orbit(float degrees) => desiredYaw = Mathf.Repeat(desiredYaw + degrees, 360f);
+        public void ResetOrbit() => desiredYaw = Yaw;
         float roomSize = 6f;
         public void ZoomBy(float delta)
         {
@@ -167,7 +170,7 @@ namespace OpwnWorld.Game
             if (verticalBias != 0f)
             {
                 // Shift along the camera's ground-projected up direction.
-                float rad = Yaw * Mathf.Deg2Rad;
+                float rad = currentYaw * Mathf.Deg2Rad;
                 p += new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad)) * verticalBias;
             }
             if (hasBounds)
@@ -182,7 +185,8 @@ namespace OpwnWorld.Game
         {
             if (cam == null) return;
             if (!snapped && target != null) { Snap(); return; }
-            float dt = Time.deltaTime;
+            float dt = Time.unscaledDeltaTime;
+            currentYaw = Mathf.SmoothDampAngle(currentYaw, desiredYaw, ref angularSpeed, .115f, Mathf.Infinity, dt);
             focus = Vector3.SmoothDamp(focus, DesiredFocus(), ref focusVelocity, followSmoothTime, Mathf.Infinity, dt);
             currentSize = Mathf.SmoothDamp(currentSize, TargetSize(), ref sizeVelocity, zoomSmoothTime, Mathf.Infinity, dt);
             PlaceCamera();
@@ -191,6 +195,8 @@ namespace OpwnWorld.Game
         void PlaceCamera()
         {
             var t = cam.transform;
+            t.rotation = Quaternion.Euler(Pitch, currentYaw, 0f);
+            CharacterModel.BillboardRotation = t.rotation;
             t.position = focus - t.forward * CameraDistance;
             cam.orthographicSize = currentSize;
         }

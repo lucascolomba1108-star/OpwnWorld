@@ -10,94 +10,181 @@ namespace OpwnWorld.Game
     /// <summary>The smartphone home screen: a grid of apps unlocked by age, items and life situation.</summary>
     public class PhoneScreen
     {
-        const int Columns = 3;
         GameController game;
         GameUI ui;
-        ScreenFrame frame;
-        RectTransform list;
+        RectTransform root, glass, grid, dock;
+        Text clock, smallClock, date, pageNumber;
+        int page;
+        public RectTransform AppHost { get; private set; }
+        public bool IsOpen { get; private set; }
 
-        public bool IsOpen => frame.IsOpen;
+        static RectTransform Area(RectTransform parent, string name, float x, float y, float w, float h)
+        {
+            var rect = Ui.Rect(name, parent);
+            rect.anchorMin = new Vector2(x, y);
+            rect.anchorMax = new Vector2(x+w, y+h);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            return rect;
+        }
 
         public static PhoneScreen Create(RectTransform safe, GameController game, GameUI ui)
         {
-            var s = new PhoneScreen { game = game, ui = ui };
-            s.frame = ScreenFrame.Create(safe, "Phone", "Celular", s.Hide);
-            s.list = Ui.ScrollList(s.frame.body, 28f, Theme.Pad, Theme.Pad);
-            return s;
+            var phone = new PhoneScreen { game = game, ui = ui };
+            phone.Build(safe);
+            return phone;
         }
 
-        public void Hide() => frame.Hide();
+        void Build(RectTransform safe)
+        {
+            root = Ui.Stretch(Ui.Rect("Celular", safe));
+            Ui.Backdrop(root, Hide, new Color(.02f,.04f,.12f,.68f));
+            var fit = Ui.Stretch(Ui.Rect("Area",root), 54, 80, 54, 80);
+            var frame = Ui.Panel(fit, Theme.Hex("#747887"), 96).rectTransform;
+            var ratio = frame.gameObject.AddComponent<AspectRatioFitter>();
+            ratio.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            ratio.aspectRatio = .49f;
+            var bezel = Ui.Panel(frame, Theme.Hex("#080912"), 94);
+            Ui.Stretch(bezel.rectTransform,6,6,6,6);
+            for (int i=0;i<3;i++)
+            {
+                var key = Ui.Panel(frame, Theme.Hex("#424553"),5);
+                Ui.Place(key.rectTransform, new Vector2(i==2 ? 1 : 0,.74f-i*.1f),
+                    new Vector2(i==2 ? 9 : -9,0),new Vector2(10,i==2 ? 182 : 120));
+            }
+            glass = Ui.Stretch(Ui.Panel(frame, Theme.Hex("#142744"), 84).rectTransform,26,26,26,26);
+            glass.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var art = Ui.Stretch(Ui.Rect("Entardecer",glass)).gameObject.AddComponent<RawImage>();
+            art.texture = Resources.Load<Texture2D>("Phone/Entardecer");
+            art.raycastTarget = false;
+            var island = Ui.Panel(glass, Theme.Hex("#03040A"),40);
+            Ui.Stretch(island.rectTransform);
+            island.rectTransform.anchorMin = new Vector2(.36f,.944f);
+            island.rectTransform.anchorMax = new Vector2(.64f,.982f);
+            Ui.Place(Ui.Panel(island.transform,Theme.Hex("#222944"),14).rectTransform,new Vector2(.9f,.5f),Vector2.zero,Vector2.one*24);
+            smallClock = Caption(Area(glass,"Hora",.05f,.94f,.23f,.045f),32);
+            for(int i=0;i<4;i++)
+                Ui.Stretch(Ui.Panel(Area(glass,"Sinal",.763f+i*.013f,.956f,.009f,.004f+i*.004f),Theme.White,2).rectTransform);
+            var battery = Ui.Panel(Area(glass,"Bateria",.838f,.954f,.071f,.017f), Theme.White,6);
+            Ui.Stretch(battery.rectTransform);
+            Ui.Stretch(Ui.Panel(battery.transform,Theme.Ink,3).rectTransform,4,4,4,4);
+            Ui.Stretch(Ui.Panel(battery.transform,Theme.White,2).rectTransform,7,7,14,7);
+            clock = Caption(Area(glass,"Relógio",0,.802f,1,.116f),156,false);
+            date = Caption(Area(glass,"Data",.04f,.754f,.92f,.05f),38);
+            grid = Area(glass,"Apps",.03f,.445f,.94f,.285f);
+            var pager = Area(glass,"Páginas",.2f,.208f,.6f,.066f);
+            pageNumber = Caption(Area(pager,"Página",.33f,0,.34f,1),36);
+            pageNumber.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1,-2);
+            for(int i=0;i<2;i++)
+            {
+                int step = i==0 ? -1 : 1;
+                var button = Ui.IconButton(pager,i==0 ? IconId.Back : IconId.Chevron, () => {page+=step; Render();},100,Theme.White,Theme.WithAlpha(Theme.Ink,.64f));
+                Ui.Place((RectTransform)button.transform,new Vector2(i,.5f),Vector2.zero,Vector2.one*105);
+            }
+            var tray = Area(glass,"Dock",.04f,.061f,.92f,.136f);
+            Ui.Stretch(Ui.Panel(tray,Theme.WithAlpha(Theme.White,.22f),76).rectTransform);
+            dock = Ui.Stretch(Ui.Rect("Atalhos",tray),8,6,8,6);
+            AppHost = Area(glass,"Aplicativo",0,.056f,1,.873f);
+            AppHost.gameObject.AddComponent<RectMask2D>();
+            var home = Area(glass,"Início",.12f,0,.76f,.056f);
+            var gesture = Ui.Backdrop(home,Home,Theme.Clear);
+            gesture.gameObject.AddComponent<PhoneSwipe>().goHome = Home;
+            Ui.Stretch(Ui.Panel(Area(home,"Barra",.29f,.29f,.42f,.13f),Theme.White,9).rectTransform).GetComponent<Image>().raycastTarget=false;
+            root.gameObject.SetActive(false);
+        }
+
+        static Text Caption(RectTransform box, int size, bool bold = true)
+        {
+            var label = Ui.Label(box,"",size,Theme.White,TextAnchor.MiddleCenter,bold);
+            Ui.Stretch(label.rectTransform);
+            label.resizeTextForBestFit=true;
+            label.resizeTextMinSize=22;
+            label.resizeTextMaxSize=size;
+            return label;
+        }
+
+        void Home()
+        {
+            if (ui.Pages.IsOpen) ui.Pages.Close();
+            else Hide();
+        }
+
+        public void Hide()
+        {
+            if (!IsOpen) return;
+            IsOpen=false;
+            if (ui.Pages.IsOpen) ui.Pages.Close();
+            MenuMotion.Hide(root);
+        }
 
         public void Show()
         {
-            frame.Show();
+            IsOpen=true;
+            page=0;
+            root.SetAsLastSibling();
+            MenuMotion.Show(root);
             Render();
         }
 
-        void Render()
+        public void Render()
         {
-            var sim = game.Sim;
-            frame.SetSubtitle(GameCalendar.FormatDate(sim.Now) + "  ·  " + GameCalendar.FormatTime(sim.Now));
-            Ui.Clear(list);
-            var apps = sim.phone.GetApps();
-            RectTransform row = null;
-            for (int i = 0; i < apps.Count; i++)
+            var sim=game.Sim;
+            smallClock.text=clock.text=GameCalendar.FormatTime(sim.Now);
+            date.text=GameCalendar.FormatDate(sim.Now);
+            Ui.Clear(grid);
+            Ui.Clear(dock);
+            var apps=sim.phone.GetApps();
+            int slot=0;
+            foreach(var id in new[]{"mensagens","banco","agenda"})
             {
-                if (i % Columns == 0) row = Ui.HStack(list, 20f, 0, 0, TextAnchor.UpperCenter);
-                Tile(row, apps[i]);
+                var app=apps.Find(a=>a.def.id==id);
+                if(app==null)continue;
+                Tile(Area(dock,id,slot++/3f,0,1f/3,1),app);
+                apps.Remove(app);
             }
-            // Pad the last row so tiles keep the same width.
-            for (int i = apps.Count; i % Columns != 0; i++) Ui.Size(Ui.Rect("Empty", row), -1f, 10f, 1f);
+            int count=Mathf.Max(1,(apps.Count+5)/6);
+            page=(page+count)%count;
+            pageNumber.text=(page+1)+" / "+count;
+            for(int i=0;i<6 && page*6+i<apps.Count;i++)
+                Tile(Area(grid,"App",(i%3)/3f,i<3?.5f:0,1f/3,.5f),apps[page*6+i]);
+            MenuMotion.Show(grid,62);
         }
 
-        void Tile(RectTransform row, PhoneAppView app)
+        static IconId Symbol(string id)
         {
-            var cell = Ui.VStack(row, 10f, 0, 8, TextAnchor.UpperCenter);
-            Ui.Size(cell, -1f, -1f, 1f).preferredWidth = 0f;   // equal columns whatever the label length
-            var hit = cell.gameObject.AddComponent<Image>();
-            hit.color = Theme.Clear;
-            var button = cell.gameObject.AddComponent<Button>();
-            button.targetGraphic = hit;
-            button.transition = Selectable.Transition.None;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            string id = app.def.id;
-            bool unlocked = app.unlocked;
-            string reason = app.lockReason;
-            button.onClick.AddListener(() =>
+            switch(id)
             {
-                if (!unlocked) { ui.Toast(app.def.name + ": " + reason); return; }
-                ui.OpenPage(game.Sim.phone.Open(id));
-            });
+                case "agenda": return IconId.Agenda;
+                case "saude": case "relacionamentos": return IconId.Heart;
+                case "mensagens": return IconId.Chat;
+                case "banco": case "investimentos": return IconId.Coin;
+                case "educacao": case "noticias": return IconId.Book;
+                case "empregos": case "empresas": return IconId.Briefcase;
+                case "casa": case "imoveis": return IconId.Home;
+                case "transporte": return IconId.Map;
+                case "social": return IconId.Smile;
+                default: return IconId.Person;
+            }
+        }
 
-            var holder = Ui.HStack(cell, 0f, 0, 0, TextAnchor.MiddleCenter);
-            Ui.Size(holder, -1f, 172f);
-            Color color = unlocked ? Theme.Hex(app.def.color) : Theme.Line;
-            var icon = Ui.Panel(holder, color, Theme.RadiusLarge, "Icon");
-            icon.raycastTarget = false;
-            Ui.Size(icon, 172f, 172f, 0f);
-            if (unlocked)
-            {
-                var glyph = Ui.Label(icon.transform, app.def.glyph, 76, Theme.White, TextAnchor.MiddleCenter, true);
-                Ui.Stretch(glyph.rectTransform);
-                if (app.badge > 0)
-                {
-                    var dot = Ui.Rect("Badge", icon.transform);
-                    var dotImage = dot.gameObject.AddComponent<Image>();
-                    dotImage.sprite = Sprites.Circle;
-                    dotImage.color = Theme.Danger;
-                    dotImage.raycastTarget = false;
-                    Ui.Place(dot, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(48f, 48f));
-                    var count = Ui.Label(dot, app.badge > 9 ? "9+" : app.badge.ToString(), Theme.FontTiny, Theme.White, TextAnchor.MiddleCenter, true);
-                    Ui.Stretch(count.rectTransform);
-                }
-            }
-            else
-            {
-                var lockIcon = Ui.Icon(icon.transform, IconId.Lock, 64f, Theme.InkMuted);
-                Ui.Place(lockIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 64f));
-            }
-            Ui.Label(cell, app.def.name, Theme.FontSmall, unlocked ? Theme.Ink : Theme.InkMuted, TextAnchor.MiddleCenter);
-            if (!unlocked) Ui.Label(cell, reason, Theme.FontTiny, Theme.InkMuted, TextAnchor.MiddleCenter);
+        void Tile(RectTransform cell,PhoneAppView app)
+        {
+            Ui.Backdrop(cell,()=>{
+                if (!app.unlocked) {ui.Toast(app.def.name+" · "+app.lockReason);return;}
+                ui.OpenPage(game.Sim.phone.Open(app.def.id));
+            },Theme.Clear);
+            var icon=Ui.Panel(cell,app.unlocked ? Theme.Hex(app.def.color) : Theme.Hex("#484A63"),40);
+            Ui.Place(icon.rectTransform,new Vector2(.5f,.93f),Vector2.zero,Vector2.one*144);
+            icon.raycastTarget=false;
+            var glyph=Ui.Icon(icon.transform,app.unlocked?Symbol(app.def.id):IconId.Lock,80,Theme.White);
+            Ui.Place(glyph.rectTransform,Vector2.one*.5f,Vector2.zero,Vector2.one*80);
+            var name=Caption(Area(cell,"Nome",0,0,1,.26f),31);
+            name.text=app.def.name;
+            name.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-2);
+            if(app.badge<=0)return;
+            var dot=Ui.Panel(icon.transform,Theme.Danger,25);
+            Ui.Place(dot.rectTransform,Vector2.one,Vector2.one*9,Vector2.one*48);
+            dot.raycastTarget=false;
+            Caption(dot.rectTransform,26).text=app.badge>9?"9+":app.badge.ToString();
         }
     }
 

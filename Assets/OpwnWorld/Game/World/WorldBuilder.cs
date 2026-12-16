@@ -1860,6 +1860,8 @@ namespace OpwnWorld.Game
 
             var pivotS = Prims.Empty(dyn.transform, "WallS", Vector3.zero).transform;
             var pivotW = Prims.Empty(dyn.transform, "WallW", Vector3.zero).transform;
+            var pivotN = bv.north = Prims.Empty(dyn.transform, "WallN", Vector3.zero).transform;
+            var pivotE = bv.east = Prims.Empty(dyn.transform, "WallE", Vector3.zero).transform;
             var detailRoot = Prims.Empty(dyn.transform, "Details", Vector3.zero).transform;
             details.Add(detailRoot.gameObject);
             look.glowMat = view.GlowMaterial;
@@ -1868,8 +1870,8 @@ namespace OpwnWorld.Game
 
             WallRun(pivotS, detailRoot, "S", wz0, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "S", g0, g1);
             WallRun(pivotW, detailRoot, "W", wx0, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "W", g0, g1);
-            WallRun(shell, shell, "N", wz1, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "N", g0, g1);
-            WallRun(shell, shell, "E", wx1, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "E", g0, g1);
+            WallRun(pivotN, pivotN, "N", wz1, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "N", g0, g1);
+            WallRun(pivotE, pivotE, "E", wx1, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "E", g0, g1);
 
             // Corner posts and a frieze under the roof on the two faces the camera sees (they sink with the walls).
             Prims.Cube(pivotS, "CornerSW", new Vector3(wx0 - T * 0.5f + 0.04f, H * 0.5f, wz0 - T * 0.5f + 0.04f), new Vector3(0.16f, H, 0.16f), look.trimMat);
@@ -2012,6 +2014,8 @@ namespace OpwnWorld.Game
                 {
                     Bake(combiner, pivotS, "WallS", true, true);
                     Bake(combiner, pivotW, "WallW", true, true);
+                    Bake(combiner, pivotN, "WallN", true, true);
+                    Bake(combiner, pivotE, "WallE", true, true);
                     if (look.glowRoot != null) Bake(combiner, look.glowRoot, "Glow");
                 });
                 later.Add(() => Bake(combiner, detailRoot, "Details", true));
@@ -2022,6 +2026,8 @@ namespace OpwnWorld.Game
             {
                 Bake(combiner, pivotS, "WallS", true, true);
                 Bake(combiner, pivotW, "WallW", true, true);
+                Bake(combiner, pivotN, "WallN", true, true);
+                Bake(combiner, pivotE, "WallE", true, true);
                 if (look.glowRoot != null) Bake(combiner, look.glowRoot, "Glow");
                 Bake(combiner, detailRoot, "Details", true);
                 Bake(combiner, roof, "Roof", true, true);
@@ -2035,10 +2041,12 @@ namespace OpwnWorld.Game
             bv.interiorBuilder = () =>
             {
                 var room = Prims.Empty(furniture, "Room", Vector3.zero).transform;
-                InnerWall(room, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
-                InnerWall(room, "W", innerW, innerZ0, innerS, look, side == "E", g0, g1);
-                Windows(room, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
-                Windows(room, "W", wx1, b.z, b.d, side == "E", g0, g1, look, false);
+                var liningN = Prims.Empty(pivotN, "LiningN", Vector3.zero).transform;
+                var liningE = Prims.Empty(pivotE, "LiningE", Vector3.zero).transform;
+                InnerWall(liningN, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
+                InnerWall(liningE, "W", innerW, innerZ0, innerS, look, side == "E", g0, g1);
+                Windows(liningN, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
+                Windows(liningE, "W", wx1, b.z, b.d, side == "E", g0, g1, look, false);
                 // Furniture (its colliders stay on the object roots; only the meshes are merged).
                 foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
                 if (b.walls != null && b.walls.Count > 0) Partitions(room, b, look);
@@ -2047,6 +2055,8 @@ namespace OpwnWorld.Game
                 var resources = view.root != null ? view.root.GetComponent<WorldResources>() : null;
                 var late = new MeshCombiner(resources != null ? resources.atlas : null, view.stats);
                 var interior = Prims.Empty(stat, "Interior", Vector3.zero);
+                Bake(late, liningN, "LiningN", true, true);
+                Bake(late, liningE, "LiningE", true, true);
                 late.Collect(furniture);
                 bool made = late.Build(interior.transform, "Interior", 0f, true) > 0;
                 if (resources != null && resources.atlas != null) resources.atlas.Apply();

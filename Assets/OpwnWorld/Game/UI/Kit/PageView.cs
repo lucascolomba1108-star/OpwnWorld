@@ -51,7 +51,7 @@ namespace OpwnWorld.Game
             stack.Clear();
             scrollMemory.Clear();
             stack.Add(root);
-            gameObject.SetActive(true);
+            MenuMotion.Show((RectTransform)transform);
             transform.SetAsLastSibling();
             Render(0f);
         }
@@ -63,6 +63,7 @@ namespace OpwnWorld.Game
             if (stack.Count == 0) { Open(page); return; }
             scrollMemory.Add(ScrollOffset);
             stack.Add(page);
+            MenuMotion.Show((RectTransform)transform, 112);
             Render(0f);
         }
 
@@ -75,14 +76,15 @@ namespace OpwnWorld.Game
             if (scrollMemory.Count > 0) scrollMemory.RemoveAt(scrollMemory.Count - 1);
             Rebuild();
             Render(offset);
+            MenuMotion.Show((RectTransform)transform, -90);
         }
 
         public void Close()
         {
-            bool wasOpen = stack.Count > 0 || gameObject.activeSelf;
+            bool wasOpen = stack.Count > 0;
             stack.Clear();
             scrollMemory.Clear();
-            gameObject.SetActive(false);
+            MenuMotion.Hide((RectTransform)transform);
             if (wasOpen) Closed?.Invoke();
         }
 

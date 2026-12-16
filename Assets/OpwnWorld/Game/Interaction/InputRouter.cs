@@ -17,6 +17,8 @@ namespace OpwnWorld.Game
         float pressTime;
         bool pressing, pressOverUi, pinching, steering;
         float lastPinchDistance;
+        Vector2 pinchVector;
+        int firstFinger;
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         public void Init(GameController controller) { game = controller; }
@@ -31,7 +33,12 @@ namespace OpwnWorld.Game
                 EndSteer();
                 var a = Input.GetTouch(0);
                 var b = Input.GetTouch(1);
-                float dist = Vector2.Distance(a.position, b.position);
+                Vector2 vector = b.position - a.position;
+                float dist = vector.magnitude;
+                if (pinching && firstFinger == a.fingerId && Mathf.Min(dist, lastPinchDistance) > 28f)
+                    game.Rig.Orbit(-Vector2.SignedAngle(pinchVector, vector));
+                firstFinger = a.fingerId;
+                pinchVector = vector;
                 if (pinching && lastPinchDistance > 1f) game.Rig.ZoomBy((lastPinchDistance - dist) / Screen.height * 22f);
                 lastPinchDistance = dist;
                 pinching = true;
@@ -51,6 +58,9 @@ namespace OpwnWorld.Game
             }
 
             // Mouse (editor / desktop).
+            float turn = (Input.GetKey(KeyCode.E) ? 1 : 0) - (Input.GetKey(KeyCode.Q) ? 1 : 0);
+            if (turn != 0) game.Rig.Orbit(turn * 110f * Time.unscaledDeltaTime);
+            if (Input.GetKeyDown(KeyCode.R)) game.Rig.ResetOrbit();
             float wheel = Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(-1)) game.Rig.ZoomBy(-wheel * 0.9f);
             if (Input.GetMouseButtonDown(0)) Press(Input.mousePosition, IsOverUi(-1));
@@ -126,12 +136,11 @@ namespace OpwnWorld.Game
             pressing = false;
             if (steering) { EndSteer(); return; }
             if (pressOverUi) return;
-            if (Time.unscaledTime - pressTime > TapMaxSeconds) return;
             if (Vector2.Distance(pos, pressPos) > Screen.height * TapMaxPixelsFactor) return;
-            Tap(pos);
+            Tap(pos, Time.unscaledTime - pressTime > TapMaxSeconds);
         }
 
-        void Tap(Vector2 screenPos)
+        void Tap(Vector2 screenPos, bool held)
         {
             var cam = game.Rig.Cam;
             if (cam == null) return;
@@ -152,6 +161,8 @@ namespace OpwnWorld.Game
                 var it = hit.collider.GetComponentInParent<Interactable>();
                 if (it != null)
                 {
+                    if (it.kind == InteractableKind.Place && it.TryGetComponent<BuildingView>(out var building)
+                        && building.Ghost && hit.point.y > building.transform.position.y + building.wallHeight) continue;
                     // People are small targets: give them priority over the building or furniture behind them.
                     float d = hit.distance - (it.kind == InteractableKind.Npc || it.kind == InteractableKind.Street ? 3f : it.kind == InteractableKind.Object ? 0.5f : 0f);
                     if (d < bestDist) { bestDist = d; best = it; bestPoint = hit.point; }
@@ -171,6 +182,7 @@ namespace OpwnWorld.Game
                 game.Decor.TapGround(groundPoint);
                 return;
             }
+            if (held && best != null) { game.Interaction.Context(best, bestPoint); return; }
             if (best != null) { game.Interaction.TapInteractable(best, bestPoint); return; }
             if (!groundHit)
             {
@@ -179,7 +191,8 @@ namespace OpwnWorld.Game
                 if (!plane.Raycast(ray, out float enter)) return;
                 groundPoint = ray.GetPoint(enter);
             }
-            game.Interaction.TapGround(groundPoint);
+            if (held) game.Interaction.Context(null, groundPoint);
+            else game.Interaction.TapGround(groundPoint);
         }
     }
 }

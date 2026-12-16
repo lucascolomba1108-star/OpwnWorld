@@ -64,7 +64,7 @@ namespace OpwnWorld.Game
             skip = SkipScreen.Create(safe, game, this);
             pages = PageView.Create(safe);
             pages.footerBuilder = BuildPageFooter;
-            pages.Closed += () => { characterPageOpen = false; RefreshHud(); };
+            pages.Closed += () => { characterPageOpen = false; if (phone.IsOpen) phone.Render(); RefreshHud(); };
             dialogue = DialogueOverlay.Create(safe, game, this);
             decor = DecorOverlay.Create(safe, game.Decor);
             action = ActionOverlay.Create(safe);
@@ -156,7 +156,77 @@ namespace OpwnWorld.Game
 
         public void ShowInteraction(InteractionTarget target, List<InteractionOption> options)
         {
-            ShowOptions(Sim.interactions.Title(target), Sim.interactions.Subtitle(target), options, null);
+            var title = Sim.interactions.Title(target);
+            var subtitle = Sim.interactions.Subtitle(target);
+            if (options.Exists(o => o.id.StartsWith("act:") || o.id.StartsWith("cat:")))
+            {
+                var rows = new List<SheetRow>();
+                foreach (var o in options)
+                    rows.Add(new SheetRow(o.label, o.detail, () =>
+                    {
+                        if (o.children == null) Pick(o, title, subtitle, options, null);
+                        else ShowOptions(o.label, title, o.children() ?? new List<InteractionOption>(), () => ShowInteraction(target, options));
+                    }, o.enabled));
+                rows.Insert(0, new SheetRow("Montar sequência", "Escolha até 6 atividades aqui", () =>
+                    Plan(target, new List<InteractionOption>(), () => ShowInteraction(target, options)), true, IconId.Agenda));
+                sheet.Show(title, subtitle, rows);
+            }
+            else ShowOptions(title, subtitle, options, null);
+        }
+
+        List<InteractionOption> Activities(InteractionTarget target)
+        {
+            var list = new List<InteractionOption>();
+            foreach (var o in Sim.interactions.GetOptions(target))
+            {
+                if (o.id.StartsWith("act:")) list.Add(o);
+                else if (o.id.StartsWith("cat:") && o.children != null)
+                    foreach (var child in o.children()) if (child.id.StartsWith("act:")) list.Add(child);
+            }
+            return list;
+        }
+
+        void Plan(InteractionTarget target, List<InteractionOption> plan, Action back)
+        {
+            var rows = new List<SheetRow>();
+            if (plan.Count > 0)
+            {
+                rows.Add(new SheetRow("Começar sequência", "Você pode cancelar as próximas atividades", () =>
+                {
+                    sheet.Hide();
+                    RunNext(target, plan, Sim.world.DistrictId, game.Player.CurrentPlaceId);
+                }, true, IconId.Forward));
+                for (int i = 0; i < plan.Count; i++)
+                {
+                    int at = i;
+                    rows.Add(new SheetRow((i+1) + ". " + plan[i].label, "Remover", () =>
+                    { plan.RemoveAt(at); Plan(target, plan, back); }, true, IconId.Close));
+                }
+            }
+            if (plan.Count < 6)
+                foreach (var choice in Activities(target))
+                    rows.Add(new SheetRow("+ " + choice.label, choice.detail, () =>
+                    { plan.Add(choice); Plan(target, plan, back); }, choice.enabled));
+            sheet.Show("Sequência  ·  " + plan.Count + "/6", Sim.interactions.Title(target), rows, back);
+        }
+
+        void RunNext(InteractionTarget target, List<InteractionOption> plan, string district, string place)
+        {
+            if (plan.Count == 0) return;
+            if (game.InputBlocked || Sim.events.HasPending || Sim.world.DistrictId != district ||
+                game.Player.CurrentPlaceId != place || Sim.Player.needs.energy <= 1.5f)
+            { Toast("Sequência interrompida."); return; }
+            // Re-resolve against live state after every step. Never replay the original callback.
+            var next = Activities(target).Find(o => o.id == plan[0].id);
+            if (next == null || !next.enabled || next.execute == null)
+            { Toast("Atividade indisponível agora: " + plan[0].label); return; }
+            plan.RemoveAt(0);
+            game.RunAction(string.IsNullOrEmpty(next.progressVerb) ? next.label : next.progressVerb, next.execute, result =>
+            {
+                if (result.success) RunNext(target, plan, district, place);
+                else plan.Clear();
+            });
+            if (plan.Count > 0) action.AllowCancel(plan.Count, plan.Clear);
         }
 
         void ShowOptions(string title, string subtitle, List<InteractionOption> options, Action back)
@@ -230,6 +300,8 @@ namespace OpwnWorld.Game
             var page = CharacterPages.Build(Sim);
             if (page.rebuild == null) page.rebuild = () => CharacterPages.Build(Sim);
             characterPageOpen = true;
+            pages.transform.SetParent(phone.IsOpen ? phone.AppHost : safe, false);
+            Ui.Stretch((RectTransform)pages.transform);
             pages.Open(page);
         }
 
@@ -243,6 +315,8 @@ namespace OpwnWorld.Game
         {
             if (page == null) return;
             characterPageOpen = false;
+            pages.transform.SetParent(phone.IsOpen ? phone.AppHost : safe, false);
+            Ui.Stretch((RectTransform)pages.transform);
             pages.Open(page);
         }
 
@@ -296,7 +370,7 @@ namespace OpwnWorld.Game
             return f;
         }
 
-        public bool IsOpen => root.gameObject.activeSelf;
+        public bool IsOpen { get; private set; }
 
         public void SetSubtitle(string text)
         {
@@ -306,10 +380,11 @@ namespace OpwnWorld.Game
 
         public void Show()
         {
-            root.gameObject.SetActive(true);
+            IsOpen = true;
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
         }
 
-        public void Hide() => root.gameObject.SetActive(false);
+        public void Hide() { IsOpen = false; MenuMotion.Hide(root); }
     }
 }

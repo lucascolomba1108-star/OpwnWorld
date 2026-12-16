@@ -19,6 +19,9 @@ namespace OpwnWorld.Game
 
         static readonly Color Navy = Theme.Hex("#102D38"), Mint = Theme.Hex("#8CF1CD"), Gold = Theme.Hex("#FFD477");
         RectTransform pad, thumb;
+        readonly Button[] rates = new Button[4];
+        static readonly int[] Speeds = { 0, 1, 2, 4 };
+        int shownRate = -1;
         Image context;
         Text contextTitle;
         string lastPlace, lastName;
@@ -100,6 +103,19 @@ namespace OpwnWorld.Game
             pad = Circle(root, 246, Theme.WithAlpha(Navy, .5f));
             thumb = Circle(pad, 96, Mint);
             pad.gameObject.SetActive(false);
+
+            var speedPanel = Ui.Panel(root, Theme.WithAlpha(Navy, .95f), Theme.RadiusLarge, "Playback");
+            Ui.Place(speedPanel.rectTransform, new Vector2(.5f,1), new Vector2(0, -238), new Vector2(832, 104));
+            var controls = Ui.HStack(speedPanel.transform, 6, 6, 4);
+            Ui.Stretch(controls);
+            for (int i = 0; i < Speeds.Length; i++)
+            {
+                int rate = Speeds[i];
+                rates[i] = Ui.Button(controls, rate == 0 ? "Pausa" : rate + "x", () => game.SetPlayback(rate), false, 96);
+                rates[i].GetComponent<LayoutElement>().preferredWidth = 0;
+            }
+            var reset = Ui.Button(controls, "Vista", () => game.Rig.ResetOrbit(), false, 96);
+            reset.GetComponent<LayoutElement>().preferredWidth = 0;
 
             // ---- expanded details
             var panel = Ui.Panel(root, Theme.WithAlpha(Theme.Panel, 0.97f), Theme.Radius, "NeedDetails");
@@ -209,6 +225,12 @@ namespace OpwnWorld.Game
         void LateUpdate()
         {
             if (game.Player == null || game.Sim == null) return;
+            if (shownRate != game.Playback)
+            {
+                shownRate = game.Playback;
+                for (int i = 0; i < rates.Length; i++)
+                    rates[i].targetGraphic.color = shownRate == Speeds[i] ? Mint : Theme.Panel;
+            }
             var id = game.Player.CurrentPlaceId ?? "";
             bool moving = game.Player.IsMoving;
             if (lastPlace == id && lastMoving == moving) return;

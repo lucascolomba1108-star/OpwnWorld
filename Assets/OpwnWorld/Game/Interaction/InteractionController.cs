@@ -34,6 +34,29 @@ namespace OpwnWorld.Game
             if (!string.IsNullOrEmpty(id)) Open(InteractionTarget.Place(id));
         }
 
+        public void Context(Interactable target, Vector3 point)
+        {
+            CancelWalk();
+            var rows = new List<SheetRow>();
+            string title = "Neste ponto";
+            if (target != null)
+            {
+                if (target.kind == InteractableKind.Place || target.kind == InteractableKind.Object)
+                    title = Sim.content.PlaceName(target.placeId);
+                else if (target.kind == InteractableKind.Npc)
+                    title = Sim.GetCharacter(target.npcId)?.FullName ?? "Pessoa";
+                rows.Add(new SheetRow("Ir e interagir", "Ver as opções ao chegar", () =>
+                {
+                    game.UI.HideInteraction();
+                    if (target != null) TapInteractable(target, point);
+                }, true, IconId.Chevron));
+            }
+            var destination = target != null && target.kind == InteractableKind.Place ? target.focusPoint : point;
+            rows.Add(new SheetRow("Caminhar até aqui", "Sem abrir o menu", () => TapGround(destination), true, IconId.Person));
+            rows.Add(new SheetRow("Ver mapa", "Escolher outro destino", game.UI.OpenMap, true, IconId.Map));
+            game.UI.Sheet.Show(title, "Escolha uma ação", rows);
+        }
+
         public void TapGround(Vector3 point)
         {
             game.UI.HideInteraction();

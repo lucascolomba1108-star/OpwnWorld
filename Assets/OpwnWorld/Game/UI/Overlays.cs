@@ -18,6 +18,20 @@ namespace OpwnWorld.Game
         RectTransform stack;
         const float CardHeight = 300f, CardMaxHeight = 720f, CardBottom = 200f;
         Image card;
+        Button cancel;
+
+        public void AllowCancel(int count, Action clear)
+        {
+            if (cancel == null)
+            {
+                cancel = Ui.Button(root, "", () => { }, false, 110);
+                Ui.AnchorBottom((RectTransform)cancel.transform, 110, 60, 60, 52);
+            }
+            cancel.onClick.RemoveAllListeners();
+            cancel.onClick.AddListener(() => { clear(); cancel.gameObject.SetActive(false); });
+            cancel.gameObject.SetActive(true);
+            cancel.GetComponentInChildren<Text>().text = "Cancelar próximas atividades (" + count + ")";
+        }
 
         public static ActionOverlay Create(RectTransform safe)
         {
@@ -45,7 +59,8 @@ namespace OpwnWorld.Game
 
         public void Show(string verb, long clock)
         {
-            root.gameObject.SetActive(true);
+            if (cancel != null) cancel.gameObject.SetActive(false);
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
             verbLabel.text = string.IsNullOrEmpty(verb) ? "..." : verb + "...";
             verbLabel.color = Theme.Ink;
@@ -69,7 +84,7 @@ namespace OpwnWorld.Game
             if (after - before > 5)
             {
                 float duration = Mathf.Clamp(0.5f + (after - before) / 900f, 0.5f, 1.3f);
-                for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+                for (float t = 0f; t < duration; t += Time.unscaledDeltaTime * Mathf.Max(1f, Time.timeScale))
                 {
                     float k = Mathf.SmoothStep(0f, 1f, t / duration);
                     clockLabel.text = Clock(before + (long)((after - before) * k));
@@ -89,7 +104,7 @@ namespace OpwnWorld.Game
             resultLabel.text = string.Join("\n", lines.ToArray());
             FitCard();
             float hold = Mathf.Clamp(1.2f + resultLabel.text.Length * 0.02f, 1.4f, 4f);
-            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime * Mathf.Max(1f, Time.timeScale))
             {
                 // A tap skips the wait once the text has had a moment to register.
                 if (t > 0.35f && (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began))) break;
@@ -141,7 +156,7 @@ namespace OpwnWorld.Game
 
         public void Show(EventView ev)
         {
-            root.gameObject.SetActive(true);
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
             Ui.Clear(content);
             Ui.Label(content, ev.title, Theme.FontHeading, Theme.Ink, TextAnchor.MiddleLeft, true);
@@ -216,7 +231,7 @@ namespace OpwnWorld.Game
             saveSummary = summary;
             confirmOverwrite = false;
             if (firstName == "") RollName();
-            root.gameObject.SetActive(true);
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
             Render();
         }
@@ -331,7 +346,7 @@ namespace OpwnWorld.Game
         {
             var sim = game.Sim;
             var p = sim.Player;
-            root.gameObject.SetActive(true);
+            MenuMotion.Show(root);
             root.SetAsLastSibling();
             Ui.Clear(content);
             Ui.Label(content, p.FullName, Theme.FontTitle, Theme.Ink, TextAnchor.MiddleCenter, true);

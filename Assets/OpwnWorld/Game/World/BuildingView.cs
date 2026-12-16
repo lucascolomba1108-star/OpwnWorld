@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
     public class BuildingView : MonoBehaviour
     {
         public const float CutawayWallHeight = 0.18f;
-        public const float CutawayDuration = 0.25f;
+        public const float CutawayDuration = 0.36f;
 
         public string placeId = "";
         /// <summary>The building's static root (shell, details baked in place, interior); this component sits on the dynamic one.</summary>
@@ -19,7 +19,22 @@ namespace OpwnWorld.Game
         /// <summary>Footprint in world XZ (x, z, width, depth), in meters.</summary>
         public Rect footprint;
         public float wallHeight = 2.8f;
-        public Transform roof;
+        public Transform roof, north, east;
+        float northDrop, eastDrop;
+        public void FaceCamera(Vector3 toCamera)
+        {
+            if (!cutaway) return;
+            northDrop = Mathf.Clamp01(toCamera.z * 8f);
+            eastDrop = Mathf.Clamp01(toCamera.x * 8f);
+            ApplyBack();
+        }
+
+        void ApplyBack()
+        {
+            float scaled = (1f - CutawayWallHeight / Mathf.Max(.5f, wallHeight)) * t * t * (3f - 2f * t);
+            if (north != null) SetY(north, 1f - scaled * northDrop);
+            if (east != null) SetY(east, 1f - scaled * eastDrop);
+        }
         /// <summary>Pivots (at ground level) of the wall sections facing the camera; scaled in Y to lower them.</summary>
         public Transform[] southParts = new Transform[0];
         public Transform[] westParts = new Transform[0];
@@ -47,7 +62,7 @@ namespace OpwnWorld.Game
 
         bool ghost;
         Renderer[] ghostRenderers;
-        Material[][] ghostOriginal;
+        Material[][] ghostOriginal, ghostTint;
         UnityEngine.Rendering.ShadowCastingMode[] ghostShadows;
         bool[] ghostIsText;
         static readonly Color GhostColor = new Color(0.72f, 0.82f, 0.92f, 0.10f);
@@ -64,6 +79,7 @@ namespace OpwnWorld.Game
             {
                 ghostRenderers = roof.GetComponentsInChildren<Renderer>(true);
                 ghostOriginal = new Material[ghostRenderers.Length][];
+                ghostTint = new Material[ghostRenderers.Length][];
                 ghostShadows = new UnityEngine.Rendering.ShadowCastingMode[ghostRenderers.Length];
                 ghostIsText = new bool[ghostRenderers.Length];
                 for (int i = 0; i < ghostRenderers.Length; i++)
@@ -81,8 +97,12 @@ namespace OpwnWorld.Game
                 if (ghostIsText[i]) { r.enabled = !on; continue; }   // font materials cannot be swapped: just hide the text
                 if (on)
                 {
-                    var mats = new Material[ghostOriginal[i].Length];
-                    for (int k = 0; k < mats.Length; k++) mats[k] = mat;
+                    var mats = ghostTint[i];
+                    if (mats == null)
+                    {
+                        ghostTint[i] = mats = new Material[ghostOriginal[i].Length];
+                        for (int k = 0; k < mats.Length; k++) mats[k] = mat;
+                    }
                     r.sharedMaterials = mats;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
@@ -100,10 +120,10 @@ namespace OpwnWorld.Game
         /// </summary>
         public bool Occludes(Vector3 point, Vector3 toCamera)
         {
-            if (!Tall) return false;
+            if (roof == null) return false;
             float tMin = 0f, tMax = 400f;
             if (!Slab(point.x, toCamera.x, footprint.xMin, footprint.xMax, ref tMin, ref tMax)) return false;
-            if (!Slab(point.y, toCamera.y, wallHeight, topHeight, ref tMin, ref tMax)) return false;
+            if (!Slab(point.y - transform.position.y, toCamera.y, wallHeight, topHeight, ref tMin, ref tMax)) return false;
             if (!Slab(point.z, toCamera.z, footprint.yMin, footprint.yMax, ref tMin, ref tMax)) return false;
             return tMax > tMin;
         }
@@ -181,6 +201,7 @@ namespace OpwnWorld.Game
         void Apply()
         {
             float e = t * t * (3f - 2f * t);
+            ApplyBack();
             float wallScale = Mathf.Lerp(1f, CutawayWallHeight / Mathf.Max(0.5f, wallHeight), e);
             for (int i = 0; i < southParts.Length; i++) SetY(southParts[i], wallScale);
             for (int i = 0; i < westParts.Length; i++) SetY(westParts[i], wallScale);

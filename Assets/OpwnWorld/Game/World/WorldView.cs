@@ -265,10 +265,11 @@ namespace OpwnWorld.Game
             for (int i = 0; i < buildingList.Count; i++)
             {
                 var b = buildingList[i];
-                if (b == null || !b.Tall) continue;
+                if (b == null) continue;
+                if (b.Cutaway) b.FaceCamera(toCamera);
                 bool hide = false;
                 if (!b.Cutaway)
-                    for (int k = 0; k < OcclusionProbes.Length && !hide; k++)
+                    for (int k = 0; k < (b.Tall ? OcclusionProbes.Length : 1) && !hide; k++)
                         hide = b.Occludes(focus + OcclusionProbes[k], toCamera);
                 if (b.Ghost != hide) b.SetGhost(hide);
             }

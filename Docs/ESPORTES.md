@@ -33,7 +33,7 @@ A força de um time soma histórico (60%), nível do elenco (40%), moral, treina
 O nível de cada jogador do elenco junta o corpo dele e o treino que o clube dá (clubes melhores treinam melhor).
 Vencer sobe a moral e a força; a cada ano novo, 40% da força volta para o ponto de partida do time, para que
 ninguém ganhe para sempre. Medido em 30 anos de uma cidade: o favorito de cada esporte ficou com 11 a 14 títulos,
-quatro ou cinco times diferentes foram campeões e todos tiveram bilheteria. O campeão ganha um título, um prêmio em
+cinco ou seis times diferentes foram campeões e todos tiveram bilheteria. O campeão ganha um título, um prêmio em
 dinheiro e uma notícia no celular.
 
 Partidas que ninguém joga nem assiste são resolvidas na virada do dia, com sorte própria de cada partida: não

@@ -13,7 +13,7 @@
   const entry = pack?.[sceneName];
   if (pack) {
     q.set('view','wide');
-    const presets = {elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
+    const presets = {studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
     const [zoom,yaw,pitch] = presets[sceneName] || [9,45,50];
     for (const [k,v] of Object.entries({zoom,yaw,pitch})) q.set(k,v);
   }
@@ -241,7 +241,7 @@
   if (pack) {
     note.hidden = true;
     const nav = document.createElement('nav');
-    const labels = {elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
+    const labels = {studio:'Estúdio',elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Cenário');
     for (const name of Object.keys(pack)) select.add(new Option(labels[name] || name,name));

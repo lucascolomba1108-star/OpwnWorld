@@ -16,20 +16,24 @@ namespace OpwnWorld.Game
     {
         public static readonly Color[] SkinPalette =
         {
-            MaterialCache.Hex("#F6D7BD"), MaterialCache.Hex("#EBC19C"), MaterialCache.Hex("#D3A074"), MaterialCache.Hex("#A9744F"), MaterialCache.Hex("#7A5038")
+            MaterialCache.Hex("#F6D7BD"), MaterialCache.Hex("#EBC19C"), MaterialCache.Hex("#D3A074"), MaterialCache.Hex("#A9744F"), MaterialCache.Hex("#7A5038"),
+            MaterialCache.Hex("#56362B"), MaterialCache.Hex("#BF805E")
         };
         public static readonly Color[] HairPalette =
         {
-            MaterialCache.Hex("#2B2320"), MaterialCache.Hex("#5A3A22"), MaterialCache.Hex("#A5682A"), MaterialCache.Hex("#E2C16B"), MaterialCache.Hex("#8A3B2E")
+            MaterialCache.Hex("#2B2320"), MaterialCache.Hex("#5A3A22"), MaterialCache.Hex("#A5682A"), MaterialCache.Hex("#E2C16B"), MaterialCache.Hex("#8A3B2E"),
+            MaterialCache.Hex("#17171F"), MaterialCache.Hex("#ACADB4")
         };
         public static readonly Color[] ShirtPalette =
         {
             MaterialCache.Hex("#EF6F6C"), MaterialCache.Hex("#F2A65A"), MaterialCache.Hex("#F7D460"), MaterialCache.Hex("#7CC68D"),
-            MaterialCache.Hex("#5BB5C5"), MaterialCache.Hex("#5C8DD6"), MaterialCache.Hex("#9B7EDE"), MaterialCache.Hex("#F29BC1")
+            MaterialCache.Hex("#5BB5C5"), MaterialCache.Hex("#5C8DD6"), MaterialCache.Hex("#9B7EDE"), MaterialCache.Hex("#F29BC1"),
+            MaterialCache.Hex("#202430"), MaterialCache.Hex("#EEE9DD"), MaterialCache.Hex("#38544B")
         };
         public static readonly Color[] PantsPalette =
         {
-            MaterialCache.Hex("#3F4E6B"), MaterialCache.Hex("#6B7280"), MaterialCache.Hex("#7A5C43"), MaterialCache.Hex("#2F3A3D")
+            MaterialCache.Hex("#3F4E6B"), MaterialCache.Hex("#6B7280"), MaterialCache.Hex("#7A5C43"), MaterialCache.Hex("#2F3A3D"),
+            MaterialCache.Hex("#A9BDD1"), MaterialCache.Hex("#DAC7A3")
         };
 
         /// <summary>Rotation that makes emote bubbles face the isometric camera (pitch 50, yaw 45).</summary>
@@ -86,6 +90,12 @@ namespace OpwnWorld.Game
         float blinkTimer = 2f, blinkHold, lookTimer = 1f, lookYaw, lookPitch, lookYawTarget, lookPitchTarget;
 
         public int Age => age;
+        public void SetAppearance(Appearance value)
+        {
+            look = value;
+            Rebuild();
+        }
+
         /// <summary>World height of the top of the head (useful to place labels).</summary>
         public float Height => spec != null ? (spec.body.height + 0.04f) * bodyScale : 1.8f;
         public Transform Visual => visual;
@@ -249,6 +259,7 @@ namespace OpwnWorld.Game
         {
             int years = Mathf.Max(age, 6);
             bodyScale = CharacterSpec.HeightAt(years, gender) / spec.body.height;
+            bodyScale *= look.stature == 1 ? 0.945f : look.stature == 2 ? 1.055f : 1f;
             ageStoop = Mathf.Lerp(0f, 13f, Mathf.InverseLerp(58f, 80f, age));
             visual.localScale = Vector3.one * bodyScale;
             float h = Height;

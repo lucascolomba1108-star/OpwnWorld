@@ -305,6 +305,8 @@ namespace OpwnWorld.Game
                     // down the wall and a few hairline cracks and chipped specks.
                     l += 0.07f * VN(u * 4f, v * 4f, 4, 4, 71) + 0.045f * VN(u * 12f, v * 12f, 12, 12, 72) + (H(x, y, 73) - 0.5f) * 0.045f
                         + 0.025f * VN(u * 2f, v * 24f, 2, 24, 74);
+                    float damp = VN(u * 7f, v * 5f, 7, 5, 91);
+                    l -= Mathf.Max(0f, damp - 0.12f) * (0.28f + H(x, y, 92) * 0.12f);
                     float streak = VN(u * 24f, v * 2f, 24, 2, 76);
                     if (streak > 0.25f) l -= 0.05f * (streak - 0.25f) * 4f * (0.4f + 0.6f * v);
                     float crack = VN(u * 3f + 0.35f * VN(u * 9f, v * 9f, 9, 9, 77), v * 3f, 3, 3, 78);
@@ -324,7 +326,10 @@ namespace OpwnWorld.Game
                     l += (H(bi, row, 81) - 0.5f) * 0.22f + (H(x, y, 82) - 0.5f) * 0.06f + 0.04f * VN(u * 3f, v * 3f, 3, 3, 84);
                     float burnt = H(bi, row, 85);
                     if (burnt < 0.07f) l -= 0.14f; else if (burnt > 0.95f) l += 0.08f;   // overfired and pale bricks
-                    if (bx == 2 || bx == 31) l -= 0.03f;
+                    // Recessed mortar, chipped corners and a sunlit lip on the opposite edge.
+                    if (bx == 2) l -= 0.10f;
+                    if (bx == 31) l += 0.055f;
+                    if ((ly < 4 || ly > 13) && (bx < 5 || bx > 28) && H(x, y, 89) > 0.68f) l -= 0.16f;
                     if (ly == 2) l -= 0.06f;        // shaded underside of the brick (v grows upwards)
                     if (ly == 15) l += 0.04f;
                     hue = (H(bi, row, 83) - 0.5f) * 1.2f;

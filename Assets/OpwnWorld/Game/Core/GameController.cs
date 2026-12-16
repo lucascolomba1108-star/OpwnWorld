@@ -46,7 +46,7 @@ namespace OpwnWorld.Game
         void OnDestroy() { Time.timeScale = 1f; }
 
         float clockAccumulator;
-        float appliedDaylight = -1f;
+        float appliedDaylight = -1f, appliedHour = -1f, appliedCloud = -1f;
         bool lampsLit, lampsApplied;
         long lastSavedDay = -1;
         InputRouter input;
@@ -95,6 +95,7 @@ namespace OpwnWorld.Game
             Interaction = new InteractionController(this);
             Decor = new DecorController(this);
             Street = new StreetEventMarkers(this);
+            gameObject.AddComponent<Atmosphere>().Init(this);
             UI = GameUI.Create(this);
             input = gameObject.AddComponent<InputRouter>();
             input.Init(this);
@@ -340,16 +341,24 @@ namespace OpwnWorld.Game
             if (World != null) World.SetNight(1f - day);   // window glow and lamp lights; cheap, only acts on change
             bool lampsOn = day < 0.4f;
             if (lampsOn != lampsLit || !lampsApplied) { lampsLit = lampsOn; lampsApplied = true; PropBuilder.SetLampsLit(lampsOn); }
-            if (Mathf.Abs(day - appliedDaylight) < 0.004f) return;
+            float cloud = Atmosphere.Active != null ? Atmosphere.Active.Clouds : 0f;
+            if (Mathf.Abs(day - appliedDaylight) < .004f && Mathf.Abs(hour - appliedHour) < .08f && Mathf.Abs(cloud - appliedCloud) < .02f) return;
+            appliedHour = hour;
+            appliedCloud = cloud;
             appliedDaylight = day;
             var sun = Rig.Sun;
             if (sun != null)
             {
-                sun.intensity = Mathf.Lerp(0.25f, 0.8f, day);
+                float arc = Mathf.Clamp01((hour - 5) / 15.5f);
+                float high = Mathf.Sin(arc * Mathf.PI);
+                sun.transform.rotation = Quaternion.Euler(24 + 39 * high, Mathf.Lerp(-49, 82, arc), 0);
+                sun.shadowStrength = (.22f + .34f * day) * (1 - .72f * cloud);
+                sun.intensity = Mathf.Lerp(.23f, .84f, day) * (1 - .49f * cloud);
                 sun.color = Color.Lerp(new Color(0.62f, 0.70f, 1f), new Color(1f, 0.96f, 0.88f), day);
+                sun.color = Color.Lerp(sun.color, new Color(1f,.65f,.39f), day * (1 - high) * (1 - cloud));
             }
             // The rig sets a three-colour ambient; at night it is dimmed and pushed towards blue.
-            Color tint = Color.Lerp(new Color(0.40f, 0.46f, 0.68f), Color.white, day);
+            Color tint = Color.Lerp(new Color(0.40f, 0.46f, 0.68f), Color.Lerp(Color.white, new Color(.79f,.85f,.95f), cloud), day);
             RenderSettings.ambientSkyColor = new Color(0.64f, 0.69f, 0.76f) * tint;
             RenderSettings.ambientEquatorColor = new Color(0.58f, 0.59f, 0.60f) * tint;
             RenderSettings.ambientGroundColor = new Color(0.45f, 0.43f, 0.39f) * tint;
@@ -371,12 +380,33 @@ namespace OpwnWorld.Game
             StartCoroutine(ActionRoutine(verb, execute, done));
         }
 
+        static CharacterPose ActionPose(string verb)
+        {
+            if (string.IsNullOrEmpty(verb)) return CharacterPose.Stand;
+            if (verb.StartsWith("Dormindo") || verb.StartsWith("Cochilando")) return CharacterPose.Sleep;
+            if (verb.StartsWith("Comendo") || verb.StartsWith("Tomando café") || verb.StartsWith("Almoçando")
+                || verb.StartsWith("Jantando") || verb.StartsWith("Bebendo")) return CharacterPose.Eat;
+            if (verb.StartsWith("Lendo") || verb.StartsWith("Assistindo") || verb.StartsWith("Descansando")
+                || verb == "Em aula" || verb.StartsWith("Meditando") || verb.StartsWith("Aguardando")) return CharacterPose.Sit;
+            if (verb.StartsWith("Trabalhando") || verb.StartsWith("Estudando") || verb.StartsWith("Programando")
+                || verb == "Fazendo a prova" || verb.StartsWith("Escrevendo") || verb.StartsWith("Desenhando")) return CharacterPose.WorkAtDesk;
+            if (verb == "Em reunião" || verb == "Negociando" || verb == "Em entrevista" || verb.StartsWith("Conversando") || verb.StartsWith("Passando um tempo")) return CharacterPose.Talk;
+            return CharacterPose.Stand;
+        }
+
         IEnumerator ActionRoutine(string verb, Func<ActionResult> execute, Action<ActionResult> done)
         {
             if (Playback == 0) SetPlayback(1);
             Busy = true;
             Player.Stop();
             long before = Sim.Now;
+            var actor = Player.Model;
+            var outfit = actor.Outfit;
+            var pose = ActionPose(verb);
+            if (pose == CharacterPose.Sleep) actor.SetOutfit(OutfitKind.Sleepwear);
+            else if (verb == "Trabalhando") actor.SetOutfit(OutfitKind.Work);
+            else if (verb == "Assistindo aula" || verb == "Em aula") actor.SetOutfit(OutfitKind.SchoolUniform);
+            actor.SetPose(pose);
             UI.ShowActionProgress(verb, before);
             yield return new WaitForSecondsRealtime(0.85f / Mathf.Max(1, Playback));
             ActionResult result;
@@ -389,6 +419,11 @@ namespace OpwnWorld.Game
             long after = Sim.Now;
             SyncPlacement();   // a bus ride ends in another district: swap it in while the action panel is still up
             yield return UI.PlayClockJump(before, after, result);
+            if (actor != null)
+            {
+                actor.SetPose(CharacterPose.Stand);
+                actor.SetOutfit(outfit);
+            }
             UI.HideActionProgress();
             Busy = false;
             Npcs.Engage(null);

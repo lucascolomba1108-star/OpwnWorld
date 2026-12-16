@@ -44,7 +44,7 @@ namespace OpwnWorld.SceneExport
             // TRAFFIC_SIM=1 only runs ten minutes of traffic in every district and prints how it went.
             if (Environment.GetEnvironmentVariable("TRAFFIC_SIM") == "1")
             {
-                foreach (var layout in layouts) Console.WriteLine("TRAFFIC " + LayoutId(layout, 0) + ": " + TrafficManager.SelfTest(layout, 600f));
+                foreach (var layout in layouts) Console.WriteLine("TRAFFIC " + LayoutId(layout, 0) + ": " + TrafficManager.SelfTest(layout, 600f, Environment.GetEnvironmentVariable("WET") == "1" ? 1f : 0f));
                 return 0;
             }
 
@@ -244,6 +244,35 @@ namespace OpwnWorld.SceneExport
                 var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 0.9f, 0f }, ["zoom"] = 5.2f, ["width"] = 26, ["depth"] = 12 };
                 index.Add(Report("elenco", exporter.Export("elenco", new[] { root.gameObject }, extra)));
                 Console.WriteLine("   palette rows used: " + CharPalette.RowCount + " / " + CharPalette.MaxRows);
+            }
+
+            if (Environment.GetEnvironmentVariable("STUDIO") == "1")
+            {
+                Shim.Reset();
+                var root = Prims.Empty(null, "Studio", Vector3.zero).transform;
+                Prims.Cube(root, "Floor", new Vector3(0,-.05f,0), new Vector3(15,.1f,8), MaterialCache.Hex("#D4DFDE"));
+                for (int i = 0; i < 5; i++)
+                {
+                    var look = new Appearance { skin = (i + 2) % 7, hair = i, hairStyle = new[] { 9, 13, 7, 15, 8 }[i],
+                        shirt = i + 6, bodyType = i % 3 + 1, pants = i, faceShape = i % 3 + 1, eyes = i + 1,
+                        bag = 1, eyewear = i == 1 ? 2 : 1, beard = i == 2 ? 5 : 1, freckles = 2, earrings = 2,
+                        topStyle = i % 4 + 1, bottomStyle = i % 4 + 1, fabric = i == 2 ? 10 : i + 1 };
+                    var gender = i % 2 == 0 ? Gender.Male : Gender.Female;
+                    look.identity = CharacterSpec.Hash(look, gender);
+                    var before = CharacterSpec.Derive(look, gender, 27, OutfitKind.Casual, 0);
+                    var draft = look.Copy();
+                    draft.shirt = 0;
+                    var after = CharacterSpec.Derive(draft, gender, 27, OutfitKind.Casual, 0);
+                    if (before.hash != after.hash || before.irisRow != after.irisRow || before.topRow == after.topRow)
+                        throw new Exception("Changing a shirt must preserve identity and change its colour");
+                    var model = CharacterModel.Create(root, look, gender, 27);
+                    model.transform.localPosition = new Vector3((i - 2) * .89f, 0, 0);
+                    model.Face(new Vector3(.08f * (2-i), 0,-1));
+                    model.SetMood(.35f + i * .15f);
+                }
+                Settle();
+                var extra = new Dictionary<string, object> { ["focus"] = new[] { 0f, 1.0f, 0f }, ["zoom"] = 1.48f, ["width"] = 15, ["depth"] = 8 };
+                index.Add(Report("studio", exporter.Export("studio", new[] { root.gameObject }, extra)));
             }
 
             // ---- portraits: the same cast in one row, standing still, for close-ups of each character

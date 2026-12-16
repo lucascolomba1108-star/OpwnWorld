@@ -16,6 +16,7 @@ namespace OpwnWorld.Game
             public GameObject go;
             public CharacterModel model;
             public PathMover mover;
+            public float waveUntil;
             public string placeId = "";
             public long spotSeed = -1;
             public int age = -1;
@@ -51,13 +52,24 @@ namespace OpwnWorld.Game
         /// <summary>The NPC the player is talking to stops wandering and faces the player.</summary>
         public void Engage(string npcId)
         {
+            if (avatars.TryGetValue(engagedNpc, out var previous) && previous.model != null)
+                previous.model.SetPose(CharacterPose.Stand);
+            if (game.Player != null && game.Player.Model.Pose == CharacterPose.Talk)
+                game.Player.Model.SetPose(CharacterPose.Stand);
             engagedNpc = npcId ?? "";
             if (avatars.TryGetValue(engagedNpc, out var a))
             {
                 a.mover.Stop();
+                game.Player.Stop();
+                a.model.SetPose(CharacterPose.Talk);
+                game.Player.Model.SetPose(CharacterPose.Talk);
                 Vector3 dir = game.Player.transform.position - a.go.transform.position;
                 dir.y = 0f;
-                if (dir.sqrMagnitude > 0.01f) a.model.Face(dir.normalized);
+                if (dir.sqrMagnitude > 0.01f)
+                {
+                    a.model.Face(dir.normalized);
+                    game.Player.Model.Face(-dir.normalized);
+                }
             }
         }
 
@@ -95,10 +107,26 @@ namespace OpwnWorld.Game
             }
         }
 
+        float nextCourtesy;
+        void UpdateCourtesy()
+        {
+            if (game.Player == null || Time.time < nextCourtesy) return;
+            nextCourtesy = Time.time + .12f;
+            foreach (var a in avatars.Values)
+            {
+                if (a.go == null || !a.go.activeSelf) continue;
+                var delta = game.Player.transform.position - a.go.transform.position;
+                bool ahead = delta.sqrMagnitude < 4f && Vector3.Dot(a.model.Visual.forward, delta) > .1f;
+                a.mover.paceFactor = ahead ? Mathf.Clamp(delta.magnitude * .5f, .28f, 1f) : 1f;
+                if (a.model.Pose == CharacterPose.Wave && Time.time > a.waveUntil) a.model.SetPose(CharacterPose.Stand);
+            }
+        }
+
         void Update()
         {
             if (game == null || game.Sim == null) return;
             UpdateDetail();
+            UpdateCourtesy();
             // A whole town is not looked up in one frame: each tick handles one slice of the residents, so everybody
             // is still refreshed every SyncInterval but the cost never lands on a single frame.
             timer += Time.deltaTime;
@@ -234,7 +262,15 @@ namespace OpwnWorld.Game
             if (dir.sqrMagnitude > 16f) return;      // the player walked away: maybe later
             if (dir.sqrMagnitude > 0.01f) a.model.Face(dir.normalized);
             string line = game.Sim.initiative.Greet(a.npc);
-            if (line != "") game.Sim.Notify(line);
+            if (line != "")
+            {
+                if (a.npc.id != engagedNpc)
+                {
+                    a.model.SetPose(CharacterPose.Wave);
+                    a.waveUntil = Time.time + 1.5f;
+                }
+                game.Sim.Notify(line);
+            }
         }
 
         /// <summary>Workers stay at their stations and students at their desks; everyone else strolls around the place.</summary>

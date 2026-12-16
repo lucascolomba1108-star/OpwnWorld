@@ -297,11 +297,12 @@ namespace OpwnWorld.Game
         /// the longest anyone stood still, the closest two cars got). Used by the export tool to check the rules
         /// without the engine.
         /// </summary>
-        public static string SelfTest(WorldLayoutDef layout, float seconds)
+        public static string SelfTest(WorldLayoutDef layout, float seconds, float wetness = 0)
         {
             var go = new GameObject("TrafficTest");
             var m = go.AddComponent<TrafficManager>();
             m.Setup(layout);
+            m.Wetness = wetness;
             int start = m.cars.Count, turns = 0;
             float closest = 99f, longestStop = 0f;
             var stopped = new Dictionary<Car, float>();
@@ -328,6 +329,8 @@ namespace OpwnWorld.Game
                  + ", turns " + turns + ", closest " + closest.ToString("0.0") + " m, longest stop " + longestStop.ToString("0.0") + " s, stuck now " + stuck;
         }
 
+        public float Wetness { get; set; }
+
         public void Step(float dt)
         {
             if (lanes.Count == 0 || dt <= 0f) return;
@@ -338,7 +341,7 @@ namespace OpwnWorld.Game
             for (int i = cars.Count - 1; i >= 0; i--)
             {
                 var car = cars[i];
-                float target = Mathf.Min(car.cruise, Mathf.Max(0f, Clearance(car, i)) * 1.6f);
+                float target = Mathf.Min(car.cruise * (1f - .24f * Wetness), Mathf.Max(0f, Clearance(car, i)) * 1.6f);
                 if (car.turning) target = Mathf.Min(target, car.cruise * 0.55f);
                 car.speed = Mathf.MoveTowards(car.speed, target, (target < car.speed ? Brake : Accel) * dt);
                 car.waited = car.speed < 0.1f ? car.waited + dt : 0f;
@@ -383,7 +386,7 @@ namespace OpwnWorld.Game
                 var o = cars[j];
                 if ((o.turning ? o.toLane : o.lane) != myLane) continue;
                 float gap = (o.turning ? o.toS : o.s) - myS;
-                if (gap > 0f) clear = Mathf.Min(clear, gap - CarLength - 1.2f);
+                if (gap > 0f) clear = Mathf.Min(clear, gap - CarLength - 1.2f - Wetness * 1.4f);
             }
             // Any other car right in front of the bonnet (crossing, turning or merging). When two cars see each
             // other this way, the one that came first into the list moves on, so nobody waits for ever.
@@ -403,7 +406,7 @@ namespace OpwnWorld.Game
             {
                 Vector2 rel = new Vector2(people[k].x - car.pos.x, people[k].z - car.pos.y);
                 float along = Vector2.Dot(rel, car.heading);
-                if (along > 0.3f && along < 9f && Mathf.Abs(Vector2.Dot(rel, side)) < 1.5f) clear = Mathf.Min(clear, along - 3.2f);
+                if (along > 0.3f && along < 9f && Mathf.Abs(Vector2.Dot(rel, side)) < 1.5f) clear = Mathf.Min(clear, along - 3.2f - car.speed * .12f - Wetness * .75f);
             }
             // Junction ahead: the car nearest to the crossing point goes first.
             if (!car.turning && !assertive)

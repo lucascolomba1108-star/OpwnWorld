@@ -326,6 +326,28 @@ namespace OpwnWorld.Tests
     public class SaveSystemTests
     {
         [Test]
+        public void AppearanceDraftIsIndependentAndPersistsAfterApply()
+        {
+            var sim = TestSupport.NewGame(29);
+            var original = sim.Player.appearance;
+            var draft = original.Copy();
+            draft.identity = 9137;
+            draft.eyes = 6;
+            draft.fabric = 10;
+            draft.bodyType = 3;
+            Assert.AreEqual(0, original.eyes);
+            Assert.AreEqual(0, original.identity);
+            sim.Player.appearance = draft;
+            var storage = new MemoryStorage();
+            SaveSerializer.Save(sim, storage);
+            var restored = SaveSerializer.Load(TestSupport.Content(), storage).Player.appearance;
+            Assert.AreEqual(9137, restored.identity);
+            Assert.AreEqual(6, restored.eyes);
+            Assert.AreEqual(10, restored.fabric);
+            Assert.AreEqual(3, restored.bodyType);
+        }
+
+        [Test]
         public void SaveLoadRoundTripIsLossless()
         {
             var sim = TestSupport.NewGame(21);

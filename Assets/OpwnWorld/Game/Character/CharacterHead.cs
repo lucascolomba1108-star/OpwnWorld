@@ -485,7 +485,7 @@ namespace OpwnWorld.Game
         static MeshKey HeadKey(int part, CharacterSpec s)
         {
             return MeshKey.Begin(part).Add(s.lod.level).Add((int)s.stage).Add((int)s.gender).Add(s.build).Add(s.skinRow).Add(s.hairRow).Add(s.hairBand)
-                .Add(s.browRow).Add(s.irisRow).Add(s.lipRow).Add(s.blushRow);
+                .Add(s.faceShape).Add(s.browRow).Add(s.irisRow).Add(s.lipRow).Add(s.blushRow);
         }
 
         public static Mesh Head(CharacterSpec s, out long key)
@@ -691,7 +691,7 @@ namespace OpwnWorld.Game
             B.DecalFacing(Vector3.forward);
             const int n = 11;                                   // points along each lid
             float open = mood == 0 ? 0.74f : mood == 1 ? 0.88f : mood == 4 ? 1.06f : 1f;
-            float joy = mood >= 4 ? 0.22f : mood == 3 ? 0.08f : 0f;   // happy eyes: the lower lid rises
+            float joy = mood >= 4 ? 0.29f : mood == 3 ? 0.11f : 0f;   // happy eyes: the lower lid rises
 
             for (int side = -1; side <= 1; side += 2)
             {
@@ -710,6 +710,11 @@ namespace OpwnWorld.Game
 
                     // Iris, pupil and highlight. The lids cover what overflows the opening.
                     float ir = eyeRy * 1.04f, ix = cx - side * eyeRx * 0.03f, iy = eyeY + eyeRy * 0.10f;
+                    if (lod.fine)
+                    {
+                        B.Paint(s.darkRow, 0.7f, 0f);
+                        B.DecalEllipse(front, ix, iy, ir * 1.09f, ir * 1.09f, 0f, 0.00155f, 0f, 22);
+                    }
                     B.Paint(s.irisRow, 1f, 0f);
                     B.DecalEllipse(front, ix, iy, ir, ir, 0f, 0.0019f, 0.0004f, lod.fine ? 20 : 8, lod.fine ? 2 : 1, 1f, 0.12f);
                     B.Paint(s.darkRow, 0.5f, 0f);
@@ -717,6 +722,7 @@ namespace OpwnWorld.Game
                     if (lod.fine)
                     {
                         B.Paint(s.whiteRow, 0.95f, 0f);
+                        B.DecalEllipse(front, ix - ir * 0.42f, iy - ir * 0.35f, ir * 0.10f, ir * 0.10f, 0f, 0.0028f, 0f, 6);
                         B.DecalEllipse(front, ix + eyeRx * 0.16f, iy + ir * 0.36f, ir * 0.24f, ir * 0.24f, 0f, 0.0028f, 0f, 8);
                     }
                 }
@@ -755,7 +761,9 @@ namespace OpwnWorld.Game
                 }
 
                 // Brow: its inner end drops when sad, the whole brow lifts when happy.
-                float inner = mood == 0 ? 0.0052f : mood == 1 ? 0.0024f : 0f, raise = mood >= 3 ? 0.0022f : 0f;
+                float inner = mood == 0 ? 0.0064f : mood == 1 ? 0.0032f : 0f;
+                float raise = mood >= 3 ? 0.0026f : 0f;
+                if (mouth == MouthShape.WideOpen) raise += side > 0 ? .0035f : .0015f;
                 float bw = (kid ? 0.0040f : female ? 0.0042f : 0.0066f) * hs;
                 for (int i = 0; i < 7; i++)
                 {

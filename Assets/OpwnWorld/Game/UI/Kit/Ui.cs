@@ -490,7 +490,7 @@ namespace OpwnWorld.Game
             colors.fadeDuration = 0.06f;
             button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            if (onClick != null) button.onClick.AddListener(() => onClick());
+            if (onClick != null) button.onClick.AddListener(() => { if (Atmosphere.Active != null) Atmosphere.Active.Click(); onClick(); });
         }
     }
 }

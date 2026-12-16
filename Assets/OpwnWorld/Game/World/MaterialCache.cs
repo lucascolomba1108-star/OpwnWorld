@@ -145,6 +145,27 @@ namespace OpwnWorld.Game
 
         public static Material Get(string hex) => Get(Hex(hex));
 
+        static int wetLevel;
+
+        public static void SetWetness(float value)
+        {
+            int level = Mathf.RoundToInt(Mathf.Clamp01(value) * 16);
+            if (level == wetLevel) return;
+            wetLevel = level;
+            foreach (var m in Textured.Values)
+                if (m != null && Infos.TryGetValue(m, out var info)) ApplyWetness(m, info.kind, info.color);
+        }
+
+        static void ApplyWetness(Material m, SurfaceKind kind, Color color)
+        {
+            if (kind != SurfaceKind.Asphalt && kind != SurfaceKind.Paving && kind != SurfaceKind.PlazaTiles) return;
+            float wet = wetLevel / 16f;
+            var tint = Shade(ProcTextures.Tint(kind, color), 1 - .29f * wet);
+            if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, tint);
+            if (m.HasProperty(ColorId)) m.SetColor(ColorId, tint);
+            if (m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId, .08f + wet * .65f);
+        }
+
         /// <summary>
         /// Opaque lit material of a surface kind painted around <paramref name="color"/> (shared instance: do not modify).
         /// The texture repeats every <see cref="ProcTextures.TileMeters"/> meters once the object is baked by
@@ -170,6 +191,7 @@ namespace OpwnWorld.Game
             m = NewLit("Opwn_" + kind + "_" + HexName(color), ProcTextures.Tint(kind, color), texture);
             Textured[key] = m;
             Infos[m] = new Info { color = color, kind = kind };
+            if (wetLevel > 0) ApplyWetness(m, kind, color);
             return m;
         }
 

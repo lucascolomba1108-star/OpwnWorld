@@ -84,6 +84,7 @@ namespace OpwnWorld.Game
             if (stage == AgeStage.MiddleAged) g *= 1.05f;
             if (stage == AgeStage.Elder) { g *= 0.96f; shoulder *= 0.95f; }
             b.girth = g;
+            shoulder *= Mathf.Lerp(1f, buildGirth, stage <= AgeStage.PreTeen ? 0.25f : 0.55f);
             float s = b.height / 1.8f;
 
             b.hipY = b.height * legFrac;
@@ -98,7 +99,10 @@ namespace OpwnWorld.Game
             b.shoulderHalf = shoulder;
             b.neckR = Mathf.Lerp(0.051f, 0.061f, f ? 0f : 1f) * Mathf.Lerp(g, 1f, 0.35f) * (stage <= AgeStage.PreTeen ? 0.92f : 1f);
 
-            b.upperArm = 0.168f * b.height; b.foreArm = 0.146f * b.height; b.hand = 0.100f * b.height;
+            float reach = stage == AgeStage.Child ? 0.93f : stage == AgeStage.PreTeen ? 0.97f : 1f;
+            b.upperArm = 0.174f * b.height * reach;
+            b.foreArm = 0.148f * b.height * reach;
+            b.hand = 0.103f * b.height * reach;
 
             bool kid = stage <= AgeStage.PreTeen;
             b.headRx = b.headH * (kid ? 0.385f : 0.365f);
@@ -148,7 +152,7 @@ namespace OpwnWorld.Game
         public CharLod lod;
         public AgeStage stage;
         public Gender gender;
-        public int age, build, greyLevel;
+        public int age, build, faceShape, greyLevel;
         public OutfitKind outfit;
         public BodySpec body;
 
@@ -236,6 +240,7 @@ namespace OpwnWorld.Game
         {
             unchecked
             {
+                if (a.identity > 0) return a.identity;
                 return Mix(a.skin * 73856093 ^ a.hair * 19349663 ^ a.hairStyle * 83492791 ^ a.shirt * 49979687 ^ a.pants * 86028157 ^ ((int)g + 1) * 15485863);
             }
         }
@@ -284,8 +289,12 @@ namespace OpwnWorld.Game
             s.stage = StageOf(age);
             s.outfit = outfit;
             s.hash = Hash(look, gender);
-            s.build = s.Pick(1, 3);
+            s.build = look.bodyType > 0 ? Mathf.Clamp(look.bodyType - 1, 0, 2) : s.Pick(1, 3);
             s.body = BodySpec.For(s.stage, gender, s.build);
+            s.faceShape = look.faceShape;
+            if (s.faceShape == 1) { s.body.headRx *= 1.06f; s.body.cheek *= 1.2f; }
+            if (s.faceShape == 2) { s.body.headRx *= 0.96f; s.body.jawTaper += 0.055f; }
+            if (s.faceShape == 3) { s.body.headRx *= 1.03f; s.body.jawTaper *= 0.48f; }
             s.greyLevel = GreyLevel(age);
             bool female = gender == Gender.Female;
             bool kid = s.stage <= AgeStage.PreTeen;
@@ -297,13 +306,14 @@ namespace OpwnWorld.Game
             Color top = Pal(CharacterModel.ShirtPalette, look.shirt), bottom = Pal(CharacterModel.PantsPalette, look.pants);
             // A flush of the skin's own tone (redder, never lighter), so it also reads on dark skin.
             var blush = new Color(Mathf.Min(1f, s.skin.r * 1.04f + 0.03f), s.skin.g * 0.78f, s.skin.b * 0.80f, 1f);
-            s.skinRow = CharPalette.Tone(s.skin);
+            s.skinRow = CharPalette.Tone(s.skin, true);
             s.blushRow = CharPalette.Blend(s.skin, blush);
             s.hairRow = CharPalette.Tone(s.hairColor);
             s.hairBand = CharPalette.Band(s.hairColor, 7, s.hairColor);
             s.browRow = CharPalette.Tone(MaterialCache.Shade(s.hairColor, s.greyLevel >= 3 ? 0.78f : 0.7f));
-            int skinIndex = ((look.skin % 5) + 5) % 5;
+            int skinIndex = ((look.skin % CharacterModel.SkinPalette.Length) + CharacterModel.SkinPalette.Length) % CharacterModel.SkinPalette.Length;
             int iris = skinIndex >= 3 ? s.Pick(2, 3) : s.Pick(2, 6);
+            if (look.eyes > 0) iris = Mathf.Clamp(look.eyes - 1, 0, IrisColors.Length - 1);
             s.irisRow = CharPalette.Blend(MaterialCache.Shade(IrisColors[iris], 0.45f), Color.Lerp(IrisColors[iris], Color.white, 0.12f));
             s.whiteRow = CharPalette.Tone(MaterialCache.Hex("#FBF8F2"));
             s.darkRow = CharPalette.Tone(MaterialCache.Hex("#2A2526"));
@@ -418,6 +428,32 @@ namespace OpwnWorld.Game
                     s.carry = female && grown && s.Chance(20, 28) ? CarryKind.Handbag : CarryKind.None;
                     break;
             }
+            if (look.eyewear != 0) s.glasses = look.eyewear == 2;
+            if (look.earrings != 0) s.earrings = look.earrings == 2;
+            if (look.freckles != 0) s.freckles = look.freckles == 2;
+            if (grown && look.beard > 0) s.facialHair = (FacialHair)Mathf.Clamp(look.beard - 1, 0, 4);
+            if (s.outfit == OutfitKind.Casual)
+            {
+                if (look.topStyle > 0 || look.bottomStyle > 0)
+                {
+                    if (look.topStyle > 0 || s.top == TopKind.DressTop)
+                    {
+                        s.top = (TopKind)Mathf.Clamp(look.topStyle - 1, 0, 3);
+                        s.longSleeves = s.top == TopKind.Hoodie || s.top == TopKind.Shirt;
+                        s.tucked = s.top == TopKind.Shirt;
+                        s.print = 0;
+                    }
+                    if (look.bottomStyle > 0 || s.bottom == BottomKind.Dress)
+                        s.bottom = (BottomKind)Mathf.Clamp(look.bottomStyle - 1, 0, 3);
+                    bottom = Pal(CharacterModel.PantsPalette, look.pants);
+                }
+                if (look.shoeStyle > 0) s.shoes = (ShoeKind)Mathf.Clamp(look.shoeStyle - 1, 0, 3);
+                if (look.bag > 0)
+                {
+                    s.backpack = look.bag == 2;
+                    s.carry = look.bag == 3 ? CarryKind.Handbag : CarryKind.None;
+                }
+            }
             if (ColdWeather && s.outfit != OutfitKind.Sleepwear)
             {
                 // In the snow nobody is out in short sleeves or with bare legs: same wardrobe and colours, winter cut.
@@ -451,6 +487,7 @@ namespace OpwnWorld.Game
                     default: tp = 8; break;
                 }
                 if (s.outfit != OutfitKind.Casual && tp != 8) tp = 1;
+                if (s.outfit == OutfitKind.Casual && look.fabric > 0) tp = Mathf.Clamp(look.fabric, 1, 10);
                 Color topSecond = s.Pick(32, 2) == 0 ? Color.Lerp(top, Color.white, 0.78f) : MaterialCache.Shade(top, 0.58f);
                 s.topBand = CharPalette.Band(top, tp, topSecond);
                 int bp = s.bottom == BottomKind.Jeans ? 5 : s.bottom == BottomKind.Dress ? tp

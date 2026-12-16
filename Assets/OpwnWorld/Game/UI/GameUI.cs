@@ -14,6 +14,7 @@ namespace OpwnWorld.Game
     public class GameUI : MonoBehaviour
     {
         GameController game;
+        AppearanceEditor editor;
         RectTransform safe;
         HudView hud;
         BottomSheet sheet;
@@ -39,7 +40,7 @@ namespace OpwnWorld.Game
 
         /// <summary>True while anything that should pause the exploration clock and block world taps is on screen.</summary>
         public bool ModalOpen =>
-            sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen
+            editor.IsOpen || sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen
             || phone.IsOpen || agenda.IsOpen || map.IsOpen || skip.IsOpen;
 
         public static GameUI Create(GameController game)
@@ -55,6 +56,7 @@ namespace OpwnWorld.Game
         void Build(Canvas canvas)
         {
             safe = Ui.SafeRoot(canvas);
+            editor = new AppearanceEditor(safe, game);
             hud = HudView.Create(safe, game, this);
             sheet = BottomSheet.Create(safe);
             sheet.Hidden += () => { if (!pickingOption && game.Npcs != null && !game.Busy) game.Npcs.Engage(null); };
@@ -92,6 +94,7 @@ namespace OpwnWorld.Game
 
         void CloseAll()
         {
+            editor.Close();
             sheet.Hide();
             if (pages.IsOpen) pages.Close();
             eventDialog.Hide();
@@ -108,6 +111,7 @@ namespace OpwnWorld.Game
         /// <summary>Closes every panel so the 3D world is in front (used when a mode of the world takes over).</summary>
         public void CloseForWorld()
         {
+            editor.Close();
             sheet.Hide();
             if (pages.IsOpen) pages.Close();
             phone.Hide();
@@ -323,7 +327,21 @@ namespace OpwnWorld.Game
         void BuildPageFooter(RectTransform footer)
         {
             if (!characterPageOpen || pages.Depth != 1) return;
+            var atmosphere = Atmosphere.Active;
+            var controls = Ui.HStack(footer, Theme.Gap);
+            Text weather = null, sound = null;
+            weather = Ui.Button(controls, atmosphere.WeatherLabel, () =>
+            {
+                atmosphere.Cycle();
+                weather.text = atmosphere.WeatherLabel;
+            }, false, 86).GetComponentInChildren<Text>();
+            sound = Ui.Button(controls, atmosphere.SoundLabel, () =>
+            {
+                atmosphere.Toggle();
+                sound.text = atmosphere.SoundLabel;
+            }, false, 86).GetComponentInChildren<Text>();
             var row = Ui.HStack(footer, Theme.Gap);
+            Ui.Button(row, "Aparência", () => { CloseForWorld(); editor.Open(); }, true, 96f);
             Ui.Button(row, "Salvar jogo", () => { game.Save(); Toast("Jogo salvo."); }, true, 96f);
             Ui.Button(row, "Menu inicial", () =>
             {

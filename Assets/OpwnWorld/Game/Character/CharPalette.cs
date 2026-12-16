@@ -36,7 +36,7 @@ namespace OpwnWorld.Game
         static long Key(Color32 a, Color32 b, int kind)
         {
             long ka = (a.r << 16) | (a.g << 8) | a.b, kb = (b.r << 16) | (b.g << 8) | b.b;
-            return (ka << 28) ^ (kb << 4) ^ (long)kind;
+            return (ka << 32) | (kb << 8) | (byte)kind;
         }
 
         static void Ensure()
@@ -61,26 +61,18 @@ namespace OpwnWorld.Game
         /// Shading ramp for a surface colour: a cooler, darker tone at shade 0, the colour itself at 0.75 and a
         /// slightly lifted highlight at 1.
         /// </summary>
-        public static int Tone(Color color)
+        public static int Tone(Color color, bool skin = false)
         {
             Color32 c32 = color;
-            long key = Key(c32, c32, 1);
+            long key = Key(c32, c32, skin ? 3 : 1);
             if (Rows.TryGetValue(key, out int row)) return row;
             row = NewRow(key);
-            var dark = new Color(color.r * 0.52f, color.g * 0.49f, color.b * 0.58f, 1f);
-            var light = Color.Lerp(color, Color.white, 0.22f);
-            for (int x = 0; x < RampWidth; x++)
-            {
-                float t = x / (float)(RampWidth - 1);
-                Color c = t <= 0.75f ? Color.Lerp(dark, color, t / 0.75f) : Color.Lerp(color, light, (t - 0.75f) / 0.25f);
-                c.a = 1f;
-                pixels[row * RampWidth + x] = c;
-            }
+            FillTone(row, color, skin);
             dirty = true;
             return row;
         }
 
-        static void FillTone(int row, Color color)
+        static void FillTone(int row, Color color, bool skin = false)
         {
             var dark = new Color(color.r * 0.52f, color.g * 0.49f, color.b * 0.58f, 1f);
             var light = Color.Lerp(color, Color.white, 0.22f);
@@ -88,6 +80,14 @@ namespace OpwnWorld.Game
             {
                 float t = x / (float)(RampWidth - 1);
                 Color c = t <= 0.75f ? Color.Lerp(dark, color, t / 0.75f) : Color.Lerp(color, light, (t - 0.75f) / 0.25f);
+                if (skin)
+                {
+                    // Warmer half-tones around the nose, ears and jaw, with a softer specular highlight.
+                    float warmth = 1f - Mathf.Abs(t * 2f - 1f);
+                    c.r *= 1f + .055f * warmth;
+                    c.b *= 1f - .085f * warmth;
+                    if (t > .75f) c = Color.Lerp(color, light, (t - .75f) * 2.8f);
+                }
                 c.a = 1f;
                 pixels[row * RampWidth + x] = c;
             }
@@ -107,16 +107,19 @@ namespace OpwnWorld.Game
         /// maps the band along its height (see MeshBuilder.SetBand), which gives knit ribbing, stripes, colour blocks,
         /// dye gradients, faded denim or lighter hair tips while everything stays on the single palette material.
         /// Patterns: 1 knit, 2 thin stripes, 3 wide stripes, 4 ombre, 5 denim, 6 colour block, 7 hair, 8 fine weave,
-        /// 9 check lines. Returns the first row, or -1 when the palette is full or the pattern is 0.
+        /// 9 check lines, 10 double stripe. Returns the first row, or -1 when the palette is full or the pattern is 0.
         /// </summary>
         public static int Band(Color color, int pattern, Color second)
         {
             if (pattern <= 0) return -1;
+            // Ignore the secondary dye for patterns that do not sample it.
+            if (pattern == 1 || pattern == 5 || pattern == 7 || pattern == 8 || pattern == 9) second = color;
             Color32 a = color, b = second;
             long key = Key(a, b, 100 + pattern);
             if (Rows.TryGetValue(key, out int first)) return first;
             Ensure();
-            if (rowCount + BandRows > MaxRows) return -1;
+            // Leave space for new skin and eye shades even after a long wardrobe session.
+            if (rowCount + BandRows > MaxRows - 256) return -1;
             first = rowCount;
             Rows[key] = first;
             rowCount += BandRows;
@@ -139,7 +142,8 @@ namespace OpwnWorld.Game
                         break;
                     }
                     case 6: c = i >= 21 ? second : i == 20 ? Color.Lerp(second, Color.white, 0.8f) : Scale(color, 1f + Jitter(i, 6) * 0.06f); break;
-                    case 7: c = Scale(color, Mathf.Lerp(1.26f, 0.82f, Mathf.SmoothStep(0f, 1f, t)) + Jitter(i, 7) * 0.07f); break;
+                    case 10: c = i == 10 || i == 13 || i == 14 ? second : Scale(color, 1f + Jitter(i, 10) * 0.06f); break;
+                    case 7: c = Scale(color, 0.22f * Mathf.Max(0f, 1f - Mathf.Abs(t - 0.38f) * 7f) + Mathf.Lerp(1.24f, 0.78f, Mathf.SmoothStep(0f, 1f, t)) + Jitter(i, 7) * 0.07f); break;
                     case 8: c = Scale(color, 1f + Jitter(i, 8) * 0.022f + 0.05f * (t - 0.5f)); break;
                     case 9: c = i % 8 == 0 ? second : i % 8 == 1 ? Scale(color, 0.84f) : Scale(color, 1f + Jitter(i, 9) * 0.05f); break;
                 }

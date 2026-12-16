@@ -9,6 +9,7 @@ namespace OpwnWorld.Game
     public class PathMover : MonoBehaviour
     {
         public float speed = 3f;
+        public float paceFactor = 1f;
         public CharacterModel model;
 
         readonly List<Vector3> points = new List<Vector3>();
@@ -89,6 +90,7 @@ namespace OpwnWorld.Game
             var remaining = Destination - transform.position;
             remaining.y = 0;
             float desired = index == points.Count - 1 ? Mathf.Min(speed, Mathf.Max(.7f, remaining.magnitude * 9f)) : speed;
+            desired *= paceFactor;
             pace = Mathf.MoveTowards(pace, desired, 20f * Time.deltaTime);
             if (model != null) model.SetMoving(true, pace);
             float budget = pace * Time.deltaTime;

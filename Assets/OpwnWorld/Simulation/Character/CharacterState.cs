@@ -120,6 +120,11 @@ namespace OpwnWorld.Sim
     public class Appearance
     {
         public int skin, hair, hairStyle, shirt, pants;
+        // Zero preserves the procedural choices of pre-editor saves.
+        public int identity, bodyType, stature, eyes, faceShape, topStyle, bottomStyle, shoeStyle, fabric;
+        public int eyewear, earrings, bag, freckles, beard;
+
+        public Appearance Copy() => (Appearance)MemberwiseClone();
     }
 
     public class Personality

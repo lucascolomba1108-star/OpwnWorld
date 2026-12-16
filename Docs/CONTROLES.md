@@ -1,10 +1,21 @@
-# Controles e prévias da versão 0.6
+# Controles e prévias da versão 0.7
 
 ## Projeto principal
 
 Toque no chão para definir uma rota ou arraste a partir de um ponto livre para assumir o controle. O direcional segue os eixos da câmera. No teclado, use WASD. A barra de espaço interrompe a caminhada ou abre as ações do local atual. Toque em pessoas, objetos e edifícios para abrir as opções específicas. A câmera acompanha a altura do terreno. A pinça e a roda do mouse ajustam a distância, com ajustes separados dentro e fora das construções.
 
 O painel superior mostra idade, nome, relógio e saldo. Toque nas barras para abrir as necessidades. O atalho acima da barra inferior troca entre o local atual e a opção de interromper uma caminhada. O mapa ocupa a posição central. A validação do HUD e do controle nativo em execução exige um build do Unity.
+
+### Teste do P1 no Unity e no Android
+
+- Abra **Perfil → Aparência**. Gire o personagem, altere a roupa e confira se os olhos e o formato do rosto permanecem iguais. Use **Cancelar** e confira a aparência anterior. Repita com **Aplicar**, feche o jogo e recarregue o save.
+- Experimente as abas Rosto, Cabelo, Corpo, Roupa e Extras. A barba é uma opção para adultos. Uniformes, pijamas e roupas de inverno podem substituir temporariamente escolhas de roupa casual.
+- Inicie uma conversa com alguém próximo. Confira se os dois se viram para conversar e se voltam a andar depois. Experimente comer, descansar, dormir, estudar e trabalhar em velocidade normal. Confira o alinhamento das poses com os móveis, sobretudo para crianças.
+- Em **Perfil**, toque no controle de clima para alternar entre automático, sol, chuva e névoa. Feche o painel e aguarde alguns segundos. Entre numa casa durante a chuva. Confira a redução do som e o desaparecimento das gotas. Volte para fora e observe a secagem da rua depois de escolher sol. No modo gráfico baixo, a pista pode usar cor plana.
+- Alterne o som no Perfil e reabra o jogo para verificar a preferência. Em uma rua movimentada, confira passos, aproximação de pedestres e frenagem dos carros. Compare o desempenho com e sem chuva no mesmo local.
+- No aparelho, confira também o recorte de tela e o tamanho dos controles. Registre o modelo do celular, a qualidade gráfica e o local de qualquer queda de quadros.
+
+A prévia 3D offline mostra cinco cenas estáticas do exportador C#. A iluminação é aproximada. O editor interativo, as ações, o áudio e o clima dinâmico exigem o projeto Unity. O protótipo móvel 0.6 continua separado.
 
 ### Controles da versão 0.6
 

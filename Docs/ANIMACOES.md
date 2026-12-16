@@ -1371,3 +1371,109 @@ Já têm objeto de cena; listados para conferência.
 | `st_guardachuva` | Guarda-chuva esquecido |
 | `st_horta` | Horta comunitária |
 | `st_crianca` | Criança perdida |
+
+## 13. Entraram depois desta lista: atividades e eventos novos
+
+Com eles, o jogo tem **398 atividades** e **384 eventos**. Todos os eventos abaixo são cartões de texto, e nenhuma das atividades novas tem pose ou animação própria.
+
+### Atividades novas (6)
+
+| id | Nome | Verbo |
+|---|---|---|
+| `musica_aula` | Aula de música | Em aula de música |
+| `musica_praca` | Tocar na praça | Tocando na praça |
+| `musica_microfone` | Microfone aberto | No microfone aberto |
+| `musica_show` | Show ao vivo | No palco |
+| `musica_ensaio` | Ensaio da banda | Ensaiando |
+| `musica_ensinar` | Dar aula de música | Dando aula |
+
+### Carreira musical (29, `events_music.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `mu_afinacao` | Corda fora do tom | lance de show |
+| `mu_pedido_plateia` | Alguém pede uma música | lance de show |
+| `mu_crianca_dancando` | Uma criança dança | lance de show |
+| `mu_fiscal_praca` | O fiscal da praça | lance de show |
+| `mu_microfone_falha` | O som falha | lance de show |
+| `mu_barulho_de_copos` | Barulho de copos | lance de show |
+| `mu_olheiro_na_plateia` | Alguém anota algo | lance de show |
+| `mu_dono_pede_sucessos` | O dono quer sucessos | lance de show |
+| `mu_solo_improviso` | Espaço para improviso | lance de show |
+| `mu_plateia_fria` | Plateia fria | lance de show |
+| `mu_banda_erra` | A entrada errada | lance de show |
+| `mu_bis` | Pedem mais uma | lance de show |
+| `mu_chuva_no_palco` | Começa a chover | lance de show |
+| `mu_pedem_autografo` | Fãs na saída | lance de show |
+| `mu_vizinho_reclama` | Barulho demais | vida |
+| `mu_inspiracao_noite` | Uma melodia no meio da noite | vida |
+| `mu_cordas_gastas` | Cordas gastas | vida |
+| `mu_jam_de_amigos` | Uma noite de música entre amigos | vida |
+| `mu_video_viraliza` | Um vídeo seu se espalha | vida |
+| `mu_professor_elogio` | Elogio de um professor | vida |
+| `mu_dono_oferece_noites` | O dono do bar oferece noites fixas | vida |
+| `mu_noites_resultado` | As noites no bar | consequência |
+| `mu_critica_publica` | Uma crítica no jornal | vida |
+| `mu_gravadora_pressiona` | A gravadora quer mudar o som | vida |
+| `mu_fas_esperam` | Fãs na porta | vida |
+| `mu_cancao_parecida` | Uma canção muito parecida | vida |
+| `mu_cancao_resposta` | A resposta do outro artista | consequência |
+| `mu_conflito_na_banda` | Quem manda na banda? | vida |
+| `mu_convite_escola` | Uma escola chama você | vida |
+
+### Prisão (19, `events_prison.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `pr_provocacao` | Olhar atravessado | prisão |
+| `pr_pedagio` | Pedágio no corredor | prisão |
+| `pr_favor_gangue` | A gangue cobra | prisão |
+| `pr_guarda_corrupto` | Um agente puxa conversa | prisão |
+| `pv_visita` | Dia de visita | prisão |
+| `pr_oficina` | Turno extra na oficina | prisão |
+| `pr_aula` | Professor voluntário | prisão |
+| `pr_contrabando_oferta` | Oferta de contrabando | prisão |
+| `pr_doenca` | Febre na ala | prisão |
+| `pr_plano_fuga` | Plano que corre a ala | prisão |
+| `pr_novato` | O novato | prisão |
+| `pr_calor` | Noite de calor | prisão |
+| `pr_reincidente` | Rosto conhecido | prisão |
+| `pr_carta` | Carta de casa | prisão |
+| `pe_1` | Fora da cela | prisão |
+| `pe_2` | O pátio | prisão |
+| `pe_3` | O último obstáculo | prisão |
+| `pt_1` | A ala explode | prisão |
+| `pt_2` | O que fica de pé | prisão |
+
+### Treinador e empresário de atletas (28, `events_sports_careers.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `mc_intervalo` | Intervalo difícil | lance à beira do campo |
+| `mc_segurar` | Resultado a defender | lance à beira do campo |
+| `mc_tudo_ou_nada` | Tudo ou nada | lance à beira do campo |
+| `mc_lesao_titular` | Titular no chão | lance à beira do campo |
+| `mc_arbitro` | Lance polêmico | lance à beira do campo |
+| `mc_pedido_tempo` | Pedido de tempo | lance à beira do campo |
+| `mc_aposta_base` | Aposta da base | lance à beira do campo |
+| `mc_torcida_contra` | A torcida contra | lance à beira do campo |
+| `mc_fut_bola_parada` | Bola parada decisiva | lance à beira do campo |
+| `mc_bas_ultima_posse` | Última posse | lance à beira do campo |
+| `mc_vol_sequencia` | Sequência do adversário | lance à beira do campo |
+| `mc_conversa_diretoria` | Conversa com a diretoria | vida |
+| `mc_craque_reclama` | O craque reclama | vida |
+| `mc_sonda_outro_clube` | Um clube sonda você | vida |
+| `mc_briga_treino` | Briga no treino | vida |
+| `mc_curso_treinadores` | Curso para treinadores | vida |
+| `mc_velho_tecnico` | O conselho do velho técnico | vida |
+| `mc_imprensa_critica` | A crítica no jornal | vida |
+| `mc_aux_prancheta` | A prancheta do treinador | vida |
+| `mc_aux_ciume` | Ciúme de um colega da comissão | vida |
+| `ag_cliente_reclama` | O cliente que ninguém procura | vida |
+| `ag_rival_empresario` | Outro empresário na porta | vida |
+| `ag_pai_do_garoto` | O pai do garoto | vida |
+| `ag_clausula_pesada` | Cláusula pesada | vida |
+| `ag_jantar_dirigente` | Jantar com o dirigente | vida |
+| `ag_cliente_lesionado` | Cliente machucado | vida |
+| `ag_seminario_contratos` | Seminário de contratos | vida |
+| `ag_polemica_redes` | Polêmica nas redes | vida |

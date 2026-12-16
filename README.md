@@ -18,7 +18,7 @@ Documentação: [arquitetura técnica](Docs/ARQUITETURA.md) · [roadmap](Docs/RO
 
 | Parte | Estado |
 |---|---|
-| Simulação (regras do jogo) | Implementada e testada fora do Unity: mais de 350 testes automáticos passando, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
+| Simulação (regras do jogo) | Implementada e testada fora do Unity: mais de 500 testes automáticos, incluindo partidas aleatórias que "tocam" em tudo o que a interface oferece |
 | Conteúdo (profissões, eventos, mapa, famílias...) | Pronto em JSON e validado no carregamento |
 | Camada Unity (mundo 3D, câmera, toque, interface) | Escrita e **compilada contra DLLs de referência do Unity**, mas **ainda não executada dentro do editor** |
 
@@ -285,6 +285,15 @@ tools/               Projetos .NET para testar e compilar fora do Unity
   treinar, decidir os lances das partidas, virar profissional ou só torcer ([Docs/ESPORTES.md](Docs/ESPORTES.md))
 - Três partidos, eleições em que cada morador vota e uma carreira de conselheiro a presidente, com campanha, debates,
   projetos de lei que mudam impostos, polícia e escolas, promessas cobradas e escândalos ([Docs/POLITICA.md](Docs/POLITICA.md))
+- Treinador e empresário de atletas: comissão técnica, foco da semana, escalação, lances à beira do campo, diretoria,
+  carteira de clientes, contratos e transferências; quatro estádios no mapa ([Docs/ESPORTES.md](Docs/ESPORTES.md))
+- Carreira musical: instrumentos e canto, canções, shows da praça ao estádio, fãs, banda, gravadoras, discos e parada
+  ([Docs/MUSICA.md](Docs/MUSICA.md))
+- Computador em casa: trabalhos online, invasões como quebra-cabeça e mercado anônimo ([Docs/COMPUTADOR.md](Docs/COMPUTADOR.md))
+- Assaltos planejados (joalheria, agência, Banco Central), troca de tiros e fuga, decididos escolha a escolha
+  ([Docs/ASSALTOS.md](Docs/ASSALTOS.md)); venda na rua ([Docs/TRAFICO.md](Docs/TRAFICO.md))
+- Prisão semana a semana: rotinas, gangue, brigas, suborno, fuga, rebelião e visitas ([Docs/PRISAO.md](Docs/PRISAO.md))
+- O que ainda não tem animação nem visual, item por item: [Docs/ANIMACOES.md](Docs/ANIMACOES.md)
 - Estado do checklist de simulação: [Docs/CHECKLIST.md](Docs/CHECKLIST.md)
 - Diálogos por assunto com os moradores (132 assuntos, 871 falas), que variam com idade, relação e humor
 - Moradores com rotina própria: trabalham, estudam, fazem compras, convivem entre si

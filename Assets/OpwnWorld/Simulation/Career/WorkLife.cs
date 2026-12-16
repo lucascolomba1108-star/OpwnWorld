@@ -288,7 +288,7 @@ namespace OpwnWorld.Sim
                 {
                     // Covers what the other side offered, and a little on top.
                     double now = sim.career.WeeklyGross(P);
-                    float factor = now > 0 ? (float)Math.Min(1.18, Math.Max(1.04, S.offer.pay * 1.02 / now)) : 1.04f;
+                    float factor = now > 0 ? (float)Math.Min(1.25, Math.Max(1.04, S.offer.pay * 1.02 / now)) : 1.04f;
                     job.raise = Math.Min(CareerSystem.RaiseCap, job.raise * factor);
                     S.offer = null;
                 }

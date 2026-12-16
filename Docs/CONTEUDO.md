@@ -208,7 +208,7 @@ uma estação em cada quatro, espalha uma versão ruim do seu trabalho (-4 de de
 
 - *Pelo que você entrega*: depende do desempenho, da comunicação, do estilo do chefe e da afinidade com ele. +6% (+8% com chefe exigente).
 - *Com uma proposta de fora*: quem tem desempenho de 68 para cima recebe, de tempos em tempos, uma proposta de outra empresa
-  do mesmo ramo (8% a 20% a mais, válida por 14 dias). O chefe cobre (até +18%) ou não; a proposta pode ser aceita:
+  do mesmo ramo (8% a 20% a mais, válida por 14 dias). O chefe cobre (a proposta e um pouco mais) ou não; a proposta pode ser aceita:
   mesmo nível, o salário prometido, e metade do caminho até a próxima promoção recomeça.
 - *Blefe*: +10% se colar. Se o chefe pedir para ver a proposta: -10 de afinidade, -5 de desempenho, a próxima
   conversa fica mais difícil e, com chefe exigente ou político, uma advertência (duas demitem).

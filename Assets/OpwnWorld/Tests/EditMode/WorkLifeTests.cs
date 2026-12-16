@@ -234,8 +234,12 @@ namespace OpwnWorld.Tests
             // Or taken: same level, the promised pay, a new boss.
             var sim2 = Employed("programador", out var boss2);
             var p2 = sim2.Player;
-            Make(boss2, "exigente");
             p2.job.level = 1; p2.job.monthsInLevel = 10;
+            // One step up for the player; the boss stays above.
+            boss2.job.professionId = p2.job.professionId;
+            boss2.job.level = sim2.content.professions[p2.job.professionId].levels.Count - 1;
+            Assert.AreEqual(boss2, sim2.work.Boss());
+            Make(boss2, "exigente");
             var other = OtherEmployer(sim2);
             double promised = Math.Round(sim2.career.WeeklyGross(p2) * 1.15);
             sim2.state.work.offer = new OutsideOffer { businessId = other.id, professionId = p2.job.professionId, pay = promised, untilDay = sim2.Today + 5 };

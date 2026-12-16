@@ -308,9 +308,20 @@ Quatro campos do mapa agora são do tipo `stadium`, no mesmo terreno e com o mes
 - Palco montado no gramado para show grande (o show pago agora aceita estádio para quem tem fama nacional).
 - Final de campeonato com estádio cheio e entrega de taça.
 
-## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
+### 6.10 Polícia por dentro — `Docs/POLICIA.md`
 
-- **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
+Estado: `sim.state.crime.badge` (suspeita, armas desviadas, estoque do depósito, comércios que pagam proteção, inquérito).
+
+- Delegacia por dentro: depósito de apreendidos (prateleiras, armas etiquetadas), sala de assuntos internos, cela.
+- Desviar uma arma do depósito (olhar para os lados, esconder na mochila); ser visto.
+- Vender armas desviadas no esconderijo da facção; a facção recebendo a caixa.
+- O lado do criminoso: comprar arma desviada no esconderijo; buscar a entrega ao lado da delegacia e levar ao esconderijo; ser pego no caminho.
+- Vender influência: avisar a facção, sumir com um inquérito, aliviar a própria ficha, liberar um detido (hoje botões).
+- Cobrar proteção dos comércios do bairro: visita ao comerciante, envelope; comerciante que reclama.
+- Barra de suspeita; inquérito de assuntos internos (interrogatório, as quatro respostas); prisão do policial dentro da delegacia, distintivo entregue.
+- O caminho honesto: denunciar um esquema; operação na facção depois da denúncia.
+- Os 13 acontecimentos de `events_badge.json` são cartões de texto.
+- Farda e viatura do jogador policial não existem no visual.
 
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 
@@ -1374,7 +1385,7 @@ Já têm objeto de cena; listados para conferência.
 
 ## 13. Entraram depois desta lista: atividades e eventos novos
 
-Com eles, o jogo tem **398 atividades** e **384 eventos**. Todos os eventos abaixo são cartões de texto, e nenhuma das atividades novas tem pose ou animação própria.
+Com eles, o jogo tem **398 atividades** e **397 eventos**. Todos os eventos abaixo são cartões de texto, e nenhuma das atividades novas tem pose ou animação própria.
 
 ### Atividades novas (6)
 
@@ -1477,3 +1488,21 @@ Com eles, o jogo tem **398 atividades** e **384 eventos**. Todos os eventos abai
 | `ag_cliente_lesionado` | Cliente machucado | vida |
 | `ag_seminario_contratos` | Seminário de contratos | vida |
 | `ag_polemica_redes` | Polêmica nas redes | vida |
+
+### Polícia por dentro (13, `events_badge.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `bd_colega_parte` | Uma parte para você | vida |
+| `bd_lojista_ajuda` | Um pedido de "ajuda" | vida |
+| `bd_inquerito` | Assuntos internos | vida |
+| `bd_jornalista` | Perguntas da imprensa | vida |
+| `bd_faccao_favor` | Um favor da facção | vida |
+| `bd_superior_notou` | O olhar do superior | vida |
+| `bd_colega_duvida` | Um colega em dúvida | vida |
+| `bd_auditoria` | Contagem no depósito | vida |
+| `bd_denuncia_anonima` | Uma denúncia anônima | vida |
+| `bd_recruta` | O novato | trabalho |
+| `bd_elogio` | Reconhecimento | trabalho |
+| `bd_ex_colega` | Um ex-colega | vida |
+| `bd_oferta_arma` | Pistola barata | vida |

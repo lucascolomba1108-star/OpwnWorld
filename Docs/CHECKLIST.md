@@ -157,8 +157,8 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 29 | Lojas de carro por categoria e bairro | feito |
 | 30 | Tráfico de drogas | feito como venda na rua, abstrata (três produtos de nome inventado, procura por bairro, parte da facção, polícia e fuga; ver `Docs/TRAFICO.md`) |
 | 31 | Compra de armas | feito (pistola pelo mercado anônimo; usada para entrar armado, na troca de tiros e no assalto ao caixa; apreendida na prisão) |
-| 32 | Contrabandear armas da polícia | em andamento (ramo separado) |
-| 33 | Policial corrupto | em andamento (ramo separado) |
+| 32 | Contrabandear armas da polícia | feito (armas desviadas do depósito de apreendidos chegam à facção; quem é da facção compra mais barato e faz a entrega; ver `Docs/POLICIA.md`) |
+| 33 | Policial corrupto | feito (desviar e vender armas, vender influência, cobrar proteção, suspeita, inquérito de assuntos internos, prisão; e o caminho honesto de denunciar) |
 | 34 | Dinâmica de tiroteio | feito (rodada por rodada: atirar, se abaixar, correr, se render; pode matar) |
 | 35 | Dinâmica de dirigir | feito como perseguição (trecho por trecho; carro, direção e motorista contam); sem direção manual, que é da camada visual |
 | 36 | Design de tudo | telas organizadas do lado da simulação; ver "O que aparece na tela" |

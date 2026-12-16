@@ -118,5 +118,6 @@ namespace OpwnWorld.Sim
         public Dictionary<string, int> stock = new Dictionary<string, int>();      // units carried to sell in the street, by product
         public Dictionary<string, float> turf = new Dictionary<string, float>();   // how worked each neighbourhood's corners are, 0..1
         public PrisonState prison;             // the term in course, or what it left (CrimePrison.cs); null in a save from before the weeks
+        public BadgeState badge = new BadgeState();   // the police officer's side business (CrimeBadge.cs)
     }
 }

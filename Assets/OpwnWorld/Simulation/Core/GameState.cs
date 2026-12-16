@@ -232,6 +232,7 @@ namespace OpwnWorld.Sim
         public ComputerState computer = new ComputerState();         // work found on the net, the lock being picked and parcels on their way (see Computer/ComputerSystem)
         public SportsState sports = new SportsState();               // leagues, teams and the player as an athlete or a supporter (see Sports/SportsSystem)
         public KinState kin = new KinState();                        // engagement, wedding, divorce, pets and the generations played (see Relationships/KinSystem)
+        public MacroState macro = new MacroState();                              // other countries, the exchange rate, the central bank, world news and the stock market (see Macro/MacroSystem)
         public MusicCareerState music = new MusicCareerState();                  // instruments, songs, shows, fans, the label and the records (see Music/MusicSystem)
         public YouthState youth = new YouthState();                  // allowance, grounding, popularity, clubs, upbringing (see Youth/YouthSystem)
     }

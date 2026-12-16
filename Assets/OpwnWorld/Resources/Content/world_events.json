@@ -1,0 +1,1246 @@
+{
+ "events": [
+  {
+   "id": "seca",
+   "title": "Seca castiga as lavouras de {country}",
+   "text": "Meses sem chuva reduzem a colheita de grãos. Os preços no atacado já reagem e os produtores daqui vendem mais caro.",
+   "country": "@export:graos",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:graos",
+     "value": 0.25,
+     "days": 42
+    },
+    {
+     "key": "c.growth:{country}",
+     "value": -0.02,
+     "days": 42
+    },
+    {
+     "key": "sector:agro",
+     "value": 0.06,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "alimentos_sobem",
+     "chance": 0.8,
+     "afterMin": 3,
+     "afterMax": 7
+    }
+   ]
+  },
+  {
+   "id": "alimentos_sobem",
+   "title": "Comida mais cara nas prateleiras",
+   "text": "O repasse do atacado chegou aos mercados. Famílias reclamam da conta do mês.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 28,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:food",
+     "value": 0.06,
+     "days": 28
+    },
+    {
+     "key": "inflation",
+     "value": 0.01,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "pressao_juros",
+     "chance": 0.5,
+     "afterMin": 5,
+     "afterMax": 10
+    },
+    {
+     "id": "protesto_precos",
+     "chance": 0.25,
+     "afterMin": 6,
+     "afterMax": 14
+    }
+   ]
+  },
+  {
+   "id": "pressao_juros",
+   "title": "Mercado aposta em juros mais altos",
+   "text": "Com os preços subindo, economistas esperam que o Banco Central aperte na próxima reunião.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 28,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "rate",
+     "value": 0.005,
+     "days": 21
+    },
+    {
+     "key": "sentiment",
+     "value": -0.03,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "protesto_precos",
+   "title": "Protestos contra o custo de vida",
+   "text": "Manifestantes ocupam praças das maiores cidades. Lojas fecham mais cedo.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.02,
+     "days": 10
+    },
+    {
+     "key": "growth",
+     "value": -0.003,
+     "days": 14
+    },
+    {
+     "key": "sector:varejo",
+     "value": -0.03,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "petroleo_dispara",
+   "title": "Tensão em {country} faz o petróleo disparar",
+   "text": "Poços parados e navios retidos. O barril sobe no mundo inteiro e as refinarias daqui pagam mais.",
+   "country": "@export:petroleo",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:petroleo",
+     "value": 0.35,
+     "days": 35
+    },
+    {
+     "key": "sector:energia",
+     "value": 0.1,
+     "days": 21
+    },
+    {
+     "key": "sector:transporte",
+     "value": -0.08,
+     "days": 21
+    },
+    {
+     "key": "inflation",
+     "value": 0.008,
+     "days": 35
+    }
+   ],
+   "chain": [
+    {
+     "id": "combustivel_sobe",
+     "chance": 0.85,
+     "afterMin": 2,
+     "afterMax": 5
+    },
+    {
+     "id": "aereas_cortam_voos",
+     "chance": 0.4,
+     "afterMin": 5,
+     "afterMax": 12
+    }
+   ]
+  },
+  {
+   "id": "combustivel_sobe",
+   "title": "Combustível sobe nas bombas",
+   "text": "Os postos repassaram o aumento. Quem depende do carro sente primeiro.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 21,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:fuel",
+     "value": 0.05,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "paralisacao_transportes",
+     "chance": 0.25,
+     "afterMin": 6,
+     "afterMax": 14
+    }
+   ]
+  },
+  {
+   "id": "paralisacao_transportes",
+   "title": "Paralisação nos transportes trava entregas",
+   "text": "Motoristas cruzam os braços contra o preço do combustível. Faltam produtos em algumas lojas.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "growth",
+     "value": -0.01,
+     "days": 14
+    },
+    {
+     "key": "sector:varejo",
+     "value": -0.05,
+     "days": 14
+    },
+    {
+     "key": "group:food",
+     "value": 0.04,
+     "days": 14
+    },
+    {
+     "key": "sector:transporte",
+     "value": -0.06,
+     "days": 14
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "aereas_cortam_voos",
+   "title": "Companhias aéreas cortam voos",
+   "text": "Com o combustível caro, rotas menos cheias saem do ar. Hotéis sentem a falta de hóspedes.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:turismo",
+     "value": -0.05,
+     "days": 21
+    },
+    {
+     "key": "sector:transporte",
+     "value": -0.04,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "petroleo_cai",
+   "title": "Novos poços em {country} derrubam o petróleo",
+   "text": "A produção cresceu mais do que o mundo consome. O barril recua.",
+   "country": "@export:petroleo",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:petroleo",
+     "value": -0.25,
+     "days": 42
+    },
+    {
+     "key": "sector:energia",
+     "value": -0.08,
+     "days": 21
+    },
+    {
+     "key": "sector:transporte",
+     "value": 0.05,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "combustivel_cai",
+     "chance": 0.8,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "combustivel_cai",
+   "title": "Combustível fica mais barato",
+   "text": "Os postos baixaram os preços. O frete também deve cair.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 21,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:fuel",
+     "value": -0.04,
+     "days": 21
+    },
+    {
+     "key": "inflation",
+     "value": -0.005,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "safra_recorde",
+   "title": "Safra recorde em {country}",
+   "text": "Colheita farta derruba o preço dos grãos. Boa notícia para quem compra, nem tanto para quem planta.",
+   "country": "@export:graos",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "commodity:graos",
+     "value": -0.2,
+     "days": 42
+    },
+    {
+     "key": "group:food",
+     "value": -0.03,
+     "days": 28
+    },
+    {
+     "key": "inflation",
+     "value": -0.006,
+     "days": 28
+    },
+    {
+     "key": "sector:agro",
+     "value": -0.05,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "crise_bancaria",
+   "title": "Banco quebra em {country} e espalha medo",
+   "text": "Clientes fazem fila para sacar. Outros bancos do país são vistos com desconfiança.",
+   "country": "@any",
+   "weight": 0.6,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:{country}",
+     "value": 0.15,
+     "days": 35
+    },
+    {
+     "key": "c.growth:{country}",
+     "value": -0.03,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.08,
+     "days": 14
+    },
+    {
+     "key": "sector:financas",
+     "value": -0.1,
+     "days": 28
+    },
+    {
+     "key": "world.growth",
+     "value": -0.005,
+     "days": 56
+    }
+   ],
+   "chain": [
+    {
+     "id": "fuga_para_seguranca",
+     "chance": 0.6,
+     "afterMin": 1,
+     "afterMax": 4
+    },
+    {
+     "id": "contagio",
+     "chance": 0.3,
+     "afterMin": 4,
+     "afterMax": 10
+    },
+    {
+     "id": "resgate",
+     "chance": 0.5,
+     "afterMin": 7,
+     "afterMax": 14
+    }
+   ]
+  },
+  {
+   "id": "fuga_para_seguranca",
+   "title": "Investidores correm para as Ilhas Kestrel",
+   "text": "Com medo, o dinheiro do mundo busca abrigo. A kestra sobe e moedas de países menores perdem valor.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:kestrel",
+     "value": -0.08,
+     "days": 28
+    },
+    {
+     "key": "fx",
+     "value": 0.05,
+     "days": 21
+    },
+    {
+     "key": "sentiment",
+     "value": -0.03,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "contagio",
+   "title": "Crise se espalha: o crédito some no mundo",
+   "text": "Bancos param de emprestar uns aos outros. Empresas adiam obras e contratações.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "world.growth",
+     "value": -0.01,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.1,
+     "days": 21
+    },
+    {
+     "key": "sector:construcao",
+     "value": -0.08,
+     "days": 28
+    },
+    {
+     "key": "growth",
+     "value": -0.01,
+     "days": 42
+    }
+   ],
+   "chain": [
+    {
+     "id": "acao_conjunta",
+     "chance": 0.7,
+     "afterMin": 5,
+     "afterMax": 10
+    }
+   ]
+  },
+  {
+   "id": "acao_conjunta",
+   "title": "Bancos centrais cortam juros em ação conjunta",
+   "text": "Decisão coordenada tenta devolver confiança aos mercados.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "rate",
+     "value": -0.01,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": 0.08,
+     "days": 14
+    },
+    {
+     "key": "world.growth",
+     "value": 0.005,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "resgate",
+   "title": "Governo de {country} socorre os bancos",
+   "text": "Um pacote de dinheiro público segura as instituições em dificuldade. O pior parece ter passado.",
+   "country": "@any",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": 0.05,
+     "days": 10
+    },
+    {
+     "key": "fx:{country}",
+     "value": -0.05,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "boom_tecnologia",
+   "title": "Nova geração de aparelhos anima a tecnologia",
+   "text": "Lançamentos esgotam em horas. Empresas do setor contratam e investem.",
+   "country": "",
+   "weight": 0.8,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [
+    {
+     "key": "phase",
+     "min": -1000000000.0,
+     "max": 1
+    }
+   ],
+   "effects": [
+    {
+     "key": "sector:tech",
+     "value": 0.18,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": 0.03,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "bolha_tecnologia",
+     "chance": 0.45,
+     "afterMin": 14,
+     "afterMax": 28
+    }
+   ]
+  },
+  {
+   "id": "bolha_tecnologia",
+   "title": "Analistas falam em bolha nas ações de tecnologia",
+   "text": "Os preços subiram muito mais do que os lucros. Há quem compre só porque está subindo.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:tech",
+     "value": 0.1,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "estouro_tecnologia",
+     "chance": 0.7,
+     "afterMin": 7,
+     "afterMax": 21
+    }
+   ]
+  },
+  {
+   "id": "estouro_tecnologia",
+   "title": "Ações de tecnologia desabam",
+   "text": "A euforia acabou de uma vez. Quem comprou no topo amarga perdas pesadas.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sector:tech",
+     "value": -0.35,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.08,
+     "days": 21
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "acordo_comercial",
+   "title": "Acordo com {country} derruba tarifas",
+   "text": "Produtos dos dois países passam a cruzar a fronteira pagando menos. Indústria e comércio comemoram.",
+   "country": "@any",
+   "weight": 0.6,
+   "cooldownDays": 196,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "tariff",
+     "value": -0.05,
+     "days": 112
+    },
+    {
+     "key": "growth",
+     "value": 0.004,
+     "days": 56
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.06,
+     "days": 42
+    },
+    {
+     "key": "group:imports",
+     "value": -0.03,
+     "days": 56
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "guerra_tarifas",
+   "title": "{country} sobe tarifas sobre produtos daqui",
+   "text": "As fábricas daqui perdem espaço num de seus maiores mercados. O governo estuda uma resposta.",
+   "country": "@any",
+   "weight": 0.6,
+   "cooldownDays": 196,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "tariff",
+     "value": 0.08,
+     "days": 84
+    },
+    {
+     "key": "sector:industria",
+     "value": -0.1,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "retaliacao",
+     "chance": 0.6,
+     "afterMin": 4,
+     "afterMax": 10
+    },
+    {
+     "id": "tregua_comercial",
+     "chance": 0.35,
+     "afterMin": 20,
+     "afterMax": 40
+    }
+   ]
+  },
+  {
+   "id": "retaliacao",
+   "title": "Governo responde com tarifas sobre {country}",
+   "text": "Importados de lá ficam mais caros. Consumidores pagam a conta da disputa.",
+   "country": "@any",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "tariff",
+     "value": 0.06,
+     "days": 84
+    },
+    {
+     "key": "group:imports",
+     "value": 0.06,
+     "days": 56
+    },
+    {
+     "key": "inflation",
+     "value": 0.006,
+     "days": 56
+    }
+   ],
+   "chain": [
+    {
+     "id": "tregua_comercial",
+     "chance": 0.4,
+     "afterMin": 14,
+     "afterMax": 30
+    }
+   ]
+  },
+  {
+   "id": "tregua_comercial",
+   "title": "Trégua comercial com {country}",
+   "text": "Os dois governos recuam das tarifas. As encomendas voltam aos poucos.",
+   "country": "@any",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "tariff",
+     "value": -0.1,
+     "days": 84
+    },
+    {
+     "key": "sentiment",
+     "value": 0.05,
+     "days": 14
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.05,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "turismo_recorde",
+   "title": "Moeda fraca enche os hotéis de estrangeiros",
+   "text": "Para quem vem de fora, tudo aqui ficou barato. Praias e pistas de esqui batem recorde de visitantes.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [
+    {
+     "key": "competitiveness",
+     "min": 0.03,
+     "max": 1000000000.0
+    }
+   ],
+   "effects": [
+    {
+     "key": "sector:turismo",
+     "value": 0.12,
+     "days": 28
+    },
+    {
+     "key": "growth",
+     "value": 0.003,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "moeda_sob_ataque",
+   "title": "Moeda perde valor e vira assunto nacional",
+   "text": "Em poucas semanas, as moedas de fora ficaram bem mais caras. Importadores correm para refazer preços.",
+   "country": "",
+   "weight": 2,
+   "cooldownDays": 112,
+   "important": true,
+   "conditions": [
+    {
+     "key": "fxMove",
+     "min": 0.06,
+     "max": 1000000000.0
+    }
+   ],
+   "effects": [
+    {
+     "key": "fx",
+     "value": 0.06,
+     "days": 21
+    },
+    {
+     "key": "rate",
+     "value": 0.01,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "importados_sobem",
+     "chance": 0.8,
+     "afterMin": 3,
+     "afterMax": 8
+    }
+   ]
+  },
+  {
+   "id": "importados_sobem",
+   "title": "Importados sobem de preço",
+   "text": "Eletrônicos, carros e peças chegam mais caros às lojas.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 42,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:imports",
+     "value": 0.06,
+     "days": 42
+    },
+    {
+     "key": "inflation",
+     "value": 0.008,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "inflacao_dispara",
+   "title": "Inflação passa de 9% e assusta",
+   "text": "O salário compra menos a cada mês. Cresce a pressão por reajustes e por juros mais altos.",
+   "country": "",
+   "weight": 2,
+   "cooldownDays": 112,
+   "important": true,
+   "conditions": [
+    {
+     "key": "inflation",
+     "min": 0.09,
+     "max": 1000000000.0
+    }
+   ],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    },
+    {
+     "key": "rate",
+     "value": 0.005,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "protesto_precos",
+     "chance": 0.5,
+     "afterMin": 5,
+     "afterMax": 12
+    }
+   ]
+  },
+  {
+   "id": "calote_zantara",
+   "title": "Zantara atrasa pagamentos da dívida",
+   "text": "O governo de Zantara pede prazo aos credores. O zanto desaba e os produtos de lá ficam ainda mais baratos.",
+   "country": "zantara",
+   "weight": 0.5,
+   "cooldownDays": 280,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:zantara",
+     "value": 0.3,
+     "days": 56
+    },
+    {
+     "key": "c.growth:zantara",
+     "value": -0.05,
+     "days": 84
+    },
+    {
+     "key": "c.inflation:zantara",
+     "value": 0.1,
+     "days": 56
+    },
+    {
+     "key": "sector:industria",
+     "value": -0.05,
+     "days": 42
+    },
+    {
+     "key": "sentiment",
+     "value": -0.04,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "fuga_para_seguranca",
+     "chance": 0.5,
+     "afterMin": 1,
+     "afterMax": 4
+    },
+    {
+     "id": "contagio",
+     "chance": 0.15,
+     "afterMin": 5,
+     "afterMax": 12
+    }
+   ]
+  },
+  {
+   "id": "boom_aurelia",
+   "title": "Aurélia cresce acima do esperado",
+   "text": "A vizinha compra mais máquinas, tecidos e alimentos. As encomendas às fábricas daqui aumentam.",
+   "country": "aurelia",
+   "weight": 0.9,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.growth:aurelia",
+     "value": 0.02,
+     "days": 56
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.07,
+     "days": 42
+    },
+    {
+     "key": "growth",
+     "value": 0.004,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "recessao_valdoria",
+   "title": "Valdória entra em recessão",
+   "text": "A maior indústria do mundo desacelera. Cai a procura por metais e por peças.",
+   "country": "valdoria",
+   "weight": 0.5,
+   "cooldownDays": 280,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "c.growth:valdoria",
+     "value": -0.04,
+     "days": 84
+    },
+    {
+     "key": "world.growth",
+     "value": -0.006,
+     "days": 84
+    },
+    {
+     "key": "sector:tech",
+     "value": -0.05,
+     "days": 42
+    },
+    {
+     "key": "commodity:metais",
+     "value": -0.15,
+     "days": 56
+    },
+    {
+     "key": "sentiment",
+     "value": -0.05,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "valdoria_corta_juros",
+     "chance": 0.6,
+     "afterMin": 7,
+     "afterMax": 14
+    }
+   ]
+  },
+  {
+   "id": "valdoria_corta_juros",
+   "title": "Valdória corta juros para reagir",
+   "text": "Com juros menores por lá, o valdor perde força e os importados de Valdória ficam mais baratos.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 112,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "fx:valdoria",
+     "value": 0.05,
+     "days": 42
+    },
+    {
+     "key": "group:imports",
+     "value": -0.03,
+     "days": 42
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "euforia_bolsa",
+   "title": "Bolsa bate recorde e atrai novos investidores",
+   "text": "O {index} não para de subir. Corretoras registram fila de gente abrindo conta.",
+   "country": "",
+   "weight": 2,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [
+    {
+     "key": "indexMove",
+     "min": 0.06,
+     "max": 1000000000.0
+    }
+   ],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": 0.05,
+     "days": 14
+    }
+   ],
+   "chain": [
+    {
+     "id": "correcao_bolsa",
+     "chance": 0.5,
+     "afterMin": 7,
+     "afterMax": 21
+    }
+   ]
+  },
+  {
+   "id": "correcao_bolsa",
+   "title": "Depois da festa, a bolsa devolve ganhos",
+   "text": "Investidores embolsam o lucro e os preços recuam.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 56,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.09,
+     "days": 14
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "panico_bolsa",
+   "title": "Pânico: vendas em massa na bolsa",
+   "text": "Quase todas as ações caem ao mesmo tempo. Empresas adiam planos de expansão.",
+   "country": "",
+   "weight": 2,
+   "cooldownDays": 84,
+   "important": true,
+   "conditions": [
+    {
+     "key": "indexMove",
+     "min": -1000000000.0,
+     "max": -0.08
+    }
+   ],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": -0.06,
+     "days": 7
+    },
+    {
+     "key": "growth",
+     "value": -0.004,
+     "days": 28
+    }
+   ],
+   "chain": [
+    {
+     "id": "acao_conjunta",
+     "chance": 0.3,
+     "afterMin": 3,
+     "afterMax": 8
+    },
+    {
+     "id": "cacadores_de_pechinchas",
+     "chance": 0.6,
+     "afterMin": 3,
+     "afterMax": 7
+    }
+   ]
+  },
+  {
+   "id": "cacadores_de_pechinchas",
+   "title": "Preços baixos atraem compradores de volta",
+   "text": "Quem tinha dinheiro guardado voltou às compras. A bolsa ensaia recuperação.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 42,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "sentiment",
+     "value": 0.07,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "reservatorios_baixos",
+   "title": "Reservatórios baixos encarecem a energia",
+   "text": "Sem chuva nas cabeceiras, as usinas mais caras foram ligadas. A conta de luz sobe para casas e empresas.",
+   "country": "",
+   "weight": 1,
+   "cooldownDays": 140,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:energy",
+     "value": 0.12,
+     "days": 42
+    },
+    {
+     "key": "inflation",
+     "value": 0.006,
+     "days": 42
+    },
+    {
+     "key": "sector:energia",
+     "value": 0.05,
+     "days": 21
+    }
+   ],
+   "chain": [
+    {
+     "id": "racionamento",
+     "chance": 0.3,
+     "afterMin": 10,
+     "afterMax": 21
+    },
+    {
+     "id": "chuvas_voltam",
+     "chance": 0.5,
+     "afterMin": 21,
+     "afterMax": 42
+    }
+   ]
+  },
+  {
+   "id": "racionamento",
+   "title": "Governo pede economia de energia",
+   "text": "Fábricas reduzem turnos para poupar eletricidade. Quem pode, desliga máquinas no horário de pico.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 168,
+   "important": true,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "growth",
+     "value": -0.008,
+     "days": 28
+    },
+    {
+     "key": "sector:industria",
+     "value": -0.07,
+     "days": 28
+    },
+    {
+     "key": "sentiment",
+     "value": -0.03,
+     "days": 10
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "chuvas_voltam",
+   "title": "Chuvas voltam e a conta de luz recua",
+   "text": "Os reservatórios se recuperaram. As usinas caras foram desligadas.",
+   "country": "",
+   "weight": 0,
+   "cooldownDays": 84,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:energy",
+     "value": -0.08,
+     "days": 42
+    },
+    {
+     "key": "inflation",
+     "value": -0.004,
+     "days": 28
+    }
+   ],
+   "chain": []
+  },
+  {
+   "id": "novas_usinas",
+   "title": "Novas usinas entram em operação",
+   "text": "Mais oferta de eletricidade pressiona os preços para baixo e anima a indústria.",
+   "country": "",
+   "weight": 0.6,
+   "cooldownDays": 224,
+   "important": false,
+   "conditions": [],
+   "effects": [
+    {
+     "key": "group:energy",
+     "value": -0.07,
+     "days": 56
+    },
+    {
+     "key": "sector:industria",
+     "value": 0.04,
+     "days": 28
+    },
+    {
+     "key": "sector:construcao",
+     "value": 0.04,
+     "days": 28
+    }
+   ],
+   "chain": []
+  }
+ ]
+}

@@ -44,6 +44,7 @@ namespace OpwnWorld.Sim
             builders["esportes"] = () => sim.sports.Page();
             builders["carreira_musical"] = () => sim.music.Page();
             builders["politica"] = () => sim.politics.Page();
+            builders["investimentos"] = () => sim.macro.InvestPage();
             builders["oportunidades"] = () => sim.opportunities.Page();
             builders["banco"] = Bank;
             builders["mensagens"] = () => chat.Page();
@@ -426,6 +427,7 @@ namespace OpwnWorld.Sim
             page.Row("Juros", EconomySystem.Pct(e.interestRate));
             page.Row("Crescimento", EconomySystem.Pct(e.growth));
             page.Row("Custo de vida", "×" + e.priceIndex.ToString("0.00"), "Em relação a " + GameCalendar.StartYear);
+            page.Button("Economia e mundo", "Câmbio, juros, preços e os países com que o país negocia", () => sim.macro.Page());
             page.Header("Manchetes");
             if (Phone.news.Count == 0) page.Text("Sem novidades por enquanto.");
             for (int i = Phone.news.Count - 1; i >= 0 && i >= Phone.news.Count - 10; i--)

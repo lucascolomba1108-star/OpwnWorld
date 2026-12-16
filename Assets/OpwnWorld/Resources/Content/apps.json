@@ -84,8 +84,7 @@
    "name": "Investimentos",
    "minAge": 18,
    "color": "#1F9E89",
-   "glyph": "%",
-   "soon": true
+   "glyph": "%"
   },
   {
    "id": "marketplace",

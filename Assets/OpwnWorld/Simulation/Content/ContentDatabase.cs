@@ -15,7 +15,7 @@ namespace OpwnWorld.Sim
     /// <summary>All static content of the game, indexed by persistent ids.</summary>
     public class ContentDatabase
     {
-        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "sports", "sports_careers", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "badge", "events_badge", "clubs" };
+        public static readonly string[] Files = { "activities", "activities_city", "activities_life", "activities_music", "places", "professions", "courses", "items", "events", "events_youth", "events_adult", "events_family", "events_work", "events_money", "events_sports", "events_sports_careers", "sports", "sports_careers", "events_music", "music", "events_politics", "events_prison", "politics", "opportunities", "computer", "marks", "tastes", "pets", "apps", "population", "economy", "world", "dialogues", "street", "vehicles", "furniture", "products", "crime", "heists", "trade", "badge", "events_badge", "macro", "world_events", "clubs" };
 
         /// <summary>Activities and events are split over several files by theme, so each one stays readable and two people
         /// can write content at the same time. Every part has the same shape as the first.</summary>
@@ -67,6 +67,9 @@ namespace OpwnWorld.Sim
         public readonly List<ContractDef> contracts = new List<ContractDef>();
         /// <summary>Instruments, kinds of show, labels, word lists and balance of the musical career (music.json).</summary>
         public MusicFile music = new MusicFile();
+        /// <summary>Other countries, currencies, families of prices, listed companies (macro.json) and world news (world_events.json).</summary>
+        public MacroFile macro = new MacroFile();
+        public WorldEventFile worldEvents = new WorldEventFile();
         /// <summary>What the car shops of each neighbourhood sell (vehicles.json).</summary>
         public readonly Dictionary<string, List<string>> dealerTiers = new Dictionary<string, List<string>>();
         /// <summary>Doors that open to whoever prepared for them (opportunities.json).</summary>
@@ -270,6 +273,9 @@ namespace OpwnWorld.Sim
                 db.CheckEffects("opportunity " + x.id, x.effects);
                 db.opportunities[x.id] = x; db.opportunityList.Add(x);
             }
+            db.macro = Json.Deserialize<MacroFile>(loader("macro"));
+            db.worldEvents = Json.Deserialize<WorldEventFile>(loader("world_events"));
+            { string wrong = MacroSystem.Validate(db.macro, db.worldEvents, t => db.placeTypes.ContainsKey(t)); if (wrong != "") throw new FormatException(wrong); }
             db.music = Json.Deserialize<MusicFile>(loader("music"));
             db.music.Validate(db);
             db.Validate();

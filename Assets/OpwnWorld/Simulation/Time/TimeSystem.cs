@@ -64,6 +64,7 @@ namespace OpwnWorld.Sim
             sim.sports.DayStart(newDay);
             sim.music.DayStart(newDay);
             sim.politics.DayStart(newDay);
+            sim.macro.DayStart(newDay);      // currencies, prices, world news and the stock market
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
@@ -77,6 +78,7 @@ namespace OpwnWorld.Sim
         /// </summary>
         void SeasonStarted(long newDay)
         {
+            sim.macro.SeasonTick(newDay);    // the other countries move and the central bank meets, before the cycle turns
             sim.economy.MacroTick(newDay);
             sim.business.CollectRevenue(newDay);
             sim.career.Payroll(newDay);

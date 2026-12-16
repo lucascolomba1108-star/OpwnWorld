@@ -31,6 +31,13 @@ namespace OpwnWorld.Game
         public static int MaxCars = 14;
         /// <summary>Cheapest character detail allowed (0 = full, 1 = medium, 2 = cheap).</summary>
         public static int MinCharacterDetail = 0;
+        /// <summary>
+        /// Relief too fine to read from the game camera on a small screen (each roof tile as its own half-pipe, the log
+        /// ends of a cabin): the surface texture already draws it. Off below the top tier.
+        /// </summary>
+        public static bool RoofRelief = true;
+        /// <summary>0 = full prop models; 1 = lighter hedges, bushes and tree crowns (same shapes and colours); 2 = the low-detail trees as well.</summary>
+        public static int PropDetail = 0;
         /// <summary>Canopies, water and swings moving in the wind.</summary>
         public static bool AmbientMotion = true;
 
@@ -55,19 +62,19 @@ namespace OpwnWorld.Game
             switch (tier)
             {
                 case QualityTier.Low:
-                    SurfaceTextures = false; GroundScatter = false; ScatterDensity = 0.5f;
+                    SurfaceTextures = false; GroundScatter = false; ScatterDensity = 0.5f; RoofRelief = false; PropDetail = 2;
                     StreamRadius = 36f; PeopleRadius = 26f; MaxPeople = 12; MaxCars = 4; MinCharacterDetail = 2; AmbientMotion = false;
                     Shadows = false; ShadowResolution = 512; ShadowDistance = 0f; Msaa = 1; RenderScale = 0.8f; TargetFrameRate = 30;
                     MaxZoom = 11f; BuildBudgetMs = 4f;
                     break;
                 case QualityTier.Medium:
-                    SurfaceTextures = true; GroundScatter = true; ScatterDensity = 0.6f;
+                    SurfaceTextures = true; GroundScatter = true; ScatterDensity = 0.6f; RoofRelief = false; PropDetail = 1;
                     StreamRadius = 48f; PeopleRadius = 32f; MaxPeople = 22; MaxCars = 8; MinCharacterDetail = 1; AmbientMotion = true;
                     Shadows = true; ShadowResolution = 1024; ShadowDistance = 40f; Msaa = 1; RenderScale = 0.9f; TargetFrameRate = 30;
                     MaxZoom = 13f; BuildBudgetMs = 5f;
                     break;
                 default:
-                    SurfaceTextures = true; GroundScatter = true; ScatterDensity = 1f;
+                    SurfaceTextures = true; GroundScatter = true; ScatterDensity = 1f; RoofRelief = true; PropDetail = 0;
                     StreamRadius = 62f; PeopleRadius = 40f; MaxPeople = 36; MaxCars = 14; MinCharacterDetail = 0; AmbientMotion = true;
                     Shadows = true; ShadowResolution = 2048; ShadowDistance = 60f; Msaa = 2; RenderScale = 1f; TargetFrameRate = 60;
                     MaxZoom = 16f; BuildBudgetMs = 6f;

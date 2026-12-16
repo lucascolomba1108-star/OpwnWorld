@@ -88,18 +88,24 @@ namespace OpwnWorld.Game
         // ------------------------------------------------------------------ greenery
 
         /// <summary>Foliage lump with leaves, for shrubs (palette as trees: 1 leaf, 2 light, 3 dark).</summary>
+        /// <summary>Set by the models that have a simplified version while they sculpt it (see <see cref="Shrub"/>).</summary>
+        static int shrubLod;
+
         static void Shrub(OutdoorSculpt s, int tint, int group, Vector3 center, Vector3 radii, int frequency, int seed, int leaves, float leafSize)
         {
             var rot = Quaternion.Euler(0f, seed * 47f, 0f);
+            // The simplified shrub keeps its outline and its colours: a coarser mound and a third of the loose leaves.
+            if (shrubLod > 0) { frequency = Mathf.Max(1, frequency - 1); leaves = leaves / 3; }
             s.Use(OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, 0.18f, seed);
-            Leaves(s, tint == 2 ? 1 : 2, tint == 0 ? 1 : 0, group, center, radii, rot, 0.18f, seed, leaves, leafSize, -0.1f, 1f);
+            if (leaves > 0) Leaves(s, tint == 2 ? 1 : 2, tint == 0 ? 1 : 0, group, center, radii, rot, 0.18f, seed, leaves, leafSize, -0.1f, 1f);
         }
 
         /// <summary>Palette: 0 leaf, 1 sunlit leaf, 2 shaded leaf, 3 petals, 4 flower centre.</summary>
         static OutdoorModel BushModel(int variant)
         {
-            string key = "bush_v" + variant;
+            string key = "bush_v" + variant + (detailNow > 0 ? "_low" : "");
             if (OutdoorModel.TryGet(key, out var model)) return model;
+            shrubLod = detailNow;
             var s = new OutdoorSculpt().Palette(Hex("#63B36F"), Hex("#86CC83"), Hex("#4C9A62"), Hex("#F29BC1"), Hex("#F7D460"));
             int g = s.Group(Vector3.zero, OutdoorMotion.Rustle, 1.6f);
             Shrub(s, 0, g, V(0f, 0.3f, 0f), V(0.46f, 0.36f, 0.46f), 3, 201 + variant, 40, 0.16f);
@@ -114,6 +120,7 @@ namespace OpwnWorld.Game
                     Daisy(s, V(Mathf.Cos(a) * r, 0.66f - r * 0.45f, Mathf.Sin(a) * r), 0.07f, 5, OutdoorSurface.Foliage, 3, 4, rng.Range(-25f, 25f), rng.Range(0f, 360f));
                 }
             }
+            shrubLod = 0;
             return s.Bake(key);
         }
 

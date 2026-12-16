@@ -131,6 +131,7 @@ namespace OpwnWorld.Tests
             var p = sim.Player;
             Qualify(sim, prof);
             Assert.IsTrue(sim.career.CheckRequirements(p, prof, out string reason, out _), prof.id + " requirements after studying: " + reason);
+            MoveToTheWork(sim, prof);
             for (int attempt = 0; attempt < 30; attempt++)
             {
                 foreach (var o in sim.career.GetOpenings(p))
@@ -145,6 +146,37 @@ namespace OpwnWorld.Tests
                 if (sim.state.meta.gameOver) return false;
             }
             return false;
+        }
+
+        /// <summary>
+        /// A trade found only in another town (farm work in the country): the player rents a home there first, since a
+        /// job is held in the town one lives in.
+        /// </summary>
+        static void MoveToTheWork(Simulation sim, ProfessionDef prof)
+        {
+            if (prof.selfEmployed || prof.employerType == "") return;
+            string home = sim.world.DistrictOf(sim.housing.PlayerHome), town = null;
+            foreach (var b in sim.state.businesses)
+            {
+                var type = sim.content.TypeOf(b.placeId);
+                if (type == null || !type.jobs.Exists(j => j.profession == prof.id)) continue;
+                string d = sim.world.DistrictOf(b.placeId);
+                if (d == home) return;
+                town = town ?? d;
+            }
+            if (town == null) return;
+            // Money for the move comes from the outside economy account, so totals stay comparable.
+            var world = sim.GetAccount(sim.state.economy.worldAccountId);
+            world.balance += 20000;
+            Assert.IsTrue(sim.economy.Transfer(world.id, sim.Player.accountId, 20000, "Teste"));
+            foreach (var place in sim.housing.Rentables())
+            {
+                if (sim.world.DistrictOf(place.id) != town || !sim.housing.CanRent(place, out _)) continue;
+                Assert.IsTrue(sim.housing.Rent(place).success, prof.id + ": renting a home in " + town);
+                sim.travel.Relocate(place.id);
+                return;
+            }
+            Assert.Fail(prof.id + ": no home to rent in " + town);
         }
 
         static bool Obtainable(ContentDatabase content, EducationLevel level, int depth = 0)

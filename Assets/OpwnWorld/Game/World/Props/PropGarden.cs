@@ -242,8 +242,9 @@ namespace OpwnWorld.Game
         /// <summary>Big rounded shrub, 1.8 m across: plain (0), in bloom (1) or a taller, upright one (2). Palette: 0 to 2 leaves, 3 petals, 4 centre.</summary>
         static OutdoorModel BigBushModel(int variant)
         {
-            string key = "bush_big_v" + variant;
+            string key = "bush_big_v" + variant + (detailNow > 0 ? "_low" : "");
             if (OutdoorModel.TryGet(key, out var model)) return model;
+            shrubLod = detailNow;
             var s = new OutdoorSculpt().Palette(ShrubTones[0][0], ShrubTones[0][1], ShrubTones[0][2], Hex("#F29BC1"), Hex("#F7D460"));
             int g = s.Group(Vector3.zero, OutdoorMotion.Rustle, 1.4f);
             if (variant == 2)
@@ -269,6 +270,7 @@ namespace OpwnWorld.Game
                     Daisy(s, at, 0.085f, 5, OutdoorSurface.Foliage, 3, 4, rng.Range(-35f, 35f), rng.Range(0f, 360f));
                 }
             }
+            shrubLod = 0;
             return s.Bake(key);
         }
 

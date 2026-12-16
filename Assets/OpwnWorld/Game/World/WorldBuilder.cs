@@ -29,6 +29,14 @@ namespace OpwnWorld.Game
         public static bool DetailedProps = true;
         public static bool DetailedFurniture = true;
         static ContentDatabase buildContent;
+        /// <summary>Climate of the town being built ("" temperate, "snow", "farm"): ground, roofs and scatter follow it.</summary>
+        static string climate = "";
+        static bool Snowy => climate == "snow";
+        // The town in the snow and the town in the country.
+        static readonly Color Snow = MaterialCache.Hex("#F3F7FB"), SnowShade = MaterialCache.Hex("#DDE7F1"), SnowPacked = MaterialCache.Hex("#E4E9EE"), Piste = MaterialCache.Hex("#FCFDFF");
+        static readonly Color Ice = MaterialCache.Hex("#BFE2EC"), IceScratch = MaterialCache.Hex("#E6F4F8"), MountainRock = MaterialCache.Hex("#8C99AB"), MountainFar = MaterialCache.Hex("#B9C6D6");
+        static readonly Color Soil = MaterialCache.Hex("#8A6747"), CropGreen = MaterialCache.Hex("#5FA858"), Wheat = MaterialCache.Hex("#E2BD55"), WheatDark = MaterialCache.Hex("#CFA743");
+        static readonly Color Pasture = MaterialCache.Hex("#B4DD8E"), Track = MaterialCache.Hex("#CDAE82"), TrackRut = MaterialCache.Hex("#B8976B"), HillGreen = MaterialCache.Hex("#93C987"), HillFar = MaterialCache.Hex("#A9D3A6");
 
         static readonly Color Grass = MaterialCache.Hex("#A9D796");   // one green for all grass: lawns, yards and open land meet without a seam
         static readonly Color GrassOuter = Grass;
@@ -68,6 +76,7 @@ namespace OpwnWorld.Game
         {
             MaterialCache.Hex("#8E9499"), MaterialCache.Hex("#D2CEC4"), MaterialCache.Hex("#5A5F66"), MaterialCache.Hex("#9C6B52"), MaterialCache.Hex("#6E7F6A")
         };
+        static readonly Color[] ChaletShutters = { MaterialCache.Hex("#3F6B4F"), MaterialCache.Hex("#A63C2E"), MaterialCache.Hex("#2F5F7A"), MaterialCache.Hex("#5A3E2B") };
         static readonly Color[] GlassTints =
         {
             MaterialCache.Hex("#6C8FA8"), MaterialCache.Hex("#5E9C8F"), MaterialCache.Hex("#A8875E"), MaterialCache.Hex("#4A5B70"), MaterialCache.Hex("#8FB4C8")
@@ -137,6 +146,7 @@ namespace OpwnWorld.Game
         public static WorldView Begin(WorldLayoutDef layout, ContentDatabase content, Transform parent)
         {
             buildContent = content;
+            climate = layout.climate ?? "";
             var view = new WorldView();
             view.layout = layout;
             view.content = content;
@@ -155,6 +165,7 @@ namespace OpwnWorld.Game
             view.SetChunkRange(-GroundMargin, -GroundMargin, layout.width + GroundMargin, layout.depth + GroundMargin, StreamChunkSize);
             GroundCollider(layout, view);
             foreach (var a in layout.areas) view.areas[a.placeId] = new Rect(a.x, a.z, a.w, a.d);
+            Backdrop(view, layout, resources);
             return view;
         }
 
@@ -178,6 +189,7 @@ namespace OpwnWorld.Game
             var content = view.content;
             var grid = (GroundGrid)view.groundGrid;
             var resources = view.root.GetComponent<WorldResources>();
+            climate = layout.climate ?? "";
             float size = StreamChunkSize;
             var region = new Rect(cx * size, cz * size, size, size);
             string label = "Chunk_" + cx + "_" + cz;
@@ -224,6 +236,7 @@ namespace OpwnWorld.Game
                     buildingsDynamic = Prims.Empty(dyn, "Buildings", Vector3.zero).transform;
                 }
                 buildContent = content;
+                climate = layout.climate ?? "";
                 var combiner = CombineStatic ? new MeshCombiner(resources.atlas, view.stats) : null;
                 BuildBuilding(view, b, content, buildingsStatic, buildingsDynamic, combiner);
                 chunk.buildings.Add(b.placeId);
@@ -382,7 +395,7 @@ namespace OpwnWorld.Game
             public bool IsRoad(int x, int z) { var k = Kind(x, z); return k == "road" || k == "crosswalk" || k == "parking" || k == "runway" || k == "taxiway" || k == "apron"; }
             public bool IsRaised(int x, int z) { var k = Kind(x, z); return k == "sidewalk" || k == "plaza"; }
             /// <summary>Lawn, yard or anything outside the map.</summary>
-            public bool IsGrass(int x, int z) { var k = Kind(x, z); return k == null || k == "yard" || k == "lawn" || k == "airfield"; }
+            public bool IsGrass(int x, int z) { var k = Kind(x, z); return k == null || k == "yard" || k == "lawn" || k == "airfield" || k == "pasture"; }
             public bool IsWater(int x, int z) { var k = Kind(x, z); return k == "water" || k == "pool"; }
             public float Top(int x, int z) { var k = Kind(x, z); return !Inside(x, z) ? -0.02f : k == null ? 0f : TopOf(k); }
 
@@ -433,7 +446,9 @@ namespace OpwnWorld.Game
         {
             switch (kind)
             {
-                case "road": case "crosswalk": case "parking": case "runway": case "taxiway": case "apron": return RoadTop;
+                case "road": case "crosswalk": case "parking": case "runway": case "taxiway": case "apron": case "track": return RoadTop;
+                case "piste": case "crop": case "wheat": return SoftTop + 0.004f;
+                case "ice": return SoftTop + 0.002f;
                 case "sidewalk": return SidewalkTop;
                 case "plaza": return PlazaTop;
                 case "path": return SoftTop + 0.006f;
@@ -454,14 +469,20 @@ namespace OpwnWorld.Game
             {
                 case "road": case "crosswalk": return MaterialCache.Get(Road, SurfaceKind.Asphalt);
                 case "parking": return MaterialCache.Get(Parking, SurfaceKind.Asphalt);
+                case "piste": return MaterialCache.Get(Piste, SurfaceKind.Plaster);
+                case "ice": return MaterialCache.Get(Ice, SurfaceKind.Plaster);
+                case "crop": return MaterialCache.Get(Soil, SurfaceKind.Dirt);
+                case "wheat": return MaterialCache.Get(WheatDark, SurfaceKind.Dirt);
+                case "pasture": return MaterialCache.Get(Pasture, SurfaceKind.Grass);
+                case "track": return MaterialCache.Get(Track, SurfaceKind.Dirt);
                 case "runway": return MaterialCache.Get(Runway, SurfaceKind.Asphalt);
                 case "taxiway": return MaterialCache.Get(Taxiway, SurfaceKind.Asphalt);
                 case "apron": return MaterialCache.Get(Apron, SurfaceKind.Concrete);
-                case "sidewalk": return MaterialCache.Get(Sidewalk, SurfaceKind.Paving);
+                case "sidewalk": return MaterialCache.Get(Snowy ? Color.Lerp(Sidewalk, Snow, 0.5f) : Sidewalk, SurfaceKind.Paving);
                 case "plaza": return MaterialCache.Get(Plaza, SurfaceKind.PlazaTiles);
-                case "dirt": return MaterialCache.Get(Dirt, SurfaceKind.Dirt);
+                case "dirt": return Snowy ? MaterialCache.Get(SnowPacked, SurfaceKind.Plaster) : MaterialCache.Get(Dirt, SurfaceKind.Dirt);
                 case "path": return MaterialCache.Get(PathGravel, SurfaceKind.Paving);
-                case "lawn": return MaterialCache.Get(Lawn, SurfaceKind.Grass);
+                case "lawn": return Snowy ? MaterialCache.Get(Snow, SurfaceKind.Plaster) : MaterialCache.Get(Lawn, SurfaceKind.Grass);
                 case "court": return MaterialCache.Get(CourtGreen, SurfaceKind.Concrete);
                 case "water": return MaterialCache.Get(PondWater, SurfaceKind.Glass);
                 case "pool": return MaterialCache.Get(PoolWater, SurfaceKind.Glass);
@@ -469,7 +490,7 @@ namespace OpwnWorld.Game
                 case "shallows": return MaterialCache.Get(SeaShallow, SurfaceKind.Glass);
                 case "sand": return MaterialCache.Get(Sand, SurfaceKind.Dirt);
                 case "deck": return MaterialCache.Get(DeckWood, SurfaceKind.Planks);
-                default: return MaterialCache.Get(Yard, SurfaceKind.Grass);
+                default: return Snowy ? MaterialCache.Get(Snow, SurfaceKind.Plaster) : MaterialCache.Get(Yard, SurfaceKind.Grass);
             }
         }
 
@@ -492,9 +513,11 @@ namespace OpwnWorld.Game
         {
             float w = layout.width, d = layout.depth, m = GroundMargin, shore = Mathf.Clamp(layout.seaDepth, 0, layout.depth);
             if (Clip(new Rect(-m, shore > 0f ? shore : -m, w + m * 2f, d + m - (shore > 0f ? shore : -m)), region, out var outer))
-                NoShadowCast(Prims.Cube(ground, "Outer", new Vector3(outer.center.x, -0.27f, outer.center.y), new Vector3(outer.width, 0.5f, outer.height), MaterialCache.Get(GrassOuter, SurfaceKind.Grass)));
+                NoShadowCast(Prims.Cube(ground, "Outer", new Vector3(outer.center.x, -0.27f, outer.center.y), new Vector3(outer.width, 0.5f, outer.height),
+                    Snowy ? MaterialCache.Get(Snow, SurfaceKind.Plaster) : MaterialCache.Get(GrassOuter, SurfaceKind.Grass)));
             if (Clip(new Rect(0f, shore, w, d - shore), region, out var map))
-                NoShadowCast(Prims.Cube(ground, "Map", new Vector3(map.center.x, -0.05f, map.center.y), new Vector3(map.width, 0.1f, map.height), MaterialCache.Get(Grass, SurfaceKind.Grass)));
+                NoShadowCast(Prims.Cube(ground, "Map", new Vector3(map.center.x, -0.05f, map.center.y), new Vector3(map.width, 0.1f, map.height),
+                    Snowy ? MaterialCache.Get(Snow, SurfaceKind.Plaster) : MaterialCache.Get(Grass, SurfaceKind.Grass)));
             if (shore <= 0f) return;
             if (Clip(new Rect(-m, -m, w + m * 2f, shore + m), region, out var sea))
             {
@@ -664,7 +687,8 @@ namespace OpwnWorld.Game
             Curbs(grid, zones);
             WaterEdges(layout, grid, zones, wide, scatter);
             if (regionOn) KeepInRegion(wide);
-            if (GraphicsQuality.GroundScatter)
+            if (GraphicsQuality.GroundScatter && Snowy) SnowScatter(layout, grid, scatter);
+            else if (GraphicsQuality.GroundScatter)
             {
                 EdgeTufts(layout, grid, scatter);
                 LawnScatter(layout, grid, scatter);
@@ -771,6 +795,23 @@ namespace OpwnWorld.Game
             else if (z.kind == "pool") PoolDetails(zones, z);
             else if (z.kind == "shallows") ShoreDetails(zones, z);
             else if (z.kind == "deck") DeckDetails(layout, zones, z);
+            else if (z.kind == "crop") FieldRows(zones, z, 1f, 0.36f, 0.24f, MaterialCache.Get(CropGreen, SurfaceKind.Grass), 0.5f);
+            else if (z.kind == "wheat") FieldRows(zones, z, 1f, 0.72f, 0.42f, MaterialCache.Get(Wheat, SurfaceKind.Grass), 0.5f);
+            else if (z.kind == "piste") PisteDetails(zones, z);
+            else if (z.kind == "ice") IceDetails(zones, z);
+            else if (z.kind == "track" && wid >= 3f)
+            {
+                // Two wheel ruts worn into the dirt.
+                var rut = MaterialCache.Get(TrackRut, SurfaceKind.Dirt);
+                for (int k = -1; k <= 1; k += 2)
+                    for (float s0 = 0f; s0 < len; s0 += 7f)
+                    {
+                        float l = Mathf.Min(7f, len - s0), sm = s0 + l * 0.5f, off = k * 0.75f;
+                        float px = alongX ? z.x + sm : cx + off, pz = alongX ? cz + off : z.z + sm;
+                        if (Away(px, pz)) continue;
+                        NoShadowCast(Prims.Cube(zones, "rut", new Vector3(px, RoadTop + 0.002f, pz), alongX ? new Vector3(l, 0.004f, 0.42f) : new Vector3(0.42f, 0.004f, l), rut));
+                    }
+            }
             else if (z.kind == "plaza" && z.w >= 3 && z.d >= 3)
             {
                 // Stone border, and on larger squares an inner inlay with corner medallions.
@@ -785,6 +826,210 @@ namespace OpwnWorld.Game
                         for (int sz = 0; sz < 2; sz++)
                             NoShadowCast(Prims.Cylinder(zones, "medallion", new Vector3(z.x + inset + sx * (z.w - inset * 2f), y + 0.001f, z.z + inset + sz * (z.d - inset * 2f)), 0.62f, 0.01f, stone, 16));
                 }
+            }
+        }
+
+        /// <summary>
+        /// Rows of a crop standing on a field, along its longer side: one long box per row, cut into pieces so every
+        /// chunk keeps the part that lies on it. A headland is left clear at both ends.
+        /// </summary>
+        static void FieldRows(Transform zones, ZoneDef z, float spacing, float width, float height, Material crop, float headland)
+        {
+            bool alongX = z.w >= z.d;
+            float len = (alongX ? z.w : z.d) - headland * 2f, wid = alongX ? z.d : z.w, y = SoftTop + 0.004f + height * 0.5f;
+            const float piece = 7f;
+            for (float t = spacing * 0.5f; t < wid - width * 0.4f; t += spacing)
+                for (float s0 = 0f; s0 < len - 0.01f; s0 += piece)
+                {
+                    float l = Mathf.Min(piece, len - s0), sm = headland + s0 + l * 0.5f;
+                    float px = alongX ? z.x + sm : z.x + t, pz = alongX ? z.z + t : z.z + sm;
+                    if (Away(px, pz)) continue;
+                    // Rows are not ruler-straight: each piece stands a little taller or shorter than the next.
+                    float hk = 0.9f + 0.2f * Prims.Hash(px, pz, 131);
+                    // A plain box: at this size a rounded edge is not seen, and a field is hundreds of rows.
+                    NoShadowCast(Prims.Cube(zones, "row", new Vector3(px, SoftTop + 0.004f + height * hk * 0.5f, pz),
+                        alongX ? new Vector3(l, height * hk, width) : new Vector3(width, height * hk, l), crop));
+                }
+        }
+
+        /// <summary>The groomed slope: the combing left by the snow cat, running down the fall line (Z), and a berm of loose snow along both edges.</summary>
+        static void PisteDetails(Transform zones, ZoneDef z)
+        {
+            var comb = MaterialCache.Get(Color.Lerp(Piste, SnowShade, 0.3f), SurfaceKind.Plaster);
+            var track = MaterialCache.Get(Color.Lerp(Piste, SnowShade, 0.85f), SurfaceKind.Plaster);
+            var berm = MaterialCache.Get(Snow, SurfaceKind.Plaster);
+            float y = SoftTop + 0.007f;
+            const float piece = 7f;
+            for (float t = 1.5f; t < z.w - 1f; t += 2.5f)
+                for (float s0 = 0f; s0 < z.d - 0.01f; s0 += piece)
+                {
+                    float l = Mathf.Min(piece, z.d - s0), px = z.x + t, pz = z.z + s0 + l * 0.5f;
+                    if (Away(px, pz)) continue;
+                    NoShadowCast(Prims.Cube(zones, "comb", new Vector3(px, y, pz), new Vector3(1.1f, 0.004f, l), comb));
+                }
+            // The tracks of the skiers: pairs of thin lines that swing from side to side down the fall line.
+            int runs = Mathf.Max(2, z.w / 7);
+            for (int r = 0; r < runs; r++)
+            {
+                float lane = z.x + (r + 0.5f) * z.w / runs, swing = Mathf.Min(2.6f, z.w / runs * 0.36f), turn = 9f + 4f * Prims.Hash(z.x + r, z.z, 151);
+                for (float s0 = 1f; s0 < z.d - turn; s0 += turn)
+                {
+                    int dir = Mathf.RoundToInt(s0 / turn) % 2 == 0 ? 1 : -1;
+                    float pz = z.z + s0 + turn * 0.5f;
+                    if (Away(lane, pz)) continue;
+                    float yaw = Mathf.Atan2(dir * swing * 2f, turn) * Mathf.Rad2Deg, len = Mathf.Sqrt(turn * turn + swing * swing * 4f);
+                    for (int ski = -1; ski <= 1; ski += 2)
+                    {
+                        var mark = Prims.Cube(zones, "skitrack", new Vector3(lane + ski * 0.16f, y + 0.003f, pz), new Vector3(0.07f, 0.004f, len), track);
+                        mark.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                        NoShadowCast(mark);
+                    }
+                }
+            }
+            for (int k = 0; k < 2; k++)
+                for (float s0 = 0f; s0 < z.d - 0.01f; s0 += piece)
+                {
+                    float l = Mathf.Min(piece, z.d - s0), px = k == 0 ? z.x - 0.3f : z.x + z.w + 0.3f, pz = z.z + s0 + l * 0.5f;
+                    if (Away(px, pz)) continue;
+                    NoShadowCast(Prims.RoundedCube(zones, "berm", new Vector3(px, 0.1f, pz), new Vector3(1.3f, 0.34f, l), 0.16f, berm, 2));
+                }
+        }
+
+        /// <summary>The frozen lake: the curved scratches skates leave on it and a bank of shovelled snow all round.</summary>
+        static void IceDetails(Transform zones, ZoneDef z)
+        {
+            var scratch = MaterialCache.Get(IceScratch);
+            var bank = MaterialCache.Get(Snow, SurfaceKind.Plaster);
+            float y = SoftTop + 0.005f;
+            int n = Mathf.Max(6, z.w * z.d / 22);
+            for (int k = 0; k < n; k++)
+            {
+                float h1 = Prims.Hash(z.x + k * 1.7f, z.z, 141), h2 = Prims.Hash(z.x, z.z + k * 2.3f, 142), h3 = Prims.Hash(z.x + k, z.z + k, 143);
+                float px = z.x + 1.5f + h1 * (z.w - 3f), pz = z.z + 1.5f + h2 * (z.d - 3f);
+                if (Away(px, pz)) continue;
+                var mark = Prims.Cube(zones, "scratch", new Vector3(px, y, pz), new Vector3(1.2f + h3 * 2.6f, 0.003f, 0.035f), scratch);
+                mark.transform.localRotation = Quaternion.Euler(0f, h3 * 360f, 0f);
+                NoShadowCast(mark);
+            }
+            const float piece = 7f;
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float len = alongX ? z.w : z.d;
+                for (float s0 = 0f; s0 < len - 0.01f; s0 += piece)
+                {
+                    float l = Mathf.Min(piece, len - s0), sm = s0 + l * 0.5f;
+                    float px = alongX ? z.x + sm : side == 2 ? z.x - 0.35f : z.x + z.w + 0.35f, pz = alongX ? (side == 0 ? z.z - 0.35f : z.z + z.d + 0.35f) : z.z + sm;
+                    if (Away(px, pz)) continue;
+                    NoShadowCast(Prims.RoundedCube(zones, "bank", new Vector3(px, 0.1f, pz), alongX ? new Vector3(l, 0.3f, 1.1f) : new Vector3(1.1f, 0.3f, l), 0.14f, bank, 2));
+                }
+            }
+        }
+
+        /// <summary>
+        /// What stands beyond the edge of a small town, north and east of it where the camera looks: the mountain behind
+        /// the town in the snow (the slope the lift climbs, its firs and three peaks), the low hills around the town in
+        /// the country. Built once with the world: a handful of large, plain shapes.
+        /// </summary>
+        static void Backdrop(WorldView view, WorldLayoutDef layout, WorldResources resources)
+        {
+            if (climate != "snow" && climate != "farm") return;
+            var root = Prims.Empty(view.staticRoot, "Backdrop", Vector3.zero).transform;
+            float w = layout.width, d = layout.depth, m = GroundMargin;
+            if (climate == "snow")
+            {
+                var snow = MaterialCache.Get(Snow, SurfaceKind.Plaster);
+                var shade = MaterialCache.Get(SnowShade, SurfaceKind.Plaster);
+                // The mountainside: a ramp rising north from just beyond the map, the full width of the town.
+                const float rise = 24f, run = 70f;
+                float tilt = Mathf.Atan2(rise, run) * Mathf.Rad2Deg, ramp = Mathf.Sqrt(rise * rise + run * run), z0 = d + 4f;
+                var slope = Prims.Cube(root, "Mountainside", new Vector3(w * 0.5f, rise * 0.5f - 0.3f, z0 + run * 0.5f), new Vector3(w + m * 2f + 80f, 0.6f, ramp), shade);
+                slope.transform.localRotation = Quaternion.Euler(-tilt, 0f, 0f);
+                NoShadowCast(slope);
+                // The ski run goes on up it, where the slope zone leaves the map.
+                foreach (var zone in layout.zones)
+                {
+                    if (zone.kind != "piste" || zone.z + zone.d < layout.depth) continue;
+                    var run2 = Prims.Cube(root, "RunAbove", new Vector3(zone.x + zone.w * 0.5f, rise * 0.5f - 0.24f, z0 + run * 0.5f), new Vector3(zone.w, 0.6f, ramp), snow);
+                    run2.transform.localRotation = Quaternion.Euler(-tilt, 0f, 0f);
+                    NoShadowCast(run2);
+                    var flat = Prims.Cube(root, "RunFoot", new Vector3(zone.x + zone.w * 0.5f, 0.02f, d + 2f), new Vector3(zone.w, 0.04f, 4.2f), snow);
+                    NoShadowCast(flat);
+                }
+                // Firs on the mountainside, thinning with height; none on the run.
+                var fir = MaterialCache.Get(MaterialCache.Hex("#2F6B52"));
+                var firSnow = MaterialCache.Get(Snow);
+                for (float fz = 3f; fz < run - 4f; fz += 5.5f)
+                    for (float fx = -m; fx < w + m; fx += 6f)
+                    {
+                        float h1 = Prims.Hash(fx, fz, 151), h2 = Prims.Hash(fx, fz, 152), h3 = Prims.Hash(fx, fz, 153);
+                        if (h1 > 0.72f - fz / run * 0.35f) continue;
+                        float px = fx + h2 * 5f, pz = z0 + fz + h3 * 4.5f, py = (pz - z0) / run * rise;
+                        bool onRun = false;
+                        foreach (var zone in layout.zones)
+                            if (zone.kind == "piste" && zone.z + zone.d >= layout.depth && px > zone.x - 2.5f && px < zone.x + zone.w + 2.5f) { onRun = true; break; }
+                        if (onRun) continue;
+                        float size = 0.9f + h2 * 0.7f;
+                        var tree = Prims.MeshObject(root, "fir", Prims.ConeMesh(7), fir, new Vector3(px, py + 0.4f, pz), Quaternion.identity, new Vector3(3.2f * size, 6.4f * size, 3.2f * size));
+                        NoShadowCast(tree);
+                        NoShadowCast(Prims.MeshObject(root, "firSnow", Prims.ConeMesh(7), firSnow, new Vector3(px, py + 0.4f + 2.9f * size, pz), Quaternion.identity, new Vector3(2.0f * size, 3.7f * size, 2.0f * size)));
+                    }
+                // Three peaks behind the ridge: rock with snow on the upper half.
+                var rock = MaterialCache.Get(MountainRock, SurfaceKind.Stone);
+                var far = MaterialCache.Get(MountainFar);
+                float[] peakX = { 0.16f, 0.52f, 0.86f }, peakH = { 62f, 84f, 56f }, peakR = { 70f, 86f, 64f };
+                for (int k = 0; k < 3; k++)
+                {
+                    var at = new Vector3(w * peakX[k], rise - 6f, z0 + run + 34f + k % 2 * 14f);
+                    NoShadowCast(Prims.MeshObject(root, "peak", Prims.ConeMesh(9), rock, at, Quaternion.Euler(0f, k * 23f, 0f), new Vector3(peakR[k] * 2f, peakH[k], peakR[k] * 1.6f)));
+                    NoShadowCast(Prims.MeshObject(root, "peakSnow", Prims.ConeMesh(9), snow, at + Vector3.up * (peakH[k] * 0.46f), Quaternion.Euler(0f, k * 23f, 0f),
+                        new Vector3(peakR[k] * 1.14f, peakH[k] * 0.55f, peakR[k] * 0.92f)));
+                    NoShadowCast(Prims.MeshObject(root, "shoulder", Prims.ConeMesh(8), far, at + new Vector3(peakR[k] * 0.9f, -4f, 18f), Quaternion.Euler(0f, k * 51f, 0f),
+                        new Vector3(peakR[k] * 1.5f, peakH[k] * 0.62f, peakR[k] * 1.3f)));
+                }
+                // The valley goes on to the east: lower white ridges beyond that edge.
+                for (int k = 0; k < 4; k++)
+                {
+                    float h1 = Prims.Hash(k * 3.1f, 7f, 154);
+                    var at = new Vector3(w + m + 46f + k % 2 * 20f, -3f, d * (0.1f + k * 0.27f));
+                    NoShadowCast(Prims.MeshObject(root, "ridge", Prims.ConeMesh(8), k % 2 == 0 ? shade : far, at, Quaternion.Euler(0f, k * 37f, 0f), new Vector3(90f + h1 * 30f, 30f + h1 * 22f, 110f)));
+                }
+            }
+            else
+            {
+                // Low green hills north and east, with a few woods on them and fields laid over the nearer ones.
+                var near = MaterialCache.Get(HillGreen, SurfaceKind.Grass);
+                var far = MaterialCache.Get(HillFar);
+                var wood = MaterialCache.Get(MaterialCache.Hex("#4E9462"));
+                var wheat = MaterialCache.Get(Wheat);
+                for (int k = 0; k < 9; k++)
+                {
+                    bool north = k < 5;
+                    float h1 = Prims.Hash(k * 2.3f, 3f, 161), h2 = Prims.Hash(k * 1.1f, 9f, 162);
+                    float t = north ? (k + 0.3f + h1 * 0.4f) / 5f : (k - 5 + 0.3f + h1 * 0.4f) / 4f;
+                    var at = north ? new Vector3(w * (t * 1.3f - 0.1f), -2f, d + m + 34f + h2 * 30f) : new Vector3(w + m + 36f + h2 * 30f, -2f, d * t);
+                    var size = new Vector3(110f + h1 * 60f, 22f + h2 * 20f, 90f + h2 * 50f);
+                    NoShadowCast(Prims.MeshObject(root, "hill", Prims.SphereMesh, k % 3 == 2 ? far : near, at, Quaternion.identity, size));
+                    // A wood on the crest and a field on the near flank.
+                    for (int j = 0; j < 5; j++)
+                    {
+                        float a = j * 1.3f + h1 * 6f;
+                        var tp = at + new Vector3(Mathf.Cos(a) * size.x * 0.16f, size.y * 0.47f, Mathf.Sin(a) * size.z * 0.14f);
+                        NoShadowCast(Prims.MeshObject(root, "wood", Prims.SphereMesh, wood, tp, Quaternion.identity, new Vector3(9f + j, 7f, 9f)));
+                    }
+                    if (k % 2 == 0)
+                    {
+                        NoShadowCast(Prims.MeshObject(root, "field", Prims.SphereMesh, wheat, at + new Vector3(north ? -size.x * 0.1f : -size.x * 0.2f, size.y * 0.02f, north ? -size.z * 0.14f : 0f),
+                            Quaternion.identity, new Vector3(size.x * 0.5f, size.y * 1.004f, size.z * 0.5f)));
+                    }
+                }
+            }
+            if (CombineStatic)
+            {
+                var combiner = new MeshCombiner(resources.atlas, view.stats);
+                combiner.Collect(root);
+                combiner.Build(root, "Backdrop", 0f, true);
+                resources.atlas.Apply();
             }
         }
 
@@ -1034,7 +1279,7 @@ namespace OpwnWorld.Game
                 {
                     var c = alongX ? new Vector3(z.x + s + 0.15f, 0.03f, z.z + o) : new Vector3(z.x + o, 0.03f, z.z + s + 0.15f);
                     bool red = s < 1.5f || s > len - 1.7f;
-                    NoShadowCast(Prims.Sphere(parent, "float", c, new Vector3(0.12f, 0.07f, 0.12f), red ? ropeRed : rope));
+                    NoShadowCast(Prims.Bead(parent, "float", c, new Vector3(0.12f, 0.07f, 0.12f), red ? ropeRed : rope));
                 }
                 // Lane line on the floor.
                 NoShadowCast(Prims.Cube(parent, "laneLine", alongX ? new Vector3(z.x + len * 0.5f, 0.008f, z.z + o - wid / lanes * 0.5f) : new Vector3(z.x + o - wid / lanes * 0.5f, 0.008f, z.z + len * 0.5f),
@@ -1247,6 +1492,38 @@ namespace OpwnWorld.Game
                 }
         }
 
+        /// <summary>Under the snow nothing green shows: only soft mounds where the wind has piled it, and a stone here and there.</summary>
+        static void SnowScatter(WorldLayoutDef layout, GroundGrid grid, Scatter scatter)
+        {
+            float step = 2.6f / Mathf.Sqrt(scatterDensity), margin = 7f;
+            var mound = Prims.RoundedBoxMesh(new Vector3(1f, 0.3f, 0.8f), 0.14f, 2);
+            var stone = Prims.RoundedBoxMesh(new Vector3(0.17f, 0.08f, 0.13f), 0.034f);
+            var white = MaterialCache.Get(Snow);
+            var shade = MaterialCache.Get(SnowShade);
+            var grey = MaterialCache.Get(MaterialCache.Hex("#A8ADB4"));
+            int nx = Mathf.CeilToInt((grid.width + margin * 2f) / step), nz = Mathf.CeilToInt((grid.depth + margin * 2f) / step);
+            int ix0 = 0, ix1 = nx, iz0 = 0, iz1 = nz;
+            if (regionOn)
+            {
+                ix0 = Mathf.Max(0, Mathf.CeilToInt((regionRect.xMin + margin) / step)); ix1 = Mathf.Min(nx, Mathf.CeilToInt((regionRect.xMax + margin) / step));
+                iz0 = Mathf.Max(0, Mathf.CeilToInt((regionRect.yMin + margin) / step)); iz1 = Mathf.Min(nz, Mathf.CeilToInt((regionRect.yMax + margin) / step));
+            }
+            for (int iz = iz0; iz < iz1; iz++)
+                for (int ix = ix0; ix < ix1; ix++)
+                {
+                    float gx = -margin + ix * step, gz = -margin + iz * step;
+                    float h1 = Prims.Hash(gx, gz, 171), h2 = Prims.Hash(gx, gz, 172), h3 = Prims.Hash(gx, gz, 173);
+                    float x = gx + h1 * step, z = gz + h2 * step;
+                    int cx = Mathf.FloorToInt(x), cz = Mathf.FloorToInt(z);
+                    if (!grid.IsGrass(cx, cz) || NearBuildingOrProp(layout, x, z, 0.7f)) continue;
+                    float y = grid.Top(cx, cz);
+                    if (h3 < 0.5f)
+                        scatter.Put(mound, h3 < 0.25f ? white : shade, new Vector3(x, y + 0.02f, z), Quaternion.Euler(0f, h2 * 360f, 0f), new Vector3(0.7f + h1 * 0.9f, 0.5f + h2 * 0.7f, 0.7f + h3));
+                    else if (h3 > 0.93f)
+                        scatter.Put(stone, grey, new Vector3(x, y + 0.03f, z), Quaternion.Euler(0f, h2 * 360f, 0f), Vector3.one * (1.2f + h1));
+                }
+        }
+
         /// <summary>Tufts, clover patches, small flowers and pebbles over lawns, yards and the land around the map; pebbles on dirt.</summary>
         static void LawnScatter(WorldLayoutDef layout, GroundGrid grid, Scatter scatter)
         {
@@ -1386,7 +1663,8 @@ namespace OpwnWorld.Game
             string style = b.style ?? "";
             // A class style dresses an ordinary house or shop; the rest of the builder treats it as style "".
             string klass = "";
-            if (style == "humble" || style == "rundown" || style == "townhouse" || style == "cottage" || style == "villa" || style == "modern" || style == "coastal") { klass = style; style = ""; }
+            if (style == "humble" || style == "rundown" || style == "townhouse" || style == "cottage" || style == "villa" || style == "modern" || style == "coastal"
+                || style == "alpine" || style == "cabin" || style == "farmhouse" || style == "frontier" || style == "barn") { klass = style; style = ""; }
             // By the sea a block of flats or a hotel keeps the body of an apartment building and takes the resort's dress.
             if (style == "resort") { klass = style; style = b.floors >= 3 ? "apartment" : ""; }
             bool highRise = style == "tower" || style == "office" || style == "mall" || style == "terminal";
@@ -1403,6 +1681,7 @@ namespace OpwnWorld.Game
             }
             var look = new Look { wall = wall, roof = roofColor, trim = trim, floor = floorColor, height = H, hash = hash, style = style, klass = klass };
             look.facade = commercial || highRise ? Facade.Shop : placeType == "school" || placeType == "private_school" ? Facade.School : Facade.Home;
+            if (klass == "barn") look.facade = Facade.Home;      // a barn has small square windows and a boarded door, not a shop front
             // Wall finish: houses alternate lap siding, brick and render; shops are rendered or brick; the school is brick.
             SurfaceKind finish = look.facade == Facade.School ? SurfaceKind.Brick
                 : klass == "humble" ? (hash < 0.3f ? SurfaceKind.Brick : SurfaceKind.Plaster)
@@ -1411,7 +1690,9 @@ namespace OpwnWorld.Game
                 : klass == "cottage" ? SurfaceKind.Siding
                 : klass == "villa" ? SurfaceKind.Stucco
                 : klass == "modern" ? (hash < 0.5f ? SurfaceKind.Plaster : SurfaceKind.ConcretePanel)
-                : klass == "coastal" || klass == "resort" ? SurfaceKind.Stucco
+                : klass == "coastal" || klass == "resort" || klass == "alpine" ? SurfaceKind.Stucco
+                : klass == "cabin" || klass == "farmhouse" || klass == "frontier" ? SurfaceKind.Siding
+                : klass == "barn" ? SurfaceKind.Planks
                 : style == "tower" || style == "apartment" || style == "office" ? SurfaceKind.ConcretePanel
                 : style == "mall" || style == "terminal" ? SurfaceKind.MetalPanel
                 : look.facade == Facade.Shop ? (hash < 0.34f ? SurfaceKind.Plaster : hash < 0.67f ? SurfaceKind.Brick : SurfaceKind.Stucco)
@@ -1431,6 +1712,11 @@ namespace OpwnWorld.Game
             // Whitewashed walls, and every frame, door and shutter in the house's one bright colour.
             if (klass == "coastal") { look.shutter = trim; look.door = MaterialCache.Shade(trim, 0.9f); }
             if (klass == "resort") look.door = MaterialCache.Shade(Wood, 0.95f);
+            // Chalets: timber doors, and shutters in one of the valley's colours. Cabins: everything in dark timber.
+            if (klass == "alpine") { look.door = MaterialCache.Shade(trim, 1.05f); look.shutter = ChaletShutters[look.variant % ChaletShutters.Length]; }
+            if (klass == "cabin") { look.door = MaterialCache.Shade(wall, 0.7f); look.shutter = MaterialCache.Hex("#3F6B4F"); }
+            if (klass == "farmhouse") look.door = MaterialCache.Shade(roofColor, 0.9f);
+            if (klass == "barn") { look.door = MaterialCache.Shade(wall, 0.86f); look.shutter = trim; }
 
             var dyn = Prims.Empty(dynamicParent, "B_" + b.placeId, Vector3.zero);
             var stat = Prims.Empty(staticParent, "B_" + b.placeId, Vector3.zero).transform;
@@ -1541,7 +1827,18 @@ namespace OpwnWorld.Game
                 along = lo <= hi ? Mathf.Clamp(along, lo, hi) : (lo + hi) * 0.5f;
                 var frame = WallFrame(detailRoot, "Sign", onSouth ? "S" : "W", along, onSouth ? wz0 : wx0);
                 float zf = -T * 0.5f;
-                if (b.floors > 1 || b.roofType == "vault" || b.roofType == "sawtooth")
+                // A steep mountain roof rises quickly behind the eave (and carries snow): the roof sign stands higher on it.
+                bool deepEave = (klass == "alpine" || klass == "cabin") && b.roofType == "gable" && onSouth == (b.w >= b.d) && b.floors <= 1;
+                if (deepEave)
+                {
+                    float y = H + 0.86f;
+                    Prims.RoundedCube(frame, "SignBack", new Vector3(0f, y, zf - 0.05f), new Vector3(boardLen + 0.16f, 1.08f, 0.08f), 0.03f, look.trimMat);
+                    Prims.RoundedCube(frame, "SignBoard", new Vector3(0f, y, zf - 0.1f), new Vector3(boardLen, 0.92f, 0.12f), 0.05f, MaterialCache.Shade(roofColor, 0.78f));
+                    Prims.Cube(frame, "SignPostL", new Vector3(-boardLen * 0.36f, H + 0.2f, zf - 0.04f), new Vector3(0.08f, 0.5f, 0.06f), Metal);
+                    Prims.Cube(frame, "SignPostR", new Vector3(boardLen * 0.36f, H + 0.2f, zf - 0.04f), new Vector3(0.08f, 0.5f, 0.06f), Metal);
+                    Prims.Text(frame, "SignText", b.sign, new Vector3(0f, y, zf - 0.17f), Quaternion.identity, textHeight, Color.white);
+                }
+                else if (b.floors > 1 || b.roofType == "vault" || b.roofType == "sawtooth")
                 {
                     // Storeys above (or a shaped roof): a slim fascia board under the eaves instead of a roof sign.
                     float y = H - 0.3f, len = Mathf.Min(boardLen * 0.7f, wallLen - 0.4f);
@@ -1567,7 +1864,7 @@ namespace OpwnWorld.Game
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
             float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : b.roofType == "vault" ? VaultRoof(top, b, look)
-                : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
+                : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : klass == "barn" ? GambrelRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
             if (upper > 0f && b.roofType == "flat" && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
             bv.topHeight = H + roofTop;
@@ -1766,7 +2063,8 @@ namespace OpwnWorld.Game
                 return;
             }
             Prims.RoundedCube(f, "Head", new Vector3(0f, cy + h * 0.5f + 0.115f, zf - 0.05f), new Vector3(w + 0.26f, 0.07f, 0.12f), 0.025f, trim);
-            if (look.facade != Facade.Home) return;
+            if (Snowy) Prims.RoundedCube(f, "SillSnow", new Vector3(0f, cy - h * 0.5f - 0.05f, zf - 0.08f), new Vector3(w + 0.24f, 0.07f, 0.14f), 0.03f, MaterialCache.Get(Snow));
+            if (look.facade != Facade.Home || look.klass == "barn") return;
             bool bare = look.klass == "rundown" || look.klass == "modern";
             if (look.hash > 0.25f && !bare && look.klass != "humble")
             {
@@ -1793,11 +2091,13 @@ namespace OpwnWorld.Game
                 float by = cy - h * 0.5f - 0.25f, bzc = zf - 0.15f;
                 Prims.RoundedCube(f, "FlowerBox", new Vector3(0f, by, bzc), new Vector3(w + 0.06f, 0.17f, 0.2f), 0.03f, MaterialCache.Get(WoodDark, SurfaceKind.Wood));
                 Color[] petals = { Accents[7], Accents[2], Accents[0], White, Accents[6] };
-                for (int k = 0; k < 4; k++)
+                if (Snowy) Prims.RoundedCube(f, "BoxSnow", new Vector3(0f, by + 0.12f, bzc), new Vector3(w + 0.02f, 0.1f, 0.19f), 0.04f, MaterialCache.Get(Snow));
+                for (int k = 0; k < 4 && !Snowy; k++)
                 {
                     float px = (k - 1.5f) * (w / 4f), hk = Prims.Hash(hash * 31f + k, k * 1.7f, 93);
-                    Prims.RoundedCube(f, "Leaves", new Vector3(px, by + 0.13f + hk * 0.03f, bzc), new Vector3(0.24f, 0.15f, 0.2f), 0.07f, MaterialCache.Shade(Greens[k % 4], 0.95f + hk * 0.1f));
-                    Prims.RoundedCube(f, "Bloom", new Vector3(px + (hk - 0.5f) * 0.1f, by + 0.22f + hk * 0.03f, bzc - 0.03f), new Vector3(0.09f, 0.08f, 0.09f), 0.035f, petals[(k + (int)(hash * 5f)) % 5]);
+                    // Bevelled mounds of leaves and plain little boxes for the blooms: at a few centimetres nothing rounder shows.
+                    Prims.RoundedCube(f, "Leaves", new Vector3(px, by + 0.13f + hk * 0.03f, bzc), new Vector3(0.24f, 0.15f, 0.2f), 0.06f, MaterialCache.Shade(Greens[k % 4], 0.95f + hk * 0.1f));
+                    Prims.Cube(f, "Bloom", new Vector3(px + (hk - 0.5f) * 0.1f, by + 0.22f + hk * 0.03f, bzc - 0.03f), new Vector3(0.09f, 0.08f, 0.09f), petals[(k + (int)(hash * 5f)) % 5]);
                 }
             }
         }
@@ -1825,7 +2125,7 @@ namespace OpwnWorld.Game
                     var panel = MaterialCache.Get(MaterialCache.Shade(look.door, 0.86f), SurfaceKind.Wood);
                     Prims.RoundedCube(hinge, "PanelTop", new Vector3(cx, cy + lh * 0.2f, 0f), new Vector3(lw - 0.24f, lh * 0.36f, 0.066f), 0.012f, panel);
                     Prims.RoundedCube(hinge, "PanelLow", new Vector3(cx, cy - lh * 0.24f, 0f), new Vector3(lw - 0.24f, lh * 0.32f, 0.066f), 0.012f, panel);
-                    Prims.Sphere(hinge, "Knob", new Vector3(dir * (lw - 0.09f), 1.0f, 0f), new Vector3(0.075f, 0.075f, 0.15f), Brass);
+                    Prims.Bead(hinge, "Knob", new Vector3(dir * (lw - 0.09f), 1.0f, 0f), new Vector3(0.075f, 0.075f, 0.15f), Brass);
                 }
                 else
                 {
@@ -1979,7 +2279,7 @@ namespace OpwnWorld.Game
                         {
                             Prims.Cube(west, "NetLine", new Vector3(wx0 - T * 0.5f - 0.03f, 1.7f, tz + 0.5f), new Vector3(0.03f, 0.03f, 1.3f), MaterialCache.Hex("#8A7A62"));
                             for (int k = 0; k < 3; k++)
-                                Prims.Sphere(west, "Float", new Vector3(wx0 - T * 0.5f - 0.1f, 1.52f - (k % 2) * 0.1f, tz + k * 0.5f), new Vector3(0.2f, 0.26f, 0.2f), floats[(k + (int)(h1 * 9f)) % 3]);
+                                Prims.Bead(west, "Float", new Vector3(wx0 - T * 0.5f - 0.1f, 1.52f - (k % 2) * 0.1f, tz + k * 0.5f), new Vector3(0.2f, 0.26f, 0.2f), floats[(k + (int)(h1 * 9f)) % 3]);
                         }
                     }
                     break;
@@ -2018,6 +2318,175 @@ namespace OpwnWorld.Game
                         for (float x = x0 + 0.06f; x < x0 + w; x += 0.2f) Prims.Cube(south, "Slat", new Vector3(x, H * 0.5f, wa - 0.035f), new Vector3(0.12f, H - 0.5f, 0.05f), timber);
                     break;
                 }
+                case "alpine":
+                {
+                    // A chalet: rough stone to the knee, white render, and dark boards from the window heads to the eaves.
+                    var rock = MaterialCache.Get(MaterialCache.Hex("#9C9A94"), SurfaceKind.Stone);
+                    var timber = MaterialCache.Get(look.trim, SurfaceKind.Planks);
+                    Band(south, "Base", true, wz0, sa, sb, ds, g0, g1, 0.32f, 0.64f, 0.06f, rock);
+                    Band(west, "Base", false, wx0, wa, wb, dw, g0, g1, 0.32f, 0.64f, 0.06f, rock);
+                    float lo = 2.34f, hi = H - 0.16f;
+                    if (hi - lo > 0.25f)
+                    {
+                        Band(south, "Boards", true, wz0, sa, sb, false, 0f, 0f, (lo + hi) * 0.5f, hi - lo, 0.05f, timber);
+                        Band(west, "Boards", false, wx0, wa, wb, false, 0f, 0f, (lo + hi) * 0.5f, hi - lo, 0.05f, timber);
+                        Band(south, "Rail", true, wz0, sa, sb, false, 0f, 0f, lo, 0.1f, 0.09f, MaterialCache.Get(MaterialCache.Shade(look.trim, 0.8f)));
+                        Band(west, "Rail", false, wx0, wa, wb, false, 0f, 0f, lo, 0.1f, 0.09f, MaterialCache.Get(MaterialCache.Shade(look.trim, 0.8f)));
+                    }
+                    // Half the chalets have a carved balcony across the front, under the boards.
+                    if (look.hash > 0.5f && sb - sa >= 7f && hi - lo > 0.25f)
+                    {
+                        float bl = sb - sa - 1.2f, mid = (sa + sb) * 0.5f, face = wa, deep = 0.75f;
+                        Prims.RoundedCube(south, "Balcony", new Vector3(mid, lo - 0.02f, face - deep * 0.5f), new Vector3(bl, 0.09f, deep), 0.02f, timber);
+                        Prims.RoundedCube(south, "BalconyRail", new Vector3(mid, lo + 0.78f, face - deep + 0.04f), new Vector3(bl, 0.08f, 0.09f), 0.02f, timber);
+                        for (float x = mid - bl * 0.5f + 0.2f; x < mid + bl * 0.5f - 0.1f; x += 0.4f)
+                            Prims.Cube(south, "Baluster", new Vector3(x, lo + 0.39f, face - deep + 0.04f), new Vector3(0.24f, 0.7f, 0.035f), timber);
+                        for (int k = -1; k <= 1; k += 2)
+                        {
+                            var bracket = Prims.Cube(south, "Bracket", new Vector3(mid + k * (bl * 0.5f - 0.3f), lo - 0.3f, face - deep * 0.42f), new Vector3(0.1f, 0.1f, deep * 1.1f), timber);
+                            bracket.transform.localRotation = Quaternion.Euler(-38f, 0f, 0f);
+                        }
+                        if (Snowy) Prims.RoundedCube(south, "RailSnow", new Vector3(mid, lo + 0.85f, face - deep + 0.04f), new Vector3(bl - 0.1f, 0.07f, 0.11f), 0.03f, MaterialCache.Get(Snow));
+                    }
+                    break;
+                }
+                case "cabin":
+                {
+                    // Round logs: a dark joint between each course, the log ends crossing at the corners, and a
+                    // fieldstone chimney up the side wall.
+                    var joint = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.62f));
+                    var log = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.94f), SurfaceKind.Wood);
+                    var cut = MaterialCache.Get(MaterialCache.Hex("#D9B98C"), SurfaceKind.Wood);
+                    const float course = 0.34f;
+                    int courses = Mathf.FloorToInt((H - 0.2f) / course);
+                    for (int k = 1; k <= courses; k++)
+                    {
+                        Band(south, "Joint", true, wz0, sa, sb, ds && k * course < DoorHeight + 0.1f, g0, g1, k * course, 0.035f, 0.012f, joint);
+                        Band(west, "Joint", false, wx0, wa, wb, dw && k * course < DoorHeight + 0.1f, g0, g1, k * course, 0.035f, 0.012f, joint);
+                    }
+                    if (GraphicsQuality.RoofRelief)
+                        for (int k = 0; k < courses; k++)
+                        {
+                            float y = (k + 0.5f) * course, d = course * 0.92f;
+                            bool alongX = k % 2 == 0;
+                            // South-west, south-east and north-west corners: the ends of the logs of the wall that runs through.
+                            if (alongX)
+                            {
+                                Prims.MeshObject(south, "LogEnd", Prims.CylinderMesh(8), log, new Vector3(sa - 0.16f, y, wa + 0.12f), Quaternion.Euler(0f, 0f, 90f), new Vector3(d, 0.36f, d));
+                                Prims.MeshObject(south, "LogEnd", Prims.CylinderMesh(8), log, new Vector3(sb + 0.16f, y, wa + 0.12f), Quaternion.Euler(0f, 0f, 90f), new Vector3(d, 0.36f, d));
+                                Prims.MeshObject(south, "LogCut", Prims.CylinderMesh(8), cut, new Vector3(sa - 0.345f, y, wa + 0.12f), Quaternion.Euler(0f, 0f, 90f), new Vector3(d * 0.8f, 0.01f, d * 0.8f));
+                            }
+                            else
+                            {
+                                Prims.MeshObject(west, "LogEnd", Prims.CylinderMesh(8), log, new Vector3(sa + 0.12f, y, wa - 0.16f), Quaternion.Euler(90f, 0f, 0f), new Vector3(d, 0.36f, d));
+                                Prims.MeshObject(west, "LogEnd", Prims.CylinderMesh(8), log, new Vector3(sa + 0.12f, y, wb + 0.16f), Quaternion.Euler(90f, 0f, 0f), new Vector3(d, 0.36f, d));
+                                Prims.MeshObject(west, "LogCut", Prims.CylinderMesh(8), cut, new Vector3(sa + 0.12f, y, wa - 0.345f), Quaternion.Euler(90f, 0f, 0f), new Vector3(d * 0.8f, 0.01f, d * 0.8f));
+                            }
+                        }
+                    // Firewood stacked against the west wall, below the window sills, under a board (and the snow that fell on it).
+                    float cz = wa + (wb - wa) * (h1 < 0.5f ? 0.3f : 0.68f);
+                    if (!(dw && cz + 1.1f > g0 - 0.3f && cz - 1.1f < g1 + 0.3f))
+                    {
+                        var wood = MaterialCache.Get(MaterialCache.Hex("#9A6B42"), SurfaceKind.Wood);
+                        Prims.Cube(west, "Firewood", new Vector3(sa - 0.24f, 0.4f, cz), new Vector3(0.44f, 0.8f, 2f), wood);
+                        Prims.Cube(west, "FirewoodPost", new Vector3(sa - 0.24f, 0.45f, cz - 1.04f), new Vector3(0.5f, 0.9f, 0.08f), log);
+                        Prims.Cube(west, "FirewoodPost", new Vector3(sa - 0.24f, 0.45f, cz + 1.04f), new Vector3(0.5f, 0.9f, 0.08f), log);
+                        Prims.Cube(west, "FirewoodLid", new Vector3(sa - 0.27f, 0.84f, cz), new Vector3(0.56f, 0.05f, 2.2f), Snowy ? MaterialCache.Get(Snow, SurfaceKind.Plaster) : log);
+                    }
+                    break;
+                }
+                case "farmhouse":
+                {
+                    var rock = MaterialCache.Get(MaterialCache.Hex("#B4AEA2"), SurfaceKind.Stone);
+                    Band(south, "Base", true, wz0, sa, sb, ds, g0, g1, 0.2f, 0.4f, 0.05f, rock);
+                    Band(west, "Base", false, wx0, wa, wb, dw, g0, g1, 0.2f, 0.4f, 0.05f, rock);
+                    // The porch runs the whole front of the house: boards, turned posts, a rail and its own low roof.
+                    var deck = MaterialCache.Get(MaterialCache.Hex("#B9A27E"), SurfaceKind.Planks);
+                    var roofing = MaterialCache.Get(MaterialCache.Shade(look.roof, 0.92f), SurfaceKind.MetalPanel);
+                    if (dw) Porch(west, false, wx0, wa, wb, true, g0, g1, 1.5f, 2.45f, deck, look.trimMat, roofing, true);
+                    else Porch(south, true, wz0, sa, sb, ds, g0, g1, 1.5f, 2.45f, deck, look.trimMat, roofing, true);
+                    break;
+                }
+                case "frontier":
+                {
+                    // Main Street: a boardwalk under a porch roof along the shop front, and a tall false front with a
+                    // cornice hiding the gable behind it.
+                    bool onWest = dw;
+                    var deck = MaterialCache.Get(MaterialCache.Hex("#A98B66"), SurfaceKind.Planks);
+                    var post = MaterialCache.Get(MaterialCache.Shade(look.trim, 0.92f), SurfaceKind.Wood);
+                    var roofing = MaterialCache.Get(MaterialCache.Shade(look.roof, 0.95f), SurfaceKind.MetalPanel);
+                    if (onWest) Porch(west, false, wx0, wa, wb, true, g0, g1, 1.6f, 2.6f, deck, post, roofing, false);
+                    else Porch(south, true, wz0, sa, sb, ds, g0, g1, 1.6f, 2.6f, deck, post, roofing, false);
+                    float a = onWest ? wa : sa, e = onWest ? wb : sb, mid = (a + e) * 0.5f, len = e - a, face = (onWest ? sa : wa) + 0.06f, up = 1.5f;
+                    var root = onWest ? west : south;
+                    var front = MaterialCache.Get(look.wall, SurfaceKind.Siding);
+                    Vector3 P(float along, float y, float off) => onWest ? new Vector3(face + off, y, along) : new Vector3(along, y, face + off);
+                    Vector3 S(float along, float y, float thick) => onWest ? new Vector3(thick, y, along) : new Vector3(along, y, thick);
+                    Prims.Cube(root, "FalseFront", P(mid, H + up * 0.5f - 0.04f, 0f), S(len, up, 0.14f), front);
+                    Prims.Cube(root, "FrontStep", P(mid, H + up + 0.22f, 0f), S(len * 0.46f, 0.52f, 0.14f), front);
+                    Prims.RoundedCube(root, "Cornice", P(mid, H + up + 0.02f, -0.05f), S(len + 0.3f, 0.14f, 0.3f), 0.03f, look.trimMat);
+                    Prims.RoundedCube(root, "CorniceTop", P(mid, H + up + 0.5f, -0.05f), S(len * 0.46f + 0.26f, 0.12f, 0.28f), 0.03f, look.trimMat);
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        Prims.Cube(root, "FrontPost", P(mid + k * (len * 0.5f - 0.08f), H + up * 0.5f - 0.04f, -0.03f), S(0.16f, up, 0.16f), look.trimMat);
+                        Prims.RoundedCube(root, "Corbel", P(mid + k * (len * 0.5f - 0.3f), H + up - 0.16f, -0.12f), S(0.14f, 0.24f, 0.2f), 0.03f, look.trimMat);
+                    }
+                    break;
+                }
+                case "barn":
+                {
+                    var rock = MaterialCache.Get(MaterialCache.Hex("#A9A398"), SurfaceKind.Stone);
+                    Band(south, "Base", true, wz0, sa, sb, ds, g0, g1, 0.18f, 0.36f, 0.05f, rock);
+                    Band(west, "Base", false, wx0, wa, wb, dw, g0, g1, 0.18f, 0.36f, 0.05f, rock);
+                    Band(south, "Belt", true, wz0, sa, sb, false, 0f, 0f, H - 0.3f, 0.16f, 0.04f, look.trimMat);
+                    Band(west, "Belt", false, wx0, wa, wb, false, 0f, 0f, H - 0.3f, 0.16f, 0.04f, look.trimMat);
+                    // Battens over the joints of the boards.
+                    var batten = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.84f));
+                    for (float x = sa + 0.6f; x < sb - 0.3f; x += 0.6f)
+                        if (!(ds && x > g0 - 0.2f && x < g1 + 0.2f)) Prims.Cube(south, "Batten", new Vector3(x, H * 0.5f + 0.1f, wa - 0.012f), new Vector3(0.05f, H - 0.75f, 0.024f), batten);
+                    for (float z = wa + 0.6f; z < wb - 0.3f; z += 0.6f)
+                        if (!(dw && z > g0 - 0.2f && z < g1 + 0.2f)) Prims.Cube(west, "Batten", new Vector3(sa - 0.012f, H * 0.5f + 0.1f, z), new Vector3(0.024f, H - 0.75f, 0.05f), batten);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A porch along one of the two visible walls (south: outwards is -Z; west: outwards is -X): a plank deck, posts,
+        /// a low roof leaning on the wall and, for a house, a rail between the posts except in front of the door.
+        /// </summary>
+        static void Porch(Transform root, bool south, float line, float a, float b, bool hasDoor, float g0, float g1, float depth, float height, Material deck, Material post, Material roofing, bool rail)
+        {
+            float face = line - WallThickness * 0.5f, mid = (a + b) * 0.5f, len = b - a, outer = face - depth;
+            Vector3 P(float along, float y, float across) => south ? new Vector3(along, y, across) : new Vector3(across, y, along);
+            Vector3 S(float along, float y, float across) => south ? new Vector3(along, y, across) : new Vector3(across, y, along);
+            Prims.RoundedCube(root, "PorchDeck", P(mid, 0.09f, face - depth * 0.5f), S(len, 0.18f, depth), 0.02f, deck);
+            float drop = 0.32f, tilt = Mathf.Atan2(drop, depth) * Mathf.Rad2Deg, run = Mathf.Sqrt(depth * depth + drop * drop) + 0.3f;
+            var slab = Prims.RoundedCube(root, "PorchRoof", P(mid, height + drop * 0.5f + 0.05f, face - depth * 0.5f - 0.1f), S(len + 0.3f, 0.08f, run), 0.02f, roofing);
+            slab.transform.localRotation = south ? Quaternion.Euler(-tilt, 0f, 0f) : Quaternion.Euler(0f, 0f, tilt);
+            if (Snowy)
+            {
+                var snow = Prims.RoundedCube(root, "PorchSnow", P(mid, height + drop * 0.5f + 0.15f, face - depth * 0.5f - 0.06f), S(len + 0.16f, 0.13f, run - 0.2f), 0.05f, MaterialCache.Get(Snow, SurfaceKind.Plaster), 2);
+                snow.transform.localRotation = slab.transform.localRotation;
+            }
+            Prims.Cube(root, "PorchBeam", P(mid, height - 0.06f, outer + 0.08f), S(len + 0.1f, 0.14f, 0.12f), post);
+            int n = Mathf.Max(2, Mathf.RoundToInt(len / 3f) + 1);
+            float prev = float.NaN;
+            for (int k = 0; k < n; k++)
+            {
+                float t = a + 0.12f + (len - 0.24f) * k / (n - 1);
+                // No post in front of the doorway: it moves to the nearer jamb.
+                if (hasDoor && t > g0 - 0.25f && t < g1 + 0.25f) t = t - g0 < g1 - t ? g0 - 0.3f : g1 + 0.3f;
+                Prims.RoundedCube(root, "PorchPost", P(t, height * 0.5f + 0.06f, outer + 0.08f), S(0.13f, height - 0.12f, 0.13f), 0.02f, post);
+                Prims.RoundedCube(root, "PostCap", P(t, height - 0.2f, outer + 0.08f), S(0.2f, 0.08f, 0.2f), 0.02f, post);
+                if (rail && !float.IsNaN(prev) && !(hasDoor && prev < g1 && t > g0))
+                {
+                    float rm = (prev + t) * 0.5f, rl = t - prev - 0.13f;
+                    Prims.Cube(root, "PorchRail", P(rm, 0.98f, outer + 0.08f), S(rl, 0.07f, 0.07f), post);
+                    Prims.Cube(root, "PorchRailLow", P(rm, 0.34f, outer + 0.08f), S(rl, 0.05f, 0.05f), post);
+                    for (float x = prev + 0.3f; x < t - 0.15f; x += 0.3f) Prims.Cube(root, "Spindle", P(x, 0.66f, outer + 0.08f), S(0.04f, 0.6f, 0.04f), post);
+                }
+                prev = t;
             }
         }
 
@@ -2041,7 +2510,7 @@ namespace OpwnWorld.Game
                 case "rundown":
                     // A bare bulb over a door that has seen better days.
                     Prims.Cube(f, "BulbArm", new Vector3(half + 0.25f, 2.15f, zf - 0.1f), new Vector3(0.04f, 0.04f, 0.2f), MetalDark);
-                    Prims.Sphere(f, "Bulb", new Vector3(half + 0.25f, 2.06f, zf - 0.2f), new Vector3(0.14f, 0.16f, 0.14f), LampGlow);
+                    Prims.Bead(f, "Bulb", new Vector3(half + 0.25f, 2.06f, zf - 0.2f), new Vector3(0.14f, 0.16f, 0.14f), LampGlow);
                     Glow(look, f, new Vector3(half + 0.25f, 2.06f, zf - 0.2f), new Vector3(0.16f, 0.16f, 0.16f));
                     return;
                 case "townhouse":
@@ -2072,7 +2541,7 @@ namespace OpwnWorld.Game
                     Prims.RoundedCube(f, "Pediment2", new Vector3(0f, top + 0.53f, zf - depth * 0.5f), new Vector3(L * 0.36f, 0.14f, depth * 0.9f), 0.03f, pale);
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        Prims.Sphere(f, "Lantern", new Vector3(s * (half + 0.35f), 2.0f, zf - 0.14f), new Vector3(0.18f, 0.26f, 0.18f), LampGlow);
+                        Prims.Bead(f, "Lantern", new Vector3(s * (half + 0.35f), 2.0f, zf - 0.14f), new Vector3(0.18f, 0.26f, 0.18f), LampGlow);
                         Glow(look, f, new Vector3(s * (half + 0.35f), 2.0f, zf - 0.14f), new Vector3(0.2f, 0.26f, 0.2f));
                     }
                     return;
@@ -2089,7 +2558,7 @@ namespace OpwnWorld.Game
                     Prims.Cube(tilt, "Tiles", new Vector3(0f, 0f, -depth * 0.5f), new Vector3(L, 0.09f, depth), tiles);
                     Prims.Cube(tilt, "Rafter", new Vector3(0f, -0.08f, -depth * 0.5f), new Vector3(L - 0.2f, 0.07f, depth - 0.1f), timber);
                     for (int s = -1; s <= 1; s += 2) Prims.Cube(f, "Post", new Vector3(s * (L * 0.5f - 0.1f), 1.02f, zf - depth + 0.14f), new Vector3(0.1f, 2.04f, 0.1f), timber);
-                    Prims.Sphere(f, "Lantern", new Vector3(half + 0.3f, 1.95f, zf - 0.12f), new Vector3(0.16f, 0.22f, 0.16f), LampGlow);
+                    Prims.Bead(f, "Lantern", new Vector3(half + 0.3f, 1.95f, zf - 0.12f), new Vector3(0.16f, 0.22f, 0.16f), LampGlow);
                     Glow(look, f, new Vector3(half + 0.3f, 1.95f, zf - 0.12f), new Vector3(0.18f, 0.22f, 0.18f));
                     return;
                 }
@@ -2116,6 +2585,83 @@ namespace OpwnWorld.Game
                             frond.transform.localRotation = Quaternion.Euler(0f, -k * 72f, -18f);
                         }
                     }
+                    return;
+                }
+                case "alpine":
+                {
+                    // A little pitched hood on two timber struts (the houses with a balcony have that over the door instead).
+                    if (look.hash > 0.5f || H < 2.6f) return;
+                    var timber = MaterialCache.Get(look.trim, SurfaceKind.Planks);
+                    float L = width + 1.1f, depth = 0.95f;
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        var leaf = Prims.Cube(f, "HoodLeaf", new Vector3(s * L * 0.24f, 2.56f, zf - depth * 0.5f), new Vector3(L * 0.56f, 0.07f, depth), timber);
+                        leaf.transform.localRotation = Quaternion.Euler(0f, 0f, -s * 24f);
+                        if (Snowy)
+                        {
+                            var snow = Prims.RoundedCube(f, "HoodSnow", new Vector3(s * L * 0.24f, 2.66f, zf - depth * 0.5f), new Vector3(L * 0.54f, 0.12f, depth - 0.06f), 0.05f, MaterialCache.Get(Snow, SurfaceKind.Plaster), 2);
+                            snow.transform.localRotation = Quaternion.Euler(0f, 0f, -s * 24f);
+                        }
+                        var strut = Prims.Cube(f, "HoodStrut", new Vector3(s * (half + 0.3f), 2.1f, zf - depth * 0.45f), new Vector3(0.09f, 0.09f, depth * 1.15f), timber);
+                        strut.transform.localRotation = Quaternion.Euler(-40f, 0f, 0f);
+                    }
+                    Prims.Cube(f, "Lantern", new Vector3(half + 0.42f, 1.85f, zf - 0.09f), new Vector3(0.14f, 0.22f, 0.14f), LampGlow);
+                    Glow(look, f, new Vector3(half + 0.42f, 1.85f, zf - 0.1f), new Vector3(0.16f, 0.24f, 0.16f));
+                    return;
+                }
+                case "cabin":
+                {
+                    // A plank stoop under a shed roof on two log posts, and a lantern by the door.
+                    var log = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.9f), SurfaceKind.Wood);
+                    float L = width + 1.6f, depth = 1.3f;
+                    Prims.RoundedCube(f, "Stoop", new Vector3(0f, 0.1f, zf - depth * 0.5f), new Vector3(L, 0.2f, depth), 0.02f, MaterialCache.Get(MaterialCache.Hex("#A98B66"), SurfaceKind.Planks));
+                    for (int s = -1; s <= 1; s += 2) Prims.Cylinder(f, "StoopPost", new Vector3(s * (L * 0.5f - 0.12f), 1.25f, zf - depth + 0.12f), 0.16f, 2.3f, log, 8);
+                    var shed = Prims.RoundedCube(f, "StoopRoof", new Vector3(0f, 2.5f, zf - depth * 0.5f), new Vector3(L + 0.3f, 0.08f, depth + 0.35f), 0.02f, MaterialCache.Get(MaterialCache.Shade(look.wall, 0.7f), SurfaceKind.Planks));
+                    shed.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+                    if (Snowy)
+                    {
+                        var snow = Prims.RoundedCube(f, "StoopSnow", new Vector3(0f, 2.61f, zf - depth * 0.5f + 0.02f), new Vector3(L + 0.2f, 0.14f, depth + 0.2f), 0.06f, MaterialCache.Get(Snow, SurfaceKind.Plaster), 2);
+                        snow.transform.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+                    }
+                    Prims.Cube(f, "Lantern", new Vector3(half + 0.35f, 1.8f, zf - 0.09f), new Vector3(0.14f, 0.22f, 0.14f), LampGlow);
+                    Glow(look, f, new Vector3(half + 0.35f, 1.8f, zf - 0.1f), new Vector3(0.16f, 0.24f, 0.16f));
+                    return;
+                }
+                case "farmhouse":
+                    // The porch is built with the walls; here only the lamp over the door.
+                    Prims.Cube(f, "Lantern", new Vector3(0f, 2.24f, zf - 0.1f), new Vector3(0.2f, 0.16f, 0.16f), LampGlow);
+                    Glow(look, f, new Vector3(0f, 2.24f, zf - 0.11f), new Vector3(0.22f, 0.18f, 0.18f));
+                    return;
+                case "frontier":
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Prims.Cube(f, "Lantern", new Vector3(s * (half + 0.4f), 2.0f, zf - 0.1f), new Vector3(0.14f, 0.24f, 0.14f), LampGlow);
+                        Glow(look, f, new Vector3(s * (half + 0.4f), 2.0f, zf - 0.11f), new Vector3(0.16f, 0.26f, 0.16f));
+                    }
+                    return;
+                case "barn":
+                {
+                    // Sliding doors on a rail, drawn back to each side of the opening, each with its white cross brace.
+                    var board = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.9f), SurfaceKind.Planks);
+                    float lw = Mathf.Max(0.9f, half + 0.1f), lh = DoorHeight + 0.25f;
+                    Prims.Cube(f, "DoorRail", new Vector3(0f, lh + 0.12f, zf - 0.08f), new Vector3(width + lw * 2f + 0.5f, 0.08f, 0.08f), MetalDark);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float cx = s * (half + lw * 0.5f + 0.06f);
+                        Prims.Cube(f, "BarnDoor", new Vector3(cx, lh * 0.5f + 0.04f, zf - 0.05f), new Vector3(lw, lh, 0.06f), board);
+                        Prims.Cube(f, "DoorTop", new Vector3(cx, lh - 0.02f, zf - 0.09f), new Vector3(lw, 0.12f, 0.03f), look.trimMat);
+                        Prims.Cube(f, "DoorLow", new Vector3(cx, 0.1f, zf - 0.09f), new Vector3(lw, 0.12f, 0.03f), look.trimMat);
+                        Prims.Cube(f, "DoorL", new Vector3(cx - lw * 0.5f + 0.06f, lh * 0.5f + 0.04f, zf - 0.09f), new Vector3(0.12f, lh, 0.03f), look.trimMat);
+                        Prims.Cube(f, "DoorR", new Vector3(cx + lw * 0.5f - 0.06f, lh * 0.5f + 0.04f, zf - 0.09f), new Vector3(0.12f, lh, 0.03f), look.trimMat);
+                        float diag = Mathf.Sqrt(lw * lw + lh * lh) - 0.2f, ang = Mathf.Atan2(lh, lw) * Mathf.Rad2Deg;
+                        for (int x = -1; x <= 1; x += 2)
+                        {
+                            var brace = Prims.Cube(f, "Brace", new Vector3(cx, lh * 0.5f + 0.04f, zf - 0.088f), new Vector3(diag, 0.1f, 0.028f), look.trimMat);
+                            brace.transform.localRotation = Quaternion.Euler(0f, 0f, x * ang);
+                        }
+                    }
+                    Prims.Cube(f, "Lantern", new Vector3(0f, lh + 0.42f, zf - 0.1f), new Vector3(0.22f, 0.2f, 0.16f), LampGlow);
+                    Glow(look, f, new Vector3(0f, lh + 0.42f, zf - 0.11f), new Vector3(0.24f, 0.22f, 0.18f));
                     return;
                 }
                 case "modern":
@@ -2175,6 +2721,7 @@ namespace OpwnWorld.Game
         static void DoorDressing(Transform f, float width, Look look, bool commercial, BuildingDef b)
         {
             float T = WallThickness, zf = -T * 0.5f, H = look.height;
+            if (look.klass == "frontier" || look.klass == "barn") { ClassEntrance(f, width, look); return; }   // the porch (or the barn doors) is the whole dressing
             if (look.klass != "" && look.klass != "cottage" && !commercial) { ClassEntrance(f, width, look); return; }
             if (look.style != "" && H >= 2.6f) EntranceCanopy(f, width, look);
             else if (commercial && H >= 2.5f)
@@ -2425,7 +2972,7 @@ namespace OpwnWorld.Game
             {
                 var mast = room + new Vector3(0.6f, 2.3f, 0.3f);
                 Prims.Cylinder(top, "Mast", mast + Vector3.up * 1.6f, 0.1f, 3.2f, Steel, false, 8);
-                Prims.Sphere(top, "Beacon", mast + Vector3.up * 3.25f, new Vector3(0.18f, 0.18f, 0.18f), Accents[0]);
+                Prims.Bead(top, "Beacon", mast + Vector3.up * 3.25f, new Vector3(0.18f, 0.18f, 0.18f), Accents[0]);
             }
         }
 
@@ -2861,19 +3408,27 @@ namespace OpwnWorld.Game
         static float GableRoofParts(Transform roof, BuildingDef b, Look look, float worldCx, float worldCz)
         {
             bool ridgeX = b.w >= b.d;
+            // Steep, deep-eaved roofs in the mountains; seamed metal in the country; snow lying on all of them in the snow.
+            bool steep = look.klass == "alpine" || look.klass == "cabin", metal = look.klass == "farmhouse" || look.klass == "frontier", snowy = Snowy;
+            bool regional = steep || metal;
             // Authored with the ridge along local X; turned a quarter when the ridge runs along Z.
             var g = Prims.Empty(roof, "Gable", Vector3.zero).transform;
             if (!ridgeX) g.localRotation = Quaternion.Euler(0f, 90f, 0f);
             float atticLen = (ridgeX ? b.w : b.d) - 0.75f, span = (ridgeX ? b.d : b.w) - 0.75f;
-            float A = span * 0.5f, ha = Mathf.Clamp(Mathf.Min(b.w, b.d) * 0.3f, 0.8f, 1.9f);
+            float A = span * 0.5f, ha = steep ? Mathf.Clamp(Mathf.Min(b.w, b.d) * 0.44f, 1.4f, 3.3f) : Mathf.Clamp(Mathf.Min(b.w, b.d) * 0.3f, 0.8f, 1.9f);
             float alpha = Mathf.Atan2(ha, A), deg = alpha * Mathf.Rad2Deg, cos = Mathf.Cos(alpha), sin = Mathf.Sin(alpha);
-            const float t = 0.09f, eave = 0.38f;
-            float slope = A / cos + eave, RX = atticLen + 0.6f;
-            var tiles = MaterialCache.Get(look.roof, SurfaceKind.RoofTile);
+            const float t = 0.09f;
+            float eave = steep ? 0.62f : 0.38f;
+            float slope = A / cos + eave, RX = atticLen + (steep ? 1.1f : 0.6f);
+            var tiles = MaterialCache.Get(look.roof, metal ? SurfaceKind.MetalPanel : SurfaceKind.RoofTile);
             var gutter = MaterialCache.Shade(look.trim, 0.8f);
+            var white = MaterialCache.Get(Snow, SurfaceKind.Plaster);
+            var timber = MaterialCache.Get(look.trim, SurfaceKind.Planks);
 
-            Prims.GableRoof(g, "Attic", Vector3.zero, atticLen, span, ha, true, look.wallMat);
+            // A chalet's gable is boarded in the same dark timber as the top of its walls.
+            Prims.GableRoof(g, "Attic", Vector3.zero, atticLen, span, ha, true, look.klass == "alpine" ? timber : look.wallMat);
             var slab = Prims.RoundedBoxMesh(new Vector3(RX, t, slope + 0.04f), 0.03f);
+            var cover = snowy ? Prims.RoundedBoxMesh(new Vector3(RX - 0.16f, 0.2f, slope - 0.1f), 0.08f, 2) : null;
             var barrel = Prims.CylinderMesh(8);
             var ridge = new Vector3(0f, ha, 0f);
             float worldAlong = ridgeX ? worldCx : worldCz, dirSign = ridgeX ? 1f : -1f;
@@ -2884,35 +3439,144 @@ namespace OpwnWorld.Game
                 var normal = new Vector3(0f, cos, s * sin);
                 var rot = Quaternion.Euler(s * deg, 0f, 0f);
                 Prims.MeshObject(g, "Slope", slab, tiles, ridge + down * (slope * 0.5f - 0.02f) + normal * (t * 0.5f), rot, Vector3.one);
-                // Barrel tiles, lined up with the columns of the tile texture (which repeats every 0.25 m of world space).
-                int k0 = Mathf.CeilToInt((worldAlong - RX * 0.5f + 0.12f) / 0.25f - 0.5f), k1 = Mathf.FloorToInt((worldAlong + RX * 0.5f - 0.12f) / 0.25f - 0.5f);
-                for (int k = k0; k <= k1; k++)
+                if (snowy)
+                    // The snow stops short of the eave and the verges, so the roof's own colour edges it.
+                    Prims.MeshObject(g, "SnowCover", cover, white, ridge + down * (slope * 0.5f - 0.1f) + normal * (t + 0.08f), rot, Vector3.one);
+                else if (metal)
                 {
-                    float lx = dirSign * ((k + 0.5f) * 0.25f - worldAlong);
-                    Prims.MeshObject(g, "Tile", barrel, tiles, new Vector3(lx, 0f, 0f) + ridge + down * (slope * 0.5f) + normal * t,
-                        rot * Quaternion.Euler(90f, 0f, 0f), new Vector3(0.19f, slope - 0.04f, 0.11f));
+                    // Standing seams.
+                    if (GraphicsQuality.RoofRelief)
+                        for (float lx = -RX * 0.5f + 0.3f; lx < RX * 0.5f - 0.1f; lx += 0.6f)
+                            Prims.MeshObject(g, "Seam", Prims.CubeMesh, tiles, new Vector3(lx, 0f, 0f) + ridge + down * (slope * 0.5f) + normal * (t + 0.02f), rot, new Vector3(0.04f, 0.05f, slope - 0.04f));
+                }
+                else if (GraphicsQuality.RoofRelief)
+                {
+                    // Barrel tiles, lined up with the columns of the tile texture (which repeats every 0.25 m of world space).
+                    int k0 = Mathf.CeilToInt((worldAlong - RX * 0.5f + 0.12f) / 0.25f - 0.5f), k1 = Mathf.FloorToInt((worldAlong + RX * 0.5f - 0.12f) / 0.25f - 0.5f);
+                    for (int k = k0; k <= k1; k++)
+                    {
+                        float lx = dirSign * ((k + 0.5f) * 0.25f - worldAlong);
+                        Prims.MeshObject(g, "Tile", barrel, tiles, new Vector3(lx, 0f, 0f) + ridge + down * (slope * 0.5f) + normal * t,
+                            rot * Quaternion.Euler(90f, 0f, 0f), new Vector3(0.19f, slope - 0.04f, 0.11f));
+                    }
                 }
                 // Gutter under the eave.
                 var edge = ridge + down * slope;
                 Prims.MeshObject(g, "Gutter", Prims.CylinderMesh(8), MaterialCache.Get(gutter), edge + new Vector3(0f, -0.02f, s * 0.04f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.12f, RX, 0.13f));
-                // Attic vent on each gable end.
-                if (ha >= 1f)
+                if (steep)
                 {
+                    // Bargeboards along the verges of both gables.
+                    for (int end = -1; end <= 1; end += 2)
+                        Prims.MeshObject(g, "Bargeboard", Prims.CubeMesh, timber, new Vector3(end * (RX * 0.5f - 0.05f), 0f, 0f) + ridge + down * (slope * 0.5f) - normal * 0.07f, rot, new Vector3(0.1f, 0.22f, slope));
+                }
+                else if (ha >= 1f)
+                {
+                    // Attic vent on each gable end.
                     float vx = s * (atticLen * 0.5f + 0.012f);
                     Prims.MeshObject(g, "VentRing", Prims.CylinderMesh(14), look.trimMat, new Vector3(vx, ha * 0.4f, 0f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.46f, 0.05f, 0.46f));
                     Prims.MeshObject(g, "VentGrille", Prims.CylinderMesh(14), MaterialCache.Get(MetalDark), new Vector3(vx + s * 0.008f, ha * 0.4f, 0f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.32f, 0.05f, 0.32f));
                 }
+                if (steep)
+                {
+                    // A small window under each gable peak, with its shutters.
+                    float vx = s * (atticLen * 0.5f + 0.012f);
+                    Prims.Cube(g, "GableWindow", new Vector3(vx, ha * 0.36f, 0f), new Vector3(0.05f, 0.62f, 0.56f), look.glassMat);
+                    Prims.Cube(g, "GableFrame", new Vector3(vx - s * 0.006f, ha * 0.36f, 0f), new Vector3(0.05f, 0.74f, 0.68f), look.trimMat);
+                    for (int k = -1; k <= 1; k += 2)
+                        Prims.Cube(g, "GableShutter", new Vector3(vx + s * 0.01f, ha * 0.36f, k * 0.5f), new Vector3(0.04f, 0.66f, 0.26f), MaterialCache.Get(look.shutter, SurfaceKind.Siding));
+                }
             }
-            Prims.MeshObject(g, "RidgeCap", Prims.CylinderMesh(10), tiles, ridge + Vector3.up * (t + 0.01f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.2f, RX + 0.04f, 0.28f));
+            if (snowy) Prims.MeshObject(g, "RidgeSnow", Prims.CylinderMesh(10), white, ridge + Vector3.up * (t + 0.1f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.36f, RX - 0.2f, 0.52f));
+            else Prims.MeshObject(g, "RidgeCap", Prims.CylinderMesh(10), tiles, ridge + Vector3.up * (t + 0.01f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.2f, RX + 0.04f, 0.28f));
 
-            // Chimney on the far slope.
+            // Chimney on the far slope: brick, or fieldstone in the mountains.
             float chimneyTop = ha + 0.55f, chimneyBase = 0.25f;
             var cpos = new Vector3(atticLen * 0.24f, 0f, A * 0.45f);
-            Prims.Cube(g, "Chimney", cpos + Vector3.up * (chimneyBase + chimneyTop) * 0.5f, new Vector3(0.5f, chimneyTop - chimneyBase, 0.5f), MaterialCache.Get(Terracotta, SurfaceKind.Brick));
+            var stack = steep ? MaterialCache.Get(MaterialCache.Hex("#8F8D88"), SurfaceKind.Stone) : MaterialCache.Get(Terracotta, SurfaceKind.Brick);
+            Prims.Cube(g, "Chimney", cpos + Vector3.up * (chimneyBase + chimneyTop) * 0.5f, new Vector3(0.5f, chimneyTop - chimneyBase, 0.5f), stack);
             Prims.RoundedCube(g, "ChimneyCap", cpos + Vector3.up * (chimneyTop + 0.045f), new Vector3(0.64f, 0.09f, 0.64f), 0.025f, MaterialCache.Get(Curb, SurfaceKind.Concrete));
-            Prims.Cylinder(g, "ChimneyPot", cpos + Vector3.up * (chimneyTop + 0.2f), 0.22f, 0.22f, MaterialCache.Shade(Terracotta, 0.9f), false, 10);
-            if (look.hash > 0.4f) Antenna(g, new Vector3(-atticLen * 0.3f, ha - 0.1f, 0f));
-            return ha + 0.15f;
+            if (snowy) Prims.RoundedCube(g, "ChimneySnow", cpos + Vector3.up * (chimneyTop + 0.14f), new Vector3(0.6f, 0.12f, 0.6f), 0.05f, white, 2);
+            else Prims.Cylinder(g, "ChimneyPot", cpos + Vector3.up * (chimneyTop + 0.2f), 0.22f, 0.22f, MaterialCache.Shade(Terracotta, 0.9f), false, 10);
+            if (look.hash > 0.4f && !regional && !snowy) Antenna(g, new Vector3(-atticLen * 0.3f, ha - 0.1f, 0f));
+            return ha + (snowy ? 0.35f : 0.15f);
+        }
+
+        /// <summary>
+        /// The roof of a barn: two steep lower slopes and two shallow upper ones (a gambrel), in seamed metal, with the
+        /// hay door and its hoist beam in each gable, white boards along the verges and a louvred cupola on the ridge.
+        /// </summary>
+        static float GambrelRoof(Transform roof, BuildingDef b, Look look)
+        {
+            bool ridgeX = b.w >= b.d;
+            var g = Prims.Empty(roof, "Gambrel", Vector3.zero).transform;
+            if (!ridgeX) g.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            float len = (ridgeX ? b.w : b.d) - 0.75f, span = (ridgeX ? b.d : b.w) - 0.75f, A = span * 0.5f;
+            float knee = A * 0.6f, h1 = Mathf.Min(A * 0.62f, 3.2f), h2 = knee * 0.42f, top = h1 + h2;
+            const float t = 0.1f;
+            float RX = len + 0.7f, eave = 0.3f;
+            var metal = MaterialCache.Get(look.roof, SurfaceKind.MetalPanel);
+            var wall = look.wallMat;
+            // The body of the loft: a block between the knees, a prism over it, and a wedge under each lower slope.
+            Prims.Cube(g, "Loft", new Vector3(0f, h1 * 0.5f, 0f), new Vector3(len, h1, knee * 2f), wall);
+            Prims.GableRoof(g, "LoftTop", new Vector3(0f, h1, 0f), len, knee * 2f, h2, true, wall);
+            float l1 = Mathf.Sqrt((A - knee) * (A - knee) + h1 * h1), a1 = Mathf.Atan2(h1, A - knee), l2 = Mathf.Sqrt(knee * knee + h2 * h2), a2 = Mathf.Atan2(h2, knee);
+            float wedge = (A - knee) * h1 / l1;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // Lower slope: from the knee down to the eave.
+                var down1 = new Vector3(0f, -Mathf.Sin(a1), s * Mathf.Cos(a1));
+                var n1 = new Vector3(0f, Mathf.Cos(a1), s * Mathf.Sin(a1));
+                var rot1 = Quaternion.Euler(s * a1 * Mathf.Rad2Deg, 0f, 0f);
+                var kneeAt = new Vector3(0f, h1, s * knee);
+                Prims.MeshObject(g, "Wedge", Prims.CubeMesh, wall, kneeAt + down1 * (l1 * 0.5f) - n1 * (wedge * 0.5f), rot1, new Vector3(len - 0.02f, wedge, l1));
+                Prims.MeshObject(g, "LowerSlope", Prims.CubeMesh, metal, kneeAt + down1 * ((l1 + eave) * 0.5f) + n1 * (t * 0.5f), rot1, new Vector3(RX, t, l1 + eave));
+                // Upper slope: from the ridge down to the knee, oversailing it a little.
+                var down2 = new Vector3(0f, -Mathf.Sin(a2), s * Mathf.Cos(a2));
+                var n2 = new Vector3(0f, Mathf.Cos(a2), s * Mathf.Sin(a2));
+                var rot2 = Quaternion.Euler(s * a2 * Mathf.Rad2Deg, 0f, 0f);
+                var ridgeAt = new Vector3(0f, top, 0f);
+                Prims.MeshObject(g, "UpperSlope", Prims.CubeMesh, metal, ridgeAt + down2 * ((l2 + 0.12f) * 0.5f) + n2 * (t * 0.5f), rot2, new Vector3(RX, t, l2 + 0.12f));
+                if (GraphicsQuality.RoofRelief)
+                    for (float lx = -RX * 0.5f + 0.35f; lx < RX * 0.5f - 0.1f; lx += 0.7f)
+                    {
+                        Prims.MeshObject(g, "Seam", Prims.CubeMesh, metal, new Vector3(lx, 0f, 0f) + kneeAt + down1 * ((l1 + eave) * 0.5f) + n1 * (t + 0.02f), rot1, new Vector3(0.04f, 0.05f, l1 + eave - 0.04f));
+                        Prims.MeshObject(g, "Seam", Prims.CubeMesh, metal, new Vector3(lx, 0f, 0f) + ridgeAt + down2 * (l2 * 0.5f) + n2 * (t + 0.02f), rot2, new Vector3(0.04f, 0.05f, l2));
+                    }
+                // White boards along the verges of both gables.
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    var at = new Vector3(end * (RX * 0.5f - 0.05f), 0f, 0f);
+                    Prims.MeshObject(g, "Verge", Prims.CubeMesh, look.trimMat, at + kneeAt + down1 * ((l1 + eave) * 0.5f) - n1 * 0.06f, rot1, new Vector3(0.1f, 0.2f, l1 + eave));
+                    Prims.MeshObject(g, "Verge", Prims.CubeMesh, look.trimMat, at + ridgeAt + down2 * (l2 * 0.5f) - n2 * 0.06f, rot2, new Vector3(0.1f, 0.2f, l2));
+                }
+            }
+            Prims.MeshObject(g, "RidgeCap", Prims.CylinderMesh(8), metal, new Vector3(0f, top + t, 0f), Quaternion.Euler(0f, 0f, 90f), new Vector3(0.2f, RX, 0.3f));
+            // Hay door, frame and hoist beam in each gable.
+            float dh = Mathf.Min(1.7f, h1 - 0.3f), dwid = Mathf.Min(1.5f, knee * 1.1f);
+            var board = MaterialCache.Get(MaterialCache.Shade(look.wall, 0.82f), SurfaceKind.Planks);
+            for (int end = -1; end <= 1; end += 2)
+            {
+                float fx = end * (len * 0.5f + 0.012f);
+                Prims.Cube(g, "HayDoor", new Vector3(fx, 0.25f + dh * 0.5f, 0f), new Vector3(0.05f, dh, dwid), board);
+                Prims.Cube(g, "HayDoorTop", new Vector3(fx + end * 0.01f, 0.25f + dh + 0.06f, 0f), new Vector3(0.05f, 0.12f, dwid + 0.24f), look.trimMat);
+                Prims.Cube(g, "HayDoorSill", new Vector3(fx + end * 0.01f, 0.19f, 0f), new Vector3(0.05f, 0.12f, dwid + 0.24f), look.trimMat);
+                for (int k = -1; k <= 1; k += 2) Prims.Cube(g, "HayDoorJamb", new Vector3(fx + end * 0.01f, 0.25f + dh * 0.5f, k * (dwid * 0.5f + 0.06f)), new Vector3(0.05f, dh, 0.12f), look.trimMat);
+                float diag = Mathf.Sqrt(dh * dh + dwid * dwid) - 0.1f, ang = Mathf.Atan2(dh, dwid) * Mathf.Rad2Deg;
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    var brace = Prims.Cube(g, "HayBrace", new Vector3(fx + end * 0.012f, 0.25f + dh * 0.5f, 0f), new Vector3(0.04f, 0.09f, diag), look.trimMat);
+                    brace.transform.localRotation = Quaternion.Euler(k * ang, 0f, 0f);
+                }
+                Prims.Cube(g, "Hoist", new Vector3(end * (len * 0.5f + 0.4f), top - 0.3f, 0f), new Vector3(1.0f, 0.14f, 0.14f), MaterialCache.Get(WoodDark, SurfaceKind.Wood));
+            }
+            // Cupola.
+            Prims.Cube(g, "Cupola", new Vector3(0f, top + 0.5f, 0f), new Vector3(1.1f, 0.9f, 1.1f), look.trimMat);
+            Prims.Cube(g, "Louvres", new Vector3(0f, top + 0.52f, 0f), new Vector3(1.13f, 0.5f, 0.7f), MaterialCache.Get(MetalDark));
+            Prims.Cube(g, "LouvresX", new Vector3(0f, top + 0.52f, 0f), new Vector3(0.7f, 0.5f, 1.13f), MaterialCache.Get(MetalDark));
+            Prims.MeshObject(g, "CupolaRoof", Prims.ConeMesh(4), metal, new Vector3(0f, top + 0.95f, 0f), Quaternion.Euler(0f, 45f, 0f), new Vector3(2.0f, 0.8f, 2.0f));
+            Prims.Cylinder(g, "Vane", new Vector3(0f, top + 2.05f, 0f), 0.04f, 0.6f, MetalDark, false, 6);
+            Prims.Cube(g, "VaneArrow", new Vector3(0f, top + 2.25f, 0f), new Vector3(0.7f, 0.05f, 0.03f), MetalDark);
+            return top + 0.3f;
         }
 
         // ------------------------------------------------------------------ furniture
@@ -2986,7 +3650,7 @@ namespace OpwnWorld.Game
                     for (int sx = -1; sx <= 1; sx += 2)
                         for (int sz = -1; sz <= 1; sz += 2)
                             Prims.Cube(t, "Leg", new Vector3(sx * (tw * 0.5f - 0.08f), 0.35f, sz * (td * 0.5f - 0.08f)), new Vector3(0.08f, 0.7f, 0.08f), Wood);
-                    Prims.Sphere(t, "Bowl", new Vector3(0f, 0.82f, 0f), new Vector3(0.28f, 0.14f, 0.28f), Accents[1]);
+                    Prims.Bead(t, "Bowl", new Vector3(0f, 0.82f, 0f), new Vector3(0.28f, 0.14f, 0.28f), Accents[1]);
                     break;
                 }
                 case "shower":
@@ -3073,7 +3737,7 @@ namespace OpwnWorld.Game
                     Prims.Cube(t, "Body", new Vector3(0f, 0.5f, 0f), new Vector3(w - 0.12f, 1.0f, d - 0.34f), Wood);
                     Prims.Cube(t, "Top", new Vector3(0f, 1.025f, 0f), new Vector3(w - 0.04f, 0.05f, d - 0.24f), MaterialCache.Hex("#F3EDE2"));
                     Prims.Cube(t, "Register", new Vector3(w * 0.5f - 0.45f, 1.16f, 0f), new Vector3(0.32f, 0.22f, 0.28f), MaterialCache.Hex("#5C6470"));
-                    Prims.Sphere(t, "Jar", new Vector3(-w * 0.5f + 0.4f, 1.17f, 0f), new Vector3(0.22f, 0.26f, 0.22f), Accents[(int)(hash * 8f) % 8]);
+                    Prims.Bead(t, "Jar", new Vector3(-w * 0.5f + 0.4f, 1.17f, 0f), new Vector3(0.22f, 0.26f, 0.22f), Accents[(int)(hash * 8f) % 8]);
                     break;
                 }
                 case "board":
@@ -3134,7 +3798,7 @@ namespace OpwnWorld.Game
             if (DetailedProps && PropBuilder.IsKnown(p.type))
             {
                 // Detailed trees, vehicles and street furniture (PropBuilder); the switch below is the simple fallback.
-                PropBuilder.Build(t, p.type, p.x, p.z, p.rot);
+                PropBuilder.BuildWithDetail(t, p.type, p.x, p.z, p.rot, GraphicsQuality.PropDetail);
                 PropBuilder.TapBounds(p.type, p.x, p.z, out colCenter, out colSize);
             }
             else switch (p.type)
@@ -3204,7 +3868,7 @@ namespace OpwnWorld.Game
                     Prims.Cylinder(t, "Column", new Vector3(0f, 0.85f, 0f), 0.35f, 1.0f, stone, false, 8);
                     Prims.Cylinder(t, "Bowl", new Vector3(0f, 1.32f, 0f), 1.0f, 0.14f, stone, false, 8);
                     Prims.Cylinder(t, "BowlWater", new Vector3(0f, 1.38f, 0f), 0.8f, 0.06f, water, false, 8);
-                    Prims.Sphere(t, "Jet", new Vector3(0f, 1.56f, 0f), new Vector3(0.2f, 0.36f, 0.2f), MaterialCache.Hex("#CFEFF8"));
+                    Prims.Bead(t, "Jet", new Vector3(0f, 1.56f, 0f), new Vector3(0.2f, 0.36f, 0.2f), MaterialCache.Hex("#CFEFF8"));
                     colCenter = new Vector3(0f, 0.8f, 0f); colSize = new Vector3(2.9f, 1.6f, 2.9f);
                     break;
                 }
@@ -3253,7 +3917,7 @@ namespace OpwnWorld.Game
                     for (int k = 0; k < 5; k++)
                     {
                         float a = k * 1.2566f + h * 6.28f, r = 0.16f + Prims.Hash(p.x + k, p.z, 9) * 0.2f;
-                        Prims.Sphere(t, "Flower", new Vector3(Mathf.Cos(a) * r, 0.17f, Mathf.Sin(a) * r), new Vector3(0.15f, 0.13f, 0.15f), petals[(k + (int)(h2 * 5f)) % 5]);
+                        Prims.Bead(t, "Flower", new Vector3(Mathf.Cos(a) * r, 0.17f, Mathf.Sin(a) * r), new Vector3(0.15f, 0.13f, 0.15f), petals[(k + (int)(h2 * 5f)) % 5]);
                     }
                     colCenter = new Vector3(0f, 0.15f, 0f); colSize = new Vector3(1.0f, 0.3f, 1.0f);
                     break;

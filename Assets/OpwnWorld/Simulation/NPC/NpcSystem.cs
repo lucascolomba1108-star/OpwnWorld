@@ -17,7 +17,7 @@ namespace OpwnWorld.Sim
         public NpcSystem(Simulation sim) { this.sim = sim; }
 
         /// <summary>Ceiling for births and newcomers. The founding population is what the homes hold (about 650 people).</summary>
-        public const int MaxPopulation = 1000;
+        public const int MaxPopulation = 1400;
 
         // ------------------------------------------------------------------ abstract life simulation
 

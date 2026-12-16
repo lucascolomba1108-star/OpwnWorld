@@ -3733,6 +3733,122 @@
    "openTo": 21,
    "category": "lazer",
    "frequency": "weekly"
+  },
+  {
+   "id": "esquiar",
+   "name": "Esquiar",
+   "verb": "Esquiando",
+   "minutes": 90,
+   "places": [
+    "ski_slope"
+   ],
+   "minAge": 8,
+   "cost": 25,
+   "needs": {
+    "energy": -8.0,
+    "stress": -9.0,
+    "happiness": 6.0
+   },
+   "gains": {
+    "fitness": 0.1
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "descer_de_treno",
+   "name": "Descer de trenó",
+   "verb": "No trenó",
+   "minutes": 45,
+   "places": [
+    "ski_slope"
+   ],
+   "minAge": 4,
+   "cost": 8,
+   "needs": {
+    "energy": -4.0,
+    "stress": -6.0,
+    "happiness": 6.0
+   },
+   "gains": {
+    "fitness": 0.03
+   },
+   "openFrom": 8,
+   "openTo": 18,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "patinar_no_gelo",
+   "name": "Patinar no gelo",
+   "verb": "Patinando",
+   "minutes": 60,
+   "places": [
+    "ice_rink"
+   ],
+   "minAge": 6,
+   "cost": 10,
+   "needs": {
+    "energy": -5.0,
+    "stress": -7.0,
+    "happiness": 5.0
+   },
+   "gains": {
+    "fitness": 0.07
+   },
+   "openFrom": 9,
+   "openTo": 21,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "colher_frutas",
+   "name": "Colher frutas no pomar",
+   "verb": "No pomar",
+   "minutes": 60,
+   "places": [
+    "farm"
+   ],
+   "minAge": 6,
+   "cost": 6,
+   "restful": true,
+   "needs": {
+    "satiety": 8.0,
+    "stress": -6.0,
+    "happiness": 3.5
+   },
+   "gains": {
+    "fitness": 0.03
+   },
+   "openFrom": 7,
+   "openTo": 17,
+   "category": "lazer",
+   "frequency": "weekly"
+  },
+  {
+   "id": "ajudar_na_colheita",
+   "name": "Ajudar na colheita",
+   "verb": "Na colheita",
+   "minutes": 120,
+   "places": [
+    "farm"
+   ],
+   "minAge": 14,
+   "needs": {
+    "energy": -9.0,
+    "stress": -3.0,
+    "happiness": 1.5
+   },
+   "gains": {
+    "fitness": 0.1,
+    "discipline": 0.02
+   },
+   "openFrom": 6,
+   "openTo": 17,
+   "category": "trabalho",
+   "frequency": "weekly"
   }
  ]
 }

@@ -12,7 +12,7 @@ namespace OpwnWorld.Game
     /// </summary>
     public static class Prims
     {
-        static Mesh cube, sphere, gable, quad, disc;
+        static Mesh cube, sphere, bead, gable, quad, disc;
         static readonly Dictionary<int, Mesh> Cylinders = new Dictionary<int, Mesh>();
         static readonly Dictionary<int, Mesh> Cones = new Dictionary<int, Mesh>();
         static readonly Dictionary<long, Mesh> RoundedBoxes = new Dictionary<long, Mesh>();
@@ -94,6 +94,12 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Low-poly ellipsoid centered at <paramref name="localCenter"/>; <paramref name="size"/> are the diameters.</summary>
+        /// <summary>A small ball (door knob, lantern bulb, float, flower head): the sphere at a third of the triangles.</summary>
+        public static GameObject Bead(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color)
+        {
+            return Spawn(parent, name, BeadMesh, MaterialCache.Get(color), localCenter, size);
+        }
+
         public static GameObject Sphere(Transform parent, string name, Vector3 localCenter, Vector3 size, Color color, bool collider = false)
         {
             var go = Spawn(parent, name, SphereMesh, MaterialCache.Get(color), localCenter, size);
@@ -245,6 +251,7 @@ namespace OpwnWorld.Game
 
         public static Mesh CubeMesh => cube != null ? cube : (cube = BuildCube());
         public static Mesh SphereMesh => sphere != null ? sphere : (sphere = BuildSphere(16, 10));
+        public static Mesh BeadMesh => bead != null ? bead : (bead = BuildSphere(9, 6));
         public static Mesh GableMesh => gable != null ? gable : (gable = BuildGable());
         public static Mesh QuadMesh => quad != null ? quad : (quad = BuildQuad());
         public static Mesh DiscMesh => disc != null ? disc : (disc = BuildDisc(16));
@@ -275,13 +282,16 @@ namespace OpwnWorld.Game
             long sz = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(size.z) * 1000f), 1, 65535), r = Mathf.Clamp(Mathf.RoundToInt(radius * 1000f), 0, 4095);
             long key = sx | (sy << 16) | (sz << 32) | (r << 48) | ((long)segments << 60);
             if (RoundedBoxes.TryGetValue(key, out var m) && m != null) return m;
-            m = BuildRoundedBox(new Vector3(sx, sy, sz) * 0.001f, r * 0.001f, segments);
+            // A fine bevel (most of the trim, sills, slabs and furniture edges in the game) needs no arc: one smooth-shaded
+            // strip per edge reads the same at a fraction of the triangles (44 instead of 108).
+            m = segments == 1 && r <= ChamferMax ? BuildChamferBox(new Vector3(sx, sy, sz) * 0.001f, r * 0.001f)
+                : BuildRoundedBox(new Vector3(sx, sy, sz) * 0.001f, r * 0.001f, segments);
             RoundedBoxes[key] = m;
             return m;
         }
 
         /// <summary>Number of shared meshes owned by this class (never destroy them individually).</summary>
-        public static int SharedMeshCount => 5 + Cylinders.Count + Cones.Count + RoundedBoxes.Count;
+        public static int SharedMeshCount => 6 + Cylinders.Count + Cones.Count + RoundedBoxes.Count;
 
         /// <summary>Destroys every cached mesh (only when nothing uses them anymore, e.g. on a full teardown).</summary>
         public static void ClearMeshCache()
@@ -462,6 +472,82 @@ namespace OpwnWorld.Game
                 table[seg + 1 + k] = inner + off;
             }
             return table;
+        }
+
+        /// <summary>Largest radius, in millimetres, drawn as a plain bevel (see <see cref="RoundedBoxMesh"/>).</summary>
+        const int ChamferMax = 60;
+
+        /// <summary>
+        /// A box with bevelled edges at the lowest cost: 24 vertices (the four corners of each flat face, carrying the
+        /// face normal) and 44 triangles (6 faces, 12 edge strips, 8 corner triangles). The normals blend across the
+        /// strips, so the edge shades as if it were round.
+        /// </summary>
+        static Mesh BuildChamferBox(Vector3 size, float r)
+        {
+            var half = size * 0.5f;
+            r = Mathf.Max(0f, Mathf.Min(r, Mathf.Min(half.x, Mathf.Min(half.y, half.z))));
+            var v = new List<Vector3>(24);
+            var n = new List<Vector3>(24);
+            var uv = new List<Vector2>(24);
+            var t = new List<int>(132);
+            // Index of the vertex of face (axis, side) nearest the box corner (cx, cy, cz), each -1 or +1.
+            int Index(int axis, int cx, int cy, int cz)
+            {
+                int side = (axis == 0 ? cx : axis == 1 ? cy : cz) > 0 ? 0 : 1;
+                int ua = (axis + 1) % 3, va = (axis + 2) % 3;
+                int su = (ua == 0 ? cx : ua == 1 ? cy : cz) > 0 ? 1 : 0, sv = (va == 0 ? cx : va == 1 ? cy : cz) > 0 ? 1 : 0;
+                return (axis * 2 + side) * 4 + sv * 2 + su;
+            }
+            void Tri(int a, int b, int c)
+            {
+                // Wound so that the face looks away from the centre of the box.
+                var cross = Vector3.Cross(v[b] - v[a], v[c] - v[a]);
+                if (Vector3.Dot(cross, v[a] + v[b] + v[c]) >= 0f) { t.Add(a); t.Add(b); t.Add(c); }
+                else { t.Add(a); t.Add(c); t.Add(b); }
+            }
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int ua = (axis + 1) % 3, va = (axis + 2) % 3;
+                for (int side = 0; side < 2; side++)
+                {
+                    float sign = side == 0 ? 1f : -1f;
+                    for (int sv = 0; sv < 2; sv++)
+                        for (int su = 0; su < 2; su++)
+                        {
+                            float pu = (su == 1 ? 1f : -1f) * (GetAxis(half, ua) - r), pv = (sv == 1 ? 1f : -1f) * (GetAxis(half, va) - r);
+                            v.Add(SetAxis(SetAxis(SetAxis(Vector3.zero, axis, sign * GetAxis(half, axis)), ua, pu), va, pv));
+                            n.Add(SetAxis(Vector3.zero, axis, sign));
+                            uv.Add(new Vector2(pu, pv));
+                        }
+                    int s0 = (axis * 2 + side) * 4;
+                    Tri(s0, s0 + 1, s0 + 3); Tri(s0, s0 + 3, s0 + 2);
+                }
+            }
+            if (r > 0f)
+            {
+                // Edge strips: for each pair of axes, the four edges that run along the third.
+                for (int along = 0; along < 3; along++)
+                {
+                    int a1 = (along + 1) % 3, a2 = (along + 2) % 3;
+                    for (int s1 = -1; s1 <= 1; s1 += 2)
+                        for (int s2 = -1; s2 <= 1; s2 += 2)
+                        {
+                            var lo = new int[3]; var hi = new int[3];
+                            lo[along] = -1; hi[along] = 1; lo[a1] = hi[a1] = s1; lo[a2] = hi[a2] = s2;
+                            int p = Index(a1, lo[0], lo[1], lo[2]), q = Index(a1, hi[0], hi[1], hi[2]);
+                            int p2 = Index(a2, lo[0], lo[1], lo[2]), q2 = Index(a2, hi[0], hi[1], hi[2]);
+                            Tri(p, q, q2); Tri(p, q2, p2);
+                        }
+                }
+                for (int cx = -1; cx <= 1; cx += 2)
+                    for (int cy = -1; cy <= 1; cy += 2)
+                        for (int cz = -1; cz <= 1; cz += 2)
+                            Tri(Index(0, cx, cy, cz), Index(1, cx, cy, cz), Index(2, cx, cy, cz));
+            }
+            var m = new Mesh { name = "OpwnChamferBox" };
+            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0);
+            m.RecalculateBounds();
+            return m;
         }
 
         static Mesh BuildRoundedBox(Vector3 size, float r, int seg)

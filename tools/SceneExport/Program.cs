@@ -50,6 +50,8 @@ namespace OpwnWorld.SceneExport
 
             // SPOTS="name[@city]:x,z,radius[:placeId];..." exports only what the streamer keeps around each point of a map
             // (the first one unless a city is named; with the named building open, when given). This is how a large city is previewed: never the whole map.
+            // NOCOMBINE=1 leaves every piece as its own object, so BREAKDOWN can count triangles by the name of the piece.
+            if (Environment.GetEnvironmentVariable("NOCOMBINE") == "1") WorldBuilder.CombineStatic = false;
             string spotsEnv = Environment.GetEnvironmentVariable("SPOTS");
             if (!string.IsNullOrEmpty(spotsEnv))
             {
@@ -88,6 +90,7 @@ namespace OpwnWorld.SceneExport
                     Settle();
                     Console.WriteLine("   STREAM " + parts[0] + ": " + view.ChunkCount + " chunks of " + view.ChunkSize + " m, " + view.buildings.Count + " buildings");
                     index.Add(Report(parts[0], exporter.Export(parts[0], Roots(view, people), Meta(layout, inside))));
+                    if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Kinds(view.root);
                 }
                 File.WriteAllText(Path.Combine(outDir, "index.json"), System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["scenes"] = index, ["warnings"] = Shim.Warnings }));
                 return 0;
@@ -361,6 +364,37 @@ namespace OpwnWorld.SceneExport
         }
 
         /// <summary>Triangles per building and per ground/prop group (set BREAKDOWN=1), to see where a district's budget goes.</summary>
+        /// <summary>BREAKDOWN=1 with SPOTS: triangles by kind of thing (each part of the buildings, each type of prop, the ground).</summary>
+        static void Kinds(Transform root)
+        {
+            var sums = new Dictionary<string, long>();
+            var counts = new Dictionary<string, int>();
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(false))
+            {
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+                string key = null, building = null, last = null;
+                for (var t = r.transform; t != null; t = t.parent)
+                {
+                    string n = t.gameObject.name;
+                    if (n.StartsWith("B_")) { building = last ?? "(root)"; break; }
+                    if (n.StartsWith("prop_")) { key = "prop " + System.Text.RegularExpressions.Regex.Replace(n.Substring(5), "_(bench|banco|trator|boneco|centro|hoop|baliza|teleferico|cabana|fogueira|barraca).*$", ""); break; }
+                    if (n == "GroundVisual") { key = "ground"; break; }
+                    if (n == "Backdrop") { key = "backdrop"; break; }
+                    last = n;
+                }
+                if (building != null) key = "building " + building + (WorldBuilder.CombineStatic ? "" : " / " + r.gameObject.name);
+                if (key == null) key = "other " + r.transform.parent?.gameObject.name;
+                long tris = 0;
+                foreach (var sub in mf.sharedMesh.RawSubMeshes) tris += sub.Length / 3;
+                sums[key] = (sums.TryGetValue(key, out var old) ? old : 0) + tris;
+                counts[key] = (counts.TryGetValue(key, out var c) ? c : 0) + 1;
+            }
+            var list = new List<KeyValuePair<string, long>>(sums);
+            list.Sort((a, b) => b.Value.CompareTo(a.Value));
+            foreach (var kv in list.GetRange(0, Math.Min(26, list.Count))) Console.WriteLine("      " + kv.Value.ToString().PadLeft(8) + "  " + kv.Key + "  (" + counts[kv.Key] + " renderers)");
+        }
+
         static void Breakdown(Transform root)
         {
             var sums = new Dictionary<string, long>();

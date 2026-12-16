@@ -1860,6 +1860,73 @@
    "openTo": 24,
    "externalRevenue": 0,
    "supplyRatio": 0
+  },
+  {
+   "id": "ski_slope",
+   "name": "Pista de esqui",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    },
+    {
+     "profession": "seguranca",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 18,
+   "externalRevenue": 7500,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 2500
+  },
+  {
+   "id": "ice_rink",
+   "name": "Rinque de patinação",
+   "jobs": [
+    {
+     "profession": "atendente",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 9,
+   "openTo": 21,
+   "externalRevenue": 2000,
+   "supplyRatio": 0.3,
+   "canBuy": true,
+   "startCash": 835
+  },
+  {
+   "id": "farm",
+   "name": "Fazenda",
+   "jobs": [
+    {
+     "profession": "agricultor",
+     "slots": 4
+    },
+    {
+     "profession": "motorista",
+     "slots": 1
+    },
+    {
+     "profession": "almoxarife",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 6,
+   "openTo": 18,
+   "externalRevenue": 10000,
+   "supplyRatio": 0.45,
+   "canBuy": true,
+   "startCash": 3330
   }
  ],
  "places": [
@@ -8693,6 +8760,1822 @@
    "name": "Ponto de ônibus do Aeroporto de Coral Bay",
    "type": "bus_stop",
    "district": "porto",
+   "generated": true
+  },
+  {
+   "id": "rodoviaria_sp",
+   "name": "Rodoviária de Silverpine",
+   "type": "bus_terminal",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_sp",
+   "name": "Ponto de ônibus da Rodoviária de Silverpine",
+   "type": "bus_stop",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_sp_vila",
+   "name": "Ponto de ônibus da Vila dos Chalés",
+   "type": "bus_stop",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_bakery_1",
+   "name": "Padaria Pearl Row",
+   "type": "bakery",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_cafe_1",
+   "name": "Café Elm Lane",
+   "type": "cafe",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_restaurant_1",
+   "name": "Restaurante Vista Square",
+   "type": "restaurant",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_convenience_1",
+   "name": "Mercadinho Kite Park",
+   "type": "convenience",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_pharmacy_1",
+   "name": "Farmácia Dune Hill",
+   "type": "pharmacy",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_bar_1",
+   "name": "Bar Reef Court",
+   "type": "bar",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_clothing_store_1",
+   "name": "Boutique Jade Bay",
+   "type": "clothing_store",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_supermarket_1",
+   "name": "Supermercado Cedar Field",
+   "type": "supermarket",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_barber_1",
+   "name": "Barbearia Prism Yard",
+   "type": "barber",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_bookstore_1",
+   "name": "Livraria Iris Harbor",
+   "type": "bookstore",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_health_post_1",
+   "name": "Posto de saúde Velvet Point",
+   "type": "health_post",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_police_1",
+   "name": "Posto policial Olive Bridge",
+   "type": "police",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_hardware_1",
+   "name": "Ferragens Drift House",
+   "type": "hardware",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_ice_cream_1",
+   "name": "Sorveteria Umber Garden",
+   "type": "ice_cream",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_pizzeria_1",
+   "name": "Pizzaria Jasper Corner",
+   "type": "pizzeria",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_salon_1",
+   "name": "Salão Comet Row",
+   "type": "salon",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_gym_1",
+   "name": "Academia Pine Lane",
+   "type": "gym",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_bank_1",
+   "name": "Banco Indigo Square",
+   "type": "bank",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_post_office_1",
+   "name": "Correio Bluebird Park",
+   "type": "post_office",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_laundromat_1",
+   "name": "Lavanderia Onyx Hill",
+   "type": "laundromat",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "g_chales_casa_1",
+   "name": "Casa, Rua do Lago Gelado 12",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 401,
+   "comfort": 0.52
+  },
+  {
+   "id": "g_chales_casa_2",
+   "name": "Casa, Rua do Lago Gelado 14",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 433,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_chales_casa_3",
+   "name": "Casa para alugar, Rua do Lago Gelado 16",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 394,
+   "comfort": 0.52,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_4",
+   "name": "Sobrado, Rua do Lago Gelado 18",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 519,
+   "comfort": 0.66
+  },
+  {
+   "id": "g_chales_casa_5",
+   "name": "Casa, Rua do Lago Gelado 20",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 454,
+   "comfort": 0.58
+  },
+  {
+   "id": "g_chales_casa_6",
+   "name": "Sobrado para alugar, Alameda do Pico 22",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 473,
+   "comfort": 0.61,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_7",
+   "name": "Casa, Alameda do Pico 24",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 484,
+   "comfort": 0.62
+  },
+  {
+   "id": "g_chales_casa_8",
+   "name": "Sobrado, Alameda do Pico 26",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 391,
+   "comfort": 0.51
+  },
+  {
+   "id": "g_chales_casa_9",
+   "name": "Casa para alugar, Rua da Lareira 28",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 501,
+   "comfort": 0.64,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_10",
+   "name": "Sobrado, Rua do Lago Gelado 30",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 438,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_chales_casa_11",
+   "name": "Casa, Rua do Lago Gelado 32",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 408,
+   "comfort": 0.53
+  },
+  {
+   "id": "g_chales_casa_12",
+   "name": "Casa para alugar, Rua do Lago Gelado 34",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 506,
+   "comfort": 0.64,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_13",
+   "name": "Casa, Rua do Lago Gelado 36",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 472,
+   "comfort": 0.6
+  },
+  {
+   "id": "g_chales_casa_14",
+   "name": "Sobrado, Rua do Lago Gelado 38",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 484,
+   "comfort": 0.62
+  },
+  {
+   "id": "g_chales_casa_15",
+   "name": "Sobrado para alugar, Rua do Lago Gelado 40",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 445,
+   "comfort": 0.57,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_16",
+   "name": "Sobrado, Alameda do Pico 42",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 413,
+   "comfort": 0.54
+  },
+  {
+   "id": "g_chales_casa_17",
+   "name": "Sobrado, Alameda do Pico 44",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 437,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_chales_casa_18",
+   "name": "Sobrado para alugar, Alameda do Pico 46",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 463,
+   "comfort": 0.59,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_19",
+   "name": "Casa, Alameda do Pico 48",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 449,
+   "comfort": 0.58
+  },
+  {
+   "id": "g_chales_casa_20",
+   "name": "Sobrado, Rua da Lareira 50",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 474,
+   "comfort": 0.61
+  },
+  {
+   "id": "g_chales_casa_21",
+   "name": "Casa para alugar, Rua da Lareira 52",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 428,
+   "comfort": 0.55,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_22",
+   "name": "Sobrado, Rua dos Abetos 54",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 442,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_chales_casa_23",
+   "name": "Casa, Rua da Lareira 56",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 513,
+   "comfort": 0.65
+  },
+  {
+   "id": "g_chales_casa_24",
+   "name": "Sobrado para alugar, Rua da Lareira 58",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 485,
+   "comfort": 0.62,
+   "rentable": true
+  },
+  {
+   "id": "g_chales_casa_25",
+   "name": "Sobrado, Rua dos Abetos 60",
+   "type": "home",
+   "district": "chales",
+   "generated": true,
+   "rent": 429,
+   "comfort": 0.56
+  },
+  {
+   "id": "bosque_cabanas",
+   "name": "Bosque da Coruja",
+   "type": "park",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_sp_cabanas",
+   "name": "Ponto de ônibus Pinewood",
+   "type": "bus_stop",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_convenience_1",
+   "name": "Mercadinho Harbor Court",
+   "type": "convenience",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_bar_1",
+   "name": "Bar Unity Bay",
+   "type": "bar",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_hardware_1",
+   "name": "Ferragens Nova Field",
+   "type": "hardware",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_garage_1",
+   "name": "Oficina Cobalt Yard",
+   "type": "garage",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_cafe_1",
+   "name": "Café Terra Harbor",
+   "type": "cafe",
+   "district": "cabanas",
+   "generated": true
+  },
+  {
+   "id": "g_cabanas_casa_1",
+   "name": "Casa, Trilha da Lenha 12",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 228,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_cabanas_casa_2",
+   "name": "Casa, Trilha da Lenha 14",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 180,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_cabanas_casa_3",
+   "name": "Casa para alugar, Trilha da Lenha 16",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 218,
+   "comfort": 0.36,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_4",
+   "name": "Casa, Trilha da Lenha 18",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 236,
+   "comfort": 0.39
+  },
+  {
+   "id": "g_cabanas_casa_5",
+   "name": "Casa, Trilha da Lenha 20",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 192,
+   "comfort": 0.3
+  },
+  {
+   "id": "g_cabanas_casa_6",
+   "name": "Casa para alugar, Trilha da Lenha 22",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.34,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_7",
+   "name": "Casa, Caminho do Bosque 24",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_cabanas_casa_8",
+   "name": "Casa, Caminho do Bosque 26",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_cabanas_casa_9",
+   "name": "Casa para alugar, Caminho do Bosque 28",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 198,
+   "comfort": 0.32,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_10",
+   "name": "Casa, Caminho da Coruja 30",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 190,
+   "comfort": 0.3
+  },
+  {
+   "id": "g_cabanas_casa_11",
+   "name": "Casa, Trilha do Urso 32",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 220,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_cabanas_casa_12",
+   "name": "Casa para alugar, Caminho da Coruja 34",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 199,
+   "comfort": 0.32,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_13",
+   "name": "Casa, Trilha do Urso 36",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 190,
+   "comfort": 0.3
+  },
+  {
+   "id": "g_cabanas_casa_14",
+   "name": "Casa, Trilha do Urso 38",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 178,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_cabanas_casa_15",
+   "name": "Casa para alugar, Trilha do Urso 40",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 237,
+   "comfort": 0.39,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_16",
+   "name": "Casa, Trilha da Lenha 42",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 181,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_cabanas_casa_17",
+   "name": "Casa, Trilha da Lenha 44",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 232,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_cabanas_casa_18",
+   "name": "Casa para alugar, Trilha da Lenha 46",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 183,
+   "comfort": 0.29,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_19",
+   "name": "Casa, Trilha da Lenha 48",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 228,
+   "comfort": 0.38
+  },
+  {
+   "id": "g_cabanas_casa_20",
+   "name": "Casa, Trilha da Lenha 50",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 239,
+   "comfort": 0.4
+  },
+  {
+   "id": "g_cabanas_casa_21",
+   "name": "Casa para alugar, Caminho do Bosque 52",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 207,
+   "comfort": 0.33,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_22",
+   "name": "Casa, Caminho do Bosque 54",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 224,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_cabanas_casa_23",
+   "name": "Casa, Caminho do Bosque 56",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 212,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_cabanas_casa_24",
+   "name": "Casa para alugar, Caminho do Bosque 58",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 180,
+   "comfort": 0.28,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_25",
+   "name": "Casa, Caminho do Bosque 60",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 216,
+   "comfort": 0.35
+  },
+  {
+   "id": "g_cabanas_casa_26",
+   "name": "Casa, Caminho do Bosque 62",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_cabanas_casa_27",
+   "name": "Casa para alugar, Trilha do Cervo 64",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 225,
+   "comfort": 0.37,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_28",
+   "name": "Casa, Trilha do Cervo 66",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 172,
+   "comfort": 0.26
+  },
+  {
+   "id": "g_cabanas_casa_29",
+   "name": "Casa, Trilha do Cervo 68",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 182,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_cabanas_casa_30",
+   "name": "Casa para alugar, Trilha da Lenha 70",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 202,
+   "comfort": 0.32,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_31",
+   "name": "Casa, Caminho do Bosque 72",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 221,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_cabanas_casa_32",
+   "name": "Casa, Caminho do Bosque 74",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 181,
+   "comfort": 0.28
+  },
+  {
+   "id": "g_cabanas_casa_33",
+   "name": "Casa para alugar, Caminho do Bosque 76",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 208,
+   "comfort": 0.34,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_34",
+   "name": "Casa, Caminho do Bosque 78",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 193,
+   "comfort": 0.31
+  },
+  {
+   "id": "g_cabanas_casa_35",
+   "name": "Casa, Trilha do Cervo 80",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 222,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_cabanas_casa_36",
+   "name": "Casa para alugar, Trilha do Cervo 82",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 237,
+   "comfort": 0.39,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_37",
+   "name": "Casa, Trilha do Cervo 84",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 200,
+   "comfort": 0.32
+  },
+  {
+   "id": "g_cabanas_casa_38",
+   "name": "Casa, Trilha do Cervo 86",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_cabanas_casa_39",
+   "name": "Casa para alugar, Trilha do Cervo 88",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 223,
+   "comfort": 0.37,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_40",
+   "name": "Casa, Caminho da Coruja 90",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 185,
+   "comfort": 0.29
+  },
+  {
+   "id": "g_cabanas_casa_41",
+   "name": "Casa, Trilha do Cervo 92",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 210,
+   "comfort": 0.34
+  },
+  {
+   "id": "g_cabanas_casa_42",
+   "name": "Casa para alugar, Caminho da Coruja 94",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 239,
+   "comfort": 0.4,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_43",
+   "name": "Casa, Caminho da Coruja 96",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 174,
+   "comfort": 0.27
+  },
+  {
+   "id": "g_cabanas_casa_44",
+   "name": "Casa, Caminho da Coruja 98",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 203,
+   "comfort": 0.33
+  },
+  {
+   "id": "g_cabanas_casa_45",
+   "name": "Casa para alugar, Caminho da Coruja 100",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 232,
+   "comfort": 0.38,
+   "rentable": true
+  },
+  {
+   "id": "g_cabanas_casa_46",
+   "name": "Casa, Trilha do Urso 102",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 219,
+   "comfort": 0.36
+  },
+  {
+   "id": "g_cabanas_casa_47",
+   "name": "Casa, Trilha do Urso 104",
+   "type": "home",
+   "district": "cabanas",
+   "generated": true,
+   "rent": 182,
+   "comfort": 0.28
+  },
+  {
+   "id": "praca_teleferico",
+   "name": "Praça do Teleférico",
+   "type": "plaza",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "pista_sp",
+   "name": "Pista de esqui de Silverpine",
+   "type": "ski_slope",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "lodge_sp",
+   "name": "Silverpine Lodge",
+   "type": "hotel",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "aluguel_esqui_sp",
+   "name": "Aluguel de esqui Summit",
+   "type": "clothing_store",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_restaurant_1",
+   "name": "Restaurante Ivy Point",
+   "type": "restaurant",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_cafe_1",
+   "name": "Café Breeze Bridge",
+   "type": "cafe",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_clothing_store_1",
+   "name": "Boutique Orbit House",
+   "type": "clothing_store",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_casa_1",
+   "name": "Mansão, Caminho do Teleférico 12",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1190,
+   "comfort": 0.88
+  },
+  {
+   "id": "g_pico_casa_2",
+   "name": "Mansão, Caminho do Teleférico 14",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1171,
+   "comfort": 0.88
+  },
+  {
+   "id": "g_pico_casa_3",
+   "name": "Mansão para alugar, Caminho do Teleférico 16",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1355,
+   "comfort": 0.95,
+   "rentable": true
+  },
+  {
+   "id": "g_pico_spa_1",
+   "name": "Spa Halo Garden",
+   "type": "spa",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_bar_1",
+   "name": "Bar Aurora House",
+   "type": "bar",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_shop_1",
+   "name": "Loja Nimbus Garden",
+   "type": "shop",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "g_pico_casa_4",
+   "name": "Mansão, Caminho do Teleférico 18",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1204,
+   "comfort": 0.89
+  },
+  {
+   "id": "g_pico_casa_5",
+   "name": "Mansão, Caminho do Teleférico 20",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1254,
+   "comfort": 0.91
+  },
+  {
+   "id": "g_pico_casa_6",
+   "name": "Mansão para alugar, Alameda do Cume 22",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1128,
+   "comfort": 0.86,
+   "rentable": true
+  },
+  {
+   "id": "g_pico_casa_7",
+   "name": "Mansão, Alameda do Cume 24",
+   "type": "home",
+   "district": "pico",
+   "generated": true,
+   "rent": 1444,
+   "comfort": 0.98
+  },
+  {
+   "id": "lago_gelado_sp",
+   "name": "Lago Gelado",
+   "type": "ice_rink",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "bosque_sp",
+   "name": "Bosque dos Abetos",
+   "type": "park",
+   "district": "pico",
+   "generated": true
+  },
+  {
+   "id": "rodoviaria_wc",
+   "name": "Rodoviária de Willow Creek",
+   "type": "bus_terminal",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_wc",
+   "name": "Ponto de ônibus da Rodoviária de Willow Creek",
+   "type": "bus_stop",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "parque_wc",
+   "name": "Parque do Riacho",
+   "type": "park",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "feira_wc",
+   "name": "Praça da Feira",
+   "type": "plaza",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "campo_wc",
+   "name": "Campinho de Willow Creek",
+   "type": "sports_court",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_wc_main",
+   "name": "Ponto de ônibus Main Street",
+   "type": "bus_stop",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_shop_1",
+   "name": "Loja Garnet Corner",
+   "type": "shop",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_restaurant_1",
+   "name": "Restaurante Tide Row",
+   "type": "restaurant",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_bar_1",
+   "name": "Bar Meridian Lane",
+   "type": "bar",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_bakery_1",
+   "name": "Padaria Beacon Square",
+   "type": "bakery",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_hardware_1",
+   "name": "Ferragens Sage Park",
+   "type": "hardware",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_pharmacy_1",
+   "name": "Farmácia Hearth Hill",
+   "type": "pharmacy",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_bank_1",
+   "name": "Banco Amber Court",
+   "type": "bank",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_post_office_1",
+   "name": "Correio North Bay",
+   "type": "post_office",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_greengrocer_1",
+   "name": "Hortifruti Glacier Field",
+   "type": "greengrocer",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_butcher_1",
+   "name": "Açougue Vale Yard",
+   "type": "butcher",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_barber_1",
+   "name": "Barbearia Mosaic Harbor",
+   "type": "barber",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_cafe_1",
+   "name": "Café Falcon Point",
+   "type": "cafe",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_convenience_1",
+   "name": "Mercadinho Solstice Bridge",
+   "type": "convenience",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_health_post_1",
+   "name": "Posto de saúde Lotus House",
+   "type": "health_post",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_police_1",
+   "name": "Posto policial Atlas Garden",
+   "type": "police",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_garage_1",
+   "name": "Oficina Raven Corner",
+   "type": "garage",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_gas_station_1",
+   "name": "Posto Grove Row",
+   "type": "gas_station",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_clothing_store_1",
+   "name": "Boutique Zenith Lane",
+   "type": "clothing_store",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_salon_1",
+   "name": "Salão Mint Square",
+   "type": "salon",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_vet_1",
+   "name": "Veterinária Fern Park",
+   "type": "vet",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_bookstore_1",
+   "name": "Livraria Thistle Hill",
+   "type": "bookstore",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_community_center_1",
+   "name": "Centro comunitário Lumen Court",
+   "type": "community_center",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_ice_cream_1",
+   "name": "Sorveteria Echo Bay",
+   "type": "ice_cream",
+   "district": "vilarejo",
+   "generated": true
+  },
+  {
+   "id": "g_vilarejo_casa_1",
+   "name": "Casa, Travessa do Riacho 12",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 308,
+   "comfort": 0.5
+  },
+  {
+   "id": "g_vilarejo_casa_2",
+   "name": "Sobrado, Rua do Moinho 14",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 283,
+   "comfort": 0.45
+  },
+  {
+   "id": "g_vilarejo_casa_3",
+   "name": "Sobrado para alugar, Rua da Feira 16",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 264,
+   "comfort": 0.42,
+   "rentable": true
+  },
+  {
+   "id": "g_vilarejo_casa_4",
+   "name": "Casa, Rua da Feira 18",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 256,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_vilarejo_casa_5",
+   "name": "Sobrado, Rua da Feira 20",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 251,
+   "comfort": 0.4
+  },
+  {
+   "id": "g_vilarejo_casa_6",
+   "name": "Sobrado para alugar, Rua da Feira 22",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 267,
+   "comfort": 0.43,
+   "rentable": true
+  },
+  {
+   "id": "g_vilarejo_casa_7",
+   "name": "Sobrado, Rua da Feira 24",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 283,
+   "comfort": 0.45
+  },
+  {
+   "id": "g_vilarejo_casa_8",
+   "name": "Casa, Rua da Feira 26",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 233,
+   "comfort": 0.37
+  },
+  {
+   "id": "g_vilarejo_casa_9",
+   "name": "Sobrado para alugar, Travessa do Riacho 28",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 290,
+   "comfort": 0.47,
+   "rentable": true
+  },
+  {
+   "id": "g_vilarejo_casa_10",
+   "name": "Casa, Travessa do Riacho 30",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.41
+  },
+  {
+   "id": "g_vilarejo_casa_11",
+   "name": "Sobrado, Main Street 32",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 270,
+   "comfort": 0.43
+  },
+  {
+   "id": "g_vilarejo_casa_12",
+   "name": "Casa para alugar, Travessa do Riacho 34",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 259,
+   "comfort": 0.41,
+   "rentable": true
+  },
+  {
+   "id": "g_vilarejo_casa_13",
+   "name": "Casa, Travessa do Riacho 36",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 305,
+   "comfort": 0.49
+  },
+  {
+   "id": "g_vilarejo_casa_14",
+   "name": "Sobrado, Main Street 38",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.42
+  },
+  {
+   "id": "g_vilarejo_casa_15",
+   "name": "Casa para alugar, Rua do Moinho 40",
+   "type": "home",
+   "district": "vilarejo",
+   "generated": true,
+   "rent": 304,
+   "comfort": 0.49,
+   "rentable": true
+  },
+  {
+   "id": "pomar_wc",
+   "name": "Pomar da Colina",
+   "type": "park",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "bus_stop_wc_sitios",
+   "name": "Ponto de ônibus Orchard Lane",
+   "type": "bus_stop",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "g_sitios_convenience_1",
+   "name": "Mercadinho Ridge Field",
+   "type": "convenience",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "g_sitios_greengrocer_1",
+   "name": "Hortifruti Kestrel Yard",
+   "type": "greengrocer",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "g_sitios_vet_1",
+   "name": "Veterinária Yarrow Harbor",
+   "type": "vet",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "g_sitios_garage_1",
+   "name": "Oficina Quartz Point",
+   "type": "garage",
+   "district": "sitios",
+   "generated": true
+  },
+  {
+   "id": "g_sitios_casa_1",
+   "name": "Casa, Estrada do Salgueiro 12",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 265,
+   "comfort": 0.43
+  },
+  {
+   "id": "g_sitios_casa_2",
+   "name": "Casa, Estrada do Salgueiro 14",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 354,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_sitios_casa_3",
+   "name": "Casa para alugar, Estrada do Salgueiro 16",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 351,
+   "comfort": 0.57,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_4",
+   "name": "Sobrado, Estrada do Salgueiro 18",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 340,
+   "comfort": 0.55
+  },
+  {
+   "id": "g_sitios_casa_5",
+   "name": "Sobrado, Estrada da Colina 20",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 287,
+   "comfort": 0.46
+  },
+  {
+   "id": "g_sitios_casa_6",
+   "name": "Sobrado para alugar, Estrada da Colina 22",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 275,
+   "comfort": 0.44,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_7",
+   "name": "Casa, Estrada do Açude 24",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 288,
+   "comfort": 0.46
+  },
+  {
+   "id": "g_sitios_casa_8",
+   "name": "Sobrado, Estrada do Açude 26",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 312,
+   "comfort": 0.5
+  },
+  {
+   "id": "g_sitios_casa_9",
+   "name": "Sobrado para alugar, Estrada da Colina 28",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 313,
+   "comfort": 0.5,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_10",
+   "name": "Sobrado, Estrada do Salgueiro 30",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 349,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_sitios_casa_11",
+   "name": "Casa, Estrada da Colina 32",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 318,
+   "comfort": 0.51
+  },
+  {
+   "id": "g_sitios_casa_12",
+   "name": "Sobrado para alugar, Estrada da Colina 34",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 276,
+   "comfort": 0.45,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_13",
+   "name": "Casa, Estrada do Salgueiro 36",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 305,
+   "comfort": 0.49
+  },
+  {
+   "id": "g_sitios_casa_14",
+   "name": "Casa, Estrada da Colina 38",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 279,
+   "comfort": 0.45
+  },
+  {
+   "id": "g_sitios_casa_15",
+   "name": "Casa para alugar, Estrada da Colina 40",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 273,
+   "comfort": 0.44,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_16",
+   "name": "Casa, Estrada do Açude 42",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 341,
+   "comfort": 0.55
+  },
+  {
+   "id": "g_sitios_casa_17",
+   "name": "Sobrado, Estrada do Açude 44",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 336,
+   "comfort": 0.54
+  },
+  {
+   "id": "g_sitios_casa_18",
+   "name": "Casa para alugar, Estrada do Açude 46",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 319,
+   "comfort": 0.51,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_19",
+   "name": "Casa, Estrada do Açude 48",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 357,
+   "comfort": 0.58
+  },
+  {
+   "id": "g_sitios_casa_20",
+   "name": "Casa, Estrada do Pomar 50",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 287,
+   "comfort": 0.46
+  },
+  {
+   "id": "g_sitios_casa_21",
+   "name": "Sobrado para alugar, Estrada do Pomar 52",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 316,
+   "comfort": 0.51,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_22",
+   "name": "Sobrado, Estrada do Pomar 54",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 261,
+   "comfort": 0.42
+  },
+  {
+   "id": "g_sitios_casa_23",
+   "name": "Casa, Estrada do Pomar 56",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 352,
+   "comfort": 0.57
+  },
+  {
+   "id": "g_sitios_casa_24",
+   "name": "Sobrado para alugar, Estrada da Colina 58",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 287,
+   "comfort": 0.46,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_25",
+   "name": "Casa, Estrada do Açude 60",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 284,
+   "comfort": 0.46
+  },
+  {
+   "id": "g_sitios_casa_26",
+   "name": "Sobrado, Estrada do Açude 62",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 350,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_sitios_casa_27",
+   "name": "Casa para alugar, Estrada da Colina 64",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 292,
+   "comfort": 0.47,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_28",
+   "name": "Sobrado, Estrada do Açude 66",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 344,
+   "comfort": 0.55
+  },
+  {
+   "id": "g_sitios_casa_29",
+   "name": "Sobrado, Estrada do Açude 68",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 334,
+   "comfort": 0.54
+  },
+  {
+   "id": "g_sitios_casa_30",
+   "name": "Sobrado para alugar, Estrada do Pomar 70",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 348,
+   "comfort": 0.56,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_31",
+   "name": "Casa, Estrada do Pomar 72",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 296,
+   "comfort": 0.48
+  },
+  {
+   "id": "g_sitios_casa_32",
+   "name": "Casa, Estrada do Pomar 74",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 348,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_sitios_casa_33",
+   "name": "Sobrado para alugar, Estrada do Pomar 76",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 357,
+   "comfort": 0.58,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_34",
+   "name": "Sobrado, Estrada do Salgueiro 78",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 268,
+   "comfort": 0.43
+  },
+  {
+   "id": "g_sitios_casa_35",
+   "name": "Casa, Estrada do Salgueiro 80",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 350,
+   "comfort": 0.56
+  },
+  {
+   "id": "g_sitios_casa_36",
+   "name": "Sobrado para alugar, Estrada do Salgueiro 82",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 319,
+   "comfort": 0.52,
+   "rentable": true
+  },
+  {
+   "id": "g_sitios_casa_37",
+   "name": "Casa, Estrada do Salgueiro 84",
+   "type": "home",
+   "district": "sitios",
+   "generated": true,
+   "rent": 353,
+   "comfort": 0.57
+  },
+  {
+   "id": "fazenda_1",
+   "name": "Fazenda Oak Hollow",
+   "type": "farm",
+   "district": "fazendas",
+   "generated": true
+  },
+  {
+   "id": "g_fazendas_casa_1",
+   "name": "Sobrado, Estrada das Fazendas 12",
+   "type": "home",
+   "district": "fazendas",
+   "generated": true,
+   "rent": 307,
+   "comfort": 0.51
+  },
+  {
+   "id": "fazenda_2",
+   "name": "Fazenda Three Willows",
+   "type": "farm",
+   "district": "fazendas",
+   "generated": true
+  },
+  {
+   "id": "g_fazendas_casa_2",
+   "name": "Sobrado, Estrada das Fazendas 14",
+   "type": "home",
+   "district": "fazendas",
+   "generated": true,
+   "rent": 340,
+   "comfort": 0.55
+  },
+  {
+   "id": "fazenda_3",
+   "name": "Fazenda Sunny Acre",
+   "type": "farm",
+   "district": "fazendas",
+   "generated": true
+  },
+  {
+   "id": "g_fazendas_casa_3",
+   "name": "Sobrado para alugar, Estrada das Fazendas 16",
+   "type": "home",
+   "district": "fazendas",
+   "generated": true,
+   "rent": 367,
+   "comfort": 0.58,
+   "rentable": true
+  },
+  {
+   "id": "acude_wc",
+   "name": "Açude de Willow Creek",
+   "type": "pier",
+   "district": "fazendas",
    "generated": true
   }
  ]

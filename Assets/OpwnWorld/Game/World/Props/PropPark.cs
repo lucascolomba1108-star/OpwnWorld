@@ -299,19 +299,23 @@ namespace OpwnWorld.Game
         /// <summary>Clipped box hedge on a soil strip. Palette: 0 leaf, 1 sunlit leaf, 2 shaded leaf, 3 soil.</summary>
         static OutdoorModel HedgeModel()
         {
-            if (OutdoorModel.TryGet("hedge", out var model)) return model;
+            int lod = detailNow;
+            string key = lod > 0 ? "hedge_low" : "hedge";
+            if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(Hex("#4C8F55"), Hex("#62A86A"), Hex("#3B7A46"), CSoil);
             s.Use(OutdoorSurface.Ground, 3).Flat(V(0f, 0.02f, 0f), 2.0f, 0.8f);
             int g = s.Group(Vector3.zero, OutdoorMotion.Rustle, 0.6f);
-            s.Use(OutdoorSurface.Foliage, 0, g).RBox(V(0f, 0.5f, 0f), V(1.9f, 0.9f, 0.7f), 0.2f, 2);
+            s.Use(OutdoorSurface.Foliage, 0, g).RBox(V(0f, 0.5f, 0f), V(1.9f, 0.9f, 0.7f), 0.2f, lod > 0 ? 1 : 2);
+            // Sprigs that break the clipped outline: all round on the full model, a few on the simplified one.
             var rng = new Rng(611);
-            for (int i = 0; i < 26; i++)
+            int sprigs = lod > 0 ? 9 : 26;
+            for (int i = 0; i < sprigs; i++)
             {
                 Vector3 c = V(rng.Range(-0.9f, 0.9f), rng.Range(0.25f, 0.95f), rng.Range(-0.35f, 0.35f));
                 if (Mathf.Abs(c.z) < 0.3f && c.y < 0.9f) c.z = c.z < 0f ? -0.35f : 0.35f;
                 s.Use(OutdoorSurface.Foliage, i % 3 == 0 ? 1 : 2, g).Blob(c, V(0.14f, 0.1f, 0.12f), 1, 0.3f, 620 + i);
             }
-            return s.Bake("hedge");
+            return s.Bake(key);
         }
 
         /// <summary>Square concrete planter with a shrub (0) or flowers (1). Palette: 0 concrete, 1 soil, 2 leaf, 3 light leaf, 4 petals.</summary>

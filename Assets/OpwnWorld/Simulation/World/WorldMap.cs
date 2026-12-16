@@ -176,7 +176,10 @@ namespace OpwnWorld.Sim
                 case "road": case "parking": return CostRoad;
                 case "sidewalk": case "plaza": case "crosswalk": case "path": return CostSidewalk;
                 case "water": case "pool": case "sea": case "shallows": return 0;
-                case "sand": return CostGrass;
+                case "sand": case "piste": case "pasture": return CostGrass;
+                case "track": return CostSidewalk;             // a dirt road with no traffic: people walk down the middle
+                case "ice": return CostGrass;                   // frozen solid: the lake can be walked (and skated) on
+                case "crop": case "wheat": return CostGrass * 3;   // nobody tramples a field when there is a way round
                 case "deck": return CostSidewalk;
                 case "airfield": case "runway": case "taxiway": case "apron": return 0;   // airside: nobody walks out onto the field
                 default: return CostDefault;

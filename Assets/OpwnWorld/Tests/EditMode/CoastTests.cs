@@ -114,8 +114,10 @@ namespace OpwnWorld.Tests
             {
                 string terminal = sim.travel.PlaceOfType(d.id, "bus_terminal"), airport = sim.travel.PlaceOfType(d.id, "airport");
                 Assert.IsNotNull(terminal, d.id + " needs a bus terminal");
-                Assert.IsNotNull(airport, d.id + " needs an airport");
                 Assert.AreEqual(d.id, sim.world.DistrictOf(terminal));
+                // The two small towns (see TownTests) are reached by coach only.
+                if (d.climate != "") { Assert.IsNull(airport, d.id + " is too small for an airport"); continue; }
+                Assert.IsNotNull(airport, d.id + " needs an airport");
                 Assert.AreEqual(d.id, sim.world.DistrictOf(airport));
             }
             Assert.AreEqual("rodoviaria", sim.travel.Terminal);

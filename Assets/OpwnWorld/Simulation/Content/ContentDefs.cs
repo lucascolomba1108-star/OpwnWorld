@@ -343,6 +343,7 @@ namespace OpwnWorld.Sim
         public List<SectorDef> sectors = new List<SectorDef>();   // neighbourhoods of this map (ids match PlaceDef.district)
         public float spawnX, spawnZ;
         public int seaDepth;                   // a town by the sea: the water covers the map from its south edge up to this z, and goes on beyond the map
+        public string climate = "";            // "" for a temperate town, "snow" for one under the snow, "farm" for one in the country
     }
 
     /// <summary>The world: one layout per city ("districts" for historical reasons). Only the city the player is in is turned into a grid and into 3D.</summary>

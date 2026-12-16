@@ -161,8 +161,40 @@ STYLE = {
                  walls=("#F7F1E3", "#FBF7EE", "#E4F1F0"), roofs=("#B85A3A", "#C7673F"), trims=("#2F74C0", "#2FA3A0", "#E0A52E"),
                  floor=("#CFAE86", "#D6BC96"), rent=(170, 220), comfort=(0.24, 0.34), ground="yard", green=0.45, cars=0.3,
                  streets=("Estrada da Baía", "Rua do Porto")),
+    # ---- Silverpine, the town in the snow: chalets with a stone base, white render and dark timber under steep roofs
+    # in the village; log cabins among the firs; big timber lodges at the foot of the mountain
+    "chales": _st(tier=1, sizes=((12, 10), (13, 11), (12, 11)), arch="alpine", kw=dict(roofType="gable", height=3.0), floors=(1, 2),
+                  walls=("#F4EFE6", "#EFE8DA", "#F7F3EA", "#E9E1D2", "#F2E9D8"), roofs=("#5B4636", "#4A3B30", "#6B5140", "#3E3A38"),
+                  trims=("#5A3E2B", "#6B4A2F", "#4A3424", "#7A2E2A", "#2F5A44"),
+                  floor=("#B98E62", "#C49A6C"), rent=(380, 520), comfort=(0.5, 0.66), ground="yard", green=0.5, cars=0.3,
+                  streets=("Rua dos Abetos", "Rua da Neve", "Travessa do Teleférico", "Rua do Lago Gelado", "Alameda do Pico", "Rua da Lareira")),
+    "cabanas": _st(tier=0, sizes=((11, 9), (12, 9), (10, 10)), arch="cabin", kw=dict(roofType="gable", height=2.8), floors=(1, 1),
+                   walls=("#8A6242", "#7A5538", "#96704C", "#6E4C32", "#A07850"), roofs=("#4A3B30", "#3E3A38", "#5B4636"),
+                   trims=("#3E2C1E", "#7A2E2A", "#2F5A44", "#33506B"),
+                   floor=("#A9825A", "#B58E64"), rent=(170, 240), comfort=(0.26, 0.4), ground="yard", green=0.75, cars=0.2,
+                   streets=("Trilha do Urso", "Trilha da Lenha", "Caminho do Bosque", "Trilha do Cervo", "Caminho da Coruja")),
+    "pico": _st(tier=2, sizes=((15, 12), (16, 12)), arch="alpine", kw=dict(roofType="gable", height=3.2), floors=(2, 2),
+                walls=("#F4EFE6", "#EFE8DA", "#F7F3EA"), roofs=("#4A3B30", "#3E3A38", "#5B4636"), trims=("#5A3E2B", "#4A3424", "#7A2E2A"),
+                floor=("#B98E62", "#C49A6C"), rent=(1100, 1500), comfort=(0.85, 1.0), ground="yard", green=0.7, cars=0.3,
+                streets=("Alameda do Cume", "Caminho do Teleférico")),
+    # ---- Willow Creek, the town in the country: clapboard farmhouses with a porch, timber shop fronts with a false
+    # front on Main Street, red barns among the fields
+    "vilarejo": _st(tier=1, sizes=((12, 10), (13, 10), (12, 11)), arch="farmhouse", kw=dict(roofType="gable", height=2.9, trim="#FFFFFF"), floors=(1, 2),
+                    walls=("#F7F4EA", "#E9EEE4", "#F3E7C9", "#E3ECF2", "#F2DDD3", "#EDE7D6"), roofs=("#6E7780", "#7C3F33", "#58656E", "#5E6B4A", "#8A5A40"),
+                    floor=("#C4A27C", "#CDAE86"), rent=(230, 320), comfort=(0.36, 0.52), ground="yard", green=0.5, cars=0.3,
+                    streets=("Main Street", "Rua da Estação", "Rua do Celeiro", "Rua do Moinho", "Rua da Feira", "Travessa do Riacho")),
+    "sitios": _st(tier=1, sizes=((14, 11), (13, 11), (15, 11)), arch="farmhouse", kw=dict(roofType="gable", height=3.0, trim="#FFFFFF"), floors=(1, 2),
+                  walls=("#F7F4EA", "#F3E7C9", "#E9EEE4", "#F5EBD9"), roofs=("#7C3F33", "#6E7780", "#5E6B4A", "#8A5A40"),
+                  floor=("#C4A27C", "#CDAE86"), rent=(260, 360), comfort=(0.42, 0.58), ground="yard", green=0.55, cars=0.25,
+                  streets=("Estrada do Pomar", "Estrada do Salgueiro", "Estrada da Colina", "Estrada do Açude")),
+    "fazendas": _st(tier=1, sizes=((14, 11), (15, 11)), arch="farmhouse", kw=dict(roofType="gable", height=3.0, trim="#FFFFFF"), floors=(2, 2),
+                    walls=("#F7F4EA", "#F3E7C9", "#F5EBD9"), roofs=("#7C3F33", "#6E7780", "#5E6B4A"),
+                    floor=("#C4A27C", "#CDAE86"), rent=(300, 420), comfort=(0.5, 0.64), ground="yard", green=0.4, cars=0.2,
+                    streets=("Estrada das Fazendas",)),
 }
 COAST = ("orla", "vila", "palmar", "porto")
+SNOW = ("chales", "cabanas", "pico")
+FARM = ("vilarejo", "sitios", "fazendas")
 COLOR_WORDS = ("bege", "azul", "verde", "rosa", "amarela", "lilás", "creme", "clara", "cinza", "branca", "laranja", "marrom")
 BRANDS = ("Aurora", "Bluebird", "Cedar", "Delta", "Echo", "Falcon", "Garnet", "Harbor", "Iris", "Juniper", "Kestrel", "Lotus", "Meridian", "Nova", "Olive", "Pearl",
           "Quartz", "Raven", "Sage", "Terra", "Umber", "Vista", "Willow", "Zenith", "Amber", "Breeze", "Comet", "Dune", "Ember", "Fern", "Glacier", "Halo", "Indigo",
@@ -182,7 +214,7 @@ KIND = {
     "garage": ("Oficina", (13, 10)), "spa": ("Spa", (13, 10)), "community_center": ("Centro comunitário", (13, 10)), "daycare": ("Creche", (12, 10)),
     "library": ("Biblioteca", (14, 11)), "museum": ("Galeria", (14, 11)), "police": ("Posto policial", (12, 10)), "fire_station": ("Bombeiros", (14, 11)),
     "post_office": ("Correio", (11, 9)), "nightclub": ("Clube", (14, 11)), "pawn_shop": ("Penhores", (10, 9)), "warehouse": ("Armazém", (20, 14)),
-    "factory": ("Fábrica", (22, 15)), "scrapyard": ("Ferro-velho", (14, 11)),
+    "factory": ("Fábrica", (22, 15)), "scrapyard": ("Ferro-velho", (14, 11)), "school": ("Escola", (18, 13)),
 }
 OFFICE = {"tech", "coworking", "office_law", "accounting", "agency", "newsroom", "bank", "hotel", "clinic"}
 SHOP_COLORS = (("#F6E2C0", "#B5743E"), ("#E3F2E6", "#3E9C6A"), ("#DDE6F0", "#3B5B8C"), ("#F5DCDC", "#A33B3B"), ("#E9F3D6", "#6E9E3A"), ("#FFD1A6", "#D9534F"),
@@ -210,6 +242,14 @@ MIX = {
             "bookstore pet_shop supermarket ice_cream post_office".split(),
     "palmar": "restaurant spa cafe clothing_store gym bank vet salon museum bakery".split(),
     "porto": "hotel restaurant gas_station convenience garage warehouse".split(),
+    "chales": "bakery cafe restaurant convenience pharmacy bar clothing_store supermarket barber bookstore health_post police hardware ice_cream "
+              "pizzeria salon gym bank post_office laundromat".split(),
+    "cabanas": "convenience bar hardware garage cafe".split(),
+    "pico": "restaurant cafe clothing_store spa bar shop".split(),
+    "vilarejo": "shop restaurant bar bakery hardware pharmacy bank post_office greengrocer butcher barber cafe convenience health_post police "
+                "garage gas_station clothing_store salon vet bookstore community_center ice_cream".split(),
+    "sitios": "convenience greengrocer vet garage".split(),
+    "fazendas": "warehouse greengrocer".split(),
 }
 COUNT = collections.Counter()
 BRAND_AT = [0]
@@ -251,6 +291,22 @@ def shop_item(sector, ptype):
         if ptype == "hotel": kw.update(style="resort", roofType="flat", floors=(5 + n % 4) if sector == "orla" else 3)
         elif ptype in OFFICE: kw.update(floors=2)
         if ptype == "warehouse": kw.update(style="coastal", roofType="vault", height=4.6)
+    if sector in SNOW:
+        # in the snow every front is a chalet: render over a stone base, dark timber above and a steep roof
+        kw.update(wall=st["walls"][n % len(st["walls"])], roof=st["roofs"][n % len(st["roofs"])], trim=st["trims"][n % len(st["trims"])],
+                  roofType="gable", style="cabin" if sector == "cabanas" else "alpine", height=3.3)
+        kw.pop("floors", None)
+        if ptype == "hotel": kw.update(floors=3)
+        elif ptype in OFFICE or ptype in ("restaurant", "spa"): kw.update(floors=2)
+    if sector in FARM:
+        # on Main Street the shops are timber boxes behind a tall false front; what serves the farms is a barn
+        fronts = (("#B5523B", "#6B3A2E"), ("#E9DFC6", "#7A5A3C"), ("#7E9A8A", "#3E5A4E"), ("#D9B56A", "#7A5A2E"), ("#8FA7BD", "#3E5670"), ("#C98F6B", "#6B4630"),
+                  ("#F2EEE2", "#5A6470"), ("#A9B97A", "#55693A"))
+        wall, trim = fronts[n % len(fronts)]
+        kw.update(wall=wall, roof=("#6E7780", "#7C3F33", "#58656E")[n % 3], trim=trim, roofType="gable", style="frontier", height=3.4)
+        kw.pop("floors", None)
+        if ptype in ("warehouse", "garage"): kw.update(style="barn", wall=("#A63C2E", "#8E3428", "#B0563A")[n % 3], trim="#F4EFE2", height=4.4)
+        elif ptype in ("bank", "hotel", "community_center"): kw.update(floors=2)
     if ptype in ("supermarket", "garage", "factory", "warehouse", "hotel", "bank", "clinic", "nightclub", "fire_station"): return Q(pid, w, d, dw=2, **kw)
     return Q(pid, w, d, **kw)
 
@@ -428,10 +484,12 @@ def street_trees(city, sectors, step=14):
     share = {"gangue": 0.15, "industrial": 0.3, "comercial": 0.6, "pobre": 0.55}
     def sector_at(i, j):
         for sc in sectors:
-            if sc["id"] not in ("arredores", "porto") and sc["x"] <= i < sc["x"] + sc["w"] and sc["z"] <= j < sc["z"] + sc["d"]: return sc["id"]
+            if sc["id"] not in ("arredores", "porto", "pico", "fazendas") and sc["x"] <= i < sc["x"] + sc["w"] and sc["z"] <= j < sc["z"] + sc["d"]: return sc["id"]
         return sectors[-1]["id"]
     kinds = {"nobre": "tree_ornamental", "colina": "tree_pine", "lago": "tree_palm", "velha": "tree_shade", "medio": "tree_ipe", "comercial": "tree_ornamental",
-             "orla": "tree_palm", "vila": "tree_flamboyant", "palmar": "tree_palm", "porto": "tree_palm"}
+             "orla": "tree_palm", "vila": "tree_flamboyant", "palmar": "tree_palm", "porto": "tree_palm",
+             "chales": "tree_fir_snow", "cabanas": "tree_fir_snow", "pico": "tree_fir_snow",
+             "vilarejo": "tree_shade", "sitios": "tree_mango", "fazendas": "tree_shade"}
     for (i, j) in sorted(city.walks):
         if (i, j) in roads or (i, j) in taken: continue
         along_x = i % step == 10 and (i, j - 1) in roads
@@ -698,7 +756,7 @@ def yards(city, sectors):
         else: continue
         if roomy(city, i + 0.5, j + 0.5, pick): city.prop(pick, i + 0.5, j + 0.5, solid=False)
 
-def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
+def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True, tree="tree_ornamental", roses=True):
     spot = take(city, *region, w, d, pick)
     if spot is None: LOG.append(sector + ": no land for " + pid); return
     x, z = spot
@@ -709,8 +767,8 @@ def plaza(city, sector, pid, name, region, w, d, pick=0, fountain=True):
         city.prop("bench", x + px, z + pz, rot=r, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
     city.prop("fountain" if fountain else "sculpture", x + w // 2 + 0.5, z + d // 2 + 0.5, id="centro_" + pid, placeId=pid)
     for (px, pz) in ((w // 2 - 2.5, 1.5), (w // 2 + 3.5, d - 2.5), (1.5, d // 2 + 0.5), (w - 2.5, d // 2 + 0.5)): city.prop("planter", x + px, z + pz)
-    for (px, pz) in ((4.5, 1.5), (w - 5.5, 1.5), (4.5, d - 2.5), (w - 5.5, d - 2.5)): city.prop("tree_ornamental", x + px, z + pz)
-    if w >= 16 and d >= 12:
+    for (px, pz) in ((4.5, 1.5), (w - 5.5, 1.5), (4.5, d - 2.5), (w - 5.5, d - 2.5)): city.prop(tree, x + px, z + pz)
+    if roses and w >= 16 and d >= 12:
         for (px, pz) in ((-3.6, -2.8), (3.6, -2.8), (-3.6, 2.8), (3.6, 2.8)): city.prop("rose_bed", x + w // 2 + 0.5 + px, z + d // 2 + 0.5 + pz, solid=False)
     city.prop("litter_bin", x + 3.5, z + d // 2 + 0.5)
 
@@ -1152,6 +1210,257 @@ def build_coast():
     street_trees(city, sectors)
     return city, sectors
 
+# ------------------------------------------------------------------ what the two small towns share
+def coach_station(city, sector, ox, oz, pid, name, stop_pid, stop_name, tree, **look):
+    """A small-town coach station: the hall facing the avenue, a bus stop at its door and the yard with the coaches behind."""
+    b = Q(gen_place(pid, name, "bus_terminal", sector), 22, 10, dw=3, floor="#D6CBB8", sign="Rodoviária", **look)
+    put(city, sector, b, ox + 4, oz + 3, 22, 10, "S")
+    bus_stop(city, gen_place(stop_pid, stop_name, "bus_stop", sector), ox + 29, oz + 1, rot=180)
+    city.zone("parking", ox + 3, oz + 16, 37, 10)
+    city.zone("parking", ox + 35, oz, 5, 16)                      # the way out to the avenue
+    for cx in (9.0, 13.5, 27.0): city.prop("coach", ox + cx, oz + 21.0, rot=0, radius=4.9, radiusX=1.3)
+    for k in range(2): city.prop("bench", ox + 7.5 + k * 12, oz + 14.5, rot=0)
+    for k in range(0, 40, 8): city.prop(tree, ox + 2.5 + k, oz + 28.5)
+
+def small_town(city, cols, row1, width):
+    """The avenues of a two-column town: the road in along the south edge, the cross avenue and three going north."""
+    for z in (0, row1 - A): city.hstreet(z + 2, 0, width, width=6)
+    for x in (0, cols[1] - A, width - A): city.vstreet(x + 2, 0, row1 - 2, width=6)
+
+# ------------------------------------------------------------------ Silverpine, the town in the snow
+SNOW_ID, SNOW_NAME = "neve", "Silverpine"
+SP_CW = 150
+SP_COLS = (A, A + SP_CW + A)
+SP_W = SP_COLS[1] + SP_CW + A
+SP_VILLAGE = 112
+SP_ROWS = (A, A + SP_VILLAGE + A)              # the village, then the foot of the mountain
+SP_BASE = 86
+SP_D = SP_ROWS[1] + SP_BASE
+FIRS = ("tree_fir_snow", "tree_fir_snow", "bush_snow", "tree_fir_snow", "snow_pile", "tree_fir_snow")
+
+def snow_park(city, sector, pid, name, region, w, d, pick=0, at=None):
+    """A wood of firs under the snow: a cleared path across it, benches, lamps and the snowmen the children made."""
+    spot = at or take(city, *region, w, d, pick)
+    if spot is None: LOG.append(sector + ": no land for " + pid); return
+    x, z = spot
+    gen_place(pid, name, "park", sector)
+    city.area(pid, x, z, w, d)
+    cz = z + d // 2
+    city.zone("path", x, cz, w, 2)
+    city.zone("path", x + w // 2, z, 2, d)
+    for k, (px, pz, rot) in enumerate(((4.5, -0.5, 0), (w - 5.5, -0.5, 0), (4.5, 2.5, 180), (w - 5.5, 2.5, 180))):
+        city.prop("bench", x + px, cz + pz, rot=rot, id="bench_%s_%d" % (pid, k + 1), placeId=pid)
+    for (px, pz) in ((w // 2 - 1.5, -1.5), (w // 2 + 3.5, 3.5)): city.prop("lamp", x + px, cz + pz, solid=False)
+    city.prop("snowman", x + w // 2 - 2.5, cz + 4.5, id="boneco_" + pid, placeId=pid)
+    city.prop("snowman", x + w - 4.5, z + 3.5)
+    city.prop("sled", x + 3.5, z + d - 3.5, rot=30, solid=False)
+    city.prop("log_pile", x + w - 3.5, z + d - 2.5)
+    for j in range(z + 1, z + d - 1, 3):
+        for i in range(x + 1, x + w - 1, 3):
+            if abs(j - cz) < 4 or abs(i - (x + w // 2)) < 3 or h01(i, j, 613) > 0.62: continue
+            if not cell_free(city, i, j): continue
+            city.prop("tree_fir_snow" if h01(i, j, 617) < 0.8 else "bush_snow", i + 0.5, j + 0.5)
+
+def mountain_foot(city, oz, d):
+    """Where the town meets the mountain: the lodge and the square of the lift on the avenue, the groomed slope with its
+    lift going up to the north edge, the frozen lake where people skate, and firs everywhere else."""
+    W = city.w
+    mid = W // 2
+    px0, px1 = mid - 40, mid + 44
+    # the square at the foot of the slope
+    gen_place("praca_teleferico", "Praça do Teleférico", "plaza", "pico")
+    city.area("praca_teleferico", mid - 12, oz + 3, 24, 16)
+    city.zone("plaza", mid - 12, oz + 3, 24, 16)
+    for k, (bx, bz, rot) in enumerate(((mid - 10.5, oz + 4.5, 0), (mid + 9.5, oz + 4.5, 0), (mid - 10.5, oz + 17.5, 180), (mid + 9.5, oz + 17.5, 180))):
+        city.prop("bench", bx, bz, rot=rot, id="bench_praca_teleferico_%d" % (k + 1), placeId="praca_teleferico")
+    city.prop("fire_pit", mid + 0.5, oz + 11.5, id="fogueira_sp", placeId="praca_teleferico", radius=1.2)
+    city.prop("ski_rack", mid - 6.5, oz + 17.5, rot=0)
+    city.prop("ski_rack", mid + 6.5, oz + 17.5, rot=0)
+    for (bx, bz) in ((mid - 10.5, oz + 11.5), (mid + 10.5, oz + 11.5)): city.prop("lamp", bx, bz, solid=False)
+    # the slope
+    city.zone("piste", px0, oz + 24, px1 - px0, d - 24)
+    gen_place("pista_sp", "Pista de esqui de Silverpine", "ski_slope", "pico")
+    city.area("pista_sp", px0 + 6, oz + 28, px1 - px0 - 22, 30)
+    lx = px1 - 6.5
+    city.prop("lift_station", lx, oz + 28.5, id="teleferico_sp", placeId="pista_sp", radius=1.8)
+    for z in range(oz + 41, oz + d - 2, 13): city.prop("lift_tower", lx, z + 0.5)
+    for k, z in enumerate(range(oz + 34, oz + d - 4, 8)):
+        gx = px0 + 18.5 + (k % 2) * 18 + (h01(k, z, 631) - 0.5) * 6
+        city.prop("ski_gate", gx, z + 0.5, solid=False, **({"id": "baliza_sp", "placeId": "pista_sp"} if k == 0 else {}))
+    for z in range(oz + 26, oz + d - 1, 4):
+        city.prop("snow_fence", px0 + 0.5, z + 0.5, rot=90, solid=False)
+        city.prop("snow_fence", px1 - 0.5, z + 0.5, rot=90, solid=False)
+    # the lodge, west of the square, and the rest of the row: what skiers need and a few big chalets
+    lodge = Q(gen_place("lodge_sp", "Silverpine Lodge", "hotel", "pico"), 26, 14, dw=2, height=3.4, wall="#F4EFE6", roof="#4A3B30", trim="#5A3E2B", floor="#B98E62",
+              roofType="gable", sign="Lodge", style="alpine", floors=3)
+    put(city, "pico", lodge, mid - 44, oz + 4, 26, 14, "S")
+    rental = Q(gen_place("aluguel_esqui_sp", "Aluguel de esqui Summit", "clothing_store", "pico"), 13, 10, height=3.3, wall="#EFE8DA", roof="#3E3A38", trim="#7A2E2A",
+               floor="#B98E62", roofType="gable", sign="Esqui", style="alpine")
+    put(city, "pico", rental, mid + 16, oz + 4, 13, 10, "S")
+    left = fill(city, "pico", 4, oz, mid - 48, oz + 22, establishments("pico", 3), row_depth=18, double=False)
+    left = fill(city, "pico", mid + 32, oz, W - 4, oz + 22, left + establishments("pico", 3, skip=3), row_depth=18, double=False)
+    for q in left: LOG.append("pico: no lot for " + q["pid"])
+    # the frozen lake
+    ix, iz, iw, idp = px1 + 16, oz + 30, 50, 30
+    city.zone("ice", ix, iz, iw, idp)
+    gen_place("lago_gelado_sp", "Lago Gelado", "ice_rink", "pico")
+    city.area("lago_gelado_sp", ix + 4, iz + 4, iw - 8, idp - 8)
+    for k, bx in enumerate((ix + 8.5, ix + 24.5, ix + 40.5)):
+        city.prop("bench", bx, iz - 1.5, rot=180, id="banco_lago_sp_%d" % (k + 1), placeId="lago_gelado_sp")
+    for bx in (ix + 2.5, ix + iw - 2.5): city.prop("lamp", bx, iz - 1.5, solid=False)
+    city.prop("skate_hut", ix - 3.5, iz + 6.5, rot=90, id="cabana_patins_sp", placeId="lago_gelado_sp")
+    snow_park(city, "pico", "bosque_sp", "Bosque dos Abetos", None, 44, 34, at=(px0 - 62, oz + 28))
+    city.zone("path", px0 - 41, oz + 22, 2, 6)                    # the way in from the avenue
+    trees(city, 2, oz + 22, W - 2, oz + d - 1, step=4, kinds=FIRS, chance=0.7, seed=641)
+
+def build_snow():
+    """Silverpine: the road in along the south edge, the chalet village and the cabins in the firs, and the foot of the
+    mountain along the north edge, with the lodge, the ski slope and the frozen lake."""
+    city = District(SNOW_ID, SNOW_NAME, SP_W, SP_D, "bus_stop_sp")
+    small_town(city, SP_COLS, SP_ROWS[1], SP_W)
+    sectors = []
+    ox, oz = SP_COLS[0], SP_ROWS[0]
+    coach_station(city, "chales", ox, oz, "rodoviaria_sp", "Rodoviária de Silverpine", "bus_stop_sp", "Ponto de ônibus da Rodoviária de Silverpine", "tree_fir_snow",
+                  height=4.0, wall="#F4EFE6", roof="#4A3B30", trim="#5A3E2B", roofType="gable", style="alpine")
+    fresh(city, "chales", ox, oz, hs=(36, 74), vs=(48, 98), queue=[], n_shops=20, seed=311, w=SP_CW, d=SP_VILLAGE, homes=True,
+          stops=(("bus_stop_sp_vila", "Ponto de ônibus da Vila dos Chalés"),))
+    sectors.append({"id": "chales", "name": "Chalet Village", "x": 0, "z": 0, "w": SP_COLS[1] - A // 2, "d": SP_ROWS[1] - A // 2})
+    ox = SP_COLS[1]
+    snow_park(city, "cabanas", "bosque_cabanas", "Bosque da Coruja", (ox, oz, ox + SP_CW, oz + SP_VILLAGE), 30, 24, pick=2)
+    fresh(city, "cabanas", ox, oz, hs=(38, 76), vs=(50, 100), queue=[], n_shops=5, seed=313, w=SP_CW, d=SP_VILLAGE,
+          stops=(("bus_stop_sp_cabanas", "Ponto de ônibus Pinewood"),))
+    sectors.append({"id": "cabanas", "name": "Pinewood", "x": SP_COLS[1] - A // 2, "z": 0, "w": SP_W - SP_COLS[1] + A // 2, "d": SP_ROWS[1] - A // 2})
+    mountain_foot(city, SP_ROWS[1], SP_BASE)
+    sectors.append({"id": "pico", "name": "Summit Base", "x": 0, "z": SP_ROWS[1] - A // 2, "w": SP_W, "d": SP_D - SP_ROWS[1] + A // 2})
+    city.spawn = (SP_COLS[0] + 15.5, SP_ROWS[0] + 1.5)
+    clear_props_on_roads(city)
+    yards(city, sectors)
+    crossings(city)
+    street_lamps(city)
+    street_trees(city, sectors)
+    # no garden plants under the snow: what the generic planting put down becomes firs and drifts
+    swap = {"tree": "tree_fir_snow", "bush": "bush_snow", "flower": "snow_pile", "planter": "snow_pile", "weeds": "snow_pile"}
+    for q in city.props:
+        if q["type"] in swap:
+            q["type"] = swap[q["type"]]
+            if q["type"] == "snow_pile": q["solid"] = False
+    return city, sectors
+
+# ------------------------------------------------------------------ Willow Creek, the town in the country
+FARM_ID, FARM_NAME = "campo", "Willow Creek"
+WC_CW = 150
+WC_COLS = (A, A + WC_CW + A)
+WC_W = WC_COLS[1] + WC_CW + A
+WC_TOWN = 112
+WC_ROWS = (A, A + WC_TOWN + A)                 # the town, then the farms
+WC_FARMS = 96
+WC_D = WC_ROWS[1] + WC_FARMS
+
+def fenced(city, x, z, w, d, gate=None):
+    """A timber fence round a paddock (4 m panels), open at the gate."""
+    for i in range(x, x + w, 4):
+        if gate != ("S", i): city.prop("fence_wood", i + 2.0, z + 0.2, solid=False)
+        city.prop("fence_wood", i + 2.0, z + d - 0.2, solid=False)
+    for j in range(z, z + d, 4):
+        city.prop("fence_wood", x + 0.2, j + 2.0, rot=90, solid=False)
+        city.prop("fence_wood", x + w - 0.2, j + 2.0, rot=90, solid=False)
+
+def farmstead(city, k, ox, oz, w, d, name, red):
+    """One farm: the yard on the road with the red barn, the farmhouse, the silos and the windmill; behind them the
+    ploughed field, the wheat, the paddock with the cattle and the orchard."""
+    city.zone("dirt", ox + 2, oz, 58, 22)
+    barn = Q(gen_place("fazenda_%d" % (k + 1), "Fazenda " + name, "farm", "fazendas"), 18, 12, dw=2, height=4.6, wall=red, roof="#5A5F66", trim="#F4EFE2",
+             floor="#B9A27E", roofType="gable", sign=name, style="barn")
+    put(city, "fazendas", barn, ox + 5, oz + 5, 18, 12, "S")
+    new_home(city, "fazendas", ox + 38, oz + 5, 14, 11, "S")
+    city.prop("silo", ox + 27.5, oz + 12.5, radius=1.7)
+    city.prop("silo", ox + 31.5, oz + 9.5, radius=1.7)
+    city.prop("windmill", ox + 56.5, oz + 4.5)
+    city.prop("tractor", ox + 28.5, oz + 3.5, rot=90, id="trator_%d" % (k + 1), placeId="fazenda_%d" % (k + 1))
+    city.prop("water_trough", ox + 8.5, oz + 19.5, solid=False)
+    city.prop("log_pile", ox + 54.5, oz + 14.5)
+    for (hx, hz) in ((2.5, 2.5), (4.0, 2.5), (3.2, 3.9)): city.prop("hay_bale", ox + hx + 0.5, oz + hz + 0.5, rot=int(h01(k, hx, 651) * 4) * 45, solid=False)
+    # the fields behind the yard
+    fz = oz + 26
+    city.zone("crop", ox + 3, fz, 40, 28)
+    city.prop("scarecrow", ox + 22.5, fz + 13.5, solid=False)
+    city.zone("wheat", ox + 47, fz, w - 52, 28)
+    for n in range(5):
+        hx, hz = ox + 50 + int(h01(k, n, 653) * (w - 60)), fz + 3 + int(h01(k, n, 655) * 22)
+        city.prop("hay_bale", hx + 0.5, hz + 0.5, rot=int(h01(k, n, 657) * 4) * 45, solid=False)
+    pz = fz + 32
+    pd = d - (pz - oz) - 4
+    city.zone("pasture", ox + 3, pz, 44, pd)
+    fenced(city, ox + 3, pz, 44, pd, gate=("S", ox + 3 + 20))
+    for n in range(6):
+        cx, cz = ox + 7 + int(h01(k, n, 659) * 36), pz + 3 + int(h01(k, n, 661) * (pd - 6))
+        city.prop("cow", cx + 0.5, cz + 0.5, rot=int(h01(k, n, 663) * 8) * 45, solid=False)
+    city.prop("water_trough", ox + 6.5, pz + 2.5, solid=False)
+    # the orchard: fruit trees in rows
+    for j in range(pz + 2, pz + pd - 1, 5):
+        for i in range(ox + 52, ox + w - 6, 5):
+            if cell_free(city, i, j): city.prop("tree_mango", i + 0.5, j + 0.5)
+
+def farmland(city, oz, d):
+    """The farms north of town, a track between each, and the pond with its jetty at the east end."""
+    W = city.w
+    names = (("Oak Hollow", "#A63C2E"), ("Three Willows", "#8E3428"), ("Sunny Acre", "#B0563A"))
+    fw = 90
+    for k, (name, red) in enumerate(names):
+        ox = 4 + k * (fw + 6)
+        if k: city.vstreet(ox - 5, oz - 2, oz + d - 2, walk_w=0, walk_e=0, width=4)
+        farmstead(city, k, ox, oz, fw, d, name, red)
+    # the pond
+    wx = 4 + 3 * (fw + 6)
+    if W - wx > 16:
+        pw = W - wx - 4
+        city.zone("water", wx + 1, oz + 30, pw - 2, 26)
+        city.zone("deck", wx + pw // 2, oz + 24, 2, 12)
+        gen_place("acude_wc", "Açude de Willow Creek", "pier", "fazendas")
+        city.area("acude_wc", wx + pw // 2, oz + 24, 2, 6)
+        city.prop("bench", wx + pw // 2 - 2.5, oz + 23.5, rot=0, id="banco_acude", placeId="acude_wc")
+        for n in range(8): city.prop("reeds", wx + 1.5 + int(h01(n, 3, 667) * (pw - 3)), oz + (29.5 if n % 2 else 56.5), solid=False)
+    trees(city, 2, oz + 22, W - 2, oz + d - 1, step=7, kinds=("tree_shade", "bush", "tree_mango", "bush_big", "tree", "flower"), chance=0.35, seed=669)
+
+def build_farm():
+    """Willow Creek: the road in along the south edge, Main Street and the village around it, the homesteads on their
+    big lots, and the farms along the north edge."""
+    city = District(FARM_ID, FARM_NAME, WC_W, WC_D, "bus_stop_wc")
+    small_town(city, WC_COLS, WC_ROWS[1], WC_W)
+    paved = len(city.roads)
+    sectors = []
+    ox, oz = WC_COLS[0], WC_ROWS[0]
+    coach_station(city, "vilarejo", ox, oz, "rodoviaria_wc", "Rodoviária de Willow Creek", "bus_stop_wc", "Ponto de ônibus da Rodoviária de Willow Creek", "tree_shade",
+                  height=3.8, wall="#E9DFC6", roof="#7C3F33", trim="#7A5A3C", roofType="gable", style="frontier")
+    fresh(city, "vilarejo", ox, oz, hs=(36, 74), vs=(48, 98), queue=[], n_shops=23, seed=331, w=WC_CW, d=WC_TOWN,
+          plazas=(("feira_wc", "Praça da Feira", 18, 12),), parks=(("parque_wc", "Parque do Riacho", 26, 20),), courts=(("campo_wc", "Campinho de Willow Creek"),),
+          stops=(("bus_stop_wc_main", "Ponto de ônibus Main Street"),))
+    sectors.append({"id": "vilarejo", "name": "Main Street", "x": 0, "z": 0, "w": WC_COLS[1] - A // 2, "d": WC_ROWS[1] - A // 2})
+    ox = WC_COLS[1]
+    fresh(city, "sitios", ox, oz, hs=(40, 80), vs=(52, 102), queue=[], n_shops=4, seed=337, w=WC_CW, d=WC_TOWN, row_depth=17,
+          parks=(("pomar_wc", "Pomar da Colina", 24, 18),), stops=(("bus_stop_wc_sitios", "Ponto de ônibus Orchard Lane"),))
+    sectors.append({"id": "sitios", "name": "Orchard Lane", "x": WC_COLS[1] - A // 2, "z": 0, "w": WC_W - WC_COLS[1] + A // 2, "d": WC_ROWS[1] - A // 2})
+    farmland(city, WC_ROWS[1], WC_FARMS)
+    sectors.append({"id": "fazendas", "name": "Willow Farms", "x": 0, "z": WC_ROWS[1] - A // 2, "w": WC_W, "d": WC_D - WC_ROWS[1] + A // 2})
+    city.spawn = (WC_COLS[0] + 15.5, WC_ROWS[0] + 1.5)
+    # market stalls on the square
+    for a in city.areas:
+        if a["placeId"] == "feira_wc":
+            for k, (sx, sz) in enumerate(((3.5, 3.5), (a["w"] - 3.5, 3.5), (3.5, a["d"] - 3.5), (a["w"] - 3.5, a["d"] - 3.5))):
+                if cell_free(city, int(a["x"] + sx), int(a["z"] + sz)):
+                    city.prop("market_stall", a["x"] + sx, a["z"] + sz, rot=0 if k < 2 else 180, **({"id": "barraca_feira", "placeId": "feira_wc"} if k == 0 else {}))
+    clear_props_on_roads(city)
+    yards(city, sectors)
+    crossings(city)
+    # only the avenues are paved: every other street is a dirt track, with no zebra crossings
+    tracks = city.roads[paved:]
+    for r in tracks: r["kind"] = "track"
+    def on_track(c): return any(r["x"] <= c["x"] and c["x"] + c["w"] <= r["x"] + r["w"] and r["z"] <= c["z"] and c["z"] + c["d"] <= r["z"] + r["d"] for r in tracks)
+    city.cross = [c for c in city.cross if not on_track(c)]
+    street_lamps(city, step=21)
+    street_trees(city, sectors)
+    return city, sectors
+
 # ------------------------------------------------------------------ the city
 def build():
     city = District(CITY_ID, CITY_NAME, W, D, "bus_stop_centro")
@@ -1220,11 +1529,13 @@ def main():
     for p in list(places.values()):
         if p.get("generated"): del places[p["id"]]
     cities = []
-    for make in (build, build_coast):
+    for make in (build, build_coast, build_snow, build_farm):
         city, sectors = make()
         dj = city.to_json()
         dj["sectors"] = sectors
         if dj["id"] == COAST_ID: dj["seaDepth"] = SHORE
+        if dj["id"] == SNOW_ID: dj["climate"] = "snow"
+        if dj["id"] == FARM_ID: dj["climate"] = "farm"
         settle(dj)
         cities.append(dj)
     finish(cities)

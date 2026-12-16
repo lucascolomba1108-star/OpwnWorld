@@ -124,9 +124,9 @@ namespace OpwnWorld.Game
         static void BuildTree(Transform root, string species, float x, float z, int detail)
         {
             int variant = H(x, z, 2) < 0.5f ? 0 : 1;
-            var model = TreeModel(species, variant, detail > 0 ? 1 : 0);
+            var model = TreeModel(species, variant, detail > 1 ? 1 : 0);
             model.Spawn(root, TreeColors(species, x, z), TreeScale(species, x, z), Mathf.Floor(H(x, z, 3) * 8f) * 45f, H(x, z, 4) * 6f);
-            if (detail > 0) return;
+            if (detail > 1) return;
             float hb = H(x, z, 5);
             int kind = hb < 0.34f ? 0 : hb < 0.52f ? 1 : hb < 0.74f ? 2 : 3;
             var flowers = Pick(FlowerColors, H(x, z, 6));
@@ -135,9 +135,13 @@ namespace OpwnWorld.Game
 
         static OutdoorModel TreeModel(string species, int variant, int lod)
         {
-            string key = species + "_v" + variant + (lod > 0 ? "_low" : "");
+            // Three weights: the full tree, the same tree with coarser crowns and half the loose leaves (mid-range
+            // phones), and the plain low-detail tree (weak phones).
+            bool mid = lod == 0 && detailNow == 1;
+            string key = species + "_v" + variant + (lod > 0 ? "_low" : mid ? "_mid" : "");
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt();
+            treeMid = mid;
             switch (species)
             {
                 case "tree_ipe": SculptIpe(s, variant, lod); break;
@@ -148,6 +152,7 @@ namespace OpwnWorld.Game
                 case "tree_flamboyant": SculptFlamboyant(s, variant, lod); break;
                 default: SculptShade(s, variant, lod); break;
             }
+            treeMid = false;
             s.Palette(TreeColors(species, 0f, 0f));
             return s.Bake(key);
         }
@@ -204,9 +209,13 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>One lump of foliage, optionally covered with loose leaves (see <see cref="Leaves"/>).</summary>
+        /// <summary>Set while the mid-weight version of a tree is sculpted (see <see cref="TreeModel"/>).</summary>
+        static bool treeMid;
+
         static void Puff(OutdoorSculpt s, int tint, int group, Vector3 center, Vector3 radii, int frequency, int seed, int lod, float lumpiness = 0.2f, int leaves = 0, float leafSize = 0.26f)
         {
             if (lod > 0) { frequency = Mathf.Max(1, frequency - 2); lumpiness *= 0.5f; }
+            else if (treeMid) { frequency = Mathf.Max(2, frequency - 1); leaves /= 2; }
             var rot = Quaternion.Euler(0f, seed * 47f, 0f);
             s.Use(OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, lumpiness, seed);
             if (leaves > 0 && lod == 0) Leaves(s, tint == 3 ? 1 : 2, tint == 2 ? 1 : 3, group, center, radii, rot, lumpiness, seed, leaves, leafSize, -0.45f, 1f);

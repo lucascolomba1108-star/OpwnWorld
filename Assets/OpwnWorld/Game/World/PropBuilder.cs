@@ -29,13 +29,18 @@ namespace OpwnWorld.Game
             // yards behind factories and workshops (Props/PropYard.cs)
             "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
             // the seaside (Props/PropBeach.cs)
-            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach"
+            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach",
+            "tree_fir_snow", "bush_snow", "snowman", "snow_pile", "log_pile", "sled", "ski_rack", "lift_station", "lift_tower", "ski_gate", "snow_fence", "fire_pit", "skate_hut",
+            "silo", "windmill", "tractor", "hay_bale", "scarecrow", "fence_wood", "cow", "water_trough", "market_stall"
         };
 
         static readonly HashSet<string> Known = new HashSet<string>(Types);
 
         /// <summary>When true, <see cref="Build(Transform, string, float, float, float)"/> uses the low-detail tree meshes (under 500 triangles each).</summary>
         public static bool LowDetailTrees = false;
+
+        /// <summary>Detail of the prop being built (0 full, 1 lighter, 2 lightest): read by the models that have lighter versions.</summary>
+        static int detailNow;
 
         public static bool IsKnown(string type) => type != null && Known.Contains(type);
 
@@ -45,20 +50,22 @@ namespace OpwnWorld.Game
         /// </summary>
         public static void Build(Transform root, string type, float x, float z, float rotDeg)
         {
-            BuildWithDetail(root, type, x, z, rotDeg, LowDetailTrees ? 1 : 0);
+            BuildWithDetail(root, type, x, z, rotDeg, LowDetailTrees ? 2 : 0);
         }
 
-        /// <param name="detail">0 = full detail, 1 = low detail (trees and bushes use their simplified meshes).</param>
+        /// <param name="detail">0 = full detail; 1 = lighter hedges, bushes and tree crowns; 2 = the low-detail trees as well.</param>
         public static void BuildWithDetail(Transform root, string type, float x, float z, float rotDeg, int detail)
         {
             if (root == null) return;
+            detailNow = detail < 0 ? 0 : detail > 2 ? 2 : detail;
             switch (type)
             {
                 case "tree": BuildTree(root, TreeSpeciesAt(x, z), x, z, detail); break;
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     BuildTree(root, type, x, z, detail); break;
                 default:
-                    if (!BuildOther(root, type, x, z, rotDeg, detail) && !BuildPark(root, type, x, z) && !BuildAirport(root, type, x, z) && !BuildGarden(root, type, x, z) && !BuildYard(root, type, x, z) && !BuildBeach(root, type, x, z) && !BuildCoach(root, type, x, z))
+                    if (!BuildOther(root, type, x, z, rotDeg, detail) && !BuildPark(root, type, x, z) && !BuildAirport(root, type, x, z) && !BuildGarden(root, type, x, z) && !BuildYard(root, type, x, z) && !BuildBeach(root, type, x, z) && !BuildCoach(root, type, x, z)
+                        && !BuildSnow(root, type, x, z, detail) && !BuildFarm(root, type, x, z))
                         Prims.Cube(OutdoorModel.Child(root, "Static"), "Prop", new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f), Hex("#C9B79C"));
                     break;
             }
@@ -75,7 +82,8 @@ namespace OpwnWorld.Game
                 case "tree": TreeBounds(TreeSpeciesAt(x, z), x, z, out center, out size); break;
                 case "tree_shade": case "tree_ipe": case "tree_palm": case "tree_mango": case "tree_ornamental": case "tree_pine": case "tree_flamboyant":
                     TreeBounds(type, x, z, out center, out size); break;
-                default: if (!ParkBounds(type, ref center, ref size) && !GardenBounds(type, ref center, ref size) && !YardBounds(type, ref center, ref size) && !BeachBounds(type, ref center, ref size) && !CoachBounds(type, ref center, ref size)) OtherBounds(type, x, z, ref center, ref size); break;
+                default: if (!ParkBounds(type, ref center, ref size) && !GardenBounds(type, ref center, ref size) && !YardBounds(type, ref center, ref size) && !BeachBounds(type, ref center, ref size) && !CoachBounds(type, ref center, ref size)
+                        && !SnowBounds(type, ref center, ref size) && !FarmBounds(type, ref center, ref size)) OtherBounds(type, x, z, ref center, ref size); break;
             }
         }
 

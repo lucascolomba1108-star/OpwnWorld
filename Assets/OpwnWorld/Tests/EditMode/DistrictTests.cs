@@ -48,13 +48,16 @@ namespace OpwnWorld.Tests
             "airliner", "light_plane", "control_tower", "jet_bridge", "hangar", "windsock", "floodlight", "radar", "baggage_train", "airfence",
             "fountain_grand", "gazebo", "rose_bed", "bush_big", "reeds", "rock", "pond",
             "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
-            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach"
+            "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach",
+            "tree_fir_snow", "bush_snow", "snowman", "snow_pile", "log_pile", "sled", "ski_rack", "lift_station", "lift_tower", "ski_gate", "snow_fence", "fire_pit", "skate_hut",
+            "silo", "windmill", "tractor", "hay_bale", "scarecrow", "fence_wood", "cow", "water_trough", "market_stall"
         };
 
         static readonly HashSet<string> ZoneKinds = new HashSet<string>
         {
             "road", "crosswalk", "sidewalk", "plaza", "yard", "dirt", "parking", "path", "lawn", "court", "water", "pool",
-            "airfield", "runway", "taxiway", "apron", "sea", "shallows", "sand", "deck"
+            "airfield", "runway", "taxiway", "apron", "sea", "shallows", "sand", "deck",
+            "piste", "ice", "track", "crop", "wheat", "pasture"
         };
 
         /// <summary>Place types that must exist at least once somewhere a player can walk into.</summary>
@@ -91,7 +94,7 @@ namespace OpwnWorld.Tests
         public void TheCityIsOneMapMadeOfNeighbourhoods()
         {
             var world = TestSupport.Content().world;
-            Assert.AreEqual(2, world.districts.Count, "Northvale and Coral Bay (see CoastTests)");
+            Assert.AreEqual(4, world.districts.Count, "Northvale, Coral Bay (see CoastTests), Silverpine and Willow Creek (see TownTests)");
             Assert.AreEqual(City, world.startDistrict);
             var city = world.Start;
             Assert.AreSame(world.District(City), city);

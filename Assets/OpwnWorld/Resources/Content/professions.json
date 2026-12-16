@@ -3742,6 +3742,64 @@
    },
    "workStart": 7,
    "workEnd": 16
+  },
+  {
+   "id": "agricultor",
+   "name": "Agricultor",
+   "employerType": "farm",
+   "requiredEducation": "None",
+   "requiredCourse": "",
+   "minAge": 18,
+   "apprenticeAge": 16,
+   "mainSkill": "producao",
+   "weights": {
+    "fitness": 1.4,
+    "discipline": 1
+   },
+   "selfEmployed": false,
+   "difficulty": 34,
+   "levels": [
+    {
+     "title": "Ajudante de campo",
+     "salary": 390,
+     "minExperience": 0,
+     "minSkill": 0
+    },
+    {
+     "title": "Trabalhador rural",
+     "salary": 480,
+     "minExperience": 12,
+     "minSkill": 18
+    },
+    {
+     "title": "Operador de trator",
+     "salary": 620,
+     "minExperience": 30,
+     "minSkill": 36
+    },
+    {
+     "title": "Capataz",
+     "salary": 880,
+     "minExperience": 60,
+     "minSkill": 50,
+     "managerial": true
+    },
+    {
+     "title": "Administrador da fazenda",
+     "salary": 1250,
+     "minExperience": 96,
+     "minSkill": 64,
+     "managerial": true
+    }
+   ],
+   "area": "oficios",
+   "related": {
+    "operario": 0.3,
+    "motorista": 0.2,
+    "pedreiro": 0.2
+   },
+   "workStart": 6,
+   "workEnd": 14
   }
  ],
  "skills": {

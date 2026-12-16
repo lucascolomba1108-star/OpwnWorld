@@ -341,18 +341,18 @@ namespace OpwnWorld.Sim
                     bool free = CountInProfession(b, prof.id) < sim.business.Slots(b, slot);
                     float turnover = 0.55f - sim.state.economy.unemployment * 2.2f;
                     if (!free && Rng.Hash01(season, Rng.StableHash(b.id + prof.id)) > turnover) continue;
-                    AddOpenings(list, c, prof, b.id, b.name);
+                    AddOpenings(list, c, prof, b.id, b.name, b.placeId);
                 }
             }
             // Working on one's own account needs no employer: these are listed once, outside any establishment.
             if (placeId == null)
                 foreach (var prof in sim.content.professionList)
-                    if (IsFreelance(prof) && (c.job == null || c.job.professionId != prof.id)) AddOpenings(list, c, prof, "", "Por conta própria");
+                    if (IsFreelance(prof) && (c.job == null || c.job.professionId != prof.id)) AddOpenings(list, c, prof, "", "Por conta própria", null);
             return list;
         }
 
         /// <summary>The standard contract of a vacancy and, for whoever qualifies, one entry per shift variant.</summary>
-        void AddOpenings(List<JobOpening> list, CharacterState c, ProfessionDef prof, string businessId, string placeName)
+        void AddOpenings(List<JobOpening> list, CharacterState c, ProfessionDef prof, string businessId, string placeName, string placeId)
         {
             var o = new JobOpening { businessId = businessId, professionId = prof.id, placeName = placeName, area = prof.area, freelance = IsFreelance(prof) };
             o.eligible = CheckRequirements(c, prof, out o.reason, out o.apprentice);
@@ -362,6 +362,13 @@ namespace OpwnWorld.Sim
             o.salary = Math.Round(sim.economy.Wage(prof.levels[o.level].salary) * (o.partTime ? 0.5 : 1.0));
             o.shiftName = o.partTime ? "Meio período" : "Período integral";
             o.hours = o.partTime ? Hour(PartStart) + "–" + Hour(ShiftEnd) : Hour(prof.workStart * 60) + "–" + Hour(prof.workEnd * 60);
+            // A job is held in the town one lives in: the coach to another city takes hours each way, every day.
+            string town = sim.world.DistrictOf(placeId), home = sim.world.DistrictOf(c.homePlaceId);
+            if (o.eligible && town != null && home != null && town != home)
+            {
+                o.eligible = false;
+                o.reason = "Fica em " + sim.travel.DistrictName(town) + ": mude-se para lá para trabalhar";
+            }
             if (o.eligible && sim.state.meta.cooldowns.TryGetValue(CooldownKey(o), out long until) && until > sim.Today)
             {
                 o.eligible = false;

@@ -48,6 +48,8 @@ namespace OpwnWorld.Sim
         public int played, wins, draws, losses, scored, conceded, points;
         public int titles;
         public string accountId = "";
+        public long vacantSince = -1;      // the day its coach left (-1: it has one); see SportsCoaching
+        public int expectedPos;            // where the board expects the side to end the year, by strength
     }
 
     public class FixtureState
@@ -105,6 +107,9 @@ namespace OpwnWorld.Sim
         public Dictionary<string, string> fan = new Dictionary<string, string>();   // sport -> team the player supports
         public List<TitleRecord> titles = new List<TitleRecord>();
         public bool auto = true;           // goes to the team's matches by itself when the player does not take them by hand
+        public CoachState coaching = new CoachState();   // the player on a technical staff (SportsCoaching)
+        public AgentState agency = new AgentState();     // the player as an agent of athletes (SportsAgency)
+        public List<string> transferred = new List<string>();   // athletes sold to a team of another town: they stay in it
     }
 
     /// <summary>
@@ -124,7 +129,7 @@ namespace OpwnWorld.Sim
         EconomyState Eco => sim.state.economy;
 
         /// <summary>Marks this system gives by itself.</summary>
-        public static readonly string[] CodeMarks = { "s_campeao", "s_craque", "s_veterano" };
+        public static readonly string[] CodeMarks = { "s_campeao", "s_craque", "s_veterano", "s_auxiliar", "s_treinador", "s_treinador_campeao", "s_demitido", "s_empresario", "s_empresario_nome", "s_grande_negocio" };
 
         public const int LeagueRounds = 5;            // six teams, everybody against everybody once
         public const int SemiSlot = 5, FinalSlot = 6;
@@ -159,7 +164,9 @@ namespace OpwnWorld.Sim
         public bool IsTeammate(CharacterState npc)
         {
             var t = MyTeam;
-            return t != null && npc != null && (t.squad.Contains(npc.id) || t.coachId == npc.id);
+            if (t != null && npc != null && (t.squad.Contains(npc.id) || t.coachId == npc.id)) return true;
+            var staff = CoachTeam;   // the people one works with on a technical staff are one's team too
+            return staff != null && npc != null && (staff.squad.Contains(npc.id) || staff.coachId == npc.id);
         }
 
         public CharacterState Coach(TeamState t) { var c = t != null ? sim.GetCharacter(t.coachId) : null; return c != null && c.alive ? c : null; }
@@ -211,16 +218,20 @@ namespace OpwnWorld.Sim
             var sport = Sport(Def(t.id)?.sport);
             var squad = Squad(t);
             if (squad.Count == 0) return t.rating * 0.6f;
+            // The side the player picks (who starts, who sits out, who is hurt) is the one that plays; every other team plays its whole squad.
+            var use = IsPlayerCoached(t) ? Starters(t, squad, sport) : squad;
             float sum = 0;
-            foreach (var c in squad) sum += MemberLevel(c, t, sport);
-            return sum / squad.Count;
+            foreach (var c in use) sum += MemberLevel(c, t, sport);
+            return sum / use.Count;
         }
 
         /// <summary>What a side brings to a match before luck: its history, its people, its mood and who leads it.</summary>
         public float Strength(TeamState t)
         {
             var coach = Coach(t);
-            return t.rating * 0.6f + SquadAbility(t) * 0.4f + (t.morale - 50f) * 0.08f + (coach != null ? coach.personality.diligence * 4f : 0f);
+            // Who leads: the player's own craft, a person of the town, or (while the post is empty) the staff holding it up.
+            float lead = IsPlayerCoached(t) ? PlayerCoachLead() : coach != null ? coach.personality.diligence * 4f : t.coachId == "" && t.vacantSince >= 0 ? InterimLead : 0f;
+            return t.rating * 0.6f + SquadAbility(t) * 0.4f + (t.morale - 50f) * 0.08f + lead + CoachingBonus(t);
         }
 
         /// <summary>The table of a sport, leader first.</summary>
@@ -302,7 +313,7 @@ namespace OpwnWorld.Sim
         void NewSeason(long start, long today)
         {
             bool first = S.yearStart < 0;
-            if (!first) { ResolveUntil(today - 1, true); CloseAthleteSeason(); }
+            if (!first) { ResolveUntil(today - 1, true); CloseAthleteSeason(); CloseCoachSeason(today); SackCoaches(today); CloseAgentSeason(today); }
             S.yearStart = start;
             foreach (var t in S.teams)
             {
@@ -312,9 +323,10 @@ namespace OpwnWorld.Sim
                 // A new year levels the field: what a side won last year is only part of what it is this year.
                 if (!first) { t.rating = MathUtil.Clamp(t.rating * 0.6f + def.rating * 0.4f, 35f, 85f); t.morale = MathUtil.Lerp(t.morale, 50f, 0.6f); }
             }
-            RenewSquads(today);
+            RenewSquads(today, first);
             S.fixtures = new List<FixtureState>();
             foreach (var sport in sim.content.sportList) Schedule(sport, start);
+            SetExpectations();
             // A league that starts in the middle of a year (an older save) is brought up to date without fuss.
             ResolveUntil(today - 1, true);
         }
@@ -420,13 +432,16 @@ namespace OpwnWorld.Sim
         /// Plays a fixture. <paramref name="playerEdge"/> is what the player added to (or took from) their own side, and
         /// <paramref name="playerUnits"/> what they scored themselves in a sport of goals.
         /// </summary>
-        void Resolve(FixtureState f, bool quiet, float playerEdge, int playerUnits)
+        void Resolve(FixtureState f, bool quiet, float playerEdge, int playerUnits, float coachEdge = 0f)
         {
             if (f.played) return;
             var sport = Sport(f.sport);
             TeamState home = Team(f.home), away = Team(f.away);
             if (sport == null || home == null || away == null) { f.played = true; return; }
             float sh = Strength(home) + HomeAdvantage, sa = Strength(away);
+            float baseDiff = sh - sa;   // what the board expected, before anybody's decisions
+            bool coachHome = IsPlayerCoached(home), coachAway = IsPlayerCoached(away);
+            if (coachEdge != 0f) { if (coachHome) sh += coachEdge; else if (coachAway) sa += coachEdge; }
             bool mine = Me.teamId != "" && (f.home == Me.teamId || f.away == Me.teamId);
             if (mine) { if (f.home == Me.teamId) sh += playerEdge; else sa += playerEdge; }
             float diff = sh - sa;
@@ -496,10 +511,19 @@ namespace OpwnWorld.Sim
                 lost.rating = MathUtil.Clamp(lost.rating - 0.3f * weight, 35f, 85f);
             }
 
+            if (coachHome || coachAway) CoachResult(f, coachHome, baseDiff, quiet);
+
             // The gate: the crowd of the town pays the home club (people spend out of their pay, as in any shop).
-            float crowd = 60f + home.rating + (home.morale - 50f) + home.titles * 5f;
-            double gate = Math.Round(sim.economy.Wage(sport.ticket) * crowd * (f.stage == "final" ? 2.0 : 1.0));
+            float crowd = Crowd(home) * (f.stage == "final" ? 2f : 1f);
+            double gate = Math.Round(sim.economy.Wage(sport.ticket) * crowd);
             if (gate > 0) sim.economy.Transfer(Eco.worldAccountId, home.accountId, gate, "Bilheteria");
+            // A stadium has bars and stalls of its own: what the crowd spends there is the house's, not the club's.
+            var ground = HasStadium(home) ? sim.BusinessAt(Def(home.id).home) : null;
+            if (ground != null)
+            {
+                double spent = Math.Round(sim.economy.Wage(StadiumSpend) * crowd);
+                if (spent > 0 && sim.economy.Transfer(Eco.worldAccountId, ground.accountId, spent, "Consumo no estádio")) ground.weekRevenue += spent;
+            }
 
             if (!quiet) Report(f, sport);
             if (f.stage == "final") Crown(f, sport, quiet);
@@ -531,6 +555,7 @@ namespace OpwnWorld.Sim
             double prize = Math.Round(sim.economy.Wage(sport.prize));
             sim.economy.Transfer(Eco.worldAccountId, champion.accountId, prize, "Prêmio do campeonato");
             if (quiet) return;
+            if (IsPlayerCoached(champion)) CoachTitle(champion, prize);
             string text = TeamName(champion.id) + " é campeão de " + sport.name.ToLowerInvariant() + " de " + year + ".";
             sim.phone.AddNews("Campeão de " + sport.name.ToLowerInvariant(), text + " A final terminou " + ScoreLine(f) + ".");
             if (Me.teamId == champion.id)
@@ -563,8 +588,46 @@ namespace OpwnWorld.Sim
             return false;
         }
 
+        /// <summary>The best candidate among the people of a town to lead a team, and what the club makes of them (0..2.5).</summary>
+        CharacterState BestResidentCoach(TeamDef def, long day, out float bestScore)
+        {
+            CharacterState best = null;
+            bestScore = -1;
+            foreach (var c in sim.state.characters)
+            {
+                if (!c.alive || c == P) continue;
+                int age = c.AgeYears(day);
+                if (age < 36 || age > 64 || TownOf(c) != def.town || InAnySquad(c.id)) continue;
+                float score = c.personality.diligence + c.personality.ambition * 0.5f + (c.job != null && c.job.professionId == "treinador_esportivo" ? 1f : 0f);
+                if (score > bestScore || (score == bestScore && string.CompareOrdinal(c.id, best.id) < 0)) { best = c; bestScore = score; }
+            }
+            return best;
+        }
+
+        /// <summary>The best young people of the town (17 to 32, not in any squad) fill the empty places of a squad.</summary>
+        void FillSquad(TeamState t, long day)
+        {
+            var def = Def(t.id);
+            var sport = Sport(def?.sport);
+            if (def == null || sport == null || t.squad.Count >= sport.squad) return;
+            var pool = new List<CharacterState>();
+            foreach (var c in sim.state.characters)
+            {
+                if (!c.alive || c == P) continue;
+                int age = c.AgeYears(day);
+                if (age < 17 || age > 32 || TownOf(c) != def.town || InAnySquad(c.id)) continue;
+                pool.Add(c);
+            }
+            pool.Sort((a, b) =>
+            {
+                float x = Ability(a, sport), y = Ability(b, sport);
+                return x != y ? y.CompareTo(x) : string.CompareOrdinal(a.id, b.id);
+            });
+            for (int i = 0; i < pool.Count && t.squad.Count < sport.squad; i++) t.squad.Add(pool[i].id);
+        }
+
         /// <summary>Once a year: who died, aged out or moved away leaves, and the best young people of the town come in.</summary>
-        void RenewSquads(long day)
+        void RenewSquads(long day, bool first)
         {
             foreach (var t in S.teams)
             {
@@ -574,46 +637,24 @@ namespace OpwnWorld.Sim
                 t.squad.RemoveAll(id =>
                 {
                     var c = sim.GetCharacter(id);
-                    return c == null || !c.alive || c == P || c.AgeYears(day) > sport.maxAge || TownOf(c) != def.town;
+                    return c == null || !c.alive || c == P || c.AgeYears(day) > sport.maxAge || (TownOf(c) != def.town && !S.transferred.Contains(id));
                 });
                 var coach = sim.GetCharacter(t.coachId);
-                if (coach == null || !coach.alive || coach == P || coach.AgeYears(day) >= 70 || TownOf(coach) != def.town) t.coachId = "";
+                if (t.coachId != "" && (coach == null || !coach.alive || coach == P || coach.AgeYears(day) >= 70 || TownOf(coach) != def.town)) { t.coachId = ""; if (t.vacantSince < 0) t.vacantSince = day; }
             }
+            S.transferred.RemoveAll(id => { var c = sim.GetCharacter(id); return c == null || !c.alive; });
             foreach (var t in S.teams)
             {
                 var def = Def(t.id);
                 var sport = Sport(def?.sport);
                 if (def == null || sport == null) continue;
-                if (t.squad.Count < sport.squad)
+                FillSquad(t, day);
+                // A post that falls empty is filled at once, as it always was, unless the player has the résumé for it: then the
+                // club takes the week to choose (see FillVacancy) and the player may apply.
+                if (t.coachId == "" && !IsPlayerCoached(t) && (first || !PlayerCouldTake(t)))
                 {
-                    var pool = new List<CharacterState>();
-                    foreach (var c in sim.state.characters)
-                    {
-                        if (!c.alive || c == P) continue;
-                        int age = c.AgeYears(day);
-                        if (age < 17 || age > 32 || TownOf(c) != def.town || InAnySquad(c.id)) continue;
-                        pool.Add(c);
-                    }
-                    pool.Sort((a, b) =>
-                    {
-                        float x = Ability(a, sport), y = Ability(b, sport);
-                        return x != y ? y.CompareTo(x) : string.CompareOrdinal(a.id, b.id);
-                    });
-                    for (int i = 0; i < pool.Count && t.squad.Count < sport.squad; i++) t.squad.Add(pool[i].id);
-                }
-                if (t.coachId == "")
-                {
-                    CharacterState best = null;
-                    float bestScore = -1;
-                    foreach (var c in sim.state.characters)
-                    {
-                        if (!c.alive || c == P) continue;
-                        int age = c.AgeYears(day);
-                        if (age < 36 || age > 64 || TownOf(c) != def.town || InAnySquad(c.id)) continue;
-                        float score = c.personality.diligence + c.personality.ambition * 0.5f + (c.job != null && c.job.professionId == "treinador_esportivo" ? 1f : 0f);
-                        if (score > bestScore || (score == bestScore && string.CompareOrdinal(c.id, best.id) < 0)) { best = c; bestScore = score; }
-                    }
-                    if (best != null) t.coachId = best.id;
+                    var best = BestResidentCoach(def, day, out float bestScore);
+                    if (best != null) { t.coachId = best.id; t.vacantSince = -1; }
                 }
             }
         }
@@ -649,6 +690,7 @@ namespace OpwnWorld.Sim
             if (age < sport.minAge) { reason = "Os times adultos aceitam a partir dos " + sport.minAge + " anos. Até lá, jogue pelo time da escola."; return false; }
             if (age > sport.maxAge) { reason = "Os times não aceitam mais jogadores depois dos " + sport.maxAge + " anos"; return false; }
             if (Me.teamId == t.id) { reason = "Você já joga aqui"; return false; }
+            if (!CanPlayFor(t, out reason)) return false;
             if (InTeam) { reason = "Você joga no " + TeamName(Me.teamId) + ": saia de lá primeiro"; return false; }
             if (Injured) { reason = "Você está em recuperação até " + GameCalendar.FormatDay(Me.injuredUntil); return false; }
             if (PlayerTown != def.town) { reason = "O time é de " + sim.travel.DistrictName(def.town); return false; }
@@ -987,6 +1029,15 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>A seat in the stands: the ticket goes to the home club, and the match is played in front of the player.</summary>
+        public const float StadiumCrowd = 1.8f;      // a stadium holds that many more people than a neighbourhood ground
+        public const float StadiumSpend = 1.5f;      // what each one leaves at its bars, at wage index 1
+
+        /// <summary>The club plays in a stadium (a ground with stands and people working there), not on a neighbourhood court.</summary>
+        public bool HasStadium(TeamState t) => t != null && sim.content.TypeOf(Def(t.id)?.home)?.id == "stadium";
+
+        /// <summary>People in the stands of a home game: the club's standing, its mood, its titles, and how many the ground holds.</summary>
+        public float Crowd(TeamState home) => (60f + home.rating + (home.morale - 50f) + home.titles * 5f) * (HasStadium(home) ? StadiumCrowd : 1f);
+
         public ActionResult Watch(FixtureState f)
         {
             if (!CanWatch(f, out string reason)) return ActionResult.Fail(reason);
@@ -1034,7 +1085,11 @@ namespace OpwnWorld.Sim
                 case "inTeam": return InTeam == (c.value != 0);
                 case "proAthlete": return (InTeam && Me.pro) == (c.value != 0);
                 case "fan": return (S.fan.Count > 0) == (c.value != 0);
-                case "sport": return (InTeam && Def(Me.teamId)?.sport == c.key) == (c.value != 0);
+                case "sport": return SportCondition(c.key) == (c.value != 0);
+                case "coach": return CoachCondition(c.key) == (c.value != 0);
+                case "agent": return Agency.started == (c.value != 0);
+                case "agentRep": return Agency.reputation >= c.value;
+                case "clients": return Agency.clients.Count >= c.value;
             }
             return false;
         }
@@ -1045,7 +1100,8 @@ namespace OpwnWorld.Sim
         {
             Ensure(day);
             if (P == null || !P.alive) return;
-            if (GameCalendar.Weekday(day) == 0) WeekTick();
+            if (GameCalendar.Weekday(day) == 0) { WeekTick(); CoachWeek(day); AgentWeek(day); }
+            CoachDayStart(day);
             var t = MyTeam;
             if (t == null) return;
             var sport = MySport;
@@ -1080,6 +1136,7 @@ namespace OpwnWorld.Sim
         public void DayEnd(long day)
         {
             if (S.yearStart < 0) return;
+            CoachDayEnd(day);
             var t = MyTeam;
             if (t != null)
             {
@@ -1127,6 +1184,7 @@ namespace OpwnWorld.Sim
                 }
                 if (paid < gross - tax - 1) sim.Log(LogKind.Money, "O " + TeamName(t.id) + " está sem caixa e atrasou parte do seu salário.", true);
             }
+            CareerSeasonTick(day);
             double cushion = Math.Round(sim.economy.Wage(ClubCushion));
             foreach (var team in S.teams)
             {
@@ -1180,9 +1238,13 @@ namespace OpwnWorld.Sim
         {
             st.me = new AthleteState();
             st.fan = new Dictionary<string, string>();
+            // What the parent built on the technical side stays with the parent: the club looks for another coach and the clients go.
+            foreach (var t in st.teams) if (st.coaching.role == "treinador" && st.coaching.teamId == t.id) { t.coachId = ""; t.vacantSince = day; }
+            st.coaching = new CoachState();
+            st.agency = new AgentState();
             foreach (var t in st.teams)
             {
-                if (t.coachId == heir.id) t.coachId = "";
+                if (t.coachId == heir.id) { t.coachId = ""; t.vacantSince = day; }
                 if (t.squad.Remove(heir.id)) { st.me.teamId = t.id; st.me.since = day; st.me.standing = 55; }
             }
         }

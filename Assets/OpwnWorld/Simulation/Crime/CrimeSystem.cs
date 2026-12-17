@@ -292,6 +292,7 @@ namespace OpwnWorld.Sim
                 }
             }
 
+            BadgeDay(day);
             if (s.run != null && day > s.run.deadlineDay) FailRun();
 
             if (Hostile && sim.travel.Sector == Cfg.gangSector)
@@ -525,7 +526,7 @@ namespace OpwnWorld.Sim
         public bool BarsProfession(ProfessionDef prof, out string reason)
         {
             reason = "";
-            if (FugitiveBars(prof, out reason)) return true;
+            if (FugitiveBars(prof, out reason) || BadgeBars(prof, out reason)) return true;
             if (S.record.Count == 0 || !Cfg.cleanRecordProfessions.Contains(prof.id)) return false;
             reason = "Exige ficha limpa";
             return true;

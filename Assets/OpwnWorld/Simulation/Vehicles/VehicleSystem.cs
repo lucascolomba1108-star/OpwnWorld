@@ -103,7 +103,10 @@ namespace OpwnWorld.Sim
             return true;
         }
 
-        public double FuelCost(VehicleDef def) => MathUtil.Round2(sim.economy.Price(def.tripCost));
+        /// <summary>What a vehicle costs new today: most of them come from abroad, so the exchange rate is in the price.</summary>
+        public double ListPrice(VehicleDef def) => Math.Round(sim.economy.Price(def.price) * (def.kind == "bike" ? 1f : sim.macro.Group("imports")));
+
+        public double FuelCost(VehicleDef def) => MathUtil.Round2(sim.economy.Price(def.tripCost) * sim.macro.Group("fuel"));
 
         /// <summary>Trips one fill-up at the pump pays for.</summary>
         public const int TankTrips = 14;
@@ -208,7 +211,7 @@ namespace OpwnWorld.Sim
             if (def.license && !G.license) { reason = "Exige carteira de motorista"; return false; }
             foreach (var v in G.vehicles) if (v.defId == def.id) { reason = "Você já tem um"; return false; }
             if (DealerFor(def) == null) { reason = "À venda em " + WhereSold(def); return false; }
-            double price = sim.economy.Price(def.price);
+            double price = ListPrice(def);
             if (sim.PlayerMoney < price) { reason = "Precisa de " + GameCalendar.MoneyShort(price); return false; }
             return true;
         }
@@ -216,7 +219,7 @@ namespace OpwnWorld.Sim
         public ActionResult Buy(VehicleDef def)
         {
             if (!CanBuy(def, out string reason)) return ActionResult.Fail(reason);
-            if (!sim.economy.PlayerPay(sim.economy.Price(def.price), DealerFor(def).id, "Compra: " + def.name)) return ActionResult.Fail("Dinheiro insuficiente.");
+            if (!sim.economy.PlayerPay(ListPrice(def), DealerFor(def).id, "Compra: " + def.name)) return ActionResult.Fail("Dinheiro insuficiente.");
             var v = new VehicleState { id = sim.NewId("veh"), defId = def.id, boughtDay = sim.Today };
             G.vehicles.Add(v);
             G.activeId = v.id;
@@ -275,7 +278,7 @@ namespace OpwnWorld.Sim
                         bool can = CanBuy(d, out string why);
                         list.Add(new InteractionOption
                         {
-                            id = "buy_" + d.id, label = d.name + " — " + GameCalendar.MoneyShort(sim.economy.Price(d.price)),
+                            id = "buy_" + d.id, label = d.name + " — " + GameCalendar.MoneyShort(ListPrice(d)),
                             detail = can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" : why,
                             enabled = can, instant = true, execute = () => Buy(d)
                         });
@@ -292,7 +295,7 @@ namespace OpwnWorld.Sim
             if (def == null) return 0;
             float years = (sim.Today - v.boughtDay) / (float)GameCalendar.DaysPerYear;
             float age = Math.Max(0.25f, 0.75f - 0.04f * years);
-            return Math.Round(sim.economy.Price(def.price) * age * (0.5f + 0.5f * v.condition / 100f) * (v.broken ? 0.6f : 1f));
+            return Math.Round(ListPrice(def) * age * (0.5f + 0.5f * v.condition / 100f) * (v.broken ? 0.6f : 1f));
         }
 
         public ActionResult Sell(VehicleState v)
@@ -411,7 +414,7 @@ namespace OpwnWorld.Sim
             {
                 var d = def;
                 bool can = CanBuy(d, out string why);
-                page.Button(d.name + " — " + GameCalendar.MoneyShort(sim.economy.Price(d.price)),
+                page.Button(d.name + " — " + GameCalendar.MoneyShort(ListPrice(d)),
                     can ? d.tripMinutes + " min entre bairros · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana" + (d.license ? "" : " · sem carteira") + " · " + DealerFor(d).name : why,
                     () => { sim.Notify(Buy(d).message); return null; }, can);
             }

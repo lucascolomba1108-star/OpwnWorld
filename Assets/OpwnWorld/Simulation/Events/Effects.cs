@@ -16,9 +16,10 @@ namespace OpwnWorld.Sim
             "weekend", "season", "city", "hasRival", "traitAbove", "traitBelow", "hasJob", "savingsAbove", "interviewArea",
             "creditAbove", "creditBelow", "ownsHome", "inDebt", "defaulted",
             "grounded", "popularityAbove", "popularityBelow", "crowd",
-            "inTeam", "proAthlete", "fan", "sport",
+            "inTeam", "proAthlete", "fan", "sport", "coach", "agent", "agentRep", "clients",
             "inParty", "party", "campaigning", "inOffice", "office", "executive", "approvalAbove", "approvalBelow", "exposureAbove", "govParty",
-            "prison"
+            "prison", "badge", "macroAbove", "macroBelow", "investor",
+            "musician", "fansAbove", "fameAbove", "signed", "songsAbove", "songQualityAbove", "inBand", "released", "instrumentAbove", "show"
         };
 
         public static bool Check(Simulation sim, List<ConditionDef> list)
@@ -58,6 +59,10 @@ namespace OpwnWorld.Sim
                 case "hasPartner": return (p.partnerId != "") == (c.value != 0);
                 case "crime": return sim.crime.Check(c.key, c.value);
                 case "prison": return sim.crime.CheckPrison(c.key, c.value);
+                case "badge": return sim.crime.CheckBadge(c.key, c.value);
+                case "macroAbove": return sim.macro.Measure(c.key) >= c.value;   // the state of the economy: prices by family, interest, the market, the currency
+                case "macroBelow": return sim.macro.Measure(c.key) <= c.value;
+                case "investor": return (sim.state.macro.holdings.Count > 0) == (c.value != 0);
                 case "recession": return (sim.state.economy.phase == 2) == (c.value != 0);
                 case "flag": return sim.events.HasMark(c.key) == (c.value != 0);
                 case "flagDays": return sim.events.HasMark(c.key) && sim.Today - sim.state.events.flags[c.key] >= c.value;
@@ -88,9 +93,11 @@ namespace OpwnWorld.Sim
                 case "traitBelow": return Trait(p, c.key) < c.value;
                 case "interviewArea": return (sim.career.InterviewArea == c.key) == (c.value != 0);
                 case "grounded": case "popularityAbove": case "popularityBelow": case "crowd": return sim.youth.Check(c);
-                case "inTeam": case "proAthlete": case "fan": case "sport": return sim.sports.Check(c);
+                case "inTeam": case "proAthlete": case "fan": case "sport": case "coach": case "agent": case "agentRep": case "clients": return sim.sports.Check(c);
                 case "inParty": case "party": case "campaigning": case "inOffice": case "office": case "executive":
                 case "approvalAbove": case "approvalBelow": case "exposureAbove": case "govParty": return sim.politics.Check(c);
+                case "musician": case "fansAbove": case "fameAbove": case "signed": case "songsAbove": case "songQualityAbove":
+                case "inBand": case "released": case "instrumentAbove": case "show": return sim.music.Check(c);
                 case "savingsAbove": { var acc = sim.AccountOf(p); return acc != null && acc.savings >= sim.economy.Price(c.value); }
             }
             return true;
@@ -133,7 +140,7 @@ namespace OpwnWorld.Sim
         {
             "need", "attr", "skill", "jobskill", "perf", "knowledge", "stat", "food", "item", "rel", "money", "quality", "bizcash",
             "job", "fire", "raise", "credit", "log", "crime", "flag", "later", "personality", "interview", "npcMood", "npcMemory", "npcMoney",
-            "ground", "popularity", "match", "politics", "prison"
+            "ground", "popularity", "match", "politics", "prison", "music", "coach", "agent", "badge"
         };
 
         public static readonly string[] Traits = { "extroversion", "ambition", "kindness", "diligence" };
@@ -200,8 +207,11 @@ namespace OpwnWorld.Sim
                     case "interview": sim.career.InterviewEffect(e.key, v); break;
                     case "ground": case "popularity": sim.youth.ApplyEffect(e, v); break;
                     case "match": sim.sports.ApplyEffect(e, v); break;
+                    case "coach": case "agent": sim.sports.ApplyCareerEffect(e, v); break;
                     case "politics": sim.politics.ApplyEffect(e, v, npcId); break;
                     case "prison": sim.crime.ApplyPrison(e, v); break;
+                    case "music": sim.music.ApplyEffect(e, v, npcId); break;
+                    case "badge": sim.crime.ApplyBadge(e, v); break;
                 }
             }
         }

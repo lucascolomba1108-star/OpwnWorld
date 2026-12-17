@@ -125,6 +125,8 @@ namespace OpwnWorld.Tests
             int demand = sim.crime.Demand(p, spot);
             Assert.Greater(demand, 2);
             double unit = sim.crime.UnitPrice(p, spot);
+            // Buyers with money in their pockets, whatever the year did to the town: the sale is what is measured.
+            foreach (var h in sim.state.households) if (h.id != sim.Player.householdId) sim.economy.Transfer(sim.state.economy.worldAccountId, h.accountId, unit * 10, "Teste");
             double total = sim.economy.TotalMoney(), stash = sim.crime.Dirty, gang = sim.crime.Gang.balance;
 
             var r = sim.crime.SellStock(p, spot);

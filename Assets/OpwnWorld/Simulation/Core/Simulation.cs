@@ -49,6 +49,8 @@ namespace OpwnWorld.Sim
         public readonly YouthSystem youth;
         public readonly SportsSystem sports;
         public readonly ComputerSystem computer;
+        public readonly MusicSystem music;
+        public readonly MacroSystem macro;
         public readonly PoliticsSystem politics;
         public readonly OpportunitySystem opportunities;
         public readonly KinSystem kin;
@@ -114,6 +116,9 @@ namespace OpwnWorld.Sim
             interactions.Register(computer);
             sports = new SportsSystem(this);
             interactions.Register(sports);
+            music = new MusicSystem(this);
+            macro = new MacroSystem(this);
+            interactions.Register(music);
             politics = new PoliticsSystem(this);
             interactions.Register(politics);
             opportunities = new OpportunitySystem(this);
@@ -195,6 +200,7 @@ namespace OpwnWorld.Sim
         public void EndGame(string cause)
         {
             if (state.meta.gameOver) return;
+            macro.Liquidate();   // shares and foreign money are sold: they join what is left behind
             state.kin.estateLeft = economy.NetWorth(Player);   // before it is handed on
             state.meta.gameOver = true;
             state.meta.causeOfDeath = cause;

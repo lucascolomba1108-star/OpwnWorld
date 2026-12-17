@@ -1,0 +1,407 @@
+{
+ "balance": {
+  "songLimit": 40,
+  "levelCap": 100,
+  "practiceGain": 1.0,
+  "lessonGain": 3.2,
+  "lessonCapMargin": 8,
+  "lessonMinutes": 60,
+  "practiceMinutes": 60,
+  "composeMinutes": 90,
+  "teachMinutes": 60,
+  "teachPay": 26,
+  "teachPerWeek": 6,
+  "fameFans": 0.6,
+  "fameReputation": 0.2,
+  "fameRepertoire": 0.2,
+  "fanDecayDays": 14,
+  "fanDecay": 0.97,
+  "followersPerFan": 0.25,
+  "fansPerPost": 0.2,
+  "singlePrice": 1.1,
+  "albumPrice": 7.5,
+  "singleCost": 140,
+  "albumCost": 850,
+  "albumMin": 5,
+  "albumMax": 12,
+  "independentReach": 18,
+  "distributionFee": 0.1,
+  "labelCushion": 6000,
+  "chartSize": 10,
+  "chartHit": 3,
+  "promoPerBuzz": 9,
+  "promoMaxBuzz": 100,
+  "songSalePrice": 95,
+  "rightsPerSeason": 22,
+  "rightsSeasons": 12,
+  "bandMax": 3,
+  "bandInviteCooldown": 14,
+  "gigsMax": 5,
+  "askCooldown": 7,
+  "missedFame": -2,
+  "idolFans": 20000
+ },
+ "fame": [
+  {
+   "id": "desconhecido",
+   "name": "Desconhecido",
+   "min": 0
+  },
+  {
+   "id": "local",
+   "name": "Artista local",
+   "min": 15
+  },
+  {
+   "id": "cidade",
+   "name": "Nome da cidade",
+   "min": 36
+  },
+  {
+   "id": "nacional",
+   "name": "Nome nacional",
+   "min": 60
+  },
+  {
+   "id": "idolo",
+   "name": "Ídolo",
+   "min": 80
+  }
+ ],
+ "instruments": [
+  {
+   "id": "violao",
+   "name": "Violão",
+   "item": "violao",
+   "voice": false,
+   "lessonPrice": 22,
+   "styles": {
+    "folk": 1.0,
+    "calma": 0.85,
+    "pop": 0.75,
+    "agito": 0.45,
+    "classica": 0.5,
+    "eletronica": 0.3
+   }
+  },
+  {
+   "id": "teclado",
+   "name": "Teclado",
+   "item": "teclado",
+   "voice": false,
+   "lessonPrice": 26,
+   "styles": {
+    "classica": 1.0,
+    "eletronica": 1.0,
+    "pop": 0.9,
+    "calma": 0.75,
+    "folk": 0.4,
+    "agito": 0.5
+   }
+  },
+  {
+   "id": "bateria",
+   "name": "Bateria",
+   "item": "bateria",
+   "voice": false,
+   "lessonPrice": 24,
+   "styles": {
+    "agito": 1.0,
+    "pop": 0.8,
+    "eletronica": 0.6,
+    "folk": 0.35,
+    "calma": 0.25,
+    "classica": 0.2
+   }
+  },
+  {
+   "id": "canto",
+   "name": "Canto",
+   "item": "",
+   "voice": true,
+   "lessonPrice": 24,
+   "styles": {
+    "pop": 1.0,
+    "folk": 0.85,
+    "classica": 0.85,
+    "calma": 0.8,
+    "agito": 0.7,
+    "eletronica": 0.5
+   }
+  }
+ ],
+ "tiers": [
+  {
+   "id": "rua",
+   "name": "Tocar na praça",
+   "places": [
+    "plaza"
+   ],
+   "from": 9,
+   "to": 20,
+   "minutes": 90,
+   "capacity": 30,
+   "moments": 1,
+   "songs": 3,
+   "tip": 0.45,
+   "spend": 0,
+   "fee": 0,
+   "minFame": 0,
+   "minLevel": 3,
+   "activity": "musica_praca",
+   "convert": 0.15,
+   "rep": 0.05,
+   "energy": 6
+  },
+  {
+   "id": "microfone",
+   "name": "Noite de microfone aberto",
+   "places": [
+    "bar"
+   ],
+   "from": 19,
+   "to": 22,
+   "minutes": 75,
+   "capacity": 45,
+   "moments": 1,
+   "songs": 3,
+   "tip": 0.7,
+   "spend": 2.2,
+   "fee": 0,
+   "minFame": 0,
+   "minLevel": 8,
+   "activity": "musica_microfone",
+   "convert": 0.18,
+   "rep": 0.1,
+   "energy": 8
+  },
+  {
+   "id": "palco",
+   "name": "Show pago",
+   "places": [
+    "nightclub",
+    "venue",
+    "theater",
+    "stadium"
+   ],
+   "from": 19,
+   "to": 22,
+   "minutes": 120,
+   "capacity": 150,
+   "capacities": {
+    "nightclub": 160,
+    "venue": 420,
+    "theater": 320,
+    "stadium": 4000
+   },
+   "moments": 2,
+   "songs": 8,
+   "tip": 0,
+   "spend": 3.4,
+   "fee": 60,
+   "minFame": 15,
+   "minFames": {
+    "nightclub": 15,
+    "venue": 28,
+    "theater": 34,
+    "stadium": 60
+   },
+   "minLevel": 20,
+   "activity": "musica_show",
+   "convert": 0.16,
+   "rep": 0.25,
+   "energy": 12
+  },
+  {
+   "id": "abertura",
+   "name": "Abrir o show de um nome maior",
+   "places": [
+    "venue",
+    "theater",
+    "nightclub"
+   ],
+   "from": 19,
+   "to": 21,
+   "minutes": 60,
+   "capacity": 420,
+   "moments": 2,
+   "songs": 4,
+   "tip": 0,
+   "spend": 0,
+   "fee": 90,
+   "minFame": 0,
+   "minLevel": 15,
+   "activity": "musica_show",
+   "convert": 0.28,
+   "rep": 0.3,
+   "energy": 10
+  },
+  {
+   "id": "festival",
+   "name": "Festival de música",
+   "places": [
+    "plaza"
+   ],
+   "from": 14,
+   "to": 20,
+   "minutes": 90,
+   "capacity": 700,
+   "moments": 2,
+   "songs": 6,
+   "tip": 0,
+   "spend": 0,
+   "fee": 700,
+   "minFame": 0,
+   "minLevel": 25,
+   "activity": "musica_show",
+   "convert": 0.22,
+   "rep": 0.5,
+   "energy": 12
+  }
+ ],
+ "labels": [
+  {
+   "id": "lantern_row",
+   "name": "Lantern Row Records",
+   "tag": "LRR",
+   "minFame": 20,
+   "minSongs": 4,
+   "minQuality": 42,
+   "minFans": 120,
+   "advance": 1000,
+   "share": 0.2,
+   "reach": 140,
+   "buzz": 25,
+   "termSeasons": 12
+  },
+  {
+   "id": "harbor_moon",
+   "name": "Harbor Moon Music",
+   "tag": "HMM",
+   "minFame": 42,
+   "minSongs": 8,
+   "minQuality": 58,
+   "minFans": 700,
+   "advance": 5500,
+   "share": 0.28,
+   "reach": 700,
+   "buzz": 45,
+   "termSeasons": 20
+  }
+ ],
+ "words": {
+  "patterns": [
+   "{N} {a}",
+   "Sem {n}",
+   "Volta para {c}",
+   "{N} e {n2}",
+   "Dançando com {n}",
+   "{N} de {c}",
+   "{N} {a} de {c}"
+  ],
+  "adjectives": [
+   "azul",
+   "verde",
+   "quente",
+   "livre",
+   "doce",
+   "leve",
+   "triste",
+   "feliz",
+   "simples",
+   "comum",
+   "eterno",
+   "gentil"
+  ],
+  "nouns": [
+   "o farol",
+   "a maré",
+   "a estrada",
+   "a janela",
+   "o verão",
+   "a chuva",
+   "a sombra",
+   "a cidade",
+   "a ponte",
+   "a estação",
+   "a luz",
+   "o fogo",
+   "o vento",
+   "o sonho",
+   "a rua",
+   "a canção",
+   "a memória",
+   "o segredo",
+   "o horizonte",
+   "a tempestade",
+   "o cais",
+   "a madrugada"
+  ],
+  "cities": [
+   "Northvale",
+   "Coral Bay",
+   "Silverpine",
+   "Willow Creek"
+  ],
+  "styleNouns": {
+   "agito": [
+    "a festa",
+    "a pista",
+    "a noite"
+   ],
+   "calma": [
+    "o silêncio",
+    "a manhã",
+    "a calmaria"
+   ],
+   "classica": [
+    "a sonata",
+    "a valsa",
+    "o outono"
+   ],
+   "folk": [
+    "o violão",
+    "a fogueira",
+    "a viagem"
+   ],
+   "eletronica": [
+    "o pulso",
+    "a máquina",
+    "o neon"
+   ],
+   "pop": [
+    "o refrão",
+    "o brilho",
+    "o ritmo"
+   ]
+  },
+  "actFirst": [
+   "Pale",
+   "Silver",
+   "Hollow",
+   "Wild",
+   "Paper",
+   "Amber",
+   "Quiet",
+   "Lunar",
+   "Copper",
+   "Gentle",
+   "Faded",
+   "Brave"
+  ],
+  "actSecond": [
+   "Lanterns",
+   "Tide",
+   "Foxes",
+   "Orchard",
+   "Signals",
+   "Crows",
+   "Parade",
+   "Garden",
+   "Meadow",
+   "Compass",
+   "Kites",
+   "Harbor"
+  ]
+ }
+}

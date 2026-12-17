@@ -50,6 +50,7 @@ namespace OpwnWorld.Sim
             sim.education.DayEnd(endedDay);
             sim.career.DayEnd(endedDay);
             sim.sports.DayEnd(endedDay);
+            sim.music.DayEnd(endedDay);
             sim.politics.DayEnd(endedDay);   // the polls close on election days   // the matches of the day nobody took by hand
             if (GameCalendar.IsSeasonStart(newDay)) SeasonStarted(newDay);
             if (GameCalendar.Weekday(newDay) == 0) { sim.relationships.WeekTick(newDay); sim.family.WeekTick(newDay); sim.bonds.WeekTick(newDay); sim.youth.WeekTick(newDay); }
@@ -61,7 +62,9 @@ namespace OpwnWorld.Sim
             sim.kin.DayStart(newDay);
             sim.phone.DayStart(newDay);
             sim.sports.DayStart(newDay);
+            sim.music.DayStart(newDay);
             sim.politics.DayStart(newDay);
+            sim.macro.DayStart(newDay);      // currencies, prices, world news and the stock market
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
@@ -75,7 +78,9 @@ namespace OpwnWorld.Sim
         /// </summary>
         void SeasonStarted(long newDay)
         {
+            sim.macro.SeasonTick(newDay);    // the other countries move and the central bank meets, before the cycle turns
             sim.economy.MacroTick(newDay);
+            sim.economy.Readjust(newDay);    // the owner's price lists, and once a year the player's pay and rent
             sim.business.CollectRevenue(newDay);
             sim.career.Payroll(newDay);
             sim.work.SeasonTick(newDay);   // offers from other employers, colleagues with a grudge, the terms agreed with the boss
@@ -92,6 +97,7 @@ namespace OpwnWorld.Sim
             sim.npcs.SeasonTick(newDay);
             sim.phone.SeasonTick(newDay);
             sim.sports.SeasonTick(newDay);
+            sim.music.SeasonTick(newDay);           // sales, rights, the band and the contract of a musical career
             sim.politics.SeasonTick(newDay);        // the week of whoever holds an office: votes, pay, approval
             sim.opportunities.SeasonTick(newDay);   // doors that open to whoever prepared for them
             sim.crime.SeasonTick(newDay);

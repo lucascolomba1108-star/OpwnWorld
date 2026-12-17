@@ -84,8 +84,7 @@
    "name": "Investimentos",
    "minAge": 18,
    "color": "#1F9E89",
-   "glyph": "%",
-   "soon": true
+   "glyph": "%"
   },
   {
    "id": "marketplace",
@@ -164,6 +163,13 @@
    "requiresItem": "smartphone",
    "color": "#27AE60",
    "glyph": "E"
+  },
+  {
+   "id": "carreira_musical",
+   "name": "Carreira musical",
+   "minAge": 10,
+   "color": "#8E44AD",
+   "glyph": "M"
   },
   {
    "id": "politica",

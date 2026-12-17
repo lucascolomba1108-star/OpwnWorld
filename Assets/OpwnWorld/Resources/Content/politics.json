@@ -613,6 +613,46 @@
    "mark": "y_trapaceiro",
    "points": -1,
    "text": "Colou na prova, e lembram disso"
+  },
+  {
+   "mark": "m_primeiro_show",
+   "points": 2,
+   "text": "Subiu ao palco diante do público"
+  },
+  {
+   "mark": "m_disco_lancado",
+   "points": 3,
+   "text": "Lançou um disco"
+  },
+  {
+   "mark": "m_primeiro_sucesso",
+   "points": 4,
+   "text": "Um sucesso conhecido na cidade"
+  },
+  {
+   "mark": "m_idolo",
+   "points": 6,
+   "text": "Ídolo do público"
+  },
+  {
+   "mark": "s_treinador",
+   "points": 2,
+   "text": "Comandou um time da cidade"
+  },
+  {
+   "mark": "s_treinador_campeao",
+   "points": 5,
+   "text": "Treinador campeão"
+  },
+  {
+   "mark": "s_empresario_nome",
+   "points": 4,
+   "text": "Empresário de atletas com nome na praça"
+  },
+  {
+   "mark": "s_grande_negocio",
+   "points": 3,
+   "text": "Fechou uma transferência entre clubes"
   }
  ]
 }

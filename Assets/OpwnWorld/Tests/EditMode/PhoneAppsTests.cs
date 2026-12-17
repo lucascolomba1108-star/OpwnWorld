@@ -363,7 +363,11 @@ namespace OpwnWorld.Tests
         public void TheFeedComesFromWhatHappenedToPeopleAndStaysCapped()
         {
             var sim = Teen(37, 15);
-            var npc = Friend(sim, 60, 12);
+            // The closest friend, and not on a birthday: the feed shows a few posts a day, the closest first, and a
+            // birthday takes the place of any other news.
+            var npc = Friend(sim, 100, 12);
+            npc.birthDay = sim.Today - 20L * GameCalendar.DaysPerYear - 10;
+            npc.history.Clear();   // one post a day for each person: nothing older may be waiting in the queue
             npc.history.Add(new HistoryEntry { day = sim.Today, text = "conseguiu emprego como caixa" });
             sim.time.Advance(GameCalendar.MinutesPerDay);
             Assert.IsTrue(X(sim).feed.Exists(p => p.authorId == npc.id && p.text.Contains("conseguiu emprego como caixa")), "a real fact becomes a post");

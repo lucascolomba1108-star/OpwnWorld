@@ -77,6 +77,106 @@ reserva e devolve o excedente. Nenhum dinheiro é criado.
 - Assistir a um jogo em casa do time, no dia: ingresso pago ao clube, cerca de duas horas, e o jogo acontece diante
   do jogador.
 
+## Treinador
+
+Código em `SportsCoaching.cs`; números em `sports_careers.json` (bloco `coach`). A mesma ideia das oportunidades da
+política: o avanço nunca depende de uma alavanca só, começa-se pequeno e sobe-se uma escada.
+
+**Currículo.** A nota de 0 a 100 que os clubes leem soma: partidas como atleta (0,5 por partida, até 25), carreira
+completa (`s_veterano`, 8) e títulos como atleta (4 cada, até 12), o curso de Educação Física (15), habilidade em
+esporte (25% do valor) e em gestão (12%), reputação (10%), semanas em comissões técnicas (0,5 cada, até 10) e títulos
+como treinador (5 cada, até 15). O aplicativo mostra cada parcela em "Seu currículo".
+
+**A escada.**
+
+| Degrau | Como se chega |
+|---|---|
+| Auxiliar técnico | 18 anos. Pela oportunidade "Uma vaga de auxiliar técnico" (bater na porta, com a chance à vista: cerca de 22% para um desconhecido e 70% para um veterano com o curso) ou pelo convite "Convite para a comissão técnica" (só para quem se despediu como veterano). Entra no clube mais fraco da cidade; ganha 40% do que ganharia o treinador |
+| Treinador de um time fraco | 21 anos. O cargo abre quando o treinador morador sai (passou dos 70 anos, morreu, mudou de cidade ou foi demitido pela diretoria depois de terminar 3 posições abaixo do esperado, com 60% de chance). O clube escolhe entre os candidatos: o jogador concorre com a nota dele contra a do melhor morador da cidade (`12 + 14 × nota do morador + 0,3 × (força do clube − 35)`). Exige uma nota mínima (`18 + 0,5 × (força − 35)`: de 18 num clube fraco a 43 no mais forte) |
+| Times melhores | Depois de um bom ano (confiança 65 ou mais e posição igual ou melhor que a esperada) um clube mais forte da mesma cidade convida. Os títulos viram marcas e entram na nota |
+
+A chance de ganhar a vaga é `0,5 + (nota + vantagem − nota do rival) / 30`, entre 2% e 97%; o jogador a vê antes de
+se candidatar. Quem já é auxiliar do clube leva a vantagem de estar na casa (6 pontos mais metade da confiança do
+treinador sobre 6) e entra na disputa sem mandar currículo. A vaga fica aberta uma semana (vaga que cai quando o
+jogador não tem currículo para ela é preenchida na hora, como sempre foi). Quem foi demitido não volta ao clube por
+56 dias. Quem joga num esporte não treina nele (e nunca no mesmo time); a escalação de um time é a de quem o comanda.
+
+**O trabalho do treinador.**
+
+- **Foco da semana:** físico (condição +2,0, moral −1,5, risco de lesão ×1,6), tática (entrosamento +2,0), descanso
+  (moral +4, risco ×0,3, lesionados voltam 3 dias antes) ou base (força do clube +0,25 por semana, um pouco de tática,
+  moral −0,5). Os efeitos valem 60% sem treino dirigido e sobem 20 pontos percentuais por sessão dirigida (até 3 por
+  semana, 1h30 cada, nos campos e quadras). Condição e entrosamento esfriam 20% e 15% por semana e valem 0,3 e 0,35 de
+  força por ponto (teto 10).
+- **Escalação:** até 2 nomes ficam no banco; quem começa define a média do time que entra em `Strength`. Lesionado sai
+  do time (1,2 de força por desfalque) e os melhores do banco cobrem. Os outros times jogam com o elenco inteiro.
+- **Dia de jogo:** ir ao campo (mesma janela do atleta) e decidir 1 ou 2 lances (mata-mata sempre 2) de contexto
+  `coach` (11 em `events_sports_careers.json`: intervalo, resultado a defender, tudo ou nada, titular machucado, árbitro,
+  pedido de tempo, aposta da base, torcida, e um de cada esporte). Cada ponto de vantagem vale 1,5 de força na partida
+  (teto ±7), do mesmo jeito que o `playerEdge` do atleta. Sem comparecer: com "ir aos jogos sozinho" ligado o jogo é
+  acompanhado sem decisões e sem falta; desligado, o auxiliar comanda sem vantagem e a confiança cai 5 (8 no mata-mata).
+
+**Diretoria.** A confiança vai de 0 a 100 e começa em 60 (65 para quem foi promovido). Cada jogo move
+`(resultado − esperado) × 18` (26 no mata-mata), onde o esperado vem da diferença de força sem as decisões
+(`1 / (1 + e^(−diferença / 25))`). Fim do ano: `3 × (posição esperada − posição final)`. Título: +25 (e salário +8%).
+Sessões dirigidas dão +0,5. A confiança zerada é demissão: marca `s_demitido`, reputação −2.
+
+**Salário.** `220 + 3 × força do clube` por estação com o índice de salários 1 (um time de força 50 paga 370; o
+auxiliar, 148), pago pelo caixa do clube com o imposto de renda do dia a dia (o mesmo do atleta profissional). Os
+patrocinadores da cidade cobrem 60% do que o clube deve em salários da carreira do jogador (dinheiro do mundo para o
+clube, nunca criado do nada). Clube sem caixa atrasa e o jogo avisa. Título: prêmio de 10% da premiação do clube.
+
+**Marcas:** `s_auxiliar`, `s_treinador`, `s_treinador_campeao`, `s_demitido`; as boas contam como feitos em
+`politics.json`. **Lances de vida:** 9 em `events_sports_careers.json` (condição `coach`).
+
+## Empresário de atletas
+
+Código em `SportsAgency.cs`; números em `sports_careers.json` (bloco `agent`).
+
+**Começar.** A partir dos 18 anos, qualquer pessoa pode observar um treino nos campos e quadras ("olheiro"): 1h30,
+uma vez por dia, reputação no ramo +0,4 (menos quanto mais alta) e a carreira de empresário começa. A reputação vai de 0
+a 100:
+
+| Reputação | Nome | Clientes que cabem |
+|---|---|---|
+| 0 | Olheiro de bairro | 2 |
+| 15 | Agente iniciante | 3 |
+| 35 | Agente de confiança | 4 |
+| 55 | Empresário respeitado | 6 |
+| 75 | Empresário de nome (`s_empresario_nome`) | 8 (teto 10) |
+
+O teto é `2 + reputação / 12`.
+
+**Carteira.** Propor representação a quem joga num time da cidade do jogador (conversa de 1h, no time ou pelo
+aplicativo). A chance, sempre à vista, é `0,12 + 0,30 × reputação + 0,25 × negociação + 0,20 × afinidade
+− 0,45 × (nível − 45) / 100`, mais 0,08 se os clientes (dois ou mais) estão bem atendidos (confiança média 65) e mais
+0,25 para o talento jovem de uma oportunidade (entre 3% e 92%). Um "não" fecha a porta por 14 dias. Medido: 16% para
+quem começa e 38% para um agente de reputação 40 e negociação 40, no mesmo atleta. Quem treina um time não representa os
+atletas dele.
+
+**Negócios.** Cada um custa 1h; o resultado usa a sorte do jogo (ação do jogador) e a chance aparece antes.
+
+- **Contrato profissional** (ou aumento): `0,28 + 0,25 × negociação + 0,20 × reputação + 0,10 × (confiança − 50)/100
+  + 0,6 × (nível do atleta − nível do elenco)/100 − 0,2 × (força do clube − 50)/100`, menos 0,18 se o agente pede mais
+  (+15% de salário), menos 0,15 com o caixa apertado e zero sem caixa. O clube passa a pagar o atleta a cada estação
+  (`proPay × (0,7 + força/200 + ajuste de nível)`); o atleta recebe o salário menos a comissão e menos o imposto, e o
+  agente fica com a comissão (8% a 14%, conforme a reputação) também com imposto. Medido, no índice de salários 3,2:
+  contrato de 1360 por estação e comissão de 135.
+- **Transferência** para outro time do mesmo esporte (de qualquer cidade; quem muda de cidade segue no novo elenco): a
+  taxa (`proPay × 2,5 × (0,5 + nível/100)`) vai do clube comprador ao vendedor, e o comprador paga ao agente 10% da taxa
+  (15% quando o clube procurava o reforço). O elenco comprador solta o atleta mais fraco que não seja cliente; o
+  vendedor completa o elenco com a cidade. A chance é `0,2 + 0,25 × negociação + 0,25 × reputação + 0,1 × (confiança −
+  50)/100 + 0,7 × (nível − elenco comprador)/100`, mais 0,2 se o clube procura reforço. Medido: 39% num exemplo de taxa
+  3119 e comissão de 312.
+- **Fracasso:** o cliente perde 8 de confiança (10 na transferência), a reputação cai 1, e o clube não ouve o agente
+  sobre ele por 7 dias. Cliente com confiança abaixo de 15 vai embora (reputação −2). Quem passa 14 dias sem contato
+  perde 1,5 de confiança por semana; uma visita dá +4. Salário atrasado também pesa.
+- Só os clientes que o jogador leva a um contrato ou transferência passam a ser pagos pelo clube.
+
+**Oportunidades** (domínio `esporte`): "Um talento jovem aparece" (um jovem de até 22 anos aceita mais fácil por 28
+dias) e "Um clube procura reforço" (transferência para ele fica mais provável e mais bem paga por 28 dias).
+**Marcas:** `s_empresario`, `s_empresario_nome`, `s_grande_negocio`. **Lances de vida:** 8 (condição `agent`).
+
 ## Para escrever conteúdo
 
 `sports.json`:
@@ -102,3 +202,32 @@ Um lance de partida é um evento de contexto `match`; `{npc}` é o treinador. Vo
 | efeito `match`, `key` `injury` | dias de lesão |
 | efeito `match`, `key` `standing` ou `form` | conceito com o treinador, ritmo de jogo |
 | efeito `rel`, `key` `teammates` | afinidade com o elenco e o treinador |
+| condições `coach` | `key` vazio (qualquer cargo), `head` (treinador) ou `assistant` (auxiliar); valor 1 ou 0 |
+| condições `agent`, `agentRep`, `clients` | começou a carreira de empresário (1 ou 0); reputação no ramo e número de clientes mínimos |
+| contexto de evento `coach` | decisão à beira do campo; `{npc}` é o melhor jogador do elenco |
+| efeito `coach`, `key` `edge` | pontos de vantagem no jogo em curso (1,5 de força cada, teto ±7) |
+| efeito `coach`, `key` `trust`, `morale`, `condition`, `tactics`, `merit`, `hurt` | confiança da diretoria, moral do time, condição, entrosamento, confiança do treinador no auxiliar, dias de lesão do melhor jogador |
+| efeito `coach`, `key` `assistant` | entra numa comissão técnica (usado pelas oportunidades) |
+| efeito `agent`, `key` `reputation`, `trust` | reputação no ramo, confiança de todos os clientes |
+| efeito `agent`, `key` `prospect`, `request` | aparece um talento jovem; um clube procura reforço |
+
+## Estádios
+
+Quatro clubes jogam em estádio (lugar do tipo `stadium`), e os demais em quadras e campos de bairro:
+
+| Estádio | Bairro | Quem joga lá |
+|---|---|---|
+| Estádio Golden Hills | Golden Hills | Golden Hills Athletic (futebol) |
+| Arena Lakeside | Lakeside | Lakeside Herons (basquete) |
+| Estádio de Coral Bay | Harbor Village | Coral Bay Gulls (futebol) |
+| Estádio de Willow Creek | Main Street | os três times de Willow Creek |
+
+- **Público:** um estádio recebe 1,8 vez o público que o mesmo clube teria numa quadra (`sim.sports.Crowd`), e a
+  bilheteria do clube sobe junto. Final dobra.
+- **Consumo:** o que o público gasta nos bares do estádio (1,5 por pessoa, no índice de salários) vai para o caixa do
+  próprio estádio, que é um estabelecimento com funcionários: seguranças, atendentes, vendedor, limpeza, recepção e
+  treinador.
+- **Shows:** o show pago da carreira musical aceita estádio (capacidade 4.000) para quem tem fama de nome nacional.
+- **No mapa:** são os mesmos terrenos e os mesmos ids das quadras que existiam; só o tipo e o nome mudaram. Os jogos de
+  quadra continuam disponíveis neles fora de dia de jogo.
+

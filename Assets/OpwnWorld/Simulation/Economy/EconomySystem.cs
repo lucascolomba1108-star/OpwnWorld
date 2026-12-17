@@ -8,7 +8,7 @@ namespace OpwnWorld.Sim
     /// the treasury and the "world" account that stands for the rest of the city). Nothing is created or destroyed.
     /// Also owns the macro cycle (prices, wages, unemployment, interest) that the other systems read.
     /// </summary>
-    public class EconomySystem
+    public partial class EconomySystem
     {
         readonly Simulation sim;
         public EconomySystem(Simulation sim) { this.sim = sim; }
@@ -106,6 +106,7 @@ namespace OpwnWorld.Sim
             foreach (var b in sim.state.businesses)
                 if (b.ownerId == c.id) v += sim.business.Valuation(b);
             if (c == sim.Player) v += sim.bank.Equity();   // homes at today's value, less everything owed
+            if (c == sim.Player) v += sim.macro.PortfolioValue;   // shares and foreign money at today's prices
             return v;
         }
 
@@ -223,7 +224,7 @@ namespace OpwnWorld.Sim
             if (GameCalendar.SeasonOf(day) == 1)
             {
                 var e = Eco;
-                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".");
+                sim.phone.AddNews("Balanço do ano", "Inflação em " + Pct(e.inflation) + " ao ano, desemprego em " + Pct(e.unemployment) + " e juros em " + Pct(e.interestRate) + ".", "economia");
             }
         }
 
@@ -246,18 +247,19 @@ namespace OpwnWorld.Sim
                     string body = e.phase == 0 ? "Empresas voltam a contratar e os salários tendem a subir acima da inflação."
                         : e.phase == 2 ? "Vendas caem, demissões aumentam e as vagas ficam mais disputadas."
                         : "Indicadores voltam ao normal após período de turbulência.";
-                    sim.phone.AddNews(title, body);
+                    sim.phone.AddNews(title, body, "economia");
                     sim.Log(LogKind.Economy, title + ". " + body, e.phase == 2);
                 }
             }
-            float tGrowth = e.phase == 0 ? 0.045f : e.phase == 2 ? -0.03f : 0.02f;
-            float tInfl = e.phase == 0 ? 0.062f : e.phase == 2 ? 0.035f : 0.042f;
+            // The world outside and the cost of money push on where growth and prices tend to (see Macro/MacroSystem).
+            float tGrowth = (e.phase == 0 ? 0.045f : e.phase == 2 ? -0.03f : 0.02f) + sim.macro.GrowthPush;
+            float tInfl = (e.phase == 0 ? 0.062f : e.phase == 2 ? 0.035f : 0.042f) + sim.macro.InflationPush;
             float tUnemp = e.phase == 0 ? 0.06f : e.phase == 2 ? 0.14f : 0.09f;
             e.growth = MathUtil.Lerp(e.growth, tGrowth, 0.25f) + rng.Noise(0.004f);
-            e.inflation = MathUtil.Clamp(MathUtil.Lerp(e.inflation, tInfl, 0.2f) + rng.Noise(0.004f), 0.01f, 0.18f);
+            e.inflation = MathUtil.Clamp(MathUtil.Lerp(e.inflation, tInfl, 0.2f) + rng.Noise(0.004f), 0.01f, 0.25f);
             e.unemployment = MathUtil.Clamp(MathUtil.Lerp(e.unemployment, tUnemp, 0.15f) + rng.Noise(0.003f), 0.03f, 0.25f);
             float tRate = MathUtil.Clamp(e.inflation + 0.045f + (e.phase == 0 ? 0.01f : e.phase == 2 ? -0.01f : 0f), 0.02f, 0.25f);
-            e.interestRate = MathUtil.Lerp(e.interestRate, tRate, 0.2f);
+            if (!sim.macro.Enabled) e.interestRate = MathUtil.Lerp(e.interestRate, tRate, 0.2f);   // otherwise the central bank decides, meeting by meeting
             e.priceIndex *= 1.0 + e.inflation / 12.0;
             // Nominal wages follow inflation plus half of real growth: in recessions real wages fall.
             e.wageIndex *= 1.0 + (e.inflation + e.growth * 0.5) / 12.0;
@@ -297,7 +299,7 @@ namespace OpwnWorld.Sim
                 // 1. Rent
                 if (h.rent > 0)
                 {
-                    double rent = Price(h.rent);
+                    double rent = RentOf(h);
                     var landlord = sim.BusinessAt("imobiliaria");
                     double paid = TransferUpTo(h.accountId, landlord != null ? landlord.accountId : Eco.worldAccountId, rent, "Aluguel");
                     if (landlord != null) landlord.weekRevenue += paid;
@@ -311,14 +313,14 @@ namespace OpwnWorld.Sim
                 float missing = Math.Max(0, target - h.foodStock);
                 if (missing > 0)
                 {
-                    double mealPrice = Cfg.mealCost * Eco.priceIndex * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
+                    double mealPrice = Cfg.mealCost * Eco.priceIndex * sim.macro.Group("food") * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
                     var market = sim.BusinessAt("supermarket");
                     double paid = TransferUpTo(h.accountId, market != null ? market.accountId : Eco.worldAccountId, missing * mealPrice, "Compras da semana");
                     if (market != null) market.weekRevenue += paid;
                     h.foodStock += (float)(paid / mealPrice);
                 }
                 // 3. Utilities
-                double util = Price(Cfg.utilitiesPerPerson * members);
+                double util = Math.Round(Price(Cfg.utilitiesPerPerson * members) * sim.macro.Group("energy"));
                 double utilPaid = TransferUpTo(h.accountId, Eco.treasuryAccountId, util, "Água e luz");
                 unpaid += util - utilPaid;
                 if (isPlayers) sim.family.PayChildCosts(h, day);

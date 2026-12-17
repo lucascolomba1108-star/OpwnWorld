@@ -22,6 +22,24 @@ namespace OpwnWorld.Sim
             });
         }
 
+        /// <summary>The phone's page: every place being studied, who is in, and where the police is still standing guard.</summary>
+        void PlansSection(UiPage page)
+        {
+            if (Busy) { page.Header("Agora"); page.Button("Voltar ao que estava acontecendo", "Não dá para deixar isso pela metade", OperationPage); }
+            bool any = false;
+            foreach (var kv in S.plans)
+            {
+                var h = HeistAt(kv.Key);
+                var plan = kv.Value;
+                int wait = h != null ? CooldownLeft(h, kv.Key) : 0;
+                if (h == null || (plan.intel <= 0 && plan.crew.Count == 0 && wait == 0)) continue;
+                if (!any) { page.Header("Planos"); any = true; }
+                string crew = plan.crew.Count == 0 ? "sozinho" : plan.crew.Count + (plan.crew.Count == 1 ? " pessoa no grupo" : " pessoas no grupo");
+                page.Stat(sim.content.PlaceName(kv.Key), Intel(kv.Key) / 100f,
+                    wait > 0 ? "cheio de polícia por " + GameCalendar.FormatDays(wait) : "conhece " + Intel(kv.Key).ToString("0") + "% · " + crew);
+            }
+        }
+
         string Feedback(ActionResult r) { if (r != null && !string.IsNullOrEmpty(r.message)) sim.Notify(r.message); return null; }
 
         static string Guess(double value)

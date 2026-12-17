@@ -134,13 +134,13 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 6 | Corrupção na política | feito |
 | 7 | Redes sociais | já existia |
 | 8 | Influencers | já existia |
-| 9 | Carreira de treinador do time | em andamento (ramo separado) |
-| 10 | Empresário de atletas | em andamento (ramo separado) |
-| 11 | Cantor e compositor | em andamento (ramo separado) |
-| 12 | Aulas de instrumentos | em andamento (ramo separado) |
-| 13 | Aula de canto | em andamento (ramo separado) |
-| 14 | Gravadoras | em andamento (ramo separado) |
-| 15 | Estádios | não feito |
+| 9 | Carreira de treinador do time | feito (auxiliar, treinador, foco da semana, escalação, lances à beira do campo, diretoria e demissão; ver `Docs/ESPORTES.md`) |
+| 10 | Empresário de atletas | feito (carteira de clientes, contratos com comissão, transferências entre clubes, escada de reputação) |
+| 11 | Cantor e compositor | feito (compor, tocar, vender canção e receber direitos; ver `Docs/MUSICA.md`) |
+| 12 | Aulas de instrumentos | feito (violão, teclado, bateria: prática e aula com morador músico) |
+| 13 | Aula de canto | feito (canto como quarto instrumento, sem precisar de item) |
+| 14 | Gravadoras | feito (duas gravadoras, contrato com adiantamento, single e álbum, parada, lançamento independente) |
+| 15 | Estádios | feito (quatro no mapa: Estádio Golden Hills, Arena Lakeside, Estádio de Coral Bay, Estádio de Willow Creek; público maior, bilheteria, consumo próprio, empregos e shows grandes) |
 | 16 | Agências de banco | já existiam (11) |
 | 17 | Banco central | feito (lugar no mapa) |
 | 18 | Câmara e residência do presidente | feito (Assembleia Nacional e Palácio do Governo; prefeituras nas quatro cidades) |
@@ -157,12 +157,27 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 29 | Lojas de carro por categoria e bairro | feito |
 | 30 | Tráfico de drogas | feito como venda na rua, abstrata (três produtos de nome inventado, procura por bairro, parte da facção, polícia e fuga; ver `Docs/TRAFICO.md`) |
 | 31 | Compra de armas | feito (pistola pelo mercado anônimo; usada para entrar armado, na troca de tiros e no assalto ao caixa; apreendida na prisão) |
-| 32 | Contrabandear armas da polícia | em andamento (ramo separado) |
-| 33 | Policial corrupto | em andamento (ramo separado) |
+| 32 | Contrabandear armas da polícia | feito (armas desviadas do depósito de apreendidos chegam à facção; quem é da facção compra mais barato e faz a entrega; ver `Docs/POLICIA.md`) |
+| 33 | Policial corrupto | feito (desviar e vender armas, vender influência, cobrar proteção, suspeita, inquérito de assuntos internos, prisão; e o caminho honesto de denunciar) |
 | 34 | Dinâmica de tiroteio | feito (rodada por rodada: atirar, se abaixar, correr, se render; pode matar) |
 | 35 | Dinâmica de dirigir | feito como perseguição (trecho por trecho; carro, direção e motorista contam); sem direção manual, que é da camada visual |
 | 36 | Design de tudo | telas organizadas do lado da simulação; ver "O que aparece na tela" |
 | 37–42 | Prisão: trabalho voluntário, fuga, rebelião, suborno, gangue, briga | feito (pena semana a semana; ver `Docs/PRISAO.md`) |
+
+### Economia e mundo (pedido seguinte)
+
+| # | Pedido | Estado |
+|---|---|---|
+| 43 | Outros países, sem poder viajar no primeiro momento | feito (cinco países com moeda, crescimento, inflação e juros próprios; ver `Docs/ECONOMIA.md`) |
+| 44 | Países influenciando economia e câmbio | feito (câmbio diário; importados, combustível, exportações e inflação reagem) |
+| 45 | Definir os preços dos produtos da empresa | feito (tabela de preços do dono, clientes reagem conforme o tipo de negócio; ver `Docs/PRECOS.md`) |
+| 46 | Reajustes | feito (reajuste de preços pela inflação, manual ou automático com gerente; reajuste anual do salário e do aluguel do jogador) |
+| 47 | Inflação | já existia como índice geral; agora com quatro famílias de preços, inflação de 12 meses e repasse do câmbio |
+| 48 | Taxa de juros | feito (Banco Central com reuniões, passos de 0,25 ponto e motivo no noticiário) |
+| 49 | Tudo com noticiário | feito (83 notícias, cada uma dizendo o que muda) |
+| 50 | Impacto na economia e na bolsa de valores | feito (bolsa com 12 empresas, índice, dividendos, compra e venda; aplicativo Investimentos) |
+| 51 | Eventos aleatórios que encadeiam outros | feito (notícias que disparam outras dias depois) |
+| 52 | Juros de fora mexendo na bolsa e nos juros daqui | feito (bancos centrais estrangeiros se reúnem e viram manchete) |
 
 ### O que aparece na tela
 

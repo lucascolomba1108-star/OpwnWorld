@@ -105,7 +105,8 @@
     "eletronicos",
     "roupas",
     "brinquedos",
-    "papelaria"
+    "papelaria",
+    "instrumentos"
    ],
    "openFrom": 9,
    "openTo": 19,
@@ -1475,7 +1476,8 @@
     "casa",
     "papelaria",
     "comida",
-    "refeicao"
+    "refeicao",
+    "instrumentos"
    ],
    "openFrom": 10,
    "openTo": 22,
@@ -1513,6 +1515,42 @@
    "openTo": 24,
    "externalRevenue": 0,
    "supplyRatio": 0
+  },
+  {
+   "id": "stadium",
+   "name": "Estádio",
+   "jobs": [
+    {
+     "profession": "seguranca",
+     "slots": 2
+    },
+    {
+     "profession": "atendente",
+     "slots": 2
+    },
+    {
+     "profession": "vendedor",
+     "slots": 1
+    },
+    {
+     "profession": "auxiliar_limpeza",
+     "slots": 2
+    },
+    {
+     "profession": "treinador_esportivo",
+     "slots": 1
+    },
+    {
+     "profession": "recepcionista",
+     "slots": 1
+    }
+   ],
+   "sells": [],
+   "openFrom": 8,
+   "openTo": 23,
+   "externalRevenue": 11000,
+   "supplyRatio": 0.2,
+   "startCash": 8000
   },
   {
    "id": "pool_club",
@@ -1591,7 +1629,8 @@
     }
    ],
    "sells": [
-    "eletronicos"
+    "eletronicos",
+    "instrumentos"
    ],
    "openFrom": 9,
    "openTo": 20,
@@ -1982,7 +2021,9 @@
      "slots": 1
     }
    ],
-   "sells": [],
+   "sells": [
+    "instrumentos"
+   ],
    "openFrom": 10,
    "openTo": 20,
    "externalRevenue": 2500,
@@ -3921,8 +3962,8 @@
   },
   {
    "id": "quadra_gh_2",
-   "name": "Quadras do Mirante",
-   "type": "sports_court",
+   "name": "Estádio Golden Hills",
+   "type": "stadium",
    "district": "nobre",
    "generated": true
   },
@@ -5748,8 +5789,8 @@
   },
   {
    "id": "quadra_lago",
-   "name": "Quadras do Lago",
-   "type": "sports_court",
+   "name": "Arena Lakeside",
+   "type": "stadium",
    "district": "lago",
    "generated": true
   },
@@ -8006,8 +8047,8 @@
   },
   {
    "id": "quadra_vila",
-   "name": "Quadra da Vila",
-   "type": "sports_court",
+   "name": "Estádio de Coral Bay",
+   "type": "stadium",
    "district": "vila",
    "generated": true
   },
@@ -10237,8 +10278,8 @@
   },
   {
    "id": "campo_wc",
-   "name": "Campinho de Willow Creek",
-   "type": "sports_court",
+   "name": "Estádio de Willow Creek",
+   "type": "stadium",
    "district": "vilarejo",
    "generated": true
   },

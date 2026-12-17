@@ -476,7 +476,7 @@ namespace OpwnWorld.Sim
                     double left = Liquidate(pr, ForcedSale);
                     // The former owner stays as a tenant of the bank: nobody is put out in the street.
                     var h = sim.HouseholdOf(P);
-                    if (home && h != null && place != null) h.rent = place.rent;
+                    if (home && h != null && place != null) { h.rent = place.rent; sim.economy.WriteRent(h); }
                     sim.Log(LogKind.Life, "O banco tomou " + (place != null ? place.name : "o imóvel") + " por falta de pagamento e o vendeu às pressas."
                         + (left > 0 ? " Sobraram " + GameCalendar.Money(left) + "." : "") + (home ? " Você continua morando lá, agora de aluguel." : ""), true);
                     P.needs.Add("happiness", -15);

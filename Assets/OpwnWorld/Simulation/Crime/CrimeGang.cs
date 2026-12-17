@@ -412,6 +412,7 @@ namespace OpwnWorld.Sim
             if (!Enabled) return;
             var s = S;
             s.launderedThisWeek = 0;
+            BadgeWeek(day);
             var gang = Gang;
             // The gang trades with the rest of the country and spends most of it again: its cash stays within bounds.
             double income = sim.economy.Price(Cfg.gangWeeklyIncome) * (1f - s.gangHeat / 200f);

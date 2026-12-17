@@ -604,9 +604,10 @@ namespace OpwnWorld.Tests
                     sim.state.youth.popularity = popularity;
                     foreach (var o in sim.initiative.Open()) o.status = InviteStatus.Declined;
                     foreach (var m in mates) sim.relationships.Ensure(m).lastDay = sim.Today + 99 + k;
-                    int before = sim.initiative.All.Count;
+                    // Everything open was declined above: what is open after the morning is what the morning brought
+                    // (the length of the whole list also shrinks when old invitations are cleared away).
                     sim.initiative.DayStart(sim.Today + 100 + k);
-                    count += sim.initiative.All.Count - before;
+                    count += sim.initiative.Open().Count;
                 }
                 return count;
             }

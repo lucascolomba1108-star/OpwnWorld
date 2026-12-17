@@ -272,12 +272,80 @@ Estado: `sim.state.crime.prison` (rotina, comportamento, respeito, tensão, plan
 
 - A pistola nunca aparece: sacar, guardar, apontar no assalto ao caixa, apreensão na prisão.
 
-## 7. Em andamento na simulação (vão precisar de visual assim que entrarem)
+### 6.7 Carreira musical — `Docs/MUSICA.md`
 
-- **Carreira musical:** aulas de instrumento e de canto, compor, tocar na praça, em bar e em casa de shows, banda, palco e público, gravadora, parada de sucessos.
-- **Treinador e empresário de atletas:** beira do campo, prancheta, decisão no intervalo, reunião com a diretoria, negociação de contrato.
-- **Polícia por dentro:** depósito de apreendidos, venda de armas desviadas à facção, venda de influência, cobrança de proteção de comércios, sindicância de assuntos internos, prisão dentro da delegacia.
-- **Estádios** (ainda não começado).
+Estado: `sim.state.music` (instrumentos e níveis, canções, agenda de shows, show em curso, fãs, banda, contrato, discos).
+
+- Quatro instrumentos com modelo e animação de tocar: violão, teclado, bateria, canto (microfone). Os itens existem na loja e não aparecem na casa nem na mão.
+- Praticar sozinho em casa; aula particular com um morador músico (os dois tocando).
+- Compor: caderno, instrumento no colo.
+- Os cinco tipos de apresentação: tocar na praça (chapéu para gorjeta), noite de microfone aberto no bar, show pago (casa noturna, casa de shows, teatro), abrir o show de um nome maior, festival.
+- Palco, luz, caixas de som, público que cresce com a fama e reage (o estado do show tem `crowd`).
+- Os 14 lances de show (`events_music.json`, contexto `show`) são cartões de texto: corda que arrebenta, pedido da plateia, bis.
+- Banda: os integrantes são moradores reais tocando juntos; ensaio; alguém saindo.
+- Gravadora: sala de reunião, assinatura de contrato, estúdio de gravação, capa do disco (single e álbum).
+- Parada de sucessos e discos no celular (hoje listas); aplicativo "Carreira musical" com ícone genérico.
+- Fama: cinco degraus (de desconhecido a ídolo) sem nenhum sinal no mundo: cartazes, fãs pedindo foto, gente reconhecendo na rua.
+- Som: não existe áudio de instrumento nem das canções (seis estilos).
+
+### 6.8 Treinador e empresário de atletas — `Docs/ESPORTES.md`
+
+Estado: `sim.state.sports.coaching` (papel, time, foco da semana, confiança da diretoria, partida em curso) e `sim.state.sports.agency` (clientes, reputação, negócios).
+
+- Treinador à beira do campo: em pé na área técnica, gesticulando, prancheta, conversa no intervalo, substituição.
+- Os 11 lances de contexto `coach` (`events_sports_careers.json`) são cartões de texto.
+- Dirigir e auxiliar o treino: os quatro focos da semana (físico, tático, descanso, base) com o elenco em campo.
+- Tela de escalação (quem começa, quem fica no banco, quem está lesionado): hoje uma lista.
+- Diretoria: sala de reunião, barra de confiança, demissão, apresentação de novo treinador, taça como treinador.
+- Vaga aberta num clube: anúncio, candidatura, escolha.
+- Empresário: observar treino e peneira, propor representação a um atleta, reunião de contrato com o clube, assinatura, transferência (atleta com a camisa nova).
+- Carteira de clientes e mercado: hoje listas no aplicativo Esportes.
+
+### 6.9 Estádios
+
+Quatro campos do mapa agora são do tipo `stadium`, no mesmo terreno e com o mesmo id de antes (nada mudou de lugar): `quadra_gh_2` (Estádio Golden Hills), `quadra_lago` (Arena Lakeside), `quadra_vila` (Estádio de Coral Bay) e `campo_wc` (Estádio de Willow Creek). Hoje aparecem como a quadra que eram.
+
+- Modelo de estádio: gramado ou quadra, arquibancadas, bilheteria, placar, refletores, vestiário, bares.
+- Público nas arquibancadas em dia de jogo, com as cores do time da casa (`sim.sports.Crowd(time)` dá o tamanho).
+- Funcionários: seguranças, atendentes, vendedor, limpeza, recepção.
+- Palco montado no gramado para show grande (o show pago agora aceita estádio para quem tem fama nacional).
+- Final de campeonato com estádio cheio e entrega de taça.
+
+### 6.10 Polícia por dentro — `Docs/POLICIA.md`
+
+Estado: `sim.state.crime.badge` (suspeita, armas desviadas, estoque do depósito, comércios que pagam proteção, inquérito).
+
+- Delegacia por dentro: depósito de apreendidos (prateleiras, armas etiquetadas), sala de assuntos internos, cela.
+- Desviar uma arma do depósito (olhar para os lados, esconder na mochila); ser visto.
+- Vender armas desviadas no esconderijo da facção; a facção recebendo a caixa.
+- O lado do criminoso: comprar arma desviada no esconderijo; buscar a entrega ao lado da delegacia e levar ao esconderijo; ser pego no caminho.
+- Vender influência: avisar a facção, sumir com um inquérito, aliviar a própria ficha, liberar um detido (hoje botões).
+- Cobrar proteção dos comércios do bairro: visita ao comerciante, envelope; comerciante que reclama.
+- Barra de suspeita; inquérito de assuntos internos (interrogatório, as quatro respostas); prisão do policial dentro da delegacia, distintivo entregue.
+- O caminho honesto: denunciar um esquema; operação na facção depois da denúncia.
+- Os 13 acontecimentos de `events_badge.json` são cartões de texto.
+- Farda e viatura do jogador policial não existem no visual.
+
+### 6.11 Economia, mundo e bolsa — `Docs/ECONOMIA.md`
+
+Estado: `sim.state.macro` (países, câmbio, ações com histórico de 28 dias, carteira, notícias na fila).
+
+- Gráfico de linha para cada ação e para o índice (hoje só números e uma barra entre mínima e máxima).
+- Faixa de cotações, setas de alta e baixa, cores de ganho e perda na carteira.
+- Painel de câmbio; bandeira e mapa para os cinco países inventados (Valdória, Meridia, Aurélia, Ilhas Kestrel, Zantara).
+- Noticiário: a manchete do dia num telejornal, numa banca ou num letreiro da cidade (hoje só lista no celular).
+- Preços visíveis no mundo: placa do posto e etiquetas do mercado mudando com combustível e alimentos.
+- Comunicado do Banco Central em dia de reunião; fachada do Banco Central com movimento.
+- Dias de pânico e de euforia na bolsa: tela vermelha ou verde, gente comentando na rua.
+- Ícones próprios para os aplicativos Investimentos e Economia.
+- Os 10 eventos de `events_macro.json` são cartões de texto.
+
+### 6.12 Preços e reajustes — `Docs/PRECOS.md`
+
+- Tela de preços do negócio: hoje texto e botões. Falta um controle visual (régua de preço contra a concorrência, clientes entrando e saindo conforme o preço, margem).
+- Etiquetas e cardápio do negócio do jogador mudando quando ele reajusta; fila maior com preço baixo, loja vazia com preço alto.
+- Clientes reclamando de um aumento brusco.
+- Aviso de reajuste anual do salário (contracheque) e do aluguel (carta do proprietário).
 
 ## 8. Verbos das ações dos sistemas (o que chega em `progressVerb`)
 
@@ -1338,3 +1406,127 @@ Já têm objeto de cena; listados para conferência.
 | `st_guardachuva` | Guarda-chuva esquecido |
 | `st_horta` | Horta comunitária |
 | `st_crianca` | Criança perdida |
+
+## 13. Entraram depois desta lista: atividades e eventos novos
+
+Com eles, o jogo tem **398 atividades** e **397 eventos**. Todos os eventos abaixo são cartões de texto, e nenhuma das atividades novas tem pose ou animação própria.
+
+### Atividades novas (6)
+
+| id | Nome | Verbo |
+|---|---|---|
+| `musica_aula` | Aula de música | Em aula de música |
+| `musica_praca` | Tocar na praça | Tocando na praça |
+| `musica_microfone` | Microfone aberto | No microfone aberto |
+| `musica_show` | Show ao vivo | No palco |
+| `musica_ensaio` | Ensaio da banda | Ensaiando |
+| `musica_ensinar` | Dar aula de música | Dando aula |
+
+### Carreira musical (29, `events_music.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `mu_afinacao` | Corda fora do tom | lance de show |
+| `mu_pedido_plateia` | Alguém pede uma música | lance de show |
+| `mu_crianca_dancando` | Uma criança dança | lance de show |
+| `mu_fiscal_praca` | O fiscal da praça | lance de show |
+| `mu_microfone_falha` | O som falha | lance de show |
+| `mu_barulho_de_copos` | Barulho de copos | lance de show |
+| `mu_olheiro_na_plateia` | Alguém anota algo | lance de show |
+| `mu_dono_pede_sucessos` | O dono quer sucessos | lance de show |
+| `mu_solo_improviso` | Espaço para improviso | lance de show |
+| `mu_plateia_fria` | Plateia fria | lance de show |
+| `mu_banda_erra` | A entrada errada | lance de show |
+| `mu_bis` | Pedem mais uma | lance de show |
+| `mu_chuva_no_palco` | Começa a chover | lance de show |
+| `mu_pedem_autografo` | Fãs na saída | lance de show |
+| `mu_vizinho_reclama` | Barulho demais | vida |
+| `mu_inspiracao_noite` | Uma melodia no meio da noite | vida |
+| `mu_cordas_gastas` | Cordas gastas | vida |
+| `mu_jam_de_amigos` | Uma noite de música entre amigos | vida |
+| `mu_video_viraliza` | Um vídeo seu se espalha | vida |
+| `mu_professor_elogio` | Elogio de um professor | vida |
+| `mu_dono_oferece_noites` | O dono do bar oferece noites fixas | vida |
+| `mu_noites_resultado` | As noites no bar | consequência |
+| `mu_critica_publica` | Uma crítica no jornal | vida |
+| `mu_gravadora_pressiona` | A gravadora quer mudar o som | vida |
+| `mu_fas_esperam` | Fãs na porta | vida |
+| `mu_cancao_parecida` | Uma canção muito parecida | vida |
+| `mu_cancao_resposta` | A resposta do outro artista | consequência |
+| `mu_conflito_na_banda` | Quem manda na banda? | vida |
+| `mu_convite_escola` | Uma escola chama você | vida |
+
+### Prisão (19, `events_prison.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `pr_provocacao` | Olhar atravessado | prisão |
+| `pr_pedagio` | Pedágio no corredor | prisão |
+| `pr_favor_gangue` | A gangue cobra | prisão |
+| `pr_guarda_corrupto` | Um agente puxa conversa | prisão |
+| `pv_visita` | Dia de visita | prisão |
+| `pr_oficina` | Turno extra na oficina | prisão |
+| `pr_aula` | Professor voluntário | prisão |
+| `pr_contrabando_oferta` | Oferta de contrabando | prisão |
+| `pr_doenca` | Febre na ala | prisão |
+| `pr_plano_fuga` | Plano que corre a ala | prisão |
+| `pr_novato` | O novato | prisão |
+| `pr_calor` | Noite de calor | prisão |
+| `pr_reincidente` | Rosto conhecido | prisão |
+| `pr_carta` | Carta de casa | prisão |
+| `pe_1` | Fora da cela | prisão |
+| `pe_2` | O pátio | prisão |
+| `pe_3` | O último obstáculo | prisão |
+| `pt_1` | A ala explode | prisão |
+| `pt_2` | O que fica de pé | prisão |
+
+### Treinador e empresário de atletas (28, `events_sports_careers.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `mc_intervalo` | Intervalo difícil | lance à beira do campo |
+| `mc_segurar` | Resultado a defender | lance à beira do campo |
+| `mc_tudo_ou_nada` | Tudo ou nada | lance à beira do campo |
+| `mc_lesao_titular` | Titular no chão | lance à beira do campo |
+| `mc_arbitro` | Lance polêmico | lance à beira do campo |
+| `mc_pedido_tempo` | Pedido de tempo | lance à beira do campo |
+| `mc_aposta_base` | Aposta da base | lance à beira do campo |
+| `mc_torcida_contra` | A torcida contra | lance à beira do campo |
+| `mc_fut_bola_parada` | Bola parada decisiva | lance à beira do campo |
+| `mc_bas_ultima_posse` | Última posse | lance à beira do campo |
+| `mc_vol_sequencia` | Sequência do adversário | lance à beira do campo |
+| `mc_conversa_diretoria` | Conversa com a diretoria | vida |
+| `mc_craque_reclama` | O craque reclama | vida |
+| `mc_sonda_outro_clube` | Um clube sonda você | vida |
+| `mc_briga_treino` | Briga no treino | vida |
+| `mc_curso_treinadores` | Curso para treinadores | vida |
+| `mc_velho_tecnico` | O conselho do velho técnico | vida |
+| `mc_imprensa_critica` | A crítica no jornal | vida |
+| `mc_aux_prancheta` | A prancheta do treinador | vida |
+| `mc_aux_ciume` | Ciúme de um colega da comissão | vida |
+| `ag_cliente_reclama` | O cliente que ninguém procura | vida |
+| `ag_rival_empresario` | Outro empresário na porta | vida |
+| `ag_pai_do_garoto` | O pai do garoto | vida |
+| `ag_clausula_pesada` | Cláusula pesada | vida |
+| `ag_jantar_dirigente` | Jantar com o dirigente | vida |
+| `ag_cliente_lesionado` | Cliente machucado | vida |
+| `ag_seminario_contratos` | Seminário de contratos | vida |
+| `ag_polemica_redes` | Polêmica nas redes | vida |
+
+### Polícia por dentro (13, `events_badge.json`)
+
+| id | Título | Tipo |
+|---|---|---|
+| `bd_colega_parte` | Uma parte para você | vida |
+| `bd_lojista_ajuda` | Um pedido de "ajuda" | vida |
+| `bd_inquerito` | Assuntos internos | vida |
+| `bd_jornalista` | Perguntas da imprensa | vida |
+| `bd_faccao_favor` | Um favor da facção | vida |
+| `bd_superior_notou` | O olhar do superior | vida |
+| `bd_colega_duvida` | Um colega em dúvida | vida |
+| `bd_auditoria` | Contagem no depósito | vida |
+| `bd_denuncia_anonima` | Uma denúncia anônima | vida |
+| `bd_recruta` | O novato | trabalho |
+| `bd_elogio` | Reconhecimento | trabalho |
+| `bd_ex_colega` | Um ex-colega | vida |
+| `bd_oferta_arma` | Pistola barata | vida |

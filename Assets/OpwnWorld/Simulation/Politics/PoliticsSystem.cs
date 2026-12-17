@@ -275,6 +275,7 @@ namespace OpwnWorld.Sim
             }
             S.election = e;
             S.primaryTried = "";
+            if (level == Country) sim.macro.ElectionAhead();   // nobody knows who will govern: money waits
             if (level == "town" || sim.PlayerAge >= VotingAge)
                 sim.phone.AddNews("Ano de eleição", (level == Country ? "O país escolhe deputados, senadores e presidente" : "As cidades escolhem conselheiros e prefeitos") + " em " + GameCalendar.FormatDay(e.day) + ".");
         }
@@ -534,6 +535,7 @@ namespace OpwnWorld.Sim
                 party = office.executive ? first.party : LargestParty(ch), share = office.executive ? ch.share : 0f, player = player != null && player.elected
             });
             while (S.history.Count > 80) S.history.RemoveAt(0);
+            if (office.executive && race.scope == Country) sim.macro.ElectionDecided();   // whoever won, the doubt is over
             if (office.executive)
                 sim.phone.AddNews(office.name + " de " + ScopeName(race.scope), CandidateName(first) + " (" + Party(first.party)?.name + ") foi eleito com " + Math.Round(ch.share * 100) + "% dos votos.");
             else if (race.scope == Country || race.scope == PlayerTown)

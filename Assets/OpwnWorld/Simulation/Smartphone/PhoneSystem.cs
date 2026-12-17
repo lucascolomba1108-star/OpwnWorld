@@ -42,7 +42,9 @@ namespace OpwnWorld.Sim
             builders["musica"] = () => media.MusicPage();
             builders["galeria"] = () => media.GalleryPage();
             builders["esportes"] = () => sim.sports.Page();
+            builders["carreira_musical"] = () => sim.music.Page();
             builders["politica"] = () => sim.politics.Page();
+            builders["investimentos"] = () => sim.macro.InvestPage();
             builders["oportunidades"] = () => sim.opportunities.Page();
             builders["banco"] = Bank;
             builders["mensagens"] = () => chat.Page();
@@ -105,10 +107,10 @@ namespace OpwnWorld.Sim
             chat.Receive(from, text);
         }
 
-        public void AddNews(string title, string body)
+        public void AddNews(string title, string body, string topic = "")
         {
-            Phone.news.Add(new NewsItem { day = sim.Today, title = title, body = body });
-            if (Phone.news.Count > 40) Phone.news.RemoveAt(0);
+            Phone.news.Add(new NewsItem { day = sim.Today, title = title, body = body, topic = topic ?? "" });
+            if (Phone.news.Count > 150) Phone.news.RemoveAt(0);   // about two years of headlines, now that the world makes news too
         }
 
         public void SeasonTick(long day)
@@ -425,11 +427,24 @@ namespace OpwnWorld.Sim
             page.Row("Juros", EconomySystem.Pct(e.interestRate));
             page.Row("Crescimento", EconomySystem.Pct(e.growth));
             page.Row("Custo de vida", "×" + e.priceIndex.ToString("0.00"), "Em relação a " + GameCalendar.StartYear);
-            page.Header("Manchetes");
-            if (Phone.news.Count == 0) page.Text("Sem novidades por enquanto.");
-            for (int i = Phone.news.Count - 1; i >= 0 && i >= Phone.news.Count - 10; i--)
-                page.Row(Phone.news[i].title, GameCalendar.FormatDay(Phone.news[i].day), Phone.news[i].body);
+            page.Button("Economia e mundo", "Câmbio, juros, preços e os países com que o país negocia", () => sim.macro.Page());
+            if (Phone.news.Count == 0) { page.Header("Manchetes"); page.Text("Sem novidades por enquanto."); }
+            // The country and the town first, then the economy and the world: each with its latest headlines.
+            Headlines(page, "Manchetes", n => n.topic == "", 8);
+            Headlines(page, "Economia", n => n.topic == "economia", 6);
+            Headlines(page, "Mundo", n => n.topic == "mundo", 6);
             return page;
+        }
+
+        void Headlines(UiPage page, string header, Func<NewsItem, bool> which, int most)
+        {
+            int shown = 0;
+            for (int i = Phone.news.Count - 1; i >= 0 && shown < most; i--)
+            {
+                if (!which(Phone.news[i])) continue;
+                if (shown++ == 0) page.Header(header);
+                page.Row(Phone.news[i].title, GameCalendar.FormatDay(Phone.news[i].day), Phone.news[i].body);
+            }
         }
 
         UiPage Agenda()
@@ -473,7 +488,7 @@ namespace OpwnWorld.Sim
             var page = new UiPage { title = "Imóveis" };
             var home = sim.content.places.TryGetValue(sim.housing.PlayerHome, out var h) ? h : null;
             var hh = sim.HouseholdOf(sim.Player);
-            page.Row("Moradia atual", home != null ? home.name : "—", sim.PlayerIsDependent ? "Você mora com a família" : "Aluguel de " + GameCalendar.Money(sim.economy.Price(hh.rent)) + " por semana");
+            page.Row("Moradia atual", home != null ? home.name : "—", sim.PlayerIsDependent ? "Você mora com a família" : "Aluguel de " + GameCalendar.Money(sim.economy.RentOf(hh)) + " por semana");
             page.Stat("Conforto", sim.needs.HomeComfort(sim.Player));
             sim.bank.AddOwnedTo(page);
             page.Header("Para alugar ou comprar");

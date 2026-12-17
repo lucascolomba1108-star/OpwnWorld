@@ -2244,7 +2244,8 @@
    "verb": "Jogando",
    "minutes": 90,
    "places": [
-    "sports_court"
+    "sports_court",
+    "stadium"
    ],
    "minAge": 8,
    "needs": {

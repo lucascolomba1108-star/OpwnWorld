@@ -310,6 +310,18 @@ namespace OpwnWorld.Sim
                 if (whistle != "") return result != "" ? result + " " + whistle : whistle;
                 return result;
             }
+            if (ev.context == "show")
+            {
+                string curtain = sim.music.AfterMoment();
+                if (curtain != "") return result != "" ? result + " " + curtain : curtain;
+                return result;
+            }
+            if (ev.context == "coach")
+            {
+                string whistle = sim.sports.AfterCoachMoment();
+                if (whistle != "") return result != "" ? result + " " + whistle : whistle;
+                return result;
+            }
             if (ev.context == "debate")
             {
                 string lights = sim.politics.AfterDebateMoment();

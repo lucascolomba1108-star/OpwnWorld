@@ -1,0 +1,506 @@
+{
+ "goal": 0.045,
+ "neutralReal": 0.045,
+ "meetingEveryDays": 7,
+ "maxStep": 0.01,
+ "rateFloor": 0.02,
+ "rateCeiling": 0.3,
+ "dailyEventChance": 0.16,
+ "fxNoise": 0.016,
+ "fxCarry": 0.6,
+ "fxReversion": 0.015,
+ "passThrough": 0.25,
+ "tradeFee": 0.005,
+ "gainTax": 0.15,
+ "fxSpread": 0.02,
+ "dividendTax": 0.15,
+ "minInvestAge": 18,
+ "indexName": "Índice Northvale",
+ "indexBase": 1000,
+ "commodities": [
+  {
+   "id": "petroleo",
+   "name": "Petróleo"
+  },
+  {
+   "id": "graos",
+   "name": "Grãos"
+  },
+  {
+   "id": "metais",
+   "name": "Metais"
+  }
+ ],
+ "groups": [
+  {
+   "id": "food",
+   "name": "Alimentos",
+   "commodity": "graos",
+   "commodityWeight": 0.5,
+   "fxWeight": 0.15,
+   "basket": 0.25
+  },
+  {
+   "id": "fuel",
+   "name": "Combustível",
+   "commodity": "petroleo",
+   "commodityWeight": 0.8,
+   "fxWeight": 0.5,
+   "basket": 0.08
+  },
+  {
+   "id": "energy",
+   "name": "Energia",
+   "commodity": "petroleo",
+   "commodityWeight": 0.35,
+   "fxWeight": 0.2,
+   "basket": 0.1
+  },
+  {
+   "id": "imports",
+   "name": "Importados",
+   "commodity": "",
+   "commodityWeight": 0,
+   "fxWeight": 0.7,
+   "basket": 0.12
+  }
+ ],
+ "countries": [
+  {
+   "id": "valdoria",
+   "name": "Valdória",
+   "currency": "valdor",
+   "currencyPlural": "valdores",
+   "code": "VLD",
+   "fx": 2.4,
+   "weight": 0.34,
+   "growth": 0.022,
+   "inflation": 0.025,
+   "rate": 0.045,
+   "vol": 0.6,
+   "exports": [
+    "imports",
+    "tech",
+    "metais"
+   ],
+   "profile": "Potência industrial e de tecnologia. A maior parte dos eletrônicos e dos carros vendidos aqui vem de lá."
+  },
+  {
+   "id": "meridia",
+   "name": "Meridia",
+   "currency": "merim",
+   "currencyPlural": "merins",
+   "code": "MRM",
+   "fx": 0.55,
+   "weight": 0.24,
+   "growth": 0.03,
+   "inflation": 0.05,
+   "rate": 0.08,
+   "vol": 1.0,
+   "exports": [
+    "graos",
+    "petroleo"
+   ],
+   "profile": "Grande produtora de grãos e de petróleo. O que acontece nas lavouras e nos poços de lá chega ao mercado e à bomba daqui."
+  },
+  {
+   "id": "kestrel",
+   "name": "Ilhas Kestrel",
+   "currency": "kestra",
+   "currencyPlural": "kestras",
+   "code": "KST",
+   "fx": 3.1,
+   "weight": 0.14,
+   "growth": 0.018,
+   "inflation": 0.02,
+   "rate": 0.035,
+   "vol": 0.5,
+   "exports": [
+    "financas",
+    "turismo"
+   ],
+   "profile": "Centro financeiro e destino de férias. O dinheiro do mundo dorme lá e foge para lá quando há medo."
+  },
+  {
+   "id": "aurelia",
+   "name": "Aurélia",
+   "currency": "aurel",
+   "currencyPlural": "auréis",
+   "code": "ARL",
+   "fx": 1.2,
+   "weight": 0.16,
+   "growth": 0.025,
+   "inflation": 0.035,
+   "rate": 0.055,
+   "vol": 0.8,
+   "exports": [
+    "turismo",
+    "moda",
+    "graos"
+   ],
+   "profile": "Vizinha e principal compradora do que as fábricas daqui produzem. Quando Aurélia cresce, as exportações crescem junto."
+  },
+  {
+   "id": "zantara",
+   "name": "Zantara",
+   "currency": "zanto",
+   "currencyPlural": "zantos",
+   "code": "ZNT",
+   "fx": 0.35,
+   "weight": 0.12,
+   "growth": 0.045,
+   "inflation": 0.07,
+   "rate": 0.1,
+   "vol": 1.6,
+   "exports": [
+    "industria",
+    "metais"
+   ],
+   "profile": "Economia jovem, de crescimento rápido e crises frequentes. Fabrica barato e concorre com a indústria daqui."
+  }
+ ],
+ "exposure": {
+  "factory": {
+   "export": 0.5,
+   "import": 0.15,
+   "sector": "industria"
+  },
+  "garment": {
+   "export": 0.35,
+   "import": 0.1,
+   "sector": "industria"
+  },
+  "warehouse": {
+   "export": 0.3,
+   "import": 0.1,
+   "sector": "transporte"
+  },
+  "farm": {
+   "export": 0.45,
+   "import": 0,
+   "sector": "agro"
+  },
+  "hotel": {
+   "export": 0.45,
+   "import": 0,
+   "sector": "turismo"
+  },
+  "airport": {
+   "export": 0.35,
+   "import": 0.2,
+   "sector": "transporte"
+  },
+  "ski_slope": {
+   "export": 0.3,
+   "import": 0,
+   "sector": "turismo"
+  },
+  "spa": {
+   "export": 0.2,
+   "import": 0,
+   "sector": "turismo"
+  },
+  "tech": {
+   "export": 0.3,
+   "import": 0.2,
+   "sector": "tech"
+  },
+  "electronics_store": {
+   "export": 0,
+   "import": 0.6,
+   "sector": "varejo"
+  },
+  "car_dealer": {
+   "export": 0,
+   "import": 0.5,
+   "sector": "varejo"
+  },
+  "gas_station": {
+   "export": 0,
+   "import": 0.5,
+   "sector": "energia"
+  },
+  "supermarket": {
+   "export": 0,
+   "import": 0.15,
+   "sector": "varejo"
+  },
+  "clothing_store": {
+   "export": 0,
+   "import": 0.3,
+   "sector": "varejo"
+  },
+  "toy_store": {
+   "export": 0,
+   "import": 0.4,
+   "sector": "varejo"
+  },
+  "furniture_store": {
+   "export": 0,
+   "import": 0.2,
+   "sector": "varejo"
+  },
+  "jewelry": {
+   "export": 0,
+   "import": 0.35,
+   "sector": "varejo"
+  },
+  "mall": {
+   "export": 0,
+   "import": 0.25,
+   "sector": "varejo"
+  },
+  "bank": {
+   "export": 0,
+   "import": 0,
+   "sector": "financas"
+  },
+  "realestate": {
+   "export": 0,
+   "import": 0,
+   "sector": "construcao"
+  },
+  "construction": {
+   "export": 0,
+   "import": 0.2,
+   "sector": "construcao"
+  },
+  "transport": {
+   "export": 0,
+   "import": 0.3,
+   "sector": "transporte"
+  },
+  "delivery": {
+   "export": 0,
+   "import": 0.2,
+   "sector": "transporte"
+  },
+  "clinic": {
+   "export": 0,
+   "import": 0.1,
+   "sector": "saude"
+  },
+  "pharmacy": {
+   "export": 0,
+   "import": 0.3,
+   "sector": "saude"
+  },
+  "venue": {
+   "export": 0,
+   "import": 0,
+   "sector": "lazer"
+  },
+  "cinema": {
+   "export": 0,
+   "import": 0,
+   "sector": "lazer"
+  },
+  "nightclub": {
+   "export": 0,
+   "import": 0,
+   "sector": "lazer"
+  },
+  "stadium": {
+   "export": 0,
+   "import": 0,
+   "sector": "lazer"
+  },
+  "newsroom": {
+   "export": 0,
+   "import": 0,
+   "sector": "lazer"
+  }
+ },
+ "sectors": [
+  {
+   "id": "financas",
+   "name": "Bancos e finanças"
+  },
+  {
+   "id": "varejo",
+   "name": "Varejo"
+  },
+  {
+   "id": "energia",
+   "name": "Energia"
+  },
+  {
+   "id": "tech",
+   "name": "Tecnologia"
+  },
+  {
+   "id": "construcao",
+   "name": "Construção e imóveis"
+  },
+  {
+   "id": "agro",
+   "name": "Alimentos e agro"
+  },
+  {
+   "id": "industria",
+   "name": "Indústria"
+  },
+  {
+   "id": "transporte",
+   "name": "Transporte"
+  },
+  {
+   "id": "saude",
+   "name": "Saúde"
+  },
+  {
+   "id": "turismo",
+   "name": "Turismo"
+  },
+  {
+   "id": "lazer",
+   "name": "Lazer e mídia"
+  }
+ ],
+ "companies": [
+  {
+   "id": "NVBK",
+   "name": "Banco Northvale",
+   "sector": "financas",
+   "price": 42,
+   "yield": 0.055,
+   "growth": 1.0,
+   "rate": 0.3,
+   "fx": 0.0,
+   "vol": 0.011,
+   "desc": "O maior banco do país. Ganha com juros altos, perde com calotes na recessão."
+  },
+  {
+   "id": "HRVT",
+   "name": "Harvest Alimentos",
+   "sector": "agro",
+   "price": 28,
+   "yield": 0.04,
+   "growth": 0.5,
+   "rate": -0.3,
+   "fx": 0.5,
+   "vol": 0.01,
+   "desc": "Processa e exporta grãos. Moeda fraca e grãos caros ajudam."
+  },
+  {
+   "id": "MPLR",
+   "name": "Maple Varejo",
+   "sector": "varejo",
+   "price": 19,
+   "yield": 0.03,
+   "growth": 1.3,
+   "rate": -0.7,
+   "fx": -0.5,
+   "vol": 0.014,
+   "desc": "Rede de lojas e supermercados. Depende do bolso do consumidor e de produtos importados."
+  },
+  {
+   "id": "FDRY",
+   "name": "Foundry Row Indústrias",
+   "sector": "industria",
+   "price": 35,
+   "yield": 0.035,
+   "growth": 1.2,
+   "rate": -0.5,
+   "fx": 0.6,
+   "vol": 0.013,
+   "desc": "Fábricas que exportam para Aurélia e Valdória."
+  },
+  {
+   "id": "BWEN",
+   "name": "Blackwater Energia",
+   "sector": "energia",
+   "price": 54,
+   "yield": 0.06,
+   "growth": 0.4,
+   "rate": -0.4,
+   "fx": 0.2,
+   "vol": 0.012,
+   "desc": "Refino e distribuição de combustível. Sobe com o petróleo."
+  },
+  {
+   "id": "LKTC",
+   "name": "Lakeside Tecnologia",
+   "sector": "tech",
+   "price": 61,
+   "yield": 0.005,
+   "growth": 1.6,
+   "rate": -1.2,
+   "fx": -0.2,
+   "vol": 0.022,
+   "desc": "Software e eletrônicos. Cresce rápido e cai rápido; sofre com juros altos."
+  },
+  {
+   "id": "GHCN",
+   "name": "Golden Hills Construtora",
+   "sector": "construcao",
+   "price": 23,
+   "yield": 0.03,
+   "growth": 1.4,
+   "rate": -1.3,
+   "fx": -0.1,
+   "vol": 0.017,
+   "desc": "Prédios e casas. Vive de crédito barato."
+  },
+  {
+   "id": "CRLA",
+   "name": "Coral Linhas Aéreas",
+   "sector": "transporte",
+   "price": 16,
+   "yield": 0.0,
+   "growth": 1.5,
+   "rate": -0.6,
+   "fx": -0.7,
+   "vol": 0.024,
+   "desc": "Voa com combustível comprado em moeda de fora. Petróleo caro e moeda fraca doem."
+  },
+  {
+   "id": "SLVH",
+   "name": "Silverpine Hotéis",
+   "sector": "turismo",
+   "price": 31,
+   "yield": 0.025,
+   "growth": 1.1,
+   "rate": -0.5,
+   "fx": 0.7,
+   "vol": 0.015,
+   "desc": "Resorts de neve e de praia. Moeda fraca enche os quartos de estrangeiros."
+  },
+  {
+   "id": "WLCS",
+   "name": "Willow Saúde",
+   "sector": "saude",
+   "price": 47,
+   "yield": 0.035,
+   "growth": 0.3,
+   "rate": -0.2,
+   "fx": -0.2,
+   "vol": 0.008,
+   "desc": "Hospitais e farmácias. Oscila pouco: gente adoece em qualquer economia."
+  },
+  {
+   "id": "PXYM",
+   "name": "Pixy Mídia",
+   "sector": "lazer",
+   "price": 38,
+   "yield": 0.01,
+   "growth": 1.3,
+   "rate": -0.9,
+   "fx": 0.0,
+   "vol": 0.019,
+   "desc": "A rede social que todo mundo usa, cinemas e casas de show."
+  },
+  {
+   "id": "RVTR",
+   "name": "Riverside Transportes",
+   "sector": "transporte",
+   "price": 22,
+   "yield": 0.045,
+   "growth": 0.9,
+   "rate": -0.4,
+   "fx": -0.3,
+   "vol": 0.012,
+   "desc": "Ônibus, caminhões e armazéns. Acompanha a economia de perto."
+  }
+ ]
+}

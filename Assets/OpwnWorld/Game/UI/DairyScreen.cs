@@ -35,6 +35,7 @@ namespace OpwnWorld.Game
             {
                 float dt=Mathf.Min(.12f,Time.unscaledDeltaTime);
                 if(running) fraction=Mathf.MoveTowards(fraction,1,dt/6);
+                if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(running,true);
                 start.text=running?"Pausar":fraction>0?"Continuar":"Iniciar";
                 zoom.text=close?"Curral":"Medidor";
                 blend=Mathf.MoveTowards(blend,close?1:0,dt*2.8f);

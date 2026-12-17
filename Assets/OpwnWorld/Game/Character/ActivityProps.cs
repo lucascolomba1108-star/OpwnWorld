@@ -21,6 +21,7 @@ namespace OpwnWorld.Game
         {
             switch (pose)
             {
+                case CharacterPose.Sled: case CharacterPose.Ride: case CharacterPose.Surf: case CharacterPose.Snowshoe: case CharacterPose.Refuel: case CharacterPose.Stitch: case CharacterPose.Paint: case CharacterPose.FreeThrow:
                 case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
                 case CharacterPose.Piano: case CharacterPose.Drums: case CharacterPose.Sing:
                 case CharacterPose.WorkAtDesk:
@@ -57,7 +58,7 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = IsFieldTask(pose) || pose==CharacterPose.Water || pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
+            bool anchored = IsOutdoorTask(pose) || IsFieldTask(pose) || pose==CharacterPose.Water || pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
                 pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
                 pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
                 pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
@@ -67,6 +68,8 @@ namespace OpwnWorld.Game
             const string paper = "#FFF2D5", dark = "#263643", wood = "#A86940", mint = "#32A697";
             switch (pose)
             {
+                case CharacterPose.Sled: case CharacterPose.Ride: case CharacterPose.Surf: case CharacterPose.Snowshoe: case CharacterPose.Refuel: case CharacterPose.Stitch: case CharacterPose.Paint: case CharacterPose.FreeThrow:
+                    BuildOutdoorTask(); break;
                 case CharacterPose.Fish:
                     Box(root,"Cabo",Vector3.zero,new Vector3(.033f,.46f,.033f),wood);
                     Box(root,"Vara",Vector3.up*.76f,new Vector3(.012f,1.08f,.012f),dark);
@@ -316,7 +319,7 @@ namespace OpwnWorld.Game
 
         public void Tick(float t)
         {
-            if (wheels!=null)
+            if (wheels!=null && kind==CharacterPose.Cycle)
             {
                 foreach(var wheel in wheels) wheel.localRotation=Quaternion.Euler(t*340,0,0);
                 return;
@@ -332,7 +335,7 @@ namespace OpwnWorld.Game
                 moving.localRotation = Quaternion.Euler(-25,0,30*Mathf.Sin(t*4));
                 return;
             }
-            if (moving != null && !IsFieldTask(kind))
+            if (moving != null && !IsFieldTask(kind) && !IsOutdoorTask(kind))
             {
                 float phase = t % 2;
                 if (kind == CharacterPose.Kick)
@@ -376,6 +379,16 @@ namespace OpwnWorld.Game
             var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
             switch(kind)
             {
+                case CharacterPose.Sled: case CharacterPose.Ride: case CharacterPose.Surf: case CharacterPose.Snowshoe: case CharacterPose.Refuel: case CharacterPose.Stitch: case CharacterPose.Paint: case CharacterPose.FreeThrow:
+                    MoveOutdoorTask(t);
+                    if(kind==CharacterPose.Surf || kind==CharacterPose.FreeThrow) break;
+                    if(kind==CharacterPose.Ride || kind==CharacterPose.Sled || kind==CharacterPose.Snowshoe)
+                    {
+                        Grip(left,sticks[0],new Vector3(-.046f,0,-.088f),ahead);
+                        Grip(right,sticks[1],new Vector3(.046f,0,-.088f),ahead);
+                    }
+                    else Grip(right,moving,new Vector3(.044f,0,-.082f),ahead);
+                    break;
                 case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
                     MoveFieldTools(t);
                     Grip(right,moving,new Vector3(.047f,0,-.09f),ahead);

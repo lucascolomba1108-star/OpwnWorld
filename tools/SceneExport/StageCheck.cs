@@ -24,6 +24,24 @@ namespace OpwnWorld.Game
         public Transform avatar;
         public Transform AvatarOf(string id) => avatar;
         public void Engage(string id) { }
+        public Simulation simulation;
+        public void CollectPositions(List<Vector3> into)
+        {
+            if(avatar!=null) into.Add(avatar.position);
+        }
+        public PathMover Invite(CharacterState npc,Vector3 destination)
+        {
+            var mover=new GameObject("Guest").AddComponent<PathMover>();
+            avatar=mover.transform;
+            mover.model=CharacterModel.Create(avatar,npc.appearance,npc.gender,npc.AgeYears(simulation.Today));
+            mover.Teleport(destination.x,destination.z);
+            return mover;
+        }
+        public void EndVisit()
+        {
+            UnityEngine.Object.Destroy(avatar.gameObject);
+            avatar=null;
+        }
     }
 
     internal class StagePlayer
@@ -94,6 +112,7 @@ namespace OpwnWorld.SceneExport
             CheckDisk(sim);
             Shim.Reset();
             var game = new GameController { Sim = sim };
+            game.Npcs.simulation=sim;
             var home = sim.world.ObjectsIn("home_player");
             var table = home.First(o=>o.type=="table");
             var mover = new GameObject("Player").AddComponent<PathMover>();
@@ -214,7 +233,7 @@ namespace OpwnWorld.SceneExport
             bool duet=false;
             Drive(shared.Play(),()=>duet|=actor.Companion!=null && actor.Companion.Pose==CharacterPose.Guitar);
             shared.End();
-            if(!duet || actor.Companion!=null || game.Rig.Partner!=null) throw new Exception("Missing guest");
+            if(!duet || game.Npcs.avatar!=null || actor.Companion!=null || game.Rig.Partner!=null) throw new Exception("Missing guest");
             Console.WriteLine("9 neighborhood commands and guest musician OK");
             foreach(int age in new[]{8,16,28,72})
             {

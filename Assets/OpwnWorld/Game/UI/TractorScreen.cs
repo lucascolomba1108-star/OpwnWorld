@@ -41,6 +41,7 @@ namespace OpwnWorld.Game
             while(!quit)
             {
                 if(running) run.Step(Time.unscaledDeltaTime);
+                if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(running,false);
                 start.text=running?"Pausar":run.Count>0?"Continuar":"Iniciar";
                 camera.aspect=Mathf.Max(.2f,viewport.rect.width/Mathf.Max(1,viewport.rect.height));
                 float dt=Mathf.Min(.12f,Time.unscaledDeltaTime);

@@ -10,7 +10,8 @@ namespace OpwnWorld.Game
         static readonly string[] Modes = { "Automático", "Sol", "Chuva", "Névoa" };
         GameController game;
         ParticleSystem drops;
-        AudioSource bed, landscape, shower, effects, concert;
+        AudioSource bed, landscape, shower, effects, concert, machine;
+        AudioClip tractor,pump;
         AudioClip step, tap, knock, swish, pluck, chime;
         int mode;
         float rain, mist, wet, nextStep;
@@ -43,6 +44,7 @@ namespace OpwnWorld.Game
         {
             muted = !muted;
             if(concert!=null) concert.mute=muted;
+            if(machine!=null) machine.mute=muted;
             PlayerPrefs.SetInt(SoundKey, muted ? 0 : 1);
             PlayerPrefs.Save();
             if (muted) { bed.volume = landscape.volume = shower.volume = 0; effects.Stop(); }
@@ -109,6 +111,12 @@ namespace OpwnWorld.Game
                     float swell=.5f+.5f*Mathf.Sin(t*Mathf.PI*.5f);
                     sample=low*.82f+mid*(.09f+.34f*swell*swell)+noise*.04f*swell;
                 }
+                else if(kind==9 || kind==10)
+                {
+                    float phase=2*Mathf.PI*(kind==9?33:54)*t;
+                    float stroke=.5f+.5f*Mathf.Cos(phase*(kind==9?.3333333f:.0555556f));
+                    sample=(.27f*Mathf.Sin(phase)+.14f*Mathf.Sin(phase*2)+.065f*Mathf.Sin(phase*5)+.16f*mid)*(.58f+.42f*stroke);
+                }
                 else if (kind == 4) sample = (.72f*Mathf.Sin((760-850*t)*t) + .26f*noise)*Mathf.Exp(-24*t);
                 else if (kind == 5) sample = (mid*.54f + low*.32f)*Mathf.Sin(t*7.48f);
                 else if (kind == 6) sample = (.35f*Mathf.Sin(1382*t)+.18f*Mathf.Sin(2073*t)+.16f*Mathf.Sin(2764*t))*Mathf.Exp(-6*t);
@@ -121,12 +129,44 @@ namespace OpwnWorld.Game
             return clip;
         }
 
+        public void FarmMotor(bool on,bool milking=false)
+        {
+            if(!on)
+            {
+                if(machine!=null && machine.isPlaying) machine.Stop();
+                return;
+            }
+            if(machine==null)
+            {
+                machine=gameObject.AddComponent<AudioSource>();
+                machine.loop=true;
+                machine.volume=.34f;
+            }
+            if(milking && pump==null) pump=Synthesize("Ordenhadeira",2,10);
+            if(!milking && tractor==null) tractor=Synthesize("Motor diesel",2,9);
+            var clip=milking?pump:tractor;
+            if(machine.clip==clip && machine.isPlaying) return;
+            machine.clip=clip;
+            machine.mute=muted;
+            machine.Play();
+        }
+
         public float ActionSound(CharacterPose pose)
         {
             AudioClip clip;
             float interval;
             switch (pose)
             {
+                case CharacterPose.FreeThrow: clip=knock; interval=Mathf.PI*.5f; break;
+                case CharacterPose.Ride: clip=step; interval=.314f; break;
+                case CharacterPose.Snowshoe: clip=step; interval=.655f; break;
+                case CharacterPose.Stitch: clip=tap; interval=.52f; break;
+                case CharacterPose.Refuel: clip=knock; interval=2.4f; break;
+                case CharacterPose.Sled: case CharacterPose.Surf: case CharacterPose.Paint:
+                case CharacterPose.Feed: case CharacterPose.Bag: case CharacterPose.Reap:
+                case CharacterPose.Sow: case CharacterPose.Water: case CharacterPose.Curd:
+                    clip=swish; interval=.985f; break;
+                case CharacterPose.Haul: clip=step; interval=.57f; break;
                 case CharacterPose.Kick: clip = knock; interval = 2; break;
                 case CharacterPose.Bounce: clip = knock; interval = Mathf.PI*.5f; break;
                 case CharacterPose.Volley: clip = knock; interval = 1.55f; break;

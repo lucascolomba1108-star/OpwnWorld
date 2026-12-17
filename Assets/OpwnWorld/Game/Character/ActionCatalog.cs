@@ -93,7 +93,6 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Write, "junior_music1");
             Register(Activities, CharacterPose.Guitar, "junior_music2");
             Register(Activities, CharacterPose.Sing, "junior_music3");
-            Register(Activities, CharacterPose.Bounce, "quadra_arremessos");
             Register(Activities, CharacterPose.Volley, "praia_volei");
             Register(Activities, CharacterPose.Carry, "odd_job comprar_roupas compras_casa comprar_hortifruti comprar_acougue");
             Register(Activities, CharacterPose.Carry, "comprar_pao guardar_compras levar_comida levar_lixo guardar_objetos");
@@ -110,8 +109,15 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Drink, "bar_com_amigos cafe_expresso hortifruti_suco_natural chocolate_quente_biscoitos");
             Register(Activities, CharacterPose.Drive, "viagem_curta concessionaria_test_drive terminal_viagem_onibus");
             Register(Activities, CharacterPose.Look, "aeroporto_viagem_aviao pier_passeio_barco");
-            Register(Activities, CharacterPose.Stretch, "descer_de_treno fazenda_cavalo");
-            Register(Activities, CharacterPose.Tidy, "abastecer lavar_louca");
+            Register(Activities, CharacterPose.Sled, "descer_de_treno");
+            Register(Activities, CharacterPose.Ride, "fazenda_cavalo");
+            Register(Activities, CharacterPose.Surf, "praia_surfar");
+            Register(Activities, CharacterPose.Snowshoe, "pista_raquetes");
+            Register(Activities, CharacterPose.Refuel, "abastecer");
+            Register(Activities, CharacterPose.Stitch, "sew");
+            Register(Activities, CharacterPose.Paint, "pintar_quadro");
+            Register(Activities, CharacterPose.FreeThrow, "quadra_arremessos");
+            Register(Activities, CharacterPose.Tidy, "lavar_louca");
             Register(Activities, CharacterPose.Eat, "eat_home cafe_da_manha refeicao_fora lanche_na_rua shopping_praca_alimentacao");
             Register(Activities, CharacterPose.Eat, "parque_piquenique bar_petiscos restaurante_jantar_requintado restaurante_almoco_rapido sorveteria_com_criancas");
             Register(Activities, CharacterPose.Eat, "sorveteria_sundae hotel_cafe_da_manha posto_lanche conveniencia_lanche_madrugada sorveteria_de_rua_quente");
@@ -121,7 +127,7 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Fix, "home_repairs montar_movel controle_pragas");
             Register(Activities, CharacterPose.Fix, "revisao_carro manutencao_casa eletro_consertar_celular ferragens_oficina_bricolagem ferragens_copiar_chaves");
             Register(Activities, CharacterPose.Fix, "venue_montar_palco compostagem consertar_eletrodomestico marcenaria_aposentado");
-            Register(Activities, CharacterPose.Fold, "sew trocar_roupa_cama preparar_amanha passar_roupa trocar_armario");
+            Register(Activities, CharacterPose.Fold, "trocar_roupa_cama preparar_amanha passar_roupa trocar_armario");
             Register(Activities, CharacterPose.Fold, "separar_roupa lavar_roupa estender_secar dobrar_guardar roupa_completa");
             Register(Activities, CharacterPose.Fold, "lavanderia_publica roupas_provar roupas_brecho lavanderia_cobertores costurar_peca_nova");
             Register(Activities, CharacterPose.Fold, "tricotar_bordar trocar_fraldas");
@@ -152,7 +158,7 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Sit, "noite_filme_familia massagem_no_sofa lareira_aconchego");
             Register(Activities, CharacterPose.Sleep, "sleep nap sesta_crianca hotel_diaria_descanso");
             Register(Activities, CharacterPose.Stretch, "aquecer_alongar ioga patinar_no_gelo academia_personal");
-            Register(Activities, CharacterPose.Stretch, "clinica_fisioterapia praia_surfar pista_raquetes pista_boneco_de_neve");
+            Register(Activities, CharacterPose.Stretch, "clinica_fisioterapia pista_boneco_de_neve");
             Register(Activities, CharacterPose.Stretch, "rink_aula_artistica");
             Register(Activities, CharacterPose.Fish, "pescar");
             Register(Activities, CharacterPose.Ski, "esquiar pista_aula_esqui");
@@ -192,7 +198,7 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Write, "planejar_compras checar_casa separar_correspondencia pagar_contas conferir_orcamento");
             Register(Activities, CharacterPose.Write, "resolver_no_banco imposto_anual arquivar_documentos resolver_documentos dia_contas");
             Register(Activities, CharacterPose.Write, "banco_poupanca banco_investimento moveis_planejar_reforma papelaria_cartoes prefeitura_taxas");
-            Register(Activities, CharacterPose.Write, "delegacia_registrar penhor_vender_usados forum_consultar_processo conveniencia_pagar_contas pintar_quadro");
+            Register(Activities, CharacterPose.Write, "delegacia_registrar penhor_vender_usados forum_consultar_processo conveniencia_pagar_contas");
             Register(Activities, CharacterPose.Write, "escrever_diario escrever_conto preparar_curriculo guardar_mesada planejar_viagem_a_dois");
             Register(Activities, CharacterPose.Write, "lista_de_gratidao planejar_aposentadoria");
             Register(Activities, CharacterPose.Prune, "cuidar_plantas jardinagem colher_frutas ajudar_na_colheita");
@@ -346,6 +352,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Carry: case CharacterPose.Fix: case CharacterPose.Tidy:
                 case CharacterPose.Sweep: case CharacterPose.Fold: return OutfitKind.Trade;
                 case CharacterPose.Cycle: case CharacterPose.Exercise: case CharacterPose.Stretch: case CharacterPose.Kick:
+                case CharacterPose.Sled: case CharacterPose.Ride: case CharacterPose.Surf: case CharacterPose.Snowshoe: case CharacterPose.FreeThrow:
                 case CharacterPose.Volley: case CharacterPose.Bounce: case CharacterPose.Swim:
                     return OutfitKind.Sport;
                 default: return OutfitKind.Work;

@@ -733,6 +733,43 @@ namespace OpwnWorld.Game
                     p.spine.y=(ski?7:16)*Mathf.Sin(4*t);
                     p.head.x=-flex*.65f;
                     break;
+                case CharacterPose.Sled:
+                    Seat(b,t,seed,ref p);
+                    p.hipsPos.y=.333f*b.height/1.8f-b.hipY;
+                    p.thighL.x=p.thighR.x=-109+4*c;
+                    p.shinL=p.shinR=81+6*c;
+                    p.spine.x=12+7*c; p.spine.z=9*s; p.head.y=11*s;
+                    break;
+                case CharacterPose.Ride:
+                    p.ground=0;
+                    p.hipsPos.y=b.height*(.772f+.017f*beat)-b.hipY;
+                    p.thighL=new Vector3(-42+5*c,0,-30); p.thighR=new Vector3(-42+5*c,0,30);
+                    p.shinL=p.shinR=69+7*s; p.footL.x=p.footR.x=-22;
+                    p.spine.x=13+6*beat; p.head.x=-6+3*s;
+                    break;
+                case CharacterPose.Surf:
+                    p.thighL=new Vector3(-34-6*s,-14,-13);
+                    p.thighR=new Vector3(-34-6*s,14,13);
+                    p.shinL=p.shinR=68+12*s;
+                    p.footL.x=p.footR.x=-34-6*s;
+                    p.lift=.081f*b.height/1.8f;
+                    p.spine.z=13*s; p.spine.y=32+13*c;p.head.y=-39;
+                    p.armL.z=-84+22*c;p.armR.z=83+18*s;
+                    p.foreL.x=-39+22*s;p.foreR.x=-32+22*c;
+                    break;
+                case CharacterPose.Snowshoe:
+                    Walk(b,t*4.8f,.68f,out p); p.lift+=.05f*b.height/1.8f;
+                    p.spine.x+=10; p.thighL.z-=6;p.thighR.z+=6;
+                    break;
+                case CharacterPose.Refuel: case CharacterPose.Paint: case CharacterPose.Stitch:
+                    p.spine.x=kind==CharacterPose.Stitch?18+4*s:8+6*c;
+                    p.head.x=kind==CharacterPose.Paint?3:21;
+                    p.spine.y=8*s; p.foreL.x=-43+18*c;
+                    p.armR.x=-38+14*s; p.foreR.x=-59-17*c;
+                    break;
+                case CharacterPose.FreeThrow:
+                    Jump(CharacterPose.Shot,Mathf.Repeat(t*2/Mathf.PI,1),ref p);
+                    break;
                 case CharacterPose.Stretch:
                     p.spine.z = 33 * Mathf.Sin(2*t);
                     p.armL.z = -148;

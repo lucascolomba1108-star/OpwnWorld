@@ -34,6 +34,7 @@ namespace OpwnWorld.Game
 
         public void End()
         {
+            if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(false);
             if(camera!=null) { camera.enabled=false; camera.targetTexture=null; }
             if(texture!=null) { texture.Release(); Object.Destroy(texture); }
             if(stage!=null) Object.Destroy(stage);

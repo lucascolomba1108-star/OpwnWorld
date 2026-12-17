@@ -64,7 +64,9 @@ namespace OpwnWorld.Game
                 case CharacterPose.Piano: grip=.32f; spread=4; break;
                 case CharacterPose.Drums: handle=true; grip=.93f+.04f*side*beat; spread=0; break;
                 case CharacterPose.Guitar: grip=right?.51f:.72f; pitch=17*wave; break;
-                case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
+                case CharacterPose.Paint: case CharacterPose.Stitch:
+                    grip=right?.79f:.44f+.05f*wave; thumb=.64f; spread=1; break;
+                case CharacterPose.Refuel: case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
                 case CharacterPose.Trim: case CharacterPose.Prune: case CharacterPose.Report:
                 case CharacterPose.Cook: case CharacterPose.Roller: case CharacterPose.Pour: case CharacterPose.Water:
                 case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag:
@@ -73,6 +75,7 @@ namespace OpwnWorld.Game
                     if(right) { handle=true; grip=.92f; spread=0; pitch=10*wave; roll=-8; }
                     break;
                 case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
+                case CharacterPose.Sled: case CharacterPose.Ride: case CharacterPose.Snowshoe:
                 case CharacterPose.Haul: case CharacterPose.Drive: case CharacterPose.Cycle: case CharacterPose.Sweep:
                     handle=true; grip=.91f; spread=0; roll=-9; break;
                 case CharacterPose.Wave:
@@ -82,7 +85,7 @@ namespace OpwnWorld.Game
                     fist=true; grip=.94f+.055f*Mathf.Sin(6.5f*t); spread=0; roll=12*wave; break;
                 case CharacterPose.Dance:
                     grip=.58f+.31f*wave; spread=4-2*wave; roll=18*wave; twist=18*slow; cascade=.08f; break;
-                case CharacterPose.Shot:
+                case CharacterPose.FreeThrow: case CharacterPose.Shot:
                     float shotTime=Mathf.Repeat(t*2/Mathf.PI,1);
                     float release=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.54f,shotTime));
                     grip=.44f-.34f*release+.34f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.66f,1,shotTime));
@@ -111,7 +114,7 @@ namespace OpwnWorld.Game
                     grip=.34f+.13f*Mathf.Sin(4*t-.5f); spread=3; roll=-4; break;
                 case CharacterPose.Cradle:
                     grip=.39f+.04f*wave; spread=2; thumb=.56f; break;
-                case CharacterPose.Stretch: case CharacterPose.Swim:
+                case CharacterPose.Surf: case CharacterPose.Stretch: case CharacterPose.Swim:
                     grip=.21f+.12f*wave; spread=3; roll=-4; break;
                 case CharacterPose.Clap:
                     grip=.09f+.095f*(1+Mathf.Cos(11*t)); spread=1; roll=-4; break;

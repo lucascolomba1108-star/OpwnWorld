@@ -658,6 +658,7 @@ namespace OpwnWorld.Game
             TouchTarget(b,gestureTime);
             leftHand.Finish(pose,visual,b,poseTime,poseFade);
             rightHand.Finish(pose,visual,b,poseTime,poseFade);
+            props?.AlignEquipment(b,footL,footR,leftHand,rightHand,poseTime);
             // Blinking and mouth movement swap pre-built face meshes.
             bool eyesClosed = lying;
             if (!lying)

@@ -70,7 +70,7 @@ namespace OpwnWorld.Game
             Ui.Stretch(Ui.Panel(battery.transform,Theme.White,2).rectTransform,7,7,14,7);
             clock = Caption(Area(glass,"Relógio",0,.802f,1,.116f),156,false);
             date = Caption(Area(glass,"Data",.04f,.754f,.92f,.05f),38);
-            grid = Area(glass,"Apps",.03f,.445f,.94f,.285f);
+            grid = Area(glass,"Apps",.03f,.301f,.94f,.429f);
             var pager = Area(glass,"Páginas",.2f,.208f,.6f,.066f);
             pageNumber = Caption(Area(pager,"Página",.33f,0,.34f,1),36);
             pageNumber.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1,-2);
@@ -158,14 +158,31 @@ namespace OpwnWorld.Game
             switch(id)
             {
                 case "agenda": return IconId.Agenda;
-                case "saude": case "relacionamentos": return IconId.Heart;
+                case "educacao": return IconId.Book;
+                case "saude": return IconId.Heart;
                 case "mensagens": return IconId.Chat;
-                case "banco": case "investimentos": return IconId.Coin;
-                case "educacao": case "noticias": return IconId.Book;
-                case "empregos": case "empresas": return IconId.Briefcase;
-                case "casa": case "imoveis": return IconId.Home;
-                case "transporte": return IconId.Map;
+                case "banco": return IconId.Coin;
+                case "empregos": return IconId.Briefcase;
                 case "social": return IconId.Smile;
+                case "casa": return IconId.Home;
+                case "transporte": return IconId.Map;
+                case "avisos": return IconId.Clock;
+                case "oportunidades": return IconId.Bolt;
+                case "relacionamentos": return IconId.Person;
+                case "noticias": return IconId.News;
+                case "imoveis": return IconId.Tower;
+                case "empresas": return IconId.Shop;
+                case "familia": return IconId.Family;
+                case "investimentos": return IconId.Chart;
+                case "marketplace": return IconId.Bag;
+                case "entregas": return IconId.Parcel;
+                case "corridas": return IconId.Car;
+                case "musica": return IconId.Music;
+                case "galeria": return IconId.Gallery;
+                case "esportes": return IconId.Ball;
+                case "carreira_musical": return IconId.Mic;
+                case "politica": return IconId.Hall;
+                case "sombra": return IconId.Mask;
                 default: return IconId.Person;
             }
         }
@@ -182,6 +199,7 @@ namespace OpwnWorld.Game
             var glyph=Ui.Icon(icon.transform,app.unlocked?Symbol(app.def.id):IconId.Lock,80,Theme.White);
             Ui.Place(glyph.rectTransform,Vector2.one*.5f,Vector2.zero,Vector2.one*80);
             var name=Caption(Area(cell,"Nome",0,0,1,.26f),31);
+            name.horizontalOverflow=HorizontalWrapMode.Wrap;
             name.text=app.def.name;
             name.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-2);
             if(app.badge<=0)return;

@@ -26,5 +26,6 @@
     <Compile Include="../../Assets/OpwnWorld/Game/Character/**/*.cs" LinkBase="Game/Character" />
     <Compile Include="../../Assets/OpwnWorld/Game/Navigation/PathMover.cs" />
     <Compile Include="../../Assets/OpwnWorld/Game/Core/ActivityScene.cs" />
+    <Compile Include="../../Assets/OpwnWorld/Game/SaveSystem/FileSaveStorage.cs" />
   </ItemGroup>
 </Project>

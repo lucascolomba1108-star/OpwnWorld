@@ -45,7 +45,9 @@ namespace OpwnWorld.SceneExport
             if(close) poses=new[]{CharacterPose.Phone,CharacterPose.Carry,CharacterPose.Drive,CharacterPose.Wave,CharacterPose.Read,CharacterPose.WorkAtDesk};
             if(grips) poses=new[]{CharacterPose.Shake,CharacterPose.Reach,CharacterPose.Celebrate,
                 CharacterPose.Fold,CharacterPose.Talk,CharacterPose.Knead};
-            int count=close?1:4;
+            bool sport=mode=="sport";
+            if(sport) poses=new[]{CharacterPose.Bounce,CharacterPose.Volley,CharacterPose.Shot,CharacterPose.Spike,CharacterPose.Pass,CharacterPose.Block};
+            int count=close?1:sport?2:4;
             for(int start=0;start<poses.Length;start+=count)
             {
                 Shim.Reset();
@@ -58,10 +60,11 @@ namespace OpwnWorld.SceneExport
                     var pose=poses[start+j];
                     var model=CharacterModel.Create(root.transform,new Appearance {skin=j%3+1,hairStyle=j+1,shirt=j+3},j%2==0?Gender.Male:Gender.Female,25);
                     model.SetDetail(close?0:1);
+                    if(sport) model.SetOutfit(OutfitKind.Sport,j+2);
                     model.faceCameraWhenIdle=false;
                     if(grips && pose==CharacterPose.Fold) model.Face(new Vector3(-1,0,-.35f));
                     else model.Face(new Vector3(close && pose==CharacterPose.Phone?1.2f:j%2==0?.51f:-.45f,0,-1));
-                    model.transform.localPosition=Vector3.right*((j-(count-1)*.5f)*2.08f);
+                    model.transform.localPosition=Vector3.right*((j-(count-1)*.5f)*(sport?2.36f:2.08f));
                     model.Seated=pose==CharacterPose.Sit;
                     if(model.Seated)
                         Prims.Cube(root.transform,"Bench",model.transform.localPosition+new Vector3(0,.195f,.09f),
@@ -85,8 +88,8 @@ namespace OpwnWorld.SceneExport
                         actor.localPosition=new Vector3(0,h,.35f)-wrist.position;
                     }
                     exporter.Export(name+f,new[]{root},new Dictionary<string,object>{
-                        ["focus"]=close?new[]{name=="Wave"?-.37f:0f,h,name=="Wave"?0f:.35f}:new[]{0f,1.15f,0f},
-                        ["zoom"]=grips?.31f:close?(name=="Phone"?.36f:.62f):1.39f,["fps"]=close?24:18});
+                        ["focus"]=close?new[]{name=="Wave"?-.37f:0f,h,name=="Wave"?0f:.35f}:new[]{0f,sport?1.43f:1.15f,0f},
+                        ["zoom"]=sport?1.84f:grips?.31f:close?(name=="Phone"?.36f:.62f):1.39f,["fps"]=close?24:18});
                 }
                 Console.WriteLine(name);
             }

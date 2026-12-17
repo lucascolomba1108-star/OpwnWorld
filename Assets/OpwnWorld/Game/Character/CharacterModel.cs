@@ -216,7 +216,9 @@ namespace OpwnWorld.Game
 
         void HoldFace(int index, bool eyesClosed, MouthShape mouth)
         {
-            var mesh = CharHead.Face(spec, moodLevel, eyesClosed, mouth, out long key);
+            int expression=pose==CharacterPose.Celebrate?4:pose==CharacterPose.SadSlump?0:
+                pose==CharacterPose.Hug || pose==CharacterPose.Shake ? Mathf.Max(3,moodLevel):moodLevel;
+            var mesh = CharHead.Face(spec, expression, eyesClosed, mouth, out long key);
             bool had = faceHeld[index];
             long old = faceKeys[index];
             faceMeshes[index] = mesh; faceKeys[index] = key; faceHeld[index] = true;
@@ -410,11 +412,31 @@ namespace OpwnWorld.Game
 
         internal float AnimationRate = 1;
         internal bool PresentationClock;
+        internal CharacterModel Companion;
         Transform contactTarget;
         internal void Track(Transform target) => contactTarget=target;
 
         void TouchTarget(BodySpec b)
         {
+            if(Companion!=null && (pose==CharacterPose.Shake || pose==CharacterPose.Hug))
+            {
+                bool hug=pose==CharacterPose.Hug;
+                var other=Companion.transform.position;
+                float separation=(other-transform.position).magnitude;
+                float reach=(Height+Companion.Height)*(hug?.19f:.32f);
+                float weight=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(reach,reach+.27f,separation));
+                if(weight<=0) return;
+                var middle=(other+transform.position)*.5f+Vector3.up*((Height+Companion.Height)*.29f+.035f*Mathf.Sin(poseTime*10));
+                for(int side=hug?-1:1;side<=1;side+=2)
+                {
+                    var hand=side<0?leftHand:rightHand;
+                    var aim=hug?other+Vector3.up*(Companion.Height*(side<0?.68f:.76f))+visual.right*(side*Companion.Height*.13f):middle;
+                    var direction=(aim-hand.Wrist.position).normalized;
+                    var rotation=Quaternion.FromToRotation(hand.Wrist.rotation*Vector3.down,direction)*hand.Wrist.rotation;
+                    hand.Reach(aim-direction*(b.hand*bodyScale*.55f),rotation,visual.TransformDirection(new Vector3(side,-1,-.45f)),weight);
+                }
+                return;
+            }
             if(contactTarget==null) return;
             bool both=pose==CharacterPose.Shot || pose==CharacterPose.Pass || pose==CharacterPose.Block;
             if(!both && pose!=CharacterPose.Reach && pose!=CharacterPose.Dive && pose!=CharacterPose.Spike) return;
@@ -424,10 +446,17 @@ namespace OpwnWorld.Game
                 Vector3 delta=contactTarget.position-hand.Wrist.position;
                 float gap=delta.magnitude;
                 float amount=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.24f,.62f,gap));
+                if(pose==CharacterPose.Spike || pose==CharacterPose.Shot)
+                    amount=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.54f,.94f,gap));
                 if(amount<=0 || gap<.001f) continue;
                 Vector3 palm=both?side*visual.right*.12f:Vector3.zero;
                 var goal=contactTarget.position+palm-delta.normalized*(b.hand*bodyScale*.62f);
-                var align=Quaternion.FromToRotation(hand.Wrist.rotation*Vector3.down,delta)*hand.Wrist.rotation;
+                if(pose==CharacterPose.Spike)
+                    goal=contactTarget.position+visual.right*.074f-Vector3.up*.208f-visual.forward*.058f;
+                else if(pose==CharacterPose.Shot)
+                    goal=contactTarget.position+palm-Vector3.up*.14f-visual.forward*.13f;
+                var towards=contactTarget.position-goal;
+                var align=Quaternion.FromToRotation(hand.Wrist.rotation*Vector3.down,towards)*hand.Wrist.rotation;
                 hand.Reach(goal,align,visual.TransformDirection(new Vector3(side,-1,-.45f)),amount);
             }
         }
@@ -446,10 +475,11 @@ namespace OpwnWorld.Game
             pitchPhase=Mathf.Repeat(pitchPhase+distance*2*Mathf.PI/CharPoses.CycleLength(b,pitchRun),2*Mathf.PI);
         }
 
-        internal void Synchronize(CharacterPose motion,float progress)
+        internal void Synchronize(CharacterPose motion,float progress,bool setter=false)
         {
             // Align the peak of the wind-up with release or save, even at 12x.
-            float hit=motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f : .64f;
+            float hit=motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f :
+                      motion==CharacterPose.Shot && setter ? .44f : .64f;
             bool timed=motion==CharacterPose.Strike || motion==CharacterPose.Shot || motion==CharacterPose.Spike ||
                        motion==CharacterPose.Block || motion==CharacterPose.Dive;
             float contact=motion==CharacterPose.Strike?.468f:.5f;
@@ -533,6 +563,11 @@ namespace OpwnWorld.Game
             {
                 CharPoseData walkPose;
                 CharPoses.Walk(b, phase, run, out walkPose);
+                float style=Mathf.Sin(seed)*(1-.6f*run);
+                walkPose.spine.x+=style*3;
+                walkPose.spine.z+=style*2*Mathf.Cos(phase);
+                walkPose.armL.x+=style*5*Mathf.Sin(phase);
+                walkPose.armR.x-=style*5*Mathf.Sin(phase);
                 CharPoseData mixed;
                 CharPoseData.Lerp(ref target, ref walkPose, walk, out mixed);
                 if (pose == CharacterPose.Carry || pose == CharacterPose.Serve)
@@ -562,6 +597,14 @@ namespace OpwnWorld.Game
             }
             float lookWeight = lying ? 0f : (pose >= CharacterPose.Read ? .12f : 1f) * (1f - walk);
             float ease = 1f - Mathf.Exp(-dt * 4f);
+            if(Companion!=null && !lying)
+            {
+                var sight=Quaternion.Inverse(visual.rotation)*(Companion.head.position-head.position);
+                lookYawTarget=Mathf.Clamp(Mathf.Atan2(sight.x,Mathf.Max(.05f,sight.z))*Mathf.Rad2Deg,-38,38);
+                lookPitchTarget=Mathf.Clamp(-Mathf.Atan2(sight.y,Mathf.Max(.25f,sight.z))*Mathf.Rad2Deg,-23,23);
+                lookWeight=1;
+                lookTimer=0;
+            }
             lookYaw += (lookYawTarget * lookWeight - lookYaw) * ease;
             lookPitch += (lookPitchTarget * lookWeight - lookPitch) * ease;
 

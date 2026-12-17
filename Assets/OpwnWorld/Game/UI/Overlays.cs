@@ -235,15 +235,31 @@ namespace OpwnWorld.Game
             view.root = root;
             var bg = Ui.Panel(root, Theme.Panel, 0, "Background");
             Ui.Stretch(bg.rectTransform, -Ui.Bleed, -Ui.Bleed, -Ui.Bleed, -Ui.Bleed);
-            view.content = Ui.VStack(root, Theme.Gap, 64, 0, TextAnchor.MiddleCenter);
-            Ui.Stretch(view.content, 0f, 80f, 0f, 80f);
+            view.content=Ui.ScrollList(root,Theme.Gap,64,80);
             root.gameObject.SetActive(false);
             return view;
         }
 
+        bool offerRecovery;
+        string selected;
+        void SelectSlot(string slot)
+        {
+            selected=slot;
+            offerRecovery=false;
+            confirmOverwrite=false;
+            saveSummary=SaveSerializer.ReadSummary(game.Storage,slot);
+            if(string.IsNullOrEmpty(saveSummary) && game.Storage.Exists(slot))
+                saveSummary="Arquivo indisponível. Iniciar outra vida substituirá este arquivo.";
+            Render();
+        }
+
         public void Show(string summary)
         {
-            saveSummary = summary;
+            selected=game.ActiveSlot;
+            offerRecovery=false;
+            saveSummary=summary ?? SaveSerializer.ReadSummary(game.Storage,selected);
+            if(string.IsNullOrEmpty(saveSummary) && game.Storage.Exists(selected))
+                saveSummary="Arquivo indisponível. Iniciar outra vida substituirá este arquivo.";
             confirmOverwrite = false;
             if (firstName == "") RollName();
             MenuMotion.Show(root);
@@ -270,14 +286,30 @@ namespace OpwnWorld.Game
             Ui.Label(content, "Uma vida inteira para viver.", Theme.FontBody, Theme.InkSoft, TextAnchor.MiddleCenter);
             Ui.Spacer(content, 0f, 40f);
 
+            var slots=Ui.HStack(content,Theme.Gap);
+            for(int n=1;n<=3;n++)
+            {
+                string key="save"+n;
+                Ui.Button(slots,"Vida "+n+(game.Storage.Exists(key)?"  •":""),()=>SelectSlot(key),selected==key,96f);
+            }
             if (!string.IsNullOrEmpty(saveSummary))
             {
                 Ui.Label(content, saveSummary, Theme.FontSmall, Theme.InkSoft, TextAnchor.MiddleCenter);
                 Ui.Button(content, "Continuar", () =>
                 {
                     // The save stays where it is: starting a new life still asks before overwriting it.
-                    if (!game.ContinueGame()) ui.Toast("Não foi possível abrir o jogo salvo.");
+                    if(game.ContinueGame(selected)) return;
+                    offerRecovery=game.Storage.HasPrevious(selected);
+                    if(offerRecovery) Render();
+                    ui.Toast("Não foi possível abrir o jogo salvo.");
                 }, true, 116f);
+                if(offerRecovery)
+                {
+                    Ui.Label(content,"Ao recuperar, o próximo salvamento substituirá o arquivo atual.",Theme.FontSmall,Theme.InkSoft);
+                    Ui.Button(content,"Recuperar gravação anterior",()=>{
+                        if(!game.ContinueGame(selected,true)) ui.Toast("Não foi possível abrir a cópia anterior.");
+                    },false,108f);
+                }
                 Ui.Spacer(content, 0f, 28f);
                 Ui.Line(content);
                 Ui.Spacer(content, 0f, 12f);
@@ -327,7 +359,7 @@ namespace OpwnWorld.Game
             }
             var options = new NewGameOptions { seed = DateTime.Now.Ticks & 0x7FFFFFFF, firstName = firstName, gender = gender };
             firstName = "";
-            game.NewGame(options);
+            game.NewGame(options,selected);
         }
     }
 

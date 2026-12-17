@@ -340,6 +340,22 @@ namespace OpwnWorld.Game
             if (!characterPageOpen || pages.Depth != 1) return;
             var atmosphere = Atmosphere.Active;
             var controls = Ui.HStack(footer, Theme.Gap);
+            Text quality=null;
+            string GraphicsLabel()=>QualityManager.Chosen?GraphicsQuality.Label(GraphicsQuality.Tier):"Auto";
+            quality=Ui.Button(controls,GraphicsLabel(),()=>{
+                if(QualityManager.Instance==null) return;
+                QualityTier? next=!QualityManager.Chosen?QualityTier.Low:
+                    GraphicsQuality.Tier==QualityTier.High?(QualityTier?)null:GraphicsQuality.Tier+1;
+                QualityManager.Instance.Choose(next);
+                quality.text=GraphicsLabel();
+                Toast("Gráficos • "+GraphicsQuality.Label(GraphicsQuality.Tier)+(QualityManager.Chosen?"":" (automático)"));
+            },false,86).GetComponentInChildren<Text>();
+            Text tips=null;
+            string Label()=>Sim.state.meta.tipsOff?"Sem dicas":"Dicas";
+            tips=Ui.Button(controls,Label(),()=>{
+                Sim.state.meta.tipsOff=!Sim.state.meta.tipsOff;
+                tips.text=Label();
+            },false,86).GetComponentInChildren<Text>();
             Text weather = null, sound = null;
             weather = Ui.Button(controls, atmosphere.WeatherLabel, () =>
             {
@@ -353,11 +369,11 @@ namespace OpwnWorld.Game
             }, false, 86).GetComponentInChildren<Text>();
             var row = Ui.HStack(footer, Theme.Gap);
             Ui.Button(row, "Aparência", () => { CloseForWorld(); editor.Open(); }, true, 96f);
-            Ui.Button(row, "Salvar jogo", () => { game.Save(); Toast("Jogo salvo."); }, true, 96f);
+            Ui.Button(row, "Salvar jogo", () => { if(game.Save()) Toast("Jogo salvo."); }, true, 96f);
             Ui.Button(row, "Menu inicial", () =>
             {
-                game.Save();
-                ShowStart(SaveSerializer.ReadSummary(game.Storage));
+                if(!game.Save()) return;
+                ShowStart(SaveSerializer.ReadSummary(game.Storage,game.ActiveSlot));
             }, false, 96f);
         }
     }

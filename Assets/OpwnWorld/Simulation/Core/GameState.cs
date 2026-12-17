@@ -195,6 +195,9 @@ namespace OpwnWorld.Sim
 
     public class PlayerMeta
     {
+        public int shownTips;
+        public bool tipsOff;
+        public NeighborhoodState neighborhood=new NeighborhoodState();
         public Dictionary<string, float> stats = new Dictionary<string, float>();
         public Dictionary<string, long> cooldowns = new Dictionary<string, long>();
         public bool gameOver;
@@ -214,6 +217,7 @@ namespace OpwnWorld.Sim
     /// <summary>Root of all mutable state of a playthrough. Everything here is serialized by the SaveSystem.</summary>
     public class GameState
     {
+        public Dictionary<string,int> paint=new Dictionary<string,int>();
         public int version = SaveSerializer.Version;
         public long clock;
         public Rng rng = new Rng();

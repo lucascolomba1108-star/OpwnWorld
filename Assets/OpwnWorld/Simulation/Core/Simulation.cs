@@ -19,6 +19,7 @@ namespace OpwnWorld.Sim
         public readonly ContentDatabase content;
         public readonly GameState state;
 
+        public readonly Neighborhood neighborhood;
         public readonly TimeSystem time;
         public readonly NeedsSystem needs;
         public readonly EconomySystem economy;
@@ -77,6 +78,7 @@ namespace OpwnWorld.Sim
         {
             this.content = content;
             this.state = state;
+            neighborhood=new Neighborhood(this);
             time = new TimeSystem(this);
             needs = new NeedsSystem(this);
             economy = new EconomySystem(this);

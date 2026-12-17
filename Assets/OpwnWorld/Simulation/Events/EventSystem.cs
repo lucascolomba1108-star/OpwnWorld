@@ -298,6 +298,10 @@ namespace OpwnWorld.Sim
                 sim.npcs.OnEventEffects(outcome.effects, pe.npcId);
                 string more = Format(outcome.result, pe.npcId);
                 if (more != "") result = result != "" ? result + " " + more : more;
+                if(ev.id=="y_intercambio_oferta" && outcome.effects!=null)
+                    foreach(var effect in outcome.effects)
+                        if(effect.type=="flag" && effect.key=="y_intercambio" && effect.value>0)
+                            result+=" "+sim.neighborhood.AwardTrip();
             }
             if (ev.context == "youth")
             {

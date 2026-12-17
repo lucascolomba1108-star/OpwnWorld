@@ -301,7 +301,7 @@ namespace OpwnWorld.Game
                     float u = kind == CharacterPose.Volley ? t % 1.55f / 1.55f : t % (Mathf.PI*.5f) / (Mathf.PI*.5f);
                     moving.localPosition = kind == CharacterPose.Volley
                         ? new Vector3(0,1.94f+4.1f*u*(1-u),.35f)
-                        : new Vector3(.41f,.12f+3.04f*u*(1-u),.40f);
+                        : new Vector3(.34f,.12f+3.48f*u*(1-u),.34f);
                     moving.localRotation = Quaternion.Euler(270*t,0,0);
                 }
             }
@@ -309,6 +309,9 @@ namespace OpwnWorld.Game
 
         }
 
+#if OPWN_SCENE_EXPORT
+        internal static System.Action<float> MeasureGrip;
+#endif
         // Object sockets are expressed in the prop's own space. The elbow bends out and down.
         public void Contact(HandRig left,HandRig right,Transform visual,BodySpec b,float t,bool seated)
         {
@@ -319,6 +322,9 @@ namespace OpwnWorld.Game
                 float side=hand==left?-1:1;
                 hand.Reach(frame.TransformPoint(at),frame.rotation*rotation,
                     visual.TransformDirection(new Vector3(side*.65f,-1,-.35f)),weight);
+#if OPWN_SCENE_EXPORT
+                if(weight>=.99f) MeasureGrip?.Invoke((frame.TransformPoint(at)-hand.Wrist.position).magnitude);
+#endif
             }
             var ahead=Quaternion.Euler(-90,0,0);
             var palmL=Quaternion.LookRotation(Vector3.left,Vector3.back);
@@ -432,8 +438,15 @@ namespace OpwnWorld.Game
                     Grip(left,root,new Vector3(-.054f,.21f,-.094f),ahead);
                     break;
                 case CharacterPose.Bounce:
-                    float hit=Mathf.InverseLerp(.39f,.84f,moving.localPosition.y);
-                    Grip(right,moving,new Vector3(.014f,.175f,-.077f),Quaternion.Euler(17,0,0)*palmL,hit);
+                    // The surface spins underneath the palm. Keep the wrist above the centre of the ball.
+                    float hit=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.59f,.94f,moving.localPosition.y));
+                    Grip(right,root,moving.localPosition+new Vector3(.014f,.157f,-.077f),Quaternion.Euler(17,0,0)*palmL,hit);
+                    break;
+                case CharacterPose.Volley:
+                    float contact=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.04f,2.35f,moving.localPosition.y));
+                    for(int side=-1;side<=1;side+=2)
+                        Grip(side<0?left:right,root,moving.localPosition+new Vector3(side*.12f,-.115f,-.073f),
+                            Quaternion.Euler(-143,0,side*22),contact);
                     break;
             }
         }

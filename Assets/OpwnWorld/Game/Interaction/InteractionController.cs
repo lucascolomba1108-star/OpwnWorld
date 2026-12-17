@@ -81,7 +81,18 @@ namespace OpwnWorld.Game
                 case InteractableKind.Npc: GoToNpc(it); break;
                 case InteractableKind.Object: GoToObject(it, hitPoint); break;
                 case InteractableKind.Street: GoToStreet(it); break;
-                default: GoToPlace(it.placeId); break;
+                default:
+                    if(ArenaLayout.Index(it.placeId)>=0)
+                    {
+                        var gate=it.focusPoint;
+                        string venue=it.placeId;
+                        game.Npcs.Engage(null);
+                        if(game.Player.MoveTo(gate.x,gate.z,()=>Open(InteractionTarget.Place(venue))))
+                            ShowMarker(gate.x,gate.z);
+                        else GoToPlace(venue);
+                    }
+                    else GoToPlace(it.placeId);
+                    break;
             }
         }
 

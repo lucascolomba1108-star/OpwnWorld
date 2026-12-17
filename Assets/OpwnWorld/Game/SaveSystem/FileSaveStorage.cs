@@ -14,9 +14,21 @@ namespace OpwnWorld.Game
         readonly object disk = new object();                                           // one thread at a time touches the files
         readonly Dictionary<string, int> newest = new Dictionary<string, int>();       // number of the latest write asked for, per slot
 
-        public FileSaveStorage()
+        public FileSaveStorage() : this(Path.Combine(Application.persistentDataPath, "saves")) { }
+        internal FileSaveStorage(string folder) { dir=folder; }
+
+        public bool HasPrevious(string slot)
         {
-            dir = Path.Combine(Application.persistentDataPath, "saves");
+            lock(disk) return File.Exists(PathOf(slot)+".bak");
+        }
+
+        public string Previous(string slot)
+        {
+            lock(disk)
+            {
+                string path=PathOf(slot)+".bak";
+                return File.Exists(path)?File.ReadAllText(path):null;
+            }
         }
 
         string PathOf(string slot) => Path.Combine(dir, slot + ".json");
@@ -36,7 +48,13 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Writes now and returns when the save is on disk: for leaving the game, when nothing may be left pending.</summary>
-        public void Write(string slot, string data) => WriteNumbered(slot, data, Ask(slot));
+        public void Write(string slot, string data)
+        {
+            if(!TryWrite(slot,data)) throw new IOException("Gravação interrompida.");
+        }
+
+        public bool TryWrite(string slot,string data) => WriteNumbered(slot,data,Ask(slot));
+        public volatile bool BackgroundFailed;
 
         /// <summary>
         /// Writes on another thread, so encoding and storing a few megabytes does not hold a frame. A later write of the
@@ -45,7 +63,7 @@ namespace OpwnWorld.Game
         public void WriteInBackground(string slot, string data)
         {
             int number = Ask(slot);
-            Task.Run(() => WriteNumbered(slot, data, number));
+            Task.Run(() => { if(!WriteNumbered(slot,data,number)) BackgroundFailed=true; });
         }
 
         int Ask(string slot)
@@ -64,20 +82,27 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Writes to a temporary file first so a crash or a full disk never corrupts the existing save.</summary>
-        void WriteNumbered(string slot, string data, int number)
+        bool WriteNumbered(string slot, string data, int number)
         {
             lock (disk)
             {
-                if (!Newest(slot, number)) return;   // something newer was asked for while this one waited
+                if (!Newest(slot, number)) return true;   // something newer was asked for while this one waited
                 try
                 {
                     Directory.CreateDirectory(dir);
                     string final = PathOf(slot), temp = final + ".tmp";
+                    Recover(slot);
                     File.WriteAllText(temp, data);
-                    if (File.Exists(final)) File.Delete(final);
+                    if(File.Exists(final))
+                    {
+                        string backup=final+".bak";
+                        if(File.Exists(backup)) File.Delete(backup);
+                        File.Move(final,backup);
+                    }
                     File.Move(temp, final);
+                    return true;
                 }
-                catch (Exception e) { Debug.LogError("Falha ao salvar: " + e.Message); }
+                catch (Exception e) { Debug.LogError("Falha ao salvar: " + e.Message); return false; }
             }
         }
 
@@ -90,8 +115,12 @@ namespace OpwnWorld.Game
             try
             {
                 string final = PathOf(slot), temp = final + ".tmp";
-                if (!File.Exists(temp)) return;
-                if (File.Exists(final)) File.Delete(temp); else File.Move(temp, final);
+                if(File.Exists(temp))
+                {
+                    if(File.Exists(final)) File.Delete(temp);
+                    else File.Move(temp,final);
+                }
+                if(!File.Exists(final) && File.Exists(final+".bak")) File.Copy(final+".bak",final);
             }
             catch (Exception e) { Debug.LogWarning("Falha ao recuperar o save: " + e.Message); }
         }
@@ -103,6 +132,7 @@ namespace OpwnWorld.Game
             {
                 try
                 {
+                    File.Delete(PathOf(slot)+".bak");
                     if (File.Exists(PathOf(slot))) File.Delete(PathOf(slot));
                     if (File.Exists(PathOf(slot) + ".tmp")) File.Delete(PathOf(slot) + ".tmp");
                 }

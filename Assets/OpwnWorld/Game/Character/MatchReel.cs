@@ -182,6 +182,7 @@ namespace OpwnWorld.Game
                 x+=.68f*Mathf.Sin(t*6+slot);
                 if (slot==1) { x=-.98f; motion=t>.46f && t<.82f ? (attack?CharacterPose.Spike:CharacterPose.Block) : CharacterPose.Ready; }
                 else if (slot==4) motion=CharacterPose.Pass;
+                else if (slot==2 && attack && t>.31f && t<.55f) motion=CharacterPose.Shot;
                 else if (slot==5 && !attack && t<.24f) { x=-8.65f; motion=CharacterPose.Shot; }
                 else motion=CharacterPose.Ready;
             }
@@ -241,9 +242,9 @@ namespace OpwnWorld.Game
             if (volley)
             {
                 var server=At(other+5,2,.04f);
-                var receive=At(team+(p.shooter==4?1:4),1,.27f);
-                var set=At(team+(p.shooter==2?1:2),1.9f,.44f);
-                var smash=At(team+p.shooter,2.86f,.64f);
+                var receive=At(team+(p.shooter==4?1:4),1,.27f)+Vector3.right*(sign*.68f);
+                var set=At(team+(p.shooter==2?1:2),2.23f,.44f)+Vector3.right*(sign*.35f);
+                var smash=At(team+p.shooter,2.66f,.64f)+Vector3.right*(sign*.35f);
                 if(t<.27f) return Arc(server,receive,t/.27f,2.35f);
                 if(t<.44f) return Arc(receive,set,(t-.27f)/.17f,1.45f);
                 if(t<.64f) return Arc(set,smash,(t-.44f)/.20f,1.53f);

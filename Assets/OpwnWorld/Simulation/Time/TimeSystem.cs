@@ -69,6 +69,7 @@ namespace OpwnWorld.Sim
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);
             sim.crime.DayStart(newDay);
+            sim.neighborhood.DayStart(newDay);
             sim.events.DailyRoll(newDay);
         }
 

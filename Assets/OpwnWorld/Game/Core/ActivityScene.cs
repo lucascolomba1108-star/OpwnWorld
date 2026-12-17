@@ -20,6 +20,7 @@ namespace OpwnWorld.Game
         GameObject set;
         PetScene pet;
         Transform door;
+        CharacterModel companion,guest;
         bool engaged, arrived;
         readonly Vector3 origin;
 
@@ -273,6 +274,11 @@ namespace OpwnWorld.Game
                 var partner = game.Rig.Partner.GetComponentInChildren<CharacterModel>();
                 if (partner != null)
                 {
+                    companion=partner;
+                    actor.Companion=partner;
+                    partner.Companion=actor;
+                    actor.Face(partner.transform.position-actor.transform.position);
+                    partner.Face(actor.transform.position-partner.transform.position);
                     if (pose == CharacterPose.Play) partner.SetPose(CharacterPose.Play);
                     else if (pose == CharacterPose.Hug || pose == CharacterPose.Shake) partner.SetPose(pose);
                     else if (id == "marry_now") partner.SetPose(CharacterPose.Write);
@@ -281,6 +287,37 @@ namespace OpwnWorld.Game
                     else if (id == "breakup") partner.SetPose(CharacterPose.SadSlump);
                     else if (id.StartsWith("gift_")) partner.SetPose(CharacterPose.Celebrate);
                 }
+            }
+            if(id=="local_family" || id=="local_music" || id=="local_garden")
+            {
+                StageGuest();
+                yield return Hold(pose,3.5f);
+                yield break;
+            }
+            if(companion!=null && (pose==CharacterPose.Hug || pose==CharacterPose.Shake))
+            {
+                var delta=companion.transform.position-actor.transform.position;
+                delta.y=0;
+                float space=(actor.Height+companion.Height)*(pose==CharacterPose.Hug?.112f:.235f);
+                var step=delta.normalized*Mathf.Clamp(delta.magnitude-space,-.35f,.77f);
+                var at=actor.transform.position;
+                bool clear=true;
+                for(int i=1;i<=8;i++)
+                {
+                    var cell=at+step*(i/8f);
+                    if(!game.Sim.world.grid.Walkable(Mathf.FloorToInt(cell.x),Mathf.FloorToInt(cell.z))) clear=false;
+                }
+                if(clear && step.sqrMagnitude>.0025f)
+                {
+                    actor.SetMoving(true,step.magnitude/.38f);
+                    yield return Offset(origin+actor.transform.parent.InverseTransformDirection(step));
+                    actor.SetMoving(false,0);
+                }
+                yield return Hold(pose,2.35f);
+                companion.SetPose(CharacterPose.Stand);
+                actor.SetPose(CharacterPose.Stand);
+                if((actor.transform.localPosition-origin).sqrMagnitude>.001f) yield return Offset(origin);
+                yield break;
             }
             if(ActionCatalog.IsPerformance(id) || id=="music_rehearse")
             {
@@ -385,8 +422,62 @@ namespace OpwnWorld.Game
             }
         }
 
+        // Show the invited resident for the duration of the project, without changing their schedule.
+        void StageGuest()
+        {
+            var sim=game.Sim;
+            string who=sim.state.meta.neighborhood.invitation;
+            if(string.IsNullOrEmpty(who)) return;
+            var npc=sim.GetCharacter(who);
+            if(npc==null || !npc.alive) return;
+            var originPoint=actor.transform.position;
+            var map=sim.world;
+            var nearby=game.Npcs.AvatarOf(who);
+            if(nearby!=null && nearby.gameObject.activeSelf)
+            {
+                if((nearby.position-originPoint).sqrMagnitude>5) return;
+                game.Npcs.Engage(who);
+                engaged=true;
+                companion=nearby.GetComponentInChildren<CharacterModel>();
+            }
+            else
+            {
+                foreach(var dir in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back})
+                {
+                    var at=originPoint+dir*1.25f;
+                    if(!map.grid.Walkable(Mathf.FloorToInt(at.x),Mathf.FloorToInt(at.z)) ||
+                        map.PlaceAt(at.x,at.z)!=map.PlaceAt(originPoint.x,originPoint.z)) continue;
+                    guest=CharacterModel.Create(null,npc.appearance,npc.gender,npc.AgeYears(sim.Today));
+                    guest.transform.position=at;
+                    guest.SetDetail(1);
+                    companion=guest;
+                    break;
+                }
+            }
+            if(companion==null) return;
+            game.Rig.Partner=companion.transform;
+            actor.Companion=companion;
+            companion.Companion=actor;
+            actor.Face(companion.transform.position-originPoint);
+            companion.Face(originPoint-companion.transform.position);
+            companion.SetPose(id=="local_music"?CharacterPose.Guitar:id=="local_garden"?CharacterPose.Prune:CharacterPose.Talk);
+        }
+
         public void End()
         {
+            if(actor!=null) actor.Companion=null;
+            if(companion!=null)
+            {
+                companion.Companion=null;
+                companion.SetPose(CharacterPose.Stand);
+                companion=null;
+            }
+            if(guest!=null)
+            {
+                guest.gameObject.SetActive(false);
+                Object.Destroy(guest.gameObject);
+                guest=null;
+            }
             pet?.End();
             pet=null;
             ClearSet();

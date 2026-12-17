@@ -4186,7 +4186,7 @@
   {
    "id": "y_intercambio_oferta",
    "title": "Intercâmbio",
-   "text": "A escola recebeu um programa de intercâmbio de um ano no exterior. Há só uma vaga, e o processo exige idioma, notas e coragem.",
+   "text": "A escola recebeu um programa de intercâmbio de sete dias em outra cidade. Há só uma vaga, e o processo exige idioma, notas e coragem.",
    "context": "life",
    "weight": 1,
    "conditions": [
@@ -4273,11 +4273,6 @@
          "type": "flag",
          "key": "y_intercambio",
          "value": 1
-        },
-        {
-         "type": "later",
-         "key": "y_f_intercambio_volta",
-         "value": 56
         }
        ]
       },
@@ -4324,14 +4319,14 @@
   {
    "id": "y_f_intercambio_volta",
    "title": "De volta do intercâmbio",
-   "text": "Você voltou do ano no exterior com novos hábitos, novas gírias e uma mala cheia de lembranças. A rotina antiga parece menor.",
+   "text": "Você voltou da viagem com novos hábitos, novas gírias e uma mala cheia de lembranças. A rotina antiga parece menor.",
    "context": "followup",
    "weight": 1,
    "conditions": [
     {
      "type": "ageMin",
      "key": "",
-     "value": 16
+     "value": 15
     },
     {
      "type": "ageMax",
@@ -5147,8 +5142,8 @@
   },
   {
    "id": "y_intercambio",
-   "name": "Viveu no exterior",
-   "desc": "Um ano longe de casa mudou seu olhar.",
+   "name": "Bolsa de intercâmbio",
+   "desc": "A escola reconheceu sua dedicação aos idiomas.",
    "tone": "good",
    "fadeDays": 0,
    "hidden": false,

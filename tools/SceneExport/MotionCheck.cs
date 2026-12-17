@@ -40,6 +40,13 @@ namespace OpwnWorld.SceneExport
         public static int Run(ContentDatabase content, Exporter exporter)
         {
             CheckStride();
+            foreach(var kind in new[]{CharacterPose.Spike,CharacterPose.Block,CharacterPose.Shot,CharacterPose.Pass})
+            {
+                CharPoses.Pose(kind,BodySpec.For(AgeStage.Adult,Gender.Male,1),Mathf.PI/4,0,out var p);
+                bool pass=kind==CharacterPose.Pass;
+                if(pass ? p.shinR<30 || p.armR.x>-70 : p.lift<.25f || p.armR.x>-100)
+                    throw new Exception("Missing action at contact: "+kind);
+            }
             var missing=new List<string>();
             foreach (var id in content.activities.Keys)
                 if (!ActionCatalog.Activities.ContainsKey(id)) missing.Add("activity "+id);
@@ -53,7 +60,15 @@ namespace OpwnWorld.SceneExport
                 }
             foreach(var e in content.events.Values)
                 if((e.context=="show" || e.context=="coach") &&
-                    ActionCatalog.EventPose(e.context,null)==CharacterPose.Talk) missing.Add(e.id);
+                    ActionCatalog.EventPose(e.context,null,e.id)==CharacterPose.Talk) missing.Add(e.id);
+            foreach(var e in content.events.Values)
+                if(e.context=="life" && !ActionCatalog.Life.ContainsKey(e.id)) missing.Add(e.id);
+            string routes=Environment.GetEnvironmentVariable("ROUTES");
+            if(!string.IsNullOrEmpty(routes))
+            {
+                foreach(string id in File.ReadAllLines(routes))
+                    if(ActionCatalog.Resolve(id,null)==CharacterPose.Talk) missing.Add("generic gesture: "+id);
+            }
             if(missing.Count>0) throw new Exception("Missing animation: "+string.Join(", ",missing));
             string path=Environment.GetEnvironmentVariable("COVERAGE");
             if(!string.IsNullOrEmpty(path))
@@ -70,7 +85,7 @@ namespace OpwnWorld.SceneExport
                     csv.WriteLine($"Atividade;{a.id};{Label(a.name)};;{ActionCatalog.Activities[a.id]};;{a.category}");
                 foreach(var e in content.events.Values)
                 {
-                    string motion=e.context=="work"?"Conforme profissão":ActionCatalog.EventPose(e.context,null).ToString();
+                    string motion=e.context=="work"?"Conforme profissão":ActionCatalog.EventPose(e.context,null,e.id).ToString();
                     csv.WriteLine($"Evento;{e.id};{Label(e.title)};;{motion};;{e.context}");
                 }
             }
@@ -86,7 +101,7 @@ namespace OpwnWorld.SceneExport
             }
             Console.WriteLine($"{routines.Count} routines use {motions.Count} gestures");
             foreach(var ev in content.events.Values)
-                if(ActionCatalog.EventPose(ev.context,"medico")==CharacterPose.Stand) throw new Exception(ev.id);
+                if(ActionCatalog.EventPose(ev.context,"medico",ev.id)==CharacterPose.Stand) throw new Exception(ev.id);
             Console.WriteLine($"{content.events.Count} event definitions assigned by context");
             foreach(var species in content.pets.Keys)
             {

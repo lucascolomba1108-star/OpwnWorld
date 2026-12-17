@@ -7,6 +7,7 @@ namespace OpwnWorld.Game
     /// <summary>Handle to everything WorldBuilder created: lookups for buildings, interactables and bounds.</summary>
     public class WorldView
     {
+        public System.Collections.Generic.Dictionary<string,int> paint;
         public Transform root;
         /// <summary>Geometry that never moves (baked into combined meshes) plus the collider-only objects of furniture and props.</summary>
         public Transform staticRoot;

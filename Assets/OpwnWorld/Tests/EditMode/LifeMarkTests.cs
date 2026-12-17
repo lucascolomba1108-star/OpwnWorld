@@ -286,6 +286,7 @@ namespace OpwnWorld.Tests
             var scheduled = new HashSet<string>();
             foreach (var fx in AllEffects(content)) if (fx.type == "later") scheduled.Add(fx.key);
             foreach (var id in KinSystem.CodeFollowUps) scheduled.Add(id);   // relatives who call and old friends met by chance
+            scheduled.Add(Neighborhood.ReturnEvent);  // scheduled on the actual return, including early returns
             foreach (var e in content.eventList)
                 if (e.context == "followup") Assert.IsTrue(scheduled.Contains(e.id), "follow-up '" + e.id + "' is never scheduled");
         }

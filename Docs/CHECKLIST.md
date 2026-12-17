@@ -1,20 +1,15 @@
-# Checklist de simulação — o que foi feito sobre a versão 0.7
+# Checklist do OpwnWorld
 
-Base: commit `6e09d2b` (versão 0.7). Este documento acompanha o checklist de conteúdo, mecânicas e profundidade
-da simulação. HUD, câmera, movimentação, modelos 3D, editor de personagem e a arquitetura visual do celular
-não foram alterados (a única exceção está no fim, em "Mudanças fora da simulação").
-
-Legenda: **feito** (implementado, com testes), **já existia** (auditado, mantido), **parcial**, **não feito**.
-
-O jogo continua internacional: a cidade tem cara de grande metrópole, mas sem nomes, moedas ou instituições de
-um país específico (há testes que barram esses termos no conteúdo e no código).
+O [relatório P1 a P3](AUDITORIA-P123.md) separa os resultados da simulação, da prévia 3D e do teste em aparelho.
+As tabelas históricas abaixo registram a evolução das regras desde a versão 0.7. Uma regra implementada
+pode compartilhar uma animação com outras atividades. A aprovação visual no Android continua pendente.
 
 ## P0 — Profundidade da jogabilidade
 
 | Item | Estado | Como ficou |
 |---|---|---|
-| 160 → 300 atividades | feito | 382 atividades em três arquivos (`activities*.json`). |
-| 68 → 200 eventos | feito | 250 eventos: 123 da vida, 54 do trabalho, 8 de gestão, 2 de escola, 38 consequências agendadas, 24 perguntas de entrevista e 1 de prisão. |
+| Atividades | feito | 398 atividades no catálogo. |
+| Eventos | feito | 437 definições, incluindo 205 eventos de vida com gestos escolhidos por ID. |
 | Consequências a longo prazo | feito | 64 marcas da vida (pesam a cada estação ou somem com o tempo) e eventos que voltam dias ou anos depois. Qualidades do jogador decidem como um risco termina. |
 | Autonomia dos NPCs | parcial | Sobre o que já existia (rotina e iniciativa): aniversários lembrados, indicações para emprego, presentes, convites conforme a popularidade, parentes que chamam para reuniões, amigos antigos que aparecem, concorrentes que reagem, cônjuge que vai embora se for deixado de lado. |
 | Memórias, ressentimentos e preferências | feito | Cada NPC guarda lembranças com peso, mágoa que cresce e passa, e gostos (16 em `tastes.json`) que mudam como um presente ou um convite é recebido. |
@@ -32,7 +27,7 @@ um país específico (há testes que barram esses termos no conteúdo e no códi
 | Campeonatos esportivos | feito | Clubes com temporada e final (9 em `clubs.json`); as escolhas antes da final contam. |
 | Atividades extracurriculares | feito | Os mesmos clubes: treino, presença e marcas que ficam. |
 | Castigos e conflitos familiares | feito | Castigo bloqueia saídas; dá para fugir e ser pego. |
-| Exame de admissão, bolsas e intercâmbio | parcial | Exame com nota de corte e bolsas já existiam; preparação, resultado, bolsa e intercâmbio entram como eventos com consequência. O intercâmbio ainda não é uma temporada jogável em outra cidade. |
+| Exame, bolsas e intercâmbio | implementado | A bolsa e a Agenda permitem viajar para outra cidade. São sete dias com aulas na hospedagem e projeto de pesquisa. |
 | Primeiro emprego e estágio | feito | Aprendiz a partir da idade mínima da profissão; estágio para quem cursa a formação exigida, efetivado com o diploma. |
 | Personalidade influenciada pela criação | feito | Aos 6, 12 e 18 anos o jeito da casa e as escolhas deixam atributos e marcas. |
 
@@ -88,7 +83,7 @@ camada visual do celular, que não foi tocada.
 
 | Item | Estado | Como ficou |
 |---|---|---|
-| Suíte completa | feito | Ver "Como conferir". Roda fora do Unity em cerca de dez minutos. |
+| Suíte completa | automatizada | O fluxo de integração executa os testes de simulação e as verificações de apresentação. A auditoria local executou uma seleção de testes. |
 | Saves antigos | feito | Um save real da 0.7 fica guardado em `tools/SimTests/Fixtures` e precisa abrir, continuar e salvar de novo. |
 | Vazamentos de memória | feito | O save crescia sem parar porque os mortos nunca saíam. Agora, uma vez por ano, quem morreu há mais de oito anos e não era ninguém para o jogador sai do registro. No ano 100: 2.201 → 1.123 pessoas, 1.425 → 815 contas, save de 5,4 MB → 3,9 MB. |
 | Cálculos por frame | feito (revisão) | Nenhum sistema da simulação roda por frame: tudo acontece na virada do dia e da estação. Medido no servidor de testes, com cerca de 1.100 pessoas: dia comum 7 ms, virada de estação 23 ms (pico de 35 ms), salvar 97 ms, carregar 100 ms. Num celular esses números serão maiores; a virada de estação é o ponto a observar. |
@@ -117,8 +112,8 @@ Detalhes em `Docs/ESPORTES.md`.
 | Consequências | feito | O que passa muda impostos, gasto público, polícia e escolas; promessas são cobradas; escândalos custam o mandato. |
 | Oportunidades | feito | Mecanismo geral: preparo decide quais portas existem, sorte decide quando abrem, e dá para bater na porta. |
 
-Ainda não feitos, da mesma lista de pedidos: treinador de time, empresário de atletas e artistas, carreira de cantor e
-compositor, aulas de instrumento e de canto, gravadoras e estádios. Detalhes em `Docs/POLITICA.md`.
+Carreiras de treinador, agente esportivo e músico, aulas, gravadoras e estádios constam nos itens 9 a 15.
+Agenciamento musical e representação de atletas são atividades distintas.
 
 ## Lista de pedidos em andamento
 
@@ -181,29 +176,27 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 
 ### O que aparece na tela
 
-Tudo o que foi acrescentado nesta lista é regra, conteúdo e tela (menus, páginas, decisões em texto). Não há
-animação nova: durante qualquer ação o personagem assume uma de seis poses por menos de um segundo, um cartão mostra
-o verbo e o salto do relógio, e o resultado vem em texto. Um assalto, uma partida, um comício ou um debate não são
-encenados no mundo 3D. Encenar essas ações é trabalho da camada visual.
+O jogo encena rotinas de trabalho, atividades, esportes e apresentações. Ações de menu podem ter
+efeito imediato e decisões podem exibir uma cena separada. Os testes medem o movimento do esqueleto e
+alguns pontos de contato. A revisão em aparelho deve conferir toque, áudio, enquadramento e fluidez.
 
 ## Como conferir
 
-```bash
-cd tools/SimTests && dotnet test -c Release
-```
+Na raiz do projeto, com .NET 8 e Python 3, execute os comandos abaixo em Bash.
 
 ```bash
-cd tools && dotnet build UnityCompileCheck -p:IncludeEditor=true
+dotnet test tools/SimTests -c Release
+dotnet build tools/SceneExport
+python3 tools/check_presentation.py /tmp/audit
+RIG=1 dotnet run --project tools/SceneExport --no-build -- /tmp/rig
+MATCHES=1 dotnet run --project tools/SceneExport --no-build -- /tmp/matches
+for q in low medium high; do
+  QUALITY=$q STAGING=1 dotnet run --project tools/SceneExport --no-build -- /tmp/stage-$q
+done
 ```
 
-O primeiro roda os testes da simulação; o segundo confere que a camada Unity compila contra a simulação.
-
-## Mudanças fora da simulação
-
-Só uma, aditiva, para a tela de fim de jogo oferecer os descendentes:
-
-- `Game/Core/GameController.cs`: novo método `ContinueAs(string heirId)`.
-- `Game/UI/Overlays.cs`: a tela final lista `sim.kin.Successors()` como botões, antes de "Viver outra vida".
+Para conferir os scripts da interface e do editor, use o projeto UnityCompileCheck com as DLLs de referência.
+Consulte [o roteiro Android](ANDROID-P0.md) para gerar o jogo no Unity.
 
 ## Onde está cada coisa
 

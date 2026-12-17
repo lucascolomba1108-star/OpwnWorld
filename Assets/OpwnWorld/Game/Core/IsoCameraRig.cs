@@ -178,7 +178,7 @@ namespace OpwnWorld.Game
                 p = ActionFocus.position;
                 if (Partner != null) p = (p + Partner.position)*.5f;
             }
-            p.y += target != null ? 0.55f : 0f;
+            p.y += ActionFocus!=null ? .97f : target != null ? 0.55f : 0f;
             if (verticalBias != 0f)
             {
                 // Shift along the camera's ground-projected up direction.
@@ -199,7 +199,7 @@ namespace OpwnWorld.Game
             if (!snapped && target != null) { Snap(); return; }
             float dt = Time.unscaledDeltaTime;
             currentYaw = Mathf.SmoothDampAngle(currentYaw, ActionYaw ?? desiredYaw, ref angularSpeed, ActionYaw.HasValue ? .34f : .115f, Mathf.Infinity, dt);
-            focus = Vector3.SmoothDamp(focus, DesiredFocus(), ref focusVelocity, followSmoothTime, Mathf.Infinity, dt);
+            focus = Vector3.SmoothDamp(focus, DesiredFocus(), ref focusVelocity, ActionFocus!=null?.24f:followSmoothTime, Mathf.Infinity, dt);
             currentSize = Mathf.SmoothDamp(currentSize, TargetSize(), ref sizeVelocity, zoomSmoothTime, Mathf.Infinity, dt);
             PlaceCamera();
         }

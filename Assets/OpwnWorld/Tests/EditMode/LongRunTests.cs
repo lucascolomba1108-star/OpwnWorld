@@ -198,6 +198,34 @@ namespace OpwnWorld.Tests
             double total = sim.economy.TotalMoney();
             long start = sim.Today, end = start + 100L * GameCalendar.DaysPerYear;
             int generations = 1, heirsMade = 0;
+            string report=Environment.GetEnvironmentVariable("ECONOMY_AUDIT");
+            if(!string.IsNullOrEmpty(report))
+                File.WriteAllText(report,"Ano;Geração;Bairro;Famílias;Caixa familiar médio líquido de atrasos;Aluguel médio;Empresas privadas;Lucro médio;Renda pessoal semanal;IR semanal sobre salário;Saldo pessoal mais poupança menos empréstimos;Tesouro;Índice de preços\n");
+            void Snapshot(long year)
+            {
+                if(string.IsNullOrEmpty(report)) return;
+                double index=sim.state.economy.priceIndex;
+                double pay=sim.Player.job==null?0:sim.career.WeeklyGross(sim.Player);
+                var wallet=sim.AccountOf(sim.Player);
+                foreach(var section in sim.world.layout.sectors)
+                {
+                    int homes=0,shops=0;
+                    double funds=0,rents=0,profits=0;
+                    foreach(var family in sim.state.households)
+                    {
+                        if(sim.world.SectorOf(family.homePlaceId)!=section.id || family.memberIds.Count==0) continue;
+                        homes++;
+                        funds+=(sim.GetAccount(family.accountId)?.balance??0)-family.debt;
+                        rents+=sim.economy.RentOf(family);
+                    }
+                    foreach(var company in sim.state.businesses)
+                        if(company.ownerId!="gov" && sim.world.SectorOf(company.placeId)==section.id)
+                        { shops++; profits+=company.lastProfit; }
+                    string Mean(double amount,int n)=>n>0?(amount/n/index).ToString("F2",System.Globalization.CultureInfo.InvariantCulture):"";
+                    File.AppendAllText(report,FormattableString.Invariant($"{year};{generations};{section.name};{homes};{Mean(funds,homes)};{Mean(rents,homes)};{shops};{Mean(profits,shops)};{sim.bank.WeeklyIncome()/index:F2};{sim.economy.IncomeTax(pay)/index:F2};{(wallet.balance+wallet.savings-sim.bank.DebtTotal())/index:F2};{sim.GetAccount(sim.state.economy.treasuryAccountId).balance/index:F2};{index:F4}\n"));
+                }
+            }
+            Snapshot(0);
             Sizes early = null;
             var marks = new List<string>();
 
@@ -215,6 +243,7 @@ namespace OpwnWorld.Tests
                 long before = sim.Today;
                 TestSupport.LiveDays(sim, GameCalendar.DaysPerYear, Morning);
                 long year = (sim.Today - start) / GameCalendar.DaysPerYear;
+                Snapshot(year);
                 if (early == null && year >= 10) { early = Measure(sim); marks.Add("year 10: " + early); }
                 if (year == 50 && marks.Count == 1) marks.Add("year 50: " + Measure(sim));
                 Assert.AreEqual(total, sim.economy.TotalMoney(), 5.0, "money of the city, year " + year);

@@ -13,6 +13,21 @@ namespace OpwnWorld.Sim
         public float CenterZ => z + d * 0.5f;
     }
 
+    public static class ArenaLayout
+    {
+        public static int Index(string id)
+        {
+            switch(id)
+            {
+                case "quadra_gh_2": return 0;
+                case "quadra_lago": return 1;
+                case "quadra_vila": return 2;
+                case "campo_wc": return 3;
+                default: return -1;
+            }
+        }
+    }
+
     /// <summary>
     /// Spatial queries over the city. The city has several districts, each with its own layout; only one is active at a
     /// time (the one the player is in) and only that one has a navigation grid, doors, interaction spots and place lookup.
@@ -131,6 +146,11 @@ namespace OpwnWorld.Sim
             foreach (var a in layout.areas)
             {
                 areas[a.placeId] = a;
+                if(ArenaLayout.Index(a.placeId)>=0)
+                {
+                    grid.Fill(a.x+1,a.z+a.d-2,6,2,0);
+                    grid.Fill(a.x+a.w-7,a.z+a.d-2,6,2,0);
+                }
                 Mark(a.x, a.z, a.w, a.d, a.placeId);
             }
             foreach (var b in layout.buildings)

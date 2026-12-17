@@ -1,0 +1,40 @@
+name: Game checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [simulation, presentation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: |
+          mkdir -p "$RUNNER_TEMP/audit"
+          git rev-parse HEAD > "$RUNNER_TEMP/audit/commit.txt"
+      - if: matrix.check == 'simulation'
+        run: |
+          ECONOMY_AUDIT="$RUNNER_TEMP/audit/economy.csv" dotnet test tools/SimTests -c Release --logger trx --results-directory "$RUNNER_TEMP/audit"
+      - if: matrix.check == 'presentation'
+        shell: bash
+        run: |
+          dotnet build tools/SceneExport
+          python3 tools/check_presentation.py "$RUNNER_TEMP/audit" | tee "$RUNNER_TEMP/audit/motion.log"
+          for mode in RIG MATCHES; do
+            env "$mode=1" dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/audit/$mode" | tee "$RUNNER_TEMP/audit/$mode.log"
+          done
+          for quality in low medium high; do
+            QUALITY="$quality" STAGING=1 dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/audit/$quality" | tee "$RUNNER_TEMP/audit/$quality.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.check }}-${{ github.sha }}
+          path: ${{ runner.temp }}/audit
+          retention-days: 14

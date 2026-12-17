@@ -26,7 +26,7 @@ namespace OpwnWorld.Game
             bool pair=!concert && other!=null && other!=sim.Player;
             lead=Actor(sim.Player,pair?-.62f:0);
             if(pair) partner=Actor(other,.62f);
-            var pose=ActionCatalog.EventPose(def.context,sim.Player.job?.professionId);
+            var pose=ActionCatalog.EventPose(def.context,sim.Player.job?.professionId,def.id);
             if(def.context=="work" && ActionCatalog.Routines.TryGetValue(sim.Player.job?.professionId ?? "",out var shift))
                 lead.SetOutfit(shift.uniform);
             else if(def.context=="interview" || def.context=="debate" || def.context=="manager")
@@ -36,8 +36,16 @@ namespace OpwnWorld.Game
                 pose=Concert.Lead(sim);
                 Concert.Build(studio.transform,sim,pose);
             }
+            if(pair)
+            {
+                lead.Companion=partner;
+                partner.Companion=lead;
+            }
             lead.SetPose(pose);
-            partner?.SetPose(def.context=="interview"?CharacterPose.Write:CharacterPose.Talk);
+            partner?.SetPose(def.context=="interview"?CharacterPose.Write:
+                pose==CharacterPose.SadSlump?CharacterPose.Comfort:
+                pose==CharacterPose.Clap || pose==CharacterPose.Wave?pose:
+                pose==CharacterPose.Talk?CharacterPose.Look:CharacterPose.Talk);
             var bg=MaterialCache.Hex("#BDDAD8");
             if(!concert) Prims.Cube(studio.transform,"Piso",new Vector3(0,-.11f,0),new Vector3(11,.2f,8),bg);
             if(def.context=="debate" || def.context=="interview")

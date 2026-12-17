@@ -7,6 +7,7 @@ namespace OpwnWorld.Game
     {
         readonly CharacterModel[] players;
         readonly Transform ball, shadow;
+        readonly Transform[] flags=new Transform[6];
         public MatchReel reel;
         public bool HasClients { get; private set; }
         readonly CharacterModel coach;
@@ -85,6 +86,15 @@ namespace OpwnWorld.Game
         {
             reel=new MatchReel(fixture);
             Court(root,reel);
+            for(int i=0;i<flags.Length;i++)
+            {
+                int d=i<3?1:-1;
+                var flag=Prims.Empty(root,"Torcida",new Vector3((i%3-1)*reel.half*.72f,0,d*(reel.width+4))).transform;
+                Prims.Cube(flag,"Haste",Vector3.up*.55f,new Vector3(.05f,1.1f,.05f),MaterialCache.Hex("#F3E5C9"));
+                Prims.Cube(flag,"Bandeira",new Vector3(.49f,1,0),new Vector3(1,.62f,.06f),MaterialCache.Hex(d==1?"#2988D5":"#F35546"));
+                Prims.Cube(flag,"Faixa",new Vector3(.49f,1,0),new Vector3(1,.14f,.07f),MaterialCache.Hex("#FFFAE4"));
+                flags[i]=flag;
+            }
             players=new CharacterModel[reel.count*2];
             if(sim.state.sports.coaching.match!=null)
             {
@@ -150,7 +160,25 @@ namespace OpwnWorld.Game
 
         public Vector3 Frame(int index,float t)
         {
+            var play=reel.plays[index];
+            for(int i=0;i<flags.Length;i++)
+            {
+                var flag=flags[i];
+                float cheer=play.points>0 && play.side==i/3 ? Mathf.Sin(Mathf.PI*Mathf.InverseLerp(.84f,1,t)):0;
+                float wave=Mathf.Sin(i*2+t*4*Mathf.PI);
+                var point=flag.localPosition;
+                point.y=1.95f+cheer*(.65f+.16f*wave);
+                flag.localPosition=point;
+                flag.localRotation=Quaternion.Euler(0,0,wave*(7+29*cheer));
+            }
             var pos=reel.Ball(index,t);
+            // Blend into the individual athlete's reach and back to the scripted arc.
+            if(reel.volley || reel.basket)
+            {
+                float height=players[play.side*reel.count+play.shooter].Height;
+                float weight=1-Mathf.SmoothStep(0,1,Mathf.Abs(t-.64f)/.12f);
+                pos.y+=(height-1.84f)*1.4f*weight;
+            }
             ball.localPosition=pos;
             shadow.localPosition=new Vector3(pos.x,.045f,pos.z);
             for(int i=0;i<players.Length;i++)
@@ -162,7 +190,7 @@ namespace OpwnWorld.Game
                 actor.transform.localPosition=at;
                 actor.Face(reel.Facing(index,i,t,at,pos,pose));
                 actor.SetPose(pose);
-                actor.Synchronize(pose,t);
+                actor.Synchronize(pose,t,reel.volley && t>.24f);
             }
             lastIndex=index;
             lastTime=t;

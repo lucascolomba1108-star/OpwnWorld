@@ -14,6 +14,8 @@ namespace OpwnWorld.SceneExport
             Directory.CreateDirectory(folder);
             using var writer=new StreamWriter(Path.Combine(folder,"Articulacoes.csv"));
             writer.WriteLine("Movimento;Idade;Detalhe;Pelve (graus);Cintura (graus);Peito (graus);Pulso E (graus);Pulso D (graus);Maior passo angular do pulso (graus);Flexão mín E;Flexão máx E;Flexão mín D;Flexão máx D");
+            using var reach=new StreamWriter(Path.Combine(folder,"Contato.csv"));
+            reach.WriteLine("Movimento;Idade;Detalhe;Amostras;Desvio médio (m);Máximo (m)");
             int checks=0, failures=0;
             for(int detail=0;detail<=2;detail++)
             foreach(int age in new[]{8,16,28,72})
@@ -51,10 +53,14 @@ namespace OpwnWorld.SceneExport
                             sum+=Quaternion.Angle(Quaternion.identity,bones[wrist+i].localRotation);
                         return sum/4;
                     }
+                    int samples=0;
+                    float total=0,peak=0;
+                    void Measure(float gap) { samples++; total+=gap; peak=Math.Max(peak,gap); }
                     float closest=100;
                     var phone=pose==CharacterPose.Phone?actor.GetComponentsInChildren<Transform>().Single(t=>t.gameObject.name=="Prop_Phone"):null;
                     for(int frame=0;frame<65;frame++)
                     {
+                        if(frame==15) ActivityProps.MeasureGrip=Measure;
                         Shim.Tick(1f/30);
                         for(int j=0;j<bones.Length;j++)
                         {
@@ -84,6 +90,12 @@ namespace OpwnWorld.SceneExport
                     }
                     // Detect a neutral hand replacing a grip, including the inactive side of a wave.
                     bool weak=maxL<12 || maxR<12;
+                    ActivityProps.MeasureGrip=null;
+                    if(samples>0)
+                    {
+                        reach.WriteLine($"{pose};{age};{detail};{samples};{total/samples:F4};{peak:F4}");
+                        if(!float.IsFinite(peak) || peak>.01f) throw new Exception($"Grip target {pose} {age}: {peak} m");
+                    }
                     switch(pose)
                     {
                         case CharacterPose.Wave: weak |= minL<25 || maxR>30; break;

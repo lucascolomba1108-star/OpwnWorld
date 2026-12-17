@@ -83,7 +83,9 @@ namespace OpwnWorld.Game
             float radius = Mathf.Min(Screen.width, Screen.height) * .12f;
             if (!steering && offset.magnitude < radius * .28f) return;
             var axis = Vector2.ClampMagnitude(offset / radius, 1f);
-            if (axis.magnitude < .15f) axis = Vector2.zero;
+            // Continuous response through the dead zone for short, precise steps.
+            float power=Mathf.InverseLerp(.15f,1,axis.magnitude);
+            axis=axis.normalized*(power*(.68f+.32f*power));
             Steer(axis);
             game.UI.Stick(true, pressPos, axis);
         }
@@ -181,6 +183,18 @@ namespace OpwnWorld.Game
                 }
                 game.Decor.TapGround(groundPoint);
                 return;
+            }
+            if(best==null && Input.touchCount>0)
+            {
+                float radius=Mathf.Clamp(18f*cam.orthographicSize/Mathf.Max(1,Screen.height),.06f,.25f);
+                int near=Physics.SphereCastNonAlloc(ray,radius,Hits,Mathf.Min(500f,groundDist+radius));
+                for(int i=0;i<near;i++)
+                {
+                    var hit=Hits[i];
+                    var it=hit.collider.GetComponentInParent<Interactable>();
+                    if(it==null || (it.kind!=InteractableKind.Npc && it.kind!=InteractableKind.Object) || hit.distance>=bestDist) continue;
+                    best=it; bestPoint=hit.point; bestDist=hit.distance;
+                }
             }
             if (held && best != null) { game.Interaction.Context(best, bestPoint); return; }
             if (best != null) { game.Interaction.TapInteractable(best, bestPoint); return; }

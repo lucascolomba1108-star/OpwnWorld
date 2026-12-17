@@ -348,7 +348,7 @@ namespace OpwnWorld.Sim
             if (t.kind == TargetKind.Npc) return;
             string type = TypeId(t.placeId);
             var p = sim.Player;
-            if (type == "school" && (t.kind == TargetKind.Place || t.objectType == "desk" || t.objectType == "board"))
+            if ((type == "school" || (sim.neighborhood.Campus!="" && sim.neighborhood.Campus==t.placeId)) && (t.kind == TargetKind.Place || t.objectType == "desk" || t.objectType == "board"))
             {
                 if (p.education.InBasicSchool)
                 {

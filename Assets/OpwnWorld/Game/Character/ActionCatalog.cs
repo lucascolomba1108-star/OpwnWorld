@@ -8,6 +8,8 @@ namespace OpwnWorld.Game
         public static readonly Dictionary<string, CharacterPose> Activities = new Dictionary<string, CharacterPose>();
         public static readonly Dictionary<string, CharacterPose> Jobs = new Dictionary<string, CharacterPose>();
 
+        public static readonly Dictionary<string,CharacterPose> Life = new Dictionary<string,CharacterPose>();
+
         static void Register(Dictionary<string, CharacterPose> table, CharacterPose pose, string ids)
         {
             foreach (var id in ids.Split(' ')) table.Add(id, pose);
@@ -28,6 +30,55 @@ namespace OpwnWorld.Game
 
         static ActionCatalog()
         {
+            Register(Life, CharacterPose.Read, "contas_atrasadas jovem_aprendiz precos_altos y_boletim_ruim y_bolsa_estudos y_intercambio_oferta");
+            Register(Life, CharacterPose.Read, "a_dica_investimento a_seguro_escolha a_aluguel_sobe a_estudar_adulto f_boletim_ruim f_testamento");
+            Register(Life, CharacterPose.Read, "m_oferta_credito m_renegociar m_oficina_financas s_patrocinio mc_curso_treinadores ag_clausula_pesada");
+            Register(Life, CharacterPose.Read, "ag_seminario_contratos p_partido_chapa p_partido_direcao p_cargo_partido_voto bd_inquerito bd_auditoria");
+            Register(Life, CharacterPose.Read, "mc_conta_de_luz mc_importado_caro mc_parcelas_pesadas mc_credito_barato");
+            Register(Life, CharacterPose.Write, "prova_surpresa colar_licao concurso_redacao y_autorizacao_passeio y_olimpiada y_cola_esquema");
+            Register(Life, CharacterPose.Write, "y_preparar_exame a_fiador_pedido f_planejar_casamento f_separacao_bens m_fiador m_primeira_conta");
+            Register(Life, CharacterPose.Write, "mc_aux_prancheta mu_inspiracao_noite p_rua_abaixoassinado");
+            Register(Life, CharacterPose.Phone, "convite_festa y_grupo_convite a_golpe_telefone a_proposta_mudar f_boato m_cobranca");
+            Register(Life, CharacterPose.Phone, "m_dinheiro_facil mc_sonda_outro_clube ag_polemica_redes mu_video_viraliza mu_dono_oferece_noites mu_convite_escola");
+            Register(Life, CharacterPose.Phone, "p_camp_boato p_cargo_emergencia bd_denuncia_anonima mc_febre_das_acoes");
+            Register(Life, CharacterPose.Look, "dinheiro_achado cachorro_rua chuva_forte y_desafio_perigoso y_escolher_atividade a_vizinho_barulho");
+            Register(Life, CharacterPose.Look, "a_praia_tempestade a_praia_pesca a_neve_nevasca a_neve_inverno a_campo_seca a_talento_tardio");
+            Register(Life, CharacterPose.Look, "s_noite_antes p_cargo_protesto mc_gasolina_cara mc_mercado_caro mc_turistas_por_toda_parte");
+            Register(Life, CharacterPose.SadSlump, "bullying gripe briga_amigo assalto pai_irritado dor_de_dente");
+            Register(Life, CharacterPose.SadSlump, "y_amigo_mudou y_vidraca_quebrada y_castigo y_pais_discutem y_escola_nova_timida a_heranca_parente");
+            Register(Life, CharacterPose.SadSlump, "a_arrombamento a_tosse_check a_bebida_demais a_lesao_esporte a_burnout a_queda");
+            Register(Life, CharacterPose.SadSlump, "a_amigo_muda_cidade a_crise_meia_idade f_aniversario_esquecido f_crise_casal f_almoco_briga f_segredo_contado");
+            Register(Life, CharacterPose.SadSlump, "s_dor_persistente mc_briga_treino ag_cliente_lesionado mu_critica_publica mu_conflito_na_banda mc_amigo_perdeu_na_bolsa");
+            Register(Life, CharacterPose.SadSlump, "mc_salario_encolheu");
+            Register(Life, CharacterPose.Comfort, "y_defender_colega f_pai_idoso f_adolescente_rebelde");
+            Register(Life, CharacterPose.Clap, "festa_aniversario elogio_professora y_recital a_festa_aposentadoria a_padrinho_casamento mu_professor_elogio");
+            Register(Life, CharacterPose.Clap, "p_cargo_inauguracao");
+            Register(Life, CharacterPose.Wave, "primeira_paixao a_reencontro_turma a_amigo_reaparece f_primeiro_dia_escola s_fa_crianca mc_velho_tecnico");
+            Register(Life, CharacterPose.Wave, "mu_fas_esperam bd_ex_colega");
+            Register(Life, CharacterPose.Report, "s_imprensa mc_imprensa_critica p_camp_entrevista p_cargo_jornalista bd_jornalista");
+            Register(Life, CharacterPose.Petition, "a_eleicao_apoio p_camp_apoio p_camp_voluntarios p_rua_voto");
+            Register(Life, CharacterPose.Fix, "conserto_urgente oficina_comunitaria a_vazamento m_vazamento mu_cordas_gastas");
+            Register(Life, CharacterPose.Carry, "mae_pede_ajuda vizinho_bico y_voluntariado f_parente_hospede a_campo_colheita");
+            Register(Life, CharacterPose.Inspect, "p_cargo_obra bd_oferta_arma");
+            Register(Life, CharacterPose.Play, "y_dividir_brinquedo a_noite_jogo");
+            Register(Life, CharacterPose.Sing, "show_talentos");
+            Register(Life, CharacterPose.Guitar, "mu_jam_de_amigos mu_cancao_parecida");
+            Register(Life, CharacterPose.Dance, "y_baile_escola");
+            Register(Life, CharacterPose.Ready, "y_selecao_time");
+            Register(Life, CharacterPose.Exercise, "a_comecar_exercicio s_treino_extra");
+            Register(Life, CharacterPose.Celebrate, "s_jogo_do_seu_time");
+            Register(Life, CharacterPose.Teach, "s_escolinha f_estudos_filho");
+            Register(Life, CharacterPose.Cradle, "f_bebe_noite");
+            Register(Life, CharacterPose.Sweep, "a_neve_calcada");
+            Register(Life, CharacterPose.Sit, "a_check_up a_terapia");
+            Register(Life, CharacterPose.Talk, "amigo_pede_emprestado y_mesada_aumento y_economizar_ou_gastar y_irmao_empresta y_segredo_amigo y_rival_nasce");
+            Register(Life, CharacterPose.Talk, "y_cigarro y_matar_aula y_festa_alcool y_primeira_entrevista y_dizer_verdade a_compra_credito");
+            Register(Life, CharacterPose.Talk, "a_amigo_cigarro a_amigo_inveja f_ciume f_tentacao f_tomar_lado m_gerente");
+            Register(Life, CharacterPose.Talk, "m_assembleia m_conversa_heranca s_colega_ciume mc_conversa_diretoria mc_craque_reclama mc_aux_ciume");
+            Register(Life, CharacterPose.Talk, "ag_cliente_reclama ag_rival_empresario ag_pai_do_garoto ag_jantar_dirigente mu_vizinho_reclama mu_gravadora_pressiona");
+            Register(Life, CharacterPose.Talk, "p_partido_disputa p_partido_piano p_partido_favor p_camp_doador p_cargo_morador p_cargo_propina");
+            Register(Life, CharacterPose.Talk, "p_cargo_parente p_cargo_aliado bd_colega_parte bd_lojista_ajuda bd_faccao_favor bd_superior_notou");
+            Register(Life, CharacterPose.Talk, "bd_colega_duvida");
             Register(Activities, CharacterPose.Cycle, "parque_pedalar ensinar_bicicleta");
             Register(Activities, CharacterPose.Bounce, "quadra_arremessos");
             Register(Activities, CharacterPose.Volley, "praia_volei");
@@ -93,15 +144,20 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Sweep, "varrer_aspirar tirar_po limpar_banheiro limpar_cozinha");
             Register(Activities, CharacterPose.Sweep, "limpar_casa faxina_pesada faxina_casa mutirao_limpeza_bairro tirar_neve_calcada");
             Register(Activities, CharacterPose.Swim, "nadar banho_de_mar piscina_aula_natacao piscina_hidroginastica piscina_dia_em_familia");
-            Register(Activities, CharacterPose.Talk, "hangout socialize consulta consulta_publica exames");
-            Register(Activities, CharacterPose.Talk, "dentista vacina terapia reuniao_escola visitar_familia");
-            Register(Activities, CharacterPose.Talk, "acompanhar_consulta receber_amigos tempo_a_dois visitar_museu encontro_comunitario");
+            Register(Activities, CharacterPose.Look, "visitar_museu praia_por_do_sol petshop_visitar_animais vet_abrigo");
+            Register(Activities, CharacterPose.Play, "jogo_tabuleiro_familia escola_recreio");
+            Register(Activities, CharacterPose.Wave, "aeroporto_receber_amigo receber_amigos");
+            Register(Activities, CharacterPose.Report, "comicio debate_eleitoral");
+            Register(Activities, CharacterPose.Sit, "dentista vacina exames hospital_doar_sangue posto_curativo");
+            Register(Activities, CharacterPose.Talk, "hangout socialize consulta consulta_publica");
+            Register(Activities, CharacterPose.Talk, "terapia reuniao_escola visitar_familia");
+            Register(Activities, CharacterPose.Talk, "acompanhar_consulta tempo_a_dois encontro_comunitario");
             Register(Activities, CharacterPose.Talk, "bar_perguntas cafe_conversa pizzaria_em_familia cowork_networking centro_convivencia_idosos");
-            Register(Activities, CharacterPose.Talk, "petshop_visitar_animais vet_abrigo farmacia_consulta_farmaceutica farmacia_vitaminas posto_curativo");
-            Register(Activities, CharacterPose.Talk, "hospital_doar_sangue hospital_visitar_doente clinica_nutricao prefeitura_audiencia concessionaria_negociar");
-            Register(Activities, CharacterPose.Talk, "aeroporto_receber_amigo praia_por_do_sol barbearia_conversa escola_recreio cowork_reuniao_planejamento");
-            Register(Activities, CharacterPose.Talk, "jogo_tabuleiro_familia ensaiar_entrevista reuniao_condominio negociar_divida reuniao_partido");
-            Register(Activities, CharacterPose.Talk, "comicio atender_moradores debate_eleitoral");
+            Register(Activities, CharacterPose.Talk, "farmacia_consulta_farmaceutica farmacia_vitaminas");
+            Register(Activities, CharacterPose.Talk, "hospital_visitar_doente clinica_nutricao prefeitura_audiencia concessionaria_negociar");
+            Register(Activities, CharacterPose.Talk, "barbearia_conversa cowork_reuniao_planejamento");
+            Register(Activities, CharacterPose.Talk, "ensaiar_entrevista reuniao_condominio negociar_divida reuniao_partido");
+            Register(Activities, CharacterPose.Talk, "atender_moradores");
             Register(Activities, CharacterPose.Tidy, "help_home arrumar_sala organizar_casa arrumacao_rapida trancar_casa");
             Register(Activities, CharacterPose.Tidy, "brinquedos_escolher");
             Register(Activities, CharacterPose.Tidy, "moveis_escolher_decoracao fazenda_animais colher_temperos cuidar_de_parente");
@@ -245,8 +301,9 @@ namespace OpwnWorld.Game
             Job("tatuador", CharacterPose.Measure, CharacterPose.Trim, CharacterPose.Wash, CharacterPose.Write);
         }
 
-        public static CharacterPose EventPose(string context,string profession)
+        public static CharacterPose EventPose(string context,string profession,string eventId=null)
         {
+            if(context=="life" && eventId!=null && Life.TryGetValue(eventId,out var reaction)) return reaction;
             switch(context)
             {
                 case "work": return Resolve("work",profession);
@@ -296,6 +353,17 @@ namespace OpwnWorld.Game
 
         public static CharacterPose Resolve(string id, string job)
         {
+            switch(id)
+            {
+                case "local_family": return CharacterPose.Read;
+                case "local_club": return CharacterPose.Read;
+                case "local_garden": return CharacterPose.Prune;
+                case "local_music": return CharacterPose.Sing;
+                case "local_photo": return CharacterPose.Photograph;
+                case "local_research": return CharacterPose.Write;
+                case "local_trip": case "local_return": return CharacterPose.Drive;
+                case "local_paint": return CharacterPose.Roller;
+            }
             if(id.StartsWith("practice_") || id.StartsWith("compose_") || id.StartsWith("lesson_"))
                 return Instrument(id.Substring(id.IndexOf('_')+1));
             if(IsPerformance(id)) return CharacterPose.Sing;
@@ -304,6 +372,28 @@ namespace OpwnWorld.Game
             if(id.StartsWith("coach_match_") || id.StartsWith("coach_session_")) return CharacterPose.Direct;
             if(id.StartsWith("scout_")) return CharacterPose.Inspect;
             if(id.StartsWith("sign_")) return CharacterPose.Write;
+            if(id.StartsWith("crime:")) return CharacterPose.Reach;
+            if(id.StartsWith("job:") || id=="deliver" || id=="fence" || id=="pickup" || id=="badge_pickup") return CharacterPose.Carry;
+            if(id.StartsWith("launder:") || id=="wipe") return CharacterPose.WorkAtDesk;
+            if(id=="contact" || id=="new_gear") return CharacterPose.Phone;
+            if(id=="lay_low" || id=="surrender") return CharacterPose.SadSlump;
+            if(id=="scrap_car" || id=="destroy") return CharacterPose.Fix;
+            if(id=="dismiss_cases" || id=="retain_lawyer" || id=="move_in") return CharacterPose.Write;
+            if(id=="help") return CharacterPose.Comfort;
+            if(id=="date") return CharacterPose.Shake;
+            if(id=="hangout") return CharacterPose.Wave;
+            if(id.StartsWith("drive:") || id.StartsWith("bus:") || id.StartsWith("coach:") || id.StartsWith("stop:") || id.StartsWith("fly:")) return CharacterPose.Drive;
+            if(id.StartsWith("apply:") || id.StartsWith("vest:") || id.StartsWith("enroll:") ||
+                id.StartsWith("club_join:") || id.StartsWith("club_leave:") || id=="course" ||
+                id=="register" || id=="rent" || id=="buybiz" || id=="quit") return CharacterPose.Write;
+            if(id.StartsWith("contribute:") || id=="trade_buy" || id=="trade_sell") return CharacterPose.Carry;
+            if(id.StartsWith("apologize_") || id=="ground_apology") return CharacterPose.SadSlump;
+            if(id.StartsWith("visit_") || id.StartsWith("meeting_")) return CharacterPose.Shake;
+            if(id.StartsWith("fan_")) return CharacterPose.Clap;
+            if(id=="badge" || id=="operation") return CharacterPose.Inspect;
+            if(id=="record") return CharacterPose.Read;
+            if(id=="heist") return CharacterPose.Reach;
+            if(id=="launder" || id=="serve") return CharacterPose.WorkAtDesk;
             if(id.StartsWith("apply_")) return CharacterPose.Read;
             if (id == "work" || id == "act:work_shift")
                 return Jobs.TryGetValue(job ?? "", out var work) ? work : CharacterPose.WorkAtDesk;
@@ -320,7 +410,6 @@ namespace OpwnWorld.Game
             if (id == "travel") return CharacterPose.Drive;
             if (id == "play" || id == "play_child") return CharacterPose.Play;
             if (id == "homework") return CharacterPose.Teach;
-            if (id == "breakup") return CharacterPose.SadSlump;
             if (id.StartsWith("gift_")) return CharacterPose.Carry;
             if (id.StartsWith("watch_")) return CharacterPose.Celebrate;
             if (id.StartsWith("train_") || id.StartsWith("tryout_") || id.StartsWith("play_")) return CharacterPose.Kick;

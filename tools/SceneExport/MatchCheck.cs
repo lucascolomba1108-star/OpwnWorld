@@ -73,11 +73,29 @@ namespace OpwnWorld.SceneExport
                 Shim.Reset();
                 var stadium=new GameObject("Stadium");
                 var field=new MatchField(stadium.transform,sim,f,false);
+                var models=stadium.GetComponentsInChildren<CharacterModel>();
+                float worst=0;
                 for(int n=0;n<field.reel.plays.Count;n++)
                 {
-                    field.Frame(n,.6f);
-                    Shim.Tick(.05f);
+                    var play=field.reel.plays[n];
+                    var shooter=models[play.side*field.reel.count+(play.shooter+field.reel.count-1)%field.reel.count];
+                    var bones=shooter.GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                    if(n<10)
+                    {
+                        for(int k=0;k<=64;k++)
+                        {
+                            var at=field.Frame(n,k*.01f);
+                            Shim.Tick(field.reel.duration*.01f);
+                            if(k!=64) continue;
+                            int joint=sport=="futebol"?CharBody.FootR:CharBody.WristR;
+                            float gap=Vector3.Distance(at,bones[joint].position);
+                            if(!float.IsFinite(gap) || gap>(sport=="futebol"?.24f:.32f)) throw new Exception($"Missed release {sport} {gap}");
+                            worst=Math.Max(worst,gap);
+                        }
+                    }
+                    else { field.Frame(n,.6f); Shim.Tick(.05f); }
                 }
+                Console.WriteLine($"Peak ankle/wrist to ball centre at release over ten plays: {worst:F3} m");
                 Console.WriteLine(sport+" OK, 101 fixtures + "+field.reel.plays.Count+" rendered plays");
                 if(Environment.GetEnvironmentVariable("FRAMES")!="1") continue;
                 var reel=field.reel;

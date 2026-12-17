@@ -9,12 +9,16 @@ namespace OpwnWorld.Game
         RectTransform panel;
         float fraction;
         bool opening;
-        Vector2 offset;
+        Vector2 offset, baseline;
+        bool initialized;
 
         public static void Show(RectTransform panel, float horizontal = 0)
         {
             if (!panel.TryGetComponent<MenuMotion>(out var motion)) motion = panel.gameObject.AddComponent<MenuMotion>();
             motion.panel = panel;
+            if(!motion.initialized || (!motion.enabled && motion.fraction==1))
+                motion.baseline=panel.anchoredPosition;
+            motion.initialized=true;
             if (!panel.TryGetComponent<CanvasGroup>(out motion.group)) motion.group = panel.gameObject.AddComponent<CanvasGroup>();
             motion.offset = horizontal == 0 ? new Vector2(0, -92) : new Vector2(horizontal, 0);
             if (!motion.enabled || !panel.gameObject.activeSelf || motion.opening) motion.fraction = 0;
@@ -37,11 +41,13 @@ namespace OpwnWorld.Game
         void Apply()
         {
             float left = 1 - fraction;
-            var delta = offset * (left * left * left);
+            var delta = offset * (left * left * left * (opening?1f:.65f));
             // A scroll viewport can have an offset for the header. Only animate the requested axis.
-            panel.anchoredPosition = offset.x != 0
-                ? new Vector2(delta.x, panel.anchoredPosition.y)
-                : new Vector2(panel.anchoredPosition.x, delta.y);
+            var position=panel.anchoredPosition;
+            if(offset.x!=0) position.x=baseline.x+delta.x;
+            else position.y=baseline.y+delta.y;
+            panel.anchoredPosition=position;
+            panel.localScale = Vector3.one * (1f-.025f*left*left);
             group.alpha = 1 - left * left;
         }
 

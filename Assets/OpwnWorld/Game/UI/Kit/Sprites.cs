@@ -6,7 +6,8 @@ namespace OpwnWorld.Game
     public enum IconId
     {
         Person, Phone, Map, Agenda, Forward, Heart, Bolt, Food, Smile, Drop, Close, Back, Chevron,
-        Lock, Coin, Home, Briefcase, Book, Chat, Check, Clock
+        Lock, Coin, Home, Briefcase, Book, Chat, Check, Clock,
+        News, Tower, Shop, Family, Chart, Bag, Parcel, Car, Music, Gallery, Ball, Mic, Hall, Mask
     }
 
     /// <summary>
@@ -229,6 +230,68 @@ namespace OpwnWorld.Game
         {
             switch (id)
             {
+                case IconId.News:
+                    return Min(Outline(Box(x,y,0f,0f,.76f,.64f,.1f)),
+                               Path(x,y,-.5f,.31f,.48f,.31f),
+                               Path(x,y,-.5f,0f,.46f,0f),
+                               Path(x,y,-.5f,-.32f,0f,-.32f));
+                case IconId.Tower:
+                    return Min(Path(x,y,-.7f,-.7f,-.7f,.75f,.16f,.75f,.16f,-.7f),
+                               Path(x,y,.16f,.25f,.7f,.25f,.7f,-.7f,-.7f,-.7f),
+                               Path(x,y,-.43f,.4f,-.15f,.4f),
+                               Path(x,y,-.43f,0f,-.15f,0f));
+                case IconId.Shop:
+                    return Min(Path(x,y,-.63f,.02f,-.63f,-.7f,.63f,-.7f,.63f,.02f),
+                               Path(x,y,-.8f,.09f,-.57f,.67f,.57f,.67f,.8f,.09f,-.8f,.09f),
+                               Path(x,y,-.13f,-.7f,-.13f,-.23f,.18f,-.23f,.18f,-.7f));
+                case IconId.Family:
+                    return Min(Min(Min(Ring(x,y,-.4f,.39f,.23f),Ring(x,y,.4f,.39f,.23f)),Path(x,y,-.82f,-.59f,-.74f,-.16f,-.44f,-.05f)),
+                               Path(x,y,.82f,-.59f,.74f,-.16f,.44f,-.05f),
+                               Ring(x,y,0f,-.25f,.19f),
+                               Path(x,y,-.25f,-.71f,0f,-.56f,.25f,-.71f));
+                case IconId.Chart:
+                    return Min(Path(x,y,-.76f,.66f,-.76f,-.63f,.77f,-.63f),
+                               Path(x,y,-.48f,-.18f,-.12f,.19f,.14f,-.04f,.73f,.58f),
+                               Path(x,y,.29f,.58f,.73f,.58f,.73f,.17f));
+                case IconId.Bag:
+                    return Min(Outline(Box(x,y,0f,-.13f,.65f,.57f,.1f)),
+                               Path(x,y,-.27f,.24f,-.27f,.59f,0f,.77f,.27f,.59f,.27f,.24f));
+                case IconId.Parcel:
+                    return Min(Path(x,y,-.71f,.4f,0f,.77f,.71f,.4f,.71f,-.4f,0f,-.77f,-.71f,-.4f,-.71f,.4f),
+                               Path(x,y,-.71f,.4f,0f,0f,.71f,.4f),
+                               Path(x,y,0f,0f,0f,-.77f));
+                case IconId.Car:
+                    return Min(Outline(Box(x,y,0f,-.2f,.77f,.31f,.12f)),
+                               Path(x,y,-.66f,.12f,-.46f,.58f,.46f,.58f,.66f,.12f),
+                               Dot(x,y,-.49f,-.21f,.11f),
+                               Dot(x,y,.49f,-.21f,.11f));
+                case IconId.Music:
+                    return Min(Path(x,y,-.38f,-.44f,-.38f,.49f,.56f,.72f,.56f,-.19f),
+                               Dot(x,y,-.55f,-.45f,.23f),
+                               Dot(x,y,.38f,-.24f,.23f));
+                case IconId.Gallery:
+                    return Min(Outline(Box(x,y,0f,0f,.76f,.62f,.12f)),
+                               Dot(x,y,.32f,.28f,.13f),
+                               Path(x,y,-.73f,-.37f,-.27f,.14f,.08f,-.23f,.3f,-.05f,.71f,-.45f));
+                case IconId.Ball:
+                    return Min(Min(Ring(x,y,0f,0f,.78f),Path(x,y,-.75f,0f,.75f,0f)),
+                               Path(x,y,0f,.75f,0f,-.75f),
+                               Path(x,y,-.54f,.56f,-.35f,0f,-.54f,-.56f),
+                               Path(x,y,.54f,.56f,.35f,0f,.54f,-.56f));
+                case IconId.Mic:
+                    return Min(Outline(Box(x,y,0f,.29f,.26f,.49f,.25f)),
+                               Path(x,y,-.55f,.13f,-.45f,-.24f,0f,-.45f,.45f,-.24f,.55f,.13f),
+                               Path(x,y,0f,-.45f,0f,-.76f),
+                               Path(x,y,-.3f,-.76f,.3f,-.76f));
+                case IconId.Hall:
+                    return Min(Min(Path(x,y,-.8f,.31f,0f,.76f,.8f,.31f,-.8f,.31f),Path(x,y,-.54f,.07f,-.54f,-.42f)),
+                               Path(x,y,0f,.07f,0f,-.42f),
+                               Path(x,y,.54f,.07f,.54f,-.42f),
+                               Path(x,y,-.75f,-.68f,.75f,-.68f));
+                case IconId.Mask:
+                    return Min(Path(x,y,-.79f,.4f,0f,.2f,.79f,.4f,.69f,-.18f,.36f,-.42f,0f,-.21f,-.36f,-.42f,-.69f,-.18f,-.79f,.4f),
+                               Dot(x,y,-.4f,0f,.1f),
+                               Dot(x,y,.4f,0f,.1f));
                 case IconId.Person:
                     return Min(Ring(x, y, 0f, 0.42f, 0.28f),
                                Clip(Ring(x, y, 0f, -0.92f, 0.66f), -0.80f - y));

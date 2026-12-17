@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
         static readonly string[] Modes = { "Automático", "Sol", "Chuva", "Névoa" };
         GameController game;
         ParticleSystem drops;
-        AudioSource bed, shower, effects, concert;
+        AudioSource bed, landscape, shower, effects, concert;
         AudioClip step, tap, knock, swish, pluck, chime;
         int mode;
         float rain, mist, wet, nextStep;
@@ -33,6 +33,7 @@ namespace OpwnWorld.Game
             step = Synthesize("Passo", .14f, 0);
             tap = Synthesize("Toque", .08f, 1);
             bed = Loop(Synthesize("Cidade", 6f, 2));
+            landscape = Loop(Synthesize("Ondas", 8f, 8));
             shower = Loop(Synthesize("Chuva", 4f, 3));
         }
 
@@ -44,7 +45,7 @@ namespace OpwnWorld.Game
             if(concert!=null) concert.mute=muted;
             PlayerPrefs.SetInt(SoundKey, muted ? 0 : 1);
             PlayerPrefs.Save();
-            if (muted) { bed.volume = shower.volume = 0; effects.Stop(); }
+            if (muted) { bed.volume = landscape.volume = shower.volume = 0; effects.Stop(); }
         }
 
         public void SetConcert(bool playing)
@@ -103,6 +104,11 @@ namespace OpwnWorld.Game
                     if (t > 1 && t < 1.64f && chirp < .16f)
                         sample += .058f * Mathf.Sin(chirp * (12400 + 20100 * chirp)) * Mathf.Sin(chirp * 19.635f);
                 }
+                else if(kind==8)
+                {
+                    float swell=.5f+.5f*Mathf.Sin(t*Mathf.PI*.5f);
+                    sample=low*.82f+mid*(.09f+.34f*swell*swell)+noise*.04f*swell;
+                }
                 else if (kind == 4) sample = (.72f*Mathf.Sin((760-850*t)*t) + .26f*noise)*Mathf.Exp(-24*t);
                 else if (kind == 5) sample = (mid*.54f + low*.32f)*Mathf.Sin(t*7.48f);
                 else if (kind == 6) sample = (.35f*Mathf.Sin(1382*t)+.18f*Mathf.Sin(2073*t)+.16f*Mathf.Sin(2764*t))*Mathf.Exp(-6*t);
@@ -139,6 +145,12 @@ namespace OpwnWorld.Game
                 case CharacterPose.Trim: case CharacterPose.WorkAtDesk: case CharacterPose.Write: case CharacterPose.Phone:
                     clip = tap; interval = .19f; break;
                 case CharacterPose.Photograph: case CharacterPose.Reach: clip = knock; interval = 1.18f; break;
+                case CharacterPose.Measure: case CharacterPose.Knead: case CharacterPose.Petition:
+                case CharacterPose.Carry: case CharacterPose.Cycle: clip=swish; interval=.84f; break;
+                case CharacterPose.TestTube: case CharacterPose.Clinic: clip=chime; interval=1.9f; break;
+                case CharacterPose.Shot: case CharacterPose.Pass: case CharacterPose.Strike:
+                case CharacterPose.Spike: clip=knock; interval=1.4f; break;
+                case CharacterPose.Run: clip=step; interval=.29f; break;
                 case CharacterPose.Walk: case CharacterPose.Exercise: clip = step; interval = .48f; break;
                 default: return 10;
             }
@@ -203,6 +215,10 @@ namespace OpwnWorld.Game
 
             if (muted) return;
             bed.volume = (indoors ? .035f : .21f) * (1 - .68f * rain) * (minute < 330 || minute > 1170 ? .28f : 1);
+            string district=game.Sim.travel.District;
+            landscape.pitch=district=="neve"?.52f:district=="campo"?1.28f:1f;
+            landscape.volume=(indoors?.2f:1f)*(district=="praia"?.31f:district=="neve"?.2f:district=="campo"?.08f:0);
+            if(district!="cidade") bed.volume*=district=="campo"?.76f:.16f;
             shower.volume = rain * (indoors ? .08f : .25f);
             if (game.Player.IsMoving && Time.unscaledTime > nextStep)
             {

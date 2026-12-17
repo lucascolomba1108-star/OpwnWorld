@@ -21,7 +21,8 @@ namespace OpwnWorld.Game
     {
         public Transform ActionFocus, Partner;
         public float? ActionYaw;
-        public Transform AvatarOf(string id) => null;
+        public Transform avatar;
+        public Transform AvatarOf(string id) => avatar;
         public void Engage(string id) { }
     }
 
@@ -62,8 +63,35 @@ namespace OpwnWorld.SceneExport
             }
         }
 
+        static void CheckDisk(Simulation sim)
+        {
+            string dir=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+            var disk=new FileSaveStorage(dir);
+            var final=System.IO.Path.Combine(dir,"save1.json");
+            try
+            {
+                var json=SaveSerializer.ToJson(sim);
+                disk.Write("save1",json);
+                System.IO.File.WriteAllText(final+".tmp","{");
+                if(disk.Read("save1")!=json) throw new Exception("Partial temp replaced good save");
+                System.IO.File.Move(final,final+".bak");
+                System.IO.File.WriteAllText(final+".tmp",json);
+                if(disk.Read("save1")!=json) throw new Exception("Interrupted rename");
+                disk.Write("save1","{");
+                if(SaveSerializer.FromJson(disk.Previous("save1")).playerId!=sim.Player.id)
+                    throw new Exception("Missing backup");
+                // A file at the directory path models a write failure even under privileged test runners.
+                if(new FileSaveStorage(final).TryWrite("save1",json)) throw new Exception("False success");
+                disk.Delete("save1");
+                if(disk.Exists("save1") || disk.Previous("save1")!=null) throw new Exception("Delete");
+                Console.WriteLine("Disk recovery, invalid directory, backup and deletion OK");
+            }
+            finally { if(System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir,true); }
+        }
+
         public static int Run(Simulation sim,Exporter exporter)
         {
+            CheckDisk(sim);
             Shim.Reset();
             var game = new GameController { Sim = sim };
             var home = sim.world.ObjectsIn("home_player");
@@ -179,6 +207,40 @@ namespace OpwnWorld.SceneExport
             Check("coach_session_fut_golden",CharacterPose.Direct);
             Check("scout_fut_golden",CharacterPose.Inspect);
             Console.WriteLine("Verified 19 music and sideline actions");
+            foreach(string id in new[]{"local_trip","local_return","local_music","local_garden","local_family","local_photo","local_research","local_club","local_paint"})
+                Check(id,ActionCatalog.Resolve(id,null));
+            sim.state.meta.neighborhood.invitation=sim.Player.relationships[0].otherId;
+            var shared=new ActivityScene(game,"local_music",null);
+            bool duet=false;
+            Drive(shared.Play(),()=>duet|=actor.Companion!=null && actor.Companion.Pose==CharacterPose.Guitar);
+            shared.End();
+            if(!duet || actor.Companion!=null || game.Rig.Partner!=null) throw new Exception("Missing guest");
+            Console.WriteLine("9 neighborhood commands and guest musician OK");
+            foreach(int age in new[]{8,16,28,72})
+            {
+                var partner=CharacterModel.Create(null,new Appearance(),Gender.Male,age);
+                game.Npcs.avatar=partner.transform;
+                partner.transform.position=actor.transform.position+Vector3.forward*.86f;
+                foreach(string id in new[]{"meet","comfort"})
+                {
+                    var scene=new ActivityScene(game,id,InteractionTarget.Npc("partner"));
+                    var expected=ActionCatalog.Resolve(id,null);
+                    int frames=0;
+                    float maxGap=0;
+                    Transform Wrist(CharacterModel model)=>model.GetComponentsInChildren<SkinnedMeshRenderer>().Single().bones[CharBody.WristR];
+                    var a=Wrist(actor); var b=Wrist(partner);
+                    Drive(scene.Play(),()=>{
+                        if(actor.Pose!=expected || partner.Pose!=expected) return;
+                        if(++frames>20 && id=="meet")
+                            maxGap=Math.Max(maxGap,Vector3.Distance(a.position,b.position));
+                    });
+                    scene.End();
+                    Console.WriteLine($"Pair {age} {id}, {frames} frames"+(id=="meet"?$", max wrist separation {maxGap:F3} m":""));
+                    if(frames<30 || actor.Companion!=null || partner.Companion!=null || actor.transform.localPosition.sqrMagnitude>.001f ||
+                        !float.IsFinite(maxGap) || maxGap>.28f) throw new Exception("Pair "+id);
+                }
+                partner.gameObject.SetActive(false);
+            }
             return 0;
         }
     }

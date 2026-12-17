@@ -422,6 +422,20 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Spike:
                 case CharacterPose.Block:
+                case CharacterPose.Shot:
+                    Jump(kind,Mathf.Repeat(t*2/Mathf.PI,1),ref p);
+                    break;
+                case CharacterPose.Pass:
+                    float dip=.5f+.5f*Mathf.Cos(4*t);
+                    p.thighL.x=p.thighR.x=-19-24*dip;
+                    p.shinL=p.shinR=38+48*dip;
+                    p.footL.x=p.footR.x=-19-24*dip;
+                    p.thighL.z=-12; p.thighR.z=12;
+                    p.spine.x=14+11*dip; p.head.x=-22;
+                    p.armL.x=p.armR.x=-98+18*dip;
+                    p.armL.z=13; p.armR.z=-13;
+                    p.foreL.x=p.foreR.x=-6;
+                    break;
                 case CharacterPose.Scan:
                     p.armR.x=-42-18*reach;
                     p.armR.y=25*s-12;

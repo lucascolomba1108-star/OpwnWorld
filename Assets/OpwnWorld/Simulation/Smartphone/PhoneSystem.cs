@@ -451,6 +451,7 @@ namespace OpwnWorld.Sim
         {
             var p = sim.Player;
             var page = new UiPage { title = "Agenda", subtitle = GameCalendar.FormatDate(sim.Now) };
+            page.Button("Vida no bairro","Projetos, intercâmbio, convites e pintura",sim.neighborhood.Page);
             page.Header("Hoje");
             for (int i = 0; i < 4; i++) page.Row(GameCalendar.PeriodName((DayPeriod)i), sim.routine.Describe(sim.Today, (DayPeriod)i));
             page.Header("Próximos compromissos");

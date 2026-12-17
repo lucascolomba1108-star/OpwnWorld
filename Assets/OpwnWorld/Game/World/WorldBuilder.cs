@@ -273,6 +273,9 @@ namespace OpwnWorld.Game
                 {
                     if (!region.Contains(new Vector2(p.x, p.z))) continue;
                     BuildProp(view, p, props);
+                    int stadium=ArenaLayout.Index(p.placeId);
+                    if(p.type=="hoop" && stadium>=0 && view.areas.TryGetValue(p.placeId,out var bounds))
+                        BuildStands(view,props,bounds,stadium,p.placeId);
                     // A dozen props a step, then the merge as a step of its own.
                     StepLabel = "props";
                     if (++placed % PropsPerStep == 0) yield return null;
@@ -1796,6 +1799,25 @@ namespace OpwnWorld.Game
                 if (b.floors <= 1 && style == "" && klass == "" && b.placeId != "home_player") H *= Mathf.Lerp(0.96f, 1.30f, v3 * v3);
                 if (klass == "humble" || klass == "rundown") H *= Mathf.Lerp(0.92f, 1.04f, v3);
             }
+            if(VaryBuildings && view.layout.sectors!=null)
+                foreach(var sector in view.layout.sectors)
+                {
+                    if(!sector.Contains(cx,cz)) continue;
+                    string accent;
+                    switch(sector.id)
+                    {
+                        case "nobre": case "colina": case "palmar": accent="#B69B68"; break;
+                        case "industrial": case "gangue": accent="#784435"; break;
+                        case "pobre": case "velha": accent="#C36D48"; break;
+                        case "lago": case "orla": case "porto": accent="#138986"; break;
+                        case "comercial": accent="#294561"; break;
+                        default: accent="#657D69"; break;
+                    }
+                    var tone=MaterialCache.Hex(accent);
+                    trim=Color.Lerp(trim,tone,commercial?.64f:.36f);
+                    floorColor=Color.Lerp(floorColor,tone,.12f);
+                    break;
+                }
             var look = new Look { wall = wall, roof = roofColor, trim = trim, floor = floorColor, height = H, hash = hash, style = style, klass = klass };
             look.facade = commercial || highRise ? Facade.Shop : placeType == "school" || placeType == "private_school" ? Facade.School : Facade.Home;
             if (klass == "barn") look.facade = Facade.Home;      // a barn has small square windows and a boarded door, not a shop front
@@ -1818,6 +1840,14 @@ namespace OpwnWorld.Game
             look.baseMat = MaterialCache.Get(MaterialCache.Shade(wall, 0.72f), SurfaceKind.Stone);
             look.innerMat = MaterialCache.Get(Color.Lerp(wall, Color.white, 0.55f), SurfaceKind.Plaster);
             if (placeType == "home" && VaryBuildings) look.innerMat = MaterialCache.Get(InteriorPaint[(int)(v2 * 997f) % InteriorPaint.Length], SurfaceKind.Plaster);
+            if(view.paint!=null && view.paint.TryGetValue(b.placeId,out int chosen))
+            {
+                Color paint=InteriorPaint[Mathf.Clamp(chosen,0,3)];
+                look.innerMat=MaterialCache.Get(paint,SurfaceKind.Plaster);
+                trim=MaterialCache.Shade(paint,.66f);
+            }
+            if(VaryBuildings && look.facade!=Facade.Home)
+                floorColor=Color.Lerp(floorColor,wall,.16f);
             look.floorMat = MaterialCache.Get(floorColor, look.facade == Facade.Home ? SurfaceKind.Planks : SurfaceKind.FloorTiles);
             look.trimMat = MaterialCache.Get(trim);
             look.glassMat = MaterialCache.Get(Glass, SurfaceKind.Glass);
@@ -3933,6 +3963,63 @@ namespace OpwnWorld.Game
         }
 
         // ------------------------------------------------------------------ props
+
+        static void BuildStands(WorldView view,Transform parent,Rect bounds,int style,string id)
+        {
+            var t=Prims.Empty(parent,"Tribuna",new Vector3(bounds.x+8,0,bounds.y+10)).transform;
+            const string steel="#233344",stone="#BCC2C8",cream="#FFF3DB";
+            string team=style==0?"#296CAF":style==1?"#128575":style==2?"#E75A37":"#7A4151";
+            void Box(float x,float y,float z,float w,float h,float d,string color) =>
+                Prims.Cube(t,"Tribuna",new Vector3(x,y,z),new Vector3(w,h,d),MaterialCache.Hex(color));
+            for(int side=-1;side<=1;side+=2)
+            {
+                int x=4*side;
+                for(int tier=0;tier<2;tier++)
+                {
+                    float h=.27f+tier*.5f,z=.5f+tier;
+                    Box(x,h/2,z,5.96f,h,1,stone);
+                    for(int n=0;n<8;n++)
+                    {
+                        if(side<0 && n>=5) continue; // ticket window facing the aisle
+                        float seat=x+(n-3.5f)*.72f;
+                        string color=(n+tier+style)%5==0?cream:team;
+                        Box(seat,h+.16f,z,.16f,.32f,.2f,steel);
+                        Box(seat,h+.35f,z,.61f,.09f,.49f,color);
+                        Box(seat,h+.56f,z+.22f,.61f,.43f,.08f,color);
+                    }
+                }
+                for(int i=-1;i<=1;i+=2)
+                    Box(x+i*2.83f,1.6f,1.88f,.13f,3.2f,.13f,steel);
+                Box(x,1.54f,1.9f,5.8f,.08f,.08f,steel);
+                Box(x,3.2f,1,6,.13f,2,steel);
+                if(style==0) for(int i=-2;i<=2;i++) Box(x+i,3.29f,1,.86f,.06f,1.73f,"#416884");
+                if(style==1) Box(x,3.33f,1,5.5f,.2f,1.55f,team);
+                if(style==2) for(int i=-3;i<=3;i++) Box(x+i*.8f,3.29f,1,.4f,.06f,1.99f,cream);
+                if(style==3) for(int i=-2;i<=2;i++) Box(x+i,3.31f,1,.12f,.18f,2,"#A97145");
+                Box(x,3.13f,.04f,6,.26f,.1f,team);
+                Box(x,3,.13f,5.6f,.06f,.09f,cream);
+                Box(x+side*2.83f,4,1.88f,.11f,2,.11f,steel);
+                Box(x+side*2.83f,5,1.88f,1.33f,.61f,.18f,steel);
+                for(int i=-1;i<=1;i++)
+                    Box(x+side*2.83f+i*.41f,5,1.77f,.34f,.44f,.05f,cream);
+            }
+            // Two clear cells under the gate. The ticket window opens the venue menu.
+            Box(-2.12f,.83f,1,2.08f,1.66f,1.8f,team);
+            Box(-2.12f,1.75f,.97f,2.12f,.12f,1.87f,cream);
+            Box(-2.12f,2.14f,1,1.98f,.7f,1.55f,"#446379");
+            Box(-2.12f,2.57f,1,2.12f,.21f,1.86f,team);
+            for(int i=-1;i<=1;i++) Box(-2.12f+i*.93f,2.12f,.18f,.06f,.72f,.07f,steel);
+            var window=Prims.Empty(t,"Bilheteria",new Vector3(-2.12f,1.37f,1));
+            window.AddComponent<BoxCollider>().size=new Vector3(2.1f,2.6f,1.85f);
+            var venue=window.AddComponent<Interactable>();
+            venue.kind=InteractableKind.Place;
+            venue.placeId=id;
+            venue.focusPoint=new Vector3(bounds.x+7.5f,0,bounds.y+10.5f);
+            view.interactables.Add(venue);
+            view.placeInteractables.Add(venue);
+            Box(0,3.14f,1.8f,2.4f,.54f,.14f,team);
+            for(int i=-1;i<=1;i++) Box(.39f*i,3.14f,1.72f,.21f,.32f,.04f,cream);
+        }
 
         static void BuildProp(WorldView view, PropDef p, Transform parent)
         {

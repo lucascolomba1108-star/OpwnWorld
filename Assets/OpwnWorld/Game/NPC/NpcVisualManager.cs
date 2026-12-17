@@ -101,8 +101,18 @@ namespace OpwnWorld.Game
             foreach (var kv in avatars)
             {
                 var a = kv.Value;
-                if (a.model == null || a.model.Detail == detailTier || !a.go.activeSelf) continue;
-                a.model.SetDetail(detailTier);
+                if (a.model == null || !a.go.activeSelf) continue;
+                int wanted=detailTier;
+                if(kv.Key==engagedNpc) wanted=0;
+                else if(game.Player!=null && avatars.Count>=12)
+                {
+                    float d2=(a.go.transform.position-game.Player.transform.position).sqrMagnitude;
+                    if(d2>(a.model.Detail==2?225:289)) wanted=2;
+                    else if(d2>(a.model.Detail==1?64:100)) wanted=Mathf.Max(1,wanted);
+                }
+                wanted=Mathf.Max(wanted,GraphicsQuality.MinCharacterDetail);
+                if(a.model.Detail==wanted) continue;
+                a.model.SetDetail(wanted);
                 if (--budget <= 0) break;
             }
         }

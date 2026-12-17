@@ -30,6 +30,7 @@ namespace OpwnWorld.Game
         public DecorController Decor { get; private set; }
         public StreetEventMarkers Street { get; private set; }
         public GameUI UI { get; private set; }
+        public string ActiveSlot { get; private set; } = SaveSerializer.DefaultSlot;
         public FileSaveStorage Storage { get; private set; }
 
         public bool Busy { get; private set; }
@@ -125,6 +126,7 @@ namespace OpwnWorld.Game
             lampsApplied = false;
             // Only the chunks around the camera are built (spread over frames) and the far ones are released.
             World = WorldBuilder.Begin(layout, Content, worldRoot);
+            World.paint=Sim?.state.paint;
             var spawn = new Vector3(layout.spawnX, 0f, layout.spawnZ);
             WorldStreamer.Attach(World, () => Player != null ? Player.transform.position : Rig != null && Rig.target != null ? Rig.FocusPoint : spawn);
             PathMover.Ground = (x, z) => World != null ? World.GroundHeight(x, z) : 0f;
@@ -179,20 +181,26 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ session lifecycle
 
-        public void NewGame(NewGameOptions options)
+        public void NewGame(NewGameOptions options, string slot=SaveSerializer.DefaultSlot)
         {
-            BeginSession(Simulation.NewGame(Content, options));
+            var next=Simulation.NewGame(Content,options);
+            ActiveSlot=slot;
+            BeginSession(next);
             Save();
             UI.Toast("Toque no chão para andar. Toque em pessoas, objetos e lugares para interagir.");
         }
 
-        public bool ContinueGame()
+        public bool ContinueGame(string slot=SaveSerializer.DefaultSlot,bool restore=false)
         {
             try
             {
-                var sim = SaveSerializer.Load(Content, Storage);
+                var sim=restore
+                    ? Simulation.FromState(Content,SaveSerializer.FromJson(Storage.Previous(slot)))
+                    : SaveSerializer.Load(Content,Storage,slot);
                 if (sim == null) return false;
+                ActiveSlot=slot;
                 BeginSession(sim);
+                if(restore) UI.Toast("Gravação anterior recuperada.");
                 return true;
             }
             catch (Exception e)
@@ -218,6 +226,7 @@ namespace OpwnWorld.Game
             if (Decor.Active) Decor.End();
             if (Sim != null)
             {
+                Sim.neighborhood.Painted-=OnFurnitureChanged;
                 Sim.OnNotify -= OnNotify;
                 Sim.OnLog -= OnLog;
                 Sim.furniture.Changed -= OnFurnitureChanged;
@@ -226,12 +235,16 @@ namespace OpwnWorld.Game
             if (Player != null) Destroy(Player.gameObject);
             // The furniture of the player's home is part of the save: a world built for another layout is built again.
             string custom = sim.furniture.CustomizedPlace;
-            if (sim.world.DistrictId != builtDistrict || custom != "" || builtCustom != "") BuildWorld(sim.world.layout);
+            bool repaint=sim.state.paint.Count>0 || (World.paint!=null && World.paint.Count>0);
+            Sim=sim;
+            tipDelay=Time.unscaledTime+15;
+            if (sim.world.DistrictId != builtDistrict || custom != "" || builtCustom != "" || repaint) BuildWorld(sim.world.layout);
+            World.paint=sim.state.paint;
             builtCustom = custom;
             foreach (var b in World.buildings.Values) b.SetCutaway(false);
 
             SetPlayback(1);
-            Sim = sim;
+            Sim.neighborhood.Painted+=OnFurnitureChanged;
             appliedPlacement = Sim.travel.Placement;
             Sim.OnNotify += OnNotify;
             Sim.OnLog += OnLog;
@@ -267,18 +280,23 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Saves and returns with the save on disk.</summary>
-        public void Save()
+        public bool Save()
         {
-            if (Sim == null) return;
-            SaveSerializer.Save(Sim, Storage);
+            if (Sim == null) return false;
+            if(!Storage.TryWrite(ActiveSlot,SaveSerializer.ToJson(Sim)))
+            {
+                UI.Toast("Falha ao salvar. Confira o espaço livre antes de sair.");
+                return false;
+            }
             lastSavedDay = Sim.Today;
+            return true;
         }
 
         /// <summary>The save of each new day: the text is made here, the file is written on another thread.</summary>
         void SaveDay()
         {
             if (Sim == null) return;
-            Storage.WriteInBackground(SaveSerializer.DefaultSlot, SaveSerializer.ToJson(Sim));
+            Storage.WriteInBackground(ActiveSlot, SaveSerializer.ToJson(Sim));
             lastSavedDay = Sim.Today;
         }
 
@@ -306,14 +324,41 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ frame loop
 
+        float tipDelay;
+        void ContextTip()
+        {
+            var meta=Sim.state.meta;
+            if(meta.tipsOff || tipDelay>Time.unscaledTime || Sim.skipper.Running) return;
+            int bit=0;
+            string text=null;
+            if(Sim.Player.needs.energy<20 && (meta.shownTips&1)==0)
+            { bit=1; text="Pouca energia. Toque em uma cama para dormir."; }
+            else if(Rig.Indoor && (meta.shownTips&2)==0)
+            { bit=2; text="Toque nos móveis para ver as ações disponíveis."; }
+            else if(Player.IsMoving && (meta.shownTips&4)==0)
+            { bit=4; text="Segure o toque em alguém para abrir as opções de interação."; }
+            else if((meta.shownTips&8)==0 && Sim.PlayerAge<18)
+            { bit=8; text="No celular, abra Agenda e Vida no bairro para ver projetos e convites."; }
+            if(bit==0) return;
+            meta.shownTips|=bit;
+            tipDelay=Time.unscaledTime+32;
+            UI.Toast(text);
+        }
+
         void Update()
         {
             if (Sim == null) return;
+            if(Storage.BackgroundFailed)
+            {
+                Storage.BackgroundFailed=false;
+                UI.Toast("O salvamento automático falhou. Verifique o espaço do aparelho.");
+            }
             Interaction.Tick();
             Decor.Tick();
             // Arranging furniture is a pause: the clock waits, like with any panel open.
             if (Busy || UI.ModalOpen || Decor.Active || Sim.state.meta.gameOver) return;
 
+            ContextTip();
             clockAccumulator += Time.deltaTime * GameMinutesPerRealSecond;
             if (clockAccumulator < 1f) return;
             int minutes = (int)clockAccumulator;

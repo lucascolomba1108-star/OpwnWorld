@@ -4,6 +4,11 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## Entregas verificáveis desta revisão
 
+- [x] **Personagens e câmera.** Ajustes no caimento das roupas, proporção, pálpebras e marcas de idade. Novo enquadramento próximo, desaceleração em curvas e distância restante no HUD.
+- [x] **Mapa e partidas.** Busca por categoria, filtro de horário e destino no mapa. Desafio opcional de precisão nas decisões do atleta. O controle individual dos jogadores em campo continua pendente.
+- [x] **Manejo.** Rotação, fertilidade, composto, chuva e irrigação automática. Regador com movimento próprio, gotejadores, câmara fria e caminhada dos porcos. Consulte a prévia com REVIEW=farm e FARM_DEMO=1 em execuções separadas do exportador.
+- [x] **Gestão.** Consulta de previsão, histórico de cotações, estoque e entregas pelo celular. Vencimento por safra de manga e recebimento de frete após a viagem simulada. Lotes transferidos na sucessão.
+
 - [x] **Cooperativa.** Três fazendas com lotes independentes, sementes, milho, soja, irrigação, colheita, replantio, manga, leitões, engorda, estoque, venda e salvamento. Consulte o [guia de Willow Creek](FAZENDA.md).
 - [x] **Mercado.** Cotações por produto, estação, oferta recente e economia. Duas rotas com preço bruto, frete por distância, peso e capacidade, pagamento à transportadora e caixa do produtor.
 - [x] **Cena rural.** Canteiros, árvore com mangas e dois porcos por lote ativo. A aparência muda com o progresso. O celeiro e o lote oferecem ações pelo menu.
@@ -14,8 +19,8 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 - [ ] **Percurso no Android.** Concluir uma safra e um lote de porcos sem comandos de teste. Reabrir o jogo em cada fase. Medir o tempo até a primeira venda e anotar qualquer tela ou gesto confuso.
 - [ ] **Lote no mapa.** Testar os três acessos, obstrução pelo celeiro, toque nos animais, caminho até o portão e recarregamento ao cruzar bairros. Evitar passagem do personagem por cercas, mangueira ou porcos.
-- [ ] **Ações físicas.** Criar ferramentas, movimentos de semear, regar, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
-- [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Definir destino do lote, animais, estoque e contratos ao falecer, vender a empresa ou trocar de personagem.
+- [ ] **Ações físicas.** Validar alinhamento do regador. Criar ferramentas e movimentos próprios para semear, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
+- [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Conferir lotes, animais, estoque e fretes no herdeiro e cobrir a venda da empresa e contratos futuros.
 - [ ] **Contas e equilíbrio.** Medir lucro por hora e por estação em recessão, estabilidade e expansão. Comparar com salário rural. Validar frete com 499, 500 e 501 kg, preço negativo, toque repetido e falência do transportador.
 - [ ] **Interface rural.** Separar lavoura, pomar, criação, estoque e mercado. Manter o último painel após cada ação. Exibir prazo, peso, rota, custo por kg, margem, alerta de trato e primeira missão guiada.
 - [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
@@ -31,12 +36,12 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Permitir irrigação automática.
 - [ ] **Sementes e frutas.** Incluir trigo, feijão, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
 - [ ] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
-- [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Animar caminhada, alimentação e repouso.
+- [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Conferir a caminhada e animar alimentação e repouso.
 - [ ] **Outros animais.** Tornar as vacas do mapa produtivas. Incluir leite, criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
 - [ ] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
 - [ ] **Máquinas.** Permitir dirigir trator, colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
-- [ ] **Estoque.** Usar silos e galpões com capacidade e custo. Rastrear lotes por data, umidade, qualidade e validade. Incluir câmara fria, perdas e descartes.
-- [ ] **Frete físico.** Exibir caminhão chegando, carregamento, viagem, descarga e comprovante. Manter carga em trânsito após salvar. Evitar pagamento duplicado e pagar no recebimento.
+- [ ] **Estoque.** Usar silos e galpões com capacidade e custo. Rastrear lotes por data, umidade, qualidade e validade. Estender a refrigeração e as perdas da manga a outros perecíveis.
+- [ ] **Frete físico.** Exibir caminhão chegando, carregamento, viagem, descarga e comprovante. Validar a persistência e a liquidação já implementadas no aparelho.
 - [ ] **Transporte próprio.** Escolher entre contratar e dirigir. Comparar diesel, pedágio, manutenção, seguro, retorno vazio, prazo e risco de avaria. Usar veículo próprio para animais e refrigerados.
 - [ ] **Rotas.** Oferecer entregas fracionadas, consolidação de cargas e fila de veículos. Calcular distância por estrada, interdições, atraso e capacidade da doca.
 - [ ] **Compradores.** Conectar feira, restaurantes, supermercados, fábricas e exportadores a estoques reais. Permitir negociação de quantidade, qualidade, destino, prazo e multa.

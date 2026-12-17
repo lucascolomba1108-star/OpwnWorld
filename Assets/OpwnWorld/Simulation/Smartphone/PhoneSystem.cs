@@ -571,6 +571,7 @@ namespace OpwnWorld.Sim
         {
             var page = new UiPage { title = "Empresas" };
             var owned = sim.business.OwnedBy(sim.Player.id);
+            page.Button("Cooperativa rural","Lotes, preços, prazos e fretes",()=>FarmLogistics.Page(sim));
             page.Header("Seus negócios");
             if (owned.Count == 0) page.Text("Você ainda não é dono de nenhum negócio. Visite um estabelecimento e escolha \"Comprar estabelecimento\".");
             foreach (var b in owned)

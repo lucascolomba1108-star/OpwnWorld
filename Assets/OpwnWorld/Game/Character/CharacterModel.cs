@@ -442,7 +442,7 @@ namespace OpwnWorld.Game
                 // One platform for both forearms. Follow the animated lift without
                 // aiming the two sets of fingertips through the same ball centre.
                 float extension=Mathf.SmoothStep(0,1,.5f-.5f*Mathf.Cos(4*gestureTime));
-                float half=b.hand*bodyScale*.327f;
+                float half=b.hand*bodyScale*.335f;
                 float span=(b.upperArm+b.foreArm)*bodyScale*Mathf.Lerp(.82f,.994f,extension);
                 float inward=b.shoulderHalf*bodyScale-half;
                 var tilt=visual.rotation*Quaternion.Euler(Mathf.Lerp(48,30,extension),0,0);

@@ -66,7 +66,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Guitar: grip=right?.51f:.72f; pitch=17*wave; break;
                 case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
                 case CharacterPose.Trim: case CharacterPose.Prune: case CharacterPose.Report:
-                case CharacterPose.Cook: case CharacterPose.Roller: case CharacterPose.Pour:
+                case CharacterPose.Cook: case CharacterPose.Roller: case CharacterPose.Pour: case CharacterPose.Water:
                 case CharacterPose.Stamp: case CharacterPose.Eat: case CharacterPose.Brush:
                 case CharacterPose.TestTube: case CharacterPose.Examine:
                     if(right) { handle=true; grip=.92f; spread=0; pitch=10*wave; roll=-8; }

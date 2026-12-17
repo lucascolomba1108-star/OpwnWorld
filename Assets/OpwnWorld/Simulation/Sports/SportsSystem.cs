@@ -67,6 +67,7 @@ namespace OpwnWorld.Sim
     {
         public int fixture = -1;
         public int moments, asked;
+        public int timedMoments;
         public float points;
         public int units, injuryDays;
         public List<string> used = new List<string>();
@@ -853,6 +854,21 @@ namespace OpwnWorld.Sim
             if (!P.alive || Me.match == null) return ActionResult.Ok("A partida terminou.");
             if (moments > 0 && AskNext()) return ActionResult.Ok("Bola rolando: " + TeamName(f.home) + " × " + TeamName(f.away) + ".");
             return ActionResult.Ok(Conclude(false));
+        }
+
+        // Optional manual timing is part of the pending decision. Never award
+        // the same bonus twice, even if the player saves before picking a tactic.
+        public ActionResult TimePlay(float position)
+        {
+            var mp=Me.match;
+            if(mp==null || mp.asked>=mp.moments || mp.timedMoments>mp.asked ||
+               !sim.events.HasPending || !sim.content.events.TryGetValue(sim.state.events.pending.eventId,out var ev) ||
+               ev.context!="match" || !(position>=0 && position<=1))
+                return ActionResult.Fail("Lance indisponível.");
+            mp.timedMoments=mp.asked+1;
+            float bonus=Math.Abs(position-.5f)<=.12f ? 1f : 0f;
+            mp.points=MathUtil.Clamp(mp.points+bonus,-5f,5f);
+            return ActionResult.Ok(bonus>0?"No tempo certo · melhor desempenho":"Fora do alvo · sem bônus");
         }
 
         bool AskNext()

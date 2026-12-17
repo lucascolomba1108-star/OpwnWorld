@@ -15,6 +15,17 @@ namespace OpwnWorld.Game
         readonly List<Vector3> points = new List<Vector3>();
         int index;
         float pace;
+        float afterWaypoint;
+        public int MetresLeft
+        {
+            get
+            {
+                if(!IsMoving || index>=points.Count) return 0;
+                var to=points[index]-transform.position;
+                to.y=0;
+                return Mathf.CeilToInt(Mathf.Max(0,afterWaypoint)+to.magnitude);
+            }
+        }
         Action onArrive;
 
         public bool IsMoving { get; private set; }
@@ -29,10 +40,12 @@ namespace OpwnWorld.Game
             points.Clear();
             // Skip the first waypoint (centre of the current cell) to avoid a small backwards step.
             for (int i = path.Count > 1 ? 1 : 0; i < path.Count; i++) points.Add(new Vector3(path[i].x, 0f, path[i].z));
+            afterWaypoint=0;
+            for(int i=1;i<points.Count;i++) afterWaypoint+=Vector3.Distance(points[i-1],points[i]);
             index = 0;
             onArrive = arrived;
             IsMoving = true;
-            if (model != null) model.SetMoving(true, speed);
+            if (model != null) model.SetMoving(true, pace);
             return true;
         }
 
@@ -56,7 +69,7 @@ namespace OpwnWorld.Game
             if (points.Count > 0) Stop();
             var pos = transform.position;
             var start = pos;
-            pace = Mathf.MoveTowards(pace, speed * direction.magnitude, 20f * Time.deltaTime);
+            pace = Mathf.MoveTowards(pace, speed * Mathf.Clamp01(direction.magnitude), 13f * Time.deltaTime);
             var delta = direction.normalized * (pace * Mathf.Min(Time.deltaTime, 0.2f));
             int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / 0.12f));
             delta /= steps;
@@ -87,11 +100,20 @@ namespace OpwnWorld.Game
         {
             if (!IsMoving || points.Count == 0) return;
             if (Time.deltaTime <= 0f) return;
-            var remaining = Destination - transform.position;
+            var remaining = points[index] - transform.position;
             remaining.y = 0;
-            float desired = index == points.Count - 1 ? Mathf.Min(speed, Mathf.Max(.7f, remaining.magnitude * 9f)) : speed;
-            desired *= paceFactor;
-            pace = Mathf.MoveTowards(pace, desired, 20f * Time.deltaTime);
+            float distance = remaining.magnitude;
+            float cruise = speed * paceFactor;
+            float exit = 0f;
+            if(index+1<points.Count)
+            {
+                var next = points[index+1]-points[index];
+                float alignment = Vector3.Dot(remaining.normalized,next.normalized);
+                exit = cruise*Mathf.Lerp(.28f,1f,(alignment+1f)*.5f);
+            }
+            // Brake before a turn while keeping the original walkable polyline.
+            float desired = Mathf.Min(cruise,Mathf.Max(.28f,Mathf.Sqrt(exit*exit+20f*distance)));
+            pace = Mathf.MoveTowards(pace, desired, (desired<pace?14f:10f)*Time.deltaTime);
             if (model != null) model.SetMoving(true, pace);
             float budget = pace * Time.deltaTime;
             var pos = transform.position;
@@ -105,6 +127,7 @@ namespace OpwnWorld.Game
                     pos = points[index];
                     budget -= dist;
                     index++;
+                    if(index<points.Count) afterWaypoint-=Vector3.Distance(points[index-1],points[index]);
                 }
                 else
                 {

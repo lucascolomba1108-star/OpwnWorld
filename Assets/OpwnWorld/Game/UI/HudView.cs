@@ -25,6 +25,7 @@ namespace OpwnWorld.Game
         Image context;
         Text contextTitle;
         string lastPlace, lastName;
+        int lastMetres;
         bool lastMoving;
         GameController game;
         Text ageLabel, dateLabel, moneyLabel;
@@ -233,10 +234,12 @@ namespace OpwnWorld.Game
             }
             var id = game.Player.CurrentPlaceId ?? "";
             bool moving = game.Player.IsMoving;
-            if (lastPlace == id && lastMoving == moving) return;
+            int metres=game.Player.MetresLeft;
+            if (lastPlace == id && lastMoving == moving && metres==lastMetres) return;
+            lastMetres=metres;
             lastPlace = id;
             lastMoving = moving;
-            if (moving) contextTitle.text = "Parar caminhada";
+            if (moving) contextTitle.text = metres>0 ? metres+" m restantes   ·   Parar" : "Parar caminhada";
             else if (game.Sim.content.places.TryGetValue(id, out var place)) contextTitle.text = place.name + "  ›";
             else { context.gameObject.SetActive(false); return; }
             context.gameObject.SetActive(true);
@@ -286,7 +289,8 @@ namespace OpwnWorld.Game
 
             bool unread = false;
             foreach (var m in sim.state.phone.messages) if (!m.read) { unread = true; break; }
-            phoneBadge.SetActive(unread);
+            unread |= sim.phone.notices.Unread>0 || sim.initiative.PendingCount>0;
+            if(phoneBadge.activeSelf!=unread) phoneBadge.SetActive(unread);
 
             if (!expanded) return;
             string place = game.Player != null && sim.content.places.TryGetValue(game.Player.CurrentPlaceId ?? "", out var def) ? def.name : "Na rua";

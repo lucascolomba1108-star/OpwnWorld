@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
     public enum CharacterPose { Stand, Sit, Sleep, Talk, Wave, Eat, WorkAtDesk, Celebrate, SadSlump,
         Read, Write, Phone, Cook, Sweep, Tidy, Wash, Fold, Carry, Fix, Play, Look, Drink, Guitar, Dance,
         Kick, Bounce, Volley, Swim, Stretch, Exercise, Walk, Drive, Teach, Clinic, Reach, Serve,
-        Run, Ready, Strike, Dive, Spike, Block, Pass, Shot, Scan, Photograph, Prune, Roller, Trim, Pour, Report, Examine, Adjust, Measure, Direct, Inspect, Knead, Stamp, TestTube, Brush, Hug, Clap, Comfort, Cradle, Propose, Shake, Petition, Cycle, Sing, Piano, Drums, Fish, Ski, Hockey }
+        Run, Ready, Strike, Dive, Spike, Block, Pass, Shot, Scan, Photograph, Prune, Roller, Trim, Pour, Report, Examine, Adjust, Measure, Direct, Inspect, Knead, Stamp, TestTube, Brush, Hug, Clap, Comfort, Cradle, Propose, Shake, Petition, Cycle, Sing, Piano, Drums, Fish, Ski, Hockey, Water }
 
     public enum AgeStage { Child, PreTeen, Teen, Adult, MiddleAged, Elder }
 
@@ -82,7 +82,7 @@ namespace OpwnWorld.Game
                     b.height = f ? 1.69f : 1.80f; b.headH = f ? 0.252f : 0.264f; b.neckLen = f ? 0.056f : 0.058f; legFrac = f ? 0.51f : 0.505f;
                     shoulder = f ? 0.170f : 0.200f; g = f ? 0.88f : 1.0f; break;
             }
-            float buildGirth = build == 0 ? 0.93f : build == 2 ? 1.08f : 1f;
+            float buildGirth = build == 0 ? 0.90f : build == 2 ? 1.13f : 1f;
             g *= buildGirth;
             if (stage == AgeStage.MiddleAged) g *= 1.05f;
             if (stage == AgeStage.Elder) { g *= 0.96f; shoulder *= 0.95f; }
@@ -127,7 +127,7 @@ namespace OpwnWorld.Game
             b.hipHalf = b.hipRx * 0.50f;
 
             b.belly = kid ? 0.008f : 0f;
-            if (build == 2) b.belly += 0.014f;
+            if (build == 2) b.belly += 0.024f;
             if (stage == AgeStage.MiddleAged) b.belly += f ? 0.012f : 0.022f;
             if (stage == AgeStage.Elder) b.belly += 0.014f;
             b.bust = !f ? 0f : stage == AgeStage.Teen ? 0.016f : stage == AgeStage.Adult ? 0.026f : stage == AgeStage.MiddleAged ? 0.030f

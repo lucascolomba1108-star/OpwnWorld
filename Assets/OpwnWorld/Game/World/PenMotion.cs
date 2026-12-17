@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace OpwnWorld.Game
+{
+    // Both animals share the same travelled distance, half a circuit apart.
+    // The short pauses do not depend on frame rate or on the simulation RNG.
+    public sealed class PenMotion : MonoBehaviour
+    {
+        readonly OutdoorModel[] models=new OutdoorModel[2];
+        readonly Transform[] bodies=new Transform[2];
+        readonly Transform[,] pivots=new Transform[2,5];
+        float clock, distance, size;
+
+        public void Build(int feeds,ColorAtlas atlas)
+        {
+            size=.64f+.095f*feeds;
+            for(int i=0;i<2;i++)
+            {
+                var model=models[i]=FarmModels.Pig(i==0);
+                var root=Prims.Empty(transform,"Porco",Vector3.zero).transform;
+                bodies[i]=root;
+                root.localScale=Vector3.one*size;
+                var renderers=model.Spawn(root);
+                for(int part=0;part<model.parts.Length;part++)
+                {
+                    int group=model.parts[part].group;
+                    if(group!=0) pivots[i,group-1]=renderers[part].transform.parent;
+                }
+                if(MaterialCache.BlobShadow!=null)
+                    Prims.Quad(root.Find("Static"),"Sombra",new Vector3(0,.008f,0),1.35f,2.25f,MaterialCache.BlobShadow);
+                MeshCombiner.Bake(root.Find("Static"),atlas);
+                for(int j=0;j<5;j++) MeshCombiner.Bake(pivots[i,j],atlas);
+            }
+            Step(0);
+        }
+
+        void Update() => Step(Time.deltaTime);
+
+        public void Step(float dt)
+        {
+            clock+=dt;
+            float t=Mathf.Repeat(clock+1.5f,8);
+            float moving=Mathf.SmoothStep(0,1,Mathf.Clamp01(Mathf.Min(t,5-t)*2));
+            distance+=dt*.58f*moving;
+            for(int i=0;i<2;i++)
+            {
+                float a=distance/.91f+i*Mathf.PI;
+                var root=bodies[i];
+                root.localPosition=new Vector3(4.8f+.91f*Mathf.Cos(a),.052f,.26f+.91f*Mathf.Sin(a));
+                root.localRotation=Quaternion.Euler(0,-a*Mathf.Rad2Deg,0);
+                float step=distance*2*Mathf.PI/(.57f*size)+i*1.3f;
+                for(int j=0;j<4;j++)
+                {
+                    // Hind and fore feet on one side touch down a quarter cycle apart.
+                    float phase=step+(j>=2?Mathf.PI:0)+(j%2)*Mathf.PI*.5f;
+                    float swing=Mathf.Sin(phase)*moving;
+                    pivots[i,j].localRotation=Quaternion.Euler(18*swing,0,0);
+                    var rest=models[i].pivots[j+1];
+                    pivots[i,j].localPosition=rest+Vector3.up*(Mathf.Max(0,Mathf.Cos(phase))*.046f*moving-.021f*swing*swing);
+                }
+                pivots[i,4].localRotation=Quaternion.Euler(0,22*Mathf.Sin(clock*8+i),0);
+            }
+        }
+    }
+}

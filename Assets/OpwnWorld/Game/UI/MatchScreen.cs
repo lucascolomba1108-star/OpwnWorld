@@ -95,6 +95,25 @@ namespace OpwnWorld.Game
                 if(response!="") Ui.Label(list,response,Theme.FontBody,Theme.InkSoft);
                 Ui.Label(list,question.title,Theme.FontHeading,Theme.Ink,TextAnchor.MiddleLeft,true);
                 Ui.Label(list,question.text,Theme.FontBody,Theme.Ink);
+                RectTransform cursor=null;
+                float timing=0;
+                if(me.match!=null && me.match.timedMoments<=me.match.asked)
+                {
+                    Ui.Label(list,"Opcional · aperte o botão quando a barra branca passar pelo centro verde.",Theme.FontSmall,Theme.InkSoft);
+                    var track=Ui.Panel(list,Theme.Ink,10,"Tempo");
+                    Ui.Size(track,-1,40);
+                    var zone=Ui.Stretch(Ui.Panel(track.transform,Theme.Good,0).rectTransform);
+                    zone.anchorMin=new Vector2(.38f,0);
+                    zone.anchorMax=new Vector2(.62f,1);
+                    cursor=Ui.Place(Ui.Panel(track.transform,Theme.White,4).rectTransform,
+                        new Vector2(0,.5f),Vector2.zero,new Vector2(12,40));
+                    var hit=Ui.Button(list,"Marcar o tempo do lance",()=>{
+                        if(cursor==null) return;
+                        score.text=sim.sports.TimePlay(timing).message;
+                        cursor=null;
+                    },false);
+                    hit.onClick.AddListener(()=>hit.interactable=false);
+                }
                 int selected=-1;
                 for(int k=0;k<question.choices.Count;k++)
                 {
@@ -104,6 +123,11 @@ namespace OpwnWorld.Game
                 }
                 while(selected<0)
                 {
+                    if(cursor!=null)
+                    {
+                        timing=Mathf.PingPong(time*field.reel.duration*.82f,1f);
+                        cursor.anchorMin=cursor.anchorMax=cursor.pivot=new Vector2(timing,.5f);
+                    }
                     time+=Time.unscaledDeltaTime/field.reel.duration;
                     ShowFrame((int)time%2,time%1);
                     yield return null;

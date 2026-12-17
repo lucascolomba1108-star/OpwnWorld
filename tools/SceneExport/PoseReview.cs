@@ -51,6 +51,7 @@ namespace OpwnWorld.SceneExport
             if(sport) poses=new[]{CharacterPose.Bounce,CharacterPose.Volley,CharacterPose.Shot,CharacterPose.Spike,CharacterPose.Pass,CharacterPose.Block};
             bool elbows=mode=="elbows";
             if(elbows) poses=new[]{CharacterPose.Teach,CharacterPose.Roller,CharacterPose.Pass,CharacterPose.Bounce,CharacterPose.Dance};
+            if(mode=="farm") { elbows=true; poses=new[]{CharacterPose.Water,CharacterPose.Prune,CharacterPose.Carry}; }
             if(mode=="equipment") { elbows=true; poses=new[]{CharacterPose.Fish,CharacterPose.Ski,CharacterPose.Hockey}; }
             int count=close || elbows?1:sport?2:4;
             for(int start=0;start<poses.Length;start+=count)

@@ -454,6 +454,9 @@ namespace OpwnWorld.Game
                 }
             }
 
+            Ui.ListButton(list,"Encontrar destino",here?"Por categoria, distância e horário":"Por categoria e horário",
+                true,ChooseCategory,IconId.Map);
+
             // A city is too large to draw whole on a phone: the map shows one neighbourhood at a time.
             string mine = here ? sim.travel.Sector : null;
             SectorDef sector = null;
@@ -595,6 +598,73 @@ namespace OpwnWorld.Game
             button.targetGraphic = img;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(() => Go(placeId));
+        }
+
+        static readonly string[] Groups={"Alimentação","Saúde","Estudo","Esporte e lazer","Transporte","Moradia","Campo","Compras","Serviços e trabalho"};
+        static int Category(string type)
+        {
+            switch(type)
+            {
+                case "restaurant": case "cafe": case "bar": case "bakery": case "pizzeria":
+                case "ice_cream": case "supermarket": case "butcher": case "greengrocer": return 0;
+                case "clinic": case "pharmacy": case "hospital": case "health_post": case "vet": return 1;
+                case "college": case "school": case "private_school": case "daycare": case "library": return 2;
+                case "stadium": case "sports_court": case "gym": case "plaza": case "park": case "cinema":
+                case "theater": case "pool_club": case "museum": case "nightclub": case "venue": return 3;
+                case "bus_stop": case "bus_terminal": case "airport": case "gas_station": case "garage": return 4;
+                case "home": return 5;
+                case "farm": case "orchard": return 6;
+                case "mall": case "shop": case "clothing_store": case "bookstore": case "hardware":
+                case "pet_shop": case "electronics_store": case "convenience": case "jewelry": return 7;
+                default: return 8;
+            }
+        }
+
+        void ChooseCategory()
+        {
+            var options=new List<SheetRow>();
+            var sim=game.Sim;
+            var count=new int[Groups.Length];
+            foreach(var p in sim.content.placeList)
+                if(sim.world.DistrictOf(p.id)==shownDistrict && (p.type!="home" || p.rentable || p.id==sim.housing.PlayerHome))
+                    count[Category(p.type)]++;
+            for(int i=0;i<Groups.Length;i++)
+            {
+                int category=i;
+                if(count[i]>0) options.Add(new SheetRow(Groups[i],count[i]+" destinos",()=>Destinations(category,false,0)));
+            }
+            ui.Sheet.Show("Encontrar destino",sim.travel.DistrictName(shownDistrict),options);
+        }
+
+        void Destinations(int category,bool openOnly,int offset)
+        {
+            var sim=game.Sim;
+            bool here=shownDistrict==sim.world.DistrictId;
+            var matches=new List<(PlaceDef place,int distance)>();
+            foreach(var p in sim.content.placeList)
+            {
+                if(Category(p.type)!=category || sim.world.DistrictOf(p.id)!=shownDistrict) continue;
+                if(p.type=="home" && !p.rentable && p.id!=sim.housing.PlayerHome) continue;
+                if(openOnly && !sim.interactions.IsOpen(p.id)) continue;
+                matches.Add((p,here?sim.travel.CellsTo(p.id):0));
+            }
+            matches.Sort((a,b)=>a.distance!=b.distance?a.distance.CompareTo(b.distance):string.CompareOrdinal(a.place.name,b.place.name));
+            const int size=12;
+            var rows=new List<SheetRow>();
+            if(category!=5) rows.Add(new SheetRow(openOnly?"Mostrar todos":"Só abertos agora",
+                matches.Count+" resultados",()=>Destinations(category,!openOnly,0)));
+            if(offset>0) rows.Add(new SheetRow("Anterior","",()=>Destinations(category,openOnly,offset-size)));
+            for(int i=offset;i<Mathf.Min(matches.Count,offset+size);i++)
+            {
+                var entry=matches[i];
+                string id=entry.place.id;
+                string info=sim.world.SectorName(entry.place.district);
+                if(here) info+=" · ~"+entry.distance+" m";
+                if(category!=5) info+=sim.interactions.IsOpen(id)?" · aberto":" · fechado";
+                rows.Add(new SheetRow(entry.place.name,info,()=>Go(id)));
+            }
+            if(matches.Count>offset+size) rows.Add(new SheetRow("Mais destinos","",()=>Destinations(category,openOnly,offset+size)));
+            ui.Sheet.Show(Groups[category],sim.travel.DistrictName(shownDistrict),rows,ChooseCategory);
         }
 
         void Go(string placeId)

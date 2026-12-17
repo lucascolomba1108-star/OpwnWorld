@@ -65,12 +65,13 @@ namespace OpwnWorld.Game
                 for(int leg=-1;leg<=1;leg+=2)
                 {
                     float z=leg*.43f+side*.038f;
-                    s.Use(S.Hide,0);
+                    int joint=s.Group(new V(x,.47f,z),OutdoorMotion.None,0);
+                    s.Use(S.Hide,0,joint);
                     s.Ball(new V(x*.87f,.455f,z),new V(.154f,.238f,.167f));
                     s.Tube(new[]{new V(x*.83f,.49f,z),new V(x,.32f,z+.04f),new V(x,.19f,z-.04f),new V(x,.07f,z)},
                         new[]{.113f,.104f,.071f,.055f},10);
                     for(int toe=-1;toe<=1;toe+=2)
-                        s.Use(S.Rubber,2).RBox(new V(x+toe*.034f,.046f,z+.025f),new V(.066f,.09f,.137f),.025f);
+                        s.Use(S.Rubber,2,joint).RBox(new V(x+toe*.034f,.046f,z+.025f),new V(.066f,.09f,.137f),.025f);
                 }
             }
             var curl=new V[16];
@@ -79,7 +80,7 @@ namespace OpwnWorld.Game
                 float a=i*.54f;
                 curl[i]=new V(Mathf.Sin(a)*.046f,.68f+.045f*Mathf.Cos(a),-.718f-.013f*i);
             }
-            s.Use(S.Fabric,1).Tube(curl,.021f,.01f,6);
+            s.Use(S.Fabric,1,s.Group(curl[0],OutdoorMotion.None,0)).Tube(curl,.021f,.01f,6);
             s.Push(head,tilt,V.one);
             s.Use(S.Fabric,1).Ball(new V(0,-.065f,.544f),new V(.145f,.113f,.048f),3);
             for(int i=-1;i<=1;i+=2)

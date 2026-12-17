@@ -187,7 +187,7 @@ namespace OpwnWorld.Game
             float dt = Time.unscaledDeltaTime;
             int minute = GameCalendar.MinuteOfDay(game.Sim.Now);
             long slot = game.Sim.Today * 6 + minute / 240;
-            int roll = (int)((slot * 37 + slot / 5 * 19 + 17) % 100);
+            int roll = FarmLogistics.WeatherRoll(slot);
             int weather = mode != 0 ? mode : roll < 22 && !CharacterSpec.ColdWeather ? 2 : roll < 36 ? 3 : 1;
             bool indoors = game.Rig.Indoor;
             rain = Mathf.MoveTowards(rain, weather == 2 ? 1 : 0, dt * .45f);

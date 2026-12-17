@@ -35,8 +35,12 @@ namespace OpwnWorld.Game
         {
             int crop=p.crop=="" ? 0 : (p.crop=="corn"?1:6)+(int)System.Math.Max(0,p.harvest-day);
             int tree=p.fruit<0 ? 0 : (p.fruit<=day?2:1);
-            return crop+16*tree+64*(p.pigs==0?0:1+p.feeds)+(p.watered==day?512:0);
+            return crop+16*tree+64*(p.pigs==0?0:1+p.feeds)+(Wet(p,day)?512:0)
+                +(p.installed?1024:0)+(p.sprinkler?2048:0)+(p.coldStore?4096:0);
         }
+
+        static bool Wet(FarmPlot p,long day) => p.watered==day ||
+            (p.crop!="" && p.harvest>day && FarmLogistics.Rain(day));
 
         public static Transform Build(WorldView world, BuildingView barn, FarmPlot p,long day)
         {
@@ -52,7 +56,7 @@ namespace OpwnWorld.Game
             Material Surface(string color,SurfaceKind kind) => MaterialCache.Get(MaterialCache.Hex(color),kind);
             var wood=Surface("#99613B",SurfaceKind.Wood);
             var dark=Surface("#583826",SurfaceKind.Wood);
-            var soil=Surface(p.watered==day?"#503322":"#79452D",SurfaceKind.Loam);
+            var soil=Surface(Wet(p,day)?"#503322":"#79452D",SurfaceKind.Loam);
             var iron=Surface("#425058",SurfaceKind.MetalPanel);
             void Board(float a,float y,float b,float w,float h,float d,Material mat) =>
                 Prims.Cube(yard,"Madeira",new Vector3(a,y,b),new Vector3(w,h,d),mat);
@@ -66,7 +70,12 @@ namespace OpwnWorld.Game
             {
                 float a=-1.65f+1.1f*i;
                 Prims.RoundedCube(yard,"Canteiro",new Vector3(a,.1f,0),new Vector3(.84f,.22f,3.96f),.102f,soil,2);
-                Board(a+.38f,.19f,0,.033f,.039f,3.94f,iron);
+                if(p.installed)
+                {
+                    Board(a+.38f,.212f,0,.033f,.039f,4.04f,iron);
+                    for(int n=-2;n<=2;n++)
+                        Prims.Cylinder(yard,"Gotejador",new Vector3(a+.38f,.24f,n*.77f),.066f,.05f,iron,8);
+                }
                 if(p.crop=="") continue;
                 bool ripe=p.harvest<=day;
                 float scale=Mathf.Clamp01(1.1f-.21f*(p.harvest-day));
@@ -83,6 +92,34 @@ namespace OpwnWorld.Game
             {
                 Board(i*2.23f,.12f,0,.08f,.22f,4.24f,wood);
                 Board(0,.12f,i*2.1f,4.5f,.22f,.08f,wood);
+            }
+            if(p.installed || p.coldStore)
+            {
+                var enamel=Surface("#D0DEDA",SurfaceKind.MetalPanel);
+                var blue=Surface("#236681",SurfaceKind.MetalPanel);
+                if(p.installed)
+                {
+                    Board(.36f,.21f,2.01f,3.41f,.062f,.062f,iron);
+                    Prims.Cylinder(yard,"Filtro",new Vector3(2.03f,.445f,2.01f),.155f,.48f,blue);
+                    foreach(float y in new[]{.31f,.61f})
+                        Prims.Cylinder(yard,"Anel",new Vector3(2.03f,y,2.01f),.17f,.033f,enamel);
+                    Board(2.03f,.72f,2.01f,.29f,.066f,.077f,p.sprinkler?Surface("#459450",SurfaceKind.MetalPanel):dark);
+                }
+                if(p.coldStore)
+                {
+                    const float cabinetX=-3.1f;
+                    Shade(cabinetX,1.49f,1.66f,1.12f);
+                    Board(cabinetX,.077f,1.49f,1.23f,.154f,.76f,iron);
+                    Prims.RoundedCube(yard,"Câmara fria",new Vector3(cabinetX,.68f,1.49f),new Vector3(1.31f,1.08f,.82f),.062f,enamel);
+                    Board(cabinetX,.69f,1.905f,1.24f,1,.036f,iron);
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        Board(cabinetX+i*.302f,.795f,1.94f,.58f,.748f,.056f,enamel);
+                        Board(cabinetX+i*.068f,.84f,1.99f,.04f,.25f,.056f,blue);
+                    }
+                    for(int i=0;i<4;i++) Board(cabinetX,.23f+i*.048f,1.93f,1.1f,.015f,.025f,enamel);
+                    Prims.RoundedCube(yard,"Tampa",new Vector3(cabinetX,1.222f,1.49f),new Vector3(1.37f,.09f,.89f),.04f,blue);
+                }
             }
             if(p.fruit>=0)
             {
@@ -104,12 +141,6 @@ namespace OpwnWorld.Game
                     Board(4.8f+s*1.9f,y,0,.074f,.106f,3.8f,wood);
                     Board(4.8f,y,s*1.9f,3.8f,.106f,.074f,wood);
                 }
-                if(p.pigs>0)
-                {
-                    var pos=new Vector3(4.8f+s*.79f,.05f,s*.28f);
-                    Shade(pos.x,pos.z,1.65f,2.2f);
-                    FarmModels.Pig(s<0).Spawn(yard,null,pos,.64f+.095f*p.feeds,s<0?38:-48);
-                }
             }
             // Cross-braced timber gate, galvanised hinge plates and a feed rack.
             Board(4.8f,.53f,1.92f,.14f,1.04f,.15f,dark);
@@ -124,6 +155,7 @@ namespace OpwnWorld.Game
             Board(4.8f,.12f,-1.42f,1.54f,.18f,.54f,iron);
             Board(4.8f,.214f,-1.42f,1.41f,.018f,.43f,Surface("#6297A1",SurfaceKind.Glass));
             MeshCombiner.Bake(yard,world.root.GetComponent<WorldResources>()?.atlas);
+            if(p.pigs>0) yard.gameObject.AddComponent<PenMotion>().Build(p.feeds,world.root.GetComponent<WorldResources>()?.atlas);
             return yard;
         }
     }

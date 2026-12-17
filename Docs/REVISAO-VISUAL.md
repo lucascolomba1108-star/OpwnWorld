@@ -33,4 +33,4 @@ Parâmetros do visualizador em horário 11, câmera wide e HUD desligado.
 
 ## Ainda em aberto
 
-A movimentação dos animais, a interação das mãos com as plantas, a diversificação das plantas térreas e o restante dos modelos da cidade precisam de passes próprios. A revisão da cobertura e das janelas não aprova automaticamente o térreo ou o interior.
+A alimentação e o repouso dos animais, a interação das mãos com as plantas, a diversificação das plantas térreas e o restante dos modelos da cidade precisam de passes próprios. A revisão da cobertura e das janelas não aprova automaticamente o térreo ou o interior.

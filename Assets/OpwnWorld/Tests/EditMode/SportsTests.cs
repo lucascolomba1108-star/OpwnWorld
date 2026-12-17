@@ -375,6 +375,27 @@ namespace OpwnWorld.Tests
         // ------------------------------------------------------------------ matches
 
         [Test]
+        public void TimingAppliesOncePerMomentAndSurvivesAResume()
+        {
+            var sim=Athlete(out var team);
+            var f=sim.sports.NextFixture(team.id);
+            Assert.False(sim.sports.TimePlay(.5f).success);
+            GoTo(sim,f.day,sim.sports.Sport(f.sport).hour*60-60);
+            Assert.True(sim.sports.PlayMatch().success);
+            Assert.False(sim.sports.TimePlay(float.NaN).success);
+            Assert.True(sim.sports.TimePlay(.5f).success);
+            Assert.AreEqual(1f,sim.state.sports.me.match.points);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.False(sim.sports.TimePlay(.5f).success);
+            sim.events.Resolve(0);
+            float before=sim.state.sports.me.match.points;
+            Assert.True(sim.sports.TimePlay(0).success);
+            Assert.AreEqual(before,sim.state.sports.me.match.points);
+            sim.events.Resolve(0);
+            Assert.False(sim.sports.TimePlay(.5f).success);
+        }
+
+        [Test]
         public void AMatchIsPlayedMomentByMoment()
         {
             var sim = Athlete(out var team);

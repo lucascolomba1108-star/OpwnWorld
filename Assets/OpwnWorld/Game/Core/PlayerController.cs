@@ -14,6 +14,7 @@ namespace OpwnWorld.Game
 
         public CharacterModel Model { get; private set; }
         public bool IsMoving => mover.IsMoving;
+        public int MetresLeft => mover.MetresLeft;
         public string CurrentPlaceId { get; private set; } = "";
 
         public void Init(GameController controller)

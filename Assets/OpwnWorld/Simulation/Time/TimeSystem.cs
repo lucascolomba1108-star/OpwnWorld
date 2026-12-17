@@ -29,6 +29,7 @@ namespace OpwnWorld.Sim
                     sim.needs.ApplyTime(sim.Player, step, activity);
                     st.clock += step;
                     minutes -= step;
+                    if(st.farms.Count!=0) FarmLogistics.Tick(sim);
                     if (st.clock == dayEnd) DayEnded(day);
                 }
             }
@@ -65,6 +66,7 @@ namespace OpwnWorld.Sim
             sim.music.DayStart(newDay);
             sim.politics.DayStart(newDay);
             sim.macro.DayStart(newDay);      // currencies, prices, world news and the stock market
+            FarmLogistics.Morning(sim);
             sim.household.DayEnded(newDay);
             CheckBirthday(newDay);
             sim.needs.DayStart(newDay);

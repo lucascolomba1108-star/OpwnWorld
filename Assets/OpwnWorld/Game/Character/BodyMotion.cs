@@ -37,7 +37,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Brush:
                     tempo=1.8f; shift=.015f; twist=4; lean=2; break;
                 case CharacterPose.Cook: case CharacterPose.Wash: case CharacterPose.Adjust:
-                case CharacterPose.Scan: case CharacterPose.Measure: case CharacterPose.Pour:
+                case CharacterPose.Scan: case CharacterPose.Measure: case CharacterPose.Pour: case CharacterPose.Water:
                 case CharacterPose.Fold: case CharacterPose.Drink: case CharacterPose.Serve:
                     tempo=4; shift=.017f; twist=6; lean=3; break;
                 case CharacterPose.Tidy: case CharacterPose.Reach: case CharacterPose.Sweep:

@@ -774,6 +774,30 @@ namespace OpwnWorld.Game
                 B.Paint(s.browRow, 0.74f, 0f);
                 B.DecalStroke(front, Pts, 7, bw * 0.9f, bw, bw * 0.3f, 0.0026f);
 
+                if(lod.fine)
+                {
+                    // Eyelid fold follows the opening and fades at both corners.
+                    for(int k=0;k<9;k++)
+                    {
+                        float u=k*.20f-.8f;
+                        Pts[k]=new Vector2(cx+side*u*eyeRx,eyeY+LidY(u,1f,open)+.0044f*hs);
+                    }
+                    B.Paint(s.skinRow,.51f,0f);
+                    if(!eyesClosed) B.DecalStroke(front,Pts,9,.0003f,.00135f*hs,.0002f,.00365f);
+                    if(s.stage>=AgeStage.MiddleAged)
+                    {
+                        int lines=s.stage==AgeStage.Elder?3:1;
+                        for(int k=0;k<lines;k++)
+                        {
+                            float x=cx+side*eyeRx;
+                            Pts[0]=new Vector2(x,eyeY-.001f*k);
+                            Pts[1]=new Vector2(x+side*.006f*hs,eyeY+(.002f-.004f*k)*hs);
+                            Pts[2]=new Vector2(x+side*.012f*hs,eyeY+(.005f-.007f*k)*hs);
+                            B.DecalStroke(front,Pts,3,.0004f,.0013f*hs,.0002f,.0015f);
+                        }
+                    }
+                }
+
                 // Blush.
                 float blush = (kid ? 0.55f : female ? 0.36f : 0.14f) + (mood >= 3 ? 0.14f : 0f);
                 if (blush > 0.2f)

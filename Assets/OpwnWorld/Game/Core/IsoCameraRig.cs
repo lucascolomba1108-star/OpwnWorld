@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
     {
         public const float Pitch = 50f;
         public const float Yaw = 45f;
-        public const float MinZoom = 4.5f;
+        public const float MinZoom = 2.65f;
         public const float MaxZoom = 16f;
         public const float DefaultZoom = 9f;
         /// <summary>Distance from the focus point to the camera; kept short so shadows stay within the default shadow range.</summary>
@@ -144,7 +144,7 @@ namespace OpwnWorld.Game
         public void CycleView()
         {
             if (indoor) roomSize = roomSize > MinZoom + .1f ? MinZoom : indoorZoom;
-            else Zoom = zoom < 7f ? DefaultZoom : zoom <= DefaultZoom ? GraphicsQuality.MaxZoom : 5.5f;
+            else Zoom = zoom < 7f ? DefaultZoom : zoom <= DefaultZoom ? GraphicsQuality.MaxZoom : 3.6f;
         }
 
         /// <summary>Eases to a closer framing while the player is inside a building, and back when leaving.</summary>
@@ -207,7 +207,10 @@ namespace OpwnWorld.Game
         void PlaceCamera()
         {
             var t = cam.transform;
-            t.rotation = Quaternion.Euler(Pitch, currentYaw, 0f);
+            // Show more of the face at close range. Keep the top-down angle
+            // indoors so the near walls do not obscure a seated character.
+            float close = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(6f,2.45f,currentSize));
+            t.rotation = Quaternion.Euler(Pitch-close*(indoor?8f:17f), currentYaw, 0f);
             CharacterModel.BillboardRotation = t.rotation;
             t.position = focus - t.forward * CameraDistance;
             cam.orthographicSize = currentSize;

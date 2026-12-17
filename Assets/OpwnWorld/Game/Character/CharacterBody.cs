@@ -531,7 +531,9 @@ namespace OpwnWorld.Game
             else
             {
                 // Worn outside: the hem hangs clear of the hips.
-                float ease = 0.018f - th;
+                // A skirt has an extra shell above the hips. Keep the untucked
+                // garment outside that shell as the pelvis rotates.
+                float ease = (s.bottom==BottomKind.Skirt ? .029f : .020f) - th;
                 for (int i = 0; i < 3; i++)
                 {
                     float y = i == 0 ? -hem : i == 1 ? -hem * 0.4f : 0.03f;
@@ -573,6 +575,30 @@ namespace OpwnWorld.Game
             B.DecalFacing(Vector3.forward);
             bool collar = s.top == TopKind.Polo || s.top == TopKind.Shirt || s.top == TopKind.Pajama || s.top == TopKind.Blazer;
             bool vNeck = s.top == TopKind.Scrubs || s.top == TopKind.DressTop || s.top == TopKind.Blazer;
+            if (lod.fine && !s.tucked && s.top!=TopKind.DressTop)
+            {
+                float span=b.waistRx*.86f;
+                for(int row=0;row<2;row++)
+                {
+                    B.Paint(s.topRow,row==0?.54f:.91f,0f);
+                    float y=hemY+(.009f+.004f*row)*sc;
+                    B.DecalLine(front,new Vector2(-span,y),new Vector2(span,y),.0027f*sc,lift,18);
+                }
+                // Short tapered creases where the fabric gathers over the hips.
+                for(int side=-1;side<=1;side+=2)
+                for(int fold=0;fold<2;fold++)
+                {
+                    float y=hemY+(.04f+.041f*fold)*sc;
+                    for(int k=0;k<6;k++)
+                    {
+                        float t=k/5f;
+                        Pts[k]=new Vector2(side*span*(.96f-t*(side<0?.64f:.49f)),
+                            y+sc*(.017f*t*t-.038f*t+.006f*side*t));
+                    }
+                    B.Paint(s.topRow,.55f,0f);
+                    B.DecalStroke(front,Pts,6,.001f,.005f*sc,.0004f,lift);
+                }
+            }
             if (vNeck)
             {
                 bool blazer = s.top == TopKind.Blazer;

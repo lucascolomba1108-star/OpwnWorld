@@ -157,7 +157,7 @@ namespace OpwnWorld.SceneExport
                         case CharacterPose.Prune: case CharacterPose.Report: case CharacterPose.Cook:
                         case CharacterPose.Adjust: case CharacterPose.Eat: case CharacterPose.Brush:
                         case CharacterPose.Trim: case CharacterPose.Stamp: case CharacterPose.Examine:
-                        case CharacterPose.TestTube: case CharacterPose.Pour:
+                        case CharacterPose.TestTube: case CharacterPose.Pour: case CharacterPose.Water:
                             weak |= minR<85; break;
                         case CharacterPose.Celebrate:
                             weak |= Math.Min(minL,minR)<85; break;

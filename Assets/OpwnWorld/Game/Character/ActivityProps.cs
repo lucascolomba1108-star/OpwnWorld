@@ -31,7 +31,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Prune:
                 case CharacterPose.Roller:
                 case CharacterPose.Trim:
-                case CharacterPose.Pour:
+                case CharacterPose.Water: case CharacterPose.Pour:
                 case CharacterPose.Report:
                 case CharacterPose.Examine:
                 case CharacterPose.Adjust:
@@ -56,7 +56,7 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
+            bool anchored = pose==CharacterPose.Water || pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
                 pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
                 pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
                 pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
@@ -157,6 +157,20 @@ namespace OpwnWorld.Game
                 case CharacterPose.Trim:
                     Box(root,"Pente",new Vector3(0,0,0f),new Vector3(.03f,.055f,.18f),dark);
                     Box(root,"Dentes",new Vector3(0,0,.105f),new Vector3(.025f,.08f,.09f),paper);
+                    break;
+                case CharacterPose.Water:
+                    Prims.Cylinder(root,"Regador",Vector3.down*.19f,.232f,.21f,Dye(mint),false,18);
+                    foreach(float y in new[]{-.285f,-.09f})
+                        Prims.Cylinder(root,"Aro",Vector3.up*y,.244f,.014f,Dye(dark),false,18);
+                    Prims.Cylinder(root,"Boca",Vector3.down*.082f,.16f,.012f,Dye(dark));
+                    foreach(int side in new[]{-1,1})
+                        Box(root,"Alça",new Vector3(0,-.04f,side*.092f),new Vector3(.023f,.114f,.023f),dark);
+                    Prims.Cylinder(root,"Empunhadura",Vector3.zero,.034f,.202f,Dye(wood)).transform.localRotation=Quaternion.Euler(90,0,0);
+                    Prims.Cylinder(root,"Bico",new Vector3(0,-.17f,.211f),.042f,.32f,Dye(mint)).transform.localRotation=Quaternion.Euler(57,0,0);
+                    Prims.Cylinder(root,"Crivo",new Vector3(0,-.08f,.35f),.083f,.042f,Dye(dark)).transform.localRotation=Quaternion.Euler(57,0,0);
+                    sticks=new Transform[6];
+                    for(int i=0;i<sticks.Length;i++)
+                        sticks[i]=Prims.Cylinder(root,"Água",Vector3.zero,.009f,.12f,Dye("#73C4DB"),false,6).transform;
                     break;
                 case CharacterPose.Pour:
                     Box(root,"Jarra",new Vector3(0,0,0f),new Vector3(.115f,.19f,.12f),mint);
@@ -359,6 +373,21 @@ namespace OpwnWorld.Game
             var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
             switch(kind)
             {
+                case CharacterPose.Water:
+                    float tilt=.5f-.5f*Mathf.Cos(2.6f*t);
+                    root.localPosition=new Vector3(.24f+.072f*pulse,1.14f-.065f*tilt,.44f+.068f*tilt)*size;
+                    root.localRotation=Quaternion.Euler(48*tilt,11*pulse,0);
+                    Grip(right,root,new Vector3(.048f,.009f,-.092f),ahead);
+                    for(int i=0;i<sticks.Length;i++)
+                    {
+                        float fall=Mathf.Repeat(2.8f*t+i/6f,1);
+                        var drop=sticks[i];
+                        drop.localScale=new Vector3(.009f,.12f,.009f)*Mathf.Clamp01((tilt-.68f)*7);
+                        drop.localRotation=Quaternion.Euler(-48*tilt,0,0);
+                        drop.localPosition=new Vector3(0,-.08f,.35f)+drop.localRotation*
+                            new Vector3(.016f*Mathf.Sin(i*4),-.07f-.61f*fall*fall,.04f+.21f*fall);
+                    }
+                    break;
                 case CharacterPose.Ski:
                     for(int i=0;i<2;i++)
                     {

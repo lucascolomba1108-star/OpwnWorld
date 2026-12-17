@@ -47,6 +47,8 @@ namespace OpwnWorld.Tests
             Assert.False(sell.execute().success);
             Assert.Less(FarmMarket.Price(sim,"corn"),before);
             Assert.AreEqual(0,plot.corn+plot.pigs+plot.mango);
+            sim.time.Advance(210);
+            Assert.IsEmpty(plot.transit);
             Assert.AreEqual(start+plot.revenue-plot.freight-plot.costs,sim.PlayerMoney,.01);
             Assert.Greater(plot.freight,0);
         }
@@ -65,6 +67,11 @@ namespace OpwnWorld.Tests
             var carrier=sim.BusinessAt("transportadora");
             double sales=carrier.weekRevenue;
             Do("sell_soy_city");
+            Assert.AreEqual(sales,carrier.weekRevenue);
+            Assert.AreEqual(1,sim.state.farms[0].transit.Count);
+            sim.time.Advance(180);
+            Assert.IsEmpty(sim.state.farms[0].transit);
+            Assert.Greater(sim.state.farms[0].freight,0);
             Assert.AreEqual(sales+sim.state.farms[0].freight,carrier.weekRevenue,.01);
             var loaded=SaveSerializer.FromJson(SaveSerializer.ToJson(sim));
             Assert.AreEqual("soy",loaded.farms[0].crop);
@@ -79,6 +86,69 @@ namespace OpwnWorld.Tests
             sim.Player.birthDay=sim.Today-12*GameCalendar.DaysPerYear;
             Assert.IsNull(Find("join"));
             Assert.IsEmpty(sim.state.farms);
+        }
+
+        [Test] public void DeliverySurvivesTravelSaveAndPaysExactlyOnce()
+        {
+            Do("join"); Do("sow_corn"); Days(3); Do("harvest");
+            var cash=sim.PlayerMoney;
+            Do("sell_corn_city");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("cidade");
+            var plot=sim.state.farms[0];
+            var shipment=plot.transit[0];
+            sim.time.Advance(179);
+            Assert.AreEqual(cash,sim.PlayerMoney);
+            sim.time.Advance(1);
+            Assert.IsEmpty(plot.transit);
+            FarmLogistics.Tick(sim);
+            Assert.AreEqual(cash+shipment.gross-shipment.freight,sim.PlayerMoney,.01);
+            Assert.AreEqual(shipment.gross,plot.revenue);
+        }
+
+        [Test] public void CropsRotateAndSprinklerOnlyBillsOnDryDays()
+        {
+            Do("join"); Do("sprinkler"); Do("sow_corn");
+            var plot=sim.state.farms[0];
+            double expenses=plot.costs;
+            int dry=0;
+            for(int i=0;i<3;i++)
+            {
+                if(!FarmLogistics.Rain(sim.Today)) dry++;
+                sim.time.Advance(1440);
+            }
+            Assert.AreEqual(3,plot.care);
+            Assert.AreEqual(expenses+7*dry,plot.costs,.01);
+            Do("harvest");
+            Assert.AreEqual(230,plot.corn);
+            Assert.AreEqual(82,plot.fertility);
+            Do("buy_soy"); Do("sow_soy");
+            Assert.AreEqual(98,plot.fertility);
+            Assert.Greater(sim.state.farmQuotes.Count,1);
+        }
+
+        [Test] public void RefrigerationExtendsShelfLife()
+        {
+            Do("join"); Do("tree"); Days(6); Do("pick"); Do("cold");
+            var plot=sim.state.farms[0];
+            Days(6); FarmLogistics.Morning(sim);
+            Assert.AreEqual(36,plot.mango);
+            Days(1); FarmLogistics.Morning(sim);
+            Assert.AreEqual(36,plot.lost);
+            Assert.Zero(plot.mango);
+        }
+
+        [Test] public void NewHarvestDoesNotResetOlderFruitAfterReload()
+        {
+            Do("join"); Do("tree"); Days(6); Do("pick"); Do("cold");
+            Days(5); Do("pick");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            var plot=sim.state.farms[0];
+            Assert.AreEqual(72,plot.mango);
+            Days(2); FarmLogistics.Morning(sim);
+            Assert.AreEqual(36,plot.lost);
+            Assert.AreEqual(36,plot.mango);
+            Assert.AreEqual(sim.Today+5,plot.spoils);
         }
 
         [Test] public void RejectClosedOrUnfundedPlot()

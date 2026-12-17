@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using static OpwnWorld.Sim.GameCalendar;
+
+namespace OpwnWorld.Sim
+{
+    public class FarmShipment
+    {
+        public string label;
+        public double gross, freight;
+        public long due;
+    }
+
+    public class FarmQuote
+    {
+        public long day;
+        public double corn, soy, mango, pig;
+    }
+
+    public static class FarmLogistics
+    {
+        public static int WeatherRoll(long slot) => (int)((slot*37 + slot/5*19 + 17)%100);
+
+        public static bool Rain(long day)
+        {
+            for(int slot=2;slot<=4;slot++)
+                if(WeatherRoll(day*6+slot)<22) return true;
+            return false;
+        }
+
+        public static int Duration(bool capital) => capital ? 210 : 60;
+        public static string Eta(long due) => FormatDay(DayIndex(due))+" · "+(MinuteOfDay(due)/60).ToString("00")+"h"+(MinuteOfDay(due)%60).ToString("00");
+
+        public static void Tick(Simulation sim)
+        {
+            foreach(var plot in sim.state.farms)
+            {
+                if(plot.ownerId!=sim.Player.id) continue;
+                for(int i=0;i<plot.transit.Count;)
+                {
+                    var load=plot.transit[i];
+                    if(load.due>sim.Now){i++; continue;}
+                    var carrier=sim.BusinessAt("transportadora");
+                    string world=sim.state.economy.worldAccountId;
+                    if(carrier==null || sim.GetAccount(carrier.accountId)==null ||
+                       !sim.economy.Transfer(world,sim.Player.accountId,load.gross-load.freight,"Entrega · "+load.label))
+                    { i++; continue; }
+                    sim.economy.Transfer(world,carrier.accountId,load.freight,"Frete · "+plot.placeId);
+                    carrier.weekRevenue+=load.freight;
+                    plot.revenue+=load.gross;
+                    plot.freight+=load.freight;
+                    plot.transit.RemoveAt(i);
+                    sim.Notify("Entrega recebida · "+load.label+" · "+Money(load.gross-load.freight));
+                }
+            }
+        }
+
+        public static void Record(Simulation sim)
+        {
+            if(sim.state.farms.Count==0) return;
+            var list=sim.state.farmQuotes;
+            if(list.Count>0 && list[list.Count-1].day==sim.Today) return;
+            list.Add(new FarmQuote {day=sim.Today,corn=FarmMarket.Price(sim,"corn"),soy=FarmMarket.Price(sim,"soy"),
+                mango=FarmMarket.Price(sim,"mango"),pig=FarmMarket.Price(sim,"pig")});
+            if(list.Count>DaysPerYear) list.RemoveAt(0);
+        }
+
+        public static void Morning(Simulation sim)
+        {
+            Record(sim);
+            foreach(var p in sim.state.farms)
+            {
+                if(p.ownerId!=sim.Player.id) continue;
+                if(p.lastMorning>=sim.Today) continue;
+                p.lastMorning=sim.Today;
+                // Older saves tracked only the combined weight.
+                if(p.mango>0 && p.mangoExpiry.Count==0)
+                    for(int kg=0;kg<p.mango;kg+=36) p.mangoExpiry.Add(sim.Today+(p.coldStore?7:3));
+                var name=sim.content.PlaceName(p.placeId);
+                // Settle the previous day just once, even after a long time skip.
+                long yesterday=sim.Today-1;
+                if(p.crop!="" && p.harvest>=sim.Today && p.watered!=yesterday)
+                {
+                    if(Rain(yesterday)) p.care++;
+                    else if(p.sprinkler)
+                    {
+                        double water=sim.economy.Price(7);
+                        if(sim.economy.PlayerPay(water,p.placeId,"Irrigação automática"))
+                        { p.costs+=water; p.care++; }
+                        else sim.Notify(name+" · saldo insuficiente para irrigar.");
+                    }
+                }
+                if(p.crop!="" && p.harvest==sim.Today) sim.Notify(name+" · lavoura pronta para colher.");
+                if(p.fruit==sim.Today) sim.Notify(name+" · mangas maduras.");
+                while(p.mango>0 && p.spoils>=0 && p.spoils<=sim.Today)
+                {
+                    int expired=System.Math.Min(36,p.mango);
+                    sim.Notify(name+" · perda de "+expired+" kg de mangas por validade.");
+                    p.lost+=expired;
+                    p.mango-=expired;
+                    p.mangoExpiry.RemoveAt(0);
+                }
+                if(p.pigs>0 && p.feeds<4 && p.fed<sim.Today-1)
+                    sim.Notify(name+" · os porcos precisam de ração.");
+            }
+        }
+
+        public static UiPage Page(Simulation sim)
+        {
+            var page=new UiPage {title="Cooperativa",subtitle="Willow Creek · "+FormatDay(sim.Today)};
+            page.Header("Previsão rural · 8h às 20h");
+            for(int i=0;i<3;i++)
+                page.Row(FormatDay(sim.Today+i),Rain(sim.Today+i)?"Chuva":"Sem chuva");
+            page.Header("Mercado local");
+            foreach(string key in new[]{"corn","soy","mango","pig"})
+            {
+                string name=key=="corn"?"Milho":key=="soy"?"Soja":key=="mango"?"Manga":"Porco";
+                page.Row(name,Money(FarmMarket.Price(sim,key))+(key=="pig"?" / cabeça":" / kg"));
+            }
+            page.Button("Histórico de abertura","Últimos 28 dias desde a adesão",()=>{
+                var prices=new UiPage { title="Cotações",subtitle="Abertura em Willow Creek" };
+                var rows=sim.state.farmQuotes;
+                for(int i=rows.Count-1;i>=0;i--)
+                {
+                    var q=rows[i];
+                    prices.Header(FormatDay(q.day));
+                    prices.Row("Milho / soja",Money(q.corn)+" / "+Money(q.soy));
+                    prices.Row("Manga / porco",Money(q.mango)+" / "+Money(q.pig));
+                }
+                if(rows.Count==0) prices.Text("Ative um lote para acompanhar as cotações.");
+                return prices;
+            });
+            page.Text("Willow Creek · 12 km, 1 h. Northvale · 138 km, 3 h 30. Cada veículo leva até 500 kg. O pagamento cai na entrega.");
+            if(sim.state.farms.Count==0) page.Text("A partir de 18 anos, visite um celeiro de Willow Farms entre 6h e 18h para ativar seu lote.");
+            foreach(var p in sim.state.farms)
+            {
+                if(p.ownerId!=sim.Player.id) continue;
+                page.Header(sim.content.PlaceName(p.placeId));
+                page.Row("Fertilidade",p.fertility+"%",p.sprinkler?"Irrigação automática":"Irrigação manual");
+                page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
+                page.Row("Insumos e adesão",Money(p.costs));
+                page.Row("Vendas / fretes",Money(p.revenue)+" / "+Money(p.freight));
+                page.Row("Milho / soja",p.corn+" / "+p.soy+" kg");
+                page.Row("Sementes de milho / soja",p.cornSeed+" / "+p.soySeed+" sacos");
+                if(p.crop!="") page.Row(p.crop=="corn"?"Milho":"Soja",p.harvest<=sim.Today?"Colher":FormatDay(p.harvest));
+                if(p.fruit>=0) page.Row("Pomar",p.fruit<=sim.Today?"Colher":FormatDay(p.fruit));
+                page.Row("Mangas",p.mango+" kg",p.mango>0 && p.spoils>=0?"Primeiro vencimento em "+FormatDay(p.spoils):"");
+                if(p.lost>0) page.Row("Perdas no pomar",p.lost+" kg");
+                if(p.pigs>0) page.Row("Porcos · "+p.feeds+"/4 tratos",p.feeds==4?"Vender":p.fed==sim.Today?"Alimentados":"Alimentar");
+                if(p.transit.Count>0) page.Header("Em trânsito");
+                foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),Eta(load.due));
+            }
+            return page;
+        }
+    }
+}

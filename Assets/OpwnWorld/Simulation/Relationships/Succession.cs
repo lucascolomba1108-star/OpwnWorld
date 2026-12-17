@@ -123,6 +123,7 @@ namespace OpwnWorld.Sim
             if (!st.meta.gameOver || !CanContinueAs(heir, out _)) return null;
             long day = sim.Today;
             int age = heir.AgeYears(day);
+            foreach(var plot in st.farms) if(plot.ownerId==old.id) plot.ownerId=heir.id;
 
             S.ancestors.Add(new AncestorRecord { id = old.id, name = old.FullName, birthDay = old.birthDay, deathDay = old.deathDay, cause = st.meta.causeOfDeath, left = S.estateLeft });
             if (S.ancestors.Count > 12) S.ancestors.RemoveAt(0);

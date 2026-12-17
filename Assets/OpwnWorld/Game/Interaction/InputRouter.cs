@@ -18,7 +18,7 @@ namespace OpwnWorld.Game
         bool pressing, pressOverUi, pinching, steering;
         float lastPinchDistance;
         Vector2 pinchVector;
-        int firstFinger;
+        int firstFinger, secondFinger;
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         public void Init(GameController controller) { game = controller; }
@@ -35,11 +35,18 @@ namespace OpwnWorld.Game
                 var b = Input.GetTouch(1);
                 Vector2 vector = b.position - a.position;
                 float dist = vector.magnitude;
-                if (pinching && firstFinger == a.fingerId && Mathf.Min(dist, lastPinchDistance) > 28f)
-                    game.Rig.Orbit(-Vector2.SignedAngle(pinchVector, vector));
+                // Reset both baselines when a third finger replaces either contact.
+                if (pinching && firstFinger==a.fingerId && secondFinger==b.fingerId &&
+                    Mathf.Min(dist,lastPinchDistance)>28f)
+                {
+                    float angle=Vector2.SignedAngle(pinchVector,vector);
+                    game.Rig.Orbit(-Mathf.Clamp(angle,-20f,20f));
+                    float scale=(lastPinchDistance-dist)/lastPinchDistance;
+                    game.Rig.ZoomBy(Mathf.Clamp(scale,-.24f,.24f)*game.Rig.Cam.orthographicSize);
+                }
+                secondFinger=b.fingerId;
                 firstFinger = a.fingerId;
                 pinchVector = vector;
-                if (pinching && lastPinchDistance > 1f) game.Rig.ZoomBy((lastPinchDistance - dist) / Screen.height * 22f);
                 lastPinchDistance = dist;
                 pinching = true;
                 pressing = false;

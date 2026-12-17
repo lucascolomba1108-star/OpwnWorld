@@ -337,7 +337,7 @@ namespace OpwnWorld.Game
             switch(kind)
             {
                 case CharacterPose.Scan: case CharacterPose.Photograph: case CharacterPose.Prune:
-                case CharacterPose.Roller: case CharacterPose.Trim: case CharacterPose.Pour:
+                case CharacterPose.Roller: case CharacterPose.Trim: case CharacterPose.Pour: case CharacterPose.Water:
                 case CharacterPose.Report: case CharacterPose.Examine: case CharacterPose.Adjust:
                 case CharacterPose.Measure: case CharacterPose.Direct: case CharacterPose.Inspect:
                 case CharacterPose.Knead: case CharacterPose.Stamp: case CharacterPose.TestTube:
@@ -457,6 +457,12 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Trim:
                     p.armR.x=-75+8*s; p.armR.y=18*c; p.foreR.x=-47+9*beat; p.armL.x=-68;
+                    break;
+                case CharacterPose.Water:
+                    float pourBend=.5f-.5f*Mathf.Cos(2.6f*t);
+                    p.spine.x=10+12*pourBend; p.head.x=17; p.head.y=9*s;
+                    p.armR.x=-35-12*pourBend; p.foreR.x=-36+8*pourBend;
+                    p.armL.x=12+9*pourBend; p.foreL.x=-24-8*pourBend;
                     break;
                 case CharacterPose.Pour:
                     p.armR.x=-56; p.foreR.x=-32; p.foreR.z=76*reach; p.armR.y=-24; p.armL.x=-26;

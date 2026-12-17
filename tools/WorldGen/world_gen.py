@@ -446,6 +446,10 @@ class Room:
 def furnish(b, objs, seed=0, log=None):
     room = Room(b)
     out = []
+    # The dental clinic has 25 interior cells. Reserve the second treatment
+    # station before the waiting room, then bring in the smaller loose pieces.
+    if b["placeId"] == "clinica_odonto":
+        objs = sorted(objs, key=lambda item: not item.work)
     for o in objs:
         r = room.place(o, seed)
         if r is None:

@@ -37,7 +37,7 @@ namespace OpwnWorld.Game
         static bool IsWet(string type) => type == "toilet" || type == "sink" || type == "shower" || type == "bathtub" || type == "washer";
         static bool IsKitchen(string type) => type == "fridge" || type == "stove" || type == "kitchen_sink" || type == "microwave" || type == "dishwasher";
 
-        static void DressHome(Transform parent, Transform shell, BuildingDef b, Look look)
+        static void DressHome(Transform parent, BuildingDef b, Look look)
         {
             var root = Prims.Empty(parent, "Dressing", Vector3.zero).transform;
             int seed = look.variant + (int)(look.hash * 811f);
@@ -58,11 +58,14 @@ namespace OpwnWorld.Game
                 int w = Mathf.Max(1, o.w), d = Mathf.Max(1, o.d);
                 if (o.type == "bed") BedRug(root, b, o, w, d, RugColors[(seed + n++ * 3) % RugColors.Length]);
                 else if (o.type == "sofa" && !hasRug) LivingRug(root, b, o, w, d, RugColors[(seed + 5) % RugColors.Length]);
-                else if (o.type == "table" && !hasRug && (seed + o.x) % 2 == 0)
+                else if (o.type == "table" && (b.w*b.d >= 150 || (!hasRug && (seed + o.x) % 2 == 0)))
                 {
                     // A round mat under the dining table.
                     var c = new Vector3(b.x + o.x + w * 0.5f, FloorTop + 0.008f, b.z + o.z + d * 0.5f);
-                    float dia = Mathf.Max(w, d) + 0.9f;
+                    float dia = Mathf.Max(w, d) + (b.w*b.d >= 150 ? 1.95f : .9f);
+                    if (b.objects.Exists(item => item.type=="rug" &&
+                        b.x+item.x < c.x+dia/2 && b.x+item.x+item.w > c.x-dia/2 &&
+                        b.z+item.z < c.z+dia/2 && b.z+item.z+item.d > c.z-dia/2)) continue;
                     if (Fits(b, c.x - dia * 0.5f, c.z - dia * 0.5f, c.x + dia * 0.5f, c.z + dia * 0.5f))
                     {
                         NoShadowCast(Prims.Cylinder(root, "TableMat", c, dia, 0.012f, MaterialCache.Get(MaterialCache.Shade(RugColors[(seed + 2) % RugColors.Length], 1.15f)), 20));
@@ -71,14 +74,18 @@ namespace OpwnWorld.Game
                 }
             }
 
-            WallDecor(shell, b, look, true, seed);
-            WallDecor(shell, b, look, false, seed + 17);
         }
 
         /// <summary>True when the rectangle lies on the interior floor of the building.</summary>
         static bool Fits(BuildingDef b, float xa, float za, float xb, float zb)
         {
             float m = 0.5f + WallThickness * 0.5f + 0.03f;
+            if (b.walls != null)
+                foreach (var wall in b.walls)
+                    if (xa < b.x + wall.x + wall.w && xb > b.x + wall.x &&
+                        za < b.z + wall.z + wall.d && zb > b.z + wall.z) return false;
+            var notch = CourtyardPlan.For(b);
+            if (notch.Active && zb > b.z+notch.row-m && xa < b.x+notch.right+m && xb > b.x+notch.left-m) return false;
             return xa >= b.x + m && za >= b.z + m && xb <= b.x + b.w - m && zb <= b.z + b.d - m;
         }
 
@@ -140,9 +147,9 @@ namespace OpwnWorld.Game
         static void Rug(Transform root, Vector3 center, float sizeX, float sizeZ, Color color, int style)
         {
             float y = FloorTop + 0.012f;
-            var border = MaterialCache.Get(MaterialCache.Shade(color, 0.78f));
-            var field = MaterialCache.Get(color);
-            var pale = MaterialCache.Get(Color.Lerp(color, MaterialCache.Hex("#F3EAD8"), 0.7f));
+            var border = MaterialCache.Get(MaterialCache.Shade(color, 0.78f), SurfaceKind.Weave);
+            var field = MaterialCache.Get(color, SurfaceKind.Weave);
+            var pale = MaterialCache.Get(Color.Lerp(color, MaterialCache.Hex("#F3EAD8"), 0.7f), SurfaceKind.Weave);
             NoShadowCast(Prims.RoundedCube(root, "Rug", new Vector3(center.x, y, center.z), new Vector3(sizeX, 0.02f, sizeZ), 0.008f, border));
             NoShadowCast(Prims.Cube(root, "RugField", new Vector3(center.x, y + 0.006f, center.z), new Vector3(sizeX - 0.16f, 0.012f, sizeZ - 0.16f), style % 3 == 2 ? pale : field));
             bool alongX = sizeX >= sizeZ;
@@ -155,6 +162,23 @@ namespace OpwnWorld.Game
                     float off = e * (L * 0.5f - 0.3f);
                     NoShadowCast(Prims.Cube(root, "RugBand", new Vector3(center.x + (alongX ? off : 0f), y + 0.009f, center.z + (alongX ? 0f : off)),
                         alongX ? new Vector3(0.1f, 0.012f, S - 0.24f) : new Vector3(S - 0.24f, 0.012f, 0.1f), pale));
+                }
+            }
+            else if (style % 3 == 1 && S >= 1.15f)
+            {
+                int count = Mathf.Max(1, (int)(L/S));
+                for (int j=0; j<count; ++j)
+                {
+                    float off = L*((j+.5f)/count-.5f);
+                    for (int layer=0; layer<3; ++layer)
+                    {
+                        float span = (S-.34f)*(.62f-.21f*layer);
+                        var motif = Prims.Cube(root, "Kilim", new Vector3(center.x+(alongX?off:0),
+                            y+.013f+.003f*layer, center.z+(alongX?0:off)), new Vector3(span,.004f,span),
+                            layer==0 ? pale : layer==1 ? border : pale);
+                        motif.transform.localRotation = Quaternion.Euler(0,45,0);
+                        NoShadowCast(motif);
+                    }
                 }
             }
             else if (style % 3 == 1)
@@ -229,7 +253,7 @@ namespace OpwnWorld.Game
             float m = 0.5f + WallThickness * 0.5f + 0.05f;
             float ax = Mathf.Max(c.x - sx * 0.5f, b.x + m), bx = Mathf.Min(c.x + sx * 0.5f, b.x + b.w - m);
             float az = Mathf.Max(c.z - sz * 0.5f, b.z + m), bz = Mathf.Min(c.z + sz * 0.5f, b.z + b.d - m);
-            if (bx - ax < 1.0f || bz - az < 1.0f) return;
+            if (!Fits(b,ax,az,bx,bz) || bx - ax < 1.0f || bz - az < 1.0f) return;
             Rug(root, new Vector3((ax + bx) * 0.5f, 0f, (az + bz) * 0.5f), bx - ax, bz - az, color, sofa.x + sofa.z + 1);
         }
 
@@ -259,7 +283,7 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Pictures, a clock or a shelf on the free stretches of a back wall (between the windows, away from tall furniture).</summary>
-        static void WallDecor(Transform shell, BuildingDef b, Look look, bool north, int seed)
+        static void WallDecor(Transform shell, BuildingDef b, Look look, bool north, int seed, string use)
         {
             int cells = north ? b.w : b.d;
             if (look.height < 2.3f || cells < 4) return;
@@ -284,7 +308,26 @@ namespace OpwnWorld.Game
                 }
                 if (blocked) continue;
                 var f = WallFrame(shell, "Decor", north ? "S" : "W", origin + i + 0.5f, line);
-                DecorPiece(f, look, seed + i * 7);
+                if (i==2 && (IsFoodService(use) || use=="shop" || use=="convenience" || use=="barber" ||
+                    use=="laundromat" || use=="salon" || use=="pharmacy"))
+                {
+                    var wood = MaterialCache.Get(WoodDark,SurfaceKind.Wood);
+                    float depth = -WallThickness*.5f-.10f;
+                    for (int row=0;row<2;row++)
+                    {
+                        float y = 1.43f+.38f*row;
+                        NoShadowCast(Prims.Cube(f,"Stock",new Vector3(0,y,depth),new Vector3(.81f,.04f,.21f),wood));
+                        for (int j=0;j<4;j++)
+                        {
+                            float height = .17f+.025f*((j+seed+row)%4);
+                            float x = (j-1.5f)*.17f;
+                            var tint = MaterialCache.Get(ArtColors[(seed+row+j/2)%ArtColors.Length]);
+                            NoShadowCast(Prims.Cylinder(f,"Jar",new Vector3(x,y+.02f+height/2,depth),.125f,height,tint,8));
+                            NoShadowCast(Prims.Cylinder(f,"Lid",new Vector3(x,y+.035f+height,depth),.105f,.03f,wood,8));
+                        }
+                    }
+                }
+                else DecorPiece(f, look, seed + i * 7);
             }
         }
 

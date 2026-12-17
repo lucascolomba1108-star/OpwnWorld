@@ -159,6 +159,16 @@ namespace OpwnWorld.Sim
                     };
                 found.Add(new KeyValuePair<ActivityDef, InteractionOption>(act, option));
             }
+            // Adding a computer or a shelf must not bury the destination's main activities.
+            if (t.kind == TargetKind.Place && type != "home" && found.Count > 8)
+            {
+                var local = found.FindAll(pair => pair.Key.places.Contains(type));
+                if (local.Count <= 5)
+                {
+                    foreach (var pair in local) into.Add(pair.Value);
+                    found.RemoveAll(pair => pair.Key.places.Contains(type));
+                }
+            }
             AddGrouped(t, found, into);
         }
 

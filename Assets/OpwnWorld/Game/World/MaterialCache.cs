@@ -13,7 +13,7 @@ namespace OpwnWorld.Game
         Flat = 0,
         Grass, Asphalt, Paving, PlazaTiles, Dirt, Concrete, Stone,
         Plaster, Brick, Siding, RoofTile, Wood, Planks, FloorTiles, Glass,
-        ConcretePanel, Stucco, MetalPanel, RoofGravel, Loam, Bedding, Hide, Canopy
+        ConcretePanel, Stucco, MetalPanel, RoofGravel, Loam, Bedding, Hide, Canopy, Parquet, Terrazzo, Weave
     }
 
     /// <summary>
@@ -190,7 +190,7 @@ namespace OpwnWorld.Game
             }
             m = NewLit("Opwn_" + kind + "_" + HexName(color), ProcTextures.Tint(kind, color), texture);
             float gloss=kind==SurfaceKind.Glass?.73f:kind==SurfaceKind.MetalPanel?.38f:
-                kind==SurfaceKind.Wood?.17f:kind==SurfaceKind.FloorTiles?.34f:.08f;
+                kind==SurfaceKind.Parquet?.27f:kind==SurfaceKind.Terrazzo?.31f:kind==SurfaceKind.Wood?.17f:kind==SurfaceKind.FloorTiles?.34f:.08f;
             if(m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId,gloss);
             if(m.HasProperty(GlossinessId)) m.SetFloat(GlossinessId,gloss);
             if(kind==SurfaceKind.MetalPanel && m.HasProperty(MetallicId)) m.SetFloat(MetallicId,.22f);

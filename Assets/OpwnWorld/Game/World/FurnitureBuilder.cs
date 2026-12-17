@@ -37,10 +37,10 @@ namespace OpwnWorld.Game
             /// <summary>Longer and shorter side of the footprint.</summary>
             public float L => Mathf.Max(w, d);
             public float S => Mathf.Min(w, d);
-            public bool School => place == "school" || place == "college";
-            public bool Eatery => place == "restaurant";
+            public bool School => place == "school" || place == "private_school" || place == "college";
+            public bool Eatery => WorldBuilder.IsFoodService(place) || place == "mall";
             public bool Market => place == "supermarket";
-            public bool Medical => place == "hospital" || place == "clinic";
+            public bool Medical => place == "hospital" || place == "clinic" || place == "health_post" || place == "vet";
             public bool Office => place == "office_law" || place == "tech" || place == "transport" || place == "realestate" || place == "bank";
         }
 
@@ -154,10 +154,37 @@ namespace OpwnWorld.Game
         // Square appliances normally face -Z. Expose their front when a wall or another unit blocks it.
         public static void OrientAppliance(Transform root, OpwnWorld.Sim.BuildingDef building, OpwnWorld.Sim.ObjectDef item)
         {
+            bool audience = item.type == "cinema_seat" || (PlaceType == "parliament" && item.type == "chair");
+            bool lounge = item.type == "sofa" || item.type == "armchair";
+            if (audience || lounge || item.type == "chair" || item.type == "tv")
+            {
+                float x = item.x + item.w*.5f, z = item.z + item.d*.5f;
+                float dx = building.w*.5f-x, dz = building.d*.5f-z, best = float.MaxValue;
+                foreach (var other in building.objects)
+                {
+                    bool match = audience ? other.type=="stage" || other.type=="cinema_screen" || other.type=="teacher_desk"
+                        : lounge ? other.type=="tv" || (item.type=="armchair" && other.type=="sofa")
+                        : item.type=="tv" ? other.type=="sofa"
+                        : other.type=="table" || other.type=="desk" || other.type=="computer";
+                    if (!match) continue;
+                    float a = other.x+other.w*.5f-x, b = other.z+other.d*.5f-z;
+                    if (a*a+b*b >= best) continue;
+                    best = a*a+b*b;
+                    dx = a;
+                    dz = b;
+                }
+                // LongFrame already turns deep pieces. Only reverse them within their original cells.
+                float turn = item.w!=item.d ? ((item.w>item.d ? dz : dx)>0 ? 180 : 0)
+                    : Mathf.Abs(dx)>Mathf.Abs(dz) ? (dx>0 ? -90 : 90) : dz>0 ? 180 : 0;
+                root.localRotation = Quaternion.Euler(0,turn,0);
+                return;
+            }
             if (item.w != 1 || item.d != 1 || (item.type != "fridge" && item.type != "stove")) return;
             bool Free(int x,int z)
             {
                 if (x < 1 || z < 1 || x >= building.w-1 || z >= building.d-1) return false;
+                foreach (var wall in building.walls)
+                    if (x>=wall.x && x<wall.x+wall.w && z>=wall.z && z<wall.z+wall.d) return false;
                 foreach (var other in building.objects)
                     if (x>=other.x && x<other.x+other.w && z>=other.z && z<other.z+other.d) return false;
                 return true;
@@ -181,6 +208,9 @@ namespace OpwnWorld.Game
             var batch = new MeshBatch();
             var kit = new Kit(batch, seedX, seedZ);
             var ctx = new Ctx { raw = Squash(type), w = w, d = d, owner = owner ?? "", place = PlaceType ?? "", accent = accent };
+#if OPWN_SCENE_EXPORT
+            Table[name].build(kit, ctx);
+#else
             try { Table[name].build(kit, ctx); }
             catch (System.Exception)
             {
@@ -189,6 +219,7 @@ namespace OpwnWorld.Game
                 kit = new Kit(batch, seedX, seedZ);
                 kit.Box(new Vector3(0f, 0f, 0f), w - 0.24f, 0.6f, d - 0.24f, Surfaces.Paper(Pal.Cardboard));
             }
+#endif
             batch.Flush(root, name);
             kit.FlushTexts(root);
         }

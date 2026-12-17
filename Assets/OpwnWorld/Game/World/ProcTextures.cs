@@ -44,6 +44,9 @@ namespace OpwnWorld.Game
                 case SurfaceKind.Siding: return 1f;
                 case SurfaceKind.RoofTile: return 1f;
                 case SurfaceKind.Wood: return 1f;
+                case SurfaceKind.Weave: return .7f;
+                case SurfaceKind.Terrazzo: return 1.2f;
+                case SurfaceKind.Parquet:
                 case SurfaceKind.Planks: return 2f;
                 case SurfaceKind.FloorTiles: return 1f;
                 case SurfaceKind.ConcretePanel: return 3f;
@@ -415,6 +418,36 @@ namespace OpwnWorld.Game
                     hue = 0.4f * VN(u * 2f, v * 8f, 2, 8, 114);
                     break;
                 }
+                case SurfaceKind.Parquet:
+                {
+                    // Four slats per block, laid in alternating directions.
+                    int block = n/4, bx = x/block, by = y/block;
+                    bool turned = (bx+by)%2 != 0;
+                    int along = (turned ? y : x)%block, across = (turned ? x : y)%block;
+                    int key = 16*by + 4*bx + across/(block/4);
+                    l += (H(key,0,321)-.5f)*.24f + (H(across,key,322)-.5f)*.095f;
+                    hue = H(key,0,323)-.5f;
+                    if (along==0 || across%(block/4)==0) l *= .77f;
+                    else if (across%(block/4)==1) l += .04f;
+                    break;
+                }
+                case SurfaceKind.Terrazzo:
+                {
+                    // Polished cement with irregular stone fragments.
+                    int a=x/4, b=y/4;
+                    float dx=x%4-1.5f, dy=y%4-1.5f;
+                    if (dx*dx+dy*dy < H(a,b,325)*3.5f && H(x,y,326)>.14f)
+                    {
+                        l += (H(a,b,327)-.56f)*.53f;
+                        hue = H(a,b,328)-.5f;
+                    }
+                    else l += (H(x,y,329)-.5f)*.06f;
+                    break;
+                }
+                case SurfaceKind.Weave:
+                    l += ((x/2+y/2)%2==0 ? .055f : -.055f)
+                         + .08f*(H(x,0,330)+H(y,0,331)-1f);
+                    break;
                 case SurfaceKind.Planks:
                 {
                     // Floor boards of 0.25 m along u, 1 m long, with staggered end joints.

@@ -9,6 +9,7 @@ import json, sys, collections, math
 import districts as DS
 from districts import *
 from urban import plan
+from interiors import arrange
 
 CITY_ID, CITY_NAME = "cidade", "Northvale"
 A = 10                      # corridor between neighbourhoods: 2 sidewalk + 6 avenue + 2 sidewalk
@@ -1598,6 +1599,8 @@ def main():
             if building["placeId"] == "casa_shows":
                 next(o for o in building["objects"] if o["type"] == "stage")["x"] = 1
         plan(dj, places, gen_place)
+        for b in dj["buildings"]:
+            arrange(b, places[b["placeId"]]["type"])
         settle(dj)
         cities.append(dj)
     finish(cities)

@@ -1851,7 +1851,7 @@ namespace OpwnWorld.Game
             }
             if(VaryBuildings && look.facade!=Facade.Home)
                 floorColor=Color.Lerp(floorColor,wall,.16f);
-            look.floorMat = MaterialCache.Get(floorColor, look.facade == Facade.Home ? SurfaceKind.Planks : SurfaceKind.FloorTiles);
+            look.floorMat = InteriorFloor(placeType, klass, floorColor, hash);
             look.trimMat = MaterialCache.Get(trim);
             look.glassMat = MaterialCache.Get(Glass, SurfaceKind.Glass);
             look.roofSurface = VaryBuildings && v2 < 0.55f ? RoofNeutrals[Mathf.Min(RoofNeutrals.Length - 1, (int)(v2 / 0.55f * RoofNeutrals.Length))] : roofColor;
@@ -2144,7 +2144,14 @@ namespace OpwnWorld.Game
                 foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
                 if (b.walls != null && b.walls.Count > 0) Partitions(room, b, look);
                 if(delivery) FoodHall(room,b);
-                if (placeType == "home") DressHome(furniture, room, b, look);
+                if (placeType == "home") DressHome(room, b, look);
+                else if (!delivery) DressBusiness(room, b, look, placeType);
+                if (!patio.Active && !delivery)
+                {
+                    int seed = look.variant + (int)(look.hash * 811f);
+                    WallDecor(liningN, b, look, true, seed, placeType);
+                    WallDecor(liningE, b, look, false, seed + 17, placeType);
+                }
                 if (!CombineStatic) return null;
                 var resources = view.root != null ? view.root.GetComponent<WorldResources>() : null;
                 var late = new MeshCombiner(resources != null ? resources.atlas : null, view.stats);

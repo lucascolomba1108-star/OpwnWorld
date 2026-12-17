@@ -161,25 +161,39 @@ namespace OpwnWorld.Game
             NightstandBody(k, V(0f, 0f, c.d * 0.5f - Margin - 0.24f), Mathf.Min(c.w - 0.3f, 0.56f), 0.44f, Wood(woodC), Wood(Pal.Shade(woodC, 0.84f)), 3);
         }
 
+        static Color Upholstery(Kit k, Ctx c, int salt)
+        {
+            if (c.Medical) return Hex("#447A80");
+            if (c.place=="library" || c.place=="bookstore") return Hex("#38655B");
+            if (c.place=="palace" || c.place=="jewelry" || c.place=="hotel")
+                return salt==1 ? Hex("#B38C5D") : Hex("#E1C69D");
+            if (c.place=="parliament" || c.place=="courthouse") return Hex("#75353F");
+            if (c.Office || c.place=="central_bank") return Hex("#34465B");
+            if (c.place=="venue") return Hex("#853448");
+            return k.Pick(Pal.Fabrics, salt);
+        }
+
         static void Sofa(Kit k, Ctx c)
         {
             using (LongFrame(k, c))
             {
                 float X = c.L - Margin * 2f, Z = Mathf.Min(c.S - Margin * 2f, 0.92f);
-                SofaBody(k, X, Z, c.S * 0.5f - Margin - Z * 0.5f, k.Pick(Pal.Fabrics, 1), 0.82f, 2);
+                SofaBody(k, X, Z, c.S * 0.5f - Margin - Z * 0.5f, Upholstery(k,c,1), 0.82f, 2);
             }
         }
 
         static void Armchair(Kit k, Ctx c)
         {
             float X = Mathf.Min(c.w - Margin * 2f, 0.88f), Z = Mathf.Min(c.d - Margin * 2f, 0.88f);
-            SofaBody(k, X, Z, c.d * 0.5f - Margin - Z * 0.5f, k.Pick(Pal.Fabrics, 4), 0.95f, 6);
+            SofaBody(k, X, Z, c.d * 0.5f - Margin - Z * 0.5f, Upholstery(k,c,4), 0.95f, 6);
         }
 
         static void DiningChair(Kit k, Ctx c)
         {
             Color woodC = k.Pick(Pal.Woods, 1);
-            Props.Chair(k, V(0f, 0f, 0.04f), 0f, Wood(woodC), Fabric(k.Pick(Pal.Fabrics, 2)), k.Int(3, 3), 1.08f);
+            bool matched = c.place=="parliament" || c.place=="courthouse" || c.Medical || c.Office;
+            Props.Chair(k, V(0f, 0f, 0.04f), 0f, Wood(matched ? Hex("#614634") : woodC),
+                Fabric(Upholstery(k,c,2)), matched ? 1 : k.Int(3, 3), 1.08f);
         }
 
         static void Table_(Kit k, Ctx c)
@@ -194,6 +208,25 @@ namespace OpwnWorld.Game
                 Material chairWood = Wood(chairC), pad = Fabric(k.Pick(Pal.Fabrics, 4));
                 Material plate = Ceramic(Pal.White), glass = Ceramic(Pal.GlassBlue);
                 int style = k.Int(5, 3);
+                if (c.place=="library" || c.place=="bookstore" || c.Office || c.place=="palace" || c.place=="coworking")
+                {
+                    float width = L-.18f;
+                    TableFrame(k, width, .76f, .75f, top, legs, false);
+                    k.Box(V(0,.75f,0),.45f,.018f,.3f,Fabric(Pal.Red));
+                    for (int sign=-1;sign<=1;sign+=2)
+                    {
+                        k.Box(V(sign*.105f,.768f,0),.2f,.018f,.28f,Paper(Pal.Paper));
+                        for (int row=0;row<5;row++)
+                            k.Box(V(sign*.105f,.786f,row*.035f-.07f),.15f,.002f,.007f,Paper(Pal.GlassBlue));
+                    }
+                    if (width>1.1f)
+                    {
+                        Props.BookStack(k,V(.41f,.75f,.05f),8,12f);
+                        TableLamp(k,V(-.4f,.75f,.15f),.4f,Pal.GlassBlue);
+                    }
+                    else Props.Mug(k,V(.27f,.75f,.2f),plate);
+                    return;
+                }
                 if (L < 1.5f)
                 {
                     bool round = c.Eatery || k.Chance(6, 0.5f);
@@ -650,6 +683,33 @@ namespace OpwnWorld.Game
             using (LongFrame(k, c))
             {
                 float X = c.L - Margin * 2f, Z = Mathf.Min(c.S - Margin * 2f, 0.84f), hz = Z * 0.5f;
+                if (c.place=="farm" || c.place=="warehouse")
+                {
+                    var wood = Wood(Hex("#AB7845"));
+                    var frame = Metal(Hex("#394543"));
+                    for (int i=-1; i<=1; i+=2)
+                        for (int j=-1; j<=1; j+=2)
+                            k.Box(V(i*(X/2-.04f),0,j*(hz-.04f)),.07f,1.56f,.07f,frame);
+                    int count = Mathf.Max(1,(int)(X/.45f));
+                    for (int row=0; row<3; row++)
+                    {
+                        float height = .1f + row*.49f;
+                        k.Box(V(0,height,0),X,.055f,Z,wood);
+                        for (int j=0; j<count; j++)
+                        {
+                            float cx = ((j+.5f)/count-.5f)*(X-.18f);
+                            var pos = V(cx,height+.055f,0);
+                            if (c.place=="farm" && row!=1)
+                                Props.Bag(k,pos,.36f,.39f,.42f,Fabric(row==0?Pal.Cream:Hex("#C99F6C")),Fabric(Hex("#466644")));
+                            else
+                            {
+                                k.Box(pos,.36f,.3f,.56f,Paper(Pal.Cardboard));
+                                k.BoxAt(pos+V(0,.15f,0),.06f,.304f,.563f,Paper(Pal.Cream));
+                            }
+                        }
+                    }
+                    return;
+                }
                 Material baseM = Metal(Hex("#8E99A8")), panel = Metal(Hex("#D7DEE6")), board = Metal(Hex("#EEF1F5")), post = Metal(Pal.Iron);
                 k.Slab(V(0f, 0f, 0f), X, 0.14f, Z, 0.02f, 0.01f, baseM);
                 k.Box(V(0f, 0.14f, 0f), X - 0.02f, 1.36f, 0.03f, panel);
@@ -760,6 +820,24 @@ namespace OpwnWorld.Game
                 k.BoxAt(V(0f, 0.87f, zf - 0.014f), X - 0.06f, 0.035f, 0.004f, Plastic(c.accent));
                 k.Slab(V(0f, 0.92f, zc - 0.015f), X, 0.04f, CZ + 0.03f, 0.03f, 0.012f, topM);
                 float y = 0.96f;
+                if (c.place=="home")
+                {
+                    k.Slab(V(-.18f,y,zc),.35f,.025f,.26f,.025f,.006f,wood2);
+                    Props.FruitBowl(k,V(.22f,y,zc),.14f,8);
+                    return;
+                }
+                if (c.Office || c.Medical || c.School || c.place=="farm" || c.place=="library" ||
+                    c.place=="hotel" || c.place=="palace" || c.place=="parliament" || c.place=="police" ||
+                    c.place=="courthouse" || c.place=="city_hall" || c.place=="central_bank" ||
+                    c.place=="airport" || c.place=="bus_terminal" || c.place=="condominium")
+                {
+                    var shell = Plastic(Pal.Black);
+                    Props.Monitor(k,V(-.19f*X,y,zc-.1f),180f,.46f,shell,9);
+                    Props.Keyboard(k,V(-.19f*X,y,zc+.14f),180f,shell);
+                    k.Box(V(.22f*X,y,zc),.22f,.018f,.28f,Paper(Pal.Paper));
+                    k.Box(V(.22f*X,y+.018f,zc),.012f,.01f,.17f,Plastic(Pal.Black));
+                    return;
+                }
                 // Glass display case on the left half.
                 float gx0 = -X * 0.5f + 0.05f, gx1 = Mathf.Max(gx0 + 0.3f, -0.06f), gw = gx1 - gx0, gcx = (gx0 + gx1) * 0.5f, gd = CZ - 0.14f, gh = 0.32f;
                 Material glass = Glass(Pal.GlassBlue, 0.25f), chrome = Metal(Pal.Chrome);

@@ -8,6 +8,7 @@ namespace OpwnWorld.Game
         readonly GameObject[,] furrows=new GameObject[FieldRun.Lanes,FieldRun.Rows];
         readonly GameObject[,] straw=new GameObject[FieldRun.Lanes,FieldRun.Rows];
         readonly Transform tractor;
+        readonly DairyCow[] herd=new DairyCow[3];
         readonly Transform[] wheels=new Transform[4];
         int drawn=-1;
         readonly ColorAtlas atlas=new ColorAtlas();
@@ -41,6 +42,8 @@ namespace OpwnWorld.Game
                     Prims.Ball(land,"Colina",new Vector3(side*(13+j*7),-2,29+j%2*8),
                         new Vector3(26,10+j%3*2,20),MaterialCache.Hex("#7F9346"));
             MeshCombiner.Bake(land,atlas);
+            for(int i=0;i<herd.Length;i++)
+                herd[i]=new DairyCow(field,new Vector3(9.45f+Prims.Hash(i,2,18)*2.62f,-.045f,-4+i*3.85f),35+i*151,.91f,i);
             for(int i=0;i<FieldRun.Lanes;i++)
             for(int j=0;j<FieldRun.Rows;j++)
             {
@@ -77,8 +80,9 @@ namespace OpwnWorld.Game
                 Prims.Cube(tractor,"Dente",new Vector3(i*.32f,.21f,-2.5f),new Vector3(.085f,.42f,.09f),metal);
         }
 
-        public void Draw(FieldRun run)
+        public void Draw(FieldRun run,float time=0)
         {
+            foreach(var cow in herd) cow.Animate(time,true);
             float heading=run.Steering*21;
             tractor.localRotation=Quaternion.Euler(0,heading,0);
             // Keep the hitch aligned with the active strip through a turn.

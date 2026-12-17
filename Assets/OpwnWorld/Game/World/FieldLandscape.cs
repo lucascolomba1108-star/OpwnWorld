@@ -26,12 +26,6 @@ namespace OpwnWorld.Game
             SiloModel().Spawn(parent,null,new V(-15.9f,0,14.5f),.83f,43);
             for(int i=0;i<4;i++)
                 HayBaleModel().Spawn(parent,null,new V(-10.3f+i%2*1.85f,0,7.3f+i/2*2.15f),.92f,70+i*6);
-            for(int i=0;i<3;i++)
-            {
-                var pos=new V(9.2f+H(i,2,18)*3.1f,-.045f,-4+i*3.85f);
-                CowModel(i%2).Spawn(parent,null,pos,.91f,35+i*151);
-                if(MaterialCache.BlobShadow!=null) Prims.Quad(parent,"Sombra",pos+Vector3.up*.01f,2.1f,3.1f,MaterialCache.BlobShadow);
-            }
         }
     }
 

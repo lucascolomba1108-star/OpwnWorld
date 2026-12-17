@@ -268,7 +268,7 @@ namespace OpwnWorld.Game
                 sheet.Show(selected,title,rows,Home);
                 return;
             }
-            foreach(string section in new[]{"Lavoura","Pomar","Criação","Armazém e produção","Mercado e fretes"})
+            foreach(string section in new[]{"Lavoura","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
             {
                 var first=options.Find(o=>o.section==section);
                 if(first==null) continue;

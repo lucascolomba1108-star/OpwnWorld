@@ -5,13 +5,9 @@ using UnityEngine.UI;
 
 namespace OpwnWorld.Game
 {
-    internal sealed class TractorScreen
+    internal sealed class TractorScreen : FarmScreen
     {
         readonly FieldRun run=new FieldRun();
-        RectTransform root;
-        GameObject stage;
-        Camera camera;
-        RenderTexture texture;
         TillageView view;
         public bool Complete=>run.Complete;
 
@@ -35,23 +31,8 @@ namespace OpwnWorld.Game
             var start=Ui.Button(controls,"Iniciar",()=>running=!running,false).GetComponentInChildren<Text>();
             Ui.Button(controls,"Direita",()=>run.Steer(1));
             Ui.Button(controls,"Sair",()=>quit=true,false);
-            stage=new GameObject("Talhão");
-            stage.transform.position=Vector3.up*2300;
-            var field=stage.transform;
-            camera=Prims.Empty(field,"Câmera",Vector3.zero).AddComponent<Camera>();
-            camera.orthographic=true;
-            camera.farClipPlane=100;
-            camera.transform.localRotation=Quaternion.Euler(27,-18,0);
-            camera.transform.localPosition=-camera.transform.forward*50;
-            camera.clearFlags=CameraClearFlags.SolidColor;
-            camera.backgroundColor=MaterialCache.Hex("#889B54");
-            Canvas.ForceUpdateCanvases();
-            float ratio=Mathf.Clamp(viewport.rect.width/Mathf.Max(1,viewport.rect.height),.25f,3);
-            int edge=GraphicsQuality.PropDetail==2?720:GraphicsQuality.PropDetail==1?1080:1440;
-            texture=new RenderTexture(Mathf.RoundToInt(edge*Mathf.Min(1,ratio)),Mathf.RoundToInt(edge/Mathf.Max(1,ratio)),16);
-            camera.targetTexture=texture;
-            viewport.gameObject.AddComponent<RawImage>().texture=texture;
-            view=new TillageView(field,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge);
+            SetupCamera(viewport);
+            view=new TillageView(stage.transform,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge);
             MenuMotion.Show(root);
             int drawn=-1;
             float overview=0;
@@ -70,7 +51,7 @@ namespace OpwnWorld.Game
                 focus=Vector3.Lerp(focus,aim,1-Mathf.Exp(-dt*7));
                 camera.transform.localRotation=Quaternion.Euler(27+19*blend,-18*(1-blend),0);
                 camera.transform.localPosition=Vector3.Lerp(focus,new Vector3(0,1,1.6f),blend)-camera.transform.forward*50;
-                view.Draw(run);
+                view.Draw(run,Time.unscaledTime);
                 if(drawn!=run.Count)
                 {
                     drawn=run.Count;
@@ -80,13 +61,6 @@ namespace OpwnWorld.Game
                 yield return null;
             }
         }
-        public void End()
-        {
-            if(camera!=null) { camera.enabled=false; camera.targetTexture=null; }
-            if(texture!=null) { texture.Release(); Object.Destroy(texture); }
-            if(stage!=null) Object.Destroy(stage);
-            view?.Release();
-            if(root!=null) Object.Destroy(root.gameObject);
-        }
+        protected override void ReleaseView()=>view?.Release();
     }
 }

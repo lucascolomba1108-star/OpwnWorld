@@ -18,6 +18,13 @@ namespace OpwnWorld.Sim
         public long spoils => mangoExpiry.Count==0?-1:mangoExpiry[0];
         public bool coldStore, sprinkler, installed;
         public int fertility=100;
+        public bool dairy;
+        public long cowFed=-1, milked=-1;
+        // One milking makes one 20 L lot. Processing always takes the oldest.
+        public List<long> milkExpiry=new List<long>(), cheeseExpiry=new List<long>();
+        public int milkLost, cheeseLost;
+        public int Milk => milkExpiry.Count*20;
+        public int Cheese => cheeseExpiry.Count*2;
         public bool tilled, silo, insured, mill, press;
         public int tractorUses, flour, juice, damage;
         public double forwardPrice;
@@ -46,7 +53,7 @@ namespace OpwnWorld.Sim
             return sale.pressure*Math.Max(0,1-(sim.Today-sale.day)/3.0);
         }
 
-        static double Capacity(string item) => item=="pig" ? 16 : item=="mango" ? 360 : 1600;
+        static double Capacity(string item) => item=="milk"?260:item=="cheese"?32:item=="pig" ? 16 : item=="mango" ? 360 : 1600;
 
         internal static void RecordSale(Simulation sim,string item,int amount)
         {
@@ -58,6 +65,7 @@ namespace OpwnWorld.Sim
         {
             int season = SeasonOf(sim.Today);
             var (price, peak, offset) = item switch {
+                "milk" => (3.85,1,8), "cheese" => (54.0,1,6),
                 "flour" => (3.35,3,5), "juice" => (12.8,2,9),
                 "corn" => (1.25, 3, 2), "soy" => (2.35, 1, 7),
                 "mango" => (4.8, 2, 11), "pig" => (495.0, 4, 5),
@@ -86,7 +94,7 @@ namespace OpwnWorld.Sim
             if (t.kind == TargetKind.Object && t.objectType!="farm_plot" && t.objectType!="tractor") return;
             if (t.kind == TargetKind.Npc || TypeId(t.placeId) != "farm") return;
             into.Add(new InteractionOption { id="farm", label="Lote da cooperativa",
-                detail="Plantio, pomar, porcos e fretes", children=()=>Menu(t.placeId) });
+                detail="Plantio, pomar, porcos, leite e fretes", children=()=>Menu(t.placeId) });
         }
 
         List<InteractionOption> Menu(string site)
@@ -148,11 +156,6 @@ namespace OpwnWorld.Sim
             foreach(var load in p.transit) Info("Em trânsito · "+load.label,FarmLogistics.Eta(load.due)+" · "+Money(load.gross-load.freight));
             section="Pomar";
             if(p.mango>0 && p.spoils>=0) Info("Mangas · "+p.mango+" kg","Primeiro vencimento em "+FormatDay(p.spoils));
-            if(p.fruit>=0 && !p.coldStore)
-                Action("cold","Instalar câmara fria","Validade de 3 para 7 dias","Instalando",60,sim.economy.Price(160),()=>{
-                    p.coldStore=true;
-                    for(int i=0;i<p.mangoExpiry.Count;i++) p.mangoExpiry[i]+=4;
-                });
             section="Lavoura";
             Info("Solo · "+p.fertility+"% de fertilidade",FarmLogistics.Rain(day)?"Chuva prevista · sem custo de irrigação":"Dia seco");
             if(p.installed && !p.sprinkler)
@@ -256,7 +259,39 @@ namespace OpwnWorld.Sim
             if(p.soy>=20 && p.soySeed==0)
                 Action("seed_soy","Separar sementes de soja","20 kg → 1 saco","Selecionando grãos",20,0,
                     ()=>{p.soy-=20;p.soySeed++;});
+            section="Leiteria";
+            if(!p.dairy)
+                Action("cow","Comprar vaca leiteira","Inclui pasto e uso da ordenhadeira · até 20 L por dia","Registrando",40,sim.economy.Price(540),()=>p.dairy=true);
+            else
+            {
+                Info(p.milked==day?"Ordenha concluída":p.cowFed==day?"Pronta para ordenha":"Vaca aguardando trato",
+                    "Leite "+p.Milk+" L · queijo "+p.Cheese+" kg");
+                if(p.cowFed!=day)
+                {
+                    if(p.corn>=5)
+                        Action("cow_corn","Servir milho e água","5 kg de milho do lote","Alimentando",15,0,()=>{p.corn-=5;p.cowFed=day;});
+                    Action("cow_meal","Comprar ração e servir água","Um trato por dia","Alimentando",15,MathUtil.Round2(Price("corn")*7),()=>p.cowFed=day);
+                }
+                else if(p.milked!=day)
+                    Action("milk","Ordenhar","20 L · validade de "+(p.coldStore?3:1)+" dia(s)","Ordenhando",25,0,()=>{
+                        p.milked=day;
+                        p.milkExpiry.Add(day+(p.coldStore?3:1));
+                    });
+                if(p.Milk>0)
+                    Action("cheese","Produzir queijo","20 L mais antigos → 2 kg · validade de 10 dias","Preparando",45,sim.economy.Price(12),()=>{
+                        p.milkExpiry.RemoveAt(0);
+                        p.cheeseExpiry.Add(day+10);
+                    });
+                if(p.Milk>0) Info("Leite · "+Money(Price("milk"))+"/L","Primeiro vencimento em "+FormatDay(p.milkExpiry[0]));
+                if(p.Cheese>0) Info("Queijo · "+Money(Price("cheese"))+"/kg","Primeiro vencimento em "+FormatDay(p.cheeseExpiry[0]));
+            }
             section="Armazém e produção";
+            if((p.fruit>=0 || p.dairy) && !p.coldStore)
+                Action("cold","Instalar câmara fria","Manga de 3 para 7 dias · leite de 1 para 3 dias","Instalando",60,sim.economy.Price(160),()=>{
+                    p.coldStore=true;
+                    for(int i=0;i<p.mangoExpiry.Count;i++) p.mangoExpiry[i]+=4;
+                    for(int i=0;i<p.milkExpiry.Count;i++) p.milkExpiry[i]+=2;
+                });
             Info("Grãos · "+(p.soy+p.corn)+" / "+p.Capacity+" kg","Milho e soja compartilham o espaço");
             if(!p.silo)
                 Action("silo","Instalar silo","Capacidade total de 2.400 kg","Ampliando",75,sim.economy.Price(340),()=>p.silo=true);
@@ -278,8 +313,9 @@ namespace OpwnWorld.Sim
                 {
                     double gross=MathUtil.Round2(Price(item)*count*(capital?1.34:1));
                     double fee=FarmMarket.Freight(sim,item=="pig"?count*110:count,capital);
-                    string label=name+" · "+count+(item=="pig"?" un.":item=="juice"?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
+                    string label=name+" · "+count+(item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
+                    if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+(item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg");
                     if(gross<=fee) Info(label,note);
                     else Action("sell_"+item+(capital?"_city":""),label,note,"Despachando",30,0,()=>{
                         FarmMarket.RecordSale(sim,item,count);
@@ -287,6 +323,8 @@ namespace OpwnWorld.Sim
                     },gross,fee);
                 }
             }
+            Sell("milk","Leite",p.Milk,()=>p.milkExpiry.Clear());
+            Sell("cheese","Queijo",p.Cheese,()=>p.cheeseExpiry.Clear());
             Sell("flour","Fubá",p.flour,()=>p.flour=0);
             Sell("juice","Suco de manga",p.juice,()=>p.juice=0);
             Sell("corn","Milho",p.corn,()=>p.corn=0);

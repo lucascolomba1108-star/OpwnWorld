@@ -101,6 +101,64 @@ namespace OpwnWorld.Tests
         }
         void Days(int n) => sim.state.clock=(sim.Today+n)*1440+480;
 
+        [Test] public void DairyNeedsOneFeedAndOneMilkingPerDay()
+        {
+            Do("join");Do("cow");
+            var p=sim.state.farms[0];
+            Assert.IsNull(Find("milk"));
+            p.corn=5;
+            var meal=Find("cow_meal");
+            Do("cow_corn");
+            Assert.Zero(p.corn);
+            Assert.False(meal.execute().success);
+            var milk=Find("milk");
+            Do("milk");
+            Assert.False(milk.execute().success);
+            Assert.AreEqual(20,p.Milk);
+            sim.time.Advance(1440);
+            Assert.Zero(p.Milk);
+            Assert.AreEqual(20,p.milkLost);
+            Assert.IsNull(Find("milk"));
+            Assert.IsNull(Find("cheese"));
+        }
+
+        [Test] public void CheeseUsesOldestMilkAndExpiresAfterTenDays()
+        {
+            Do("join");Do("cow");Do("cow_meal");Do("milk");Do("cold");
+            Days(1); Do("cow_meal");Do("milk");Do("cheese");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            var p=sim.state.farms[0];
+            Days(2); FarmLogistics.Morning(sim);
+            Assert.AreEqual(20,p.Milk);
+            Assert.AreEqual(2,p.Cheese);
+            Days(1); FarmLogistics.Morning(sim);
+            Assert.Zero(p.Milk);
+            Assert.AreEqual(20,p.milkLost);
+            Days(7); FarmLogistics.Morning(sim);
+            Assert.Zero(p.Cheese);
+            Assert.AreEqual(2,p.cheeseLost);
+        }
+
+        [TestCase("milk",20)]
+        [TestCase("cheese",2)]
+        public void DairyPaysOnlyOnceAtDelivery(string item,int quantity)
+        {
+            Do("join");Do("cow");Do("cow_meal");Do("milk");
+            if(item=="cheese") Do("cheese");
+            var plot=sim.state.farms[0];
+            var before=sim.PlayerMoney;
+            var price=FarmMarket.Price(sim,item);
+            var sale=Find("sell_"+item);
+            Do("sell_"+item);
+            Assert.False(sale.execute().success);
+            Assert.Zero(plot.Milk+plot.Cheese);
+            Assert.AreEqual(before,sim.PlayerMoney,.001);
+            sim.time.Advance(31);
+            FarmLogistics.Tick(sim);
+            Assert.AreEqual(before+quantity*price-FarmMarket.Freight(sim,quantity,false),sim.PlayerMoney,.01);
+            Assert.IsEmpty(plot.transit);
+        }
+
         [Test] public void MixedFarmSurvivesSaveAndBalancesBooks()
         {
             var start=sim.PlayerMoney;

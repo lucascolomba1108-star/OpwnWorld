@@ -37,6 +37,20 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if(Environment.GetEnvironmentVariable("DAIRY")=="1")
+            {
+                Shim.Reset();
+                var stage=new GameObject("Leiteria");
+                var stall=new DairyStall(stage.transform);
+                for(int i=0;i<3;i++)
+                {
+                    stall.Frame(i*2,i*.5f);
+                    exporter.Export("leite"+i,new[]{stage},new Dictionary<string,object>{
+                        ["focus"]=new[]{-.12f,.94f,.16f},["zoom"]=1.83f});
+                }
+                stall.Release();
+                return 0;
+            }
             if(Environment.GetEnvironmentVariable("TILLAGE")=="1")
             {
                 Shim.Reset();

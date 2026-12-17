@@ -12,6 +12,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 - [x] **Personagens e câmera.** Ajustes no caimento das roupas, proporção, pálpebras e marcas de idade. Novo enquadramento próximo, desaceleração em curvas e distância restante no HUD.
 - [x] **Mapa e partidas.** Busca por categoria, filtro de horário e destino no mapa. Desafio opcional de precisão nas decisões do atleta. O controle individual dos jogadores em campo continua pendente.
+- [x] **Leiteria da cooperativa.** Compra de uma vaca por lote, trato diário, ordenhadeira em 3D, estoque por validade, câmara fria, queijo e venda com frete. O celular mostra produção e perdas. Use `DAIRY=1` no exportador para ver três etapas da ordenha.
 - [x] **Manejo.** Rotação, fertilidade, composto, chuva e irrigação automática. Regador com movimento próprio, gotejadores, câmara fria e caminhada dos porcos. Consulte a prévia com REVIEW=farm e FARM_DEMO=1 em execuções separadas do exportador.
 - [x] **Gestão.** Consulta de previsão, histórico de cotações, estoque e entregas pelo celular. Vencimento por safra de manga e recebimento de frete após a viagem simulada. Lotes transferidos na sucessão.
 
@@ -23,12 +24,13 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## P0 — Fazenda e arquitetura para o próximo teste
 
+- [ ] **Ordenha no Android.** Validar enquadramento e leitura do medidor em tela vertical. Pausar, sair e conferir que não entrou leite. Concluir e conferir 20 L após recarregar. Testar retorno ao menu, descarte e entrega. Criar animações específicas para servir ração e fazer queijo.
 - [ ] **Percurso no Android.** Concluir uma safra e um lote de porcos sem comandos de teste. Reabrir o jogo em cada fase. Medir o tempo até a primeira venda e anotar qualquer tela ou gesto confuso.
 - [ ] **Lote no mapa.** Testar os três acessos, obstrução pelo celeiro, toque nos animais, caminho até o portão e recarregamento ao cruzar bairros. Evitar passagem do personagem por cercas, mangueira ou porcos.
 - [ ] **Ações físicas.** Validar alinhamento do regador. Criar ferramentas e movimentos próprios para semear, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
 - [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Conferir lotes, animais, estoque e fretes no herdeiro e cobrir a venda da empresa e contratos futuros.
 - [ ] **Contas e equilíbrio.** Medir lucro por hora e por estação em recessão, estabilidade e expansão. Comparar com salário rural. Validar frete com 499, 500 e 501 kg, preço negativo, toque repetido e falência do transportador.
-- [ ] **Interface rural.** Conferir o retorno ao painel no aparelho. Acrescentar margem por kg e primeira missão guiada.
+- [ ] **Interface rural.** Conferir o retorno ao painel no aparelho. A oferta já mostra o valor por unidade após o frete. Calcular a margem após custos de produção e criar a primeira missão guiada.
 - [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
 - [ ] **Edifícios especiais.** Redesenhar a experiência interna do shopping com praça de alimentação, circulação, vitrines, lojas e acesso de carga. Conferir hospital, escolas, prefeitura, fórum, presídio e estádios de perto e à noite.
 - [ ] **Auditoria visual.** Conferir as 241 bases térreas originais, os 43 edifícios altos com laje e os 127 demais. Capturar imagens nos três níveis de qualidade. Priorizar Riverside, Centro e Maple Grove e corrigir telhados repetidos lado a lado.
@@ -43,7 +45,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Sementes e frutas.** Incluir trigo, feijão, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
 - [ ] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
 - [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Conferir a caminhada e animar alimentação e repouso.
-- [ ] **Outros animais.** Tornar as vacas do mapa produtivas. Incluir leite, criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
+- [ ] **Outros animais.** Vincular os animais visíveis no pasto à quantidade de cabeças de cada lote. Incluir criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
 - [ ] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
 - [ ] **Máquinas.** Ampliar a atividade do trator para o mapa aberto. Permitir dirigir colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
 - [ ] **Estoque.** Estender os limites do silo a galpões e produtos processados. Rastrear lotes por data, umidade, qualidade e validade. Estender a refrigeração e as perdas da manga a outros perecíveis.

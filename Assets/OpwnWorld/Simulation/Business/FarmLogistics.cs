@@ -112,6 +112,15 @@ namespace OpwnWorld.Sim
                     p.mango-=expired;
                     p.mangoExpiry.RemoveAt(0);
                 }
+                if(p.dairy)
+                {
+                    int milk=20*p.milkExpiry.RemoveAll(d=>d<=sim.Today);
+                    int cheese=2*p.cheeseExpiry.RemoveAll(d=>d<=sim.Today);
+                    p.milkLost+=milk;
+                    p.cheeseLost+=cheese;
+                    if(milk>0) sim.Notify(name+" · "+milk+" L de leite vencido.");
+                    if(cheese>0) sim.Notify(name+" · "+cheese+" kg de queijo vencido.");
+                }
                 if(p.pigs>0 && p.feeds<4 && p.fed<sim.Today-1)
                     sim.Notify(name+" · os porcos precisam de ração.");
             }
@@ -164,6 +173,13 @@ namespace OpwnWorld.Sim
                 page.Row("Mangas",p.mango+" kg",p.mango>0 && p.spoils>=0?"Primeiro vencimento em "+FormatDay(p.spoils):"");
                 if(p.lost>0) page.Row("Perdas no pomar",p.lost+" kg");
                 if(p.pigs>0) page.Row("Porcos · "+p.feeds+"/4 tratos",p.feeds==4?"Vender":p.fed==sim.Today?"Alimentados":"Alimentar");
+                if(p.dairy)
+                {
+                    page.Row("Vaca leiteira",p.milked==sim.Today?"Ordenhada":p.cowFed==sim.Today?"Ordenhar":"Alimentar");
+                    page.Row("Leite",p.Milk+" L",p.Milk>0?"Primeiro vencimento em "+FormatDay(p.milkExpiry[0]):"");
+                    page.Row("Queijo",p.Cheese+" kg",p.Cheese>0?"Primeiro vencimento em "+FormatDay(p.cheeseExpiry[0]):"");
+                    if(p.milkLost+p.cheeseLost>0) page.Row("Perdas na leiteria",p.milkLost+" L · "+p.cheeseLost+" kg");
+                }
                 if(p.transit.Count>0) page.Header("Em trânsito");
                 foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),Eta(load.due));
             }

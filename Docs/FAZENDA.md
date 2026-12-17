@@ -11,6 +11,15 @@
 7. Compare as ofertas, escolha o destino e confira o extrato. O caixa do lote acumula vendas brutas menos insumos, adesão e fretes. O produto despachado sai do estoque. O saldo entra na conta pessoal quando a carga chega.
 8. Salve, feche e retorne ao mesmo celeiro. Depois da adesão também é possível tocar no lote atrás do celeiro. A prévia com o cenário preenchido usa FARM_DEMO=1 no exportador. Os animais e as plantas representam estágios da produção.
 
+## Leiteria
+
+1. No lote ativo, abra **Leiteria** e compre a vaca. O preço base é $ 540 e inclui acesso ao pasto e à ordenhadeira. Cada lote aceita uma vaca. Os animais vistos do trator são parte da paisagem.
+2. Sirva água e 5 kg de milho ou compre a ração do dia. O trato libera uma ordenha naquele dia.
+3. Escolha **Ordenhar** e toque em **Iniciar**. Use **Medidor** para ver o nível e **Curral** para voltar. É possível pausar. Sair antes do fim cancela a coleta. A ordenha concluída leva 25 minutos de jogo e rende 20 L.
+4. Venda o leite ou use **Produzir queijo**. Cada produção consome os 20 L mais antigos e rende 2 kg em 45 minutos, com custo base de $ 12. O queijo vence em dez dias.
+5. Consulte no celular o primeiro vencimento. O leite vence na virada para o próximo dia. A câmara fria em **Armazém e produção** acrescenta dois dias aos lotes de leite atuais e futuros.
+6. Abra **Mercado e fretes** para comparar o valor por litro ou quilo, já descontado o frete. Esse valor ainda precisa cobrir os gastos de produção. O pagamento chega na entrega.
+
 ## Manejo e acompanhamento
 
 No celular, abra **Empresas → Cooperativa rural** para acompanhar os lotes, as entregas, a previsão de três dias e até 28 dias de preços. Ao continuar com um herdeiro, os lotes e as cargas pendentes passam para ele.

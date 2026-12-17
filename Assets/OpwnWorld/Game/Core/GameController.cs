@@ -458,7 +458,18 @@ namespace OpwnWorld.Game
             long after;
             try
             {
-                if(id=="farm_till")
+                if(id=="farm_milk")
+                {
+                    var pump=new DairyScreen();
+                    try { yield return pump.Play(this); }
+                    finally { pump.End(); }
+                    if(!pump.Complete)
+                    {
+                        done?.Invoke(ActionResult.Fail("Ordenha cancelada."));
+                        yield break;
+                    }
+                }
+                else if(id=="farm_till")
                 {
                     var drive=new TractorScreen();
                     try { yield return drive.Play(this); }

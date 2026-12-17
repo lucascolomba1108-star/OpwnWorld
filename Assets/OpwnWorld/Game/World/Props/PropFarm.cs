@@ -287,48 +287,7 @@ namespace OpwnWorld.Game
         /// A cow (head to +Z), standing or with its head down grazing. Patches of the second colour over the coat.
         /// Palette: 0 coat, 1 patches, 2 muzzle and udder, 3 hooves and eyes, 4 horn.
         /// </summary>
-        static OutdoorModel CowModel(int pose)
-        {
-            string key = "cow_p" + pose;
-            if (OutdoorModel.TryGet(key, out var model)) return model;
-            var s = new OutdoorSculpt().Palette(CowCoats[0][0], CowCoats[0][1], Hex("#E9B7A8"), Hex("#2B2626"), Hex("#E9E0C8"));
-            s.Use(OutdoorSurface.Fabric, 0);
-            s.Blob(V(0f, 1.0f, 0f), V(0.36f, 0.36f, 0.86f), 2, 0.06f, 3);                                  // barrel
-            s.Ball(V(0f, 1.1f, -0.62f), V(0.33f, 0.33f, 0.36f), 2);                                         // hindquarters
-            s.Ball(V(0f, 1.1f, 0.6f), V(0.31f, 0.34f, 0.34f), 2);                                           // shoulders
-            // Neck and head: level, or lowered to the grass.
-            Vector3 neck0 = V(0f, 1.18f, 0.78f), headAt = pose == 0 ? V(0f, 1.36f, 1.22f) : V(0f, 0.42f, 1.16f);
-            s.Rod(neck0, headAt, 0.2f, 0.15f, 8);
-            var headRot = Quaternion.Euler(pose == 0 ? 18f : 62f, 0f, 0f);
-            s.Ball(headAt + headRot * V(0f, 0f, 0.14f), V(0.15f, 0.16f, 0.27f), headRot, 2);
-            s.Use(OutdoorSurface.Fabric, 2).Ball(headAt + headRot * V(0f, -0.02f, 0.36f), V(0.12f, 0.1f, 0.1f), headRot, 1);
-            s.Ball(V(0f, 0.68f, -0.42f), V(0.15f, 0.11f, 0.17f), 1);                                         // udder
-            s.Use(OutdoorSurface.Fabric, 0);
-            for (int k = -1; k <= 1; k += 2)
-            {
-                s.Ball(headAt + headRot * V(k * 0.19f, 0.07f, 0f), V(0.09f, 0.035f, 0.05f), headRot * Quaternion.Euler(0f, 0f, k * 20f), 1);   // ears
-                s.Rod(V(k * 0.2f, 0.95f, 0.58f), V(k * 0.2f, 0.1f, 0.6f), 0.085f, 0.055f, 6);               // legs
-                s.Rod(V(k * 0.21f, 0.95f, -0.62f), V(k * 0.21f, 0.1f, -0.66f), 0.09f, 0.055f, 6);
-            }
-            s.Rod(V(0f, 1.28f, -0.95f), V(0f, 0.5f, -1.04f), 0.025f, 0.018f, 5);                            // tail
-            s.Use(OutdoorSurface.Fabric, 1);
-            s.Ball(V(0f, 0.42f, -1.05f), V(0.04f, 0.1f, 0.04f), 1);
-            s.Blob(V(0.2f, 1.12f, 0.16f), V(0.2f, 0.25f, 0.32f), 1, 0.3f, 7);                                // patches, just proud of the coat
-            s.Blob(V(-0.19f, 1.14f, -0.42f), V(0.2f, 0.24f, 0.3f), 1, 0.3f, 9);
-            s.Blob(V(0f, 1.3f, 0.46f), V(0.22f, 0.12f, 0.2f), 1, 0.3f, 11);
-            s.Ball(headAt + headRot * V(0.08f, 0.09f, 0.12f), V(0.09f, 0.07f, 0.13f), headRot, 1);
-            s.Use(OutdoorSurface.Stone, 3);
-            for (int k = -1; k <= 1; k += 2)
-            {
-                s.Cyl(V(k * 0.2f, 0f, 0.6f), 0.065f, 0.1f, 6);
-                s.Cyl(V(k * 0.21f, 0f, -0.66f), 0.065f, 0.1f, 6);
-                s.Ball(headAt + headRot * V(k * 0.125f, 0.05f, 0.2f), 0.022f, 1);
-            }
-            s.Use(OutdoorSurface.Stone, 4);
-            for (int k = -1; k <= 1; k += 2)
-                s.Rod(headAt + headRot * V(k * 0.1f, 0.13f, 0.02f), headAt + headRot * V(k * 0.2f, 0.24f, 0.06f), 0.03f, 0.008f, 5);
-            return s.Bake(key);
-        }
+        static OutdoorModel CowModel(int pose) => DairyCow.Model(pose);
 
         /// <summary>A galvanized water trough (along X). Palette: 0 steel, 1 rim, 2 water.</summary>
         static OutdoorModel TroughModel()

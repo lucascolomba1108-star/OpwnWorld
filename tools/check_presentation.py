@@ -27,8 +27,8 @@ for source in (root / "Simulation").rglob("*.cs"):
 ids.difference_update(menus | talk | {"local_", "act:", "music_", "compose_", "lesson_", "practice_"})
 ids.update("local_" + k for k in "club photo research garden family music".split())
 # Farm menu entries are dispatched by commodity and destination.
-ids.update("farm_" + action for action in "till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
-ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig","juice","flour") for destination in ("","_city"))
+ids.update("farm_" + action for action in "cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
+ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig","juice","flour","milk","cheese") for destination in ("","_city"))
 out = Path(sys.argv[1] if len(sys.argv)>1 else "tools/SceneExport/bin/audit").resolve()
 out.mkdir(parents=True, exist_ok=True)
 routes = out / "routes.txt"

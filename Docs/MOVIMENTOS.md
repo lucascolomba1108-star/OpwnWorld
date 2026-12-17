@@ -1,6 +1,6 @@
 # Ações visíveis no projeto Unity
 
-Para o estado atual, veja [Partidas e profissões](PARTIDAS.md). Este registro de 0.8 integra a simulação de `f270ecf`. O inventário original em [ANIMACOES.md](ANIMACOES.md) descreve a versão anterior.
+Para o estado atual, veja [a cobertura dos testes e as pendências](PENDENCIAS.md) e [Partidas e profissões](PARTIDAS.md). Este registro de 0.8 integra a simulação de `f270ecf`. O inventário original em [ANIMACOES.md](ANIMACOES.md) descreve a versão anterior.
 
 ## O que aparece na cena
 

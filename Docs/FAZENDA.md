@@ -7,13 +7,36 @@
 3. Semeie milho. A colheita chega em três dias do jogo. Irrigue até uma vez por dia antes da colheita. Cada trato custa $ 7 na base e aumenta o rendimento em 30 kg. Soja leva quatro dias. Os rendimentos iniciais são 140 kg e 110 kg, respectivamente.
 4. Após colher, separe 20 kg para obter um saco de sementes, use milho na criação ou venda o estoque. Há um canteiro produtivo por fazenda. Um lote pode manter canteiro, pocilga e árvore simultaneamente.
 5. Plante a mangueira. Ela dá 36 kg após seis dias e depois a cada cinco dias a partir da colheita. Cada colheita vence após três dias ou sete com câmara fria. A instalação prolonga a validade do estoque existente em quatro dias. Duas colheitas refrigeradas podem coexistir, cada uma com sua validade.
-6. Compre dois leitões. Faça quatro tratos em dias distintos. Cada trato consome 20 kg de milho ou ração adquirida pela cotação do milho. Se pular um dia, a engorda espera. Venda a dupla quando terminar.
+6. Compre dois leitões. Faça quatro tratos em dias distintos. Cada trato inclui água e usa 20 kg de milho, uma porção de reserva ou ração comprada. Pular dias aumenta a fome e a sede e pode prejudicar a saúde e o peso final. Venda a dupla quando terminar.
 7. Compare as ofertas, escolha o destino e confira o extrato. O caixa do lote acumula vendas brutas menos insumos, adesão e fretes. O produto despachado sai do estoque. O saldo entra na conta pessoal quando a carga chega.
 8. Salve, feche e retorne ao mesmo celeiro. Depois da adesão também é possível tocar no lote atrás do celeiro. A prévia com o cenário preenchido usa FARM_DEMO=1 no exportador. Os animais e as plantas representam estágios da produção.
 
+## Baia e maternidade
+
+A baia comporta dois animais. Confira o estado de cada porco em **Criação**. O bebedouro permite servir água entre tratos. O veterinário recupera a saúde. Limpar a baia depois de quatro dias de criação fornece resíduo suficiente para compostar um saco. A próxima aplicação de composto usa esse saco antes de cobrar. Para reservar ração, moa 16 kg de milho e 4 kg de soja por porção.
+
+Com quatro tratos e ambos os animais com pelo menos 80% de saúde, solicite reprodução assistida antes de vender o par. A maternidade da cooperativa cuida da gestação por quatro dias e do desmame por mais dois. Receba os leitões quando a baia estiver livre. O nascimento é informado pelo menu. A maternidade fica fora da cena.
+
+## Talhões ao norte
+
+Cada fazenda oferece duas áreas de 560 m². A compra custa 475 na base e permite revender a terra vazia por 355. O arrendamento custa 95 por 14 dias e aceita renovação na última semana. Colha antes do vencimento. As plantas que ficarem no terreno serão perdidas.
+
+Prepare a terra, escolha uma cultura e confira a estação indicada. Cada colheita ocupa duas ações, uma para cada metade. A capacidade compartilhada começa em 500 kg e chega a 2.400 kg com silo. Cada litro ocupa uma unidade. Consulte o estoque antes de colher. A câmara fria aumenta a duração dos perecíveis.
+
+| Cultura | Primeira colheita em dias | Intervalo após colher as duas metades |
+| --- | ---: | --- |
+| Trigo | 4 | Replantar |
+| Vagem | 3 | Replantar |
+| Hortaliças | 2 | Replantar |
+| Café | 7 | 5 dias |
+| Cana | 5 | 4 dias |
+| Laranja | 6 | 4 dias |
+| Banana | 5 | 3 dias |
+| Uva | 6 | 4 dias |
+
 ## Leiteria
 
-1. No lote ativo, abra **Leiteria** e compre a vaca. O preço base é $ 540 e inclui acesso ao pasto e à ordenhadeira. Cada lote aceita uma vaca. Os animais vistos do trator são parte da paisagem.
+1. No lote ativo, abra **Leiteria** e compre a vaca. O preço base é $ 540 e inclui acesso ao pasto e à ordenhadeira. Cada lote aceita uma vaca. No cenário do trator, a vaca aparece depois da compra no lote selecionado. Os pastos mais distantes da cidade ainda são cenográficos.
 2. Sirva água e 5 kg de milho ou compre a ração do dia. O trato libera uma ordenha naquele dia.
 3. Escolha **Ordenhar** e toque em **Iniciar**. Use **Medidor** para ver o nível e **Curral** para voltar. É possível pausar. Sair antes do fim cancela a coleta. A ordenha concluída leva 25 minutos de jogo e rende 20 L.
 4. Venda o leite ou use **Produzir queijo**. Cada produção consome os 20 L mais antigos e rende 2 kg em 45 minutos, com custo base de $ 12. O queijo vence em dez dias.
@@ -28,17 +51,29 @@ A previsão considera chuva entre 8h e 20h. Na virada do dia, a chuva conta como
 
 A colheita de milho reduz a fertilidade em 18 pontos e a de soja em 10, até o mínimo de 50%. Alternar culturas recupera 16 pontos. Aplicar composto antes do plantio restaura 100%.
 
+Verifique na lavoura a estimativa de produção, a umidade, a compactação, a erosão e as perdas. Deixar o canteiro em pousio ajuda a recuperar o solo. Inspecione o plantio para detectar pragas. O agrônomo interrompe o ataque. As perdas anteriores permanecem.
+
+O poço dá acesso a uma caixa de seis regas. A chuva repõe água. Bombear consome energia e exige manutenção após 12 usos. O pivô dobra a capacidade. Sua função é simulada no manejo, sem um equipamento móvel visível no mapa.
+
 ## Como funciona a economia
+
+No celular, abra **Empresas → Cooperativa rural → Agenda rural**. A lista ordena tratos, colheitas, pagamentos, desmame e últimos dias para vender ou renovar. Se houver um empréstimo, confira a parcela prevista e quanto falta para cobri-la.
+
+Siga o guia de primeira entrega até receber. Compare a margem unitária das ofertas depois de descontar o frete e o custo direto médio. Investimentos fixos ficam fora dessa margem. O extrato mantém até 80 registros por lote. O volume do histórico representa os despachos da família. A cotação de abertura fica registrada mesmo que uma venda altere o preço no mesmo dia.
+
+O crédito rural usa o moinho como garantia. Confira os juros e as quatro parcelas antes de contratar. Três pagamentos perdidos podem levar à retomada do moinho e deixar saldo devedor.
 
 Os preços usam o índice de preços da economia, crescimento, desemprego, fase econômica, estação e uma oscilação diária determinística. O período de safra reduz o preço. Vender aumenta a oferta do produto em todas as fazendas, reduzindo temporariamente a cotação em até 28%. O efeito desaparece em três dias sem novas vendas.
 
-A cooperativa local fica a 12 km e a central de Northvale a 138 km para o cálculo. São distâncias de balanceamento. Northvale paga 34% a mais. Cada veículo comporta 500 kg e cada porco corresponde a 110 kg para o frete. O custo base é de 8 por veículo mais 0,32 por veículo por km e 0,0018 por kg por km, corrigido pelo índice de preços. Uma carga com retorno nulo ou negativo fica bloqueada.
+A cooperativa local fica a 12 km e a central de Northvale a 138 km para o cálculo. São distâncias de balanceamento. Northvale paga 34% a mais. Cada veículo comporta 500 kg e o frete dos porcos considera o peso vivo da dupla. O custo base é de 8 por veículo mais 0,32 por veículo por km e 0,0018 por kg por km, corrigido pelo índice de preços. Uma carga com retorno nulo ou negativo fica bloqueada.
 
-O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. O despacho leva 30 minutos de jogo. O preço fica travado no despacho. A entrega local vence 60 minutos após o início da ação e a de Northvale vence em 210 minutos. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
+Para milho e soja, compare o envio total com o parcial. Acima de 500 kg a opção parcial leva um caminhão cheio. Com 2 a 500 kg, leva metade arredondada para baixo. O estoque que ficou no galpão mantém sua parcela dos custos. Quando há ambos os grãos, também é possível juntar toda a produção numa só remessa e calcular o frete pelo peso somado.
+
+O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. O despacho leva 30 minutos de jogo. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
 
 ## O que conferir no aparelho
 
-Verifique se as duas ofertas cabem na tela, se o dedo alcança o canteiro sem selecionar o celeiro e se os pés ficam no chão. Saia do bairro, volte, troque de vida e carregue uma partida antiga. Compare o caixa do lote com o extrato. Verifique se o regador aponta para o canteiro e se os porcos caminham sem tocar na cerca nem no cocho. Poda, transporte e manuseio ainda compartilham movimentos.
+Verifique se as duas ofertas cabem na tela, se o dedo alcança o canteiro sem selecionar o celeiro e se os pés ficam no chão. Saia do bairro, volte, troque de vida e carregue uma partida antiga. Compare o caixa do lote com o extrato. Verifique se o regador aponta para o canteiro e se os porcos caminham sem tocar na cerca nem no cocho. Confira a posição das mãos ao semear, servir ração, mexer o queijo, colher, ensacar e carregar a caixa.
 
 Os próximos passos estão na [lista geral](PENDENCIAS.md).
 

@@ -19,52 +19,60 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [x] **Cooperativa.** Três fazendas com lotes independentes, sementes, milho, soja, irrigação, colheita, replantio, manga, leitões, engorda, estoque, venda e salvamento. Consulte o [guia de Willow Creek](FAZENDA.md).
 - [x] **Mercado.** Cotações por produto, estação, oferta recente e economia. Duas rotas com preço bruto, frete por distância, peso e capacidade, pagamento à transportadora e caixa do produtor.
 - [x] **Cena rural.** Canteiros, árvore com mangas e dois porcos por lote ativo. A aparência muda com o progresso. O celeiro e o lote oferecem ações pelo menu.
-- [x] **Volumes urbanos.** Regras de cobertura para 240 térreos e seis edifícios mais altos. O shopping mantém a galeria própria. Os volumes superiores em L e U são cenográficos. Foram conferidas amostras pelo exportador.
+- [x] **Volumes urbanos.** Regras de cobertura para térreos e edifícios mais altos. O shopping mantém a galeria própria. Os volumes superiores em L e U são cenográficos. Foram conferidas amostras pelo exportador.
 - [x] **Cidade.** Cinco arenas compactas, novas paradas, serviços redistribuídos e acessos de trânsito revistos na revisão anterior.
+
+## Ampliação desta rodada
+
+- [x] **Movimentos.** Semear, servir ração, mexer o queijo, colher, ensacar e carregar ganharam movimentos e objetos. Trenó, montaria, surfe, raquetes de neve, abastecimento, costura, pintura e lance livre têm ciclos próprios. A montaria e o trenó ainda acontecem no lugar.
+- [x] **Navegação.** Testes de caminho nas três fazendas, proteção da baia, mangueira, silo e câmara fria. Seis destinos distintos no shopping e entrada lateral para carga.
+- [x] **Sucessão e vendas.** Contrato, estoque, porcos e frete em trânsito no herdeiro após recarga. Testes de 499, 500 e 501 kg, retorno insuficiente, repetição de toque e indisponibilidade do transportador.
+- [x] **Gestão.** Guia de primeira entrega, custos diretos, margem, histórico de abertura e volume despachado pela família. Crédito com garantia, juros, parcelas e retomada.
+- [x] **Catálogo.** 967 edifícios exportados em três qualidades. Variantes de cobertura para reduzir repetições entre lojas próximas. Para reproduzir, use BUILDINGS=1 no SceneExport e consulte tools/SceneExport/building_catalog.py.
 
 ## P0 — Fazenda e arquitetura para o próximo teste
 
-- [ ] **Ordenha no Android.** Validar enquadramento e leitura do medidor em tela vertical. Pausar, sair e conferir que não entrou leite. Concluir e conferir 20 L após recarregar. Testar retorno ao menu, descarte e entrega. Criar animações específicas para servir ração e fazer queijo.
+- [ ] **Ordenha no Android.** Validar enquadramento e leitura do medidor em tela vertical. Pausar, sair e conferir que não entrou leite. Concluir e conferir 20 L após recarregar. Testar retorno ao menu, descarte e entrega. Conferir os novos gestos de servir ração e fazer queijo.
 - [ ] **Percurso no Android.** Concluir uma safra e um lote de porcos sem comandos de teste. Reabrir o jogo em cada fase. Medir o tempo até a primeira venda e anotar qualquer tela ou gesto confuso.
-- [ ] **Lote no mapa.** Testar os três acessos, obstrução pelo celeiro, toque nos animais, caminho até o portão e recarregamento ao cruzar bairros. Evitar passagem do personagem por cercas, mangueira ou porcos.
-- [ ] **Ações físicas.** Validar alinhamento do regador. Criar ferramentas e movimentos próprios para semear, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
-- [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Conferir lotes, animais, estoque e fretes no herdeiro e cobrir a venda da empresa e contratos futuros.
-- [ ] **Contas e equilíbrio.** Medir lucro por hora e por estação em recessão, estabilidade e expansão. Comparar com salário rural. Validar frete com 499, 500 e 501 kg, preço negativo, toque repetido e falência do transportador.
-- [ ] **Interface rural.** Conferir o retorno ao painel no aparelho. A oferta já mostra o valor por unidade após o frete. Calcular a margem após custos de produção e criar a primeira missão guiada.
+- [ ] **Lote no mapa.** Conferir no celular o toque, a aproximação e as colisões do corpo com cercas e animais. Repetir a viagem entre bairros. Os testes automáticos usam a grade de navegação.
+- [ ] **Ações físicas.** Conferir as transições dos sete movimentos rurais na cena real, incluindo pés, dedos, recipientes, contato e o instante da mudança do produto.
+- [ ] **Tempo e sucessão.** Repetir no aparelho após aposentadoria, venda da empresa e avanço anual. Comparar o resultado com a sucessão coberta por testes.
+- [ ] **Contas e equilíbrio.** Medir lucro por hora e estação em recessão, estabilidade e expansão. Comparar com salário rural e testar falência definitiva da transportadora.
+- [ ] **Interface rural.** Testar retorno ao painel, legibilidade da margem e conclusão do guia no celular.
 - [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
-- [ ] **Edifícios especiais.** Redesenhar a experiência interna do shopping com praça de alimentação, circulação, vitrines, lojas e acesso de carga. Conferir hospital, escolas, prefeitura, fórum, presídio e estádios de perto e à noite.
-- [ ] **Auditoria visual.** Conferir as 241 bases térreas originais, os 43 edifícios altos com laje e os 127 demais. Capturar imagens nos três níveis de qualidade. Priorizar Riverside, Centro e Maple Grove e corrigir telhados repetidos lado a lado.
+- [ ] **Edifícios especiais.** Conferir circulação do shopping em Unity e doca com veículo. O fórum recebeu frontão e balança, as escolas ganharam brises coloridos e a torre do relógio ganhou telhado de terracota. Validar luzes de entrada em Unity. Rever também a sinalização do hospital, da prefeitura, do presídio e das arenas.
+- [ ] **Auditoria visual.** Revisar individualmente o catálogo, começando por Riverside, Centro e Maple Grove. Conferir recortes, repetições, fundos, entradas e transições na rua. A exportação em lote cobre os modelos, a inspeção manual foi por amostragem.
 
 ## P1 — Simulação rural e logística
 
-- [ ] **Terra.** Comprar, arrendar, ampliar, demarcar e vender glebas. Medir área útil, produtividade, fertilidade, acesso à água e custo de manutenção.
-- [ ] **Campo.** Tornar os campos grandes ao norte cultiváveis por talhão. Permitir várias culturas ao mesmo tempo, preparo do solo, plantadeira, fertilização, irrigação e colheita parcial.
-- [ ] **Solo.** Calcular umidade, nutrientes, compactação, erosão, rotação e pousio. Exibir previsão de rendimento e explicação das perdas.
-- [ ] **Clima.** Incluir seca prolongada e calor. Refletir o clima no acesso por estrada de terra.
-- [ ] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Permitir irrigação automática.
-- [ ] **Sementes e frutas.** Incluir trigo, feijão, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
-- [ ] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
-- [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Conferir a caminhada e animar alimentação e repouso.
-- [ ] **Outros animais.** Vincular os animais visíveis no pasto à quantidade de cabeças de cada lote. Incluir criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
-- [ ] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
+- [ ] **Terra.** Dois terrenos fixos por fazenda têm compra, arrendamento, renovação e revenda. Faltam demarcação livre, expansão e custos de manutenção por área.
+- [ ] **Campo.** Os dois talhões recebem culturas independentes, preparo, água, adubo e colheita parcial. Estender ao restante dos campos e permitir operar a plantadeira.
+- [x] **Solo.** Calcular umidade, nutrientes, compactação, erosão, rotação e pousio. Exibir previsão de rendimento e explicação das perdas.
+- [x] **Clima.** Incluir seca prolongada e calor. Refletir o clima no acesso por estrada de terra.
+- [x] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Irrigação automática disponível. Pivô simulado no manejo.
+- [x] **Sementes e frutas.** Incluir trigo, vagem, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
+- [x] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
+- [ ] **Porcos.** Peso, idade, fome, sede, higiene, saúde, reprodução assistida e desmame estão simulados. Conferir focinho no cocho, mastigação e repouso em Unity. Mostrar o nascimento e o desmame na cena.
+- [ ] **Outros animais.** Vincular também o rebanho distante ao produtor. Incluir criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração.
+- [x] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
 - [ ] **Máquinas.** Ampliar a atividade do trator para o mapa aberto. Permitir dirigir colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
-- [ ] **Estoque.** Estender os limites do silo a galpões e produtos processados. Rastrear lotes por data, umidade, qualidade e validade. Estender a refrigeração e as perdas da manga a outros perecíveis.
+- [ ] **Estoque.** Os talhões têm data, umidade, qualidade e validade por lote. Estender o rastreamento de origem e validade ao fubá, ao suco e à ração.
 - [ ] **Frete físico.** Exibir caminhão chegando, carregamento, viagem, descarga e comprovante. Validar a persistência e a liquidação já implementadas no aparelho.
 - [ ] **Transporte próprio.** Escolher entre contratar e dirigir. Comparar diesel, pedágio, manutenção, seguro, retorno vazio, prazo e risco de avaria. Usar veículo próprio para animais e refrigerados.
-- [ ] **Rotas.** Oferecer entregas fracionadas, consolidação de cargas e fila de veículos. Calcular distância por estrada, interdições, atraso e capacidade da doca.
+- [ ] **Rotas.** Milho e soja já permitem frete parcial e carga conjunta. Estender aos demais produtos compatíveis e criar fila de veículos. Calcular distância por estrada, interdições, atraso e capacidade da doca.
 - [ ] **Compradores.** Conectar feira, restaurantes, supermercados, fábricas e exportadores a estoques reais. Permitir negociação de quantidade, qualidade, destino, prazo e multa.
-- [ ] **Commodities.** Exibir histórico de preço e volume, tendência, demanda, custos de produção e comparação de rotas. Incluir safras de concorrentes e efeito regional nos preços ao consumidor.
-- [ ] **Financiamento.** Simular crédito rural, juros, parcelas, garantias, seguro agrícola e indenização. Evitar duplicação de receitas entre a fazenda empresarial e o lote.
+- [ ] **Commodities.** Incluir safras de concorrentes, demanda regional e reflexo no preço ao consumidor.
+- [ ] **Financiamento.** Conferir a separação das receitas da empresa e do lote ao contratar, vender a empresa, receber indenização e trocar de geração.
 - [ ] **Equipe.** Contratar, treinar e pagar funcionários. Delegar colheita e trato durante viagens. Exibir a rotina dos trabalhadores na cena.
 
 ## P2 — Expansão rural e urbana
 
 - [ ] **Agroindústria.** Criar laticínio, conservas e beneficiamento. Modelar instalações de processamento e controlar estoque de embalagens e insumos.
-- [ ] **Gestão.** Acrescentar calendário, extrato por safra, mapa de talhões e alertas de caixa à cooperativa no celular.
+- [ ] **Gestão.** A agenda ordena prazos e mostra a situação dos dois terrenos e da parcela. Faltam extrato por safra, mapa interativo de talhões e alertas de caixa para as demais despesas.
 - [ ] **Vida rural.** Incluir feira semanal, leilões, cooperativa com outros produtores, vizinhos, ajuda da família, aprendizado supervisionado e missões de entrega.
 - [ ] **Construção.** Posicionar curral, galinheiro, silo, estufa, cercas, estradas internas e depósitos sem bloquear rotas. Permitir expansão e reforma.
 - [ ] **Produção avançada.** Adicionar estufas, apicultura, piscicultura, manejo florestal e energia solar conforme o desempenho em aparelhos modestos.
-- [ ] **Áudio e ambiente.** Sincronizar motores, chuva, vento, animais, poeira e marcas de pneus. Reduzir detalhes à distância e medir memória em colheitas grandes.
+- [ ] **Áudio e ambiente.** Validar o motor do trator e a ordenhadeira no aparelho. Sincronizar chuva, vento, animais, poeira e marcas de pneus. Medir memória em colheitas grandes.
 - [ ] **Bairros.** Variar fachadas térreas por uso e renda, esquinas, vitrines, materiais, recuos, marquises, jardins, desgaste e iluminação. Rever transições de relevo e ruas.
 - [ ] **Infraestrutura.** Criar estacionamento, docas, acessibilidade, entrada de ambulância e saída após eventos. Verificar escolas e clínicas fora da capital, tempos de ônibus e congestionamento.
 - [ ] **Estádios.** Diferenciar arquitetura e capacidade por clube. Conferir bilheteria, torcida, vestiários, comércio e dispersão. Integrar melhor a arena da partida ao estádio visitável.
@@ -82,12 +90,12 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Controle, câmera e HUD.** Testar toque curto, arrasto, dois dedos, cancelamento, navegação em ladeiras, interiores e portas, paredes ocultas, retorno de diálogos, fila de ações e câmera de partidas. Conferir teclado, recortes de tela, datas e saldos longos, área de toque, rolagem e transições do celular.
 - [ ] **Desempenho.** Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.
 - [ ] **Mãos e interações.** Validar em câmera próxima a entrada e saída da manchete e o contato com a bola em 1×, 4× e 12×, com alturas e roupas variadas. Conferir cada dedo contra objetos, o próprio corpo e outras pessoas, sobretudo aperto de mão, abraço, bebê, copo, microfone, celular, instrumentos e ferramentas. Verificar apoio dos pés e deslizamento. Os testes de pulso não cobrem todas essas colisões.
-- [ ] **Autonomia dos moradores**, parcial no checklist. Conferir presença física do convidado, deslocamento até objetos livres, reação a interrupções e retomada da rotina. Há convites em que o convidado fica fora da cena.
+- [ ] **Autonomia dos moradores**, parcial no checklist. Conferir presença física do convidado, deslocamento até objetos livres, reação a interrupções e retomada da rotina. Os convites locais de família, música e jardim agora reservam um personagem. Rever os demais.
 - [ ] **Economia**, parcial no checklist. Investigar diferenças de renda entre bairros, aluguéis, atrasos, patrimônio imobiliário, empresas com equipe reduzida e concentração de dinheiro no tesouro e no jogador. Repetir simulações de várias gerações com sementes diferentes e comparar com partidas humanas.
 
 ## P1 — O que o jogador ainda percebe na cena
 
-- [ ] **Ações genéricas.** O catálogo ainda usa alongamento para trenó, cavalo, surfe e raquetes de neve. Faltam veículo, montaria, prancha, apoios, rédeas e pegadas adequadas. Abastecer usa arrumação, costurar usa dobra, pintar quadro usa escrita e treino de arremesso usa drible. Diferenciar objetos e ciclos. Completar o contexto de pesca, esqui e hóquei com linha e captura, deslocamento na neve, patins e disco.
+- [ ] **Ações genéricas.** Permitir deslocamento de trenó, cavalo, prancha e raquetes pelo terreno. Completar a pesca com linha e captura, o esqui com deslocamento e o hóquei com patins e disco.
 - [ ] **Profissões e eventos.** Há 107 rotinas e 46 gestos profissionais principais distintos. Conferir equipamento e mobiliário em cada estabelecimento real. Separar ações que compartilham o mesmo gesto. Rever viagens, cerimônias, polícia, prisão, política, gestão e ações automáticas que podem aparecer em texto ou palco separado. Testar menus dinâmicos e atalhos que pulam a cena.
 - [ ] **Casa, escola e família.** Testar criança, adolescente, adulto e idoso em camas, cadeiras e bancadas. Mover móveis, bloquear caminho e conferir alternativa, cancelamento e retorno do controle. Testar pets, escola, bolsas, intercâmbio e volta, filhos, heranças e sucessão. Conferir tempo, dinheiro, efeitos e recompensas uma única vez.
 - [ ] **Esportes.** Hoje as partidas reconstroem lances com decisões e placar oficial. Faltam controle livre com bola, histórico fiel de passes, colisões físicas, arbitragem, faltas, substituições e mais variação. Conferir autoria das cestas no basquete, lesão, ingresso, premiação, treinador, empresário, titular, reserva e torcedor. Testar pular, rever e retomar. O ponto exato do replay não é salvo.
@@ -104,6 +112,14 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 - [ ] Rodar integração no GitHub para o commit publicado, testes no motor e regressão Android. Atualizar documentos históricos e registrar evidências de versão, dispositivo e desempenho.
 - [ ] Definir escopo de salvamento opcional em nuvem, tradução para inglês e espanhol, telemetria com consentimento e eventual monetização. São escolhas do roadmap, sem necessidade de bloquearem o teste local.
+
+## Alcance dos testes desta revisão
+
+O exportador de cenas usa uma implementação auxiliar das APIs do motor. As capturas mostram a geometria gerada. A iluminação, os efeitos, a colisão e a entrada por toque precisam de teste dentro do Unity. A compilação contra as referências da Unity, com e sem o código de editor, também não produz um APK.
+
+- O verificador de apresentação percorre 219 rotas e 26 ícones. A encenação automática exercita 410 atividades e 107 profissões nas três qualidades. Várias compartilham poses.
+- A auditoria dos personagens verifica 1.068 combinações de pose, idade e detalhe. A simulação de partidas cobre 101 confrontos por modalidade e renderiza 36 lances de futebol, 99 de basquete e 192 de vôlei.
+- A fazenda de amostra usa trigo, laranja, porcos e equipamentos. A correção das normais das folhas eliminou o alerta nas três qualidades. A prévia de câmera próxima mostra a baia. A prova de funcionamento no aparelho ainda está aberta.
 
 ## Como interpretar a auditoria das mãos
 

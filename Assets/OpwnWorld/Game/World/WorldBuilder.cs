@@ -1880,9 +1880,14 @@ namespace OpwnWorld.Game
             bv.wallHeight = H;
             var details = new List<GameObject>();
 
-            // Plinth and interior floor.
-            Prims.Cube(shell, "Plinth", new Vector3(cx, 0.015f, cz), new Vector3(b.w - 0.5f, 0.03f, b.d - 0.5f), MaterialCache.Shade(wall, 0.82f));
-            NoShadowCast(Prims.Cube(shell, "Floor", new Vector3(cx, 0.0225f, cz), new Vector3(wx1 - wx0 - T, 0.045f, wz1 - wz0 - T), look.floorMat));
+            var patio=CourtyardPlan.For(b);
+            if(patio.Active) CourtyardBase(shell,b,patio,look,wall);
+            else
+            {
+                // Plinth and interior floor.
+                Prims.Cube(shell, "Plinth", new Vector3(cx, 0.015f, cz), new Vector3(b.w - 0.5f, 0.03f, b.d - 0.5f), MaterialCache.Shade(wall, 0.82f));
+                NoShadowCast(Prims.Cube(shell, "Floor", new Vector3(cx, 0.0225f, cz), new Vector3(wx1 - wx0 - T, 0.045f, wz1 - wz0 - T), look.floorMat));
+            }
 
             // Door span along its wall.
             string side = string.IsNullOrEmpty(b.door.side) ? "S" : b.door.side.ToUpperInvariant();
@@ -1903,11 +1908,12 @@ namespace OpwnWorld.Game
 
             WallRun(pivotS, detailRoot, "S", wz0, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "S", g0, g1);
             WallRun(pivotW, detailRoot, "W", wx0, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "W", g0, g1);
-            WallRun(pivotN, pivotN, "N", wz1, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "N", g0, g1);
+            if(patio.Active) CourtyardWalls(b,patio,pivotN,pivotE,detailRoot,look);
+            else WallRun(pivotN, pivotN, "N", wz1, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "N", g0, g1);
             bool delivery=MallLayout.ServiceDoor(b);
             float eastA=delivery?b.z+MallLayout.ServiceOffset:g0;
             float eastB=delivery?eastA+MallLayout.ServiceWidth:g1;
-            WallRun(pivotE,pivotE,"E",wx1,wz0-T*.5f,wz1+T*.5f,look,delivery || side=="E",eastA,eastB);
+            if(!patio.Active) WallRun(pivotE,pivotE,"E",wx1,wz0-T*.5f,wz1+T*.5f,look,delivery || side=="E",eastA,eastB);
             if(delivery) ReceivingBay(WallFrame(pivotE,"Recebimento","E",(eastA+eastB)*.5f,wx1));
 
             // Corner posts and a frieze under the roof on the two faces the camera sees (they sink with the walls).
@@ -1960,7 +1966,7 @@ namespace OpwnWorld.Game
                     }
                 }
             }
-            if(klass!="barn")
+            if(klass!="barn" && !patio.Active)
             {
                 Rear("N",wz1,b.x,b.w);
                 Rear("E",wx1,b.z,b.d);
@@ -2065,7 +2071,7 @@ namespace OpwnWorld.Game
             if (VaryBuildings && floors >= 4) floors += look.variant % 4 - 1;   // skyline: towers lose a storey or gain up to two
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
-            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look, placeType, placeDef?.district,view.roofVariants.TryGetValue(b,out int variant)?variant:0) : b.roofType == "vault" ? VaultRoof(top, b, look)
+            float roofTop = upper + (patio.Active ? CourtyardRoof(top,b,patio,look) : b.roofType == "flat" ? FlatRoof(top, b, look, placeType, placeDef?.district,view.roofVariants.TryGetValue(b,out int variant)?variant:0) : b.roofType == "vault" ? VaultRoof(top, b, look)
                 : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : klass == "barn" ? GambrelRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
             if (upper > 0f && b.roofType == "flat" && !HasPavilion(placeType,b) && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
@@ -2084,6 +2090,7 @@ namespace OpwnWorld.Game
             box.center = new Vector3(cx, boxH * 0.5f, cz);
             box.size = new Vector3(b.w - 0.7f, boxH, b.d - 0.7f);
             bv.footprintCollider = box;
+            if(patio.Active) CourtyardBounds(b,patio,bv,box,boxH);
             var it = dyn.AddComponent<Interactable>();
             it.kind = InteractableKind.Place;
             it.placeId = b.placeId;
@@ -2126,10 +2133,13 @@ namespace OpwnWorld.Game
                 var room = Prims.Empty(furniture, "Room", Vector3.zero).transform;
                 var liningN = Prims.Empty(pivotN, "LiningN", Vector3.zero).transform;
                 var liningE = Prims.Empty(pivotE, "LiningE", Vector3.zero).transform;
-                InnerWall(liningN, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
-                InnerWall(liningE, "W", innerW, innerZ0, innerS, look, delivery || side=="E", eastA, eastB);
-                Windows(liningN, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
-                Windows(liningE, "W", wx1, b.z,b.d,delivery || side=="E",eastA,eastB,look,false);
+                if(!patio.Active)
+                {
+                    InnerWall(liningN, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
+                    InnerWall(liningE, "W", innerW, innerZ0, innerS, look, delivery || side=="E", eastA, eastB);
+                    Windows(liningN, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
+                    Windows(liningE, "W", wx1, b.z,b.d,delivery || side=="E",eastA,eastB,look,false);
+                }
                 // Furniture (its colliders stay on the object roots; only the meshes are merged).
                 foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
                 if (b.walls != null && b.walls.Count > 0) Partitions(room, b, look);

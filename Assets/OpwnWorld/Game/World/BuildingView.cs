@@ -18,6 +18,8 @@ namespace OpwnWorld.Game
         public BuildingDef def;
         /// <summary>Footprint in world XZ (x, z, width, depth), in meters.</summary>
         public Rect footprint;
+        internal Rect[] wings;
+        internal BoxCollider[] wingColliders;
         public float wallHeight = 2.8f;
         public Transform roof, north, east;
         float northDrop, eastDrop;
@@ -121,6 +123,13 @@ namespace OpwnWorld.Game
         public bool Occludes(Vector3 point, Vector3 toCamera)
         {
             if (roof == null) return false;
+            if(wings==null) return OccludesPart(footprint,point,toCamera);
+            foreach(var part in wings) if(OccludesPart(part,point,toCamera)) return true;
+            return false;
+        }
+
+        bool OccludesPart(Rect footprint,Vector3 point,Vector3 toCamera)
+        {
             float tMin = 0f, tMax = 400f;
             if (!Slab(point.x, toCamera.x, footprint.xMin, footprint.xMax, ref tMin, ref tMax)) return false;
             if (!Slab(point.y - transform.position.y, toCamera.y, wallHeight, topHeight, ref tMin, ref tMax)) return false;
@@ -135,6 +144,14 @@ namespace OpwnWorld.Game
             if(cutaway) return 0;
             float rise=transform.position.y+wallHeight+.15f-torso.y;
             if(rise<=0) return 0;
+            if(wings==null) return Slope(footprint,torso,direction,rise);
+            float steepest=0;
+            foreach(var part in wings) steepest=Mathf.Max(steepest,Slope(part,torso,direction,rise));
+            return steepest;
+        }
+
+        static float Slope(Rect footprint,Vector3 torso,Vector3 direction,float rise)
+        {
             float near=0,far=rise*1.6f; // farther walls clear even at the closest outdoor pitch
             if(!Slab(torso.x,direction.x,footprint.xMin,footprint.xMax,ref near,ref far) ||
                !Slab(torso.z,direction.z,footprint.yMin,footprint.yMax,ref near,ref far) ||
@@ -172,6 +189,12 @@ namespace OpwnWorld.Game
         /// <summary>True when the point is inside the building (inside the wall lines by default).</summary>
         public bool Contains(Vector3 worldPos, float inset = 0.5f)
         {
+            if(wings!=null)
+            {
+                var plan=CourtyardPlan.For(def);
+                if(worldPos.z>=def.z+plan.row-inset && worldPos.x>=def.x+plan.left-inset &&
+                    worldPos.x<=def.x+plan.right+inset) return false;
+            }
             return worldPos.x >= footprint.xMin + inset && worldPos.x <= footprint.xMax - inset
                 && worldPos.z >= footprint.yMin + inset && worldPos.z <= footprint.yMax - inset;
         }
@@ -192,7 +215,11 @@ namespace OpwnWorld.Game
         {
             Init();
             if (on) EnsureInterior();
-            if (footprintCollider != null) footprintCollider.enabled = !on;
+            if(wingColliders!=null)
+            {
+                foreach(var part in wingColliders) part.enabled=!on;
+            }
+            else if (footprintCollider != null) footprintCollider.enabled = !on;
             if (on == cutaway && !instant) return;
             cutaway = on;
             if (instant)

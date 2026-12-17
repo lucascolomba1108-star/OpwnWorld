@@ -1593,6 +1593,10 @@ def main():
         if dj["id"] == COAST_ID: dj["seaDepth"] = SHORE
         if dj["id"] == SNOW_ID: dj["climate"] = "snow"
         if dj["id"] == FARM_ID: dj["climate"] = "farm"
+        # Keep the rear courtyard and service entrance clear in Full Moon.
+        for building in dj["buildings"]:
+            if building["placeId"] == "casa_shows":
+                next(o for o in building["objects"] if o["type"] == "stage")["x"] = 1
         plan(dj, places, gen_place)
         settle(dj)
         cities.append(dj)

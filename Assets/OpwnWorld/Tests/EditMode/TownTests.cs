@@ -12,6 +12,34 @@ namespace OpwnWorld.Tests
     public class TownTests
     {
         const string City = "cidade", Snow = "neve", Farm = "campo";
+        [TestCase("casa_shows")]
+        [TestCase("g_lago_library_1")]
+        public void ServiceCourtyardConnectsBothEntrancesAndFurniture(string id)
+        {
+            var map=Game().world;
+            map.SetDistrict(City);
+            var b=map.Building(id);
+            var yard=CourtyardPlan.For(b);
+            Assert.True(yard.Active);
+            var entrance=map.Entry(id);
+            int x=b.x+yard.left,z=b.z+yard.row;
+            Assert.False(map.grid.Walkable(x-1,z));
+            Assert.False(map.grid.Walkable(x,z-1));
+            for(int dx=0;dx<4;dx++)
+            for(int dz=0;dz<4;dz++)
+            {
+                Assert.True(map.grid.Walkable(x+dx,z+dz));
+                Assert.False(map.IsIndoors(x+dx+.5f,z+dz+.5f));
+            }
+            Assert.True(map.grid.Walkable(x+1,z-1));
+            Assert.True(map.IsIndoors(x+1.5f,z-.5f));
+            Assert.NotNull(map.FindPath(entrance.x,entrance.z,x+1.5f,z+4.5f));
+            foreach(var o in map.ObjectsIn(id))
+            {
+                Assert.AreEqual(id,map.PlaceAt(o.x+.5f,o.z+.5f),o.type);
+                Assert.NotNull(map.FindPath(x+1.5f,z+.5f,o.standX,o.standZ),o.type);
+            }
+        }
         [Test] public void MallShopsAndLoadingBayAreReachable()
         {
             var sim=Game();

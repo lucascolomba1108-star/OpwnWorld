@@ -173,6 +173,17 @@ namespace OpwnWorld.Sim
                 if(MallLayout.ServiceDoor(b))
                     grid.Fill(b.x+b.w-1,b.z+MallLayout.ServiceOffset,1,MallLayout.ServiceWidth,CostSidewalk);
                 Mark(b.x, b.z, b.w, b.d, b.placeId);
+                var yard=CourtyardPlan.For(b);
+                if(yard.Active)
+                {
+                    int x=b.x+yard.left,z=b.z+yard.row;
+                    grid.Fill(x,z,4,b.d-yard.row,CostSidewalk);
+                    Mark(x,z,4,b.d-yard.row,null);
+                    grid.Fill(x-1,z-1,1,b.d-yard.row+1,0);
+                    if(yard.right<b.w) grid.Fill(x+4,z-1,1,b.d-yard.row+1,0);
+                    grid.Fill(x,z-1,4,1,0);
+                    grid.Fill(x+1,z-1,2,1,CostSidewalk);
+                }
             }
             // Shared cell coordinates with FarmYard. Leave the north edge
             // open so the tap target at z+5.8 remains reachable.

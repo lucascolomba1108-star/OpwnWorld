@@ -303,7 +303,14 @@ namespace OpwnWorld.Game
             lastSavedDay = Sim.Today;
         }
 
-        void OnApplicationPause(bool paused) { if (paused) Save(); }
+        internal int Interruptions { get; private set; }
+        void OnApplicationFocus(bool focused) { if(!focused) Interruptions++; }
+        void OnApplicationPause(bool paused)
+        {
+            if(!paused) return;
+            Interruptions++;
+            Save();
+        }
         void OnApplicationQuit() { Save(); }
 
         void OnNotify(string text) => UI.Toast(text);
@@ -455,8 +462,8 @@ namespace OpwnWorld.Game
             var match = resumed ?? MatchScreen.For(this,id);
             var scene = new ActivityScene(this,id,target);
             UI.ShowActionProgress(verb, before);
-            ActionResult result;
-            long after;
+            ActionResult result=null;
+            long after=before;
             try
             {
                 if(id=="farm_milk")
@@ -464,39 +471,35 @@ namespace OpwnWorld.Game
                     var pump=new DairyScreen();
                     try { yield return pump.Play(this); }
                     finally { pump.End(); }
-                    if(!pump.Complete)
-                    {
-                        done?.Invoke(ActionResult.Fail("Ordenha cancelada."));
-                        yield break;
-                    }
+                    if(!pump.Complete) result=ActionResult.Fail("Ordenha cancelada. Nenhum leite adicionado.");
                 }
                 else if(id=="farm_till" || id=="farm_field0_till" || id=="farm_field1_till")
                 {
                     var drive=new TractorScreen();
                     try { yield return drive.Play(this,target?.placeId); }
                     finally { drive.End(); }
-                    if(!drive.Complete)
-                    {
-                        done?.Invoke(ActionResult.Fail("Preparo cancelado sem cobrança."));
-                        yield break;
-                    }
+                    if(!drive.Complete) result=ActionResult.Fail("Preparo cancelado sem cobrança.");
                 }
                 else if (match == null) yield return scene.Play();
-                try { result = execute() ?? ActionResult.Ok(); }
-                catch (Exception e)
+                if(result==null)
                 {
-                    Debug.LogException(e);
-                    result = ActionResult.Fail("Algo deu errado.");
+                    try { result = execute() ?? ActionResult.Ok(); }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                        result = ActionResult.Fail("Algo deu errado.");
+                    }
+                    if (match != null && result.success)
+                    {
+                        yield return match.Present(result);
+                        match.End();
+                        match = null;
+                    }
+                    after = Sim.Now;
+                    SyncPlacement();
+                    yield return UI.PlayClockJump(before, after, result);
                 }
-                if (match != null && result.success)
-                {
-                    yield return match.Present(result);
-                    match.End();
-                    match = null;
-                }
-                after = Sim.Now;
-                SyncPlacement();
-                yield return UI.PlayClockJump(before, after, result);
+                else UI.Toast(result.message);
             }
             finally
             {

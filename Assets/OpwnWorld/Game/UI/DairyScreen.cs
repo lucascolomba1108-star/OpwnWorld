@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using OpwnWorld.Sim;
 using UnityEngine.UI;
 
 namespace OpwnWorld.Game
@@ -7,7 +8,8 @@ namespace OpwnWorld.Game
     internal sealed class DairyScreen : FarmScreen
     {
         DairyStall stall;
-        public bool Complete { get; private set; }
+        readonly MilkingRun run=new MilkingRun();
+        public bool Complete=>run.Complete;
         protected override void ReleaseView()=>stall?.Release();
 
         public IEnumerator Play(GameController game)
@@ -19,22 +21,34 @@ namespace OpwnWorld.Game
             var hint=Ui.Label(root,"Ligue a ordenhadeira. Se sair antes de completar 20 L, o leite será descartado.",
                 Theme.FontSmall,Theme.InkSoft,TextAnchor.MiddleCenter);
             Ui.AnchorTop(hint.rectTransform,94,16,16,85);
-            var viewport=Ui.Stretch(Ui.Rect("Curral",root),0,182,0,148);
+            var viewport=Ui.Stretch(Ui.Rect("Curral",root),0,194,0,148);
             var controls=Ui.AnchorBottom(Ui.HStack(root,8,12),128);
-            bool quit=false,running=false,close=false;
-            var start=Ui.Button(controls,"Iniciar",()=>running=!running).GetComponentInChildren<Text>();
+            var gauge=Ui.Bar(root,0,Theme.Good,18);
+            Ui.AnchorTop(gauge.track.rectTransform,18,32,32,167);
+            int stamp=game.Interruptions;
+            bool close=false;
+            var start=Ui.Button(controls,"Iniciar",run.Toggle).GetComponentInChildren<Text>();
             var zoom=Ui.Button(controls,"Medidor",()=>close=!close,false).GetComponentInChildren<Text>();
-            Ui.Button(controls,"Sair",()=>quit=true,false);
+            Ui.Button(controls,"Sair",run.Cancel,false);
             SetupCamera(viewport);
             stall=new DairyStall(stage.transform);
             camera.transform.localRotation=Quaternion.Euler(16,110,0);
             MenuMotion.Show(root);
-            float fraction=0,blend=0;
+            float blend=0;
             int shown=-1;
-            while(!quit)
+            while(!run.Cancelled)
             {
                 float dt=Mathf.Min(.12f,Time.unscaledDeltaTime);
-                if(running) fraction=Mathf.MoveTowards(fraction,1,dt/6);
+                if(Input.GetKeyDown(KeyCode.Escape)) { run.Cancel(); break; }
+                if(stamp!=game.Interruptions || !Application.isFocused)
+                {
+                    stamp=game.Interruptions;
+                    run.Pause();
+                }
+                run.Step(dt);
+                float fraction=run.Fraction;
+                bool running=run.Running;
+                gauge.Value=fraction;
                 if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(running,true);
                 start.text=running?"Pausar":fraction>0?"Continuar":"Iniciar";
                 zoom.text=close?"Curral":"Medidor";
@@ -51,9 +65,9 @@ namespace OpwnWorld.Game
                     status.text="Ordenha   "+litres+" / 20 L";
                     shown=litres;
                 }
-                if(fraction>=1)
+                if(run.Complete)
                 {
-                    Complete=true;
+                    if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(false);
                     controls.gameObject.SetActive(false);
                     hint.text="Ordenha concluída";
                     yield return new WaitForSecondsRealtime(.45f);

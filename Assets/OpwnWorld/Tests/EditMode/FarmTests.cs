@@ -6,6 +6,24 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void MilkRunRequiresExplicitResumeAndCannotRecoverDiscardedMilk()
+        {
+            var run=new MilkingRun();
+            run.Toggle();
+            for(int i=0;i<20;i++) run.Step(.1f);
+            run.Pause();
+            float progress=run.Fraction;
+            run.Step(60);
+            Assert.AreEqual(progress,run.Fraction);
+            run.Cancel();run.Toggle();run.Step(60);
+            Assert.False(run.Complete || run.Running);
+            Assert.Zero(run.Fraction);
+            run=new MilkingRun();run.Toggle();run.Step(120);
+            Assert.Less(run.Fraction,.03f);
+            for(int i=0;i<60;i++) run.Step(.1f);
+            Assert.True(run.Complete);
+            Assert.False(run.Running);
+        }
         [Test] public void UnavailableCarrierIsReplacedAfterOneDayExactlyOnce()
         {
             Do("join");sim.state.farms[0].corn=180;Do("sell_corn");

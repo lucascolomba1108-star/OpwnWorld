@@ -314,7 +314,7 @@ namespace OpwnWorld.Game
             if(option.id.StartsWith("farm_") && source!=null)
             {
                 game.RunAction(option,source,result=>{
-                    if(!result.success || game.InputBlocked || Sim.events.HasPending) return;
+                    if(game.InputBlocked || Sim.events.HasPending) return;
                     var live=Sim.interactions.GetOptions(source);
                     var farm=live.Find(o=>o.id=="farm");
                     if(farm?.children==null) return;

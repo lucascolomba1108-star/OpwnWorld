@@ -35,12 +35,18 @@ namespace OpwnWorld.Game
             view=new TillageView(stage.transform,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge,
                 game.Sim.state.farms.Exists(p=>p.ownerId==game.Sim.Player.id && p.placeId==site && p.dairy));
             MenuMotion.Show(root);
-            int drawn=-1;
+            int drawn=-1,stamp=game.Interruptions;
             float overview=0;
             var focus=new Vector3(-4.5f,1,-5.5f);
             while(!quit)
             {
-                if(running) run.Step(Time.unscaledDeltaTime);
+                if(Input.GetKeyDown(KeyCode.Escape)) break;
+                if(stamp!=game.Interruptions || !Application.isFocused)
+                {
+                    stamp=game.Interruptions;
+                    running=false;
+                }
+                if(running) run.Step(Mathf.Min(.12f,Time.unscaledDeltaTime));
                 if(Atmosphere.Active!=null) Atmosphere.Active.FarmMotor(running,false);
                 start.text=running?"Pausar":run.Count>0?"Continuar":"Iniciar";
                 camera.aspect=Mathf.Max(.2f,viewport.rect.width/Mathf.Max(1,viewport.rect.height));
@@ -59,7 +65,7 @@ namespace OpwnWorld.Game
                     drawn=run.Count;
                     status.text="Preparo do solo   "+drawn+" / "+(FieldRun.Rows*FieldRun.Lanes);
                 }
-                if(Complete) { yield return new WaitForSecondsRealtime(.45f); yield break; }
+                if(Complete) { controls.gameObject.SetActive(false); yield return new WaitForSecondsRealtime(.45f); yield break; }
                 yield return null;
             }
         }

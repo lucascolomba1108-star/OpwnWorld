@@ -71,6 +71,20 @@ Para milho e soja, compare o envio total com o parcial. Acima de 500 kg a opçã
 
 O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. O despacho leva 30 minutos de jogo. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
 
+Se a conta da transportadora estiver indisponível na entrega, a cooperativa informa o atraso e tenta novamente. Após 24 horas de jogo sem atendimento, o serviço público assume o frete pelo valor contratado. O tesouro recebe a tarifa. O vendedor recebe uma única vez, mesmo após salvar e reabrir. Esta regra cobre a ausência da conta. A simulação ainda não tem uma etapa jurídica de falência.
+
+## Quanto rende o primeiro ciclo
+
+A [planilha de 12 cenários](RENDA_RURAL.csv) usa o teste FarmSeasonBenchmark. Cada cenário começa com uma adesão e um saco de milho. O jogador semeia no primeiro dia, irriga nos dias secos, colhe e vende localmente. Em seguida compra soja e repete o processo. A venda da soja entra no primeiro dia da estação seguinte. A coluna de caixa no fechamento considera apenas o que já foi recebido, sem atribuir valor à soja no campo.
+
+| Cenário | Caixa no fim dos 7 dias | Líquido após a soja | Líquido por hora ativa |
+| --- | ---: | ---: | ---: |
+| Expansão | 41,59 a 131,49 | 515,36 a 728,89 | 87,10 a 123,19 |
+| Estabilidade | 16,29 a 99,29 | 444,60 a 638,19 | 75,14 a 107,86 |
+| Recessão | −18,21 a 55,59 | 350,73 a 520,29 | 59,28 a 87,94 |
+
+O salário bruto inicial de ajudante de campo é 390 por estação, ou 9,75 por hora de expediente. O teste mantém os índices de salários e preços em 1 e usa as metas de crescimento e desemprego de cada fase. Avança diretamente entre manhãs e processa a rotina rural. Exclui caminhada, espera, despesas domésticas e variações do resto da economia. A renda por hora ativa é alta, mas quem começa no outono ou inverno durante uma recessão pode precisar de caixa até entrar o pagamento da soja. Os preços permanecem inalterados.
+
 ## O que conferir no aparelho
 
 Verifique se as duas ofertas cabem na tela, se o dedo alcança o canteiro sem selecionar o celeiro e se os pés ficam no chão. Saia do bairro, volte, troque de vida e carregue uma partida antiga. Compare o caixa do lote com o extrato. Verifique se o regador aponta para o canteiro e se os porcos caminham sem tocar na cerca nem no cocho. Confira a posição das mãos ao semear, servir ração, mexer o queijo, colher, ensacar e carregar a caixa.

@@ -30,6 +30,9 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [x] **Gestão.** Guia de primeira entrega, custos diretos, margem, histórico de abertura e volume despachado pela família. Crédito com garantia, juros, parcelas e retomada.
 - [x] **Catálogo.** 967 edifícios exportados em três qualidades. Variantes de cobertura para reduzir repetições entre lojas próximas. Para reproduzir, use BUILDINGS=1 no SceneExport e consulte tools/SceneExport/building_catalog.py.
 
+- [x] **Celular e HUD.** Posição da tela inicial e rolagem dos aplicativos mantidas na sessão do personagem. Data mais curta e saldo com unidades até trilhões. A verificação de botões cobre a existência de uma ação na tela inicial dos apps, sem executar compras ou outras operações.
+- [x] **Entrada e câmera.** A câmera considera paredes térreas e desnível na rua. O modo SIGHT=1 do exportador testa a geometria. A entrada descarta contatos iniciados com o menu aberto, trocas de dedo e gestos cancelados. A validação no aparelho segue aberta.
+
 ## P0 — Fazenda e arquitetura para o próximo teste
 
 - [ ] **Ordenha no Android.** Validar enquadramento e leitura do medidor em tela vertical. Pausar, sair e conferir que não entrou leite. Concluir e conferir 20 L após recarregar. Testar retorno ao menu, descarte e entrega. Conferir os novos gestos de servir ração e fazer queijo.
@@ -37,7 +40,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Lote no mapa.** Conferir no celular o toque, a aproximação e as colisões do corpo com cercas e animais. Repetir a viagem entre bairros. Os testes automáticos usam a grade de navegação.
 - [ ] **Ações físicas.** Conferir as transições dos sete movimentos rurais na cena real, incluindo pés, dedos, recipientes, contato e o instante da mudança do produto.
 - [ ] **Tempo e sucessão.** Repetir no aparelho após aposentadoria, venda da empresa e avanço anual. Comparar o resultado com a sucessão coberta por testes.
-- [ ] **Contas e equilíbrio.** Medir lucro por hora e estação em recessão, estabilidade e expansão. Comparar com salário rural e testar falência definitiva da transportadora.
+- [x] **Contas e equilíbrio.** Comparação de milho e soja com o salário inicial nas quatro estações e três fases da economia em [Renda rural](RENDA_RURAL.csv). Testes de recuperação da transportadora e substituição pública após 24 horas sem conta, com recarga e pagamento único. A ausência da conta representa a interrupção definitiva do serviço.
 - [ ] **Interface rural.** Testar retorno ao painel, legibilidade da margem e conclusão do guia no celular.
 - [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
 - [ ] **Edifícios especiais.** Conferir circulação do shopping em Unity e doca com veículo. O fórum recebeu frontão e balança, as escolas ganharam brises coloridos e a torre do relógio ganhou telhado de terracota. Validar luzes de entrada em Unity. Rever também a sinalização do hospital, da prefeitura, do presídio e das arenas.
@@ -100,7 +103,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Casa, escola e família.** Testar criança, adolescente, adulto e idoso em camas, cadeiras e bancadas. Mover móveis, bloquear caminho e conferir alternativa, cancelamento e retorno do controle. Testar pets, escola, bolsas, intercâmbio e volta, filhos, heranças e sucessão. Conferir tempo, dinheiro, efeitos e recompensas uma única vez.
 - [ ] **Esportes.** Hoje as partidas reconstroem lances com decisões e placar oficial. Faltam controle livre com bola, histórico fiel de passes, colisões físicas, arbitragem, faltas, substituições e mais variação. Conferir autoria das cestas no basquete, lesão, ingresso, premiação, treinador, empresário, titular, reserva e torcedor. Testar pular, rever e retomar. O ponto exato do replay não é salvo.
 - [ ] **Música.** Conferir cada instrumento, canto, banda, plateia, sincronização do áudio com gestos e encerramento. Suspender durante escolha e testar cobrança e recompensa únicas.
-- [ ] **Celular.** Encontros usa contatos adultos e a agenda existente. Os 26 ícones estão mapeados. Testar desbloqueios, notificações, retorno ao mapa e navegação dos aplicativos. Mensagens e lembretes usam opções predefinidas.
+- [ ] **Celular.** Encontros usa contatos adultos e a agenda existente. Os 26 aplicativos foram abertos em teste com verificação de permissões por idade e posse de smartphone. Conferir no aparelho as notificações, a volta ao mapa e a restauração da rolagem ao reabrir os apps. Mensagens e lembretes usam opções predefinidas.
 
 ## P2 — Mundo, acabamento e acesso
 

@@ -35,6 +35,8 @@ namespace OpwnWorld.Game
         public static List<TrafficLane> Build(WorldLayoutDef layout)
         {
             var lanes = new List<TrafficLane>();
+            var parked = new List<PropDef>();
+            foreach (var prop in layout.props) if (prop.type == "car") parked.Add(prop);
             foreach (var zone in layout.zones)
             {
                 if (zone.kind != "road") continue;
@@ -47,7 +49,7 @@ namespace OpwnWorld.Game
                     // Keep right: +X runs along the low-z side of the street, +Z along the high-x side.
                     bool forward = horizontal ? side == 0 : side == 1;
                     float across = lo + width * (side == 0 ? 0.27f : 0.73f);
-                    if (Blocked(layout, zone, horizontal, across)) continue;
+                    if (Blocked(parked, zone, horizontal, across)) continue;
                     var lane = new TrafficLane { length = span };
                     float begin = forward ? from : from + span;
                     lane.start = horizontal ? new Vector2(begin, across) : new Vector2(across, begin);
@@ -60,9 +62,8 @@ namespace OpwnWorld.Game
                 }
             }
             for (int a = 0; a < lanes.Count; a++)
-                for (int b = 0; b < lanes.Count; b++)
+                for (int b = a + 1; b < lanes.Count; b++)
                 {
-                    if (a == b) continue;
                     var la = lanes[a]; var lb = lanes[b];
                     if (Mathf.Abs(Vector2.Dot(la.dir, lb.dir)) > 0.01f) continue;   // only perpendicular lanes cross
                     // The crossing point lies on la's line and on lb's line.
@@ -70,16 +71,16 @@ namespace OpwnWorld.Game
                     float sa = Vector2.Dot(p - la.start, la.dir), sb = Vector2.Dot(p - lb.start, lb.dir);
                     if (sa < 0f || sa > la.length || sb < 0f || sb > lb.length) continue;
                     la.nodes.Add(new TrafficNode { s = sa, lane = b, otherS = sb });
+                    lb.nodes.Add(new TrafficNode { s = sb, lane = a, otherS = sa });
                 }
             foreach (var lane in lanes) lane.nodes.Sort((x, y) => x.s.CompareTo(y.s));
             return lanes;
         }
 
-        static bool Blocked(WorldLayoutDef layout, ZoneDef road, bool horizontal, float across)
+        static bool Blocked(List<PropDef> parked, ZoneDef road, bool horizontal, float across)
         {
-            foreach (var p in layout.props)
+            foreach (var p in parked)
             {
-                if (p.type != "car") continue;
                 if (p.x < road.x - 0.5f || p.x > road.x + road.w + 0.5f || p.z < road.z - 0.5f || p.z > road.z + road.d + 0.5f) continue;
                 if (Mathf.Abs((horizontal ? p.z : p.x) - across) < ParkedClearance) return true;
             }

@@ -65,7 +65,7 @@ Detalhes e números em `Docs/CELULAR.md`.
 | Galeria de fotos | feito | Momentos guardados sozinhos (aniversário, formatura, primeiro emprego, casamento, viagem) e fotos tiradas; dá para rever, enviar e publicar. |
 | Agenda com compromissos reais | feito | Calendário de 14 dias com convites aceitos, provas, contas e lembretes do jogador. |
 
-A revisão atual confirma 26 ícones distintos. O app Encontros continua marcado como “Em breve”.
+A revisão atual confirma 26 ícones distintos. Encontros permite a adultos conversar e convidar contatos elegíveis.
 
 ## P2 — Vida social e familiar
 
@@ -136,7 +136,7 @@ Pedidos feitos depois do checklist original, com o estado de cada um.
 | 12 | Aulas de instrumentos | feito (violão, teclado, bateria: prática e aula com morador músico) |
 | 13 | Aula de canto | feito (canto como quarto instrumento, sem precisar de item) |
 | 14 | Gravadoras | feito (duas gravadoras, contrato com adiantamento, single e álbum, parada, lançamento independente) |
-| 15 | Estádios | feito (quatro no mapa: Estádio Golden Hills, Arena Lakeside, Estádio de Coral Bay, Estádio de Willow Creek; público maior, bilheteria, consumo próprio, empregos e shows grandes) |
+| 15 | Estádios | feito (cinco no mapa, com a Arena Lakeside e os estádios de Riverside, Coral Bay, Silverpine e Willow Creek; público maior, bilheteria, consumo próprio, empregos e shows grandes) |
 | 16 | Agências de banco | já existiam (11) |
 | 17 | Banco central | feito (lugar no mapa) |
 | 18 | Câmara e residência do presidente | feito (Assembleia Nacional e Palácio do Governo; prefeituras nas quatro cidades) |

@@ -3350,7 +3350,7 @@
    "id": "g_medio_bakery_1",
    "name": "Padaria Nimbus",
    "type": "bakery",
-   "district": "medio",
+   "district": "gangue",
    "generated": true
   },
   {
@@ -3833,7 +3833,7 @@
    "id": "g_comercial_pharmacy_1",
    "name": "Farmácia Kite",
    "type": "pharmacy",
-   "district": "comercial",
+   "district": "industrial",
    "generated": true
   },
   {
@@ -3962,9 +3962,9 @@
   },
   {
    "id": "quadra_gh_2",
-   "name": "Estádio Golden Hills",
+   "name": "Estádio Riverside",
    "type": "stadium",
-   "district": "nobre",
+   "district": "pobre",
    "generated": true
   },
   {
@@ -4027,7 +4027,7 @@
    "id": "g_nobre_pharmacy_1",
    "name": "Farmácia Cobalt",
    "type": "pharmacy",
-   "district": "nobre",
+   "district": "gangue",
    "generated": true
   },
   {
@@ -4097,7 +4097,7 @@
    "id": "g_nobre_bakery_1",
    "name": "Padaria Meridian Garden",
    "type": "bakery",
-   "district": "nobre",
+   "district": "industrial",
    "generated": true
   },
   {
@@ -7625,6 +7625,41 @@
    "comfort": 0.26
   },
   {
+   "id": "quadra_jardins",
+   "name": "Quadra dos Jardins",
+   "type": "sports_court",
+   "district": "nobre",
+   "generated": true
+  },
+  {
+   "id": "bus_quadra_gh_2",
+   "name": "Ponto · Estádio Riverside",
+   "type": "bus_stop",
+   "district": "pobre",
+   "generated": true
+  },
+  {
+   "id": "bus_quadra_lago",
+   "name": "Ponto · Arena Lakeside",
+   "type": "bus_stop",
+   "district": "lago",
+   "generated": true
+  },
+  {
+   "id": "bus_civico",
+   "name": "Ponto · Prefeitura",
+   "type": "bus_stop",
+   "district": "comercial",
+   "generated": true
+  },
+  {
+   "id": "bus_shopping",
+   "name": "Ponto · Shopping Golden Hills",
+   "type": "bus_stop",
+   "district": "nobre",
+   "generated": true
+  },
+  {
    "id": "pier_cb",
    "name": "Píer de Coral Bay",
    "type": "pier",
@@ -9212,6 +9247,13 @@
    "generated": true
   },
   {
+   "id": "bus_quadra_vila",
+   "name": "Ponto · Estádio de Coral Bay",
+   "type": "bus_stop",
+   "district": "vila",
+   "generated": true
+  },
+  {
    "id": "rodoviaria_sp",
    "name": "Rodoviária de Silverpine",
    "type": "bus_terminal",
@@ -10249,6 +10291,20 @@
    "generated": true
   },
   {
+   "id": "arena_sp",
+   "name": "Estádio de Silverpine",
+   "type": "stadium",
+   "district": "chales",
+   "generated": true
+  },
+  {
+   "id": "bus_arena_sp",
+   "name": "Ponto · Estádio de Silverpine",
+   "type": "bus_stop",
+   "district": "chales",
+   "generated": true
+  },
+  {
    "id": "rodoviaria_wc",
    "name": "Rodoviária de Willow Creek",
    "type": "bus_terminal",
@@ -11039,6 +11095,13 @@
    "name": "Lago de Willow Creek",
    "type": "pier",
    "district": "fazendas",
+   "generated": true
+  },
+  {
+   "id": "bus_campo_wc",
+   "name": "Ponto · Estádio de Willow Creek",
+   "type": "bus_stop",
+   "district": "vilarejo",
    "generated": true
   }
  ]

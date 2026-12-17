@@ -124,7 +124,7 @@ namespace OpwnWorld.Sim
             return page;
         }
 
-        UiPage ThreadPage(ChatThread t)
+        internal UiPage ThreadPage(ChatThread t)
         {
             t.unread = 0;
             var page = new UiPage { title = t.title };
@@ -416,7 +416,8 @@ namespace OpwnWorld.Sim
                 if (P.job != null && !string.IsNullOrEmpty(P.job.businessId))
                 {
                     string biz = P.job.businessId;
-                    var work = RelatedIds((r, n) => (r.kind == RelationKind.Coworker || r.kind == RelationKind.Boss) && n.job != null && n.job.businessId == biz, 2);
+                    // A friend or relative may also work here. Membership follows current employment.
+                    var work = RelatedIds((r, n) => n.job != null && n.job.businessId == biz, 2);
                     if (work != null) wanted.Add(new Wanted { id = "g:trabalho", title = "Trabalho", members = work });
                 }
                 var friends = RelatedIds((r, n) => (r.kind == RelationKind.Friend || r.kind == RelationKind.BestFriend) && r.affinity >= 55, 3);

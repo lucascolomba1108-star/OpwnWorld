@@ -100,7 +100,7 @@
    "minAge": 18,
    "color": "#D9455F",
    "glyph": "♥",
-   "soon": true
+   "soon": false
   },
   {
    "id": "casa",

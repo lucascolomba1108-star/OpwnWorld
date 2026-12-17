@@ -80,7 +80,7 @@
    "name": "Riverside Rovers",
    "tag": "RIV",
    "town": "cidade",
-   "home": "campo_rv",
+   "home": "quadra_gh_2",
    "rating": 50
   },
   {
@@ -98,7 +98,7 @@
    "name": "Golden Hills Athletic",
    "tag": "GOL",
    "town": "cidade",
-   "home": "quadra_gh_2",
+   "home": "quadra_jardins",
    "rating": 62
   },
   {
@@ -116,7 +116,7 @@
    "name": "Silverpine Lynx",
    "tag": "SIL",
    "town": "neve",
-   "home": "g_chales_gym_1",
+   "home": "arena_sp",
    "rating": 48
   },
   {
@@ -170,7 +170,7 @@
    "name": "Silverpine Peaks",
    "tag": "SIL",
    "town": "neve",
-   "home": "g_chales_gym_1",
+   "home": "arena_sp",
    "rating": 50
   },
   {
@@ -224,7 +224,7 @@
    "name": "Silverpine Frost",
    "tag": "SIL",
    "town": "neve",
-   "home": "g_chales_gym_1",
+   "home": "arena_sp",
    "rating": 47
   },
   {

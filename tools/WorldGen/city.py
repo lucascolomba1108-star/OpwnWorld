@@ -8,6 +8,7 @@ terminal, prison, airport). Places created here are written to places.json flagg
 import json, sys, collections, math
 import districts as DS
 from districts import *
+from urban import plan
 
 CITY_ID, CITY_NAME = "cidade", "Northvale"
 A = 10                      # corridor between neighbourhoods: 2 sidewalk + 6 avenue + 2 sidewalk
@@ -1592,6 +1593,7 @@ def main():
         if dj["id"] == COAST_ID: dj["seaDepth"] = SHORE
         if dj["id"] == SNOW_ID: dj["climate"] = "snow"
         if dj["id"] == FARM_ID: dj["climate"] = "farm"
+        plan(dj, places, gen_place)
         settle(dj)
         cities.append(dj)
     finish(cities)

@@ -19,7 +19,7 @@ Revisão da branch audit-claude após o ajuste das mãos. A lista reúne o check
 - [ ] **Casa, escola e família.** Testar criança, adolescente, adulto e idoso em camas, cadeiras e bancadas. Mover móveis, bloquear caminho e conferir alternativa, cancelamento e retorno do controle. Testar pets, escola, bolsas, intercâmbio e volta, filhos, heranças e sucessão. Conferir tempo, dinheiro, efeitos e recompensas uma única vez.
 - [ ] **Esportes.** Hoje as partidas reconstroem lances com decisões e placar oficial. Faltam controle livre com bola, histórico fiel de passes, colisões físicas, arbitragem, faltas, substituições e mais variação. Conferir autoria das cestas no basquete, lesão, ingresso, premiação, treinador, empresário, titular, reserva e torcedor. Testar pular, rever e retomar. O ponto exato do replay não é salvo.
 - [ ] **Música.** Conferir cada instrumento, canto, banda, plateia, sincronização do áudio com gestos e encerramento. Suspender durante escolha e testar cobrança e recompensa únicas.
-- [ ] **Celular.** Encontros continua bloqueado por configuração em apps.json. Os 26 ícones estão mapeados. Testar desbloqueios, notificações, retorno ao mapa e navegação dos aplicativos. Mensagens e lembretes usam opções predefinidas.
+- [ ] **Celular.** Encontros usa contatos adultos e a agenda existente. Os 26 ícones estão mapeados. Testar desbloqueios, notificações, retorno ao mapa e navegação dos aplicativos. Mensagens e lembretes usam opções predefinidas.
 
 ## P2 — Mundo, acabamento e acesso
 

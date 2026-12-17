@@ -47,6 +47,7 @@ namespace OpwnWorld.Sim
             builders["investimentos"] = () => sim.macro.InvestPage();
             builders["oportunidades"] = () => sim.opportunities.Page();
             builders["banco"] = Bank;
+            builders["relacionamentos"] = Dates;
             builders["mensagens"] = () => chat.Page();
             builders["empregos"] = Jobs;
             builders["educacao"] = Education;
@@ -457,6 +458,61 @@ namespace OpwnWorld.Sim
             page.Header("Próximos compromissos");
             notices.AddTo(page, Agenda);
             page.Text("Use o botão Agenda na tela principal para montar sua rotina semanal.");
+            return page;
+        }
+
+        // Reuse known contacts, existing calendars and the normal invitation rules.
+        // Browsing must not establish relationships or create conversations.
+        bool CanShowDate(CharacterState person)
+        {
+            var player=sim.Player;
+            if (person==null || person==player || !person.alive || sim.PlayerAge<18 || person.AgeYears(sim.Today)<18)
+                return false;
+            var r=player.GetRelationship(person.id);
+            if (r==null || RelationshipSystem.IsFamily(r.kind) || r.kind==RelationKind.Rival) return false;
+            if (player.partnerId!="") return player.partnerId==person.id;
+            return person.partnerId=="" && person.householdId!=player.householdId && sim.initiative.CanRomance(person);
+        }
+
+        UiPage Dates()
+        {
+            var page=new UiPage { title="Encontros", subtitle="Conversas e convites" };
+            if (sim.PlayerAge<18) return page.Text("Disponível a partir dos 18 anos.");
+            var contacts=new List<Relationship>(sim.Player.relationships);
+            contacts.Sort((a,b)=>b.affinity.CompareTo(a.affinity));
+            foreach(var contact in contacts)
+            {
+                var person=sim.GetCharacter(contact.otherId);
+                if(!CanShowDate(person)) continue;
+                page.Button(person.FullName,person.AgeYears(sim.Today)+" anos · afinidade "+contact.affinity.ToString("0"),
+                    ()=>DateProfile(person));
+                if(page.items.Count>=25) break;
+            }
+            if(page.items.Count==0) page.Text("Conheça pessoas na cidade para encontrar contatos disponíveis aqui.");
+            return page;
+        }
+
+        UiPage DateProfile(CharacterState person)
+        {
+            if(!CanShowDate(person)) return Dates();
+            var page=new UiPage { title=person.FullName, rebuild=()=>DateProfile(person) };
+            page.Button("Conversar","Abrir Mensagens",()=>CanShowDate(person)?chat.ThreadPage(chat.DirectWith(person)):Dates());
+            string reason=sim.initiative.InviteBlock(person);
+            if(reason!="") return page.Text(reason);
+            page.Header("Convidar para sair");
+            var options=sim.initiative.InviteOptions(person);
+            if(options.Count==0) return page.Text("Nenhum lugar aberto no horário livre.");
+            foreach(string place in options)
+            {
+                var area=sim.world.SectorOf(place);
+                page.Button(sim.content.PlaceName(place),area==null?"Na cidade de origem":sim.world.SectorName(area),()=>
+                {
+                    if(!CanShowDate(person)) return Dates();
+                    if(!sim.initiative.InviteOptions(person).Contains(place)) return DateProfile(person);
+                    sim.Notify(sim.initiative.Invite(person,place).message);
+                    return null;
+                });
+            }
             return page;
         }
 

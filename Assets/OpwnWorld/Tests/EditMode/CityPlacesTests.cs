@@ -12,6 +12,33 @@ namespace OpwnWorld.Tests
         static List<PlaceDef> Of(ContentDatabase content, string type) => content.placeList.FindAll(p => p.type == type && !p.offMap);
 
         [Test]
+        public void ArenasHaveAccessibleGatesAndTransitInEveryCity()
+        {
+            var content=TestSupport.Content();
+            foreach(var town in content.world.districts)
+            {
+                var map=new WorldMap(content.world,town.id);
+                int venues=0;
+                foreach(var a in town.areas)
+                {
+                    if(content.places[a.placeId].type!="stadium") continue;
+                    venues++;
+                    Assert.GreaterOrEqual(ArenaLayout.Index(a.placeId),0);
+                    Assert.GreaterOrEqual(a.w*a.d,800);
+                    Assert.IsTrue(map.stops.Contains("bus_"+a.placeId));
+                    Assert.IsFalse(map.grid.Walkable(a.x+1,a.z+1));
+                    Assert.IsTrue(map.grid.Walkable(a.x+a.w/2,a.z+1));
+                    Assert.IsTrue(map.grid.Walkable(a.x+a.w/2,a.z+a.d-2));
+                    var stop=map.Entry("bus_"+a.placeId);
+                    Assert.Less(Math.Abs(stop.x-a.x-a.w/2),17);
+                    Assert.Less(Math.Min(Math.Abs(stop.z-a.z),Math.Abs(stop.z-a.z-a.d)),6);
+                }
+                Assert.Positive(venues,town.id);
+            }
+            Assert.AreEqual("pobre",content.places[content.teams["fut_riverside"].home].district);
+        }
+
+        [Test]
         public void TheCityHasItsInstitutionsAndEveryTownItsTownHall()
         {
             var sim = TestSupport.NewGame(42);

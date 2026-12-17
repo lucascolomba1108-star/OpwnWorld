@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpwnWorld · Atlas urbano</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e35;background:#f7f6f0;font:15px system-ui}header{background:#14343a;color:white;padding:20px 4%}h1{font-size:26px;margin:0 0 6px}small{font-size:13px}main{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 4%}h2{font-size:19px;margin:4px 0}select,input{font:inherit;color:inherit;background:white;padding:10px;border:1px solid #abc1b9;border-radius:5px;width:100%}nav{display:grid;grid-template-columns:1fr 1.35fr;gap:9px}input{grid-column:1/-1}button{color:inherit;border:none;display:flex;justify-content:space-between;background:transparent;font:inherit;width:100%;text-align:left;padding:11px;gap:10px;cursor:pointer;border-bottom:1px solid #cbd7d0}button:hover,button.on{background:#ffe0bd}button small{display:block;color:#415c60;margin-top:4px}em{white-space:nowrap;font-style:normal;color:#254b55}#list{overflow:auto;max-height:60vh}canvas{width:100%;display:block;cursor:crosshair;background:#e6e7dc}p{line-height:1.5}#info{min-height:66px}aside{align-self:start}#count{font-weight:bold;margin:12px 0}#caption{margin:8px 0;color:#38585d;font-size:13px}@media(max-width:760px){main{grid-template-columns:1fr;gap:10px}aside{grid-row:1}canvas{max-height:33vh;object-fit:contain}#list{max-height:48vh}p{margin:5px 0}header{padding:12px 4%}h1{font-size:21px}}
+</style>
+<header><h1>OpwnWorld &nbsp; / &nbsp; Atlas urbano</h1><small>4 cidades · 20 bairros · 411 edifícios de uso não residencial · 5 arenas</small></header>
+<main><section><nav><select id="city" aria-label="Cidade"><option value="">Todas as cidades</option></select><select id="group" aria-label="Forma"></select><input id="search" placeholder="Buscar nome, bairro ou tipo de estabelecimento" aria-label="Buscar"></nav>
+<div id="count"></div><div id="list"></div></section>
+<aside><div id="info"></div><canvas width="1180" height="930" id="map"></canvas>
+<div id="caption">Laranja · resultado &nbsp; / &nbsp; círculo · seleção &nbsp; / &nbsp; azul · ônibus &nbsp; / &nbsp; cinza · residências</div>
+<p>Selecione uma linha ou um prédio. A área indica a projeção no solo. A distância até a parada é em linha reta a partir do centro do lote.</p>
+<small>O filtro de forma usa a planta, os pisos e a cobertura do mapa. Fachadas e detalhes 3D podem variar. O Shopping Golden Hills permanece no grupo de origem para comparação, com átrio novo na prévia.</small></aside></main>
+<script>
+const [cities,rows,groups]=/*DATA*/;
+const el=id=>document.getElementById(id),city=el("city"),group=el("group"),search=el("search"),list=el("list"),canvas=el("map"),ctx=canvas.getContext("2d");
+cities.forEach(c=>city.add(new Option(c.name,c.name)));
+groups.forEach(g=>group.add(new Option(g,g)));group.add(new Option("Todos os formatos",""));
+let active,results,scale,ox,oz,shown;
+function draw(a){
+active=a;shown=cities.find(c=>c.name===(a?.[2]||city.value))||cities[0];
+const c=shown;scale=Math.min(1130/c.w,880/c.h);ox=(1180-c.w*scale)/2;oz=(930+c.h*scale)/2;
+ctx.fillStyle="#e6e7dc";ctx.fillRect(0,0,1180,930);
+const rect=(x,z,w,d,color)=>{ctx.fillStyle=color;ctx.fillRect(ox+x*scale,oz-(z+d)*scale,w*scale,d*scale)};
+for(const [kind,...box] of c.zones)rect(...box,({road:"#fff",track:"#fff",water:"#73b7d1",pool:"#73b7d1",sea:"#73b7d1",shallows:"#9ad0d8",sand:"#ecd598",plaza:"#d6cebb"})[kind]||"#abd5ae");
+for(const box of c.homes)rect(...box,"#b6bcb5");
+for(const r of rows)if(r[2]===c.name)rect(r[7],r[8],r[5],r[6],r===a?"#963817":results.includes(r)?"#e47835":"#56777b");
+ctx.strokeStyle="#53726977";ctx.lineWidth=1;ctx.font="bold 20px system-ui";ctx.textAlign="center";
+for(const [name,x,z,w,d] of c.borders){
+ctx.strokeRect(ox+x*scale,oz-(z+d)*scale,w*scale,d*scale);
+const u=ox+(x+w/2)*scale,v=oz-(z+d)*scale+24;
+ctx.lineWidth=4;ctx.strokeStyle="#f6f5ed";ctx.strokeText(name,u,v);ctx.fillStyle="#173f43";ctx.fillText(name,u,v);ctx.lineWidth=1;ctx.strokeStyle="#53726977"}
+for(const [x,z] of c.stops){ctx.fillStyle="#1264c5";ctx.beginPath();ctx.arc(ox+x*scale,oz-z*scale,5,0,7);ctx.fill()}
+const box=el("info");box.replaceChildren();
+if(!a){box.textContent=c.name+" · Sem resultados";return}
+ctx.beginPath();ctx.arc(ox+(a[7]+a[5]/2)*scale,oz-(a[8]+a[6]/2)*scale,Math.hypot(a[5],a[6])*scale/2+7,0,7);ctx.lineWidth=5;ctx.strokeStyle="#802909";ctx.stroke();
+let title=document.createElement("h2");title.textContent=a[0]+" · "+a[2];box.append(title,document.createTextNode(a[3]+" · "+a[5]+" × "+a[6]+" m · X "+a[7]+" / Z "+a[8]+" · Ônibus a "+a[11]+" m"));
+for(const b of list.children)b.classList.toggle("on",b.dataset.id===a[12]);
+}
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function render(pick){
+results=rows.filter(r=>(!city.value||city.value===r[2])&&(!group.value||group.value===r[9])&&norm(r.join(" ")).includes(norm(search.value.trim())));
+el("count").textContent=results.length+" locais · maior área primeiro";list.replaceChildren();
+for(const r of results){const b=document.createElement("button"),t=document.createElement("span"),m=document.createElement("small"),area=document.createElement("em");t.textContent=r[0];m.textContent=r[1]+" · "+r[3]+" · "+r[2];area.textContent=r[4]+" m²";t.append(m);b.append(t,area);b.dataset.id=r[12];b.onclick=()=>draw(r);list.append(b)}
+list.scrollTop=0;draw(pick||results[0]);if(pick)list.querySelector(".on")?.scrollIntoView({block:"nearest"})}
+canvas.onclick=e=>{const b=canvas.getBoundingClientRect(),k=Math.min(b.width/1180,b.height/930),x=((e.clientX-b.left-b.width/2)/k+590-ox)/scale,z=(oz-465-(e.clientY-b.top-b.height/2)/k)/scale;
+let r=rows.find(r=>r[2]===shown.name&&x>=r[7]&&x<=r[7]+r[5]&&z>=r[8]&&z<=r[8]+r[6]);if(r){if(!results.includes(r)){group.value="";search.value=""}render(r)}};
+city.onchange=group.onchange=search.oninput=()=>render();render()
+</script></html>

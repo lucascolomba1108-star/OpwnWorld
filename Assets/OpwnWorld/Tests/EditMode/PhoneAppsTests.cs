@@ -26,6 +26,31 @@ namespace OpwnWorld.Tests
             return sim;
         }
 
+        [Test]
+        public void DatesUseExistingContactsAndRecheckEligibility()
+        {
+            var sim=Teen();
+            Assert.IsFalse(sim.phone.GetApps().Find(a=>a.def.id=="relacionamentos").unlocked);
+            Assert.IsEmpty(Titles(sim.phone.Open("relacionamentos")));
+            sim=Adult();
+            sim.Player.partnerId="";
+            var person=sim.state.characters.Find(c=>c.alive && c!=sim.Player &&
+                c.householdId!=sim.Player.householdId && c.AgeYears(sim.Today)>=18 && c.AgeYears(sim.Today)<=28);
+            Assert.IsNotNull(person);
+            person.partnerId="";
+            sim.relationships.Link(sim.Player,person,RelationKind.Friend,RelationKind.Friend,95);
+            int count=sim.Player.relationships.Count;
+            var app=sim.phone.Open("relacionamentos");
+            Assert.AreEqual(count,sim.Player.relationships.Count);
+            var link=app.items.Find(i=>i.title==person.FullName);
+            Assert.IsNotNull(link);
+            var profile=link.onTap();
+            Assert.Contains("Conversar",Titles(profile));
+            person.partnerId="other";
+            Assert.IsFalse(Titles(sim.phone.Open("relacionamentos")).Contains(person.FullName));
+            Assert.AreEqual("Encontros",profile.items[0].onTap().title);
+        }
+
         static void Fund(Simulation sim, double amount)
         {
             Assert.IsTrue(sim.economy.Transfer(sim.state.economy.worldAccountId, sim.Player.accountId, amount, "teste"));

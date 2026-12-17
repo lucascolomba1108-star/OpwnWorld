@@ -49,6 +49,21 @@ namespace OpwnWorld.Game
                         Box(x,1.49f+j*.58f,d*(w+3+j),.36f,.38f,.36f,(i+j)%2==0?"#DB996C":"#815443");
                     }
                 }
+                // End terraces and gates behind the goals. Keep the sideline nearest
+                // the camera open above the seats, even at the lowest zoom.
+                for(int row=0;row<5;row++)
+                {
+                    float h=.6f+row*.54f;
+                    for(int wing=-1;wing<=1;wing+=2)
+                    {
+                        float x=d*(l+3.65f+row*.9f),z=wing*(w*.5f+1.6f);
+                        Box(x,h*.5f,z,.9f,h,w,ink);
+                        Box(x,h+.14f,z,.63f,.32f,w-.45f,row==2?white:d<0?"#2988D5":"#F35546");
+                    }
+                }
+                Box(d*(l+6),3.4f,0,3.8f,.7f,3.2f,ink);
+                Box(d*(l+5.6f),2.8f,w+5,.32f,5.6f,.32f,ink);
+                Box(d*(l+5.6f),5.65f,w+5,4.5f,.35f,6,white);
                 if(r.volley)
                 {
                     Box(3*d,.01f,0,.1f,.02f,w*2);

@@ -23,6 +23,7 @@ namespace OpwnWorld.Sim
                 case "quadra_lago": return 1;
                 case "quadra_vila": return 2;
                 case "campo_wc": return 3;
+                case "arena_sp": return 4;
                 default: return -1;
             }
         }
@@ -148,8 +149,16 @@ namespace OpwnWorld.Sim
                 areas[a.placeId] = a;
                 if(ArenaLayout.Index(a.placeId)>=0)
                 {
-                    grid.Fill(a.x+1,a.z+a.d-2,6,2,0);
-                    grid.Fill(a.x+a.w-7,a.z+a.d-2,6,2,0);
+                    // Four banks with a four-metre entrance on each axis.
+                    for(int end=0;end<2;end++)
+                    {
+                        int x=a.x+end*(a.w-4), z=a.z+end*(a.d-4);
+                        int halfWidth=a.w/2-2, halfDepth=a.d/2-2;
+                        grid.Fill(a.x,z,halfWidth,4,0);
+                        grid.Fill(a.x+halfWidth+4,z,halfWidth,4,0);
+                        grid.Fill(x,a.z,4,halfDepth,0);
+                        grid.Fill(x,a.z+halfDepth+4,4,halfDepth,0);
+                    }
                 }
                 Mark(a.x, a.z, a.w, a.d, a.placeId);
             }

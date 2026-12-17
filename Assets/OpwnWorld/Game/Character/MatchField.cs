@@ -178,6 +178,12 @@ namespace OpwnWorld.Game
                 float height=players[play.side*reel.count+play.shooter].Height;
                 float weight=1-Mathf.SmoothStep(0,1,Mathf.Abs(t-.64f)/.12f);
                 pos.y+=(height-1.84f)*1.4f*weight;
+                if(reel.volley)
+                {
+                    int receiver=play.side*reel.count+(play.shooter==4?1:4);
+                    float receive=1-Mathf.SmoothStep(0,1,Mathf.Abs(t-.27f)/.10f);
+                    pos.y+=(players[receiver].Height-1.80f)*.62f*receive;
+                }
             }
             ball.localPosition=pos;
             shadow.localPosition=new Vector3(pos.x,.045f,pos.z);

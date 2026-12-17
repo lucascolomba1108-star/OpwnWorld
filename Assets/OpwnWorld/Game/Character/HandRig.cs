@@ -43,41 +43,44 @@ namespace OpwnWorld.Game
             float smooth=1-Mathf.Exp(-dt*17);
             float wave=Mathf.Sin(t*4+.35f*side), slow=Mathf.Sin(t*2.1f+side);
             bool right=side>0;
-            float grip=.37f+.045f*slow, spread=3, pitch=5*wave, roll=-6+5*slow, twist=5*slow;
-            bool point=false, pinch=false;
+            float grip=.46f+.045f*slow, spread=3, pitch=5*wave, roll=-6+5*slow, twist=5*slow;
+            bool point=false, pinch=false, fist=false, handle=false;
             float beat=Mathf.Sin(8*t), reach=.5f-.5f*Mathf.Cos(4*t);
             float thumb=0, cascade=0;
             switch(pose)
             {
                 case CharacterPose.Sleep: case CharacterPose.Sit: case CharacterPose.SadSlump:
                     grip=.33f+.03f*slow; roll=-13+2*slow; pitch=2*slow; break;
-                case CharacterPose.Kick: case CharacterPose.Run: case CharacterPose.Exercise: case CharacterPose.Strike:
+                case CharacterPose.Run:
+                    fist=true; grip=.83f+.055f*wave; spread=0; pitch=4*wave; break;
+                case CharacterPose.Kick: case CharacterPose.Exercise: case CharacterPose.Strike:
                     grip=.65f+.05f*wave; pitch=4*wave; break;
                 case CharacterPose.Phone:
                     grip=right?.52f:.68f; point=!right; spread=1; break;
                 case CharacterPose.WorkAtDesk: grip=.36f; roll=-7; twist=-67; break;
                 case CharacterPose.Sing:
-                    if(right) { grip=.83f; spread=0; } else { grip=.36f+.21f*wave; cascade=.1f; }
+                    if(right) { handle=true; grip=.91f; spread=0; } else { grip=.36f+.21f*wave; cascade=.1f; }
                     break;
                 case CharacterPose.Piano: grip=.32f; spread=4; break;
-                case CharacterPose.Drums: grip=.88f+.05f*side*beat; spread=0; break;
+                case CharacterPose.Drums: handle=true; grip=.93f+.04f*side*beat; spread=0; break;
                 case CharacterPose.Guitar: grip=right?.51f:.72f; pitch=17*wave; break;
                 case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
                 case CharacterPose.Trim: case CharacterPose.Prune: case CharacterPose.Report:
                 case CharacterPose.Cook: case CharacterPose.Roller: case CharacterPose.Pour:
                 case CharacterPose.Stamp: case CharacterPose.Eat: case CharacterPose.Brush:
                 case CharacterPose.TestTube: case CharacterPose.Examine:
-                    if(right) { grip=.85f; spread=0; pitch=10*wave; roll=-8; }
+                    if(right) { handle=true; grip=.92f; spread=0; pitch=10*wave; roll=-8; }
                     break;
+                case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
                 case CharacterPose.Drive: case CharacterPose.Cycle: case CharacterPose.Sweep:
-                    grip=.86f; spread=0; roll=-9; break;
+                    handle=true; grip=.91f; spread=0; roll=-9; break;
                 case CharacterPose.Wave:
                     if(right) { grip=.14f+.07f*Mathf.Sin(9*t); spread=7; roll=18*Mathf.Sin(9*t); twist=18*slow; }
                     break;
                 case CharacterPose.Celebrate:
-                    grip=.94f+.055f*Mathf.Sin(6.5f*t); spread=0; roll=12*wave; break;
+                    fist=true; grip=.94f+.055f*Mathf.Sin(6.5f*t); spread=0; roll=12*wave; break;
                 case CharacterPose.Dance:
-                    grip=.42f+.24f*wave; spread=4-2*wave; roll=18*wave; twist=18*slow; cascade=.08f; break;
+                    grip=.58f+.31f*wave; spread=4-2*wave; roll=18*wave; twist=18*slow; cascade=.08f; break;
                 case CharacterPose.Shot:
                     float shotTime=Mathf.Repeat(t*2/Mathf.PI,1);
                     float release=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.54f,shotTime));
@@ -90,7 +93,7 @@ namespace OpwnWorld.Game
                     grip=.36f-.25f*Mathf.Pow(Mathf.Abs(Mathf.Cos(t*Mathf.PI/1.55f)),8);
                     spread=7; pitch=12*wave; break;
                 case CharacterPose.Pass:
-                    grip=.31f+.15f*wave; spread=6; pitch=12*wave; break;
+                    fist=true; grip=.98f; spread=0; pitch=roll=twist=0; break;
                 case CharacterPose.Spike: case CharacterPose.Block: case CharacterPose.Dive:
                     if(right || pose!=CharacterPose.Spike)
                     { grip=.42f-.34f*reach; spread=3+5*reach; pitch=12*wave; }
@@ -114,9 +117,9 @@ namespace OpwnWorld.Game
                 case CharacterPose.Knead:
                     grip=.36f-.25f*beat; spread=4+2*beat; roll=-4; break;
                 case CharacterPose.Teach: case CharacterPose.Direct: case CharacterPose.Inspect:
-                    point=right; grip=right?.69f:.38f+.09f*slow; pitch=14*slow; break;
+                    point=right; grip=right?.91f:.38f+.09f*slow; pitch=14*slow; break;
                 case CharacterPose.Drink: case CharacterPose.Tidy: case CharacterPose.Wash: case CharacterPose.Play:
-                    if(right) { grip=.64f+.035f*wave; spread=2; thumb=.74f; }
+                    if(right) { grip=.73f+.035f*wave; spread=2; thumb=.74f; }
                     break;
                 case CharacterPose.Propose: case CharacterPose.Petition:
                     if(right) { pinch=pose==CharacterPose.Petition; grip=pinch?.73f:.47f; thumb=.78f; spread=1; }
@@ -129,14 +132,14 @@ namespace OpwnWorld.Game
                     pinch=right && pose!=CharacterPose.Read;
                     grip=pinch?.76f:.36f+.035f*slow; thumb=.72f; spread=1; break;
                 case CharacterPose.Measure: case CharacterPose.Photograph:
-                    grip=right?.67f:.48f; thumb=.69f; break;
+                    grip=right?.79f:.56f; thumb=.69f; break;
                 case CharacterPose.Stand: case CharacterPose.Walk: case CharacterPose.Look: break;
                 case CharacterPose.Talk:
                     grip=right?.41f+.22f*Mathf.Sin(3.1f*t):.37f+.12f*Mathf.Sin(2.3f*t+1);
                     cascade=.09f; twist=18*slow; break;
                 default: throw new System.ArgumentOutOfRangeException(nameof(pose));
             }
-            if(bag) { grip=.85f; cascade=0; spread=0; roll=0; pitch=0; twist=0; }
+            if(bag) { handle=true; grip=.92f; cascade=0; spread=0; roll=0; pitch=0; twist=0; }
             else if(walk>0 && pose==CharacterPose.Stand) grip+=walk*.14f;
             relaxed=Quaternion.Slerp(relaxed,Quaternion.Euler(pitch,side*twist,side*roll),smooth);
             Wrist.localRotation=relaxed;
@@ -151,16 +154,17 @@ namespace OpwnWorld.Game
                     bend+=.27f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*(9+f)+f*2+side)),4);
                 if(pose==CharacterPose.Guitar && !right) bend+=.18f*Mathf.Sin(t*7+f);
                 if(pose==CharacterPose.Photograph && right && f==0) bend+=.15f*wave;
-                if(pose==CharacterPose.Phone && right) bend=.16f+.024f*f;
+                if(pose==CharacterPose.Phone && right) bend=.35f+.045f*f;
                 bend=Mathf.Clamp01(bend);
                 // A closed fist flexes at the knuckle as well as the fingertip.
-                bool fist=pose==CharacterPose.Celebrate;
+                if(handle && !(pose==CharacterPose.Scan && f==0))
+                    bend=Mathf.Clamp01(grip+.016f*(f-1)+.012f*wave);
                 if(fist) bend=Mathf.Clamp01(grip+.012f*f);
-                float knuckle=(fist?86:62)*bend;
+                float knuckle=(fist?86:handle?73:62)*bend;
                 Rotate(2*f,Quaternion.Euler((f-1.5f)*spread,0,-side*knuckle),smooth);
                 Rotate(2*f+1,Quaternion.Euler(0,0,-side*102*bend),smooth);
             }
-            float opposition=pose==CharacterPose.Phone && right?.84f:
+            float opposition=pose==CharacterPose.Pass?.48f:pose==CharacterPose.Phone && right?.84f:
                 pinch?.76f+.14f*grip:Mathf.Max(thumb,grip);
             Rotate(8,Quaternion.Euler(21*opposition,-side*38*opposition,-side*29*opposition),smooth);
             Rotate(9,Quaternion.Euler(17*opposition,0,-side*28*opposition),smooth);

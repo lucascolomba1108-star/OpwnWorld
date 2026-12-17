@@ -1,5 +1,7 @@
 # Checklist do OpwnWorld
 
+Consulte a [lista consolidada de pendências](PENDENCIAS.md) para as prioridades atuais.
+
 O [relatório P1 a P3](AUDITORIA-P123.md) separa os resultados da simulação, da prévia 3D e do teste em aparelho.
 As tabelas históricas abaixo registram a evolução das regras desde a versão 0.7. Uma regra implementada
 pode compartilhar uma animação com outras atividades. A aprovação visual no Android continua pendente.
@@ -63,8 +65,7 @@ Detalhes e números em `Docs/CELULAR.md`.
 | Galeria de fotos | feito | Momentos guardados sozinhos (aniversário, formatura, primeiro emprego, casamento, viagem) e fotos tiradas; dá para rever, enviar e publicar. |
 | Agenda com compromissos reais | feito | Calendário de 14 dias com convites aceitos, provas, contas e lembretes do jogador. |
 
-Limite conhecido: os cinco aplicativos novos ainda usam o ícone genérico, porque os ícones são desenhados na
-camada visual do celular, que não foi tocada.
+A revisão atual confirma 26 ícones distintos. O app Encontros continua marcado como “Em breve”.
 
 ## P2 — Vida social e familiar
 

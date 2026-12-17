@@ -42,7 +42,8 @@ namespace OpwnWorld.Game
             Register(Life, CharacterPose.Phone, "m_dinheiro_facil mc_sonda_outro_clube ag_polemica_redes mu_video_viraliza mu_dono_oferece_noites mu_convite_escola");
             Register(Life, CharacterPose.Phone, "p_camp_boato p_cargo_emergencia bd_denuncia_anonima mc_febre_das_acoes");
             Register(Life, CharacterPose.Look, "dinheiro_achado cachorro_rua chuva_forte y_desafio_perigoso y_escolher_atividade a_vizinho_barulho");
-            Register(Life, CharacterPose.Look, "a_praia_tempestade a_praia_pesca a_neve_nevasca a_neve_inverno a_campo_seca a_talento_tardio");
+            Register(Life, CharacterPose.Fish, "a_praia_pesca");
+            Register(Life, CharacterPose.Look, "a_praia_tempestade a_neve_nevasca a_neve_inverno a_campo_seca a_talento_tardio");
             Register(Life, CharacterPose.Look, "s_noite_antes p_cargo_protesto mc_gasolina_cara mc_mercado_caro mc_turistas_por_toda_parte");
             Register(Life, CharacterPose.SadSlump, "bullying gripe briga_amigo assalto pai_irritado dor_de_dente");
             Register(Life, CharacterPose.SadSlump, "y_amigo_mudou y_vidraca_quebrada y_castigo y_pais_discutem y_escola_nova_timida a_heranca_parente");
@@ -118,7 +119,7 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Guitar, "practice_music venue_aprender_com_banda");
             Register(Activities, CharacterPose.Guitar, "musica_compor musica_em_familia banda_de_garagem");
             Register(Activities, CharacterPose.Kick, "play_plaza esporte_quadra quadra_torneio treino_time partida_oficial");
-            Register(Activities, CharacterPose.Look, "rotina_manha rotina_noite checkup_anual pescar museu_oficina_arte");
+            Register(Activities, CharacterPose.Look, "rotina_manha rotina_noite checkup_anual museu_oficina_arte");
             Register(Activities, CharacterPose.Look, "teatro_oficina penhor_garimpar conveniencia_essencial aeroporto_mirante album_fotos");
             Register(Activities, CharacterPose.Look, "tempo_no_quarto");
             Register(Activities, CharacterPose.Phone, "pedir_comida chamar_tecnico ouvir_musica");
@@ -138,9 +139,12 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Sit, "academia_sauna spa_massagem posto_palestra_saude forum_assistir_julgamento delegacia_palestra_seguranca");
             Register(Activities, CharacterPose.Sit, "noite_filme_familia massagem_no_sofa lareira_aconchego");
             Register(Activities, CharacterPose.Sleep, "sleep nap sesta_crianca hotel_diaria_descanso");
-            Register(Activities, CharacterPose.Stretch, "aquecer_alongar ioga esquiar patinar_no_gelo academia_personal");
-            Register(Activities, CharacterPose.Stretch, "clinica_fisioterapia praia_surfar pista_aula_esqui pista_raquetes pista_boneco_de_neve");
-            Register(Activities, CharacterPose.Stretch, "rink_hoquei rink_aula_artistica");
+            Register(Activities, CharacterPose.Stretch, "aquecer_alongar ioga patinar_no_gelo academia_personal");
+            Register(Activities, CharacterPose.Stretch, "clinica_fisioterapia praia_surfar pista_raquetes pista_boneco_de_neve");
+            Register(Activities, CharacterPose.Stretch, "rink_aula_artistica");
+            Register(Activities, CharacterPose.Fish, "pescar");
+            Register(Activities, CharacterPose.Ski, "esquiar pista_aula_esqui");
+            Register(Activities, CharacterPose.Hockey, "rink_hoquei");
             Register(Activities, CharacterPose.Sweep, "varrer_aspirar tirar_po limpar_banheiro limpar_cozinha");
             Register(Activities, CharacterPose.Sweep, "limpar_casa faxina_pesada faxina_casa mutirao_limpeza_bairro tirar_neve_calcada");
             Register(Activities, CharacterPose.Swim, "nadar banho_de_mar piscina_aula_natacao piscina_hidroginastica piscina_dia_em_familia");
@@ -255,7 +259,7 @@ namespace OpwnWorld.Game
             Job("professor_particular", CharacterPose.Talk, CharacterPose.Teach, CharacterPose.Write, CharacterPose.Teach);
             Job("ator", CharacterPose.Wave, CharacterPose.Report, CharacterPose.Celebrate, CharacterPose.Teach);
             Job("guia_turismo", CharacterPose.Wave, CharacterPose.Direct, CharacterPose.Report, CharacterPose.Teach);
-            Job("instrutor_esqui", CharacterPose.Direct, CharacterPose.Exercise, CharacterPose.Teach, CharacterPose.Teach);
+            Job("instrutor_esqui", CharacterPose.Direct, CharacterPose.Ski, CharacterPose.Teach, CharacterPose.Teach);
             Job("treinador_esportivo", CharacterPose.Direct, CharacterPose.Teach, CharacterPose.Clap, CharacterPose.Teach);
             Job("promotor", CharacterPose.Read, CharacterPose.Report, CharacterPose.Talk, CharacterPose.Teach);
             Job("cabeleireiro", CharacterPose.Wash, CharacterPose.Trim, CharacterPose.Look, CharacterPose.Tidy);
@@ -268,7 +272,7 @@ namespace OpwnWorld.Game
             Job("bombeiro", CharacterPose.Inspect, CharacterPose.Carry, CharacterPose.Direct, CharacterPose.Walk);
             Job("salva_vidas", CharacterPose.Inspect, CharacterPose.Direct, CharacterPose.Comfort, CharacterPose.Walk);
             Job("agente_penitenciario", CharacterPose.Read, CharacterPose.Inspect, CharacterPose.Walk, CharacterPose.Walk);
-            Job("pescador", CharacterPose.Look, CharacterPose.Reach, CharacterPose.Carry, CharacterPose.Walk);
+            Job("pescador", CharacterPose.Look, CharacterPose.Fish, CharacterPose.Carry, CharacterPose.Walk);
             Job("programador", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Adjust, CharacterPose.WorkAtDesk);
             Job("analista_financeiro", CharacterPose.Read, CharacterPose.WorkAtDesk, CharacterPose.Report, CharacterPose.WorkAtDesk);
             Job("empresario", CharacterPose.Shake, CharacterPose.Talk, CharacterPose.Stamp, CharacterPose.WorkAtDesk);

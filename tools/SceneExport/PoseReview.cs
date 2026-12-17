@@ -40,15 +40,18 @@ namespace OpwnWorld.SceneExport
         public static int Run(Exporter exporter,string mode)
         {
             var poses=(CharacterPose[])Enum.GetValues(typeof(CharacterPose));
-            bool grips=mode=="grips";
+            bool platform=mode=="platform";
+            bool grips=mode=="grips" || platform;
             bool close=mode=="hands" || grips;
             if(close) poses=new[]{CharacterPose.Phone,CharacterPose.Carry,CharacterPose.Drive,CharacterPose.Wave,CharacterPose.Read,CharacterPose.WorkAtDesk};
             if(grips) poses=new[]{CharacterPose.Shake,CharacterPose.Reach,CharacterPose.Celebrate,
                 CharacterPose.Fold,CharacterPose.Talk,CharacterPose.Knead};
+            if(platform) poses=new[]{CharacterPose.Pass,CharacterPose.Run,CharacterPose.Roller,CharacterPose.Sing};
             bool sport=mode=="sport";
             if(sport) poses=new[]{CharacterPose.Bounce,CharacterPose.Volley,CharacterPose.Shot,CharacterPose.Spike,CharacterPose.Pass,CharacterPose.Block};
             bool elbows=mode=="elbows";
             if(elbows) poses=new[]{CharacterPose.Teach,CharacterPose.Roller,CharacterPose.Pass,CharacterPose.Bounce,CharacterPose.Dance};
+            if(mode=="equipment") { elbows=true; poses=new[]{CharacterPose.Fish,CharacterPose.Ski,CharacterPose.Hockey}; }
             int count=close || elbows?1:sport?2:4;
             for(int start=0;start<poses.Length;start+=count)
             {
@@ -88,7 +91,10 @@ namespace OpwnWorld.SceneExport
                     if(grips)
                     {
                         h=1.2f;
-                        actor.localPosition=new Vector3(0,h,.35f)-wrist.position;
+                        var focus=wrist.position;
+                        if(platform && name=="Pass")
+                            focus=(focus+actor.GetComponentsInChildren<SkinnedMeshRenderer>()[0].bones[CharBody.WristL].position)*.5f;
+                        actor.localPosition=new Vector3(0,h,.35f)-focus;
                     }
                     exporter.Export(name+f,new[]{root},new Dictionary<string,object>{
                         ["focus"]=close?new[]{name=="Wave"?-.37f:0f,h,name=="Wave"?0f:.35f}:new[]{0f,elbows?1.05f:sport?1.43f:1.15f,0f},

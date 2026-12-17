@@ -9,6 +9,34 @@ namespace OpwnWorld.SceneExport
 {
     static class RigCheck
     {
+        // Project the skinned surfaces onto the shoulder axis. Positive separation
+        // guarantees that even the thumb tips cannot cross the other hand.
+        internal static float PassGap(SkinnedMeshRenderer skin)
+        {
+            var mesh=skin.sharedMesh;
+            var bones=skin.bones;
+            var axis=(bones[CharBody.ArmR].position-bones[CharBody.ArmL].position).normalized;
+            var palette=bones.Select((b,i)=>b.localToWorldMatrix*mesh.RawBindposes[i]).ToArray();
+            float left=float.NegativeInfinity,right=float.PositiveInfinity;
+            var weights=mesh.RawBoneWeights;
+            var vertices=mesh.RawVertices;
+            for(int i=0;i<weights.Length;i++)
+            {
+                var w=weights[i];
+                int bone=Math.Max(w.boneIndex0,w.boneIndex1);
+                if(bone<CharBody.WristL) continue;
+                var v=vertices[i];
+                var world=palette[w.boneIndex0].MultiplyPoint3x4(v)*w.weight0+
+                    palette[w.boneIndex1].MultiplyPoint3x4(v)*w.weight1+
+                    palette[w.boneIndex2].MultiplyPoint3x4(v)*w.weight2+
+                    palette[w.boneIndex3].MultiplyPoint3x4(v)*w.weight3;
+                float x=Vector3.Dot(world,axis);
+                if(bone<CharBody.WristR) left=Math.Max(left,x);
+                else right=Math.Min(right,x);
+            }
+            return right-left;
+        }
+
         public static int Run(string folder)
         {
             Directory.CreateDirectory(folder);
@@ -53,7 +81,7 @@ namespace OpwnWorld.SceneExport
                         var lower=(bones[wrist].position-bones[fore].position).normalized;
                         return (float)(Math.Acos(Math.Clamp(Vector3.Dot(upper,lower),-1f,1f))*180/Math.PI);
                     }
-                    float jump=0;
+                    float jump=0,minGap=100,maxGap=-100;
                     float minL=180,maxL=0,minR=180,maxR=0;
                     float Curl(int wrist)
                     {
@@ -84,6 +112,12 @@ namespace OpwnWorld.SceneExport
                         }
                         if(frame>12)
                         {
+                            if(pose==CharacterPose.Pass)
+                            {
+                                float gap=PassGap(skin);
+                                minGap=Math.Min(minGap,gap);
+                                maxGap=Math.Max(maxGap,gap);
+                            }
                             float el=Bend(CharBody.ArmL,CharBody.ForeL,CharBody.WristL);
                             float er=Bend(CharBody.ArmR,CharBody.ForeR,CharBody.WristR);
                             lowL=Math.Min(lowL,el); highL=Math.Max(highL,el);
@@ -114,14 +148,27 @@ namespace OpwnWorld.SceneExport
                         case CharacterPose.Wave: weak |= minL<25 || maxR>30; break;
                         case CharacterPose.Reach: weak |= maxR<65 || minR>28; break;
                         case CharacterPose.Shake: weak |= minR<55 || maxR<65; break;
+                        case CharacterPose.Pass:
+                            if(!(minGap>=0 && maxGap<.015f))
+                                throw new Exception($"Pass surface gap {age} detail {detail}: {minGap} to {maxGap}");
+                            weak |= Math.Min(minL,minR)<95; break;
+                        case CharacterPose.Run: weak |= Math.Min(minL,minR)<75; break;
+                        case CharacterPose.Sing: case CharacterPose.Roller: case CharacterPose.Fix:
+                        case CharacterPose.Prune: case CharacterPose.Report: case CharacterPose.Cook:
+                        case CharacterPose.Adjust: case CharacterPose.Eat: case CharacterPose.Brush:
+                        case CharacterPose.Trim: case CharacterPose.Stamp: case CharacterPose.Examine:
+                        case CharacterPose.TestTube: case CharacterPose.Pour:
+                            weak |= minR<85; break;
                         case CharacterPose.Celebrate:
                             weak |= Math.Min(minL,minR)<85; break;
-                        case CharacterPose.Cycle:
+                        case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
+                        case CharacterPose.Drums: case CharacterPose.Cycle:
                         case CharacterPose.Drive: case CharacterPose.Sweep:
-                            weak |= Math.Min(maxL,maxR)<75; break;
+                            weak |= Math.Min(minL,minR)<85; break;
                         case CharacterPose.Knead: case CharacterPose.Fold:
                             weak |= Math.Min(maxL-minL,maxR-minR)<20; break;
                     }
+                    if(pose==CharacterPose.Pass) Console.WriteLine($"Pass gap {age} {detail}: {minGap:F5} {maxGap:F5}");
                     if(weak) { Console.WriteLine($"Grip {pose} {age} {minL:F1}-{maxL:F1} {minR:F1}-{maxR:F1}"); failures++; }
                     if(jump>40f) { Console.WriteLine($"Wrist snap {pose} {age} {jump}"); failures++; }
                     if(phone!=null && closest>.01f) { Console.WriteLine($"Missed {age} {closest}"); failures++; }

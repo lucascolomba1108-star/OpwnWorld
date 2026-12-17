@@ -315,7 +315,7 @@ namespace OpwnWorld.Game
             Rebuild();
         }
 
-        /// <summary>Level of detail: 0 = full, 1 = medium (same details on fewer segments), 2 = cheap (no fingers or small details).</summary>
+        /// <summary>Level of detail: 0 = full, 1 = medium (same details on fewer segments), 2 = simplified mesh with articulated fingers.</summary>
         public void SetDetail(int level)
         {
             level = Mathf.Clamp(Mathf.Max(level, GraphicsQuality.MinCharacterDetail), 0, 2);
@@ -416,7 +416,7 @@ namespace OpwnWorld.Game
         Transform contactTarget;
         internal void Track(Transform target) => contactTarget=target;
 
-        void TouchTarget(BodySpec b)
+        void TouchTarget(BodySpec b,float gestureTime)
         {
             if(Companion!=null && (pose==CharacterPose.Shake || pose==CharacterPose.Hug))
             {
@@ -437,8 +437,28 @@ namespace OpwnWorld.Game
                 }
                 return;
             }
+            if(pose==CharacterPose.Pass)
+            {
+                // One platform for both forearms. Follow the animated lift without
+                // aiming the two sets of fingertips through the same ball centre.
+                float extension=Mathf.SmoothStep(0,1,.5f-.5f*Mathf.Cos(4*gestureTime));
+                float half=b.hand*bodyScale*.327f;
+                float span=(b.upperArm+b.foreArm)*bodyScale*Mathf.Lerp(.82f,.994f,extension);
+                float inward=b.shoulderHalf*bodyScale-half;
+                var tilt=visual.rotation*Quaternion.Euler(Mathf.Lerp(48,30,extension),0,0);
+                var centre=(armL.position+armR.position)*.5f+
+                    tilt*Vector3.forward*Mathf.Sqrt(Mathf.Max(0,span*span-inward*inward));
+                var orientation=tilt*Quaternion.Euler(-90,0,0);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var hand=side<0?leftHand:rightHand;
+                    hand.Reach(centre+visual.right*(side*half),orientation,
+                        visual.TransformDirection(new Vector3(side,-1,-.45f)),1);
+                }
+                return;
+            }
             if(contactTarget==null) return;
-            bool both=pose==CharacterPose.Shot || pose==CharacterPose.Pass || pose==CharacterPose.Block;
+            bool both=pose==CharacterPose.Shot || pose==CharacterPose.Block;
             if(!both && pose!=CharacterPose.Reach && pose!=CharacterPose.Dive && pose!=CharacterPose.Spike) return;
             for(int side=both?-1:1;side<=1;side+=2)
             {
@@ -635,7 +655,7 @@ namespace OpwnWorld.Game
             leftHand.Animate(pose,gestureTime,dt,walk,false);
             rightHand.Animate(pose,gestureTime,dt,walk,carrying && spec.carry!=CarryKind.None);
             props?.Contact(leftHand,rightHand,visual,b,poseTime,Seated);
-            TouchTarget(b);
+            TouchTarget(b,gestureTime);
             leftHand.Finish(pose,visual,b,poseTime,poseFade);
             rightHand.Finish(pose,visual,b,poseTime,poseFade);
             // Blinking and mouth movement swap pre-built face meshes.

@@ -685,6 +685,22 @@ namespace OpwnWorld.Game
                     p.thighL.x = 13 * beat;
                     p.thighR.x = -13 * beat;
                     break;
+                case CharacterPose.Fish:
+                    p.spine.x=7+4*Mathf.Sin(t*2);
+                    p.head.x=-6+7*Mathf.Cos(t*2);
+                    p.thighL.z=-8; p.thighR.z=8;
+                    break;
+                case CharacterPose.Ski: case CharacterPose.Hockey:
+                    bool ski=kind==CharacterPose.Ski;
+                    float flex=17+5*Mathf.Cos(4*t);
+                    p.thighL.x=p.thighR.x=-flex;
+                    p.shinL=p.shinR=2*flex;
+                    p.footL.x=p.footR.x=-flex;
+                    p.thighL.z=ski?-4:-15; p.thighR.z=-p.thighL.z;
+                    p.spine.x=flex+(ski?0:8);
+                    p.spine.y=(ski?7:16)*Mathf.Sin(4*t);
+                    p.head.x=-flex*.65f;
+                    break;
                 case CharacterPose.Stretch:
                     p.spine.z = 33 * Mathf.Sin(2*t);
                     p.armL.z = -148;

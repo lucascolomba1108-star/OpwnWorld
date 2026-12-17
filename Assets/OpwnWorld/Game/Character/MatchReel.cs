@@ -242,7 +242,7 @@ namespace OpwnWorld.Game
             if (volley)
             {
                 var server=At(other+5,2,.04f);
-                var receive=At(team+(p.shooter==4?1:4),1,.27f)+Vector3.right*(sign*.68f);
+                var receive=At(team+(p.shooter==4?1:4),1.27f,.27f)+Vector3.right*(sign*.54f);
                 var set=At(team+(p.shooter==2?1:2),2.23f,.44f)+Vector3.right*(sign*.35f);
                 var smash=At(team+p.shooter,2.66f,.64f)+Vector3.right*(sign*.35f);
                 if(t<.27f) return Arc(server,receive,t/.27f,2.35f);

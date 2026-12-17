@@ -86,6 +86,22 @@ namespace OpwnWorld.SceneExport
                         {
                             var at=field.Frame(n,k*.01f);
                             Shim.Tick(field.reel.duration*.01f);
+                            if(sport=="volei" && k>=15 && k<=40)
+                            {
+                                var receiver=models[play.side*field.reel.count+((play.shooter==4?1:4)+field.reel.count-1)%field.reel.count];
+                                var skin=receiver.GetComponentInChildren<SkinnedMeshRenderer>();
+                                var centre=(skin.bones[CharBody.WristL].position+skin.bones[CharBody.WristR].position)*.5f;
+                                float separation=RigCheck.PassGap(skin);
+                                if(!(separation>=0 && separation<.015f))
+                                    throw new Exception($"Receiver hands {n} frame {k}: {separation}");
+                                if(k==27)
+                                {
+                                    float distance=Vector3.Distance(centre,at);
+                                    if(!(at.y>centre.y && distance>=.155f && distance<=.24f))
+                                        throw new Exception($"Missed reception {n}: {distance}");
+                                    Console.WriteLine($"Receiver surfaces {separation:F4} m, ball to wrists {distance:F3} m");
+                                }
+                            }
                             if(k!=64) continue;
                             int joint=sport=="futebol"?CharBody.FootR:CharBody.WristR;
                             float gap=Vector3.Distance(at,bones[joint].position);

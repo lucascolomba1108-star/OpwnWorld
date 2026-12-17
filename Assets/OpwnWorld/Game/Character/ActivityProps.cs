@@ -21,6 +21,7 @@ namespace OpwnWorld.Game
         {
             switch (pose)
             {
+                case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
                 case CharacterPose.Piano: case CharacterPose.Drums: case CharacterPose.Sing:
                 case CharacterPose.WorkAtDesk:
                 case CharacterPose.Cycle:
@@ -55,7 +56,8 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
+            bool anchored = pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
+                pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
                 pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
                 pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
             root = Prims.Empty(anchored ? visual : right, "Prop_" + pose,
@@ -64,6 +66,27 @@ namespace OpwnWorld.Game
             const string paper = "#FFF2D5", dark = "#263643", wood = "#A86940", mint = "#32A697";
             switch (pose)
             {
+                case CharacterPose.Fish:
+                    Box(root,"Cabo",Vector3.zero,new Vector3(.033f,.46f,.033f),wood);
+                    Box(root,"Vara",Vector3.up*.76f,new Vector3(.012f,1.08f,.012f),dark);
+                    Prims.Cylinder(root,"Carretilha",new Vector3(0,0,-.05f),.09f,.055f,Dye(mint)).transform.localRotation=Quaternion.Euler(0,0,90);
+                    break;
+                case CharacterPose.Hockey:
+                    Box(root,"Taco",Vector3.down*.48f,new Vector3(.034f,1.43f,.027f),dark);
+                    Box(root,"Lâmina",new Vector3(.115f,-1.17f,0),new Vector3(.26f,.065f,.021f),wood);
+                    break;
+                case CharacterPose.Ski:
+                    sticks=new Transform[2];
+                    for(int i=0;i<2;i++)
+                    {
+                        Box(root,"Esqui",new Vector3((2*i-1)*.15f,.012f,.14f),new Vector3(.128f,.023f,1.57f),dark);
+                        Box(root,"Ponta",new Vector3((2*i-1)*.15f,.017f,.89f),new Vector3(.129f,.026f,.09f),mint);
+                        sticks[i]=Prims.Empty(root,"Bastão",Vector3.zero).transform;
+                        Box(sticks[i],"Cabo",Vector3.zero,new Vector3(.034f,.19f,.034f),dark);
+                        Box(sticks[i],"Haste",Vector3.down*.60f,new Vector3(.016f,1.04f,.016f),mint);
+                        Prims.Cylinder(sticks[i],"Cesta",Vector3.down*1.05f,.08f,.013f,Dye(dark));
+                    }
+                    break;
                 case CharacterPose.WorkAtDesk:
                     Box(root,"Keyboard",Vector3.zero,new Vector3(.46f,.023f,.18f),dark);
                     for(int r=0;r<4;r++)
@@ -336,6 +359,25 @@ namespace OpwnWorld.Game
             var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
             switch(kind)
             {
+                case CharacterPose.Ski:
+                    for(int i=0;i<2;i++)
+                    {
+                        int side=i==0?-1:1;
+                        float swing=side*pulse;
+                        sticks[i].localPosition=new Vector3(side*.26f,1.14f+.035f*swing,.38f+.085f*swing);
+                        sticks[i].localRotation=Quaternion.Euler(17-14*swing,0,side*5);
+                        Grip(i==0?left:right,sticks[i],new Vector3(side*.043f,0,-.095f),ahead);
+                    }
+                    break;
+                case CharacterPose.Fish: case CharacterPose.Hockey:
+                    bool fishing=kind==CharacterPose.Fish;
+                    root.localPosition=(fishing?new Vector3(.035f,1.24f+.05f*pulse,.39f):
+                        new Vector3(.115f+.10f*pulse,1.10f,.406f))*size;
+                    root.localRotation=fishing?Quaternion.Euler(44+12*Mathf.Sin(2*t),6*pulse,-14):
+                        Quaternion.Euler(-21,17*pulse,-14);
+                    Grip(right,root,new Vector3(.045f,.115f,-.096f),ahead);
+                    Grip(left,root,new Vector3(-.045f,-.124f,-.096f),ahead);
+                    break;
                 case CharacterPose.Sing:
                     root.localPosition=new Vector3(.035f+.016f*pulse,1.555f+.014f*pulse,.193f)*size;
                     root.localRotation=Quaternion.Euler(-44,0,10);

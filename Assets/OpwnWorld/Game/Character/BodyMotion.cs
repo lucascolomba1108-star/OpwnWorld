@@ -55,6 +55,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Drums: tempo=8; shift=.016f; twist=9; lean=4; break;
                 case CharacterPose.Sing: case CharacterPose.Guitar: case CharacterPose.Dance: case CharacterPose.Celebrate:
                     tempo=4; shift=.029f; twist=13; lean=5; break;
+                case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
                 case CharacterPose.Exercise: case CharacterPose.Stretch:
                     tempo=2; shift=.017f; twist=7; lean=4; break;
                 case CharacterPose.Bounce: case CharacterPose.Volley: case CharacterPose.Ready:

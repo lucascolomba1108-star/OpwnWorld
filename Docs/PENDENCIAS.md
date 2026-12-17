@@ -4,6 +4,11 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## Entregas verificáveis desta revisão
 
+- [x] **Interiores.** O mapa ganhou 1.859 peças. A [revisão dos interiores](INTERIORES.md) mostra as contagens por região, os limites da auditoria e os testes necessários no aparelho.
+- [x] **Pátios.** A biblioteca do lago e a casa de shows têm térreos em L e U, com acesso secundário, colisões por ala e teste de circulação.
+- [x] **Fazenda.** Pausa das máquinas ao perder o foco e retorno ao painel após cancelar. O menu mantém a colheita entre as opções principais do lugar.
+
+
 - [x] **Preparo do solo.** Atividade de trator com troca de faixa, reversão automática, duas câmeras, grade e rodas articuladas. O simulado roda em cenário separado. Falta condução livre pelo mapa.
 - [x] **Produção.** Capacidade de grãos, silo, moinho, prensa, venda antecipada, geada, granizo e seguro de safra. Menu dividido por área, com retorno após ação quando não há eventos interrompendo.
 - [x] **Projetos escolares.** Fotografia a partir de 6 anos, feira de ciências aos 8, rádio aos 12 e festival aos 13. Cada projeto tem três etapas manuais até os 17 anos. O aplicativo Educação indica a próxima etapa. Cada conclusão rende três pontos de popularidade e contato com colegas. Os movimentos vêm do catálogo existente.
@@ -42,7 +47,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Tempo e sucessão.** Repetir no aparelho após aposentadoria, venda da empresa e avanço anual. Comparar o resultado com a sucessão coberta por testes.
 - [x] **Contas e equilíbrio.** Comparação de milho e soja com o salário inicial nas quatro estações e três fases da economia em [Renda rural](RENDA_RURAL.csv). Testes de recuperação da transportadora e substituição pública após 24 horas sem conta, com recarga e pagamento único. A ausência da conta representa a interrupção definitiva do serviço.
 - [ ] **Interface rural.** Testar retorno ao painel, legibilidade da margem e conclusão do guia no celular.
-- [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
+- [ ] **Plantas reais.** Ampliar as duas plantas piloto para outros lotes. Conferir o corte da câmera e a colisão dos dois acessos no aparelho.
 - [ ] **Edifícios especiais.** Conferir circulação do shopping em Unity e doca com veículo. O fórum recebeu frontão e balança, as escolas ganharam brises coloridos e a torre do relógio ganhou telhado de terracota. Validar luzes de entrada em Unity. Rever também a sinalização do hospital, da prefeitura, do presídio e das arenas.
 - [ ] **Auditoria visual.** Revisar individualmente o catálogo, começando por Riverside, Centro e Maple Grove. Conferir recortes, repetições, fundos, entradas e transições na rua. A exportação em lote cobre os modelos, a inspeção manual foi por amostragem.
 
@@ -91,10 +96,10 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Unity 6 e APK completo.** Importar o projeto, conferir referências e arquivos .meta, pipeline de renderização, entrada por toque, cenas, fontes e materiais. Gerar e instalar o APK desta revisão. O antigo APK WebView tem conteúdo e salvamento próprios.
 - [ ] **Uma vida jogável.** Fazer no aparelho a jornada de criar personagem, caminhar, estudar, interagir, conseguir emprego, receber, pagar despesas, avançar o ano, salvar, reabrir e trocar de vida. Repetir offline e após interromper uma gravação ou uma decisão. Verificar restauração de backup e migração.
 - [ ] **Controle, câmera e HUD.** Testar toque curto, arrasto, dois dedos, cancelamento, navegação em ladeiras, interiores e portas, paredes ocultas, retorno de diálogos, fila de ações e câmera de partidas. Conferir teclado, recortes de tela, datas e saldos longos, área de toque, rolagem e transições do celular.
-- [ ] **Desempenho.** Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.
+- [ ] **Desempenho.** Usar o painel de três dedos com P95 e contador de coletas. Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.
 - [ ] **Mãos e interações.** Validar em câmera próxima a entrada e saída da manchete e o contato com a bola em 1×, 4× e 12×, com alturas e roupas variadas. Conferir cada dedo contra objetos, o próprio corpo e outras pessoas, sobretudo aperto de mão, abraço, bebê, copo, microfone, celular, instrumentos e ferramentas. Verificar apoio dos pés e deslizamento. Os testes de pulso não cobrem todas essas colisões.
 - [ ] **Autonomia dos moradores**, parcial no checklist. Conferir presença física do convidado, deslocamento até objetos livres, reação a interrupções e retomada da rotina. Os convites locais de família, música e jardim agora reservam um personagem. Rever os demais.
-- [ ] **Economia**, parcial no checklist. Investigar diferenças de renda entre bairros, aluguéis, atrasos, patrimônio imobiliário, empresas com equipe reduzida e concentração de dinheiro no tesouro e no jogador. Repetir simulações de várias gerações com sementes diferentes e comparar com partidas humanas.
+- [ ] **Economia**, parcial no checklist. Investigar diferenças de renda entre bairros, aluguéis, atrasos, patrimônio imobiliário, empresas com equipe reduzida e concentração de dinheiro no tesouro e no jogador. As três simulações de cem anos concentraram os atrasos finais em Golden Hills e Hillcrest. Isolar a causa e comparar com partidas humanas.
 
 ## P1 — O que o jogador ainda percebe na cena
 

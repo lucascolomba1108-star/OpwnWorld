@@ -211,6 +211,17 @@ namespace OpwnWorld.Game
         void GoToObject(Interactable it, Vector3 hitPoint)
         {
             game.Npcs.Engage(null);
+            if (it.objectType == "farm_plot")
+            {
+                var stand = it.focusPoint;
+                var plot = InteractionTarget.Object(it.placeId, it.objectType);
+                if (game.Player.MoveTo(stand.x, stand.z, () => {
+                    game.Player.Model.Face(Vector3.back);
+                    Open(plot);
+                })) ShowMarker(stand.x, stand.z);
+                else game.UI.Toast("Sem caminho até o lote. Use a entrada do celeiro.");
+                return;
+            }
             PlacedObject best = null;
             float bestDist = float.MaxValue;
             Vector3 reference = it.transform.position;

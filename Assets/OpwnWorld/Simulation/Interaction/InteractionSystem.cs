@@ -15,6 +15,7 @@ namespace OpwnWorld.Sim
         public InteractionSystem(Simulation sim)
         {
             this.sim = sim;
+            Register(new FarmInteractions(sim));
             Register(new EducationInteractions(sim));
             Register(new CareerInteractions(sim));
             Register(new ActivityInteractions(sim));
@@ -69,6 +70,7 @@ namespace OpwnWorld.Sim
 
         static readonly Dictionary<string, string> ObjectNames = new Dictionary<string, string>
         {
+            { "farm_plot", "Lote da cooperativa" },
             { "bed", "Cama" }, { "fridge", "Geladeira" }, { "table", "Mesa" }, { "shower", "Chuveiro" }, { "sofa", "Sofá" },
             { "desk", "Escrivaninha" }, { "stove", "Fogão" }, { "shelf", "Prateleira" }, { "checkout", "Caixa" }, { "counter", "Balcão" },
             { "board", "Quadro" }, { "bookshelf", "Biblioteca" }, { "playground", "Parquinho" }, { "bench", "Banco da praça" },

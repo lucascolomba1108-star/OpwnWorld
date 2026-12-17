@@ -357,8 +357,14 @@ namespace OpwnWorld.Game
 
         public static CharacterPose Resolve(string id, string job)
         {
+            if(id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Carry;
             switch(id)
             {
+                case "farm_seed_corn": case "farm_seed_soy": return CharacterPose.Tidy;
+                case "farm_join": return CharacterPose.Write;
+                case "farm_tree": case "farm_pick": case "farm_harvest": return CharacterPose.Prune;
+                case "farm_sow_soy": case "farm_sow_corn": case "farm_water": return CharacterPose.Tidy;
+                case "farm_feed": case "farm_ration": case "farm_piglets": return CharacterPose.Carry;
                 case "local_family": return CharacterPose.Read;
                 case "local_club": return CharacterPose.Read;
                 case "local_garden": return CharacterPose.Prune;

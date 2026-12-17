@@ -1,6 +1,66 @@
 # Pendências do OpwnWorld
 
-Revisão da branch audit-claude após o ajuste das mãos. A lista reúne o checklist, o roteiro de Android, os relatórios de auditoria, o inventário de movimentos e o roadmap. As prioridades abaixo são uma proposta para a próxima versão. Os testes de cena usam código do jogo com uma camada de compatibilidade. A confirmação visual em aparelho permanece aberta.
+Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram implementados. A verificação em Unity e Android permanece aberta. Os demais itens incluem correções e propostas de expansão.
+
+## Entregas verificáveis desta revisão
+
+- [x] **Cooperativa.** Três fazendas com lotes independentes, sementes, milho, soja, irrigação, colheita, replantio, manga, leitões, engorda, estoque, venda e salvamento. Consulte o [guia de Willow Creek](FAZENDA.md).
+- [x] **Mercado.** Cotações por produto, estação, oferta recente e economia. Duas rotas com preço bruto, frete por distância, peso e capacidade, pagamento à transportadora e caixa do produtor.
+- [x] **Cena rural.** Canteiros, árvore com mangas e dois porcos por lote ativo. A aparência muda com o progresso. O celeiro e o lote oferecem ações pelo menu.
+- [x] **Volumes urbanos.** Regras de cobertura para 240 térreos e seis edifícios mais altos. O shopping mantém a galeria própria. Os volumes superiores em L e U são cenográficos. Foram conferidas amostras pelo exportador.
+- [x] **Cidade.** Cinco arenas compactas, novas paradas, serviços redistribuídos e acessos de trânsito revistos na revisão anterior.
+
+## P0 — Fazenda e arquitetura para o próximo teste
+
+- [ ] **Percurso no Android.** Concluir uma safra e um lote de porcos sem comandos de teste. Reabrir o jogo em cada fase. Medir o tempo até a primeira venda e anotar qualquer tela ou gesto confuso.
+- [ ] **Lote no mapa.** Testar os três acessos, obstrução pelo celeiro, toque nos animais, caminho até o portão e recarregamento ao cruzar bairros. Evitar passagem do personagem por cercas, mangueira ou porcos.
+- [ ] **Ações físicas.** Criar ferramentas, movimentos de semear, regar, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
+- [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Definir destino do lote, animais, estoque e contratos ao falecer, vender a empresa ou trocar de personagem.
+- [ ] **Contas e equilíbrio.** Medir lucro por hora e por estação em recessão, estabilidade e expansão. Comparar com salário rural. Validar frete com 499, 500 e 501 kg, preço negativo, toque repetido e falência do transportador.
+- [ ] **Interface rural.** Separar lavoura, pomar, criação, estoque e mercado. Manter o último painel após cada ação. Exibir prazo, peso, rota, custo por kg, margem, alerta de trato e primeira missão guiada.
+- [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
+- [ ] **Edifícios especiais.** Redesenhar a experiência interna do shopping com praça de alimentação, circulação, vitrines, lojas e acesso de carga. Conferir hospital, escolas, prefeitura, fórum, presídio e estádios de perto e à noite.
+- [ ] **Auditoria visual.** Conferir as 241 bases térreas originais, os 43 edifícios altos com laje e os 127 demais. Capturar imagens nos três níveis de qualidade. Priorizar Riverside, Centro e Maple Grove e corrigir telhados repetidos lado a lado.
+
+## P1 — Simulação rural e logística
+
+- [ ] **Terra.** Comprar, arrendar, ampliar, demarcar e vender glebas. Medir área útil, produtividade, fertilidade, acesso à água e custo de manutenção.
+- [ ] **Campo.** Tornar os campos grandes ao norte cultiváveis por talhão. Permitir várias culturas ao mesmo tempo, preparo do solo, plantadeira, fertilização, irrigação e colheita parcial.
+- [ ] **Solo.** Calcular umidade, nutrientes, compactação, erosão, rotação e pousio. Exibir previsão de rendimento e explicação das perdas.
+- [ ] **Clima.** Integrar previsão, chuva, seca, geada, calor e granizo ao desenvolvimento das culturas e ao acesso por estrada de terra.
+- [ ] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Permitir irrigação automática.
+- [ ] **Sementes e frutas.** Incluir trigo, feijão, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
+- [ ] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
+- [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Animar caminhada, alimentação e repouso.
+- [ ] **Outros animais.** Tornar as vacas do mapa produtivas. Incluir leite, criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
+- [ ] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
+- [ ] **Máquinas.** Permitir dirigir trator, colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
+- [ ] **Estoque.** Usar silos e galpões com capacidade e custo. Rastrear lotes por data, umidade, qualidade e validade. Incluir câmara fria, perdas e descartes.
+- [ ] **Frete físico.** Exibir caminhão chegando, carregamento, viagem, descarga e comprovante. Manter carga em trânsito após salvar. Evitar pagamento duplicado e pagar no recebimento.
+- [ ] **Transporte próprio.** Escolher entre contratar e dirigir. Comparar diesel, pedágio, manutenção, seguro, retorno vazio, prazo e risco de avaria. Usar veículo próprio para animais e refrigerados.
+- [ ] **Rotas.** Oferecer entregas fracionadas, consolidação de cargas e fila de veículos. Calcular distância por estrada, interdições, atraso e capacidade da doca.
+- [ ] **Compradores.** Conectar feira, restaurantes, supermercados, fábricas e exportadores a estoques reais. Permitir negociação de quantidade, qualidade, destino, prazo e multa.
+- [ ] **Commodities.** Exibir histórico de preço e volume, tendência, demanda, custos de produção e comparação de rotas. Incluir safras de concorrentes e efeito regional nos preços ao consumidor.
+- [ ] **Financiamento.** Simular crédito rural, juros, parcelas, garantias, seguro agrícola e indenização. Evitar duplicação de receitas entre a fazenda empresarial e o lote.
+- [ ] **Equipe.** Contratar, treinar e pagar funcionários. Delegar colheita e trato durante viagens. Exibir a rotina dos trabalhadores na cena.
+
+## P2 — Expansão rural e urbana
+
+- [ ] **Agroindústria.** Criar moinho, laticínio, fábrica de suco, conservas e beneficiamento. Controlar rendimento, energia, embalagem e estoque de insumos.
+- [ ] **Gestão.** Oferecer aplicativo rural com calendário, cotações, avisos de colheita, extrato por safra, mapa de talhões e alertas de caixa.
+- [ ] **Vida rural.** Incluir feira semanal, leilões, cooperativa com outros produtores, vizinhos, ajuda da família, aprendizado supervisionado e missões de entrega.
+- [ ] **Construção.** Posicionar curral, galinheiro, silo, estufa, cercas, estradas internas e depósitos sem bloquear rotas. Permitir expansão e reforma.
+- [ ] **Produção avançada.** Adicionar estufas, apicultura, piscicultura, manejo florestal e energia solar conforme o desempenho em aparelhos modestos.
+- [ ] **Áudio e ambiente.** Sincronizar motores, chuva, vento, animais, poeira e marcas de pneus. Reduzir detalhes à distância e medir memória em colheitas grandes.
+- [ ] **Bairros.** Variar fachadas térreas por uso e renda, esquinas, vitrines, materiais, recuos, marquises, jardins, desgaste e iluminação. Rever transições de relevo e ruas.
+- [ ] **Infraestrutura.** Criar estacionamento, docas, acessibilidade, entrada de ambulância e saída após eventos. Verificar escolas e clínicas fora da capital, tempos de ônibus e congestionamento.
+- [ ] **Estádios.** Diferenciar arquitetura e capacidade por clube. Conferir bilheteria, torcida, vestiários, comércio e dispersão. Integrar melhor a arena da partida ao estádio visitável.
+
+## P3 — Validação longa e opções de expansão
+
+- [ ] **Simulação longa.** Executar vários anos com seca, excesso de oferta, crédito caro e quebra de safra. Comparar patrimônio de pequenos e grandes produtores e testar recuperação após prejuízo.
+- [ ] **Mercado avançado.** Avaliar contratos futuros, preço mínimo, câmbio, exportação e cobertura de risco depois de estabilizar o mercado à vista.
+- [ ] **Personalização.** Avaliar criação livre de fazenda e modo de gestão simplificado com o mesmo salvamento. Definir limites de escala conforme medições de desempenho.
 
 ## P0 — Antes de chamar o jogo de pronto para teste amplo
 

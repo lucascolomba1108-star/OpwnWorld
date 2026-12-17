@@ -228,6 +228,8 @@ namespace OpwnWorld.Sim
         public List<BusinessState> businesses = new List<BusinessState>();
         public List<AccountState> accounts = new List<AccountState>();
         public EconomyState economy = new EconomyState();
+        public Dictionary<string,CommoditySupply> farmSupply = new Dictionary<string,CommoditySupply>();
+        public List<FarmPlot> farms = new List<FarmPlot>();
         public RoutineState routine = new RoutineState();
         public EventsState events = new EventsState();
         public PhoneState phone = new PhoneState();

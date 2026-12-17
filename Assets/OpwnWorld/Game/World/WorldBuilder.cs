@@ -1776,7 +1776,9 @@ namespace OpwnWorld.Game
             float x0 = b.x, z0 = b.z, x1 = b.x + b.w, z1 = b.z + b.d;
             float wx0 = x0 + 0.5f, wx1 = x1 - 0.5f, wz0 = z0 + 0.5f, wz1 = z1 - 0.5f;   // wall center lines
             float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f;
-            string placeType = content != null && content.places.TryGetValue(b.placeId, out var placeDef) ? placeDef.type : "";
+            PlaceDef placeDef = null;
+            content?.places.TryGetValue(b.placeId, out placeDef);
+            string placeType = placeDef?.type ?? "";
             bool commercial = IsCommercial(placeType);
             float hash = Prims.Hash(b.x, b.z, 81);
 
@@ -2014,9 +2016,9 @@ namespace OpwnWorld.Game
             if (VaryBuildings && floors >= 4) floors += look.variant % 4 - 1;   // skyline: towers lose a storey or gain up to two
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
-            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look) : b.roofType == "vault" ? VaultRoof(top, b, look)
+            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look, placeType, placeDef?.district) : b.roofType == "vault" ? VaultRoof(top, b, look)
                 : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : klass == "barn" ? GambrelRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
-            if (upper > 0f && b.roofType == "flat" && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
+            if (upper > 0f && b.roofType == "flat" && !HasPavilion(placeType,b) && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
             bv.topHeight = H + roofTop;
             bv.southParts = new[] { pivotS };
@@ -3270,7 +3272,7 @@ namespace OpwnWorld.Game
         // ------------------------------------------------------------------ roofs
 
         /// <summary>Flat roof with parapet and rooftop equipment, local to the roof root (center of the building, y = wall top). Returns its height.</summary>
-        static float FlatRoof(Transform roof, BuildingDef b, Look look)
+        static float FlatRoof(Transform roof, BuildingDef b, Look look, string use, string district)
         {
             float rw = b.w - 0.55f, rd = b.d - 0.55f;
             var trim = look.trimMat;
@@ -3286,6 +3288,7 @@ namespace OpwnWorld.Game
             Prims.RoundedCube(roof, "CopingE", new Vector3(rw * 0.5f - 0.08f, 0.47f, 0f), new Vector3(0.24f, 0.06f, rd + 0.06f), 0.02f, coping);
 
             if(b.style=="mall") return MallGallery(roof,rw,rd);
+            if (HasPavilion(use,b)) return Pavilion(roof,rw,rd,use,district,look);
             // Roofing membrane: lapped sheets every 2 m, a darker gutter channel inside the parapet and two outlets.
             var seam = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.86f), SurfaceKind.Concrete);
             var channel = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.76f), SurfaceKind.Concrete);

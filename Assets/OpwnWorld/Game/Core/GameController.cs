@@ -53,6 +53,7 @@ namespace OpwnWorld.Game
         InputRouter input;
         Transform worldRoot;
         string builtDistrict = "";
+        readonly FarmYard farmYard = new FarmYard();
         /// <summary>Home whose furniture in the 3D world differs from the original layout ("" = none).</summary>
         string builtCustom = "";
         int appliedPlacement;
@@ -223,6 +224,7 @@ namespace OpwnWorld.Game
 
         void BeginSession(Simulation sim)
         {
+            farmYard.Clear();
             if (Decor.Active) Decor.End();
             if (Sim != null)
             {
@@ -348,6 +350,7 @@ namespace OpwnWorld.Game
         void Update()
         {
             if (Sim == null) return;
+            if (builtDistrict == "campo") farmYard.Refresh(World, Sim);
             if(Storage.BackgroundFailed)
             {
                 Storage.BackgroundFailed=false;

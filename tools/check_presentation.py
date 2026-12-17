@@ -17,7 +17,7 @@ if set(icons) != {a["id"] for a in apps} or len(set(icons.values())) != len(apps
 
 # Probe literal option IDs and representative prefixes through the actual C# resolver.
 # Menu parents and conversations intentionally have no separate physical action.
-menus = set("underworld music_compose music_practice music_lessons cars clubs raise_allowance move_furniture cat: shop boss manage products jobs courses house_state contribute people npc: invite invite_".split())
+menus = set("farm underworld music_compose music_practice music_lessons cars clubs raise_allowance move_furniture cat: shop boss manage products jobs courses house_state contribute people npc: invite invite_".split())
 talk = set("talk flirt ask_money join leave false_lead invite_yes invite_no raise raise_offer raise_bluff raise_ask raise_grades raise_chores music_ask music_invite".split())
 ids = set()
 for source in (root / "Simulation").rglob("*.cs"):
@@ -26,6 +26,9 @@ for source in (root / "Simulation").rglob("*.cs"):
     ids.update(re.findall(r'(?:\bSocial\(|\bOption\(|\.WorldButton\(sim,\s*)"([^"]+)"', code))
 ids.difference_update(menus | talk | {"local_", "act:", "music_", "compose_", "lesson_", "practice_"})
 ids.update("local_" + k for k in "club photo research garden family music".split())
+# Farm menu entries are dispatched by commodity and destination.
+ids.update("farm_" + action for action in "join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy seed_corn seed_soy".split())
+ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig") for destination in ("","_city"))
 out = Path(sys.argv[1] if len(sys.argv)>1 else "tools/SceneExport/bin/audit").resolve()
 out.mkdir(parents=True, exist_ok=True)
 routes = out / "routes.txt"

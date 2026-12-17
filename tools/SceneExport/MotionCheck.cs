@@ -13,15 +13,16 @@ namespace OpwnWorld.SceneExport
         {
             foreach(AgeStage age in Enum.GetValues(typeof(AgeStage)))
             foreach(var sex in new[]{Gender.Female,Gender.Male})
-            foreach(float pace in new[]{0f,.5f,1f})
+            foreach(float setting in new[]{-.34f,-.65f,0f,.5f,1f})
             {
                 var body=BodySpec.For(age,sex,1);
+                float pace=Mathf.Max(0,setting), reach=setting<0?-setting:1;
                 float height=0, min=10, max=-10;
                 for(int i=0;i<=240;i++)
                 {
                     float angle=i*Mathf.PI/120;
-                    CharPoses.Walk(body,angle,pace,out var pose);
-                    CharPoses.Walk(body,angle+Mathf.PI,pace,out var other);
+                    CharPoses.Walk(body,angle,pace,out var pose,reach);
+                    CharPoses.Walk(body,angle+Mathf.PI,pace,out var other,reach);
                     if(Math.Abs(pose.thighL.x-other.thighR.x)>.002f || Math.Abs(pose.shinL-other.shinR)>.002f)
                         throw new Exception("Uneven stride "+age);
                     CharPoses.ApplyPosture(body,0,ref pose);
@@ -34,7 +35,7 @@ namespace OpwnWorld.SceneExport
                 }
                 if(max-min>.26f) throw new Exception($"Excess hip travel {age} {pace}: {max-min}");
             }
-            Console.WriteLine("Stride symmetry and vertical travel checked in 36 age, body and speed combinations");
+            Console.WriteLine("Stride symmetry and vertical travel checked in 60 age, body and speed combinations");
         }
 
         public static int Run(ContentDatabase content, Exporter exporter)

@@ -72,7 +72,7 @@ namespace OpwnWorld.Game
 
         /// <summary>
         /// Direction the isometric camera looks along (pitch 50, yaw 45, as in IsoCameraRig) and direction the sun's light
-        /// travels (rotation 52, 22). Both are fixed for the whole game, which is what makes hidden faces removable.
+        /// travels (rotation 52, 22). ViewDirection is the initial direction only. Orbit changes it during play.
         /// </summary>
         public static readonly Vector3 ViewDirection = Quaternion.Euler(50f, 45f, 0f) * Vector3.forward;
         public static readonly Vector3 SunDirection = Quaternion.Euler(52f, 22f, 0f) * Vector3.forward;
@@ -82,7 +82,7 @@ namespace OpwnWorld.Game
         readonly ColorAtlas atlas;
         readonly BuildStats stats;
         bool dropHidden, keepUpFacing;
-        Vector3 toCameraLocal, toSunLocal;
+        Vector3 upLocal, toSunLocal;
         int[] keepRemap = new int[0];
         readonly List<Source> sources = new List<Source>();
         readonly Dictionary<Mesh, MeshArrays> arrays = new Dictionary<Mesh, MeshArrays>();
@@ -251,7 +251,7 @@ namespace OpwnWorld.Game
             if (sources.Count == 0 || target == null) { sources.Clear(); return 0; }
             Matrix4x4 toLocal = target.worldToLocalMatrix;
             dropHidden = dropHiddenFaces;
-            toCameraLocal = toLocal.MultiplyVector(-ViewDirection).normalized;
+            upLocal = toLocal.MultiplyVector(Vector3.up).normalized;
             toSunLocal = toLocal.MultiplyVector(-SunDirection).normalized;
             groups.Clear();
             groupOrder.Clear();
@@ -447,7 +447,9 @@ namespace OpwnWorld.Game
             float len = fn.magnitude;
             if (len < 1e-9f) return false;
             if (keepUpFacing && fn.y > 1e-6f * len) return false;
-            if (Vector3.Dot(fn, toCameraLocal) > -HiddenMargin * len) return false;
+            // Orbit can reveal any wall. At the lowest pitch (33 degrees), a
+            // downward normal is invisible for all azimuths only below -cos(33).
+            if (Vector3.Dot(fn, upLocal) > -.90f * len) return false;
             return !castsShadow || Vector3.Dot(fn, toSunLocal) <= -HiddenMargin * len;
         }
 

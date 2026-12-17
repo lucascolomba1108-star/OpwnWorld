@@ -189,6 +189,11 @@ namespace OpwnWorld.Game
                 Textures.Add(texture);
             }
             m = NewLit("Opwn_" + kind + "_" + HexName(color), ProcTextures.Tint(kind, color), texture);
+            float gloss=kind==SurfaceKind.Glass?.73f:kind==SurfaceKind.MetalPanel?.38f:
+                kind==SurfaceKind.Wood?.17f:kind==SurfaceKind.FloorTiles?.34f:.08f;
+            if(m.HasProperty(SmoothnessId)) m.SetFloat(SmoothnessId,gloss);
+            if(m.HasProperty(GlossinessId)) m.SetFloat(GlossinessId,gloss);
+            if(kind==SurfaceKind.MetalPanel && m.HasProperty(MetallicId)) m.SetFloat(MetallicId,.22f);
             Textured[key] = m;
             Infos[m] = new Info { color = color, kind = kind };
             if (wetLevel > 0) ApplyWetness(m, kind, color);

@@ -37,6 +37,24 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if(Environment.GetEnvironmentVariable("TILLAGE")=="1")
+            {
+                Shim.Reset();
+                var stage=new GameObject("Preparo");
+                var run=new FieldRun();
+                var view=new TillageView(stage.transform,sim.Player.appearance,sim.Player.gender,28);
+                for(int i=0;i<28;i++)
+                {
+                    if(i==17) run.Steer(1);
+                    run.Step(.25f);
+                }
+                if(run.Count<=FieldRun.Rows) throw new Exception("Trator não mudou de faixa");
+                view.Draw(run);
+                for(int i=0;i<22;i++) Shim.Tick(1f/24);
+                exporter.Export("trator",new[]{stage},new Dictionary<string,object>{
+                    ["focus"]=new[]{-.7f,1f,4f},["zoom"]=7.6f});
+                return 0;
+            }
             if (Environment.GetEnvironmentVariable("RIG") == "1") return RigCheck.Run(outDir);
             if (Environment.GetEnvironmentVariable("REVIEW")=="concert") return PoseReview.Show(sim,exporter);
             if (Environment.GetEnvironmentVariable("REVIEW") is string mode) return PoseReview.Run(exporter,mode);
@@ -87,7 +105,7 @@ namespace OpwnWorld.SceneExport
                     streamer.LoadAround(at, radius);
                     var farmDemo = Environment.GetEnvironmentVariable("FARM_DEMO");
                     if ((farmDemo == "1" || farmDemo == "soy") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
-                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, installed=true, sprinkler=true, coldStore=true,
+                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
                             crop=farmDemo=="soy" ? "soy" : "corn", fruit=0 }, sim.Today);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;
                     BuildingDef inside = null;
@@ -110,7 +128,7 @@ namespace OpwnWorld.SceneExport
                 return 0;
             }
 
-            // CAST_ONLY=1 exports only the character scenes (use another output folder: texture files are numbered per run).
+            // CAST_ONLY=1 exports only the character scenes.
             bool castOnly = Environment.GetEnvironmentVariable("CAST_ONLY") == "1";
 
             // ---- each district with people outdoors (the first one keeps the name "bairro")

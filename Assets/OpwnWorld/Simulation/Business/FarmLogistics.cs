@@ -27,6 +27,13 @@ namespace OpwnWorld.Sim
             return false;
         }
 
+        public static string Hazard(long day)
+        {
+            if(SeasonOf(day)==4 && WeatherRoll(day*6+1)<16) return "Geada";
+            if(Rain(day) && WeatherRoll(day*6+5)<10) return "Granizo";
+            return "";
+        }
+
         public static int Duration(bool capital) => capital ? 210 : 60;
         public static string Eta(long due) => FormatDay(DayIndex(due))+" · "+(MinuteOfDay(due)/60).ToString("00")+"h"+(MinuteOfDay(due)%60).ToString("00");
 
@@ -80,6 +87,12 @@ namespace OpwnWorld.Sim
                 long yesterday=sim.Today-1;
                 if(p.crop!="" && p.harvest>=sim.Today && p.watered!=yesterday)
                 {
+                    string eventName=Hazard(yesterday);
+                    if(eventName!="" && p.damage<60)
+                    {
+                        if(!p.insured) p.damage+=20;
+                        sim.Notify(name+" · "+eventName+(p.insured?" · perda coberta pelo seguro.":" · perda de 20% da produtividade."));
+                    }
                     if(Rain(yesterday)) p.care++;
                     else if(p.sprinkler)
                     {
@@ -109,7 +122,7 @@ namespace OpwnWorld.Sim
             var page=new UiPage {title="Cooperativa",subtitle="Willow Creek · "+FormatDay(sim.Today)};
             page.Header("Previsão rural · 8h às 20h");
             for(int i=0;i<3;i++)
-                page.Row(FormatDay(sim.Today+i),Rain(sim.Today+i)?"Chuva":"Sem chuva");
+                page.Row(FormatDay(sim.Today+i),Rain(sim.Today+i)?"Chuva":"Sem chuva",Hazard(sim.Today+i));
             page.Header("Mercado local");
             foreach(string key in new[]{"corn","soy","mango","pig"})
             {
@@ -139,6 +152,11 @@ namespace OpwnWorld.Sim
                 page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
                 page.Row("Insumos e adesão",Money(p.costs));
                 page.Row("Vendas / fretes",Money(p.revenue)+" / "+Money(p.freight));
+                page.Row("Armazém",(p.corn+p.soy)+" / "+p.Capacity+" kg");
+                if(p.mill) page.Row("Fubá",p.flour+" kg",Money(FarmMarket.Price(sim,"flour"))+"/kg");
+                if(p.press) page.Row("Suco de manga",p.juice+" L",Money(FarmMarket.Price(sim,"juice"))+"/L");
+                if(p.tilled) page.Row("Preparo","Trator · +45 kg");
+                if(p.crop!="") page.Row("Estimativa",p.Yield+" kg",p.forwardPrice>0?"Contrato local "+Money(p.forwardPrice)+"/kg":"Mercado à vista");
                 page.Row("Milho / soja",p.corn+" / "+p.soy+" kg");
                 page.Row("Sementes de milho / soja",p.cornSeed+" / "+p.soySeed+" sacos");
                 if(p.crop!="") page.Row(p.crop=="corn"?"Milho":"Soja",p.harvest<=sim.Today?"Colher":FormatDay(p.harvest));

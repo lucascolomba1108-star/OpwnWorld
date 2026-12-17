@@ -107,13 +107,16 @@ namespace OpwnWorld.Game
         public static float CycleLength(BodySpec b,float run) =>
             b.LegLen*b.stride*Mathf.Lerp(1.49f,3.18f,run);
 
-        public static void Walk(BodySpec b, float phase, float run, out CharPoseData p)
+        public static float StepScale(BodySpec body,float speed) =>
+            Mathf.Clamp(speed/(CycleLength(body,0)*.87f),.34f,1f);
+
+        public static void Walk(BodySpec b, float phase, float run, out CharPoseData p,float reach=1)
         {
             p=default;
             p.ground=1;
             float u=phase*(4f/Mathf.PI);
-            Leg(u,run,b.stride,out p.thighL.x,out p.shinL,out p.footL.x);
-            Leg(u+4,run,b.stride,out p.thighR.x,out p.shinR,out p.footR.x);
+            Leg(u,run,b.stride*reach,out p.thighL.x,out p.shinL,out p.footL.x);
+            Leg(u+4,run,b.stride*reach,out p.thighR.x,out p.shinR,out p.footR.x);
             float lead=Mathf.Cos(phase+.18f), support=Mathf.Sin(phase+.16f);
             float scale=b.height/1.8f;
             float loading=Mathf.Sin(2*phase);
@@ -136,6 +139,17 @@ namespace OpwnWorld.Game
             p.armR=new Vector3(back-arm,-run*9,7+run*(6-5*swing));
             p.foreL.x=-elbow+(17+4*run)*lag;
             p.foreR.x=-elbow-(17+4*run)*lag;
+            if(reach<1)
+            {
+                p.hipsRot*=reach;
+                p.hipsPos.x*=reach;
+                p.spine.y*=reach; p.spine.z*=reach;
+                p.head.y*=reach; p.head.z*=reach;
+                p.armL.x*=reach; p.armR.x*=reach;
+                p.foreL.x*=reach; p.foreR.x*=reach;
+                p.shinL*=reach; p.shinR*=reach;
+                p.footL.x*=reach; p.footR.x*=reach;
+            }
             p.breath=.35f*loading;
         }
 

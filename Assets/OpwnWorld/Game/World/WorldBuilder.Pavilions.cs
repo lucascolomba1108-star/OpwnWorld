@@ -43,14 +43,14 @@ namespace OpwnWorld.Game
                 Panel(x,h+.21f,z,dx+.20f,.16f,dz+.20f,flashing);
                 Panel(x,h+.31f,z,dx-.19f,.05f,dz-.19f,cap);
                 // Dark reveals, stone sills and mullions on both street elevations.
-                void Windows(bool side)
+                void Windows(bool side, int sign=-1)
                 {
                     float span=(side?dz:dx)*.83f;
                     float mid=.18f+h*.54f;
                     void Strip(float u,float y,float depth,float width,float height,float thickness,Material mat)
                     {
-                        if(side) Panel(x-dx*.5f-depth,y,z+u,thickness,height,width,mat);
-                        else Panel(x+u,y,z-dz*.5f-depth,width,height,thickness,mat);
+                        if(side) Panel(x+sign*(dx*.5f+depth),y,z+u,thickness,height,width,mat);
+                        else Panel(x+u,y,z+sign*(dz*.5f+depth),width,height,thickness,mat);
                     }
                     var frame=MaterialCache.Get(bronze);
                     Strip(0,mid,.022f,span+.12f,h*.54f,.06f,frame);
@@ -65,6 +65,8 @@ namespace OpwnWorld.Game
                 }
                 Windows(false);
                 Windows(true);
+                Windows(false,1);
+                Windows(true,1);
                 if(GraphicsQuality.RoofRelief)
                 {
                     for(int side=-1;side<=1;side+=2)

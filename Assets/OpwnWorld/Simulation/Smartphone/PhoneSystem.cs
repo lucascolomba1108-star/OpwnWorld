@@ -358,6 +358,23 @@ namespace OpwnWorld.Sim
             var e = p.education;
             var page = new UiPage { title = "Educação", subtitle = sim.education.Describe(p) };
             page.Row("Escolaridade", EducationSystem.LevelName(e.level));
+            if(sim.PlayerAge>=6 && sim.PlayerAge<18)
+            {
+                page.Header("Projetos da turma");
+                foreach(var activity in sim.content.activityList)
+                {
+                    if(activity.project=="" || activity.minAge>sim.PlayerAge) continue;
+                    sim.state.youth.projects.TryGetValue(activity.project,out int done);
+                    if(done==3 && activity.step==3) page.Row(activity.name,"Concluído");
+                    if(activity.step!=done+1) continue;
+                    string where=activity.places[0] switch {
+                        "desk"=>"Escrivaninha ou mesa", "park"=>"Parque ou praça", "plaza"=>"Praça ou parque",
+                        "bookshelf"=>"Estante ou biblioteca", "community_center"=>"Centro comunitário ou palco",
+                        _=>"Escola"
+                    };
+                    page.Row(activity.name,activity.step+" / 3",where+" · "+GameCalendar.FormatDuration(activity.minutes));
+                }
+            }
             if (e.InBasicSchool)
             {
                 page.Header("Boletim — " + e.grade + "º ano");

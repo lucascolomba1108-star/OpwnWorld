@@ -234,7 +234,7 @@ namespace OpwnWorld.Game
                         bool last = k.y >= yJoin - 0.004f;
                         if (last) k = P.AtY(yJoin);
                         float ease = LegEase(s, k.y);
-                        Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease);
+                        Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease, 2f, k.cx);
                         if (last) break;
                     }
                     B.Paint(s.bottomRow, 0.74f, 0.10f);
@@ -552,8 +552,8 @@ namespace OpwnWorld.Game
             p.Add(T * 0.72f, Mathf.Lerp(b.chestRx, b.shoulderHalf * 0.97f, 0.7f), b.chestRz * 0.95f + b.bust * 0.45f + pecs * 0.6f, b.chestRz * 1.05f, 2.12f);
             // The shoulder line slopes from the base of the neck down to the top of the arm: the trunk covers the
             // arm's ball joint and the arm's rounded top continues the slope.
-            float capY = Mathf.Min(b.shoulderY + b.armR * 0.72f, T - 0.03f * sc), neckX = b.neckR * 1.22f;
-            p.Add(capY, b.shoulderHalf * 0.98f, b.chestRz * 0.72f + b.bust * 0.08f, b.chestRz * 0.88f, 2.1f);
+            float capY = Mathf.Min(b.shoulderY + b.armR * 0.91f, T - 0.018f * sc), neckX = b.neckR * 1.22f;
+            p.Add(capY, b.shoulderHalf * 1.045f, b.chestRz * 0.72f + b.bust * 0.08f, b.chestRz * 0.88f, 2.1f);
             p.Add(Mathf.Lerp(capY, T, 0.55f), Mathf.Lerp(b.shoulderHalf * 0.98f, neckX, 0.55f), b.chestRz * 0.58f, b.chestRz * 0.74f, 2.05f);
             p.Add(T + 0.004f * sc, neckX, b.neckR * 1.15f, b.neckR * 1.22f, 2f);
             p.Inflate(th);
@@ -821,8 +821,8 @@ namespace OpwnWorld.Game
             // The top is a ball around the shoulder joint, so it stays round whichever way the arm swings.
             p.Add(0f, a * 1.02f, a * 1.06f, a * 1.06f);
             p.Add(a * 0.36f, a * 0.96f, a * 1.00f, a * 1.00f);
-            p.Add(a * 0.66f, a * 0.77f, a * 0.80f, a * 0.80f);
-            p.Add(a * 0.88f, a * 0.48f, a * 0.50f, a * 0.50f);
+            p.Add(a * 0.64f, a * 0.77f, a * 0.80f, a * 0.80f, 2f, -a*.085f);
+            p.Add(a * 0.82f, a * 0.48f, a * 0.50f, a * 0.50f, 2f, -a*.21f);
         }
 
         static void Arm(CharacterSpec s, int side, CarryKind carry)
@@ -843,7 +843,7 @@ namespace OpwnWorld.Game
                     var k = P.Key(i);
                     float wrist = Mathf.Clamp01((-U - F * 0.6f - k.y) / (F * 0.4f));       // 1 at the cuff
                     float rz = Mathf.Max(k.rzF, k.rzB);
-                    Q.Add(i == 0 ? k.y + 0.012f * sc : k.y, Mathf.Max(k.rx, rz * Mathf.Lerp(0.9f, 1f, wrist)) + th + 0.004f * wrist, rz + th + 0.004f * wrist);
+                    Q.Add(i == 0 ? k.y + 0.012f * sc : k.y, Mathf.Max(k.rx, rz * Mathf.Lerp(0.9f, 1f, wrist)) + th + 0.004f * wrist, rz + th + 0.004f * wrist, rz + th + 0.004f * wrist, 2f, k.cx);
                 }
                 B.Paint(s.topRow, 0.75f, 0.10f);
                 B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.12f);
@@ -867,7 +867,7 @@ namespace OpwnWorld.Game
                     var k = i < 0 ? P.AtY(-cut) : P.Key(i);
                     if (i >= 0 && k.y <= -cut + 0.012f) continue;
                     float ease = th + Mathf.Lerp(0.009f, 0.002f, Mathf.Clamp01(1f + k.y / cut));
-                    Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease);
+                    Q.Add(k.y, k.rx + ease, k.rzF + ease, k.rzB + ease, 2f, k.cx);
                 }
                 B.Paint(s.topRow, 0.75f, 0.10f);
                 B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.12f);

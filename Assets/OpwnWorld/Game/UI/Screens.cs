@@ -71,13 +71,15 @@ namespace OpwnWorld.Game
             clock = Caption(Area(glass,"Relógio",0,.802f,1,.116f),156,false);
             date = Caption(Area(glass,"Data",.04f,.754f,.92f,.05f),38);
             grid = Area(glass,"Apps",.03f,.301f,.94f,.429f);
+            var swipe=grid.gameObject.AddComponent<PhoneSwipe>();
+            swipe.turn=TurnPage;
             var pager = Area(glass,"Páginas",.2f,.208f,.6f,.066f);
             pageNumber = Caption(Area(pager,"Página",.33f,0,.34f,1),36);
             pageNumber.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1,-2);
             for(int i=0;i<2;i++)
             {
                 int step = i==0 ? -1 : 1;
-                var button = Ui.IconButton(pager,i==0 ? IconId.Back : IconId.Chevron, () => {page+=step; Render();},100,Theme.White,Theme.WithAlpha(Theme.Ink,.64f));
+                var button = Ui.IconButton(pager,i==0 ? IconId.Back : IconId.Chevron, () => TurnPage(step),100,Theme.White,Theme.WithAlpha(Theme.Ink,.64f));
                 Ui.Place((RectTransform)button.transform,new Vector2(i,.5f),Vector2.zero,Vector2.one*105);
             }
             var tray = Area(glass,"Dock",.04f,.061f,.92f,.136f);
@@ -129,7 +131,15 @@ namespace OpwnWorld.Game
             Render();
         }
 
-        public void Render()
+        void TurnPage(int step)
+        {
+            page+=step;
+            RenderApps(step);
+        }
+
+        public void Render()=>RenderApps(1);
+
+        void RenderApps(int direction)
         {
             var sim=game.Sim;
             smallClock.text=clock.text=GameCalendar.FormatTime(sim.Now);
@@ -150,7 +160,7 @@ namespace OpwnWorld.Game
             pageNumber.text=(page+1)+" / "+count;
             for(int i=0;i<6 && page*6+i<apps.Count;i++)
                 Tile(Area(grid,"App",(i%3)/3f,i<3?.5f:0,1f/3,.5f),apps[page*6+i]);
-            MenuMotion.Show(grid,62);
+            MenuMotion.Show(grid,direction*96);
         }
 
         static IconId Symbol(string id)

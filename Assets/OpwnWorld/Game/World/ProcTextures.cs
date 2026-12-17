@@ -248,6 +248,11 @@ namespace OpwnWorld.Game
                     l += 0.06f * VN(u * 4f, v * 4f, 4, 4, 11) + 0.04f * VN(u * 13f, v * 13f, 13, 13, 12) + (H(x, y, 13) - 0.5f) * 0.14f;
                     if (H(x, y, 14) > 0.984f) l += 0.22f;
                     if (H(x, y, 15) < 0.010f) l -= 0.18f;
+                    // Periodic noise contours fragment into hairline fissures.
+                    float patch=VN(u*5,v*5,5,5,117);
+                    float crack=Mathf.Abs(VN(u*3,v*3,3,3,141)+.14f*VN(u*18,v*18,18,18,142));
+                    l-=.26f*Mathf.Clamp01((.055f-crack)*22)*Mathf.Clamp01(patch*3);
+                    l+=.075f*patch;
                     break;
                 }
                 case SurfaceKind.Paving:
@@ -498,7 +503,10 @@ namespace OpwnWorld.Game
                     // Soft reflected horizon with a cool sky and a shaded street below it.
                     l -= 0.09f * Mathf.Clamp01((0.48f - sky) * 9f);
                     float d = uu + vv * 0.8f;
-                    l += 0.30f * Band(d, 0.78f, 0.98f) + 0.18f * Band(d, 1.08f, 1.14f);
+                    float skyline=.26f+.18f*H((int)(uu*9),0,178);
+                    l-=.12f*Mathf.Clamp01((skyline-vv)*34);
+                    l+=.14f*Band(d,.78f,.98f)+.082f*Band(d,1.08f,1.14f);
+                    l-=.10f*Mathf.Clamp01((vv-.87f)*8);
                     if (uu < 0.06f || uu > 0.94f || vv < 0.06f || vv > 0.94f) l -= 0.10f;
                     hue = -0.8f * (vv - 0.5f);
                     break;

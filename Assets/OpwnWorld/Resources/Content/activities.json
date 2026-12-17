@@ -3848,6 +3848,283 @@
    "openTo": 17,
    "category": "trabalho",
    "frequency": "weekly"
+  },
+  {
+   "id": "junior_photo1",
+   "name": "Fotografar a natureza",
+   "verb": "Fotografando",
+   "minutes": 40,
+   "places": [
+    "park",
+    "plaza"
+   ],
+   "minAge": 6,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "creativity": 0.055
+   },
+   "project": "photo",
+   "step": 1
+  },
+  {
+   "id": "junior_photo2",
+   "name": "Montar álbum da turma",
+   "verb": "Desenhando legendas",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "minAge": 6,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "discipline": 0.055
+   },
+   "project": "photo",
+   "step": 2
+  },
+  {
+   "id": "junior_photo3",
+   "name": "Apresentar álbum na escola",
+   "verb": "Apresentando",
+   "minutes": 45,
+   "places": [
+    "school",
+    "private_school"
+   ],
+   "minAge": 6,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "communication": 0.055
+   },
+   "project": "photo",
+   "step": 3
+  },
+  {
+   "id": "junior_science1",
+   "name": "Pesquisar para a feira de ciências",
+   "verb": "Pesquisando",
+   "minutes": 40,
+   "places": [
+    "bookshelf",
+    "library"
+   ],
+   "minAge": 8,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "intelligence": 0.055
+   },
+   "project": "science",
+   "step": 1
+  },
+  {
+   "id": "junior_science2",
+   "name": "Montar experimento com água",
+   "verb": "Experimentando",
+   "minutes": 60,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "minAge": 8,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "discipline": 0.055
+   },
+   "project": "science",
+   "step": 2
+  },
+  {
+   "id": "junior_science3",
+   "name": "Apresentar na feira de ciências",
+   "verb": "Explicando o experimento",
+   "minutes": 45,
+   "places": [
+    "school",
+    "private_school"
+   ],
+   "minAge": 8,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "communication": 0.055
+   },
+   "project": "science",
+   "step": 3
+  },
+  {
+   "id": "junior_radio1",
+   "name": "Escrever pauta da rádio escolar",
+   "verb": "Escrevendo a pauta",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "minAge": 12,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "creativity": 0.055
+   },
+   "project": "radio",
+   "step": 1
+  },
+  {
+   "id": "junior_radio2",
+   "name": "Gravar reportagem na praça",
+   "verb": "Gravando",
+   "minutes": 60,
+   "places": [
+    "plaza",
+    "park"
+   ],
+   "minAge": 12,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "communication": 0.055
+   },
+   "project": "radio",
+   "step": 2
+  },
+  {
+   "id": "junior_radio3",
+   "name": "Apresentar jornal da escola",
+   "verb": "Apresentando o jornal",
+   "minutes": 45,
+   "places": [
+    "school",
+    "private_school"
+   ],
+   "minAge": 12,
+   "maxAge": 17,
+   "category": "estudo",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "charisma": 0.055
+   },
+   "project": "radio",
+   "step": 3
+  },
+  {
+   "id": "junior_music1",
+   "name": "Escrever letra para o festival",
+   "verb": "Compondo",
+   "minutes": 40,
+   "places": [
+    "desk",
+    "table"
+   ],
+   "minAge": 13,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "creativity": 0.055
+   },
+   "project": "music",
+   "step": 1
+  },
+  {
+   "id": "junior_music2",
+   "name": "Ensaiar para o festival",
+   "verb": "Tocando",
+   "minutes": 60,
+   "places": [
+    "community_center",
+    "stage"
+   ],
+   "minAge": 13,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "discipline": 0.055
+   },
+   "project": "music",
+   "step": 2
+  },
+  {
+   "id": "junior_music3",
+   "name": "Cantar no festival estudantil",
+   "verb": "Cantando",
+   "minutes": 45,
+   "places": [
+    "school",
+    "private_school",
+    "stage"
+   ],
+   "minAge": 13,
+   "maxAge": 17,
+   "category": "lazer",
+   "needs": {
+    "happiness": 2,
+    "energy": -2,
+    "stress": -1
+   },
+   "gains": {
+    "charisma": 0.055
+   },
+   "project": "music",
+   "step": 3
   }
  ]
 }

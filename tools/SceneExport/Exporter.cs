@@ -361,8 +361,11 @@ namespace OpwnWorld.SceneExport
             if (textureIds.TryGetValue(key, out int id)) return id;
             id = textures.Count;
             textureIds[key] = id;
-            string file = "tex_" + id + ".png";
-            File.WriteAllBytes(System.IO.Path.Combine(outDir, file), Png.Encode(t.width, t.height, t.pixels));
+            // Separate exports share a preview directory. IDs restart at zero
+            // in each process, so use the PNG contents as the on-disk key.
+            byte[] png=Png.Encode(t.width,t.height,t.pixels);
+            string file="tex_"+Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(png))+".png";
+            File.WriteAllBytes(System.IO.Path.Combine(outDir,file),png);
             long bytes = (long)t.width * t.height * 4 * (t.mipChain ? 4 : 3) / 3;
             textureBytes += bytes;
             textureSizes.Add(bytes);

@@ -32,6 +32,8 @@ namespace OpwnWorld.Sim
     public class ActivityDef
     {
         public string id, name;
+        public string project = "";
+        public int step;
         public string verb = "";               // shown while the action plays, e.g. "Dormindo"
         public int minutes = 60;
         public List<string> places = new List<string>();   // place types and/or object types offering it

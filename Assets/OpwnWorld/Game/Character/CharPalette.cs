@@ -113,7 +113,7 @@ namespace OpwnWorld.Game
         {
             if (pattern <= 0) return -1;
             // Ignore the secondary dye for patterns that do not sample it.
-            if (pattern == 1 || pattern == 5 || pattern == 7 || pattern == 8 || pattern == 9) second = color;
+            if (pattern == 1 || pattern == 5 || pattern == 7 || pattern == 8) second = color;
             Color32 a = color, b = second;
             long key = Key(a, b, 100 + pattern);
             if (Rows.TryGetValue(key, out int first)) return first;

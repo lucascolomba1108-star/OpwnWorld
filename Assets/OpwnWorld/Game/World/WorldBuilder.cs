@@ -1927,6 +1927,38 @@ namespace OpwnWorld.Game
                 if (style == "mall" && side == "W") MallFront(detailRoot, wx0, wz0, wz1, g0, g1, look, true);
                 else Windows(detailRoot, "W", wx0, b.z, b.d, side == "W", g0, g1, look, true);
             }
+            // The player can orbit around the block. Use shallow service windows
+            // on the back walls to keep this inexpensive even for long facades.
+            void Rear(string face,float line,int origin,int length)
+            {
+                int step=GraphicsQuality.PropDetail==2?5:3;
+                for(int i=2;i<=length-2;i+=step)
+                {
+                    float pos=origin+i;
+                    if(side==face && pos>g0-1.15f && pos<g1+1.15f) continue;
+                    var pane=WallFrame(detailRoot,"RearBay",face,pos,line);
+                    float z=-T*.5f;
+                    float width=look.facade==Facade.Shop?1.65f:1.18f;
+                    Prims.Cube(pane,"Reveal",new Vector3(0,1.58f,z-.032f),new Vector3(width,1.22f,.09f),look.trimMat);
+                    Prims.Cube(pane,"Glass",new Vector3(0,1.58f,z-.08f),new Vector3(width-.14f,1.08f,.025f),look.glassMat);
+                    if(GraphicsQuality.PropDetail==2) continue;
+                    Prims.Cube(pane,"Mullion",new Vector3(0,1.58f,z-.106f),new Vector3(.05f,1.12f,.048f),look.trimMat);
+                    Prims.Cube(pane,"Sill",new Vector3(0,.96f,z-.105f),new Vector3(width+.15f,.074f,.23f),look.trimMat);
+                    if(look.facade!=Facade.Home)
+                    {
+                        Prims.Cube(pane,"Brise",new Vector3(0,2.28f,z-.25f),new Vector3(width+.25f,.086f,.54f),look.trimMat);
+                        if(GraphicsQuality.PropDetail==0)
+                            for(int n=0;n<3;n++)
+                                Prims.Cube(pane,"Louver",new Vector3(0,2.12f-.116f*n,z-.19f),new Vector3(width,.035f,.16f),look.trimMat)
+                                    .transform.localRotation=Quaternion.Euler(-24,0,0);
+                    }
+                }
+            }
+            if(klass!="barn")
+            {
+                Rear("N",wz1,b.x,b.w);
+                Rear("E",wx1,b.z,b.d);
+            }
             if (b.units != null && b.units.Count > 0) Units(shell, b, look);
             if (klass != "") ClassDetails(pivotS, pivotW, b, look, wx0, wx1, wz0, wz1, side, g0, g1);
 
@@ -3259,6 +3291,16 @@ namespace OpwnWorld.Game
                     float a = s == 0 ? a0 + 0.08f : a1 - 0.08f;
                     Prims.Cube(shell, "Pilaster", alongX ? new Vector3(a, (fy - 0.25f) * 0.5f, fline) : new Vector3(fline, (fy - 0.25f) * 0.5f, a), new Vector3(0.16f, fy - 0.25f, 0.16f), look.trimMat);
                 }
+                // Keep the public aisle and the centre of the opening clear.
+                var shop=WallFrame(shell,"Vitrine",front,mid,fline);
+                for(int j=-1;j<=1;j+=2)
+                {
+                    float edge=j*(len*.5f-.245f);
+                    Prims.Cube(shop,"Revestimento",new Vector3(edge,fy*.5f,.022f),new Vector3(.16f,fy,.105f),MaterialCache.Get(c,SurfaceKind.Wood));
+                    Prims.Cube(shop,"Luz",new Vector3(edge,fy-.37f,-.07f),new Vector3(.14f,.064f,.26f),MaterialCache.Get("#FFE1A5"));
+                }
+                Prims.Cube(shop,"Marquise",new Vector3(0,fy+.30f,.06f),new Vector3(len,.105f,.78f),look.trimMat);
+                NoShadowCast(Prims.Cube(shop,"Soleira",new Vector3(0,.058f,0),new Vector3(len-.36f,.012f,.12f),fascia));
                 if (!string.IsNullOrEmpty(u.name))
                 {
                     float yaw = front == "S" ? 0f : front == "N" ? 180f : front == "E" ? 270f : 90f;

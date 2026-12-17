@@ -458,7 +458,18 @@ namespace OpwnWorld.Game
             long after;
             try
             {
-                if (match == null) yield return scene.Play();
+                if(id=="farm_till")
+                {
+                    var drive=new TractorScreen();
+                    try { yield return drive.Play(this); }
+                    finally { drive.End(); }
+                    if(!drive.Complete)
+                    {
+                        done?.Invoke(ActionResult.Fail("Preparo cancelado sem cobrança."));
+                        yield break;
+                    }
+                }
+                else if (match == null) yield return scene.Play();
                 try { result = execute() ?? ActionResult.Ok(); }
                 catch (Exception e)
                 {

@@ -36,7 +36,7 @@ namespace OpwnWorld.Game
             int crop=p.crop=="" ? 0 : (p.crop=="corn"?1:6)+(int)System.Math.Max(0,p.harvest-day);
             int tree=p.fruit<0 ? 0 : (p.fruit<=day?2:1);
             return crop+16*tree+64*(p.pigs==0?0:1+p.feeds)+(Wet(p,day)?512:0)
-                +(p.installed?1024:0)+(p.sprinkler?2048:0)+(p.coldStore?4096:0);
+                +(p.installed?1024:0)+(p.sprinkler?2048:0)+(p.coldStore?4096:0)+(p.silo?8192:0)+(p.tilled?16384:0);
         }
 
         static bool Wet(FarmPlot p,long day) => p.watered==day ||
@@ -121,6 +121,15 @@ namespace OpwnWorld.Game
                     Prims.RoundedCube(yard,"Tampa",new Vector3(cabinetX,1.222f,1.49f),new Vector3(1.37f,.09f,.89f),.04f,blue);
                 }
             }
+            if(p.silo)
+            {
+                Shade(-5.8f,-1.29f,1.6f,1.48f);
+                PropBuilder.GrainBin().Spawn(yard,null,new Vector3(-5.8f,.04f,-1.29f),.39f,135);
+            }
+            if(p.tilled)
+                for(int i=0;i<4;i++)
+                for(int j=-1;j<=1;j+=2)
+                    Board(-1.65f+1.1f*i+j*.19f,.205f,0,.053f,.02f,3.73f,Surface("#513129",SurfaceKind.Loam));
             if(p.fruit>=0)
             {
                 Shade(-4.1f,0,3.3f,3.3f);

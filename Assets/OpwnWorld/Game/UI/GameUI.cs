@@ -242,6 +242,11 @@ namespace OpwnWorld.Game
         void ShowOptions(string title, string subtitle, List<InteractionOption> options, Action back, InteractionTarget source)
         {
             var rows = new List<SheetRow>();
+            if(options.Exists(o=>o.id.StartsWith("farm_")) && !options.Exists(o=>o.id=="farm_join"))
+            {
+                FarmSections(title,subtitle,options,back,source,"");
+                return;
+            }
             foreach (var o in options)
             {
                 var option = o;
@@ -249,6 +254,33 @@ namespace OpwnWorld.Game
             }
             if (rows.Count == 0) rows.Add(new SheetRow("Nada para fazer aqui agora", "", null, false));
             sheet.Show(title, subtitle, rows, back);
+        }
+
+        void FarmSections(string title,string subtitle,List<InteractionOption> options,Action back,InteractionTarget source,string selected)
+        {
+            var rows=new List<SheetRow>();
+            void Home()=>FarmSections(title,subtitle,options,back,source,"");
+            if(selected!="" && options.Exists(o=>o.section==selected))
+            {
+                foreach(var entry in options)
+                    if(entry.section==selected)
+                        rows.Add(new SheetRow(entry.label,entry.detail,()=>Pick(entry,selected,title,options,Home,source),entry.enabled));
+                sheet.Show(selected,title,rows,Home);
+                return;
+            }
+            foreach(string section in new[]{"Lavoura","Pomar","Criação","Armazém e produção","Mercado e fretes"})
+            {
+                var first=options.Find(o=>o.section==section);
+                if(first==null) continue;
+                string note=first.label;
+                if(section=="Mercado e fretes")
+                {
+                    int sales=options.FindAll(o=>o.id.StartsWith("farm_sell_")).Count;
+                    note=sales==0?"Cotações e entregas":sales+" opções de despacho";
+                }
+                rows.Add(new SheetRow(section,note,()=>FarmSections(title,subtitle,options,back,source,section)));
+            }
+            sheet.Show(title,subtitle,rows,back);
         }
 
         void Pick(InteractionOption option, string title, string subtitle, List<InteractionOption> siblings, Action back, InteractionTarget source)
@@ -276,6 +308,20 @@ namespace OpwnWorld.Game
             }
             // A conversation opens its own overlay; when it cannot (nothing to say, far away) the option runs as a quick action.
             if (option.dialogueNpcId != "" && dialogue.Open(option.dialogueNpcId)) return;
+            if(option.id.StartsWith("farm_") && source!=null)
+            {
+                game.RunAction(option,source,result=>{
+                    if(!result.success || game.InputBlocked || Sim.events.HasPending) return;
+                    var live=Sim.interactions.GetOptions(source);
+                    var farm=live.Find(o=>o.id=="farm");
+                    if(farm?.children==null) return;
+                    var fresh=farm.children();
+                    if(!fresh.Exists(o=>o.id.StartsWith("farm_"))) return;
+                    FarmSections(farm.label,Sim.interactions.Title(source),fresh,()=>ShowInteraction(source,live),source,
+                        option.id=="farm_join"?"Lavoura":option.section);
+                });
+                return;
+            }
             game.RunAction(option, source);
         }
 

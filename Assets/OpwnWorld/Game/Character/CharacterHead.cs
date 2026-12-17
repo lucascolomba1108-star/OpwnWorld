@@ -252,6 +252,9 @@ namespace OpwnWorld.Game
             {
                 float az = i * 360f / radial, a = az * Mathf.Deg2Rad;
                 float line = h.Hairline(az);
+                // Break up the edge at the temples without lowering it over the eyes.
+                if(radial>=24 && h.thTop>.009f*hs)
+                    line+=.028f*Mathf.Sin(9*a+.6f)+.015f*Mathf.Sin(17*a);
                 for (int j = 0; j < rings; j++)
                 {
                     // Rings run from the hairline (j = 0, on the scalp) up to just below the crown.
@@ -263,6 +266,11 @@ namespace OpwnWorld.Game
                     {
                         if (h.ridge > 0f) th *= 1f + h.ridge * Smooth(v * 2f) * Mathf.Sin(a * 11f + v * 2.2f + Mathf.Sin(a * 3f) * 1.3f);
                         if (h.curl > 0f) th += h.curl * Mathf.Sin(a * h.curlAz + v * 4f) * Mathf.Sin(v * Mathf.PI * h.curlUp + a * 2f);
+                    }
+                    if(radial>=40 && j>0 && h.ridge>0)
+                    {
+                        float flow=a+.28f*v+.12f*Mathf.Sin(a*3+v);
+                        th*=1+.083f*Mathf.Sin(19*flow)*Smooth(v*3);
                     }
                     pts[j * radial + i] = p + Outward(p) * Mathf.Max(0.0006f, th);
                 }
@@ -318,7 +326,7 @@ namespace OpwnWorld.Game
         static void AddHair(CharacterSpec s)
         {
             var lod = s.lod; var b = s.body;
-            int radial = lod.level == 0 ? 48 : lod.fine ? 26 : 14, rows = lod.level == 0 ? 9 : lod.fine ? 6 : 4;
+            int radial = lod.level == 0 ? 64 : lod.fine ? 26 : 14, rows = lod.level == 0 ? 12 : lod.fine ? 6 : 4;
             float browLine = browY / ry + 0.07f, sc = b.height / 1.8f;
             var h = new HairStyle { ridge = lod.fine ? 0.16f : 0f };
             float cy = SkullCenter(b).y;
@@ -391,7 +399,16 @@ namespace OpwnWorld.Game
             h.front = Mathf.Max(h.front, browLine + 0.03f + Mathf.Abs(h.sweep));
             if (!lod.fine) { h.curl = 0f; h.part = 0f; h.sweep = 0f; }
             if (s.cap) { h.thTop = Mathf.Min(h.thTop, 0.018f * hs); h.thFront = Mathf.Min(h.thFront, 0.016f * hs); h.lift = 0f; h.curl = 0f; }
+            // Shade grooves along the sweep. The shared palette carries the
+            // variation, without a separate hair material per character.
+            if(lod.fine) B.ShadeField = point => {
+                float a=Mathf.Atan2(point.x,point.z);
+                float v=(point.y-SkullCenter(b).y)/ry;
+                float sweep=a+v*.31f+.16f*Mathf.Sin(a*2+v);
+                return .073f*Mathf.Sin(sweep*10)+.045f*Mathf.Sin(sweep*17)-.12f*Mathf.Clamp01(-v);
+            };
             HairCap(ref h, radial, rows);
+            B.ShadeField=null;
 
             int arc = lod.level == 0 ? 14 : lod.fine ? 9 : 6, crings = lod.level == 0 ? 8 : lod.fine ? 5 : 3, tube = lod.level == 0 ? 8 : lod.fine ? 6 : 4;
             float rzB = rzB0;
@@ -721,6 +738,16 @@ namespace OpwnWorld.Game
                     B.DecalEllipse(front, ix, iy, ir * 0.50f, ir * 0.50f, 0f, 0.0024f, 0f, lod.fine ? 14 : 6);
                     if (lod.fine)
                     {
+                        if(lod.level==0)
+                        {
+                            B.Paint(s.irisRow,.86f,0f);
+                            for(int k=0;k<12;k++)
+                            {
+                                float angle=k*Mathf.PI/6;
+                                B.DecalEllipse(front,ix+ir*.715f*Mathf.Cos(angle),iy+ir*.715f*Mathf.Sin(angle),
+                                    ir*.123f,ir*.037f,angle,.00232f,0,5);
+                            }
+                        }
                         B.Paint(s.whiteRow, 0.95f, 0f);
                         B.DecalEllipse(front, ix - ir * 0.42f, iy - ir * 0.35f, ir * 0.10f, ir * 0.10f, 0f, 0.0028f, 0f, 6);
                         B.DecalEllipse(front, ix + eyeRx * 0.16f, iy + ir * 0.36f, ir * 0.24f, ir * 0.24f, 0f, 0.0028f, 0f, 8);

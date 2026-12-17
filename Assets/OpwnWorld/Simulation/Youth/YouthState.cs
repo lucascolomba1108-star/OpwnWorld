@@ -62,6 +62,8 @@ namespace OpwnWorld.Sim
         public string sneakInvite = "";           // invitation waiting for the player to choose between staying home and sneaking out
         public int timesCaught;
 
+        public Dictionary<string,int> projects=new Dictionary<string,int>();
+
         // popularity and the crowd
         public float popularity = 40f;            // 0..100 at school
         public float popBonus;                    // what events added, wearing off week by week

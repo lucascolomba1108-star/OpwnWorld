@@ -81,6 +81,18 @@ namespace OpwnWorld.Game
             Register(Life, CharacterPose.Talk, "p_cargo_parente p_cargo_aliado bd_colega_parte bd_lojista_ajuda bd_faccao_favor bd_superior_notou");
             Register(Life, CharacterPose.Talk, "bd_colega_duvida");
             Register(Activities, CharacterPose.Cycle, "parque_pedalar ensinar_bicicleta");
+            Register(Activities, CharacterPose.Photograph, "junior_photo1");
+            Register(Activities, CharacterPose.Write, "junior_photo2");
+            Register(Activities, CharacterPose.Report, "junior_photo3");
+            Register(Activities, CharacterPose.Read, "junior_science1");
+            Register(Activities, CharacterPose.TestTube, "junior_science2");
+            Register(Activities, CharacterPose.Report, "junior_science3");
+            Register(Activities, CharacterPose.Write, "junior_radio1");
+            Register(Activities, CharacterPose.Report, "junior_radio2");
+            Register(Activities, CharacterPose.Report, "junior_radio3");
+            Register(Activities, CharacterPose.Write, "junior_music1");
+            Register(Activities, CharacterPose.Guitar, "junior_music2");
+            Register(Activities, CharacterPose.Sing, "junior_music3");
             Register(Activities, CharacterPose.Bounce, "quadra_arremessos");
             Register(Activities, CharacterPose.Volley, "praia_volei");
             Register(Activities, CharacterPose.Carry, "odd_job comprar_roupas compras_casa comprar_hortifruti comprar_acougue");
@@ -362,6 +374,11 @@ namespace OpwnWorld.Game
             {
                 case "farm_seed_corn": case "farm_seed_soy": return CharacterPose.Tidy;
                 case "farm_sprinkler": case "farm_compost": case "farm_auto": case "farm_manual": case "farm_cold": return CharacterPose.Tidy;
+                case "farm_till": return CharacterPose.Drive;
+                case "farm_silo": case "farm_mill": case "farm_press": return CharacterPose.Fix;
+                case "farm_juice": return CharacterPose.Pour;
+                case "farm_grind": return CharacterPose.Cook;
+                case "farm_lease": case "farm_insurance": case "farm_forward":
                 case "farm_join": return CharacterPose.Write;
                 case "farm_tree": case "farm_pick": case "farm_harvest": return CharacterPose.Prune;
                 case "farm_sow_soy": case "farm_sow_corn": return CharacterPose.Tidy;

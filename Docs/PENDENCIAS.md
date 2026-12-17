@@ -4,6 +4,12 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## Entregas verificáveis desta revisão
 
+- [x] **Preparo do solo.** Atividade de trator com troca de faixa, reversão automática, duas câmeras, grade e rodas articuladas. O simulado roda em cenário separado. Falta condução livre pelo mapa.
+- [x] **Produção.** Capacidade de grãos, silo, moinho, prensa, venda antecipada, geada, granizo e seguro de safra. Menu dividido por área, com retorno após ação quando não há eventos interrompendo.
+- [x] **Projetos escolares.** Fotografia a partir de 6 anos, feira de ciências aos 8, rádio aos 12 e festival aos 13. Cada projeto tem três etapas manuais até os 17 anos. O aplicativo Educação indica a próxima etapa. Cada conclusão rende três pontos de popularidade e contato com colegas. Os movimentos vêm do catálogo existente.
+- [x] **Cena e controles.** Fachadas posteriores, janelas dos pavilhões, brises e acabamentos das lojas. Ajustes no cabelo, ombros, íris e amplitude da passada lenta. Troca de páginas do celular por gesto e contagem de mensagens, avisos e convites no HUD.
+
+
 - [x] **Personagens e câmera.** Ajustes no caimento das roupas, proporção, pálpebras e marcas de idade. Novo enquadramento próximo, desaceleração em curvas e distância restante no HUD.
 - [x] **Mapa e partidas.** Busca por categoria, filtro de horário e destino no mapa. Desafio opcional de precisão nas decisões do atleta. O controle individual dos jogadores em campo continua pendente.
 - [x] **Manejo.** Rotação, fertilidade, composto, chuva e irrigação automática. Regador com movimento próprio, gotejadores, câmara fria e caminhada dos porcos. Consulte a prévia com REVIEW=farm e FARM_DEMO=1 em execuções separadas do exportador.
@@ -22,7 +28,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Ações físicas.** Validar alinhamento do regador. Criar ferramentas e movimentos próprios para semear, alimentar, colher, ensacar e carregar. Sincronizar mãos, cotovelos, tronco, pés, recipiente e produto. Exibir a mudança no momento do contato.
 - [ ] **Tempo e sucessão.** Testar avanços de um ano e aposentadoria. Conferir lotes, animais, estoque e fretes no herdeiro e cobrir a venda da empresa e contratos futuros.
 - [ ] **Contas e equilíbrio.** Medir lucro por hora e por estação em recessão, estabilidade e expansão. Comparar com salário rural. Validar frete com 499, 500 e 501 kg, preço negativo, toque repetido e falência do transportador.
-- [ ] **Interface rural.** Separar lavoura, pomar, criação, estoque e mercado. Manter o último painel após cada ação. Exibir prazo, peso, rota, custo por kg, margem, alerta de trato e primeira missão guiada.
+- [ ] **Interface rural.** Conferir o retorno ao painel no aparelho. Acrescentar margem por kg e primeira missão guiada.
 - [ ] **Plantas reais.** Gerar térreos em L, U e com pátios atravessáveis. Adaptar fundações, paredes, colisões, interiores, portas, acesso de serviço e corte da câmera. Hoje o térreo continua retangular.
 - [ ] **Edifícios especiais.** Redesenhar a experiência interna do shopping com praça de alimentação, circulação, vitrines, lojas e acesso de carga. Conferir hospital, escolas, prefeitura, fórum, presídio e estádios de perto e à noite.
 - [ ] **Auditoria visual.** Conferir as 241 bases térreas originais, os 43 edifícios altos com laje e os 127 demais. Capturar imagens nos três níveis de qualidade. Priorizar Riverside, Centro e Maple Grove e corrigir telhados repetidos lado a lado.
@@ -32,15 +38,15 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 - [ ] **Terra.** Comprar, arrendar, ampliar, demarcar e vender glebas. Medir área útil, produtividade, fertilidade, acesso à água e custo de manutenção.
 - [ ] **Campo.** Tornar os campos grandes ao norte cultiváveis por talhão. Permitir várias culturas ao mesmo tempo, preparo do solo, plantadeira, fertilização, irrigação e colheita parcial.
 - [ ] **Solo.** Calcular umidade, nutrientes, compactação, erosão, rotação e pousio. Exibir previsão de rendimento e explicação das perdas.
-- [ ] **Clima.** Integrar previsão, chuva, seca, geada, calor e granizo ao desenvolvimento das culturas e ao acesso por estrada de terra.
+- [ ] **Clima.** Incluir seca prolongada e calor. Refletir o clima no acesso por estrada de terra.
 - [ ] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Permitir irrigação automática.
 - [ ] **Sementes e frutas.** Incluir trigo, feijão, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
 - [ ] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
 - [ ] **Porcos.** Individualizar peso, idade, fome, água, saúde, higiene, espaço e bem-estar. Incluir reprodução, nascimento, desmame e veterinário. Conferir a caminhada e animar alimentação e repouso.
 - [ ] **Outros animais.** Tornar as vacas do mapa produtivas. Incluir leite, criação de corte, galinhas, ovos, ovelhas e lã com pasto, abrigo e ração adequados.
 - [ ] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
-- [ ] **Máquinas.** Permitir dirigir trator, colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
-- [ ] **Estoque.** Usar silos e galpões com capacidade e custo. Rastrear lotes por data, umidade, qualidade e validade. Estender a refrigeração e as perdas da manga a outros perecíveis.
+- [ ] **Máquinas.** Ampliar a atividade do trator para o mapa aberto. Permitir dirigir colheitadeira e caminhão. Implementar engate, implementos, piloto de linha, consumo, desgaste, manutenção, aluguel e revenda.
+- [ ] **Estoque.** Estender os limites do silo a galpões e produtos processados. Rastrear lotes por data, umidade, qualidade e validade. Estender a refrigeração e as perdas da manga a outros perecíveis.
 - [ ] **Frete físico.** Exibir caminhão chegando, carregamento, viagem, descarga e comprovante. Validar a persistência e a liquidação já implementadas no aparelho.
 - [ ] **Transporte próprio.** Escolher entre contratar e dirigir. Comparar diesel, pedágio, manutenção, seguro, retorno vazio, prazo e risco de avaria. Usar veículo próprio para animais e refrigerados.
 - [ ] **Rotas.** Oferecer entregas fracionadas, consolidação de cargas e fila de veículos. Calcular distância por estrada, interdições, atraso e capacidade da doca.
@@ -51,8 +57,8 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## P2 — Expansão rural e urbana
 
-- [ ] **Agroindústria.** Criar moinho, laticínio, fábrica de suco, conservas e beneficiamento. Controlar rendimento, energia, embalagem e estoque de insumos.
-- [ ] **Gestão.** Oferecer aplicativo rural com calendário, cotações, avisos de colheita, extrato por safra, mapa de talhões e alertas de caixa.
+- [ ] **Agroindústria.** Criar laticínio, conservas e beneficiamento. Modelar instalações de processamento e controlar estoque de embalagens e insumos.
+- [ ] **Gestão.** Acrescentar calendário, extrato por safra, mapa de talhões e alertas de caixa à cooperativa no celular.
 - [ ] **Vida rural.** Incluir feira semanal, leilões, cooperativa com outros produtores, vizinhos, ajuda da família, aprendizado supervisionado e missões de entrega.
 - [ ] **Construção.** Posicionar curral, galinheiro, silo, estufa, cercas, estradas internas e depósitos sem bloquear rotas. Permitir expansão e reforma.
 - [ ] **Produção avançada.** Adicionar estufas, apicultura, piscicultura, manejo florestal e energia solar conforme o desempenho em aparelhos modestos.

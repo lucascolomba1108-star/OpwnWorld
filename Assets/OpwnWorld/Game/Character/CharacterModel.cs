@@ -82,7 +82,7 @@ namespace OpwnWorld.Game
         bool carrying = true, built;
 
         bool moving;
-        float moveSpeed = 3f, gaitSpeed = 3f;
+        float moveSpeed, gaitSpeed;
         float phase, blend, idleTime, poseTime, seed;
         float targetYaw, yaw;
         bool hasTargetYaw, idleTurn, idleFaceLock;
@@ -356,7 +356,7 @@ namespace OpwnWorld.Game
             }
             if (!isMoving && moving) idleFaceDelay = 0.6f + Random01() * 1.4f;
             moving = isMoving;
-            if (speed > 0.01f) moveSpeed = speed;
+            moveSpeed=isMoving?Mathf.Max(0,speed):0;
         }
 
         /// <summary>0 = miserable, 0.5 = neutral, 1 = very happy. Changes brows, eyelids, mouth and cheeks.</summary>
@@ -556,8 +556,8 @@ namespace OpwnWorld.Game
             float run = Mathf.InverseLerp(2.3f, 4.4f, speed / Mathf.Sqrt(b.height / 1.8f));
             if (blend > 0.001f)
             {
-                float cycleLength = CharPoses.CycleLength(b,run);
-                float hz = Mathf.Clamp(speed / Mathf.Max(0.2f, cycleLength), 0.8f, 2.3f);
+                float cycleLength = CharPoses.CycleLength(b,run)*CharPoses.StepScale(b,speed);
+                float hz = Mathf.Clamp(moveSpeed / Mathf.Max(.3f,bodyScale) / Mathf.Max(.2f,cycleLength),0,2.3f);
                 phase += dt * hz * Mathf.PI * 2f;
                 if (phase > Mathf.PI * 2f) phase -= Mathf.PI * 2f;
             }
@@ -582,7 +582,7 @@ namespace OpwnWorld.Game
             if (walk > 0.001f)
             {
                 CharPoseData walkPose;
-                CharPoses.Walk(b, phase, run, out walkPose);
+                CharPoses.Walk(b, phase, run, out walkPose,CharPoses.StepScale(b,speed));
                 float style=Mathf.Sin(seed)*(1-.6f*run);
                 walkPose.spine.x+=style*3;
                 walkPose.spine.z+=style*2*Mathf.Cos(phase);

@@ -40,6 +40,7 @@ namespace OpwnWorld.Sim
         public string label = "";
         public string detail = "";
         public bool enabled = true;
+        public string section = "";
         public string progressVerb = "";       // text shown while the action plays, e.g. "Trabalhando"
         public Func<ActionResult> execute;
         public Func<List<InteractionOption>> children;

@@ -27,6 +27,19 @@ namespace OpwnWorld.Sim
             int age = sim.PlayerAge;
             if (age < a.minAge) { reason = "A partir de " + a.minAge + " anos"; return false; }
             if (age > a.maxAge) { reason = "Você já passou dessa fase"; return false; }
+            if(a.project!="")
+            {
+                sim.state.youth.projects.TryGetValue(a.project,out int done);
+                if(done>=a.step) { reason="Etapa concluída"; return false; }
+                if(done+1!=a.step)
+                {
+                    reason="Conclua a etapa anterior";
+                    foreach(var pending in sim.content.activities.Values)
+                        if(pending.project==a.project && pending.step==done+1)
+                        { reason="Primeiro · "+pending.name; break; }
+                    return false;
+                }
+            }
             if (a.requiresItem != "" && !p.HasItem(a.requiresItem))
             {
                 reason = "Precisa de: " + (sim.content.items.TryGetValue(a.requiresItem, out var it) ? it.name : a.requiresItem);
@@ -89,7 +102,7 @@ namespace OpwnWorld.Sim
             var snap = Snapshot.Take(sim);
             var home = sim.household.Snapshot();
             int minutes = ManualMinutes(a);
-            if (!Perform(a, minutes, placeId, true)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
+            if (!Perform(a, minutes, placeId, true, sneaking)) return ActionResult.Fail("Não foi possível " + a.name.ToLowerInvariant() + ".");
             var r = ActionResult.Ok(a.name + " — " + GameCalendar.FormatDuration(minutes));
             r.deltas = snap.Diff(sim);
             foreach (var line in sim.household.Diff(home)) r.deltas.Add(line);
@@ -97,10 +110,11 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>Core execution shared by manual interactions and the automated routine.</summary>
-        public bool Perform(ActivityDef a, int minutes, string placeId = null, bool manual = false)
+        public bool Perform(ActivityDef a, int minutes, string placeId = null, bool manual = false, bool sneaking = false)
         {
             if (minutes <= 0) return true;
             var p = sim.Player;
+            if(a.project!="" && (minutes<a.minutes || !CanPerform(a,out _,placeId,sneaking))) return false;
             if (a.IsBundle) return PerformBundle(a, minutes, placeId, manual);
             if (a.special == "meal") return Meal(p, false);
             float scale = minutes / (float)Math.Max(1, a.minutes);
@@ -110,6 +124,20 @@ namespace OpwnWorld.Sim
 
             sim.time.Advance(minutes, a);
             if (!p.alive) return true;
+            if(a.project!="")
+            {
+                sim.state.youth.projects[a.project]=a.step;
+                if(a.step==3)
+                {
+                    sim.youth.AddPopularity(3);
+                    sim.relationships.PassiveContact("classmate",.8f);
+                    sim.Notify("Projeto concluído · "+a.name+" · +3 de popularidade");
+                }
+                else
+                    foreach(var next in sim.content.activities.Values)
+                        if(next.project==a.project && next.step==a.step+1)
+                        { sim.Notify("Próxima etapa · "+next.name); break; }
+            }
 
             // Learning keeps its pace per year of age: a day of practice is worth LifePace days of the former long year.
             float pace = learn * GameCalendar.LifePace;

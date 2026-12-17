@@ -6,6 +6,82 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void TractorRequiresDistinctStripsAndOnePaidPreparation()
+        {
+            var run=new FieldRun();
+            for(int i=0;i<40;i++) run.Step(.25f);
+            Assert.AreEqual(FieldRun.Rows,run.Count);
+            for(int lane=1;lane<FieldRun.Lanes;lane++)
+            {
+                run.Steer(1);
+                for(int i=0;i<40;i++) run.Step(.25f);
+            }
+            Assert.IsTrue(run.Complete);
+            Do("join"); Do("lease");
+            var till=Find("till");
+            Assert.True(till.execute().success);
+            Assert.False(till.execute().success);
+            Do("sow_corn");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            Days(3); Do("harvest");
+            var plot=sim.state.farms[0];
+            Assert.AreEqual(185,plot.corn);
+            Assert.AreEqual(7,plot.tractorUses);
+            Assert.False(plot.tilled);
+        }
+
+        [Test] public void FarmProcessingAndStorageAreConservative()
+        {
+            Do("join"); Do("sow_corn");
+            var p=sim.state.farms[0];
+            p.corn=490;
+            Days(3);
+            Assert.IsNull(Find("harvest"));
+            Do("silo"); Do("harvest"); Do("mill"); Do("grind");
+            Assert.AreEqual(580,p.corn);
+            Assert.AreEqual(38,p.flour);
+            Do("tree"); Days(6); Do("pick"); Do("press"); Do("juice");
+            Assert.AreEqual(24,p.juice);
+            Assert.Zero(p.mango);
+            Assert.IsEmpty(p.mangoExpiry);
+            Do("sell_juice_city"); Do("sell_flour");
+            sim.time.Advance(240);
+            Assert.IsEmpty(p.transit);
+            Assert.Greater(p.revenue,p.freight);
+        }
+
+        [Test] public void ContractLocksUnitPriceAndResetsOnHarvest()
+        {
+            Do("join"); Do("sow_corn"); Do("forward"); Do("insurance");
+            var p=sim.state.farms[0];
+            double price=p.forwardPrice;
+            Assert.Greater(price,0);
+            sim.state.economy.priceIndex*=1.2;
+            Days(3); Do("harvest");
+            Assert.Zero(p.corn);
+            Assert.AreEqual(140*price,p.transit[0].gross,.01);
+            Assert.Zero(p.forwardPrice);
+            Assert.False(p.insured);
+            sim.time.Advance(61);
+            Assert.IsEmpty(p.transit);
+        }
+
+        [Test] public void ForecastAndInsuranceMatchTheActualStorm()
+        {
+            Do("join");
+            for(int i=0;i<365 && FarmLogistics.Hazard(sim.Today)=="";i++) Days(1);
+            Assert.AreNotEqual("",FarmLogistics.Hazard(sim.Today));
+            Do("sow_corn");
+            var p=sim.state.farms[0];
+            var other=new FarmPlot {placeId="fazenda_2",ownerId=p.ownerId,crop=p.crop,harvest=p.harvest,insured=true};
+            sim.state.farms.Add(other);
+            Days(1); FarmLogistics.Morning(sim); FarmLogistics.Morning(sim);
+            Assert.AreEqual(20,p.damage);
+            Assert.Zero(other.damage);
+            Assert.Less(p.Yield,other.Yield);
+        }
+
         [SetUp] public void Start()
         {
             sim=TestSupport.NewGame();

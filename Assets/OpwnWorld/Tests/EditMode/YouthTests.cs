@@ -10,6 +10,25 @@ namespace OpwnWorld.Tests
     [TestFixture]
     public class YouthTests
     {
+        [TestCase("photo",6)]
+        [TestCase("science",8)]
+        [TestCase("radio",12)]
+        [TestCase("music",13)]
+        public void SchoolProjectsKeepProgressAndRewardOnlyOnce(string id,int age)
+        {
+            var sim=TestSupport.NewGame();
+            sim.Player.birthDay=sim.Today-age*GameCalendar.DaysPerYear;
+            string key="junior_"+id;
+            Assert.False(sim.activities.CanPerform(sim.activities.Get(key+"3"),out _));
+            Assert.True(sim.activities.PerformManual(sim.activities.Get(key+"1")).success);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.True(sim.activities.PerformManual(sim.activities.Get(key+"2")).success);
+            var before=sim.youth.Popularity;
+            Assert.True(sim.activities.PerformManual(sim.activities.Get(key+"3")).success);
+            Assert.AreEqual(before+3,sim.youth.Popularity,.01);
+            Assert.False(sim.activities.PerformManual(sim.activities.Get(key+"3")).success);
+        }
+
         // ------------------------------------------------------------------ helpers
 
         static Simulation Kid(int age = 8, long seed = 5)

@@ -32,3 +32,15 @@ O comprador externo paga o valor líquido ao jogador e o frete à Transportadora
 Verifique se as duas ofertas cabem na tela, se o dedo alcança o canteiro sem selecionar o celeiro e se os pés ficam no chão. Saia do bairro, volte, troque de vida e carregue uma partida antiga. Compare o caixa do lote com o extrato. Verifique se o regador aponta para o canteiro e se os porcos caminham sem tocar na cerca nem no cocho. Poda, transporte e manuseio ainda compartilham movimentos.
 
 Os próximos passos estão na [lista geral](PENDENCIAS.md).
+
+## Preparo com trator
+
+Com o canteiro vazio, abra **Lavoura → Dirigir trator**. O trabalho é opcional. Toque em Iniciar, use Esquerda e Direita para trocar de faixa e aproveite as inversões automáticas nas pontas. A câmera acompanha o veículo. Visão geral mostra as áreas ainda cobertas de palha. O botão Sair cancela sem cobrar. O preparo é uma atividade em um cenário próprio de quatro faixas, com 32 trechos únicos. Repetir um trecho não aumenta o contador.
+
+O aluguel com diesel custa 24 na base. O pacote de oito preparos custa 96 mais 7 de diesel por uso. Concluir o preparo consome 40 minutos e acrescenta 45 kg à próxima safra antes dos ajustes de fertilidade e do clima. O estado do lote registra o preparo concluído. Uma partida salva durante a direção não guarda o trecho percorrido.
+
+## Seguro, contrato e estoque
+
+A previsão da cooperativa destaca geada e granizo. Cada ocorrência sem cobertura reduz o rendimento em 20 pontos percentuais, até 60%. O seguro de uma safra cobre danos posteriores à contratação. A venda antecipada fixa o preço em 96% da cotação local da contratação. O frete é calculado na colheita e o pagamento vence uma hora depois de colher. Se a oferta não cobrir o frete, o produto permanece para venda pelo jogador.
+
+Milho e soja dividem 500 kg de armazenagem, ampliáveis a 2.400 kg com silo. A colheita sem espaço aguarda venda ou processamento. O moinho converte 50 kg de milho em 38 kg de fubá. A prensa usa a safra mais antiga de 36 kg de manga para produzir 24 litros de suco. Energia e embalagens entram no custo de cada processamento. Para transporte, cada litro conta como um quilo. O fubá e o suco ainda não têm validade simulada.

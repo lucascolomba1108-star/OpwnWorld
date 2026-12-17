@@ -36,6 +36,8 @@ namespace OpwnWorld.Game
         readonly Text[] detailValues = new Text[6];
         Text placeLabel;
         GameObject phoneBadge;
+        Text badgeCount;
+        int shownUnread=-1;
         bool expanded;
 
         public static HudView Create(RectTransform safe, GameController game, GameUI ui)
@@ -161,7 +163,10 @@ namespace OpwnWorld.Game
             dotImage.sprite = Sprites.Circle;
             dotImage.color = Theme.Danger;
             dotImage.raycastTarget = false;
-            Ui.Place(dot, new Vector2(0.5f, 1f), new Vector2(34f, -22f), new Vector2(22f, 22f));
+            Ui.Place(dot, new Vector2(0.5f, 1f), new Vector2(34f, -22f), new Vector2(42f, 42f));
+            badgeCount=Ui.Label(dot,"",24,Theme.White,TextAnchor.MiddleCenter,true);
+            Ui.Stretch(badgeCount.rectTransform);
+            badgeCount.raycastTarget=false;
             phoneBadge = dot.gameObject;
             phoneBadge.SetActive(false);
         }
@@ -248,7 +253,7 @@ namespace OpwnWorld.Game
         void ToggleDetails()
         {
             expanded = !expanded;
-            details.gameObject.SetActive(expanded);
+            if(expanded) MenuMotion.Show(details); else MenuMotion.Hide(details);
             if (expanded) Refresh();
         }
 
@@ -287,10 +292,14 @@ namespace OpwnWorld.Game
                 gaugeIcons[i].color = v < 0.25f ? Theme.Danger : Mint;
             }
 
-            bool unread = false;
-            foreach (var m in sim.state.phone.messages) if (!m.read) { unread = true; break; }
-            unread |= sim.phone.notices.Unread>0 || sim.initiative.PendingCount>0;
-            if(phoneBadge.activeSelf!=unread) phoneBadge.SetActive(unread);
+            int unread=sim.phone.chat.Unread+sim.phone.notices.Unread+sim.initiative.PendingCount;
+            foreach(var m in sim.state.phone.messages) if(!m.read && m.fromId=="") unread++;
+            if(shownUnread!=unread)
+            {
+                shownUnread=unread;
+                badgeCount.text=unread>9?"9+":unread.ToString();
+                phoneBadge.SetActive(unread>0);
+            }
 
             if (!expanded) return;
             string place = game.Player != null && sim.content.places.TryGetValue(game.Player.CurrentPlaceId ?? "", out var def) ? def.name : "Na rua";

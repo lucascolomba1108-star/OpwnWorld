@@ -35,6 +35,16 @@ namespace OpwnWorld.Game
                 float x=side*w*.275f,h=side<0?2.2f:3.35f;
                 Part(x,.18f+h*.5f,.8f,w*.305f,h,d*.72f,stone);
                 Part(x,h*.54f,.74f-d*.36f,w*.298f,h*.63f,.16f,dark);
+                float rear=.8f+d*.36f, outer=x+side*w*.1525f;
+                Part(x,h*.57f,rear+.03f,w*.267f,h*.56f,.11f,dark);
+                Part(outer+side*.03f,h*.57f,.8f,.11f,h*.56f,d*.66f,dark);
+                for(int i=-3;i<=3;i++)
+                {
+                    Part(x+i*w*.041f,h*.57f,rear+.16f,.10f,h*.75f,.36f,bronze);
+                    Part(outer+side*.16f,h*.57f,.8f+i*d*.098f,.36f,h*.75f,.115f,bronze);
+                }
+                Part(x,h*.91f,rear+.16f,w*.29f,.105f,.58f,stone);
+                Part(outer+side*.16f,h*.91f,.8f,.58f,.105f,d*.69f,stone);
                 Part(x,h+.23f,.8f,w*.32f,.22f,d*.75f,bronze);
                 Part(x,h+.38f,.8f,w*.30f,.10f,d*.71f,stone);
                 for(int i=0;i<3;i++)

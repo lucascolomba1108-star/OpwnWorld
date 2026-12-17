@@ -128,6 +128,20 @@ namespace OpwnWorld.Game
             return tMax > tMin;
         }
 
+        // The upper storeys can turn transparent, but a solid street-level wall
+        // still blocks a character standing behind it. Direction is unit XZ.
+        public float WallSlope(Vector3 torso,Vector3 direction)
+        {
+            if(cutaway) return 0;
+            float rise=transform.position.y+wallHeight+.15f-torso.y;
+            if(rise<=0) return 0;
+            float near=0,far=rise*1.6f; // farther walls clear even at the closest outdoor pitch
+            if(!Slab(torso.x,direction.x,footprint.xMin,footprint.xMax,ref near,ref far) ||
+               !Slab(torso.z,direction.z,footprint.yMin,footprint.yMax,ref near,ref far) ||
+               far<=near || near<=0) return 0;
+            return rise/Mathf.Max(.1f,near);
+        }
+
         static bool Slab(float origin, float dir, float min, float max, ref float tMin, ref float tMax)
         {
             if (Mathf.Abs(dir) < 1e-5f) return origin >= min && origin <= max;

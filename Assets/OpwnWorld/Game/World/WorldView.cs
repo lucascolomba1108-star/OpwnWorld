@@ -273,6 +273,17 @@ namespace OpwnWorld.Game
             return inside;
         }
 
+        public float StreetPitch(Vector3 feet,float yaw)
+        {
+            float angle=yaw*Mathf.Deg2Rad;
+            var direction=new Vector3(-Mathf.Sin(angle),0,-Mathf.Cos(angle));
+            var torso=feet+Vector3.up*.82f;
+            float slope=0;
+            foreach(var building in buildingList)
+                if(building!=null) slope=Mathf.Max(slope,building.WallSlope(torso,direction));
+            return Mathf.Min(78f,(float)System.Math.Atan(slope)*Mathf.Rad2Deg);
+        }
+
         static readonly Vector3[] OcclusionProbes =
         {
             new Vector3(0f, 0.9f, 0f), new Vector3(2.5f, 0.9f, 0f), new Vector3(-2.5f, 0.9f, 0f),

@@ -31,6 +31,8 @@ namespace OpwnWorld.Game
         float sizeVelocity;
         Vector3 focus, focusVelocity;
         bool indoor;
+        internal System.Func<Vector3,float,float> streetPitch;
+        float lift, liftVelocity;
         bool hasBounds;
         Bounds bounds;
         bool snapped;
@@ -157,8 +159,8 @@ namespace OpwnWorld.Game
             focusVelocity = Vector3.zero;
             currentSize = TargetSize();
             sizeVelocity = 0f;
+            PlaceCamera(true);
             snapped = true;
-            PlaceCamera();
         }
 
         public Transform ActionFocus, Partner;
@@ -204,13 +206,26 @@ namespace OpwnWorld.Game
             PlaceCamera();
         }
 
-        void PlaceCamera()
+        void PlaceCamera(bool snap=false)
         {
             var t = cam.transform;
             // Show more of the face at close range. Keep the top-down angle
             // indoors so the near walls do not obscure a seated character.
             float close = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(6f,2.45f,currentSize));
-            t.rotation = Quaternion.Euler(Pitch-close*(indoor?8f:17f), currentYaw, 0f);
+            float pitch=Pitch-close*(indoor?8f:17f);
+            float required=0;
+            if(!indoor && target!=null && streetPitch!=null)
+            {
+                var subject=ActionFocus!=null?ActionFocus:target;
+                required=streetPitch(subject.position,currentYaw);
+                if(ActionFocus!=null && Partner!=null)
+                    required=Mathf.Max(required,streetPitch(Partner.position,currentYaw));
+            }
+            float correction=Mathf.Max(0,required-pitch);
+            if(snap) { lift=correction; liftVelocity=0; }
+            else lift=Mathf.SmoothDamp(lift,correction,ref liftVelocity,
+                correction>lift?.085f:.26f,Mathf.Infinity,Time.unscaledDeltaTime);
+            t.rotation=Quaternion.Euler(Mathf.Min(78f,pitch+lift),currentYaw,0f);
             CharacterModel.BillboardRotation = t.rotation;
             t.position = focus - t.forward * CameraDistance;
             cam.orthographicSize = currentSize;

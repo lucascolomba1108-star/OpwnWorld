@@ -91,6 +91,7 @@ namespace OpwnWorld.Game
             worldRoot.SetParent(transform, false);
             BuildWorld(Content.world.Start);
             Rig = IsoCameraRig.Create(transform);
+            Rig.streetPitch=(feet,yaw)=>World?.StreetPitch(feet,yaw)??0f;
             Rig.AdoptScene(cameras.ToArray(), lights.ToArray());
             Rig.SetBounds(World.bounds);
 

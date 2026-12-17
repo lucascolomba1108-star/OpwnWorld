@@ -37,6 +37,24 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if(Environment.GetEnvironmentVariable("SIGHT")=="1")
+            {
+                var world=new WorldView();
+                var wall=new GameObject("Wall").AddComponent<BuildingView>();
+                wall.footprint=new Rect(0,0,10,10);
+                world.buildingList.Add(wall);
+                var point=new Vector3(5,0,12);
+                float pitch=world.StreetPitch(point,0);
+                if(pitch<46 || pitch>48 || world.StreetPitch(point,180)!=0 ||
+                    world.StreetPitch(point,90)!=0 || world.StreetPitch(new Vector3(5,0,10.1f),0)!=78 ||
+                    world.StreetPitch(new Vector3(5,0,20),0)!=0) throw new Exception("Sight line");
+                wall.transform.position=Vector3.up;
+                if(world.StreetPitch(point,0)<=pitch) throw new Exception("Slope");
+                wall.SetCutaway(true);
+                if(world.StreetPitch(point,0)!=0) throw new Exception("Open building");
+                Console.WriteLine("Street clearance, orbit, pitch limit, slope and cutaway OK");
+                return 0;
+            }
             if(Environment.GetEnvironmentVariable("BUILDINGS")=="1") return WorldBuilder.ReviewBuildings(content,exporter,outDir,tier.ToString());
             if(Environment.GetEnvironmentVariable("DAIRY")=="1")
             {

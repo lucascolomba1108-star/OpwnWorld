@@ -37,6 +37,8 @@ namespace OpwnWorld.Sim
         public void Allocate(string key,double cost)
         {
             void Add(string id)=>basis[id]=Cost(id)+cost;
+            if(key.StartsWith("field") && cost>0 && !key.EndsWith("_buy") && !key.EndsWith("_lease") && !key.EndsWith("_renew"))
+                Add(key.Substring(0,key.IndexOf('_')));
             switch(key)
             {
                 case "buy_soy": case "buy_corn": Add(key.Substring(4)+"Seed"); break;
@@ -61,7 +63,7 @@ namespace OpwnWorld.Sim
         {
             if(firstDelivery || revenue>0) return "";
             if(transit.Count>0) return "4/4 · Aguarde o pagamento em "+FarmLogistics.Eta(transit[0].due);
-            if(corn+soy+Milk+Cheese+mango+flour+juice>0 || feeds==4) return "3/4 · Compare destinos em Mercado e fretes e despache sua produção.";
+            if(Stored()+corn+soy+Milk+Cheese+mango+flour+juice>0 || feeds==4) return "3/4 · Compare destinos em Mercado e fretes e despache sua produção.";
             if(crop=="") return cornSeed>0?"1/4 · Abra Lavoura e semeie o milho do kit inicial.":"1/4 · Abra Lavoura e escolha uma semente.";
             if(harvest<=today) return "2/4 · Colha a safra em Lavoura.";
             return "2/4 · Colheita em "+FormatDay(harvest)+(forwardPrice>0?" com envio automático.":" · irrigue nos dias secos.");

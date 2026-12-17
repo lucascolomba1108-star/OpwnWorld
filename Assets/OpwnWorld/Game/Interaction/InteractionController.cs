@@ -214,7 +214,7 @@ namespace OpwnWorld.Game
             if (it.objectType == "farm_plot")
             {
                 var stand = it.focusPoint;
-                var plot = InteractionTarget.Object(it.placeId, it.objectType);
+                var plot = InteractionTarget.Object(it.placeId, it.objectType,it.objectId);
                 if (game.Player.MoveTo(stand.x, stand.z, () => {
                     game.Player.Model.Face(Vector3.back);
                     Open(plot);

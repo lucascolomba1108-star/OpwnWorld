@@ -369,6 +369,16 @@ namespace OpwnWorld.Game
 
         public static CharacterPose Resolve(string id, string job)
         {
+            if(id.StartsWith("farm_keep_")) return CharacterPose.Bag;
+            if(id.StartsWith("farm_field"))
+            {
+                if(id.Contains("_sow_") || id.EndsWith("_fertilize")) return CharacterPose.Sow;
+                if(id.EndsWith("_water")) return CharacterPose.Water;
+                if(id.EndsWith("_harvest")) return CharacterPose.Reap;
+                if(id.EndsWith("_prune") || id.EndsWith("_clear")) return CharacterPose.Prune;
+                if(id.EndsWith("_till")) return CharacterPose.Drive;
+                return CharacterPose.Write;
+            }
             if(id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Haul;
             switch(id)
             {

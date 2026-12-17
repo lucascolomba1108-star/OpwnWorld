@@ -469,7 +469,7 @@ namespace OpwnWorld.Game
                         yield break;
                     }
                 }
-                else if(id=="farm_till")
+                else if(id=="farm_till" || id=="farm_field0_till" || id=="farm_field1_till")
                 {
                     var drive=new TractorScreen();
                     try { yield return drive.Play(this,target?.placeId); }

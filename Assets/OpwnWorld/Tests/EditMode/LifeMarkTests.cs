@@ -106,16 +106,28 @@ namespace OpwnWorld.Tests
             Add(content, "t_velho", "test", Choice("Ok", Fx("stat", "t_velho", 1)));
             Add(content, "t_novo", "test", Choice("Ok", Fx("stat", "t_novo", 1)));
             var sim = Game(content);
-            sim.state.events.seen["t_velho"] = 12;
-            for (int i = 0; i < 24; i++)
+            // Hold exposure constant for each independent draw. Otherwise the
+            // initially new event stops being new after the very first hit.
+            const int draws=256;
+            for (int i = 0; i < draws; i++)
             {
-                sim.state.events.lastDecisionDay = -1;
+                sim.state.events.seen["t_velho"]=12;
+                sim.state.events.seen.Remove("t_novo");
+                sim.state.events.lastDecisionDay=-1;
                 Assert.IsTrue(sim.events.TriggerContext("test"));
+                sim.state.events.seen.TryGetValue("t_novo",out int times);
+                Assert.AreEqual(13,sim.state.events.seen["t_velho"]+times);
             }
             float old = sim.state.meta.Stat("t_velho"), fresh = sim.state.meta.Stat("t_novo");
-            Assert.AreEqual(24, old + fresh, 0.001f);
-            Assert.Greater(fresh, old * 2, "the event never lived comes far more often than the one lived a dozen times");
-            Assert.AreEqual(12 + (int)old, sim.state.events.seen["t_velho"]);
+            Assert.AreEqual(draws, old + fresh, 0.001f);
+            Assert.Greater(fresh, old * 2, "a new event should outweigh one seen twelve times");
+            sim.state.events.seen.Clear();
+            for(int i=0;i<24;i++)
+            {
+                sim.state.events.lastDecisionDay=-1;
+                Assert.IsTrue(sim.events.TriggerContext("test"));
+            }
+            Assert.AreEqual(24,sim.state.events.seen["t_velho"]+sim.state.events.seen["t_novo"]);
             var loaded = Simulation.FromState(content, SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
             Assert.AreEqual(sim.state.events.seen["t_novo"], loaded.state.events.seen["t_novo"], "the count is part of the save");
         }

@@ -244,7 +244,8 @@ namespace OpwnWorld.Game
             var rows = new List<SheetRow>();
             if(options.Exists(o=>o.id.StartsWith("farm_")) && !options.Exists(o=>o.id=="farm_join"))
             {
-                FarmSections(title,subtitle,options,back,source,"");
+                string section=source?.objectType=="farm_plot"?source.objectOwner:"";
+                FarmSections(title,subtitle,options,back,source,section);
                 return;
             }
             foreach (var o in options)
@@ -270,7 +271,7 @@ namespace OpwnWorld.Game
             }
             var guide=options.Find(o=>o.label=="Primeira entrega");
             if(guide!=null) rows.Add(new SheetRow(guide.label,guide.detail,null,false));
-            foreach(string section in new[]{"Lavoura","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
+            foreach(string section in new[]{"Lavoura","Talhão oeste","Talhão leste","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
             {
                 var first=options.Find(o=>o.section==section);
                 if(first==null) continue;

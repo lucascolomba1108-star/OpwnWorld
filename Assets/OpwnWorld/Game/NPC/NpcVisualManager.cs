@@ -32,6 +32,57 @@ namespace OpwnWorld.Game
         float timer;
         string playerBuilding = "";
         string engagedNpc = "";
+        string invited = "";
+
+        // Reserve one avatar through streaming and schedule updates. The
+        // simulation clock and the resident's actual job/home never change.
+        public PathMover Invite(CharacterState npc,Vector3 destination)
+        {
+            if(!avatars.TryGetValue(npc.id,out var a))
+            {
+                a=Create(npc);
+                avatars[npc.id]=a;
+                a.go.SetActive(false);
+            }
+            invited=npc.id;
+            a.leaving=false;
+            a.mover.Stop();
+            a.model.Seated=false;
+            a.model.SetPose(CharacterPose.Stand);
+            var map=game.Sim.world;
+            var start=a.go.transform.position;
+            if(!a.go.activeSelf || (start-destination).sqrMagnitude>36 ||
+                map.PlaceAt(start.x,start.z)!=map.PlaceAt(destination.x,destination.z))
+            {
+                start=destination;
+                foreach(var dir in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back})
+                {
+                    var at=destination+dir*2.7f;
+                    if(!map.grid.Walkable(Mathf.FloorToInt(at.x),Mathf.FloorToInt(at.z)) ||
+                        map.PlaceAt(at.x,at.z)!=map.PlaceAt(destination.x,destination.z) ||
+                        (at-game.Player.transform.position).sqrMagnitude<3) continue;
+                    start=at;
+                    break;
+                }
+                a.mover.Teleport(start.x,start.z);
+            }
+            a.go.SetActive(true);
+            if(!a.mover.MoveTo(map,destination.x,destination.z)) a.mover.Teleport(destination.x,destination.z);
+            return a.mover;
+        }
+
+        public void EndVisit()
+        {
+            if(invited=="") return;
+            string id=invited;
+            invited="";
+            if(!avatars.TryGetValue(id,out var a)) return;
+            a.mover.Stop();
+            a.placeId="";
+            a.spotSeed=-1;
+            Sync(a.npc,false,game.Sim.Now,game.Sim.Now/WanderSlotMinutes,
+                GameCalendar.MinuteOfDay(game.Sim.Now)<360 || GameCalendar.MinuteOfDay(game.Sim.Now)>=1320);
+        }
         int detailTier = 1;
 
         public void Init(GameController controller)
@@ -182,7 +233,7 @@ namespace OpwnWorld.Game
             var sim = game.Sim;
             var map = sim.world;
             {
-                if (c == sim.Player) return;
+                if (c == sim.Player || c.id==invited) return;
                 string place = c.alive ? sim.npcs.PlaceAt(c, now) : null;
                 bool onMap = place != null && map.IsOnMap(place);
                 avatars.TryGetValue(c.id, out var a);
@@ -299,7 +350,7 @@ namespace OpwnWorld.Game
             foreach (var kv in avatars)
             {
                 var a = kv.Value;
-                if (a.go == null || !a.go.activeSelf || a.leaving || a.npc.id == engagedNpc) continue;
+                if (a.go == null || !a.go.activeSelf || a.leaving || a.npc.id==invited || a.npc.id == engagedNpc) continue;
                 Vector3 from = a.go.transform.position;
                 float d2 = (from - at).sqrMagnitude;
                 if (d2 > 49f || !sim.initiative.WantsToGreet(a.npc)) continue;
@@ -418,7 +469,7 @@ namespace OpwnWorld.Game
                 var pos = a.go.transform.position;
                 string at = map.PlaceAt(pos.x, pos.z);
                 // Anyone inside a building whose roof is closed cannot be seen: skip rendering and animation entirely.
-                bool hidden = at != null && map.Building(at) != null && at != playerBuilding && !a.mover.IsMoving;
+                bool hidden = a.npc.id!=invited && at != null && map.Building(at) != null && at != playerBuilding && !a.mover.IsMoving;
                 if (a.go.activeSelf == hidden) a.go.SetActive(!hidden);
             }
             foreach (var id in toRemove) avatars.Remove(id);

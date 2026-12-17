@@ -21,7 +21,7 @@ namespace OpwnWorld.Game
             foreach(var p in sim.state.farms)
             {
                 if(p.ownerId!=sim.Player.id || !world.buildings.TryGetValue(p.placeId,out var barn)) continue;
-                int stage=Stage(p,sim.Today);
+                int stage=Stage(p,sim.Today) | (NorthFieldView.Stage(p,sim.Today)<<15);
                 if(yards.TryGetValue(p.placeId,out var old) && old.root!=null)
                 {
                     if(old.plot==p && old.stage==stage && old.root.parent==barn.transform) continue;
@@ -163,6 +163,7 @@ namespace OpwnWorld.Game
             FarmModels.Straw().Spawn(yard);
             Board(4.8f,.12f,-1.42f,1.54f,.18f,.54f,iron);
             Board(4.8f,.214f,-1.42f,1.41f,.018f,.43f,Surface("#6297A1",SurfaceKind.Glass));
+            NorthFieldView.Build(yard,p,day);
             MeshCombiner.Bake(yard,world.root.GetComponent<WorldResources>()?.atlas);
             if(p.pigs>0) yard.gameObject.AddComponent<PenMotion>().Build(p.feeds,world.root.GetComponent<WorldResources>()?.atlas);
             return yard;

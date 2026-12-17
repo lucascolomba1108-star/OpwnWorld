@@ -6,6 +6,49 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void NorthParcelsGrowIndependentlyAndKeepPartialHarvest()
+        {
+            Do("join");Do("field0_buy");Do("field1_lease");
+            Do("field0_till");Do("field0_sow_wheat");Do("field1_sow_greens");
+            Do("field0_fertilize");
+            Days(2); Do("field1_harvest");
+            Assert.IsNull(Find("field0_harvest"));
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            var p=sim.state.farms[0];
+            int amount=p.Stored("greens");
+            Assert.Greater(amount,0);
+            Do("field1_harvest"); Assert.AreEqual(2*amount,p.Stored("greens"));
+            Days(2);FarmLogistics.Morning(sim);
+            Assert.AreEqual(2*amount,p.spoiledKg);
+            Do("field0_harvest");Do("field0_harvest");
+            Do("keep_wheat");Do("field0_sow_wheat");
+            Assert.Zero(p.seedBags["wheat"]);
+            Do("sell_wheat");
+            Assert.Zero(p.Stored());
+            Assert.IsNull(Find("field0_sell"));
+            Days(11);FarmLogistics.Morning(sim);
+            Assert.AreEqual(1,p.fields.Count);
+            Assert.NotNull(Find("field1_buy"));
+        }
+
+        [Test] public void RecurringCropAndSaleAfterClearing()
+        {
+            Do("join");Do("field1_buy");Do("field1_sow_orange");Do("field1_prune");
+            Days(6);Do("field1_harvest");Do("field1_harvest");
+            var p=sim.state.farms[0];
+            Assert.AreEqual(sim.Today+4,p.fields[0].ready);
+            Do("cold");
+            Assert.AreEqual(sim.Today+8,p.batches[0].expires);
+            Do("field1_clear");
+            var sell=Find("field1_sell");
+            double cash=sim.PlayerMoney;
+            Assert.True(sell.execute().success);
+            Assert.False(sell.execute().success);
+            Assert.Greater(sim.PlayerMoney,cash);
+            Assert.IsEmpty(p.fields);
+            Assert.Greater(p.Stored("orange"),0);
+        }
         [Test] public void RuralCreditReusesBankAndOneMillOnlySecuresOneLoan()
         {
             Do("join");Do("mill");

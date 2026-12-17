@@ -120,6 +120,7 @@ namespace OpwnWorld.SceneExport
                     var farmDemo = Environment.GetEnvironmentVariable("FARM_DEMO");
                     if ((farmDemo == "1" || farmDemo == "soy") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
                         FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
+                            fields=new List<NorthField>{new NorthField{index=0,crop="wheat"},new NorthField{index=1,crop="orange"}},
                             crop=farmDemo=="soy" ? "soy" : "corn", fruit=0 }, sim.Today);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;
                     BuildingDef inside = null;

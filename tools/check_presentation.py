@@ -29,6 +29,11 @@ ids.update("local_" + k for k in "club photo research garden family music".split
 # Farm menu entries are dispatched by commodity and destination.
 ids.update("farm_" + action for action in "credit inspect protect assist well pump repair pivot cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
 ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig","juice","flour","milk","cheese") for destination in ("","_city"))
+crops = "wheat beans coffee cane greens orange banana grape".split()
+ids.update("farm_keep_"+item for item in ("wheat","beans","greens"))
+ids.update("farm_sell_"+item+dest for item in crops for dest in ("","_city"))
+ids.update(f"farm_field{i}_{task}" for i in range(2) for task in
+           "buy lease renew sell till water harvest prune clear fertilize".split()+["sow_"+item for item in crops])
 out = Path(sys.argv[1] if len(sys.argv)>1 else "tools/SceneExport/bin/audit").resolve()
 out.mkdir(parents=True, exist_ok=True)
 routes = out / "routes.txt"

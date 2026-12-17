@@ -20,7 +20,8 @@ namespace OpwnWorld.Game
         GameObject set;
         PetScene pet;
         Transform door;
-        CharacterModel companion,guest;
+        CharacterModel companion;
+        bool visiting;
         bool engaged, arrived;
         readonly Vector3 origin;
 
@@ -290,7 +291,7 @@ namespace OpwnWorld.Game
             }
             if(id=="local_family" || id=="local_music" || id=="local_garden")
             {
-                StageGuest();
+                yield return StageGuest();
                 yield return Hold(pose,3.5f);
                 yield break;
             }
@@ -423,38 +424,37 @@ namespace OpwnWorld.Game
         }
 
         // Show the invited resident for the duration of the project, without changing their schedule.
-        void StageGuest()
+        IEnumerator StageGuest()
         {
             var sim=game.Sim;
             string who=sim.state.meta.neighborhood.invitation;
-            if(string.IsNullOrEmpty(who)) return;
+            if(string.IsNullOrEmpty(who)) yield break;
             var npc=sim.GetCharacter(who);
-            if(npc==null || !npc.alive) return;
+            if(npc==null || !npc.alive || npc==sim.Player) yield break;
             var originPoint=actor.transform.position;
             var map=sim.world;
-            var nearby=game.Npcs.AvatarOf(who);
-            if(nearby!=null && nearby.gameObject.activeSelf)
+            var occupied=new List<Vector3>();
+            game.Npcs.CollectPositions(occupied);
+            for(int i=0;i<16;i++)
             {
-                if((nearby.position-originPoint).sqrMagnitude>5) return;
+                var dir=Quaternion.Euler(0,i*45,0)*Vector3.forward;
+                var at=originPoint+dir*(i<8?1.25f:2f);
+                at.x=Mathf.FloorToInt(at.x)+.5f;
+                at.z=Mathf.FloorToInt(at.z)+.5f;
+                if((at-originPoint).sqrMagnitude<.84f || !map.grid.Walkable(Mathf.FloorToInt(at.x),Mathf.FloorToInt(at.z)) ||
+                    map.PlaceAt(at.x,at.z)!=map.PlaceAt(originPoint.x,originPoint.z) ||
+                    occupied.Exists(pos=>(pos-at).sqrMagnitude<.5f)) continue;
+                visiting=true;
+                var mover=game.Npcs.Invite(npc,at);
+                for(float waited=0;mover!=null && mover.IsMoving && waited<4;waited+=Time.deltaTime) yield return null;
+                if(mover==null) yield break;
+                if(mover.IsMoving) mover.Teleport(at.x,at.z);
                 game.Npcs.Engage(who);
                 engaged=true;
-                companion=nearby.GetComponentInChildren<CharacterModel>();
+                companion=mover.model;
+                break;
             }
-            else
-            {
-                foreach(var dir in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back})
-                {
-                    var at=originPoint+dir*1.25f;
-                    if(!map.grid.Walkable(Mathf.FloorToInt(at.x),Mathf.FloorToInt(at.z)) ||
-                        map.PlaceAt(at.x,at.z)!=map.PlaceAt(originPoint.x,originPoint.z)) continue;
-                    guest=CharacterModel.Create(null,npc.appearance,npc.gender,npc.AgeYears(sim.Today));
-                    guest.transform.position=at;
-                    guest.SetDetail(1);
-                    companion=guest;
-                    break;
-                }
-            }
-            if(companion==null) return;
+            if(companion==null) yield break;
             game.Rig.Partner=companion.transform;
             actor.Companion=companion;
             companion.Companion=actor;
@@ -472,12 +472,6 @@ namespace OpwnWorld.Game
                 companion.SetPose(CharacterPose.Stand);
                 companion=null;
             }
-            if(guest!=null)
-            {
-                guest.gameObject.SetActive(false);
-                Object.Destroy(guest.gameObject);
-                guest=null;
-            }
             pet?.End();
             pet=null;
             ClearSet();
@@ -490,6 +484,7 @@ namespace OpwnWorld.Game
             }
             if (game.Rig != null) { game.Rig.ActionFocus = null; game.Rig.Partner = null; game.Rig.ActionYaw = null; }
             if (engaged && game.Npcs != null) game.Npcs.Engage(null);
+            if(visiting && game.Npcs!=null) game.Npcs.EndVisit();
         }
     }
 }

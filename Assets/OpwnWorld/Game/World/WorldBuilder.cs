@@ -874,7 +874,7 @@ namespace OpwnWorld.Game
             else if (z.kind == "pool") PoolDetails(zones, z);
             else if (z.kind == "shallows") ShoreDetails(zones, z);
             else if (z.kind == "deck") DeckDetails(layout, zones, z);
-            else if (z.kind == "crop") FieldRows(zones, z, 1f, 0.36f, 0.24f, MaterialCache.Get(CropGreen, SurfaceKind.Grass), 0.5f);
+            else if (z.kind == "crop" && !(climate=="farm" && z.w==40 && z.d==28)) FieldRows(zones, z, 1f, 0.36f, 0.24f, MaterialCache.Get(CropGreen, SurfaceKind.Grass), 0.5f);
             else if (z.kind == "wheat") FieldRows(zones, z, 1f, 0.72f, 0.42f, MaterialCache.Get(Wheat, SurfaceKind.Grass), 0.5f);
             else if (z.kind == "piste") PisteDetails(zones, z);
             else if (z.kind == "ice") IceDetails(zones, z, index);

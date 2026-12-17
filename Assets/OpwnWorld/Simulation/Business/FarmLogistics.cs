@@ -120,6 +120,7 @@ namespace OpwnWorld.Sim
                     }
                 }
                 p.SettleField(sim,yesterday);
+                p.SettleNorth(sim,yesterday);
                 if(p.crop!="" && p.harvest==sim.Today) sim.Notify(name+" · lavoura pronta para colher.");
                 if(p.fruit==sim.Today) sim.Notify(name+" · mangas maduras.");
                 while(p.mango>0 && p.spoils>=0 && p.spoils<=sim.Today)
@@ -191,7 +192,13 @@ namespace OpwnWorld.Sim
                 page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
                 page.Row("Insumos e adesão",Money(p.costs));
                 page.Row("Vendas / fretes",Money(p.revenue)+" / "+Money(p.freight));
-                page.Row("Armazém",(p.corn+p.soy)+" / "+p.Capacity+" kg");
+                page.Row("Armazém",p.Used+" / "+p.Capacity+" kg");
+                if(p.spoiledKg>0) page.Row("Perdas nos talhões",p.spoiledKg+" kg");
+                foreach(var field in p.fields)
+                    page.Row(field.Name,field.crop==""?"Livre":CropSpec.Get(field.crop).name+" · "+FormatDay(field.ready),
+                        field.Owned?"Terra própria":"Renovar antes de "+FormatDay(field.leaseEnd));
+                foreach(var lot in p.batches) page.Row(CropSpec.Get(lot.item).name,lot.kg+" kg · "+lot.quality+"%",
+                    lot.expires<0?"Colhido em "+FormatDay(lot.harvested):"Vence em "+FormatDay(lot.expires));
                 if(p.mill) page.Row("Fubá",p.flour+" kg",Money(FarmMarket.Price(sim,"flour"))+"/kg");
                 if(p.press) page.Row("Suco de manga",p.juice+" L",Money(FarmMarket.Price(sim,"juice"))+"/L");
                 if(p.tilled) page.Row("Preparo","Trator · +45 kg");

@@ -169,7 +169,7 @@ namespace OpwnWorld.Game
                     foreach(int side in new[]{-1,1})
                         Box(root,"Alça",new Vector3(0,-.04f,side*.092f),new Vector3(.023f,.114f,.023f),dark);
                     Prims.Cylinder(root,"Empunhadura",Vector3.zero,.034f,.202f,Dye(wood)).transform.localRotation=Quaternion.Euler(90,0,0);
-                    Prims.Cylinder(root,"Bico",new Vector3(0,-.17f,.211f),.042f,.32f,Dye(mint)).transform.localRotation=Quaternion.Euler(57,0,0);
+                    Prims.Cylinder(root,"Tubo do regador",new Vector3(0,-.17f,.211f),.042f,.32f,Dye(mint)).transform.localRotation=Quaternion.Euler(57,0,0);
                     Prims.Cylinder(root,"Crivo",new Vector3(0,-.08f,.35f),.083f,.042f,Dye(dark)).transform.localRotation=Quaternion.Euler(57,0,0);
                     sticks=new Transform[6];
                     for(int i=0;i<sticks.Length;i++)

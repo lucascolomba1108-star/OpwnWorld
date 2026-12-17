@@ -8,6 +8,7 @@ namespace OpwnWorld.Sim
         public string label;
         public double gross, freight;
         public long due;
+        public bool awaitingCarrier;
     }
 
     public class FarmQuote
@@ -61,12 +62,23 @@ namespace OpwnWorld.Sim
                     if(load.due>sim.Now){i++; continue;}
                     var carrier=sim.BusinessAt("transportadora");
                     string world=sim.state.economy.worldAccountId;
-                    if(carrier==null || sim.GetAccount(carrier.accountId)==null ||
+                    // Keep short outages retryable. After one day the public service
+                    // takes over the same shipment at the original contracted rate.
+                    bool fallback=carrier==null || sim.GetAccount(carrier.accountId)==null;
+                    if(fallback && sim.Now-load.due<MinutesPerDay)
+                    {
+                        if(!load.awaitingCarrier)
+                            sim.Notify("Frete atrasado · transporte público assume em "+Eta(load.due+MinutesPerDay));
+                        load.awaitingCarrier=true;
+                        i++; continue;
+                    }
+                    string payee=fallback?sim.state.economy.treasuryAccountId:carrier.accountId;
+                    if(sim.GetAccount(payee)==null || payee==world ||
                        !sim.economy.Transfer(world,sim.Player.accountId,load.gross-load.freight,"Entrega · "+load.label))
                     { i++; continue; }
-                    sim.economy.Transfer(world,carrier.accountId,load.freight,"Frete · "+plot.placeId);
-                    carrier.weekRevenue+=load.freight;
-                    plot.Entry(sim.Today,load.label,0,load.gross,load.freight);
+                    sim.economy.Transfer(world,payee,load.freight,"Frete · "+plot.placeId);
+                    if(!fallback) carrier.weekRevenue+=load.freight;
+                    plot.Entry(sim.Today,load.label+(fallback?" · transporte público":""),0,load.gross,load.freight);
                     if(!plot.firstDelivery && plot.revenue==0) sim.Notify("Primeira entrega concluída · veja o extrato na Cooperativa.");
                     plot.firstDelivery=true;
                     plot.revenue+=load.gross;
@@ -231,7 +243,7 @@ namespace OpwnWorld.Sim
                     if(p.milkLost+p.cheeseLost>0) page.Row("Perdas na leiteria",p.milkLost+" L · "+p.cheeseLost+" kg");
                 }
                 if(p.transit.Count>0) page.Header("Em trânsito");
-                foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),Eta(load.due));
+                foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),load.awaitingCarrier?"Atraso · substituição em "+Eta(load.due+MinutesPerDay):Eta(load.due));
             }
             return page;
         }

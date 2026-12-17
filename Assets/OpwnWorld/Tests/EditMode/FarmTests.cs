@@ -6,6 +6,86 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void UnavailableCarrierIsReplacedAfterOneDayExactlyOnce()
+        {
+            Do("join");sim.state.farms[0].corn=180;Do("sell_corn");
+            var p=sim.state.farms[0];
+            var carrier=sim.BusinessAt("transportadora");
+            string original=carrier.accountId;
+            carrier.accountId="missing";
+            sim.state.clock=p.transit[0].due;
+            FarmLogistics.Tick(sim);
+            Assert.IsTrue(p.transit[0].awaitingCarrier);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            p=sim.state.farms[0];
+            var load=p.transit[0];
+            Assert.True(load.awaitingCarrier);
+            double cash=sim.PlayerMoney,treasury=sim.economy.Treasury.balance;
+            sim.state.clock=load.due+GameCalendar.MinutesPerDay-1;
+            FarmLogistics.Tick(sim);
+            Assert.Zero(p.revenue);
+            sim.state.clock++;
+            FarmLogistics.Tick(sim);
+            sim.BusinessAt("transportadora").accountId=original;
+            FarmLogistics.Tick(sim);
+            Assert.Zero(p.transit.Count);
+            Assert.AreEqual(cash+load.gross-load.freight,sim.PlayerMoney,.001);
+            Assert.AreEqual(treasury+load.freight,sim.economy.Treasury.balance,.001);
+            Assert.AreEqual(load.gross,p.revenue);
+        }
+
+        [TestCase(0,.045f,.06f)]
+        [TestCase(1,.02f,.09f)]
+        [TestCase(2,-.03f,.14f)]
+        public void FarmSeasonBenchmark(int phase,float growth,float unemployment)
+        {
+            for(int season=1;season<=4;season++)
+            {
+                if(season>1) Start();
+                var e=sim.state.economy;
+                e.phase=phase;e.growth=growth;e.unemployment=unemployment;
+                e.priceIndex=e.wageIndex=1;
+                long start=(sim.Today/GameCalendar.DaysPerYear+1)*GameCalendar.DaysPerYear+(season-1)*GameCalendar.DaysPerSeason;
+                sim.state.clock=start*1440+480;
+                long minutes=0;
+                double seasonCash=0;
+                double cash=sim.PlayerMoney;
+                void Work(string id)
+                {
+                    long before=sim.Now;
+                    Do(id);
+                    minutes+=sim.Now-before;
+                }
+                Work("join");
+                var p=sim.state.farms[0];
+                Work("sow_corn");
+                for(int day=0;day<=7;day++)
+                {
+                    if(day>0) {Days(1);FarmLogistics.Morning(sim);}
+                    if(day==3 || day==7)
+                    {
+                        Work("harvest");
+                        Work(day==3?"sell_corn":"sell_soy");
+                        if(day==3){Work("buy_soy");Work("sow_soy");}
+                    }
+                    if(day<7 && Find("water")!=null) Work("water");
+                    sim.time.Advance(110);
+                    // The second crop matures the morning after the season closes.
+                    if(day==6) seasonCash=sim.PlayerMoney-cash;
+                }
+                Assert.Zero(p.transit.Count);
+                double result=p.revenue-p.costs-p.freight;
+                Assert.AreEqual(result,sim.PlayerMoney-cash,.01);
+                var job=sim.content.professions["agricultor"];
+                double wage=job.levels[0].salary;
+                int days=0;
+                for(int d=0;d<7;d++) if(sim.career.IsWorkday(start+d))days++;
+                Assert.Greater(days,0);
+                Assert.Greater(minutes,0);
+                Assert.Greater(result,seasonCash);
+                System.Console.WriteLine(System.FormattableString.Invariant($"RURAL;{phase};{season};{minutes};{p.revenue:F2};{p.costs:F2};{p.freight:F2};{result:F2};{result*60/minutes:F2};{wage:F2};{wage/(days*(job.workEnd-job.workStart)):F2};{seasonCash:F2}"));
+            }
+        }
         [Test] public void PhonePlannerOrdersHarvestBeforeLeaseExpiryAndShowsFeed()
         {
             Do("join");Do("field0_lease");Do("field0_sow_wheat");Do("piglets");

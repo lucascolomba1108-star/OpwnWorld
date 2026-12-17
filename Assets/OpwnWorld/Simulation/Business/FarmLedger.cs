@@ -93,7 +93,7 @@ namespace OpwnWorld.Sim
             }
             if(dairy && milked<sim.Today) Mark(sim.Today,cowFed<sim.Today?"Alimentar a vaca e ordenhar":"Ordenhar");
             if(well && !PumpReady) Mark(sim.Today,"Fazer manutenção da bomba");
-            foreach(var load in transit) Mark(DayIndex(load.due),"Receber "+Money(load.gross-load.freight)+" · "+load.label);
+            foreach(var load in transit) Mark(DayIndex(load.awaitingCarrier?load.due+MinutesPerDay:load.due),"Receber "+Money(load.gross-load.freight)+" · "+load.label);
             foreach(var d in milkExpiry) Mark(d-1,"Último dia do leite");
             foreach(var d in cheeseExpiry) Mark(d-1,"Último dia do queijo");
             foreach(var d in mangoExpiry) Mark(d-1,"Último dia das mangas");

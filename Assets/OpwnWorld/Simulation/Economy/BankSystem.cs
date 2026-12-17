@@ -141,6 +141,30 @@ namespace OpwnWorld.Sim
 
         // ------------------------------------------------------------------ personal loans
 
+        public LoanState RuralQuote(FarmPlot plot)
+        {
+            double amount=sim.economy.Price(120);
+            float rate=MortgageRate();
+            return new LoanState { kind="rural",label="Custeio · "+sim.content.PlaceName(plot.placeId),placeId=plot.placeId,
+                balance=amount,rate=rate,installment=Installment(amount,rate,4),left=4,startDay=sim.Today };
+        }
+
+        public bool CanFinance(FarmPlot plot)=>plot.mill && plot.ownerId==P.id && sim.PlayerAge>=18 &&
+            sim.state.farms.Contains(plot) && !C.defaulted && !C.loans.Exists(l=>l.missed>0 || (l.kind=="rural" && l.placeId==plot.placeId));
+
+        internal ActionResult FinanceFarm(FarmPlot plot,LoanState offer)
+        {
+            var loan=RuralQuote(plot);
+            if(!CanFinance(plot) || offer.balance!=loan.balance || offer.rate!=loan.rate || loan.balance<=0 ||
+                !sim.economy.Transfer(BankAccount(loan.balance),P.accountId,loan.balance,loan.label))
+                return ActionResult.Fail("A proposta mudou ou o crédito não foi liberado.");
+            loan.id=sim.NewId("loan");
+            C.loans.Add(loan);
+            plot.version++;
+            sim.time.Advance(15);
+            return ActionResult.Ok("Crédito liberado. Acompanhe as parcelas no banco.");
+        }
+
         public bool CanBorrow(double amount, int seasons, out string reason)
         {
             reason = "";
@@ -466,6 +490,20 @@ namespace OpwnWorld.Sim
         void Default(LoanState loan)
         {
             AddScore(-150);
+            if(loan.kind=="rural")
+            {
+                var plot=sim.state.farms.Find(x=>x.ownerId==P.id && x.placeId==loan.placeId);
+                if(plot!=null && plot.mill)
+                {
+                    plot.mill=false;
+                    plot.version++;
+                    loan.balance=Math.Max(0,MathUtil.Round2(loan.balance-sim.economy.Price(95)));
+                    sim.Notify("Moinho retomado pelo banco. Saldo da dívida "+GameCalendar.Money(loan.balance)+".");
+                    if(loan.balance<=0) { Close(loan,false); return; }
+                    loan.kind="pessoal";
+                    loan.label="Saldo de custeio";
+                }
+            }
             if (loan.kind == "imovel")
             {
                 var pr = Owned(loan.placeId);

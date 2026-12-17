@@ -6,6 +6,110 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void RuralCreditReusesBankAndOneMillOnlySecuresOneLoan()
+        {
+            Do("join");Do("mill");
+            var balance=sim.PlayerMoney;
+            var offer=Find("credit");
+            Assert.True(offer.execute().success);
+            Assert.False(offer.execute().success);
+            Assert.IsNull(Find("credit"));
+            var loan=sim.state.credit.loans[0];
+            Assert.AreEqual(balance+loan.balance,sim.PlayerMoney,.01);
+            Assert.Greater(loan.installment*4,loan.balance);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            for(int i=0;i<4;i++) sim.bank.SeasonTick(sim.Today+7*(i+1));
+            Assert.IsEmpty(sim.state.credit.loans);
+            Assert.True(sim.state.farms[0].mill);
+        }
+        [Test] public void MissedPaymentsRepossessMillAndKeepResidualDebt()
+        {
+            Do("join");Do("mill");Do("credit");
+            for(int i=0;i<3;i++)
+            {
+                sim.AccountOf(sim.Player).balance=0;
+                sim.bank.SeasonTick(sim.Today+7*(i+1));
+            }
+            Assert.False(sim.state.farms[0].mill);
+            Assert.AreEqual("pessoal",sim.state.credit.loans[0].kind);
+            Assert.True(sim.state.credit.defaulted);
+        }
+        [Test] public void VolumeIsBookedAtDispatchWithoutChangingOpeningQuote()
+        {
+            Do("join");Do("cow");Do("cow_meal");Do("milk");
+            double price=FarmMarket.Price(sim,"milk");
+            Do("sell_milk");
+            var state=SaveSerializer.FromJson(SaveSerializer.ToJson(sim));
+            var quote=state.farmQuotes[0];
+            Assert.AreEqual(20,quote.volume["milk"]);
+            Assert.AreEqual(price,quote.Price("milk"));
+            Assert.Less(FarmMarket.Price(sim,"milk"),price);
+        }
+        [Test] public void PumpServiceAndTankSurviveReload()
+        {
+            Do("join");Do("well");Do("sprinkler");Do("pivot");Do("pump");
+            var p=sim.state.farms[0];
+            Assert.AreEqual(12,p.reserve);
+            Assert.IsFalse(p.PumpReady);
+            Do("repair");Do("sow_corn");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            p=sim.state.farms[0];
+            Assert.True(p.PumpReady);
+            double before=p.costs;
+            int dry=0;
+            for(int i=0;i<3;i++)
+            {
+                if(!FarmLogistics.Rain(sim.Today)) dry++;
+                sim.time.Advance(1440);
+            }
+            Assert.AreEqual(3,p.care);
+            Assert.AreEqual(before+dry,p.costs,.01);
+            Assert.LessOrEqual(p.reserve,p.TankSize);
+        }
+
+        [Test] public void InfestationRequiresInspectionAndTreatmentPreservesExistingLoss()
+        {
+            Do("join");Do("sow_corn");
+            var p=sim.state.farms[0];
+            p.pests=1;
+            Days(1);FarmLogistics.Morning(sim);
+            Assert.AreEqual(4,p.pestLoss);
+            Assert.IsNull(Find("assist"));
+            Do("inspect"); Do("assist");
+            Assert.Zero(p.pests);
+            Days(1);FarmLogistics.Morning(sim);
+            Assert.AreEqual(4,p.pestLoss);
+            Days(1);Do("harvest");
+            Assert.Zero(p.pestLoss);
+            Assert.False(p.protectedCrop);
+            Do("buy_corn");Do("sow_corn");Do("protect");
+            Assert.True(p.protectedCrop);
+            Assert.IsNull(Find("protect"));
+        }
+
+        [Test] public void FallowAndWeatherAcrossTenYears()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.lastCrop="soy";p.fertility=50;p.erosion=12;p.compaction=65;
+            int drought=0,heat=0;
+            for(int i=0;i<10*GameCalendar.DaysPerYear;i++)
+            {
+                if(FarmLogistics.Drought(sim.Today))
+                {
+                    drought++;
+                    Assert.Greater(FarmLogistics.Delay(sim.Today),0);
+                }
+                if(FarmLogistics.Heat(sim.Today)) heat++;
+                Days(1);FarmLogistics.Morning(sim);
+            }
+            Assert.Greater(heat,0);
+            Assert.Greater(drought,0);
+            Assert.AreEqual(100,p.fertility);
+            Assert.Zero(p.SoilLoss);
+            Assert.AreEqual(GameCalendar.DaysPerYear,sim.state.farmQuotes.Count);
+        }
         [TestCase("fazenda_1")]
         [TestCase("fazenda_2")]
         [TestCase("fazenda_3")]

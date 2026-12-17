@@ -30,7 +30,7 @@ namespace OpwnWorld.Sim
         public double forwardPrice;
         public int Capacity => silo ? 2400 : 500;
         public int Potential => ((crop=="corn"?140:110)+care*30+(tilled?45:0))*fertility/100;
-        public int Yield => Potential*(100-damage)/100;
+        public int Yield => Potential*(100-Loss)/100;
         public string lastCrop="";
         public List<FarmShipment> transit=new List<FarmShipment>();
         public double costs, revenue, freight;
@@ -47,6 +47,12 @@ namespace OpwnWorld.Sim
         // Prices in game currency per kg, or per finished animal. Supply peaks in
         // different seasons. Daily changes must not consume the world's RNG.
         // Supply pressure decays over three days. No per-frame or catch-up loop.
+        public static readonly Dictionary<string,string> Products=new Dictionary<string,string>
+        {
+            {"corn","Milho"},{"soy","Soja"},{"mango","Manga"},{"pig","Porco"},
+            {"cheese","Queijo"},{"milk","Leite"},{"juice","Suco"},{"flour","Fubá"}
+        };
+        public static string Unit(string item)=>item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg";
         static double Pressure(Simulation sim,string item)
         {
             if(!sim.state.farmSupply.TryGetValue(item,out var sale)) return 0;
@@ -57,6 +63,14 @@ namespace OpwnWorld.Sim
 
         internal static void RecordSale(Simulation sim,string item,int amount)
         {
+            FarmLogistics.Record(sim);
+            var quotes=sim.state.farmQuotes;
+            if(quotes.Count>0)
+            {
+                var volume=quotes[quotes.Count-1].volume;
+                volume.TryGetValue(item,out int total);
+                volume[item]=total+amount;
+            }
             sim.state.farmSupply[item]=new CommoditySupply {day=sim.Today,
                 pressure=Math.Min(.28,Pressure(sim,item)+amount/Capacity(item))};
         }
@@ -138,7 +152,7 @@ namespace OpwnWorld.Sim
                             return ActionResult.Fail("Saldo insuficiente.");
                         if(gross>0)
                             p.transit.Add(new FarmShipment { label=title,gross=gross,freight=freight,
-                                due=sim.Now+(key=="harvest"?minutes:0)+FarmLogistics.Duration(key.EndsWith("_city")) });
+                                due=sim.Now+(key=="harvest"?minutes:0)+FarmLogistics.Duration(key.EndsWith("_city"))+FarmLogistics.Delay(day) });
                         if(p!=null)
                         {
                             p.version++;
@@ -173,7 +187,26 @@ namespace OpwnWorld.Sim
             section="Pomar";
             if(p.mango>0 && p.spoils>=0) Info("Mangas · "+p.mango+" kg","Primeiro vencimento em "+FormatDay(p.spoils));
             section="Lavoura";
-            Info("Solo · "+p.fertility+"% de fertilidade",FarmLogistics.Rain(day)?"Chuva prevista · sem custo de irrigação":"Dia seco");
+            Info("Solo · "+p.fertility+"% de fertilidade",FarmLogistics.Forecast(day));
+            Info("Talhão · "+p.fallowDays+" d de pousio",p.SoilDetail);
+            if(!p.well)
+                Action("well","Instalar poço, bomba e caixa","6 regas · capta chuva · energia por uso","Instalando",90,sim.economy.Price(155),()=>p.well=true);
+            else
+            {
+                Info("Reservatório · "+p.reserve+" / "+p.TankSize+" regas",p.PumpReady?
+                    "Bomba · "+(12-p.pumpUses)+" usos restantes":"Manutenção necessária · rede disponível");
+                if(!p.PumpReady)
+                    Action("repair","Revisar bomba","Recupera 12 usos","Revisando",35,sim.economy.Price(12),()=>p.pumpUses=0);
+                if(p.PumpReady && p.reserve<p.TankSize)
+                {
+                    int doses=Math.Min(p.TankSize-p.reserve,12-p.pumpUses);
+                    Action("pump","Encher reservatório",doses+" regas · energia","Bombeando",20,sim.economy.Price(2*doses),()=>{
+                        p.pumpUses+=doses; p.reserve+=doses;
+                    });
+                }
+                if(p.installed && !p.pivot)
+                    Action("pivot","Instalar pivô e ampliar caixa","12 regas · reduz compactação do manejo manual","Instalando",95,sim.economy.Price(225),()=>{p.pivot=true;p.compaction=Math.Max(0,p.compaction-8);});
+            }
             if(p.installed && !p.sprinkler)
                 Action("auto","Ligar irrigação","Cobrança por dia seco cultivado","Regulando",5,0,()=>p.sprinkler=true);
             else if(!p.sprinkler)
@@ -186,7 +219,7 @@ namespace OpwnWorld.Sim
                     bool owned=p.tractorUses>0;
                     string rental=owned?"Diesel · "+p.tractorUses+" usos restantes":"Aluguel e diesel";
                     Action("till","Dirigir trator",rental+" · +45 kg antes do ajuste do solo","Preparando",40,sim.economy.Price(owned?7:24),()=>{
-                        p.tilled=true;
+                        p.tilled=true; p.compaction=Math.Min(80,p.compaction+(p.moisture>75?15:8));
                         if(owned) p.tractorUses--;
                     });
                     if(!owned)
@@ -205,7 +238,7 @@ namespace OpwnWorld.Sim
                     else Action("sow_"+key,"Semear "+name,$"1 saco · {days} dias","Semeando",50,0,()=>{
                         if(corn)p.cornSeed--;else p.soySeed--;
                         if(p.lastCrop!="" && p.lastCrop!=key) p.fertility=Math.Min(100,p.fertility+16);
-                        p.crop=key;p.harvest=day+days;p.care=0;p.watered=-1;});
+                        p.ResetSeason();p.crop=key;p.harvest=day+days;p.care=0;p.watered=-1;});
                 }
                 Sow(true); Sow(false);
             }
@@ -216,6 +249,13 @@ namespace OpwnWorld.Sim
                 int kg=p.Yield;
                 if(day<p.harvest)
                 {
+                    if(p.inspected!=day)
+                        Action("inspect","Inspecionar folhas","Identifica pragas e permite pedir assistência","Inspecionando",15,0,()=>p.inspected=day);
+                    if(p.inspected==day) Info("Inspeção",p.pests>0?"Infestação · nível "+p.pests:"Sem focos ativos");
+                    if(!p.protectedCrop && p.pests==0)
+                        Action("protect","Prevenir pragas","Protege as plantas até a colheita","Aplicando",20,sim.economy.Price(8),()=>p.protectedCrop=true);
+                    if(p.pests>0 && p.inspected==day)
+                        Action("assist","Chamar agrônomo","Controla o foco sem recuperar perdas anteriores","Tratando",35,sim.economy.Price(18),()=>{p.pests=0;p.protectedCrop=true;});
                     if(!p.insured)
                         Action("insurance","Proteger "+name,"Cobre danos futuros de geada e granizo nesta safra","Contratando",10,sim.economy.Price(12),()=>p.insured=true);
                     if(p.forwardPrice==0)
@@ -224,7 +264,7 @@ namespace OpwnWorld.Sim
                         Action("forward","Venda antecipada · "+name,Money(fixedPrice)+"/kg · toda a safra à cooperativa local na colheita, com frete","Assinando",10,0,()=>p.forwardPrice=fixedPrice);
                     }
                 }
-                Info("Estimativa · "+kg+" kg","Danos "+p.damage+"%"+(p.insured?" · seguro ativo":"")+(p.forwardPrice>0?" · contrato "+Money(p.forwardPrice)+"/kg":""));
+                Info("Estimativa · "+kg+" kg",p.LossDetail+(p.insured?" · seguro ativo":"")+(p.forwardPrice>0?" · contrato "+Money(p.forwardPrice)+"/kg":""));
                 if(day>=p.harvest)
                 {
                     double gross=MathUtil.Round2(p.forwardPrice*kg);
@@ -236,14 +276,14 @@ namespace OpwnWorld.Sim
                         if(contract) FarmMarket.RecordSale(sim,p.crop,kg);
                         else if(corn)p.corn+=kg;else p.soy+=kg;
                         p.lastCrop=p.crop;p.fertility=Math.Max(50,p.fertility-(corn?18:10));p.crop="";
-                        p.insured=p.tilled=false;p.damage=0;p.forwardPrice=0;
+                        p.ResetSeason(); p.insured=p.tilled=false;p.damage=0;p.forwardPrice=0;
                     },contract?gross:0,fee);
                 }
                 else if(day!=p.watered && FarmLogistics.Rain(day))
                     Info("Chuva · "+name,"Irrigação natural ao fim do dia · colheita em "+(p.harvest-day)+" d");
                 else if(day!=p.watered)
-                    Action("water","Irrigar "+name,"+30 kg · colheita em "+(p.harvest-day)+" d","Irrigando",25,sim.economy.Price(7),
-                        ()=>{p.care++;p.watered=day;});
+                    Action("water","Irrigar "+name,"+30 kg · colheita em "+(p.harvest-day)+" d","Irrigando",25,p.WaterFee(sim),
+                        ()=>p.UseWater(day));
                 else Info("Lavoura irrigada · "+kg+" kg","Colheita em "+(p.harvest-day)+" d");
             }
             section="Pomar";
@@ -311,6 +351,24 @@ namespace OpwnWorld.Sim
             Info("Grãos · "+(p.soy+p.corn)+" / "+p.Capacity+" kg","Milho e soja compartilham o espaço");
             if(!p.silo)
                 Action("silo","Instalar silo","Capacidade total de 2.400 kg","Ampliando",75,sim.economy.Price(340),()=>p.silo=true);
+            if(p.mill)
+            {
+                var loan=sim.state.credit.loans.Find(q=>q.kind=="rural" && q.placeId==site);
+                if(loan!=null) Info("Moinho em garantia",Money(loan.balance)+" · "+loan.left+" parcelas restantes");
+                else
+                {
+                    var quote=sim.bank.RuralQuote(p);
+                    bool available=sim.bank.CanFinance(p);
+                    string detail=Money(quote.balance)+" · 4 parcelas de "+Money(quote.installment)+" · juros de "+
+                        (100*quote.rate).ToString("0.0")+"% por estação · após 3 atrasos o banco toma o moinho e abate seu valor da dívida.";
+                    list.Add(new InteractionOption {id="farm_credit",section=section,label="Crédito rural",progressVerb="Assinando",
+                        detail=available?detail:"Regularize as parcelas em atraso no banco.",enabled=available,execute=()=>{
+                            if(!available || sim.Today!=day || !sim.interactions.IsOpen(site) || sim.world.DistrictId!=sim.world.DistrictOf(site))
+                                return ActionResult.Fail("Reabra a cooperativa para renovar a proposta.");
+                            return sim.bank.FinanceFarm(p,quote);
+                        }});
+                }
+            }
             if(!p.mill)
                 Action("mill","Instalar moinho","Transforma 50 kg de milho em 38 kg de fubá","Instalando",60,sim.economy.Price(185),()=>p.mill=true);
             else if(p.corn>=50)
@@ -331,8 +389,9 @@ namespace OpwnWorld.Sim
                     double fee=FarmMarket.Freight(sim,item=="pig"?count*110:count,capital);
                     string label=name+" · "+count+(item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
-                    if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+(item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg");
-                    if(gross>fee) note+=" · margem direta "+Money((gross-fee-p.Cost(item))/count)+"/"+(item=="pig"?"un.":item=="juice" || item=="milk"?"L":"kg");
+                    if(FarmLogistics.Delay(day)>0) note+=" · estrada +"+FarmLogistics.Delay(day)+" min";
+                    if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+FarmMarket.Unit(item);
+                    if(gross>fee) note+=" · margem direta "+Money((gross-fee-p.Cost(item))/count)+FarmMarket.Unit(item);
                     if(gross<=fee) Info(label,note);
                     else Action("sell_"+item+(capital?"_city":""),label,note,"Despachando",30,0,()=>{
                         FarmMarket.RecordSale(sim,item,count);

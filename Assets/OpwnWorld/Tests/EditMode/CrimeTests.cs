@@ -130,6 +130,12 @@ namespace OpwnWorld.Tests
                     // Caught in the act now and then: the sentence is served and life goes on.
                     if (s.warrant) sim.events.Resolve(ChoiceWith(sim, "silêncio"));
                     TestSupport.ResolvePending(sim);   // whatever life brought up meanwhile
+                    // A long sentence requires explicit weekly choices before the next outing.
+                    for(int week=0;s.serving && week<100;week++)
+                    {
+                        Assert.True(sim.crime.RunWeek().success);
+                        TestSupport.ResolvePending(sim);
+                    }
                     Assert.IsFalse(s.warrant || s.serving || s.jailPending);
                 }
             }

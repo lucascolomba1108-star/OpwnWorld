@@ -382,12 +382,15 @@ namespace OpwnWorld.Game
                 case "farm_silo": case "farm_mill": case "farm_press": return CharacterPose.Fix;
                 case "farm_juice": return CharacterPose.Pour;
                 case "farm_grind": return CharacterPose.Cook;
-                case "farm_lease": case "farm_insurance": case "farm_forward":
+                case "farm_credit": case "farm_lease": case "farm_insurance": case "farm_forward":
                 case "farm_join": return CharacterPose.Write;
                 case "farm_tree": case "farm_pick": return CharacterPose.Prune;
                 case "farm_harvest": return CharacterPose.Reap;
                 case "farm_sow_soy": case "farm_sow_corn": return CharacterPose.Sow;
-                case "farm_water": return CharacterPose.Water;
+                case "farm_inspect": case "farm_assist": return CharacterPose.Inspect;
+                case "farm_well": case "farm_pivot": case "farm_repair": return CharacterPose.Fix;
+                case "farm_pump": return CharacterPose.Adjust;
+                case "farm_protect": case "farm_water": return CharacterPose.Water;
                 case "farm_feed": case "farm_ration": return CharacterPose.Feed;
                 case "farm_piglets": return CharacterPose.Carry;
                 case "local_family": return CharacterPose.Read;

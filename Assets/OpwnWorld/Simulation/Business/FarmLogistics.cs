@@ -14,6 +14,13 @@ namespace OpwnWorld.Sim
     {
         public long day;
         public double corn, soy, mango, pig;
+        public Dictionary<string,double> opening=new Dictionary<string,double>();
+        public Dictionary<string,int> volume=new Dictionary<string,int>();
+        public double Price(string item)
+        {
+            if(opening.TryGetValue(item,out double price)) return price;
+            return item=="corn"?corn:item=="soy"?soy:item=="mango"?mango:item=="pig"?pig:0;
+        }
     }
 
     public static class FarmLogistics
@@ -26,6 +33,12 @@ namespace OpwnWorld.Sim
                 if(WeatherRoll(day*6+slot)<22) return true;
             return false;
         }
+
+        public static bool Heat(long day)=>SeasonOf(day)==2 && WeatherRoll(day*6+3)>=58;
+        public static bool Drought(long day)=>day>=2 && !Rain(day) && !Rain(day-1) && !Rain(day-2);
+        public static int Delay(long day)=>Hazard(day)=="Granizo"?45:Drought(day)?15:0;
+        public static string Forecast(long day)=>(Rain(day)?"Chuva":Drought(day)?"Seca prolongada":"Sem chuva")+
+            (Heat(day)?" · calor":"")+(Delay(day)>0?" · estrada +"+Delay(day)+" min":"");
 
         public static string Hazard(long day)
         {
@@ -69,8 +82,9 @@ namespace OpwnWorld.Sim
             if(sim.state.farms.Count==0) return;
             var list=sim.state.farmQuotes;
             if(list.Count>0 && list[list.Count-1].day==sim.Today) return;
-            list.Add(new FarmQuote {day=sim.Today,corn=FarmMarket.Price(sim,"corn"),soy=FarmMarket.Price(sim,"soy"),
-                mango=FarmMarket.Price(sim,"mango"),pig=FarmMarket.Price(sim,"pig")});
+            var quote=new FarmQuote {day=sim.Today};
+            foreach(string item in FarmMarket.Products.Keys) quote.opening[item]=FarmMarket.Price(sim,item);
+            list.Add(quote);
             if(list.Count>DaysPerYear) list.RemoveAt(0);
         }
 
@@ -99,12 +113,13 @@ namespace OpwnWorld.Sim
                     if(p.watered!=yesterday && Rain(yesterday)) p.care++;
                     else if(p.watered!=yesterday && p.sprinkler)
                     {
-                        double water=sim.economy.Price(7);
+                        double water=p.WaterFee(sim);
                         if(sim.economy.PlayerPay(water,p.placeId,"Irrigação automática"))
-                        { p.costs+=water; p.Allocate("water",water); p.Entry(sim.Today,"Irrigação automática",water); p.care++; }
+                        { p.costs+=water; p.Allocate("water",water); p.Entry(sim.Today,"Irrigação automática",water); p.UseWater(yesterday); }
                         else sim.Notify(name+" · saldo insuficiente para irrigar.");
                     }
                 }
+                p.SettleField(sim,yesterday);
                 if(p.crop!="" && p.harvest==sim.Today) sim.Notify(name+" · lavoura pronta para colher.");
                 if(p.fruit==sim.Today) sim.Notify(name+" · mangas maduras.");
                 while(p.mango>0 && p.spoils>=0 && p.spoils<=sim.Today)
@@ -138,26 +153,29 @@ namespace OpwnWorld.Sim
             var page=new UiPage {title="Cooperativa",subtitle="Willow Creek · "+FormatDay(sim.Today)};
             page.Header("Previsão rural · 8h às 20h");
             for(int i=0;i<3;i++)
-                page.Row(FormatDay(sim.Today+i),Rain(sim.Today+i)?"Chuva":"Sem chuva",Hazard(sim.Today+i));
+                page.Row(FormatDay(sim.Today+i),Forecast(sim.Today+i),Hazard(sim.Today+i));
             page.Header("Mercado local");
-            foreach(string key in new[]{"corn","soy","mango","pig"})
+            foreach(var pair in FarmMarket.Products)
             {
-                string name=key=="corn"?"Milho":key=="soy"?"Soja":key=="mango"?"Manga":"Porco";
-                page.Row(name,Money(FarmMarket.Price(sim,key))+(key=="pig"?" / cabeça":" / kg"));
-            }
-            page.Button("Histórico de abertura","Últimos 28 dias desde a adesão",()=>{
-                var prices=new UiPage { title="Cotações",subtitle="Abertura em Willow Creek" };
+                string key=pair.Key;
                 var rows=sim.state.farmQuotes;
-                for(int i=rows.Count-1;i>=0;i--)
-                {
-                    var q=rows[i];
-                    prices.Header(FormatDay(q.day));
-                    prices.Row("Milho / soja",Money(q.corn)+" / "+Money(q.soy));
-                    prices.Row("Manga / porco",Money(q.mango)+" / "+Money(q.pig));
-                }
-                if(rows.Count==0) prices.Text("Ative um lote para acompanhar as cotações.");
-                return prices;
-            });
+                double price=FarmMarket.Price(sim,key);
+                var previous=rows.FindLast(q=>q.day<sim.Today);
+                double old=previous?.Price(key)??0;
+                string trend=old>0?" · "+((price/old-1)*100).ToString("+0.0;-0.0;0")+"% desde ontem":"";
+                page.Button(pair.Value+" · "+Money(price)+FarmMarket.Unit(key),"Histórico e volume"+trend,()=>{
+                    var prices=new UiPage {title=pair.Value,subtitle="Abertura e volume vendido pela família"};
+                    for(int i=rows.Count-1;i>=0;i--)
+                    {
+                        var q=rows[i];
+                        if(q.Price(key)<=0) continue;
+                        q.volume.TryGetValue(key,out int amount);
+                        prices.Row(FormatDay(q.day),Money(q.Price(key))+FarmMarket.Unit(key),amount+" "+FarmMarket.Unit(key).Substring(1)+" despachados");
+                    }
+                    if(prices.items.Count==0) prices.Text("Ative um lote para acompanhar as cotações.");
+                    return prices;
+                });
+            }
             page.Text("Willow Creek · 12 km, 1 h. Northvale · 138 km, 3 h 30. Cada veículo leva até 500 kg. O pagamento cai na entrega.");
             if(sim.state.farms.Count==0) page.Text("A partir de 18 anos, visite um celeiro de Willow Farms entre 6h e 18h para ativar seu lote.");
             foreach(var p in sim.state.farms)
@@ -167,6 +185,9 @@ namespace OpwnWorld.Sim
                 if(p.Guide(sim.Today)!="") page.Row("Primeira entrega",p.Guide(sim.Today));
                 page.Button("Extrato do lote","Recebimentos, fretes e pagamentos",p.Statement);
                 page.Row("Fertilidade",p.fertility+"%",p.sprinkler?"Irrigação automática":"Irrigação manual");
+                page.Text(p.SoilDetail);
+                if(p.well) page.Row("Água",p.reserve+" / "+p.TankSize+" regas",p.PumpReady?"Bomba · "+(12-p.pumpUses)+" usos até manutenção":"Bomba precisa de manutenção");
+                if(p.crop!="") page.Text(p.LossDetail);
                 page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
                 page.Row("Insumos e adesão",Money(p.costs));
                 page.Row("Vendas / fretes",Money(p.revenue)+" / "+Money(p.freight));

@@ -45,7 +45,7 @@ namespace OpwnWorld.Sim
                 case "sow_corn": case "sow_soy": MoveCost(key.Substring(4)+"Seed","crop"); break;
                 case "lease": Add("tractor"); break;
                 case "till": if(tractorUses>0) MoveCost("tractor","crop",1,tractorUses); Add("crop"); break;
-                case "water": case "insurance": case "compost": case "protect": case "assist": Add("crop"); break;
+                case "pump": case "repair": case "water": case "insurance": case "compost": case "protect": case "assist": Add("crop"); break;
                 case "harvest": MoveCost("crop",forwardPrice*Yield>0?null:crop); break;
                 case "piglets": case "ration": Add("pig"); break;
                 case "feed": MoveCost("corn","pig",20,corn); break;

@@ -100,7 +100,10 @@ namespace OpwnWorld.Game
                                 V start=tip+dir*(vine?.32f:.61f)+V.up*(.34f-.16f*(leaf%5));
                                 V mid=start+dir*.153f+V.up*.075f;
                                 V side=new V(dir.z,0,-dir.x)*.085f;
-                                s.Use(S.Foliage,1+(leaf+k)%2).Xf().DoubleQuad(start,mid+side,start+dir*.32f-V.up*.06f,mid-side);
+                                // Fold across the two edges. Each half needs its own normal.
+                                var blade=s.Use(S.Foliage,1+(leaf+k)%2).Xf();
+                                blade.DoubleTri(start,mid+side,mid-side);
+                                blade.DoubleTri(mid-side,mid+side,start+dir*.32f-V.up*.06f);
                             }
                             if(!ripe) continue;
                             for(int n=0;n<(low?1:3);n++)

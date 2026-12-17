@@ -8,7 +8,7 @@ namespace OpwnWorld.Game
     {
         readonly OutdoorModel[] models=new OutdoorModel[2];
         readonly Transform[] bodies=new Transform[2];
-        readonly Transform[,] pivots=new Transform[2,5];
+        readonly Transform[,] pivots=new Transform[2,6];
         float clock, distance, size;
 
         public void Build(int feeds,ColorAtlas atlas)
@@ -29,7 +29,7 @@ namespace OpwnWorld.Game
                 if(MaterialCache.BlobShadow!=null)
                     Prims.Quad(root.Find("Static"),"Sombra",new Vector3(0,.008f,0),1.35f,2.25f,MaterialCache.BlobShadow);
                 MeshCombiner.Bake(root.Find("Static"),atlas);
-                for(int j=0;j<5;j++) MeshCombiner.Bake(pivots[i,j],atlas);
+                for(int j=0;j<6;j++) MeshCombiner.Bake(pivots[i,j],atlas);
             }
             Step(0);
         }
@@ -58,7 +58,13 @@ namespace OpwnWorld.Game
                     var rest=models[i].pivots[j+1];
                     pivots[i,j].localPosition=rest+Vector3.up*(Mathf.Max(0,Mathf.Cos(phase))*.046f*moving-.021f*swing*swing);
                 }
-                pivots[i,4].localRotation=Quaternion.Euler(0,22*Mathf.Sin(clock*8+i),0);
+                float pause=Mathf.SmoothStep(0,1,Mathf.Clamp01(Mathf.Min(t-4.4f,8-t)*1.5f));
+                float chew=Mathf.Sin(clock*7+i);
+                float dip=i==0?12:46;
+                pivots[i,4].localRotation=Quaternion.Euler(0,(22-16*pause)*Mathf.Sin(clock*8+i),0);
+                pivots[i,5].localRotation=Quaternion.Euler(
+                    pause*(dip+4*chew)+moving*3*Mathf.Sin(step*2),
+                    7*Mathf.Sin(clock*1.7f+i),2*chew*pause);
             }
         }
     }

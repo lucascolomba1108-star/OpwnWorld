@@ -241,7 +241,7 @@ namespace OpwnWorld.Sim
                 }
                 else Info("Solo preparado","Bônus ativo até a colheita");
                 if(p.fertility<100)
-                    Action("compost","Aplicar composto","Restaurar fertilidade para 100%","Adubando",35,sim.economy.Price(24),()=>p.fertility=100);
+                    Action("compost","Aplicar composto","Restaurar fertilidade para 100%","Adubando",35,p.compostBags>0?0:sim.economy.Price(24),()=>{if(p.compostBags>0)p.compostBags--;p.fertility=100;});
                 void Sow(bool corn)
                 {
                     string key=corn?"corn":"soy", name=corn?"milho":"soja";
@@ -308,19 +308,56 @@ namespace OpwnWorld.Sim
                 Action("pick","Colher mangas","36 kg · nova safra em 5 dias","Colhendo",30,0,()=>{p.mango+=36;p.fruit=day+5;p.mangoExpiry.Add(day+(p.coldStore?7:3));});
             else Info("Pomar","Mangas em "+(p.fruit-day)+" d");
             section="Criação";
-            if(p.feeds==4) Info("Porcos prontos","Abra Mercado e fretes para despachar.");
-            if(p.pigs==0)
-                Action("piglets","Comprar dois leitões","Engorda em 4 dias de trato","Alojando leitões",30,sim.economy.Price(360),
-                    ()=>{p.pigs=2;p.feeds=0;p.fed=-1;});
-            else if(p.feeds<4)
+            Info("Baia · "+p.pigs+"/2 animais","Higiene "+p.hygiene+"% · "+p.meals+" porções em reserva · "+p.compostBags+" sacos de composto");
+            if(p.hygiene<100)
+                Action("clean_pen","Limpar baia","Recolher resíduos para compostagem","Limpando",20,0,()=>{
+                    p.manure+=100-p.hygiene;p.hygiene=100;
+                });
+            if(p.manure>=64)
+                Action("recycle","Compostar resíduos","Quatro dias de criação → 1 saco","Compostando",25,0,()=>{
+                    p.manure-=64;p.compostBags++;
+                });
+            if(p.corn>=16 && p.soy>=4)
+                Action("mill_meal","Moer e misturar ração","16 kg de milho e 4 kg de soja → uma porção para dois","Misturando",15,0,()=>{
+                    p.corn-=16;p.soy-=4;p.meals++;
+                });
+            if(p.litterDue>=0)
             {
+                if(day<p.litterDue) Info("Maternidade da cooperativa","Nascimento em "+(p.litterDue-day)+" d");
+                else if(day<p.litterDue+2) Info("Dois leitões nascidos","Desmame em "+(p.litterDue+2-day)+" d");
+                else if(p.pigs>0) Info("Leitões desmamados","Venda o par adulto para liberar a baia.");
+                else Action("wean","Receber dois leitões desmamados","Transferência da maternidade","Alojando",30,0,()=>{
+                    p.StockPen(day);p.litterDue=-1;p.MoveCost("nursery","pig");
+                });
+            }
+            if(p.pigs==0 && p.litterDue<0)
+                Action("piglets","Comprar dois leitões","Engorda em 4 dias de trato","Alojando leitões",30,sim.economy.Price(360),()=>p.StockPen(day));
+            if(p.pigs>0)
+            {
+                for(int i=0;i<p.herd.Count;i++)
+                {
+                    var a=p.herd[i];
+                    Info($"Animal {i+1} · {a.kg} kg · {day-a.born} d · bem-estar {a.Welfare(p.hygiene)}%",
+                        $"Saúde {a.health}% · fome {a.hunger}% · sede {a.thirst}%");
+                }
+                if(p.herd.Exists(a=>a.thirst>0))
+                    Action("trough","Encher bebedouro","Água para os dois animais","Abastecendo",10,0,()=>p.herd.ForEach(a=>a.thirst=0));
+                if(p.herd.Exists(a=>a.health<100))
+                    Action("vet","Chamar veterinário","Recuperar a saúde do par","Examinando",35,sim.economy.Price(48),()=>p.herd.ForEach(a=>a.health=100));
+                if(p.feeds==4)
+                {
+                    Info("Porcos prontos · "+p.LiveWeight+" kg","Abra Mercado e fretes para despachar.");
+                    if(p.litterDue<0 && p.herd.TrueForAll(a=>a.health>=80))
+                        Action("breed","Reprodução assistida","Maternidade externa · 4 dias até o parto e 2 até o desmame","Registrando",25,sim.economy.Price(195),()=>p.litterDue=day+4);
+                }
                 if(day==p.fed) Info("Dois porcos alimentados",p.feeds+"/4 tratos · volte amanhã");
-                else {
-                    string note=p.feeds+"/4 tratos · uma vez ao dia";
+                else if(p.feeds<4 || p.herd.Exists(a=>a.hunger>0))
+                {
+                    string note=p.feeds+"/4 tratos · inclui água";
+                    if(p.meals>0) Action("use_meal","Servir ração da reserva",note,"Alimentando",25,0,()=>{p.meals--;p.FeedPen(day);});
                     if(p.corn>=20) Action("feed","Usar 20 kg de milho",note,"Alimentando",25,0,
-                        ()=>{p.corn-=20;p.feeds++;p.fed=day;});
-                    Action("ration","Comprar e servir ração",note,"Alimentando",25,MathUtil.Round2(Price("corn")*27),
-                        ()=>{p.feeds++;p.fed=day;});
+                        ()=>{p.corn-=20;p.FeedPen(day);});
+                    Action("ration","Comprar e servir ração",note,"Alimentando",25,MathUtil.Round2(Price("corn")*27),()=>p.FeedPen(day));
                 }
             }
             section="Lavoura";
@@ -421,7 +458,7 @@ namespace OpwnWorld.Sim
                 foreach(bool capital in new[]{false,true})
                 {
                     double gross=MathUtil.Round2(Price(item)*count*factor*(capital?1.34:1));
-                    double fee=FarmMarket.Freight(sim,item=="pig"?count*110:count,capital);
+                    double fee=FarmMarket.Freight(sim,item=="pig"?p.LiveWeight:count,capital);
                     string label=name+" · "+count+(item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
                     if(FarmLogistics.Delay(day)>0) note+=" · estrada +"+FarmLogistics.Delay(day)+" min";
@@ -451,7 +488,7 @@ namespace OpwnWorld.Sim
             Sell("corn","Milho",p.corn,()=>p.corn=0);
             Sell("soy","Soja",p.soy,()=>p.soy=0);
             Sell("mango","Mangas",p.mango,()=>{p.mango=0;p.mangoExpiry.Clear();});
-            if(p.feeds==4) Sell("pig","Porcos",p.pigs,()=>{p.pigs=0;p.feeds=0;});
+            if(p.feeds==4) Sell("pig","Porcos",p.pigs,()=>{p.herd.Clear();p.pigs=0;p.feeds=0;},p.LiveWeight/220.0);
             return list;
         }
     }

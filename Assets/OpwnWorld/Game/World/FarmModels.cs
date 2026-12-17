@@ -57,8 +57,7 @@ namespace OpwnWorld.Game
             M.Loft(s.Xf(),new[]{Ring(-.76f,.59f,.08f,.12f),Ring(-.7f,.56f,.23f,.27f),
                 Ring(-.53f,.56f,.33f,.36f),Ring(-.28f,.56f,.355f,.39f),Ring(.04f,.55f,.36f,.39f),
                 Ring(.29f,.57f,.33f,.36f),Ring(.417f,.56f,.294f,.322f),
-                Head(.19f,.01f,.28f,.29f),Head(.32f,-.015f,.235f,.238f),
-                Head(.46f,-.062f,.146f,.133f),Head(.54f,-.071f,.122f,.099f)});
+                Ring(.55f,.56f,.212f,.24f),Ring(.627f,.55f,.06f,.07f)});
             for(int side=-1;side<=1;side+=2)
             {
                 float x=.19f*side;
@@ -81,22 +80,27 @@ namespace OpwnWorld.Game
                 curl[i]=new V(Mathf.Sin(a)*.046f,.68f+.045f*Mathf.Cos(a),-.718f-.013f*i);
             }
             s.Use(S.Fabric,1,s.Group(curl[0],OutdoorMotion.None,0)).Tube(curl,.021f,.01f,6);
+            int neck=s.Group(head,OutdoorMotion.None,0);
+            s.Use(S.Hide,0,neck);
+            M.Loft(s.Xf(),new[]{Head(-.10f,0,.21f,.245f),Head(.04f,0,.3f,.326f),
+                Head(.19f,.01f,.28f,.29f),Head(.32f,-.015f,.235f,.238f),
+                Head(.46f,-.062f,.146f,.133f),Head(.54f,-.071f,.122f,.099f)});
             s.Push(head,tilt,V.one);
-            s.Use(S.Fabric,1).Ball(new V(0,-.065f,.544f),new V(.145f,.113f,.048f),3);
+            s.Use(S.Fabric,1,neck).Ball(new V(0,-.065f,.544f),new V(.145f,.113f,.048f),3);
             for(int i=-1;i<=1;i+=2)
             {
-                s.Use(S.Rubber,5).Ball(new V(i*.055f,-.061f,.588f),new V(.023f,.037f,.009f));
-                s.Use(S.Rubber,3).Ball(new V(i*.178f,.035f,.382f),new V(.033f,.034f,.036f));
-                s.Use(S.Glass,4).Ball(new V(i*.189f,.047f,.411f),.009f,1);
+                s.Use(S.Rubber,5,neck).Ball(new V(i*.055f,-.061f,.588f),new V(.023f,.037f,.009f));
+                s.Use(S.Rubber,3,neck).Ball(new V(i*.178f,.035f,.382f),new V(.033f,.034f,.036f));
+                s.Use(S.Glass,4,neck).Ball(new V(i*.189f,.047f,.411f),.009f,1);
                 var a=new V(i*.083f,.222f,.21f);
                 var b=new V(i*.278f,.117f,.15f);
                 var tip=new V(i*.324f,.325f,.169f);
                 var fold=new V(i*.217f,.269f,.244f);
-                var ear=s.Use(S.Fabric,0).Xf();
+                var ear=s.Use(S.Fabric,0,neck).Xf();
                 ear.DoubleTri(a,b,tip);
                 ear.DoubleTri(a,fold,tip);
                 ear.DoubleTri(a,b,fold);
-                s.Use(S.Fabric,1).Xf().DoubleTri(b,tip,fold);
+                s.Use(S.Fabric,1,neck).Xf().DoubleTri(b,tip,fold);
             }
             s.Pop();
             return s.Bake(key);

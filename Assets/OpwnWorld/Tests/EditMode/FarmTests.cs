@@ -6,6 +6,47 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void FeedReserveAndNurseryPersistThroughSale()
+        {
+            Do("join");Do("piglets");
+            var p=sim.state.farms[0];
+            p.corn=64;p.soy=16;
+            for(int i=0;i<4;i++)
+            {
+                Do("mill_meal");Do("use_meal");
+                Assert.IsNull(Find("use_meal"));
+                Days(1); FarmLogistics.Morning(sim);
+            }
+            Assert.AreEqual(220,p.LiveWeight);
+            Assert.Zero(p.meals+p.corn+p.soy);
+            Do("clean_pen");Do("recycle");
+            Assert.AreEqual(1,p.compostBags);
+            p.fertility=79;Do("compost");Assert.Zero(p.compostBags);
+            Do("breed");Do("sell_pig");
+            Assert.IsNull(Find("piglets"));
+            Days(4);Assert.IsNull(Find("wean"));
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            Days(2);Do("wean");
+            p=sim.state.farms[0];
+            Assert.AreEqual(60,p.LiveWeight);
+            Assert.AreEqual(2,p.herd.Count);
+            Assert.Greater(p.Cost("pig"),0);
+            Assert.IsNull(Find("wean"));
+        }
+
+        [Test] public void LegacyPigsRecoverAfterNeglect()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.pigs=2;p.feeds=2;
+            for(int i=0;i<7;i++){Days(1);FarmLogistics.Morning(sim);}
+            Assert.AreEqual(140,p.LiveWeight);
+            Assert.Less(p.herd[1].health,p.herd[0].health);
+            Do("trough");Do("vet");Do("clean_pen");Do("ration");
+            Assert.AreEqual(100,p.herd[1].Welfare(p.hygiene));
+            Assert.IsNull(Find("vet"));
+        }
         [Test] public void NorthParcelsGrowIndependentlyAndKeepPartialHarvest()
         {
             Do("join");Do("field0_buy");Do("field1_lease");

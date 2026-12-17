@@ -96,6 +96,7 @@ namespace OpwnWorld.Sim
                 if(p.ownerId!=sim.Player.id) continue;
                 if(p.lastMorning>=sim.Today) continue;
                 p.lastMorning=sim.Today;
+                p.PenMorning(sim.Today);
                 // Older saves tracked only the combined weight.
                 if(p.mango>0 && p.mangoExpiry.Count==0)
                     for(int kg=0;kg<p.mango;kg+=36) p.mangoExpiry.Add(sim.Today+(p.coldStore?7:3));

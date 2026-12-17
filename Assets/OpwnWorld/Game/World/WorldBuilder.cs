@@ -1986,6 +1986,17 @@ namespace OpwnWorld.Game
             else if (doorVisible && style == "terminal") TerminalCanopy(doorFrame, Mathf.Min((doorOnX ? b.w : b.d) - 6f, 34f), look);
             else if (doorVisible) DoorDressing(doorFrame, doorWidth, look, commercial, b);
 
+            if(placeType=="courthouse" || placeType=="school" || placeType=="private_school" ||
+                placeType=="city_hall" || placeType=="hospital")
+            {
+                for(int s=-1;s<=1;s+=2)
+                {
+                    var pos=new Vector3(s*(doorWidth*.5f+.19f),1.64f,-.26f);
+                    Prims.Cube(doorFrame,"Arandela",pos,new Vector3(.12f,.87f,.16f),LampGlow);
+                    Glow(look,doorFrame,pos,new Vector3(.13f,.88f,.17f));
+                }
+            }
+
             // Soft dark strip on the ground along the two visible walls (cheap ambient occlusion).
             var contact = MaterialCache.ContactShadow;
             if (contact != null)

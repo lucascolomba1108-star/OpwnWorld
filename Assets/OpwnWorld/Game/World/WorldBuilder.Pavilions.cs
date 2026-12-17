@@ -122,10 +122,32 @@ namespace OpwnWorld.Game
             if(use=="courthouse" || use=="parliament")
             {
                 Wing(0,d*.16f,w*.78f,d*.48f,2.9f);
-                for(int i=0;i<7;i++)
-                    Prims.Cylinder(root,"Colunata",new Vector3((i-3)*w*.11f,1.6f,-d*.28f),.32f,2.86f,face);
+                float front=-d*.36f;
+                var limestone=C("#F5EAD0");
+                var brass=C("#C59949");
+                for(int i=0;i<6;i++)
+                {
+                    float x=(i-2.5f)*w*.126f;
+                    Prims.Cylinder(root,"Colunata",new Vector3(x,1.6f,-d*.28f),.41f,2.86f,limestone);
+                    foreach(float y in new[]{.36f,2.83f})
+                    {
+                        Box(x,y,-d*.28f,.63f,.22f,.63f,limestone);
+                        Prims.Cylinder(root,"Anel",new Vector3(x,y+(y>1?-.14f:.14f),-d*.28f),.52f,.09f,brass);
+                    }
+                }
                 Box(0,3.1f,-d*.2f,w*.79f,.3f,d*.32f,cornice);
-                return 3.35f;
+                Box(0,3.25f,-d*.2f,w*.82f,.12f,d*.34f,limestone);
+                Prims.GableRoof(root,"Frontão",new Vector3(0,3.31f,-d*.2f),w*.8f,d*.34f,1.66f,false,limestone);
+                Prims.GableRoof(root,"Tímpano",new Vector3(0,3.32f,front-d*.012f),w*.68f,.06f,1.37f,false,cornice);
+                float z=front-d*.012f-.06f;
+                Box(0,3.89f,z,.07f,.91f,.08f,brass);
+                Box(0,4.14f,z,1.63f,.07f,.08f,brass);
+                for(int i=-1;i<=1;i+=2)
+                {
+                    Box(.68f*i,3.91f,z,.04f,.43f,.05f,brass);
+                    Prims.Ball(root,"Prato",new Vector3(.68f*i,3.68f,z),new Vector3(.55f,.16f,.13f),brass);
+                }
+                return 4.98f;
             }
             float height=school||civic||health?2.95f:premium?2.45f:popular?1.48f:2.04f;
             if(!civic && !school && !health)
@@ -233,6 +255,13 @@ namespace OpwnWorld.Game
                 }
                 else
                 {
+                    Prims.GableRoof(root,"Campanário",new Vector3(x,5.35f,z),2.44f,2.42f,1.18f,false,C("#B34D32"));
+                    var screens=new[]{C("#A44231"),C("#F4AB3F"),C("#1A7C83")};
+                    for(int i=0;i<9;i++)
+                    {
+                        float u=w*(.19f+.029f*i);
+                        Box(u,1.65f,-d*.41f,.095f,2.6f,.31f,screens[i%3]);
+                    }
                     Prims.Cylinder(root,"Relógio",new Vector3(x,4.22f,z-1.06f),1.34f,.09f,Color.white,false,16)
                         .transform.localRotation=Quaternion.Euler(90,0,0);
                     for(int k=0;k<12;k++)
@@ -244,7 +273,7 @@ namespace OpwnWorld.Game
                     Box(x,4.44f,z-1.13f,.08f,.51f,.06f,cornice);
                     Box(x+.17f,4.22f,z-1.13f,.41f,.08f,.06f,cornice);
                 }
-                return 5.42f;
+                return health?5.42f:6.54f;
             }
             if(dining)
             {

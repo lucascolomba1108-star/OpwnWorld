@@ -120,31 +120,36 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Prune:
                     Box(root,"Pá",new Vector3(0,0,0f),new Vector3(.04f,.04f,.32f),wood);
-                    Box(root,"Ponta",new Vector3(0,0,0.32f),new Vector3(.12f,.02f,.14f),dark);
+                    Box(root,"Ponta",new Vector3(0,0,.20f),new Vector3(.12f,.02f,.14f),dark);
                     break;
                 case CharacterPose.Roller:
-                    Box(root,"Haste",new Vector3(0,0,0f),new Vector3(.025f,.025f,.48f),wood);
-                    Box(root,"Rolo",new Vector3(0,0,0.48f),new Vector3(.32f,.09f,.09f),mint);
+                    root.localRotation=Quaternion.Euler(54,0,0);
+                    Box(root,"Cabo",new Vector3(0,0,.024f),new Vector3(.04f,.04f,.24f),wood);
+                    Box(root,"Haste",new Vector3(0,0,.214f),new Vector3(.016f,.016f,.156f),dark);
+                    Box(root,"Suporte",new Vector3(.078f,0,.29f),new Vector3(.172f,.016f,.016f),dark);
+                    Box(root,"Eixo",new Vector3(.156f,0,.35f),new Vector3(.016f,.016f,.14f),dark);
+                    Prims.Cylinder(root,"Rolo",new Vector3(0,0,.412f),.096f,.31f,Dye(mint))
+                        .transform.localRotation=Quaternion.Euler(0,0,90);
                     break;
                 case CharacterPose.Trim:
                     Box(root,"Pente",new Vector3(0,0,0f),new Vector3(.03f,.055f,.18f),dark);
-                    Box(root,"Dentes",new Vector3(0,0,0.18f),new Vector3(.025f,.08f,.09f),paper);
+                    Box(root,"Dentes",new Vector3(0,0,.105f),new Vector3(.025f,.08f,.09f),paper);
                     break;
                 case CharacterPose.Pour:
                     Box(root,"Jarra",new Vector3(0,0,0f),new Vector3(.115f,.19f,.12f),mint);
-                    Box(root,"Spout",new Vector3(0,0,0.12f),new Vector3(.08f,.08f,.06f),paper);
+                    Box(root,"Spout",new Vector3(0,0,.086f),new Vector3(.08f,.08f,.06f),paper);
                     break;
                 case CharacterPose.Report:
                     Box(root,"Microfone",new Vector3(0,0,0f),new Vector3(.045f,.045f,.18f),dark);
-                    Box(root,"Espuma",new Vector3(0,0,0.18f),new Vector3(.09f,.09f,.09f),mint);
+                    Box(root,"Espuma",new Vector3(0,0,.115f),new Vector3(.09f,.09f,.09f),mint);
                     break;
                 case CharacterPose.Examine:
                     Box(root,"Sensor",new Vector3(0,0,0f),new Vector3(.04f,.04f,.13f),dark);
-                    Box(root,"Sonda",new Vector3(0,0,0.13f),new Vector3(.066f,.066f,.035f),mint);
+                    Box(root,"Sonda",new Vector3(0,0,.077f),new Vector3(.066f,.066f,.035f),mint);
                     break;
                 case CharacterPose.Adjust:
                     Box(root,"Chave",new Vector3(0,0,0f),new Vector3(.046f,.022f,.26f),dark);
-                    Box(root,"Ajuste",new Vector3(0,0,0.26f),new Vector3(.085f,.03f,.063f),paper);
+                    Box(root,"Ajuste",new Vector3(0,0,.154f),new Vector3(.085f,.03f,.063f),paper);
                     break;
                 case CharacterPose.Measure:
                     Box(root,"Trena",new Vector3(0,0,0f),new Vector3(.09f,.09f,.06f),wood);
@@ -152,15 +157,15 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Stamp:
                     Box(root,"Carimbo",new Vector3(0,0,0f),new Vector3(.052f,.052f,.11f),wood);
-                    Box(root,"Base",new Vector3(0,0,0.11f),new Vector3(.09f,.09f,.038f),dark);
+                    Box(root,"Base",new Vector3(0,0,.069f),new Vector3(.09f,.09f,.038f),dark);
                     break;
                 case CharacterPose.TestTube:
                     Box(root,"Amostra",new Vector3(0,0,0f),new Vector3(.038f,.038f,.15f),mint);
-                    Box(root,"Tampa",new Vector3(0,0,0.15f),new Vector3(.046f,.046f,.026f),paper);
+                    Box(root,"Tampa",new Vector3(0,0,.084f),new Vector3(.046f,.046f,.026f),paper);
                     break;
                 case CharacterPose.Brush:
                     Box(root,"Escova",new Vector3(0,0,0f),new Vector3(.014f,.016f,.17f),mint);
-                    Box(root,"Cerdas",new Vector3(0,0,0.17f),new Vector3(.02f,.03f,.04f),paper);
+                    Box(root,"Cerdas",new Vector3(0,0,.10f),new Vector3(.02f,.03f,.04f),paper);
                     break;
                 case CharacterPose.Read: case CharacterPose.Write: case CharacterPose.Clinic:
                     Box(root,"Capa",new Vector3(.094f,0,0),new Vector3(.31f,.022f,.226f),mint);

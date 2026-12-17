@@ -16,6 +16,8 @@ namespace OpwnWorld.SceneExport
             writer.WriteLine("Movimento;Idade;Detalhe;Pelve (graus);Cintura (graus);Peito (graus);Pulso E (graus);Pulso D (graus);Maior passo angular do pulso (graus);Flexão mín E;Flexão máx E;Flexão mín D;Flexão máx D");
             using var reach=new StreamWriter(Path.Combine(folder,"Contato.csv"));
             reach.WriteLine("Movimento;Idade;Detalhe;Amostras;Desvio médio (m);Máximo (m)");
+            using var elbow=new StreamWriter(Path.Combine(folder,"Cotovelos.csv"));
+            elbow.WriteLine("Movimento;Idade;Detalhe;Mín E;Máx E;Mín D;Máx D;Amplitude E;Amplitude D");
             int checks=0, failures=0;
             for(int detail=0;detail<=2;detail++)
             foreach(int age in new[]{8,16,28,72})
@@ -44,6 +46,13 @@ namespace OpwnWorld.SceneExport
                     var reference=new Quaternion[bones.Length];
                     var previous=bones.Select(b=>b.localRotation).ToArray();
                     var range=new float[bones.Length];
+                    float lowL=180,lowR=180,highL=0,highR=0;
+                    float Bend(int arm,int fore,int wrist)
+                    {
+                        var upper=(bones[fore].position-bones[arm].position).normalized;
+                        var lower=(bones[wrist].position-bones[fore].position).normalized;
+                        return (float)(Math.Acos(Math.Clamp(Vector3.Dot(upper,lower),-1f,1f))*180/Math.PI);
+                    }
                     float jump=0;
                     float minL=180,maxL=0,minR=180,maxR=0;
                     float Curl(int wrist)
@@ -75,6 +84,10 @@ namespace OpwnWorld.SceneExport
                         }
                         if(frame>12)
                         {
+                            float el=Bend(CharBody.ArmL,CharBody.ForeL,CharBody.WristL);
+                            float er=Bend(CharBody.ArmR,CharBody.ForeR,CharBody.WristR);
+                            lowL=Math.Min(lowL,el); highL=Math.Max(highL,el);
+                            lowR=Math.Min(lowR,er); highR=Math.Max(highR,er);
                             float left=Curl(CharBody.WristL),right=Curl(CharBody.WristR);
                             minL=Math.Min(minL,left); maxL=Math.Max(maxL,left);
                             minR=Math.Min(minR,right); maxR=Math.Max(maxR,right);
@@ -116,6 +129,24 @@ namespace OpwnWorld.SceneExport
                         { Console.WriteLine($"Stiff {pose} {range[0]} {range[1]} {range[13]}"); failures++; }
                     for(int j=0;j<overall.Length;j++) overall[j]=Math.Max(overall[j],range[j]);
                     writer.WriteLine($"{pose};{age};{detail};{range[0]:F2};{range[1]:F2};{range[13]:F2};{range[14]:F2};{range[25]:F2};{jump:F2};{minL:F2};{maxL:F2};{minR:F2};{maxR:F2}");
+                    // A moving shoulder can mask a locked elbow. Measure the angle between
+                    // the final bone segments after blending and inverse kinematics.
+                    float lRange=highL-lowL,rRange=highR-lowR;
+                    bool stiff=false;
+                    switch(pose)
+                    {
+                        case CharacterPose.Dance: case CharacterPose.Swim: case CharacterPose.Pass:
+                        case CharacterPose.Hug: stiff=Math.Min(lRange,rRange)<40; break;
+                        case CharacterPose.Teach: case CharacterPose.Roller: case CharacterPose.Prune:
+                            stiff=rRange<40; break;
+                        case CharacterPose.Walk: case CharacterPose.Bounce: case CharacterPose.Dive:
+                            stiff=Math.Min(lRange,rRange)<25; break;
+                        case CharacterPose.Exercise: case CharacterPose.Stretch:
+                            stiff=Math.Min(lRange,rRange)<15; break;
+                    }
+                    if(stiff || !float.IsFinite(lRange+rRange))
+                        throw new Exception($"Elbow range {pose} age {age}: {lRange} / {rRange}");
+                    elbow.WriteLine($"{pose};{age};{detail};{lowL:F1};{highL:F1};{lowR:F1};{highR:F1};{highL-lowL:F1};{highR-lowR:F1}");
                     checks++;
                 }
                 for(int j=CharBody.WristL;j<bones.Length;j++)

@@ -478,9 +478,9 @@ namespace OpwnWorld.Game
         internal void Synchronize(CharacterPose motion,float progress,bool setter=false)
         {
             // Align the peak of the wind-up with release or save, even at 12x.
-            float hit=motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f :
+            float hit=motion==CharacterPose.Pass ? .27f : motion==CharacterPose.Dive ? .84f : motion==CharacterPose.Shot && progress<.24f ? .04f :
                       motion==CharacterPose.Shot && setter ? .44f : .64f;
-            bool timed=motion==CharacterPose.Strike || motion==CharacterPose.Shot || motion==CharacterPose.Spike ||
+            bool timed=motion==CharacterPose.Pass || motion==CharacterPose.Strike || motion==CharacterPose.Shot || motion==CharacterPose.Spike ||
                        motion==CharacterPose.Block || motion==CharacterPose.Dive;
             float contact=motion==CharacterPose.Strike?.468f:.5f;
             contactTime=timed ? Mathf.Clamp01(contact+(progress-hit)*2.5f)*Mathf.PI*.5f : -1;

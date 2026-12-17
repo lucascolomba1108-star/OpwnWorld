@@ -76,8 +76,9 @@ namespace OpwnWorld.Sim
                 if (Managed(b)) rev *= DemandFactor(b) * CompetitionFactor(b);   // the owner's team, publicity and renovations, and whoever is fighting for the same customers
                 else if (rivalGains != null && rivalGains.TryGetValue(b.id, out float gain)) rev *= 1.0 + gain;
                 rev *= sim.macro.DemandFactor(type.id);   // buyers abroad, the exchange rate and the news about the sector
+                rev += SeniorityRevenue(b, type); // All customers face the same prices, including those drawn by experienced staff.
                 rev *= PriceRevenueFactor(b, type);       // the owner's price list (1 for everybody else)
-                rev = Math.Round(rev + SeniorityRevenue(b, type));
+                rev = Math.Round(rev);
                 if (SetsPrices(b, type)) b.weekPricedRevenue += rev;   // already at the owner's prices; what the town buys over the week is priced in Settle
                 sim.economy.Transfer(Eco.worldAccountId, b.accountId, rev, "Vendas");
                 b.weekRevenue += rev;

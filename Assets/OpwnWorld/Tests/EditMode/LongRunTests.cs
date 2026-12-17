@@ -194,13 +194,14 @@ namespace OpwnWorld.Tests
         [Test]
         public void AHundredYearsThroughTheGenerations()
         {
-            var sim = TestSupport.NewGame(3);
+            int seed=int.TryParse(Environment.GetEnvironmentVariable("ECONOMY_SEED"),out int value)?value:3;
+            var sim = TestSupport.NewGame(seed);
             double total = sim.economy.TotalMoney();
             long start = sim.Today, end = start + 100L * GameCalendar.DaysPerYear;
             int generations = 1, heirsMade = 0;
             string report=Environment.GetEnvironmentVariable("ECONOMY_AUDIT");
             if(!string.IsNullOrEmpty(report))
-                File.WriteAllText(report,"Ano;Geração;Bairro;Famílias;Caixa familiar médio líquido de atrasos;Aluguel médio;Empresas privadas;Lucro médio;Renda pessoal semanal;IR semanal sobre salário;Saldo pessoal mais poupança menos empréstimos;Tesouro;Índice de preços\n");
+                File.WriteAllText(report,"Ano;Geração;Bairro;Famílias;Caixa familiar médio líquido de atrasos;Aluguel médio;Empresas privadas;Lucro médio;Renda pessoal semanal;IR semanal sobre salário;Saldo pessoal mais poupança menos empréstimos;Tesouro;Índice de preços;Atrasos totais;Empresas sem funcionários;Funcionários por empresa;Semente\n");
             void Snapshot(long year)
             {
                 if(string.IsNullOrEmpty(report)) return;
@@ -209,20 +210,20 @@ namespace OpwnWorld.Tests
                 var wallet=sim.AccountOf(sim.Player);
                 foreach(var section in sim.world.layout.sectors)
                 {
-                    int homes=0,shops=0;
-                    double funds=0,rents=0,profits=0;
+                    int homes=0,shops=0,empty=0,employees=0;
+                    double funds=0,rents=0,profits=0,arrears=0;
                     foreach(var family in sim.state.households)
                     {
                         if(sim.world.SectorOf(family.homePlaceId)!=section.id || family.memberIds.Count==0) continue;
                         homes++;
                         funds+=(sim.GetAccount(family.accountId)?.balance??0)-family.debt;
-                        rents+=sim.economy.RentOf(family);
+                        rents+=sim.economy.RentOf(family);arrears+=family.debt;
                     }
                     foreach(var company in sim.state.businesses)
                         if(company.ownerId!="gov" && sim.world.SectorOf(company.placeId)==section.id)
-                        { shops++; profits+=company.lastProfit; }
+                        { shops++; profits+=company.lastProfit;employees+=company.employeeIds.Count;if(company.employeeIds.Count==0)empty++; }
                     string Mean(double amount,int n)=>n>0?(amount/n/index).ToString("F2",System.Globalization.CultureInfo.InvariantCulture):"";
-                    File.AppendAllText(report,FormattableString.Invariant($"{year};{generations};{section.name};{homes};{Mean(funds,homes)};{Mean(rents,homes)};{shops};{Mean(profits,shops)};{sim.bank.WeeklyIncome()/index:F2};{sim.economy.IncomeTax(pay)/index:F2};{(wallet.balance+wallet.savings-sim.bank.DebtTotal())/index:F2};{sim.GetAccount(sim.state.economy.treasuryAccountId).balance/index:F2};{index:F4}\n"));
+                    File.AppendAllText(report,FormattableString.Invariant($"{year};{generations};{section.name};{homes};{Mean(funds,homes)};{Mean(rents,homes)};{shops};{Mean(profits,shops)};{sim.bank.WeeklyIncome()/index:F2};{sim.economy.IncomeTax(pay)/index:F2};{(wallet.balance+wallet.savings-sim.bank.DebtTotal())/index:F2};{sim.GetAccount(sim.state.economy.treasuryAccountId).balance/index:F2};{index:F4};{arrears/index:F2};{empty};{(double)employees/Math.Max(1,shops):F2};{seed}\n"));
                 }
             }
             Snapshot(0);

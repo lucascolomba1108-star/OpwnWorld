@@ -16,6 +16,11 @@ namespace OpwnWorld.Game
         GameController game;
         float accum, worst;
         int frames;
+        // Sliding window, retained between refreshes but never across quality changes.
+        readonly float[] history = new float[180], sorted = new float[180];
+        int index, samples, gcStart;
+        QualityTier measuredTier;
+        int measuredRelief;
         string text = "";
         bool touchHeld;
         GUIStyle style, button;
@@ -50,16 +55,35 @@ namespace OpwnWorld.Game
             if (three && !touchHeld) Visible = !Visible;
             touchHeld = three;
             if (Input.GetKeyDown(KeyCode.F3)) Visible = !Visible;
-            if (!Visible) { frames = 0; accum = 0f; worst = 0f; return; }
+            if (!Visible || measuredTier != GraphicsQuality.Tier || measuredRelief != GraphicsQuality.Relief)
+            {
+                index = samples = frames = 0;
+                accum = worst = 0f;
+                text = "";
+                if (!Visible) return;
+            }
+            if (samples == 0)
+            {
+                gcStart = System.GC.CollectionCount(0);
+                measuredTier = GraphicsQuality.Tier;
+                measuredRelief = GraphicsQuality.Relief;
+            }
 
             float dt = Time.unscaledDeltaTime;
+            history[index] = dt;
+            index = (index+1) % history.Length;
+            samples = Mathf.Min(history.Length, samples+1);
             accum += dt;
             worst = Mathf.Max(worst, dt);
             frames++;
             if (accum < 0.5f) return;
             float avg = accum / frames;
+            System.Array.Copy(history, sorted, samples);
+            System.Array.Sort(sorted, 0, samples);
+            float p95 = sorted[(95*samples-1)/100] * 1000f;
             var world = game != null ? game.World : null;
             text = "FPS " + (1f / avg).ToString("0") + "  |  " + (avg * 1000f).ToString("0.0") + " ms (pior " + (worst * 1000f).ToString("0") + ")"
+                + "\nP95 " + p95.ToString("0.0") + " ms em " + samples + " quadros  |  GC " + (System.GC.CollectionCount(0)-gcStart)
                 + "\nDraw calls " + Counter(drawCalls) + "  SetPass " + Counter(setPass) + "  Triângulos " + Counter(triangles)
                 + "\nMemória " + Megabytes(systemMemory, 0) + " sistema, " + Megabytes(gcMemory, System.GC.GetTotalMemory(false)) + " C#"
                 + (world != null ? "\nMundo: " + world.ChunkCount + " pedaços de " + world.ChunkSize.ToString("0") + " m, " + world.buildings.Count + " prédios"
@@ -89,7 +113,7 @@ namespace OpwnWorld.Game
             }
             style.fontSize = Mathf.RoundToInt(13 * scale);
             button.fontSize = Mathf.RoundToInt(13 * scale);
-            float w = 360f * scale, h = 118f * scale;
+            float w = 360f * scale, h = 136f * scale;
             float y = Screen.height - Screen.safeArea.yMax + 70f * scale;
             GUI.Box(new Rect(8f * scale, y, w, h), text, style);
             string next = QualityManager.Chosen ? (GraphicsQuality.Tier == QualityTier.High ? "Automática" : "Qualidade: " + GraphicsQuality.Label(GraphicsQuality.Tier + 1))

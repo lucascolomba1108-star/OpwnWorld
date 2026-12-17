@@ -37,6 +37,7 @@ namespace OpwnWorld.SceneExport
             GraphicsQuality.Set(tier);
             Console.WriteLine("QUALITY " + tier + " (stream radius " + GraphicsQuality.StreamRadius + " m, people " + GraphicsQuality.PeopleRadius + " m)");
             var exporter = new Exporter(outDir);
+            if(Environment.GetEnvironmentVariable("BUILDINGS")=="1") return WorldBuilder.ReviewBuildings(content,exporter,outDir,tier.ToString());
             if(Environment.GetEnvironmentVariable("DAIRY")=="1")
             {
                 Shim.Reset();

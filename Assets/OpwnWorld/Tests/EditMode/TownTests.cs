@@ -12,6 +12,36 @@ namespace OpwnWorld.Tests
     public class TownTests
     {
         const string City = "cidade", Snow = "neve", Farm = "campo";
+        [Test] public void MallShopsAndLoadingBayAreReachable()
+        {
+            var sim=Game();
+            sim.world.SetDistrict(City);
+            var b=sim.world.Building("shopping");
+            var front=sim.world.Entry("shopping");
+            int z=b.z+MallLayout.ServiceOffset;
+            for(int j=0;j<MallLayout.ServiceWidth;j++)
+            {
+                Assert.True(sim.world.grid.Walkable(b.x+b.w-1,z+j));
+                Assert.True(sim.world.grid.Walkable(b.x+b.w,z+j));
+                Assert.NotNull(sim.world.FindPath(front.x,front.z,b.x+b.w+.5f,z+j+.5f));
+            }
+            var shops=new HashSet<string>();
+            foreach(var o in sim.world.ObjectsIn("shopping"))
+            {
+                var target=InteractionTarget.Object(o.placeId,o.type,o.owner,o.x,o.z);
+                string name=MallLayout.Department(b,target);
+                if(name=="") continue;
+                var shop=sim.interactions.GetOptions(target).Find(a=>a.id=="shop");
+                Assert.NotNull(shop,name);
+                Assert.AreEqual(name,shop.label);
+                Assert.NotNull(sim.world.FindPath(front.x,front.z,o.standX,o.standZ),name);
+                var stock=shop.children();
+                Assert.IsNotEmpty(stock);
+                Assert.Less(stock.Count,sim.inventory.SoldAt("shopping").Count);
+                shops.Add(name);
+            }
+            Assert.AreEqual(6,shops.Count);
+        }
         static readonly string[] SnowStyles = { "alpine", "cabin" }, FarmStyles = { "farmhouse", "frontier", "barn" };
 
         static Simulation Game(double money = 3000)

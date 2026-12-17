@@ -202,18 +202,20 @@ namespace OpwnWorld.Sim
         public override void Collect(InteractionTarget t, List<InteractionOption> into)
         {
             if (t.kind == TargetKind.Npc) return;
-            if (t.kind == TargetKind.Object && t.objectType != "shelf" && t.objectType != "checkout" && t.objectType != "counter") return;
+            string unit=MallLayout.Department(sim.world.Building(t.placeId),t);
+            if (t.kind == TargetKind.Object && unit=="" && t.objectType != "shelf" && t.objectType != "checkout" && t.objectType != "counter") return;
             var items = sim.inventory.SoldAt(t.placeId);
+            if(unit!="") items.RemoveAll(item=>!MallLayout.Stocks(unit,item.category));
             if (items.Count == 0) return;
             bool open = sim.interactions.IsOpen(t.placeId);
             string placeId = t.placeId;
             into.Add(new InteractionOption
             {
-                id = "shop", label = "Fazer compras", detail = open ? items.Count + " produtos" : "Fechado agora", enabled = open,
+                id = "shop", label = unit==""?"Fazer compras":unit, detail = open ? items.Count + " produtos" : "Fechado agora", enabled = open,
                 children = () =>
                 {
                     var list = new List<InteractionOption>();
-                    foreach (var item in sim.inventory.SoldAt(placeId))
+                    foreach (var item in items)
                     {
                         var it = item;
                         bool ok = sim.inventory.CanBuy(it, out string reason);

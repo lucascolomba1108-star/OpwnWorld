@@ -170,6 +170,8 @@ namespace OpwnWorld.Sim
                 grid.Fill(b.x, b.z, b.w, b.d, 0);
                 grid.Fill(b.x + 1, b.z + 1, b.w - 2, b.d - 2, CostDefault);
                 foreach (var cell in DoorCells(b)) grid.SetCost(cell.Key, cell.Value, CostSidewalk);
+                if(MallLayout.ServiceDoor(b))
+                    grid.Fill(b.x+b.w-1,b.z+MallLayout.ServiceOffset,1,MallLayout.ServiceWidth,CostSidewalk);
                 Mark(b.x, b.z, b.w, b.d, b.placeId);
             }
             // Shared cell coordinates with FarmYard. Leave the north edge

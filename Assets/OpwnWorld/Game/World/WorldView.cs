@@ -7,6 +7,28 @@ namespace OpwnWorld.Game
     /// <summary>Handle to everything WorldBuilder created: lookups for buildings, interactables and bounds.</summary>
     public class WorldView
     {
+        internal readonly Dictionary<BuildingDef,int> roofVariants=new Dictionary<BuildingDef,int>();
+
+        internal void AssignRoofs()
+        {
+            // Greedy colouring in stable layout order, independent of chunk load order.
+            foreach(var b in layout.buildings)
+            {
+                if(b.roofType!="flat" || b.floors>1 || b.style=="mall") continue;
+                int excluded=0;
+                foreach(var pair in roofVariants)
+                {
+                    var other=pair.Key;
+                    int dx=System.Math.Max(b.x-other.x-other.w,other.x-b.x-b.w);
+                    int dz=System.Math.Max(b.z-other.z-other.d,other.z-b.z-b.d);
+                    if((dx<0 && dz<=7) || (dz<0 && dx<=7)) excluded|=1<<pair.Value;
+                }
+                int variant=(int)(Rng.StableHash(b.placeId)&int.MaxValue)%6;
+                for(int n=0;n<6 && (excluded&(1<<variant))!=0;n++) variant=(variant+1)%6;
+                roofVariants.Add(b,variant);
+            }
+        }
+
         public System.Collections.Generic.Dictionary<string,int> paint;
         public Transform root;
         /// <summary>Geometry that never moves (baked into combined meshes) plus the collider-only objects of furniture and props.</summary>

@@ -149,6 +149,7 @@ namespace OpwnWorld.Game
             climate = layout.climate ?? ""; CharacterSpec.ColdWeather = Snowy;
             var view = new WorldView();
             view.layout = layout;
+            view.AssignRoofs();
             view.content = content;
             view.root = Prims.Empty(parent, "World", Vector3.zero).transform;
             var resources = view.root.gameObject.AddComponent<WorldResources>();
@@ -1903,7 +1904,11 @@ namespace OpwnWorld.Game
             WallRun(pivotS, detailRoot, "S", wz0, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "S", g0, g1);
             WallRun(pivotW, detailRoot, "W", wx0, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "W", g0, g1);
             WallRun(pivotN, pivotN, "N", wz1, wx0 - T * 0.5f, wx1 + T * 0.5f, look, side == "N", g0, g1);
-            WallRun(pivotE, pivotE, "E", wx1, wz0 - T * 0.5f, wz1 + T * 0.5f, look, side == "E", g0, g1);
+            bool delivery=MallLayout.ServiceDoor(b);
+            float eastA=delivery?b.z+MallLayout.ServiceOffset:g0;
+            float eastB=delivery?eastA+MallLayout.ServiceWidth:g1;
+            WallRun(pivotE,pivotE,"E",wx1,wz0-T*.5f,wz1+T*.5f,look,delivery || side=="E",eastA,eastB);
+            if(delivery) ReceivingBay(WallFrame(pivotE,"Recebimento","E",(eastA+eastB)*.5f,wx1));
 
             // Corner posts and a frieze under the roof on the two faces the camera sees (they sink with the walls).
             Prims.Cube(pivotS, "CornerSW", new Vector3(wx0 - T * 0.5f + 0.04f, H * 0.5f, wz0 - T * 0.5f + 0.04f), new Vector3(0.16f, H, 0.16f), look.trimMat);
@@ -1935,6 +1940,7 @@ namespace OpwnWorld.Game
                 for(int i=2;i<=length-2;i+=step)
                 {
                     float pos=origin+i;
+                    if(face=="E" && delivery && pos>eastA-1.2f && pos<eastB+1.2f) continue;
                     if(side==face && pos>g0-1.15f && pos<g1+1.15f) continue;
                     var pane=WallFrame(detailRoot,"RearBay",face,pos,line);
                     float z=-T*.5f;
@@ -2048,7 +2054,7 @@ namespace OpwnWorld.Game
             if (VaryBuildings && floors >= 4) floors += look.variant % 4 - 1;   // skyline: towers lose a storey or gain up to two
             float upper = floors > 1 ? UpperFloors(roof, b, look, floors - 1, UpperFloorHeight(b, look), cx, cz) : 0f;
             var top = upper > 0f ? Prims.Empty(roof, "Top", new Vector3(0f, upper, 0f)).transform : roof;
-            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look, placeType, placeDef?.district) : b.roofType == "vault" ? VaultRoof(top, b, look)
+            float roofTop = upper + (b.roofType == "flat" ? FlatRoof(top, b, look, placeType, placeDef?.district,view.roofVariants.TryGetValue(b,out int variant)?variant:0) : b.roofType == "vault" ? VaultRoof(top, b, look)
                 : b.roofType == "sawtooth" ? SawtoothRoof(top, b, look) : klass == "barn" ? GambrelRoof(top, b, look) : GableRoofParts(top, b, look, cx, cz));
             if (upper > 0f && b.roofType == "flat" && !HasPavilion(placeType,b) && (style == "tower" || style == "office")) RoofCrown(top, b, look, floors);
             bv.roof = roof;
@@ -2110,12 +2116,13 @@ namespace OpwnWorld.Game
                 var liningN = Prims.Empty(pivotN, "LiningN", Vector3.zero).transform;
                 var liningE = Prims.Empty(pivotE, "LiningE", Vector3.zero).transform;
                 InnerWall(liningN, "S", innerS, innerX0, innerW, look, side == "N", g0, g1);
-                InnerWall(liningE, "W", innerW, innerZ0, innerS, look, side == "E", g0, g1);
+                InnerWall(liningE, "W", innerW, innerZ0, innerS, look, delivery || side=="E", eastA, eastB);
                 Windows(liningN, "S", wz1, b.x, b.w, side == "N", g0, g1, look, false);
-                Windows(liningE, "W", wx1, b.z, b.d, side == "E", g0, g1, look, false);
+                Windows(liningE, "W", wx1, b.z,b.d,delivery || side=="E",eastA,eastB,look,false);
                 // Furniture (its colliders stay on the object roots; only the meshes are merged).
                 foreach (var o in b.objects) BuildObject(view, b, o, furniture, roofColor);
                 if (b.walls != null && b.walls.Count > 0) Partitions(room, b, look);
+                if(delivery) FoodHall(room,b);
                 if (placeType == "home") DressHome(furniture, room, b, look);
                 if (!CombineStatic) return null;
                 var resources = view.root != null ? view.root.GetComponent<WorldResources>() : null;
@@ -3314,7 +3321,7 @@ namespace OpwnWorld.Game
         // ------------------------------------------------------------------ roofs
 
         /// <summary>Flat roof with parapet and rooftop equipment, local to the roof root (center of the building, y = wall top). Returns its height.</summary>
-        static float FlatRoof(Transform roof, BuildingDef b, Look look, string use, string district)
+        static float FlatRoof(Transform roof, BuildingDef b, Look look, string use, string district,int variant)
         {
             float rw = b.w - 0.55f, rd = b.d - 0.55f;
             var trim = look.trimMat;
@@ -3330,7 +3337,7 @@ namespace OpwnWorld.Game
             Prims.RoundedCube(roof, "CopingE", new Vector3(rw * 0.5f - 0.08f, 0.47f, 0f), new Vector3(0.24f, 0.06f, rd + 0.06f), 0.02f, coping);
 
             if(b.style=="mall") return MallGallery(roof,rw,rd);
-            if (HasPavilion(use,b)) return Pavilion(roof,rw,rd,use,district,look);
+            if (HasPavilion(use,b)) return Pavilion(roof,rw,rd,use,district,look,variant);
             // Roofing membrane: lapped sheets every 2 m, a darker gutter channel inside the parapet and two outlets.
             var seam = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.86f), SurfaceKind.Concrete);
             var channel = MaterialCache.Get(MaterialCache.Shade(look.roofSurface, 0.76f), SurfaceKind.Concrete);

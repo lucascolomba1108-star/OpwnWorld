@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
 
         // The ground floor remains the navigable shop. Set back the upper volumes
         // behind the parapet so the entire terrace follows the roof cutaway.
-        static float Pavilion(Transform root,float w,float d,string use,string zone,Look look)
+        static float Pavilion(Transform root,float w,float d,string use,string zone,Look look,int variant)
         {
             bool popular=zone=="pobre" || zone=="gangue" || zone=="industrial";
             bool premium=zone=="nobre" || zone=="colina" || zone=="palmar";
@@ -128,7 +128,65 @@ namespace OpwnWorld.Game
                 return 3.35f;
             }
             float height=school||civic||health?2.95f:premium?2.45f:popular?1.48f:2.04f;
-            bool courtyard=civic || school || health || (!dining && look.hash>.69f);
+            if(!civic && !school && !health)
+            {
+                if(variant==2)
+                {
+                    Wing(0,d*.12f,w*.59f,d*.54f,height*1.18f);
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        Box(i*w*.32f,.68f,-d*.318f,.09f,.97f,.09f,wood);
+                        Box(i*w*.32f,.68f,-d*.185f,.09f,.97f,.09f,wood);
+                    }
+                    for(int i=-5;i<=5;i++)
+                        Box(i*w*.067f,1.22f,-d*.25f,.107f,.11f,d*.23f,wood);
+                    for(int i=-1;i<=1;i+=2) Box(0,1.14f,d*(-.25f+i*.066f),w*.72f,.135f,.098f,wood);
+                    return height*1.18f+.46f;
+                }
+                if(variant==3)
+                {
+                    Wing(-w*.25f,0,w*.31f,d*.79f,height);
+                    Wing(w*.17f,d*.19f,w*.43f,d*.32f,height*.72f);
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        float x=w*(.16f+i*.108f);
+                        Panel(x,.51f,-d*.19f,w*.19f,.62f,d*.32f,glazing);
+                        Panel(x,.89f,-d*.19f,w*.206f,.14f,d*.34f,flashing);
+                    }
+                    return height+.46f;
+                }
+                if(variant==4)
+                {
+                    Wing(0,d*.235f,w*.79f,d*.348f,height*.8f);
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        float x=i*w*.185f;
+                        Box(x,.55f,-d*.18f,w*.24f,.63f,.12f,bronze);
+                        var panel=Prims.Cube(root,"Painel solar",new Vector3(x,.86f,-d*.18f),new Vector3(w*.338f,.073f,d*.318f),MaterialCache.Get(C("#284866"),SurfaceKind.Glass));
+                        panel.transform.localRotation=Quaternion.Euler(-12,0,0);
+                        for(int j=-2;j<=2;j++)
+                            Prims.Cube(root,"Perfil",new Vector3(x+j*w*.079f,.905f,-d*.18f),new Vector3(.032f,.028f,d*.32f),look.trimMat).transform.localRotation=panel.transform.localRotation;
+                    }
+                    return height*.8f+.46f;
+                }
+                if(variant==5)
+                {
+                    float rise=.154f*w;
+                    Wing(0,0,w*.68f,d*.72f,height*.71f);
+                    float baseY=height*.71f+.46f;
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        Prims.Cube(root,"Água do telhado",new Vector3(i*w*.186f,baseY+rise*.5f,0),
+                            new Vector3(w*.407f,.15f,d*.793f),MaterialCache.Get(look.roofSurface,SurfaceKind.MetalPanel))
+                            .transform.localRotation=Quaternion.Euler(0,0,-i*22.5f);
+                        for(int j=0;j<5;j++)
+                            Panel(0,baseY+rise*(j+.5f)/5,i*d*.348f,w*.693f*(1-j*.2f),rise/5,.09f,masonry);
+                    }
+                    Box(0,baseY+rise,0,.19f,.17f,d*.801f,cornice);
+                    return baseY+rise+.11f;
+                }
+            }
+            bool courtyard=civic || school || health || (!dining && variant==1);
             Wing(0,d*.26f,w*.84f,d*.32f,height);
             if(!dining || look.hash>.52f) Wing(w*.30f,-d*.15f,w*.24f,d*.50f,height*.8f);
             if(courtyard) Wing(-w*.30f,-d*.15f,w*.24f,d*.50f,height*.91f);

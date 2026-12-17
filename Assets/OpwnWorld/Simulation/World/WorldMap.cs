@@ -51,9 +51,11 @@ namespace OpwnWorld.Sim
         string[] placeAt;
 
         /// <param name="districtId">District to activate; unknown or empty means the starting district.</param>
-        public WorldMap(WorldDef world, string districtId = null)
+        readonly List<FarmPlot> plots;
+        public WorldMap(WorldDef world, string districtId = null,List<FarmPlot> plots=null)
         {
             this.world = world;
+            this.plots=plots;
             foreach (var d in world.districts)
             {
                 foreach (var b in d.buildings) districtOfPlace[b.placeId] = d.id;
@@ -169,6 +171,18 @@ namespace OpwnWorld.Sim
                 grid.Fill(b.x + 1, b.z + 1, b.w - 2, b.d - 2, CostDefault);
                 foreach (var cell in DoorCells(b)) grid.SetCost(cell.Key, cell.Value, CostSidewalk);
                 Mark(b.x, b.z, b.w, b.d, b.placeId);
+            }
+            // Shared cell coordinates with FarmYard. Leave the north edge
+            // open so the tap target at z+5.8 remains reachable.
+            if(plots!=null)
+            foreach(var plot in plots)
+            {
+                if(!buildings.TryGetValue(plot.placeId,out var barn)) continue;
+                int x=barn.x+11,z=barn.z+barn.d;
+                grid.Fill(x+2,z+1,5,4,0);
+                if(plot.fruit>=0) grid.Fill(x-5,z+2,2,2,0);
+                if(plot.silo) grid.Fill(x-7,z+1,2,2,0);
+                if(plot.coldStore) grid.Fill(x-4,z+4,2,1,0);
             }
             foreach (var p in layout.props)
             {

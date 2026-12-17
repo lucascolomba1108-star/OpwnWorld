@@ -268,6 +268,8 @@ namespace OpwnWorld.Game
                 sheet.Show(selected,title,rows,Home);
                 return;
             }
+            var guide=options.Find(o=>o.label=="Primeira entrega");
+            if(guide!=null) rows.Add(new SheetRow(guide.label,guide.detail,null,false));
             foreach(string section in new[]{"Lavoura","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
             {
                 var first=options.Find(o=>o.section==section);

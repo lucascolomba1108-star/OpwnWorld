@@ -6,6 +6,122 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [TestCase("fazenda_1")]
+        [TestCase("fazenda_2")]
+        [TestCase("fazenda_3")]
+        public void BarnAndPenAreAccessibleAfterTravel(string id)
+        {
+            foreach(string key in new[]{"join","tree","silo","cold"})
+                Assert.True(Find(key,id).execute().success,key);
+            sim.world.SetDistrict("cidade");
+            sim.world.SetDistrict("campo");
+            var map=sim.world;
+            var b=map.Building(id);
+            var door=map.Entry(id);
+            int x=b.x+11,z=b.z+b.d;
+            Assert.False(map.grid.Walkable(x+4,z+3));
+            Assert.False(map.grid.Walkable(x-4,z+3));
+            Assert.False(map.grid.Walkable(x-6,z+2));
+            Assert.True(map.grid.Walkable(x,z+5));
+            Assert.NotNull(map.FindPath(door.x,door.z,x,z+5.8f));
+            Assert.NotNull(map.FindPath(map.layout.spawnX,map.layout.spawnZ,x,z+5.8f));
+            Assert.True(sim.interactions.GetOptions(InteractionTarget.Object(id,"farm_plot")).Exists(o=>o.id=="farm"));
+        }
+
+        [Test] public void DirectCostsAreAllocatedOnceEvenAfterRepeatedTap()
+        {
+            Do("join");Do("buy_soy");Do("sow_soy");Do("insurance");
+            var p=sim.state.farms[0];
+            double expense=p.Cost("crop");
+            Assert.Greater(expense,0);
+            Days(4);Do("harvest");
+            Assert.AreEqual(expense,p.Cost("soy"));
+            Do("seed_soy");
+            Assert.AreEqual(expense*90/110,p.Cost("soy"),.001);
+            Do("sow_soy");
+            Assert.AreEqual(expense*20/110,p.Cost("crop"),.001);
+            Do("sell_soy");
+            Assert.Zero(p.Cost("soy"));
+            sim.time.Advance(30);
+            Assert.True(p.firstDelivery);
+            Assert.AreEqual("",p.Guide(sim.Today));
+            Assert.AreEqual(p.revenue,p.history[p.history.Count-1].gross);
+            Do("mill");
+            p.corn=120;
+            var grind=Find("grind");
+            Assert.True(grind.execute().success);
+            Assert.False(grind.execute().success);
+            Assert.AreEqual(70,p.corn);
+            Assert.NotNull(Find("grind"));
+        }
+
+        [Test] public void CarrierOutageAndTruckLimits()
+        {
+            foreach(bool city in new[]{false,true})
+            {
+                Assert.Zero(FarmMarket.Freight(sim,0,city));
+                Assert.LessOrEqual(FarmMarket.Freight(sim,499,city),FarmMarket.Freight(sim,500,city));
+                Assert.Greater(FarmMarket.Freight(sim,501,city),FarmMarket.Freight(sim,500,city));
+            }
+            Do("join");
+            var p=sim.state.farms[0];
+            p.corn=210;
+            var carrier=sim.BusinessAt("transportadora");
+            string id=carrier.accountId;
+            Do("sell_corn");
+            carrier.accountId="missing";
+            sim.time.Advance(30);
+            Assert.Zero(p.revenue);
+            Assert.AreEqual(1,p.transit.Count);
+            carrier.accountId=id;
+            FarmLogistics.Tick(sim);
+            double paid=p.revenue;
+            FarmLogistics.Tick(sim);
+            Assert.Greater(paid,0);
+            Assert.AreEqual(paid,p.revenue);
+            sim.state.economy.priceIndex=-1;
+            Assert.Zero(FarmMarket.Price(sim,"corn"));
+            Assert.Zero(FarmMarket.Freight(sim,100,true));
+        }
+
+        [Test] public void IrrigationDoesNotPreventFrost()
+        {
+            Do("join");
+            for(int i=0;i<365 && (FarmLogistics.Hazard(sim.Today)!="Geada" || FarmLogistics.Rain(sim.Today));i++) Days(1);
+            Assert.AreEqual("Geada",FarmLogistics.Hazard(sim.Today));
+            Do("sow_corn");Do("water");Days(1);
+            FarmLogistics.Morning(sim);
+            Assert.AreEqual(20,sim.state.farms[0].damage);
+            Assert.AreEqual(1,sim.state.farms[0].care);
+        }
+
+        [Test] public void HeirReceivesPlotStockContractAndPendingPayment()
+        {
+            Do("join");Do("piglets");Do("sow_corn");Do("forward");
+            var p=sim.state.farms[0];
+            p.soy=100; p.corn=60;
+            Do("sell_soy_city");
+            double locked=p.forwardPrice;
+            var heir=sim.state.characters.Find(c=>c!=sim.Player && c.alive && c.AgeYears(sim.Today)>=18 && sim.kin.CanContinueAs(c,out _));
+            Assert.NotNull(heir);
+            sim.EndGame("Teste");
+            sim=sim.kin.ContinueAs(heir.id);
+            Assert.NotNull(sim);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            p=sim.state.farms[0];
+            Assert.AreEqual(heir.id,p.ownerId);
+            Assert.AreEqual(locked,p.forwardPrice);
+            Assert.AreEqual(2,p.pigs);
+            Assert.AreEqual(60,p.corn);
+            Assert.AreEqual(1,p.transit.Count);
+            double gross=p.transit[0].gross;
+            sim.time.Advance(181);
+            Assert.AreEqual(gross,p.revenue);
+            Days(3);Do("harvest");
+            Assert.AreEqual(60,p.corn);
+            Assert.AreEqual(locked*140,p.transit[0].gross,.01);
+        }
         [Test] public void TractorRequiresDistinctStripsAndOnePaidPreparation()
         {
             var run=new FieldRun();

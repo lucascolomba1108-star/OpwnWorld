@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
         TillageView view;
         public bool Complete=>run.Complete;
 
-        public IEnumerator Play(GameController game)
+        public IEnumerator Play(GameController game,string site)
         {
             root=Ui.Stretch(Ui.Rect("Preparo da terra",game.UI.Safe));
             Ui.Stretch(Ui.Panel(root,Theme.Panel,0).rectTransform);
@@ -32,7 +32,8 @@ namespace OpwnWorld.Game
             Ui.Button(controls,"Direita",()=>run.Steer(1));
             Ui.Button(controls,"Sair",()=>quit=true,false);
             SetupCamera(viewport);
-            view=new TillageView(stage.transform,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge);
+            view=new TillageView(stage.transform,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge,
+                game.Sim.state.farms.Exists(p=>p.ownerId==game.Sim.Player.id && p.placeId==site && p.dairy));
             MenuMotion.Show(root);
             int drawn=-1;
             float overview=0;

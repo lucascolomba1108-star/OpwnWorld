@@ -3,7 +3,7 @@ using UnityEngine;
 namespace OpwnWorld.Game
 {
     // Local coordinates follow the wrist. Loose objects use the actor's facing frame.
-    internal sealed class ActivityProps
+    internal sealed partial class ActivityProps
     {
         readonly Transform root;
         readonly CharacterPose kind;
@@ -31,6 +31,7 @@ namespace OpwnWorld.Game
                 case CharacterPose.Prune:
                 case CharacterPose.Roller:
                 case CharacterPose.Trim:
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
                 case CharacterPose.Water: case CharacterPose.Pour:
                 case CharacterPose.Report:
                 case CharacterPose.Examine:
@@ -56,7 +57,7 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = pose==CharacterPose.Water || pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
+            bool anchored = IsFieldTask(pose) || pose==CharacterPose.Water || pose==CharacterPose.Fish || pose==CharacterPose.Ski || pose==CharacterPose.Hockey ||
                 pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
                 pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
                 pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
@@ -158,6 +159,8 @@ namespace OpwnWorld.Game
                     Box(root,"Pente",new Vector3(0,0,0f),new Vector3(.03f,.055f,.18f),dark);
                     Box(root,"Dentes",new Vector3(0,0,.105f),new Vector3(.025f,.08f,.09f),paper);
                     break;
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
+                    BuildFieldTools(); break;
                 case CharacterPose.Water:
                     Prims.Cylinder(root,"Regador",Vector3.down*.19f,.232f,.21f,Dye(mint),false,18);
                     foreach(float y in new[]{-.285f,-.09f})
@@ -329,7 +332,7 @@ namespace OpwnWorld.Game
                 moving.localRotation = Quaternion.Euler(-25,0,30*Mathf.Sin(t*4));
                 return;
             }
-            if (moving != null)
+            if (moving != null && !IsFieldTask(kind))
             {
                 float phase = t % 2;
                 if (kind == CharacterPose.Kick)
@@ -373,6 +376,12 @@ namespace OpwnWorld.Game
             var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
             switch(kind)
             {
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
+                    MoveFieldTools(t);
+                    Grip(right,moving,new Vector3(.047f,0,-.09f),ahead);
+                    if(kind==CharacterPose.Haul)
+                        Grip(left,moving,new Vector3(-.405f,0,-.09f),ahead);
+                    break;
                 case CharacterPose.Water:
                     float tilt=.5f-.5f*Mathf.Cos(2.6f*t);
                     root.localPosition=new Vector3(.24f+.072f*pulse,1.14f-.065f*tilt,.44f+.068f*tilt)*size;

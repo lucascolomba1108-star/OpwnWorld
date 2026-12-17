@@ -158,11 +158,12 @@ namespace OpwnWorld.SceneExport
                         case CharacterPose.Adjust: case CharacterPose.Eat: case CharacterPose.Brush:
                         case CharacterPose.Trim: case CharacterPose.Stamp: case CharacterPose.Examine:
                         case CharacterPose.TestTube: case CharacterPose.Pour: case CharacterPose.Water:
+                        case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag:
                             weak |= minR<85; break;
                         case CharacterPose.Celebrate:
                             weak |= Math.Min(minL,minR)<85; break;
                         case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
-                        case CharacterPose.Drums: case CharacterPose.Cycle:
+                        case CharacterPose.Haul: case CharacterPose.Drums: case CharacterPose.Cycle:
                         case CharacterPose.Drive: case CharacterPose.Sweep:
                             weak |= Math.Min(minL,minR)<85; break;
                         case CharacterPose.Knead: case CharacterPose.Fold:

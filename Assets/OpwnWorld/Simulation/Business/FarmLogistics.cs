@@ -53,6 +53,9 @@ namespace OpwnWorld.Sim
                     { i++; continue; }
                     sim.economy.Transfer(world,carrier.accountId,load.freight,"Frete · "+plot.placeId);
                     carrier.weekRevenue+=load.freight;
+                    plot.Entry(sim.Today,load.label,0,load.gross,load.freight);
+                    if(!plot.firstDelivery && plot.revenue==0) sim.Notify("Primeira entrega concluída · veja o extrato na Cooperativa.");
+                    plot.firstDelivery=true;
                     plot.revenue+=load.gross;
                     plot.freight+=load.freight;
                     plot.transit.RemoveAt(i);
@@ -85,7 +88,7 @@ namespace OpwnWorld.Sim
                 var name=sim.content.PlaceName(p.placeId);
                 // Settle the previous day just once, even after a long time skip.
                 long yesterday=sim.Today-1;
-                if(p.crop!="" && p.harvest>=sim.Today && p.watered!=yesterday)
+                if(p.crop!="" && p.harvest>=sim.Today)
                 {
                     string eventName=Hazard(yesterday);
                     if(eventName!="" && p.damage<60)
@@ -93,12 +96,12 @@ namespace OpwnWorld.Sim
                         if(!p.insured) p.damage+=20;
                         sim.Notify(name+" · "+eventName+(p.insured?" · perda coberta pelo seguro.":" · perda de 20% da produtividade."));
                     }
-                    if(Rain(yesterday)) p.care++;
-                    else if(p.sprinkler)
+                    if(p.watered!=yesterday && Rain(yesterday)) p.care++;
+                    else if(p.watered!=yesterday && p.sprinkler)
                     {
                         double water=sim.economy.Price(7);
                         if(sim.economy.PlayerPay(water,p.placeId,"Irrigação automática"))
-                        { p.costs+=water; p.care++; }
+                        { p.costs+=water; p.Allocate("water",water); p.Entry(sim.Today,"Irrigação automática",water); p.care++; }
                         else sim.Notify(name+" · saldo insuficiente para irrigar.");
                     }
                 }
@@ -109,6 +112,7 @@ namespace OpwnWorld.Sim
                     int expired=System.Math.Min(36,p.mango);
                     sim.Notify(name+" · perda de "+expired+" kg de mangas por validade.");
                     p.lost+=expired;
+                    p.MoveCost("mango",null,expired,p.mango);
                     p.mango-=expired;
                     p.mangoExpiry.RemoveAt(0);
                 }
@@ -116,6 +120,9 @@ namespace OpwnWorld.Sim
                 {
                     int milk=20*p.milkExpiry.RemoveAll(d=>d<=sim.Today);
                     int cheese=2*p.cheeseExpiry.RemoveAll(d=>d<=sim.Today);
+                    p.MoveCost("milk",null,milk,p.Milk+milk);
+                    p.MoveCost("cheese",null,cheese,p.Cheese+cheese);
+                    if(p.cowFed<sim.Today) p.MoveCost("feed",null);
                     p.milkLost+=milk;
                     p.cheeseLost+=cheese;
                     if(milk>0) sim.Notify(name+" · "+milk+" L de leite vencido.");
@@ -157,6 +164,8 @@ namespace OpwnWorld.Sim
             {
                 if(p.ownerId!=sim.Player.id) continue;
                 page.Header(sim.content.PlaceName(p.placeId));
+                if(p.Guide(sim.Today)!="") page.Row("Primeira entrega",p.Guide(sim.Today));
+                page.Button("Extrato do lote","Recebimentos, fretes e pagamentos",p.Statement);
                 page.Row("Fertilidade",p.fertility+"%",p.sprinkler?"Irrigação automática":"Irrigação manual");
                 page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
                 page.Row("Insumos e adesão",Money(p.costs));

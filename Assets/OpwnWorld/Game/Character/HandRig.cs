@@ -67,12 +67,13 @@ namespace OpwnWorld.Game
                 case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
                 case CharacterPose.Trim: case CharacterPose.Prune: case CharacterPose.Report:
                 case CharacterPose.Cook: case CharacterPose.Roller: case CharacterPose.Pour: case CharacterPose.Water:
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag:
                 case CharacterPose.Stamp: case CharacterPose.Eat: case CharacterPose.Brush:
                 case CharacterPose.TestTube: case CharacterPose.Examine:
                     if(right) { handle=true; grip=.92f; spread=0; pitch=10*wave; roll=-8; }
                     break;
                 case CharacterPose.Fish: case CharacterPose.Ski: case CharacterPose.Hockey:
-                case CharacterPose.Drive: case CharacterPose.Cycle: case CharacterPose.Sweep:
+                case CharacterPose.Haul: case CharacterPose.Drive: case CharacterPose.Cycle: case CharacterPose.Sweep:
                     handle=true; grip=.91f; spread=0; roll=-9; break;
                 case CharacterPose.Wave:
                     if(right) { grip=.14f+.07f*Mathf.Sin(9*t); spread=7; roll=18*Mathf.Sin(9*t); twist=18*slow; }

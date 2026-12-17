@@ -8,12 +8,12 @@ namespace OpwnWorld.Game
         readonly GameObject[,] furrows=new GameObject[FieldRun.Lanes,FieldRun.Rows];
         readonly GameObject[,] straw=new GameObject[FieldRun.Lanes,FieldRun.Rows];
         readonly Transform tractor;
-        readonly DairyCow[] herd=new DairyCow[3];
+        readonly DairyCow[] herd;
         readonly Transform[] wheels=new Transform[4];
         int drawn=-1;
         readonly ColorAtlas atlas=new ColorAtlas();
         public void Release()=>atlas.Destroy();
-        public TillageView(Transform field,Appearance appearance,Gender gender,int age)
+        public TillageView(Transform field,Appearance appearance,Gender gender,int age,bool dairy)
         {
             Material Surface(string color,SurfaceKind kind)=>MaterialCache.Get(MaterialCache.Hex(color),kind);
             var land=Prims.Empty(field,"Sítio",Vector3.zero).transform;
@@ -42,6 +42,7 @@ namespace OpwnWorld.Game
                     Prims.Ball(land,"Colina",new Vector3(side*(13+j*7),-2,29+j%2*8),
                         new Vector3(26,10+j%3*2,20),MaterialCache.Hex("#7F9346"));
             MeshCombiner.Bake(land,atlas);
+            herd=new DairyCow[dairy?1:0];
             for(int i=0;i<herd.Length;i++)
                 herd[i]=new DairyCow(field,new Vector3(9.45f+Prims.Hash(i,2,18)*2.62f,-.045f,-4+i*3.85f),35+i*151,.91f,i);
             for(int i=0;i<FieldRun.Lanes;i++)

@@ -472,7 +472,7 @@ namespace OpwnWorld.Game
                 else if(id=="farm_till")
                 {
                     var drive=new TractorScreen();
-                    try { yield return drive.Play(this); }
+                    try { yield return drive.Play(this,target?.placeId); }
                     finally { drive.End(); }
                     if(!drive.Complete)
                     {

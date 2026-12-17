@@ -369,14 +369,14 @@ namespace OpwnWorld.Game
 
         public static CharacterPose Resolve(string id, string job)
         {
-            if(id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Carry;
+            if(id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Haul;
             switch(id)
             {
-                case "farm_seed_corn": case "farm_seed_soy": return CharacterPose.Tidy;
+                case "farm_seed_corn": case "farm_seed_soy": return CharacterPose.Bag;
                 case "farm_sprinkler": case "farm_compost": case "farm_auto": case "farm_manual": case "farm_cold": return CharacterPose.Tidy;
                 case "farm_cow": return CharacterPose.Write;
-                case "farm_cow_corn": case "farm_cow_meal": return CharacterPose.Carry;
-                case "farm_cheese": return CharacterPose.Cook;
+                case "farm_cow_corn": case "farm_cow_meal": return CharacterPose.Feed;
+                case "farm_cheese": return CharacterPose.Curd;
                 case "farm_milk": return CharacterPose.Adjust;
                 case "farm_till": return CharacterPose.Drive;
                 case "farm_silo": case "farm_mill": case "farm_press": return CharacterPose.Fix;
@@ -384,10 +384,12 @@ namespace OpwnWorld.Game
                 case "farm_grind": return CharacterPose.Cook;
                 case "farm_lease": case "farm_insurance": case "farm_forward":
                 case "farm_join": return CharacterPose.Write;
-                case "farm_tree": case "farm_pick": case "farm_harvest": return CharacterPose.Prune;
-                case "farm_sow_soy": case "farm_sow_corn": return CharacterPose.Tidy;
+                case "farm_tree": case "farm_pick": return CharacterPose.Prune;
+                case "farm_harvest": return CharacterPose.Reap;
+                case "farm_sow_soy": case "farm_sow_corn": return CharacterPose.Sow;
                 case "farm_water": return CharacterPose.Water;
-                case "farm_feed": case "farm_ration": case "farm_piglets": return CharacterPose.Carry;
+                case "farm_feed": case "farm_ration": return CharacterPose.Feed;
+                case "farm_piglets": return CharacterPose.Carry;
                 case "local_family": return CharacterPose.Read;
                 case "local_club": return CharacterPose.Read;
                 case "local_garden": return CharacterPose.Prune;

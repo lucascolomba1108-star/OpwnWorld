@@ -6,7 +6,7 @@ namespace OpwnWorld.Sim
 {
     // The cooperative grants one small plot per barn. The rest of the business
     // (employees, accounts and ownership) still belongs to BusinessSystem.
-    public class FarmPlot
+    public partial class FarmPlot
     {
         public string placeId, ownerId;
         public int corn, soy, mango, cornSeed, soySeed, pigs, feeds;
@@ -74,14 +74,15 @@ namespace OpwnWorld.Sim
             var e = sim.state.economy;
             double demand = Math.Max(.7, Math.Min(1.3, 1 + e.growth - .5*e.unemployment + (1-e.phase)*.06));
             double daily = 1 + ((sim.Today*7 + offset)%17 - 8)*.01;
-            return MathUtil.Round2(price * (1-Pressure(sim,item)) * e.priceIndex * demand * daily * (peak == season ? .85 : 1.05));
+            return Math.Max(0,MathUtil.Round2(price * (1-Pressure(sim,item)) * e.priceIndex * demand * daily * (peak == season ? .85 : 1.05)));
         }
 
         public static double Freight(Simulation sim, int kg, bool capital)
         {
+            if(kg<=0) return 0;
             int km = capital ? 138 : 12;
-            int trucks = (kg + 499)/500;
-            return sim.economy.Price(trucks * (8 + km*.32) + kg*km*.0018);
+            int trucks = 1+(kg-1)/500;
+            return Math.Max(0,sim.economy.Price(trucks * (8 + km*.32) + kg*(double)km*.0018));
         }
     }
 
@@ -123,6 +124,7 @@ namespace OpwnWorld.Sim
             void Action(string key,string title,string detail,string verb,int minutes,double cost,
                         System.Action apply, double gross=0,double freight=0)
             {
+                int version=p?.version??0;
                 string id="farm_"+key;
                 if(cost>0) detail+=" · "+Money(cost);
                 bool affordable=sim.PlayerMoney>=cost;
@@ -130,14 +132,22 @@ namespace OpwnWorld.Sim
                 list.Add(new InteractionOption { id=id,section=section,label=title,detail=detail,progressVerb=verb,
                     enabled=affordable,execute=()=>{
                         var current=Menu(site).Find(o=>o.id==id);
-                        if(sim.Today!=day || current==null || !current.enabled || current.detail!=detail || current.label!=title)
+                        if((p!=null && (p.version!=version || p.ownerId!=sim.Player.id)) || sim.Today!=day || current==null || !current.enabled || current.detail!=detail || current.label!=title)
                             return ActionResult.Fail("O lote ou a cotação mudou. Abra o celeiro novamente.");
                         if(cost>0 && !sim.economy.PlayerPay(cost,site,title))
                             return ActionResult.Fail("Saldo insuficiente.");
                         if(gross>0)
                             p.transit.Add(new FarmShipment { label=title,gross=gross,freight=freight,
                                 due=sim.Now+(key=="harvest"?minutes:0)+FarmLogistics.Duration(key.EndsWith("_city")) });
+                        if(p!=null)
+                        {
+                            p.version++;
+                            if(cost>0) p.Entry(day,title,cost);
+                            if(key=="harvest" && gross==0) p.MoveCost("crop",p.crop);
+                            else p.Allocate(key,cost);
+                        }
                         apply();
+                        if(key=="join" || key=="tree" || key=="cold" || key=="silo") sim.world.Reload();
                         if(p!=null) p.costs+=cost;
                         FarmLogistics.Record(sim);
                         sim.time.Advance(minutes);
@@ -148,9 +158,15 @@ namespace OpwnWorld.Sim
             {
                 double fee=sim.BusinessAt(site)?.ownerId==sim.Player.id ? 0 : sim.economy.Price(120);
                 Action("join","Ativar lote","Taxa única · inclui sementes de milho","Associando",15,fee,
-                    ()=>plots.Add(new FarmPlot {placeId=site,ownerId=sim.Player.id,cornSeed=1,costs=fee}));
+                    ()=>{
+                        var plot=new FarmPlot {placeId=site,ownerId=sim.Player.id,cornSeed=1,costs=fee};
+                        plot.Entry(day,"Adesão",fee);
+                        plots.Add(plot);
+                    });
                 return list;
             }
+            string guide=p.Guide(day);
+            if(guide!="") Info("Primeira entrega",guide);
             Info("Caixa do lote · "+Money(p.revenue-p.costs-p.freight),
                 $"Vendas {Money(p.revenue)} · custos {Money(p.costs)} · frete {Money(p.freight)}");
             foreach(var load in p.transit) Info("Em trânsito · "+load.label,FarmLogistics.Eta(load.due)+" · "+Money(load.gross-load.freight));
@@ -316,9 +332,11 @@ namespace OpwnWorld.Sim
                     string label=name+" · "+count+(item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
                     if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+(item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg");
+                    if(gross>fee) note+=" · margem direta "+Money((gross-fee-p.Cost(item))/count)+"/"+(item=="pig"?"un.":item=="juice" || item=="milk"?"L":"kg");
                     if(gross<=fee) Info(label,note);
                     else Action("sell_"+item+(capital?"_city":""),label,note,"Despachando",30,0,()=>{
                         FarmMarket.RecordSale(sim,item,count);
+                        p.MoveCost(item,null);
                         empty();
                     },gross,fee);
                 }

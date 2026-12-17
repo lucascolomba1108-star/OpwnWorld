@@ -352,6 +352,7 @@ namespace OpwnWorld.Game
             {
                 case CharacterPose.Scan: case CharacterPose.Photograph: case CharacterPose.Prune:
                 case CharacterPose.Roller: case CharacterPose.Trim: case CharacterPose.Pour: case CharacterPose.Water:
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd: case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
                 case CharacterPose.Report: case CharacterPose.Examine: case CharacterPose.Adjust:
                 case CharacterPose.Measure: case CharacterPose.Direct: case CharacterPose.Inspect:
                 case CharacterPose.Knead: case CharacterPose.Stamp: case CharacterPose.TestTube:
@@ -471,6 +472,17 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Trim:
                     p.armR.x=-75+8*s; p.armR.y=18*c; p.foreR.x=-47+9*beat; p.armL.x=-68;
+                    break;
+                case CharacterPose.Sow: case CharacterPose.Feed: case CharacterPose.Curd:
+                case CharacterPose.Reap: case CharacterPose.Bag: case CharacterPose.Haul:
+                    float work=.5f-.5f*Mathf.Cos(3.2f*t);
+                    bool cutting=kind==CharacterPose.Reap, lifting=kind==CharacterPose.Haul;
+                    p.spine.x=(cutting?23:9)+(cutting?19:lifting?14:8)*work;
+                    p.spine.y=(cutting?19:lifting?5:11)*Mathf.Sin(3.2f*t);
+                    p.head.x=12+6*work;
+                    p.armR.x=-32-15*work; p.foreR.x=-63+20*work;
+                    p.armL.x=lifting?p.armR.x:-20+9*work;
+                    p.foreL.x=lifting?p.foreR.x:-42-16*work;
                     break;
                 case CharacterPose.Water:
                     float pourBend=.5f-.5f*Mathf.Cos(2.6f*t);

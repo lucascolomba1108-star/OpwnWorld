@@ -99,7 +99,7 @@ namespace OpwnWorld.Sim
             housing = new HousingSystem(this);
             furniture = new FurnitureSystem(this);
             furniture.Restore();   // before the map is read: the home's furniture is part of it
-            world = new WorldMap(content.world, state.meta.districtId);
+            world = new WorldMap(content.world, state.meta.districtId,state.farms);
             travel = new TravelSystem(this);
             dialogue = new DialogueSystem(this);
             household = new HouseholdSystem(this);

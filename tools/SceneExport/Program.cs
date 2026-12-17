@@ -56,7 +56,7 @@ namespace OpwnWorld.SceneExport
                 Shim.Reset();
                 var stage=new GameObject("Preparo");
                 var run=new FieldRun();
-                var view=new TillageView(stage.transform,sim.Player.appearance,sim.Player.gender,28);
+                var view=new TillageView(stage.transform,sim.Player.appearance,sim.Player.gender,28,true);
                 for(int i=0;i<28;i++)
                 {
                     if(i==17) run.Steer(1);

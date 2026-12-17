@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace OpwnWorld.Game
 {
     /// <summary>What a surface is made of. Each kind goes through its own material function so textured materials can be swapped in later.</summary>
-    public enum OutdoorSurface { Bark, Foliage, Metal, PaintedMetal, Glass, Rubber, Plastic, Stone, Water, Wood, Fabric, Ground, Lamp }
+    public enum OutdoorSurface { Bark, Foliage, Metal, PaintedMetal, Glass, Rubber, Plastic, Stone, Water, Wood, Fabric, Ground, Lamp, Hide, Canopy }
 
     /// <summary>Cheap ambient motion applied to a pivot under a prop's <c>Dynamic</c> child (see <see cref="OutdoorAmbient"/>).</summary>
     public enum OutdoorMotion { None, Sway, Rustle, Water, Swing, Flutter }
@@ -17,6 +17,8 @@ namespace OpwnWorld.Game
         {
             switch (surface)
             {
+                case OutdoorSurface.Hide: return MaterialCache.Get(color, SurfaceKind.Hide);
+                case OutdoorSurface.Canopy: return MaterialCache.Get(color, SurfaceKind.Canopy);
                 case OutdoorSurface.Bark: return Bark(color);
                 case OutdoorSurface.Foliage: return Foliage(color);
                 case OutdoorSurface.Metal: return Metal(color);

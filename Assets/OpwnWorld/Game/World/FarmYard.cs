@@ -49,63 +49,81 @@ namespace OpwnWorld.Game
             var box=yard.gameObject.AddComponent<BoxCollider>();
             box.center=new Vector3(0,.55f,0);box.size=new Vector3(13,1.1f,4);
             box.isTrigger=true;
-            Color C(string hex)=>MaterialCache.Hex(hex);
-            void Beam(float a,float y,float b,float w,float h,float d,string color) =>
-                Prims.Cube(yard,"Lote",new Vector3(a,y,b),new Vector3(w,h,d),C(color));
-            const string wood="#A36842",leaf="#638F37";
+            Material Surface(string color,SurfaceKind kind) => MaterialCache.Get(MaterialCache.Hex(color),kind);
+            var wood=Surface("#99613B",SurfaceKind.Wood);
+            var dark=Surface("#583826",SurfaceKind.Wood);
+            var soil=Surface(p.watered==day?"#503322":"#79452D",SurfaceKind.Loam);
+            var iron=Surface("#425058",SurfaceKind.MetalPanel);
+            void Board(float a,float y,float b,float w,float h,float d,Material mat) =>
+                Prims.Cube(yard,"Madeira",new Vector3(a,y,b),new Vector3(w,h,d),mat);
+            void Shade(float a,float b,float w,float d,float y=.059f)
+            {
+                if(MaterialCache.BlobShadow!=null)
+                    Prims.Quad(yard,"Sombra",new Vector3(a,y,b),w,d,MaterialCache.BlobShadow);
+            }
+            Prims.RoundedCube(yard,"Terra",new Vector3(0,.01f,0),new Vector3(4.5f,.092f,4.28f),.045f,soil);
             for(int i=0;i<4;i++)
             {
                 float a=-1.65f+1.1f*i;
-                Beam(a,.065f,0,.85f,.13f,3.8f,p.watered==day?"#593727":"#975B38");
+                Prims.RoundedCube(yard,"Canteiro",new Vector3(a,.1f,0),new Vector3(.84f,.22f,3.96f),.102f,soil,2);
+                Board(a+.38f,.19f,0,.033f,.039f,3.94f,iron);
                 if(p.crop=="") continue;
                 bool ripe=p.harvest<=day;
-                float h=(p.crop=="corn"?1.25f:.75f)*Mathf.Clamp01(1.2f-.24f*(p.harvest-day));
+                float scale=Mathf.Clamp01(1.1f-.21f*(p.harvest-day));
+                var crop=FarmModels.Crop(p.crop=="corn",ripe);
                 for(int j=-2;j<=2;j++)
                 {
-                    float b=j*.74f;
-                    Beam(a,.12f+h*.5f,b,.06f,h,.06f,leaf);
-                    Prims.Bead(yard,"Safra",new Vector3(a,.12f+h*.75f,b),new Vector3(.42f,h*.7f,.48f),
-                        C(ripe?"#EAC352":leaf));
+                    float b=j*.77f;
+                    float r=Prims.Hash(i,j,73);
+                    crop.Spawn(yard,null,new Vector3(a+r*.1f-.05f,.205f,b),scale*(.84f+.2f*r),r*360);
+                    Shade(a,b,.77f,.72f,.215f);
                 }
+            }
+            for(int i=-1;i<=1;i+=2)
+            {
+                Board(i*2.23f,.12f,0,.08f,.22f,4.24f,wood);
+                Board(0,.12f,i*2.1f,4.5f,.22f,.08f,wood);
             }
             if(p.fruit>=0)
             {
-                Prims.Cylinder(yard,"Tronco",new Vector3(-4.1f,1,0),.32f,2,C(wood));
-                for(int i=-1;i<=1;i++)
-                {
-                    var pos=new Vector3(-4.1f+i*.83f,2.65f-.52f*Mathf.Abs(i),0);
-                    Prims.Ball(yard,"Copa",pos,new Vector3(2,2,2),C(i==0?"#81AA44":"#497D39"));
-                    if(p.fruit<=day)for(int side=-1;side<=1;side+=2)for(int j=-1;j<=1;j++)
-                        Prims.Bead(yard,"Manga",pos+new Vector3(j*.34f,-.18f+.25f*j,side*.96f),new Vector3(.22f,.31f,.23f),C("#FFA538"));
-                }
+                Shade(-4.1f,0,3.3f,3.3f);
+                FarmModels.Mango(p.fruit<=day).Spawn(yard,null,new Vector3(-4.1f,0,0),1,0);
             }
+            Prims.RoundedCube(yard,"Pocilga",new Vector3(4.8f,.008f,0),new Vector3(3.82f,.084f,3.82f),.04f,
+                Surface("#96704B",SurfaceKind.Bedding));
             for(int s=-1;s<=1;s+=2)
             {
-                for(int t=-1;t<=1;t+=2) Beam(4.8f+s*1.9f,.52f,t*1.9f,.14f,1.04f,.14f,wood);
-                foreach(float y in new[]{.33f,.78f})
+                for(int t=-1;t<=1;t++)
                 {
-                    Beam(4.8f+s*1.9f,y,0,.09f,.12f,3.8f,wood);
-                    Beam(4.8f,y,s*1.9f,3.8f,.12f,.09f,wood);
+                    float post=4.8f+s*1.9f;
+                    Board(post,.52f,t*1.9f,.14f,1.04f,.14f,dark);
+                    Board(post,1.04f,t*1.9f,.17f,.055f,.17f,iron);
+                }
+                foreach(float y in new[]{.31f,.63f,.91f})
+                {
+                    Board(4.8f+s*1.9f,y,0,.074f,.106f,3.8f,wood);
+                    Board(4.8f,y,s*1.9f,3.8f,.106f,.074f,wood);
                 }
                 if(p.pigs>0)
                 {
-                    var pig=Prims.Empty(yard,"Porco",new Vector3(4.8f+s*.78f,0,s*.4f)).transform;
-                    pig.localScale=Vector3.one*(.66f+.108f*p.feeds);
-                    pig.localRotation=Quaternion.Euler(0,180+s*32,0);
-                    var pink=C("#EA9887");
-                    Prims.Ball(pig,"Corpo",new Vector3(0,.56f,0),new Vector3(.75f,.82f,1.35f),pink);
-                    Prims.Ball(pig,"Cabeça",new Vector3(0,.61f,-.59f),Vector3.one*.7f,pink);
-                    Prims.Ball(pig,"Focinho",new Vector3(0,.51f,-.93f),new Vector3(.33f,.2f,.13f),C("#B95F61"));
-                    for(int k=-1;k<=1;k+=2)
-                    {
-                        Prims.Bead(pig,"Orelha",new Vector3(.21f*k,.92f,-.55f),new Vector3(.17f,.26f,.12f),pink);
-                        Prims.Bead(pig,"Olho",new Vector3(.17f*k,.68f,-.89f),Vector3.one*.066f,C("#382721"));
-                        for(int l=-1;l<=1;l+=2)
-                            Prims.Cylinder(pig,"Pata",new Vector3(k*.21f,.17f,l*.35f),.17f,.34f,pink);
-                    }
+                    var pos=new Vector3(4.8f+s*.79f,.05f,s*.28f);
+                    Shade(pos.x,pos.z,1.65f,2.2f);
+                    FarmModels.Pig(s<0).Spawn(yard,null,pos,.64f+.095f*p.feeds,s<0?38:-48);
                 }
             }
-            Prims.CombineStatic(yard.gameObject);
+            // Cross-braced timber gate, galvanised hinge plates and a feed rack.
+            Board(4.8f,.53f,1.92f,.14f,1.04f,.15f,dark);
+            Prims.Cube(yard,"Travessa",new Vector3(3.85f,.61f,1.844f),new Vector3(1.93f,.105f,.065f),wood)
+                .transform.localRotation=Quaternion.Euler(0,0,19);
+            foreach(float y in new[]{.31f,.91f})
+            {
+                Board(3.08f,y,1.98f,.44f,.09f,.035f,iron);
+                Board(4.72f,y,1.98f,.24f,.08f,.035f,iron);
+            }
+            FarmModels.Straw().Spawn(yard);
+            Board(4.8f,.12f,-1.42f,1.54f,.18f,.54f,iron);
+            Board(4.8f,.214f,-1.42f,1.41f,.018f,.43f,Surface("#6297A1",SurfaceKind.Glass));
+            MeshCombiner.Bake(yard,world.root.GetComponent<WorldResources>()?.atlas);
             return yard;
         }
     }

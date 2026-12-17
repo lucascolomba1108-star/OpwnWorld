@@ -28,7 +28,8 @@ namespace OpwnWorld.Game
             // A barrel skylight over the central aisle, setback shop wings and planted terraces.
             const string stone="#E6DAC4", dark="#24404F", bronze="#BC854A";
             Transform Part(float x,float y,float z,float dx,float dy,float dz,string color) =>
-                Prims.Cube(roof,"Átrio",new Vector3(x,y,z),new Vector3(dx,dy,dz),MaterialCache.Hex(color)).transform;
+                Prims.Cube(roof,"Átrio",new Vector3(x,y,z),new Vector3(dx,dy,dz),MaterialCache.Get(MaterialCache.Hex(color),
+                    color==stone ? SurfaceKind.Stone : color==bronze ? SurfaceKind.MetalPanel : SurfaceKind.Glass)).transform;
             for(int side=-1;side<=1;side+=2)
             {
                 float x=side*w*.275f,h=side<0?2.2f:3.35f;

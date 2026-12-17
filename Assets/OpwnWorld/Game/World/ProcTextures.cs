@@ -33,6 +33,10 @@ namespace OpwnWorld.Game
                 case SurfaceKind.Paving: return 2f;
                 case SurfaceKind.PlazaTiles: return 2f;
                 case SurfaceKind.Dirt: return 3f;
+                case SurfaceKind.Hide: return .87f;
+                case SurfaceKind.Canopy: return 1.25f;
+                case SurfaceKind.Loam: return 1.55f;
+                case SurfaceKind.Bedding: return 1.9f;
                 case SurfaceKind.Concrete: return 2f;
                 case SurfaceKind.Stone: return 1f;
                 case SurfaceKind.Plaster: return 3f;
@@ -158,7 +162,8 @@ namespace OpwnWorld.Game
         static Pattern GetPattern(SurfaceKind kind)
         {
             if (Patterns.TryGetValue(kind, out var p)) return p;
-            int n = kind == SurfaceKind.Glass ? 64 : kind == SurfaceKind.ConcretePanel ? 256 : 128;
+            int n = kind == SurfaceKind.ConcretePanel || kind == SurfaceKind.Bedding ||
+                kind == SurfaceKind.Loam ? 256 : 128;
             p = new Pattern { size = n, lum = new float[n * n], hue = new float[n * n] };
             double sumL = 0, sumH = 0;
             for (int y = 0; y < n; y++)
@@ -271,6 +276,45 @@ namespace OpwnWorld.Game
                     l += (H(cx * 2 + bi, cy * 3 + (across ? 0 : 7), 31) - 0.5f) * 0.14f + (H(x, y, 32) - 0.5f) * 0.04f;
                     if (bx == 1 || by == 1) l += 0.04f;
                     hue = (H(cx, cy * 5 + bi, 33) - 0.5f) * 1.2f;
+                    break;
+                }
+                case SurfaceKind.Hide:
+                {
+                    float tone=VN(u*6,v*6,6,6,241);
+                    l+=.066f*tone+.034f*VN(u*17,v*17,17,17,242)+.054f*(H(x,y,243)-.5f);
+                    hue=.67f*tone;
+                    break;
+                }
+                case SurfaceKind.Canopy:
+                {
+                    float light=VN(u*6,v*6,6,6,252);
+                    float leaves=VN(u*19,v*24,19,24,253);
+                    l+=.24f*light+.23f*leaves+.12f*VN(u*33,v*33,33,33,254);
+                    if(leaves<-.4f) l-=.12f;
+                    hue=light;
+                    break;
+                }
+                case SurfaceKind.Loam:
+                case SurfaceKind.Bedding:
+                {
+                    // Soil mottling at three scales, with a light edge and a dark crevice on clumps.
+                    float clods=VN(u*37,v*37,37,37,501);
+                    float patch=VN(u*5,v*5,5,5,502);
+                    float grain=H(x,y,503)-.5f;
+                    l+=.35f*patch+.21f*VN(u*13,v*13,13,13,504)+.31f*clods+.22f*grain;
+                    l+=.32f*(clods-VN(u*37+.34f,v*37+.34f,37,37,501));
+                    hue=patch+clods;
+                    if(kind==SurfaceKind.Bedding)
+                    {
+                        // Short straws in two directions. Integer shears keep opposite tile edges aligned.
+                        for(int k=-1;k<=1;k+=2)
+                        {
+                            float a=u+k*v,b=v-k*u;
+                            float f=VN(a*12,b*92,12,92,507+k);
+                            if(f>.30f) { l+=.31f; hue+=.68f; }
+                            else if(f>.24f) l-=.17f;
+                        }
+                    }
                     break;
                 }
                 case SurfaceKind.Dirt:

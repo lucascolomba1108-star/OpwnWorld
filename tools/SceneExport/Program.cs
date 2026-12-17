@@ -85,8 +85,10 @@ namespace OpwnWorld.SceneExport
                     var streamer = WorldStreamer.Attach(view, () => at);
                     if (Environment.GetEnvironmentVariable("STEPS") == "1") Steps(view, at, radius, parts[0]);
                     streamer.LoadAround(at, radius);
-                    if (Environment.GetEnvironmentVariable("FARM_DEMO") == "1" && view.TryGetBuilding("fazenda_1", out var barn))
-                        FarmYard.Build(view,barn,new FarmPlot{placeId="fazenda_1", pigs=2, feeds=3, crop="corn", fruit=0},sim.Today);
+                    var farmDemo = Environment.GetEnvironmentVariable("FARM_DEMO");
+                    if ((farmDemo == "1" || farmDemo == "soy") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
+                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3,
+                            crop=farmDemo=="soy" ? "soy" : "corn", fruit=0 }, sim.Today);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;
                     BuildingDef inside = null;
                     if (parts.Length > 2 && view.TryGetBuilding(parts[2], out var open))

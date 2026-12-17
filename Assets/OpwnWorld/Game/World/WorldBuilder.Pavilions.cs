@@ -26,19 +26,53 @@ namespace OpwnWorld.Game
             if(civic){face=C("#F4E5C8");cornice=C("#27605D");}
             if(school){face=C("#F4CA72");cornice=C("#245876");}
             if(health){face=C("#F0F4EF");cornice=C("#147D84");}
-            Color glass=C("#335969"),wood=C("#A76942");
+            Color glass=C("#70929F"),wood=C("#A76942");
             void Box(float x,float y,float z,float dx,float dy,float dz,Color c) =>
                 Prims.Cube(root,"Pavilhão",new Vector3(x,y,z),new Vector3(dx,dy,dz),c);
+            var masonry=MaterialCache.Get(face, popular && !school && !health ? SurfaceKind.Brick : SurfaceKind.Stucco);
+            var glazing=MaterialCache.Get(glass,SurfaceKind.Glass);
+            var cap=MaterialCache.Get(C("#ACA99F"),SurfaceKind.RoofGravel);
+            var flashing=MaterialCache.Get(cornice,SurfaceKind.MetalPanel);
+            var bronze=C("#50473F");
+            void Panel(float x,float y,float z,float dx,float dy,float dz,Material mat) =>
+                Prims.Cube(root,"Revestimento",new Vector3(x,y,z),new Vector3(dx,dy,dz),mat);
+            Panel(0,.187f,0,w-.32f,.014f,d-.32f,MaterialCache.Get(C("#CABCA7"),SurfaceKind.PlazaTiles));
             void Wing(float x,float z,float dx,float dz,float h)
             {
-                Box(x,.18f+h*.5f,z,dx,h,dz,face);
-                Box(x,h+.21f,z,dx+.18f,.16f,dz+.18f,cornice);
-                Box(x,h+.31f,z,dx,.05f,dz,C("#D6D3C8"));
-                Box(x,.18f+h*.55f,z-dz*.5f,dx*.85f,h*.46f,.05f,glass);
-                Box(x-dx*.5f,.18f+h*.55f,z,.05f,h*.46f,dz*.78f,glass);
-                int n=Mathf.Max(2,(int)(dx/1.28f));
-                for(int i=1;i<n;i++)
-                    Box(x+dx*.85f*(i/(float)n-.5f),.18f+h*.55f,z-dz*.5f-.04f,.09f,h*.48f,.09f,face);
+                Panel(x,.18f+h*.5f,z,dx,h,dz,masonry);
+                Panel(x,h+.21f,z,dx+.20f,.16f,dz+.20f,flashing);
+                Panel(x,h+.31f,z,dx-.19f,.05f,dz-.19f,cap);
+                // Dark reveals, stone sills and mullions on both street elevations.
+                void Windows(bool side)
+                {
+                    float span=(side?dz:dx)*.83f;
+                    float mid=.18f+h*.54f;
+                    void Strip(float u,float y,float depth,float width,float height,float thickness,Material mat)
+                    {
+                        if(side) Panel(x-dx*.5f-depth,y,z+u,thickness,height,width,mat);
+                        else Panel(x+u,y,z-dz*.5f-depth,width,height,thickness,mat);
+                    }
+                    var frame=MaterialCache.Get(bronze);
+                    Strip(0,mid,.022f,span+.12f,h*.54f,.06f,frame);
+                    Strip(0,mid,.056f,span,h*.48f,.027f,glazing);
+                    int panes=Mathf.Max(2,(int)(span/1.06f));
+                    for(int i=1;i<panes;i++)
+                        Strip(span*(i/(float)panes-.5f),mid,.085f,.052f,h*.50f,.065f,frame);
+                    if(!GraphicsQuality.RoofRelief) return;
+                    Strip(0,mid+h*.125f,.08f,span,.052f,.046f,frame);
+                    Strip(0,mid-h*.275f,.074f,span+.25f,.09f,.18f,look.trimMat);
+                    Strip(0,mid+h*.29f,.14f,span+.25f,.085f,.32f,flashing);
+                }
+                Windows(false);
+                Windows(true);
+                if(GraphicsQuality.RoofRelief)
+                {
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Box(x,h+.37f,z+side*(dz*.5f-.03f),dx,.15f,.085f,cornice);
+                        Box(x+side*(dx*.5f-.03f),h+.37f,z,.085f,.15f,dz,cornice);
+                    }
+                }
             }
             if(use=="prison")
             {
@@ -62,9 +96,9 @@ namespace OpwnWorld.Game
                 for(int i=0;i<n;i++)
                 {
                     float x=pitch*(i-(n-1)*.5f);
-                    Box(x,.63f,0,pitch-.22f,.9f,d*.82f,glass);
+                    Panel(x,.63f,0,pitch-.22f,.9f,d*.82f,glazing);
                     var roof=Prims.Cube(root,"Lanternim",new Vector3(x,1.13f,0),
-                        new Vector3(pitch-.04f,.16f,d*.86f),i%2==0?cornice:C("#859BA1"));
+                        new Vector3(pitch-.04f,.16f,d*.86f),MaterialCache.Get(i%2==0?cornice:C("#859BA1"),SurfaceKind.MetalPanel));
                     roof.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan(.88f/pitch)*Mathf.Rad2Deg);
                 }
                 return 1.72f;
@@ -102,12 +136,25 @@ namespace OpwnWorld.Game
                 for(int i=-1;i<=1;i+=2)
                 {
                     Box(i*w*.125f,.43f,-d*.16f,.45f,.4f,d*.29f,wood);
-                    Box(i*w*.125f,.77f,-d*.16f,.43f,.3f,d*.28f,C("#568354"));
+                    for(int k=-2;k<=2;k++)
+                        Prims.MeshObject(root,"Jardineira",Prims.BeadMesh,
+                            MaterialCache.Get(C(k%2==0?"#54743A":"#66844A"),SurfaceKind.Canopy),
+                            new Vector3(i*w*.125f,.8f,d*(-.16f+k*.054f)),Quaternion.identity,new Vector3(.54f,.52f,d*.08f));
                 }
             }
             if(civic)
             {
                 float r=Mathf.Min(w,d)*.32f;
+                Color brass=C("#B49253");
+                Prims.Cylinder(root,"Cornija",new Vector3(0,3.89f,d*.21f),r+.14f,.125f,brass,false,24);
+                Prims.Cylinder(root,"Base",new Vector3(0,3.26f,d*.21f),r+.19f,.15f,cornice,false,24);
+                for(int i=0;i<12;i++)
+                {
+                    float a=i*Mathf.PI/6;
+                    var pos=new Vector3(Mathf.Sin(a)*r*.49f,3.565f,d*.21f+Mathf.Cos(a)*r*.49f);
+                    Prims.Cube(root,"Clerestório",pos,new Vector3(r*.132f,.4f,.14f),glazing)
+                        .transform.localRotation=Quaternion.Euler(0,i*30,0);
+                }
                 Prims.Cylinder(root,"Rotunda",new Vector3(0,3.54f,d*.21f),r,.78f,face,false,16);
                 Prims.Ball(root,"Cúpula",new Vector3(0,3.9f,d*.21f),new Vector3(r,r*.71f,r),cornice);
                 Prims.Cylinder(root,"Pináculo",new Vector3(0,4+r*.36f,d*.21f),.14f,1,C("#C79442"));
@@ -116,21 +163,28 @@ namespace OpwnWorld.Game
             if(health || school)
             {
                 float x=-w*.30f,z=-d*.23f;
-                Box(x,2.31f,z,2.06f,4.3f,2.08f,face);
-                Box(x,4.52f,z,2.32f,.19f,2.36f,cornice);
+                Panel(x,2.68f,z,2.06f,5.04f,2.08f,masonry);
+                Box(x,3.39f,z,2.17f,.13f,2.17f,cornice);
+                Box(x,5.26f,z,2.32f,.19f,2.36f,cornice);
                 if(health)
                 {
-                    Box(x,3.46f,z-1.06f,1.38f,.44f,.1f,cornice);
-                    Box(x,3.46f,z-1.06f,.44f,1.38f,.1f,cornice);
+                    Box(x,4.2f,z-1.06f,1.38f,.44f,.1f,cornice);
+                    Box(x,4.2f,z-1.06f,.44f,1.38f,.1f,cornice);
                 }
                 else
                 {
-                    Prims.Cylinder(root,"Relógio",new Vector3(x,3.48f,z-1.06f),1.34f,.09f,Color.white,false,16)
+                    Prims.Cylinder(root,"Relógio",new Vector3(x,4.22f,z-1.06f),1.34f,.09f,Color.white,false,16)
                         .transform.localRotation=Quaternion.Euler(90,0,0);
-                    Box(x,3.7f,z-1.13f,.08f,.51f,.06f,cornice);
-                    Box(x+.17f,3.48f,z-1.13f,.41f,.08f,.06f,cornice);
+                    for(int k=0;k<12;k++)
+                    {
+                        float a=k*Mathf.PI/6;
+                        Prims.Cube(root,"Horas",new Vector3(x+.56f*Mathf.Sin(a),4.22f+.56f*Mathf.Cos(a),z-1.12f),
+                            new Vector3(.043f,.125f,.044f),cornice).transform.localRotation=Quaternion.Euler(0,0,-30*k);
+                    }
+                    Box(x,4.44f,z-1.13f,.08f,.51f,.06f,cornice);
+                    Box(x+.17f,4.22f,z-1.13f,.41f,.08f,.06f,cornice);
                 }
-                return 4.7f;
+                return 5.42f;
             }
             if(dining)
             {
@@ -145,7 +199,7 @@ namespace OpwnWorld.Game
             }
             Box(0,.38f,-d*.39f,w*.32f,.36f,.47f,face);
             Box(0,.65f,-d*.39f,w*.31f,.35f,.44f,C("#608348"));
-            return Mathf.Max(height+.4f,dining?2.5f:1);
+            return Mathf.Max(height+.45f,dining?2.5f:1);
         }
     }
 }

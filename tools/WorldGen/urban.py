@@ -114,6 +114,12 @@ def plan(d, places, create):
             if q["type"]=="tree_ornamental" and (q["x"],q["z"])==(444.5,198.5):
                 q["x"]=439.5
 
+    # Avoid hiding the pig pen at Oak Hollow when the player orbits the barn.
+    if d["id"]=="campo":
+        for q in props:
+            if q["type"]=="tree_mango" and (q["x"],q["z"])==(27.5,155.5):
+                q["x"]=36.5
+
     # A single parked car closes a whole simulated lane. Reserve both directions
     # on event corridors, and leave a clear sight line at all zebra crossings.
     stripes = [g for g in zones if g["kind"]=="crosswalk"]

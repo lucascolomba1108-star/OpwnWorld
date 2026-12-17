@@ -169,8 +169,12 @@ namespace OpwnWorld.Sim
         {
             double a = Math.Abs(v);
             string sign = v < 0 ? "-" : "";
-            if (a >= 1000000) return sign + "$ " + (a / 1000000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mi";
-            if (a >= 10000) return sign + "$ " + (a / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " mil";
+            string Short(double scale,string unit) =>
+                sign+"$ "+(a/scale).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture).Replace('.',',')+" "+unit;
+            if (a >= 999950000000) return Short(1e12,"tri");
+            if (a >= 999950000) return Short(1e9,"bi");
+            if (a >= 999950) return Short(1e6,"mi");
+            if (a >= 10000) return Short(1e3,"mil");
             return Money(v);
         }
     }

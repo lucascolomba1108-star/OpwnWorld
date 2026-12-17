@@ -15,6 +15,8 @@ namespace OpwnWorld.Game
         RectTransform root, glass, grid, dock;
         Text clock, smallClock, date, pageNumber;
         int page;
+        CharacterState owner;
+        readonly Dictionary<string,float> offsets=new Dictionary<string,float>();
         public RectTransform AppHost { get; private set; }
         public bool IsOpen { get; private set; }
 
@@ -125,7 +127,12 @@ namespace OpwnWorld.Game
             IsOpen=true;
             game.Player.Stop();
             game.Player.Model.SetPose(CharacterPose.Phone);
-            page=0;
+            if(owner!=game.Sim.Player)
+            {
+                owner=game.Sim.Player;
+                page=0;
+                offsets.Clear();
+            }
             root.SetAsLastSibling();
             MenuMotion.Show(root);
             Render();
@@ -201,7 +208,12 @@ namespace OpwnWorld.Game
         {
             Ui.Backdrop(cell,()=>{
                 if (!app.unlocked) {ui.Toast(app.def.name+" · "+app.lockReason);return;}
-                ui.OpenPage(game.Sim.phone.Open(app.def.id));
+                string id=app.def.id;
+                var player=owner;
+                offsets.TryGetValue(id,out float offset);
+                ui.OpenPage(game.Sim.phone.Open(id),offset,y=>{
+                    if(owner==player) offsets[id]=y;
+                });
             },Theme.Clear);
             var icon=Ui.Panel(cell,app.unlocked ? Theme.Hex(app.def.color) : Theme.Hex("#484A63"),40);
             Ui.Place(icon.rectTransform,new Vector2(.5f,.93f),Vector2.zero,Vector2.one*144);

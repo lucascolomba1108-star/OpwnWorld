@@ -36,6 +36,15 @@ namespace OpwnWorld.Tests
 
     public class CalendarTests
     {
+        [TestCase(999950d,"$ 1,0 mi")]
+        [TestCase(-999950000d,"-$ 1,0 bi")]
+        [TestCase(1320000000000d,"$ 1,3 tri")]
+        [TestCase(123.45d,"$ 123,45")]
+        public void CompactBalancesKeepSignAndPromoteRoundedUnits(double amount,string label)
+        {
+            Assert.AreEqual(label,GameCalendar.MoneyShort(amount));
+        }
+
         [Test]
         public void SeasonsHaveOneWeekAndStartOnMonday()
         {

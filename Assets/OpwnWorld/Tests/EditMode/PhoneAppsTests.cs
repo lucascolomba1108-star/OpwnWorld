@@ -10,6 +10,45 @@ namespace OpwnWorld.Tests
     public class PhoneAppsTests
     {
         // ------------------------------------------------------------------ helpers
+        [Test]
+        public void AllAppUnlocksAndRootActionsSurviveReload()
+        {
+            var sim=TestSupport.NewGame(31);
+            var opened=new HashSet<string>();
+            foreach(int age in new[]{6,8,10,12,13,14,16,17,18,72})
+            {
+                sim.Player.birthDay=sim.Today-age*GameCalendar.DaysPerYear;
+                foreach(int owned in new[]{0,1})
+                {
+                    sim.Player.items["smartphone"]=owned;
+                    if(age==18 && owned==1)
+                        sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+                    var apps=sim.phone.GetApps();
+                    Assert.AreEqual(26,apps.Count);
+                    foreach(var app in apps)
+                    {
+                        var def=app.def;
+                        bool expected=age>=def.minAge && (def.requiresItem=="" || owned==1);
+                        Assert.AreEqual(expected,app.unlocked,def.id+" at "+age);
+                        if(!app.unlocked)
+                        {
+                            Assert.IsNotEmpty(app.lockReason,def.id);
+                            continue;
+                        }
+                        var page=sim.phone.Open(def.id);
+                        Assert.NotNull(page,def.id);
+                        Assert.IsNotEmpty(page.title,def.id);
+                        Assert.NotNull(page.rebuild,def.id);
+                        Assert.NotNull(page.rebuild(),def.id);
+                        foreach(var item in page.items)
+                            if(item.enabled && item.kind==UiKind.Button)
+                                Assert.NotNull(item.onTap,def.id+" / "+item.title);
+                        opened.Add(def.id);
+                    }
+                }
+            }
+            Assert.AreEqual(26,opened.Count);
+        }
 
         static Simulation Adult(long seed = 31)
         {

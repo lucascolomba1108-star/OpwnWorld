@@ -275,13 +275,14 @@ namespace OpwnWorld.Game
             if (lastClock != sim.Now)
             {
                 lastClock = sim.Now;
-                dateLabel.text = GameCalendar.FormatDate(lastClock) + "\n" + GameCalendar.FormatTime(lastClock);
+                dateLabel.text = GameCalendar.FormatDay(sim.Today) + "\n" +
+                    GameCalendar.WeekdayName(GameCalendar.Weekday(sim.Today))+" · "+GameCalendar.FormatTime(lastClock);
             }
             double money = sim.PlayerMoney;
             if (money != lastMoney)
             {
                 lastMoney = money;
-                moneyLabel.text = Math.Abs(money) >= 100000 ? GameCalendar.MoneyShort(money) : GameCalendar.Money(money);
+                moneyLabel.text = GameCalendar.MoneyShort(money);
             }
 
             for (int i = 0; i < 4; i++)

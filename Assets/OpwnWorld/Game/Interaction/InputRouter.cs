@@ -15,7 +15,8 @@ namespace OpwnWorld.Game
         GameController game;
         Vector2 pressPos;
         float pressTime;
-        bool pressing, pressOverUi, pinching, steering;
+        bool pressing, pressOverUi, pinching, steering, waitForRelease;
+        int activeFinger;
         float lastPinchDistance;
         Vector2 pinchVector;
         int firstFinger, secondFinger;
@@ -28,11 +29,21 @@ namespace OpwnWorld.Game
             if (game == null) return;
             if (game.InputBlocked || game.Player == null || game.PlacementPending) { ResetInput(); return; }
 
+            // Do not let a contact that dismissed a menu start a world gesture.
+            if(waitForRelease)
+            {
+                waitForRelease=Input.touchCount>0 || Input.GetMouseButton(0);
+                return;
+            }
+
             if (Input.touchCount >= 2)
             {
                 EndSteer();
                 var a = Input.GetTouch(0);
                 var b = Input.GetTouch(1);
+                if(pressOverUi || IsOverUi(a.fingerId) || IsOverUi(b.fingerId)
+                    || a.phase==TouchPhase.Canceled || b.phase==TouchPhase.Canceled)
+                { ResetInput(); return; }
                 Vector2 vector = b.position - a.position;
                 float dist = vector.magnitude;
                 // Reset both baselines when a third finger replaces either contact.
@@ -57,10 +68,19 @@ namespace OpwnWorld.Game
             if (Input.touchCount == 1)
             {
                 var t = Input.GetTouch(0);
-                if (t.phase == TouchPhase.Began) Press(t.position, IsOverUi(t.fingerId));
+                if (t.phase == TouchPhase.Began)
+                {
+                    activeFinger=t.fingerId;
+                    Press(t.position, IsOverUi(t.fingerId));
+                }
+                else if(t.fingerId!=activeFinger || t.phase==TouchPhase.Canceled) ResetInput();
                 else if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary) Drag(t.position);
-                else if (t.phase == TouchPhase.Ended) Release(t.position);
-                else if (t.phase == TouchPhase.Canceled) ResetInput();
+                else if (t.phase == TouchPhase.Ended)
+                {
+                    if(IsOverUi(t.fingerId)) ResetInput();
+                    else Release(t.position);
+                    pressOverUi=false;
+                }
                 return;
             }
 
@@ -71,7 +91,12 @@ namespace OpwnWorld.Game
             float wheel = Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(-1)) game.Rig.ZoomBy(-wheel * 0.9f);
             if (Input.GetMouseButtonDown(0)) Press(Input.mousePosition, IsOverUi(-1));
-            else if (Input.GetMouseButtonUp(0)) Release(Input.mousePosition);
+            else if (Input.GetMouseButtonUp(0))
+            {
+                if(IsOverUi(-1)) ResetInput();
+                else Release(Input.mousePosition);
+                pressOverUi=false;
+            }
             else if (Input.GetMouseButton(0)) Drag(Input.mousePosition);
             else if (!game.Decor.Active)
             {
@@ -115,7 +140,8 @@ namespace OpwnWorld.Game
         void ResetInput()
         {
             EndSteer();
-            pressing = pinching = false;
+            pressing = pinching = pressOverUi = false;
+            waitForRelease=Input.touchCount>0 || Input.GetMouseButton(0);
         }
 
         void OnApplicationFocus(bool focused)

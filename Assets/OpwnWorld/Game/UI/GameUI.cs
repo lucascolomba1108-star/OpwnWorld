@@ -375,13 +375,15 @@ namespace OpwnWorld.Game
         public void OpenSkip() { if (Sim != null && !game.Busy) { sheet.Hide(); skip.Show(); } }
 
         /// <summary>Opens a data page (phone app, sub-menu) on top of whatever is showing.</summary>
-        public void OpenPage(UiPage page)
+        public void OpenPage(UiPage page) => OpenPage(page,0,null);
+
+        public void OpenPage(UiPage page,float offset,Action<float> remember)
         {
             if (page == null) return;
             characterPageOpen = false;
             pages.transform.SetParent(phone.IsOpen ? phone.AppHost : safe, false);
             Ui.Stretch((RectTransform)pages.transform);
-            pages.Open(page);
+            pages.Open(page,offset,remember);
         }
 
         void BuildPageFooter(RectTransform footer)

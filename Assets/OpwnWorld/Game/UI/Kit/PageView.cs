@@ -46,15 +46,28 @@ namespace OpwnWorld.Game
         // ------------------------------------------------------------------ navigation
 
         /// <summary>Shows the view with <paramref name="root"/> as the first page, replacing whatever was open.</summary>
-        public void Open(UiPage root)
+        public void Open(UiPage root) => Open(root,0,null);
+
+        Action<float> rememberRoot;
+
+        void RememberRoot()
+        {
+            if(stack.Count>0)
+                rememberRoot?.Invoke(scrollMemory.Count==0?ScrollOffset:scrollMemory[0]);
+            rememberRoot=null;
+        }
+
+        public void Open(UiPage root,float offset,Action<float> remember)
         {
             if (root == null) return;
+            RememberRoot();
+            rememberRoot=remember;
             stack.Clear();
             scrollMemory.Clear();
             stack.Add(root);
             MenuMotion.Show((RectTransform)transform);
             transform.SetAsLastSibling();
-            Render(0f);
+            Render(offset);
         }
 
         /// <summary>Navigates to a sub-page; <see cref="Back"/> returns to the current one.</summary>
@@ -83,6 +96,7 @@ namespace OpwnWorld.Game
         public void Close()
         {
             bool wasOpen = stack.Count > 0;
+            RememberRoot();
             stack.Clear();
             scrollMemory.Clear();
             MenuMotion.Hide((RectTransform)transform);

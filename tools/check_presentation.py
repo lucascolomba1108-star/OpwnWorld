@@ -27,8 +27,8 @@ for source in (root / "Simulation").rglob("*.cs"):
 ids.difference_update(menus | talk | {"local_", "act:", "music_", "compose_", "lesson_", "practice_"})
 ids.update("local_" + k for k in "club photo research garden family music".split())
 # Farm menu entries are dispatched by commodity and destination.
-ids.update("farm_" + action for action in "credit inspect protect assist well pump repair pivot cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
-ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig","juice","flour","milk","cheese") for destination in ("","_city"))
+ids.update("farm_" + action for action in "clean_pen recycle mill_meal wean trough vet breed use_meal credit inspect protect assist well pump repair pivot cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
+ids.update("farm_sell_" + item + destination for item in ("corn","soy","mango","pig","juice","flour","milk","cheese","grains","corn_part","soy_part") for destination in ("","_city"))
 crops = "wheat beans coffee cane greens orange banana grape".split()
 ids.update("farm_keep_"+item for item in ("wheat","beans","greens"))
 ids.update("farm_sell_"+item+dest for item in crops for dest in ("","_city"))

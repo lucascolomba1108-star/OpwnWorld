@@ -452,9 +452,12 @@ namespace OpwnWorld.Sim
                     p.mango-=36;p.mangoExpiry.RemoveAt(0);p.juice+=24;
                 });
             section="Mercado e fretes";
-            void Sell(string item,string name,int count,System.Action empty,double factor=1)
+            void Sell(string item,string name,int count,System.Action empty,double factor=1,int available=0)
             {
                 if(count<=0)return;
+                bool partialLoad=available>count;
+                int total=partialLoad?available:count;
+                double basis=p.Cost(item)*count/total;
                 foreach(bool capital in new[]{false,true})
                 {
                     double gross=MathUtil.Round2(Price(item)*count*factor*(capital?1.34:1));
@@ -463,11 +466,11 @@ namespace OpwnWorld.Sim
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
                     if(FarmLogistics.Delay(day)>0) note+=" · estrada +"+FarmLogistics.Delay(day)+" min";
                     if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+FarmMarket.Unit(item);
-                    if(gross>fee) note+=" · margem direta "+Money((gross-fee-p.Cost(item))/count)+FarmMarket.Unit(item);
+                    if(gross>fee) note+=" · margem direta "+Money((gross-fee-basis)/count)+FarmMarket.Unit(item);
                     if(gross<=fee) Info(label,note);
-                    else Action("sell_"+item+(capital?"_city":""),label,note,"Despachando",30,0,()=>{
+                    else Action("sell_"+item+(partialLoad?"_part":"")+(capital?"_city":""),label,note,"Despachando",30,0,()=>{
                         FarmMarket.RecordSale(sim,item,count);
-                        p.MoveCost(item,null);
+                        p.MoveCost(item,null,count,total);
                         empty();
                     },gross,fee);
                 }
@@ -487,6 +490,38 @@ namespace OpwnWorld.Sim
             Sell("juice","Suco de manga",p.juice,()=>p.juice=0);
             Sell("corn","Milho",p.corn,()=>p.corn=0);
             Sell("soy","Soja",p.soy,()=>p.soy=0);
+            // Keep one full truck if possible, otherwise offer half the grain stock.
+            int Portion(int kg)=>kg>500?500:kg/2;
+            if(p.corn>=2)
+            {
+                int kg=Portion(p.corn);
+                Sell("corn","Milho parcial",kg,()=>p.corn-=kg,1,p.corn);
+            }
+            if(p.soy>=2)
+            {
+                int kg=Portion(p.soy);
+                Sell("soy","Soja parcial",kg,()=>p.soy-=kg,1,p.soy);
+            }
+            if(p.corn>0 && p.soy>0)
+            {
+                int corn=p.corn,soy=p.soy;
+                foreach(bool city in new[]{false,true})
+                {
+                    double gross=MathUtil.Round2((Price("corn")*corn+Price("soy")*soy)*(city?1.34:1));
+                    double fee=FarmMarket.Freight(sim,corn+soy,city);
+                    string label=$"Milho {corn} kg + soja {soy} kg → "+(city?"Northvale":"Willow Creek");
+                    string note=Money(gross)+" − frete "+Money(fee)+" = "+Money(gross-fee)+
+                        " · margem total "+Money(gross-fee-p.Cost("corn")-p.Cost("soy"))+
+                        " · "+(FarmLogistics.Duration(city)+FarmLogistics.Delay(day))+" min";
+                    if(gross<=fee) Info(label,note);
+                    else Action("sell_grains"+(city?"_city":""),label,note,"Despachando",30,0,()=>{
+                        FarmMarket.RecordSale(sim,"corn",corn);
+                        FarmMarket.RecordSale(sim,"soy",soy);
+                        p.MoveCost("corn",null);p.MoveCost("soy",null);
+                        p.corn=p.soy=0;
+                    },gross,fee);
+                }
+            }
             Sell("mango","Mangas",p.mango,()=>{p.mango=0;p.mangoExpiry.Clear();});
             if(p.feeds==4) Sell("pig","Porcos",p.pigs,()=>{p.herd.Clear();p.pigs=0;p.feeds=0;},p.LiveWeight/220.0);
             return list;

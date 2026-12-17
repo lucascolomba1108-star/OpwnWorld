@@ -185,6 +185,7 @@ namespace OpwnWorld.Sim
                 if(p.ownerId!=sim.Player.id) continue;
                 page.Header(sim.content.PlaceName(p.placeId));
                 if(p.Guide(sim.Today)!="") page.Row("Primeira entrega",p.Guide(sim.Today));
+                page.Button("Agenda rural","Talhões, prazos, entregas e parcelas",()=>p.Planner(sim));
                 page.Button("Extrato do lote","Recebimentos, fretes e pagamentos",p.Statement);
                 page.Row("Fertilidade",p.fertility+"%",p.sprinkler?"Irrigação automática":"Irrigação manual");
                 page.Text(p.SoilDetail);
@@ -210,7 +211,18 @@ namespace OpwnWorld.Sim
                 if(p.fruit>=0) page.Row("Pomar",p.fruit<=sim.Today?"Colher":FormatDay(p.fruit));
                 page.Row("Mangas",p.mango+" kg",p.mango>0 && p.spoils>=0?"Primeiro vencimento em "+FormatDay(p.spoils):"");
                 if(p.lost>0) page.Row("Perdas no pomar",p.lost+" kg");
-                if(p.pigs>0) page.Row("Porcos · "+p.feeds+"/4 tratos",p.feeds==4?"Vender":p.fed==sim.Today?"Alimentados":"Alimentar");
+                if(p.pigs>0)
+                {
+                    page.Row("Porcos · "+p.feeds+"/4 tratos",p.feeds==4?"Vender":p.fed==sim.Today?"Alimentados":"Alimentar");
+                    page.Row("Baia · "+p.LiveWeight+" kg","Higiene "+p.hygiene+"%",p.meals+" porções de ração em reserva");
+                    for(int i=0;i<p.herd.Count;i++)
+                    {
+                        var pig=p.herd[i];
+                        page.Row("Animal "+(i+1)+" · "+pig.kg+" kg","Saúde "+pig.health+"%","Fome "+pig.hunger+"% · sede "+pig.thirst+"%");
+                    }
+                }
+                if(p.litterDue>=0) page.Row("Maternidade",p.litterDue>sim.Today?"Parto em "+FormatDay(p.litterDue):
+                    sim.Today<p.litterDue+2?"Desmame em "+FormatDay(p.litterDue+2):p.pigs>0?"Liberar baia":"Receber leitões");
                 if(p.dairy)
                 {
                     page.Row("Vaca leiteira",p.milked==sim.Today?"Ordenhada":p.cowFed==sim.Today?"Ordenhar":"Alimentar");

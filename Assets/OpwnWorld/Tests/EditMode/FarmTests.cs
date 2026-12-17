@@ -6,6 +6,41 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void PhonePlannerOrdersHarvestBeforeLeaseExpiryAndShowsFeed()
+        {
+            Do("join");Do("field0_lease");Do("field0_sow_wheat");Do("piglets");
+            var agenda=FarmLogistics.Page(sim).items.Find(i=>i.title=="Agenda rural").onTap();
+            int feed=agenda.items.FindIndex(i=>i.title=="Tratar os porcos");
+            int grain=agenda.items.FindIndex(i=>i.title=="Colher Trigo · Oeste");
+            int lease=agenda.items.FindIndex(i=>i.title=="Último dia para renovar · Oeste");
+            Assert.GreaterOrEqual(feed,0);
+            Assert.Greater(grain,feed);
+            Assert.Greater(lease,grain);
+            Do("ration");
+            Assert.False(sim.state.farms[0].Planner(sim).items.Exists(i=>i.title=="Tratar os porcos"));
+        }
+        [Test] public void PartialTruckAndConsolidatedGrainShipmentConserveStockAndBasis()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.silo=true;p.corn=501;p.soy=125;
+            p.basis["corn"]=250.5;p.basis["soy"]=52;
+            var stale=Find("sell_grains");
+            Do("sell_corn_part");
+            Assert.AreEqual(1,p.corn);
+            Assert.AreEqual(.5,p.Cost("corn"),.00001);
+            Assert.False(stale.execute().success);
+            Assert.IsNull(Find("sell_corn_part"));
+            double fee=FarmMarket.Freight(sim,126,true);
+            Do("sell_grains_city");
+            Assert.Zero(p.corn+p.soy);
+            Assert.Zero(p.Cost("corn")+p.Cost("soy"));
+            var last=p.transit[p.transit.Count-1];
+            Assert.AreEqual(fee,last.freight,.001);
+            sim.time.Advance(300);
+            Assert.Zero(p.transit.Count);
+            Assert.Greater(p.revenue,last.gross);
+        }
         [Test] public void FeedReserveAndNurseryPersistThroughSale()
         {
             Do("join");Do("piglets");

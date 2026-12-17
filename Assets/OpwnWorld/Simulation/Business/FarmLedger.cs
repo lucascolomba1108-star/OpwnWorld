@@ -72,6 +72,59 @@ namespace OpwnWorld.Sim
             return "2/4 · Colheita em "+FormatDay(harvest)+(forwardPrice>0?" com envio automático.":" · irrigue nos dias secos.");
         }
 
+        public UiPage Planner(Simulation sim)
+        {
+            var page=new UiPage {title="Agenda rural",subtitle=sim.content.PlaceName(placeId)+" · "+FormatDay(sim.Today)};
+            var dates=new SortedDictionary<long,List<string>>();
+            void Mark(long day,string task)
+            {
+                if(day<sim.Today) day=sim.Today;
+                if(!dates.TryGetValue(day,out var tasks)) dates[day]=tasks=new List<string>();
+                if(!tasks.Contains(task)) tasks.Add(task);
+            }
+            if(crop!="") Mark(harvest,"Colher "+FarmMarket.Products[crop]);
+            if(fruit>=0) Mark(fruit,"Colher mangas");
+            if(pigs>0 && fed<sim.Today && (feeds<4 || herd.Exists(a=>a.hunger>0))) Mark(sim.Today,"Tratar os porcos");
+            if(hygiene<40) Mark(sim.Today,"Limpar a baia");
+            if(litterDue>=0)
+            {
+                if(litterDue>=sim.Today) Mark(litterDue,"Parto na cooperativa");
+                Mark(litterDue+2,pigs>0?"Liberar a baia para o desmame":"Receber os leitões");
+            }
+            if(dairy && milked<sim.Today) Mark(sim.Today,cowFed<sim.Today?"Alimentar a vaca e ordenhar":"Ordenhar");
+            if(well && !PumpReady) Mark(sim.Today,"Fazer manutenção da bomba");
+            foreach(var load in transit) Mark(DayIndex(load.due),"Receber "+Money(load.gross-load.freight)+" · "+load.label);
+            foreach(var d in milkExpiry) Mark(d-1,"Último dia do leite");
+            foreach(var d in cheeseExpiry) Mark(d-1,"Último dia do queijo");
+            foreach(var d in mangoExpiry) Mark(d-1,"Último dia das mangas");
+            foreach(var batch in batches)
+                if(batch.expires>=0) Mark(batch.expires-1,"Último dia de "+CropSpec.Get(batch.item).name);
+            page.Header("Terrenos atrás do celeiro");
+            for(int i=0;i<2;i++)
+            {
+                var field=fields.Find(f=>f.index==i);
+                string side=i==0?"Oeste":"Leste";
+                if(field==null) {page.Row(side,"Disponível","Comprar ou arrendar 560 m²");continue;}
+                string plant=field.crop==""?"Terra livre":CropSpec.Get(field.crop).name;
+                page.Row(side,plant,field.Owned?"Terra própria":"Arrendamento até "+FormatDay(field.leaseEnd));
+                if(field.crop!="") Mark(field.ready,"Colher "+plant+" · "+side);
+                if(!field.Owned) Mark(field.leaseEnd-1,"Último dia para renovar · "+side);
+            }
+            var loan=sim.state.credit.loans.Find(l=>l.kind=="rural" && l.placeId==placeId);
+            if(loan!=null)
+            {
+                page.Row("Próxima parcela",Money(loan.installment),"Fechamento da estação");
+                if(sim.PlayerMoney<loan.installment) page.Text("Faltam "+Money(loan.installment-sim.PlayerMoney)+" para cobrir a parcela.");
+            }
+            if(dates.Count==0) page.Text("Sem tarefas previstas.");
+            foreach(var pair in dates)
+            {
+                page.Header(pair.Key==sim.Today?"Hoje":FormatDay(pair.Key));
+                foreach(string task in pair.Value) page.Text(task);
+            }
+            return page;
+        }
+
         public UiPage Statement()
         {
             var page=new UiPage {title="Extrato do lote",subtitle="Últimos 80 lançamentos · valores de caixa"};

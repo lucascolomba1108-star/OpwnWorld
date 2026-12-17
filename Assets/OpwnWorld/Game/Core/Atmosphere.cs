@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
         static readonly string[] Modes = { "Automático", "Sol", "Chuva", "Névoa" };
         GameController game;
         ParticleSystem drops;
-        AudioSource bed, shower, effects;
+        AudioSource bed, shower, effects, concert;
         AudioClip step, tap, knock, swish, pluck, chime;
         int mode;
         float rain, mist, wet, nextStep;
@@ -41,9 +41,26 @@ namespace OpwnWorld.Game
         public void Toggle()
         {
             muted = !muted;
+            if(concert!=null) concert.mute=muted;
             PlayerPrefs.SetInt(SoundKey, muted ? 0 : 1);
             PlayerPrefs.Save();
             if (muted) { bed.volume = shower.volume = 0; effects.Stop(); }
+        }
+
+        public void SetConcert(bool playing)
+        {
+            if(playing && concert==null)
+            {
+                var data=ConcertTrack.Render();
+                var clip=AudioClip.Create("Palco",data.Length,1,ConcertTrack.Rate,false);
+                clip.SetData(data,0);
+                concert=Loop(clip);
+                concert.volume=.38f;
+                concert.mute=muted;
+            }
+            if(concert==null) return;
+            if(!playing) concert.Stop();
+            else if(!concert.isPlaying) concert.Play();
         }
 
         public void Click()
@@ -113,6 +130,9 @@ namespace OpwnWorld.Game
                 case CharacterPose.Sweep: case CharacterPose.Wash: case CharacterPose.Tidy:
                 case CharacterPose.Read: case CharacterPose.Fold: case CharacterPose.Swim:
                     clip = swish; interval = .84f; break;
+                case CharacterPose.Drums: clip=knock; interval=Mathf.PI/8; break;
+                case CharacterPose.Piano: clip=chime; interval=.39f; break;
+                case CharacterPose.Sing: clip=pluck; interval=.78f; break;
                 case CharacterPose.Guitar: case CharacterPose.Dance: clip = pluck; interval = .47f; break;
                 case CharacterPose.Pour: case CharacterPose.Scan: case CharacterPose.Cook: case CharacterPose.Eat: case CharacterPose.Serve: case CharacterPose.Drink:
                     clip = chime; interval = 1.57f; break;
@@ -195,6 +215,7 @@ namespace OpwnWorld.Game
         {
             if (Active != this) return;
             Active = null;
+            if(concert!=null) Destroy(concert.clip);
             if (bed != null) Destroy(bed.clip);
             if (shower != null) Destroy(shower.clip);
             Destroy(knock); Destroy(swish); Destroy(pluck); Destroy(chime);

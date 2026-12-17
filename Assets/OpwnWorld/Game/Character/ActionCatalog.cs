@@ -61,6 +61,9 @@ namespace OpwnWorld.Game
             Register(Activities, CharacterPose.Fold, "separar_roupa lavar_roupa estender_secar dobrar_guardar roupa_completa");
             Register(Activities, CharacterPose.Fold, "lavanderia_publica roupas_provar roupas_brecho lavanderia_cobertores costurar_peca_nova");
             Register(Activities, CharacterPose.Fold, "tricotar_bordar trocar_fraldas");
+            Register(Activities, CharacterPose.Guitar, "musica_aula musica_praca musica_ensaio");
+            Register(Activities, CharacterPose.Sing, "musica_microfone musica_show");
+            Register(Activities, CharacterPose.Teach, "musica_ensinar");
             Register(Activities, CharacterPose.Guitar, "practice_music venue_aprender_com_banda");
             Register(Activities, CharacterPose.Guitar, "musica_compor musica_em_familia banda_de_garagem");
             Register(Activities, CharacterPose.Kick, "play_plaza esporte_quadra quadra_torneio treino_time partida_oficial");
@@ -248,6 +251,8 @@ namespace OpwnWorld.Game
             {
                 case "work": return Resolve("work",profession);
                 case "manager": return CharacterPose.Read;
+                case "coach": return CharacterPose.Direct;
+                case "show": return CharacterPose.Sing;
                 case "match": return CharacterPose.Ready;
                 case "debate": return CharacterPose.Report;
                 case "interview": return CharacterPose.Talk;
@@ -274,8 +279,32 @@ namespace OpwnWorld.Game
             }
         }
 
+        public static CharacterPose Instrument(string id)
+        {
+            switch(id)
+            {
+                case "violao": return CharacterPose.Guitar;
+                case "teclado": return CharacterPose.Piano;
+                case "bateria": return CharacterPose.Drums;
+                case "canto": return CharacterPose.Sing;
+                default: throw new System.ArgumentException("Instrument "+id);
+            }
+        }
+
+        public static bool IsPerformance(string id) => id=="music_gig" || id=="music_rua" ||
+            id=="music_microfone" || id=="music_palco" || id=="music_abertura" || id=="music_festival";
+
         public static CharacterPose Resolve(string id, string job)
         {
+            if(id.StartsWith("practice_") || id.StartsWith("compose_") || id.StartsWith("lesson_"))
+                return Instrument(id.Substring(id.IndexOf('_')+1));
+            if(IsPerformance(id)) return CharacterPose.Sing;
+            if(id=="music_rehearse") return CharacterPose.Guitar;
+            if(id=="music_teach") return CharacterPose.Teach;
+            if(id.StartsWith("coach_match_") || id.StartsWith("coach_session_")) return CharacterPose.Direct;
+            if(id.StartsWith("scout_")) return CharacterPose.Inspect;
+            if(id.StartsWith("sign_")) return CharacterPose.Write;
+            if(id.StartsWith("apply_")) return CharacterPose.Read;
             if (id == "work" || id == "act:work_shift")
                 return Jobs.TryGetValue(job ?? "", out var work) ? work : CharacterPose.WorkAtDesk;
             if (id.StartsWith("act:") && Activities.TryGetValue(id.Substring(4), out var activity)) return activity;

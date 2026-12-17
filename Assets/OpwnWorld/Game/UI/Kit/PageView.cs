@@ -15,6 +15,7 @@ namespace OpwnWorld.Game
     {
         /// <summary>Raised once whenever the view closes (close button, backing out of the root page, or <see cref="Close"/>).</summary>
         public event Action Closed;
+        public Action<InteractionOption> runWorld;
 
         /// <summary>Optional hook run after every render with the (already cleared) footer, to add extra buttons.</summary>
         public Action<RectTransform> footerBuilder;
@@ -107,6 +108,11 @@ namespace OpwnWorld.Game
         void Tap(UiItem item)
         {
             if (item.onTap == null || !item.enabled) return;
+            if(item.worldAction!=null && runWorld!=null)
+            {
+                runWorld(item.worldAction);
+                return;
+            }
             int depth = stack.Count;
             var page = Current;
             var next = item.onTap();

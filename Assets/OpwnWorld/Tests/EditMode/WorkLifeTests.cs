@@ -347,17 +347,21 @@ namespace OpwnWorld.Tests
             Assert.IsFalse(shop.work.IsRemoteDay(monday + 4));
         }
 
-        [Test]
-        public void AShiftWorkedFromHomeCountsAsWorked()
+        [TestCase(42)]
+        [TestCase(11)]
+        [TestCase(202)]
+        public void AShiftWorkedFromHomeCountsAsWorked(int seed)
         {
-            var sim = Employed("programador", out var boss);
+            var sim = Employed("programador", out var boss, seed);
             var p = sim.Player;
+            _ = sim.work.RemoteDays; // Sync the new job before setting the test agreement.
             sim.state.work.remoteDays = 3;
             p.needs.energy = 90;
             // Walk the calendar to a morning of a day at home.
             int guard = 0;
-            while (!(sim.work.IsRemoteDay(sim.Today) && GameCalendar.MinuteOfDay(sim.Now) < 8 * 60) && guard++ < 20000) sim.time.Advance(30);
+            while (!(sim.work.IsRemoteDay(sim.Today) && GameCalendar.MinuteOfDay(sim.Now) == 8 * 60) && guard++ < 20000) sim.time.Advance(30);
             TestSupport.ResolvePending(sim);
+            Console.WriteLine($"seed={seed} job={p.job!=null} remote={sim.work.RemoteDays} guard={guard}");
             Assume.That(p.job != null && sim.work.RemoteDays == 3);
             p.needs.energy = 90; p.job.workedToday = false; p.job.minutesToday = 0;
             sim.state.meta.locationPlaceId = "";

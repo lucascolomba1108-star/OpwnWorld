@@ -182,7 +182,7 @@ namespace OpwnWorld.Sim
                 }
             }
             bool session = CanSession(out string no);
-            page.Button(head ? "Dirigir o treino" : "Auxiliar no treino", session ? "1 h 30 · " + (head ? "o foco da semana rende mais" : "mostra serviço ao treinador") : no, () => { sim.Notify(CoachSession().message); return null; }, session);
+            page.WorldButton(sim,"coach_session_"+t.id, head ? "Dirigir o treino" : "Auxiliar no treino", session ? "1 h 30 · " + (head ? "o foco da semana rende mais" : "mostra serviço ao treinador") : no, () => CoachSession(), session);
             var next = NextFixture(t.id);
             if (next != null)
                 page.Row("Próximo jogo", GameCalendar.FormatDay(next.day), (next.stage == "liga" ? "" : StageName(next.stage) + ": ") + TeamName(next.home) + " × " + TeamName(next.away) + ", às " + Hour(sport.hour));
@@ -270,7 +270,7 @@ namespace OpwnWorld.Sim
                 string head = c.FullName + " · nível " + Math.Round(MemberLevel(c, t, sport)) + " · " + c.AgeYears(sim.Today) + " anos";
                 if (client != null) { page.Row(head, "Seu cliente", "Confiança " + Math.Round(client.trust)); continue; }
                 bool can = CanSign(c, out string why);
-                page.Button(head, can ? "Propor representação · chance " + Pct(SignOdds(c)) : why, () => { sim.Notify(Sign(who).message); return null; }, can);
+                page.WorldButton(sim,"sign_"+who, head, can ? "Propor representação · chance " + Pct(SignOdds(c)) : why, () => Sign(who), can);
             }
             return page;
         }
@@ -296,7 +296,7 @@ namespace OpwnWorld.Sim
             bool tr = CanTransfer(cl, out string whyT);
             page.Button("Negociar transferência", tr ? "Para outro time do mesmo esporte · a taxa vai do clube comprador ao vendedor" : whyT, () => TransferPage(clientId), tr);
             bool visit = CanVisit(cl, out string noV);
-            page.Button("Visitar no time", visit ? "1 h · confiança +" + AG.contactTrust : noV, () => { sim.Notify(Visit(clientId).message); return null; }, visit);
+            page.WorldButton(sim,"visit_"+clientId, "Visitar no time", visit ? "1 h · confiança +" + AG.contactTrust : noV, () => Visit(clientId), visit);
             page.Button("Encerrar a parceria", cl.pay > 0 ? "O contrato negociado por você deixa de ser pago" : "Ele deixa a sua carteira", () => { sim.Notify(Release(clientId).message); return MarketTownPage(); });
             return page;
         }

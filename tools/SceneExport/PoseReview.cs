@@ -8,6 +8,35 @@ namespace OpwnWorld.SceneExport
 {
     static class PoseReview
     {
+        public static int Show(Simulation sim,Exporter exporter)
+        {
+            Shim.Reset();
+            if(Environment.GetEnvironmentVariable("CONCERT_PCM") is string path)
+            {
+                using var audio=new System.IO.BinaryWriter(System.IO.File.Create(path));
+                foreach(float v in ConcertTrack.Render()) audio.Write(v);
+            }
+            var stage=new GameObject("Show");
+            var band=sim.state.music.band=new BandState();
+            foreach(var c in sim.state.characters)
+                if(c!=sim.Player && c.alive && c.AgeYears(sim.Today)>=20 && band.members.Count<3)
+                    band.members.Add(c.id);
+            var lead=CharacterModel.Create(stage.transform,new Appearance{shirt=6,hairStyle=1},Gender.Female,27);
+            lead.SetDetail(1);
+            lead.faceCameraWhenIdle=false;
+            lead.Face(Vector3.back);
+            lead.SetPose(CharacterPose.Sing);
+            Concert.Build(stage.transform,sim,CharacterPose.Sing);
+            if(stage.GetComponentsInChildren<CharacterModel>().Length!=12) throw new Exception("Incomplete stage");
+            for(int f=-12;f<=48;f++)
+            {
+                Shim.Tick(1f/18);
+                if(f>=0) exporter.Export("Show"+f,new[]{stage},new Dictionary<string,object>{
+                    ["focus"]=new[]{0f,.88f,0f},["zoom"]=1.54f,["fps"]=18});
+            }
+            return 0;
+        }
+
         public static int Run(Exporter exporter,string mode)
         {
             var poses=(CharacterPose[])Enum.GetValues(typeof(CharacterPose));

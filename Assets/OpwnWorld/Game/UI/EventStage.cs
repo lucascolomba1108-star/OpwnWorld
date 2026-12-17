@@ -12,6 +12,7 @@ namespace OpwnWorld.Game
         readonly Camera camera;
         readonly CharacterModel lead,partner;
         readonly Simulation sim;
+        readonly bool concert;
 
         public EventStage(Simulation simulation,RectTransform parent)
         {
@@ -21,7 +22,8 @@ namespace OpwnWorld.Game
             studio=new GameObject("Decisão");
             studio.transform.position=Vector3.up*2800;
             var other=string.IsNullOrEmpty(pending.npcId)?null:sim.GetCharacter(pending.npcId);
-            bool pair=other!=null && other!=sim.Player;
+            concert=def.context=="show";
+            bool pair=!concert && other!=null && other!=sim.Player;
             lead=Actor(sim.Player,pair?-.62f:0);
             if(pair) partner=Actor(other,.62f);
             var pose=ActionCatalog.EventPose(def.context,sim.Player.job?.professionId);
@@ -29,19 +31,24 @@ namespace OpwnWorld.Game
                 lead.SetOutfit(shift.uniform);
             else if(def.context=="interview" || def.context=="debate" || def.context=="manager")
                 lead.SetOutfit(OutfitKind.Work);
+            if(concert)
+            {
+                pose=Concert.Lead(sim);
+                Concert.Build(studio.transform,sim,pose);
+            }
             lead.SetPose(pose);
             partner?.SetPose(def.context=="interview"?CharacterPose.Write:CharacterPose.Talk);
             var bg=MaterialCache.Hex("#BDDAD8");
-            Prims.Cube(studio.transform,"Piso",new Vector3(0,-.11f,0),new Vector3(11,.2f,8),bg);
+            if(!concert) Prims.Cube(studio.transform,"Piso",new Vector3(0,-.11f,0),new Vector3(11,.2f,8),bg);
             if(def.context=="debate" || def.context=="interview")
             {
                 Prims.Cube(studio.transform,"Mesa",new Vector3(0,.79f,-.46f),new Vector3(2.62f,.09f,.52f),MaterialCache.Hex("#315475"));
                 Prims.Cube(studio.transform,"Painel",new Vector3(0,.39f,-.42f),new Vector3(2.48f,.78f,.12f),MaterialCache.Hex("#213551"));
             }
-            camera=Prims.Empty(studio.transform,"Câmera",new Vector3(0,1.6f,-5)).AddComponent<Camera>();
+            camera=Prims.Empty(studio.transform,"Câmera",new Vector3(0,concert?2.62f:1.6f,-5)).AddComponent<Camera>();
             camera.transform.LookAt(studio.transform.position+Vector3.up*(lead.Height*.52f));
             camera.orthographic=true;
-            camera.orthographicSize=Mathf.Max(1.12f,lead.Height*.6f);
+            camera.orthographicSize=concert?1.34f:Mathf.Max(1.12f,lead.Height*.6f);
             camera.farClipPlane=10;
             camera.clearFlags=CameraClearFlags.SolidColor;
             camera.backgroundColor=bg;
@@ -52,6 +59,7 @@ namespace OpwnWorld.Game
             light.range=5;
             light.intensity=1.7f;
             Attach(parent);
+            if(concert) Atmosphere.Active?.SetConcert(true);
         }
 
         CharacterModel Actor(CharacterState c,float x)
@@ -83,6 +91,7 @@ namespace OpwnWorld.Game
 
         public void End()
         {
+            if(concert) Atmosphere.Active?.SetConcert(false);
             camera.enabled=false;
             camera.targetTexture=null;
             texture.Release();

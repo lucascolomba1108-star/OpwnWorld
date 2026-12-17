@@ -8,6 +8,8 @@ namespace OpwnWorld.Game
         readonly CharacterModel[] players;
         readonly Transform ball, shadow;
         public MatchReel reel;
+        public bool HasClients { get; private set; }
+        readonly CharacterModel coach;
         public static GameObject Court(Transform parent, MatchReel r)
         {
             var root = Prims.Empty(parent,"Arena",Vector3.zero);
@@ -84,12 +86,33 @@ namespace OpwnWorld.Game
             reel=new MatchReel(fixture);
             Court(root,reel);
             players=new CharacterModel[reel.count*2];
+            if(sim.state.sports.coaching.match!=null)
+            {
+                var p=sim.Player;
+                coach=CharacterModel.Create(root,p.appearance,p.gender,sim.PlayerAge);
+                coach.PresentationClock=true;
+                coach.SetDetail(1);
+                coach.SetOutfit(OutfitKind.Work);
+                coach.faceCameraWhenIdle=false;
+                coach.transform.localPosition=new Vector3(-2,0,-reel.width-.89f);
+                coach.Face(Vector3.forward);
+                coach.SetPose(CharacterPose.Direct);
+            }
             int homeKit=sim.content.teamList.IndexOf(sim.sports.Def(fixture.home));
             for(int side=0;side<2;side++)
             {
                 string id=side==0?fixture.home:fixture.away;
                 var squad=sim.sports.Squad(sim.sports.Team(id));
                 squad.Remove(sim.Player);
+                // Bring represented athletes into the visible subset without changing the actual team.
+                int next=0;
+                for(int j=0;j<squad.Count;j++)
+                    if(sim.sports.ClientOf(squad[j].id)!=null)
+                    {
+                        var client=squad[j];
+                        squad[j]=squad[next];
+                        squad[next++]=client;
+                    }
                 if(onCourt && sim.sports.MyTeam?.id==id) squad.Insert(0,sim.Player);
                 int kit=sim.content.teamList.IndexOf(sim.sports.Def(id));
                 if(side==1 && kit%11==homeKit%11) kit=(kit+5)%11;
@@ -100,6 +123,11 @@ namespace OpwnWorld.Game
                     model.SetDetail(c==sim.Player?1:2);
                     if(c==sim.Player)
                         Prims.Ball(model.transform,"Você",Vector3.up*2.26f,Vector3.one*.19f,MaterialCache.Hex("#FFDC39"));
+                    if(c!=null && c!=sim.Player && i<squad.Count && sim.sports.ClientOf(c.id)!=null)
+                    {
+                        HasClients=true;
+                        Prims.Ball(model.transform,"Cliente",Vector3.up*2.26f,Vector3.one*.23f,MaterialCache.Hex("#47DFFF"));
+                    }
                     model.SetOutfit(OutfitKind.Sport,kit);
                     model.faceCameraWhenIdle=false;
                     model.PresentationClock=true;
@@ -113,6 +141,7 @@ namespace OpwnWorld.Game
 
         public void Rate(float rate)
         {
+            if(coach!=null) coach.AnimationRate=rate;
             foreach(var actor in players) actor.AnimationRate=rate;
         }
 

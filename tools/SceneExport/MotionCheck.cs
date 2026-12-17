@@ -40,10 +40,21 @@ namespace OpwnWorld.SceneExport
         public static int Run(ContentDatabase content, Exporter exporter)
         {
             CheckStride();
+            var missing=new List<string>();
             foreach (var id in content.activities.Keys)
-                if (!ActionCatalog.Activities.ContainsKey(id)) throw new Exception("Missing activity " + id);
+                if (!ActionCatalog.Activities.ContainsKey(id)) missing.Add("activity "+id);
             foreach (var id in content.professions.Keys)
-                if (!ActionCatalog.Jobs.ContainsKey(id)) throw new Exception("Missing profession " + id);
+                if (!ActionCatalog.Jobs.ContainsKey(id)) missing.Add("profession "+id);
+            foreach(var inst in content.music.instruments)
+                foreach(var prefix in new[]{"practice_","lesson_","compose_"})
+                {
+                    var action=prefix+inst.id;
+                    if(ActionCatalog.Resolve(action,null)==CharacterPose.Talk) missing.Add(action);
+                }
+            foreach(var e in content.events.Values)
+                if((e.context=="show" || e.context=="coach") &&
+                    ActionCatalog.EventPose(e.context,null)==CharacterPose.Talk) missing.Add(e.id);
+            if(missing.Count>0) throw new Exception("Missing animation: "+string.Join(", ",missing));
             string path=Environment.GetEnvironmentVariable("COVERAGE");
             if(!string.IsNullOrEmpty(path))
             {
@@ -96,10 +107,13 @@ namespace OpwnWorld.SceneExport
                 var joints = actor.GetComponentsInChildren<Transform>();
                 var reference = new Quaternion[joints.Length];
                 var scales = new Vector3[joints.Length];
+                var faces=new HashSet<Mesh>();
+                var face=Array.Find(actor.GetComponentsInChildren<MeshFilter>(),x=>x.gameObject.name=="Face");
                 int motion = 0;
                 for (int i=0; i<60; i++)
                 {
                     Shim.Tick(1f/30);
+                    if(kind==CharacterPose.Sing) faces.Add(face.sharedMesh);
                     for (int n=0; n<joints.Length; n++)
                     {
                         var q = joints[n].localRotation;
@@ -115,6 +129,7 @@ namespace OpwnWorld.SceneExport
                     CharPoses.Pose(kind,BodySpec.For(AgeStage.Child,Gender.Male,1),i/30f,0,out var p);
                     if (!float.IsFinite(p.armR.x+p.head.y+p.thighL.z+p.rootPos.z)) throw new Exception(kind.ToString());
                 }
+                if(kind==CharacterPose.Sing && faces.Count<3) throw new Exception("Static singing face");
                 if (motion==0) throw new Exception("No movement after blend "+kind);
                 actor.SetPose(CharacterPose.Stand);
                 Shim.Tick(.1f);

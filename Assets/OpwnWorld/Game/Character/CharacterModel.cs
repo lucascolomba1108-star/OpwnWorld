@@ -232,7 +232,7 @@ namespace OpwnWorld.Game
         /// <summary>Expression of the current pose: some poses override the mood.</summary>
         void RebuildFaces()
         {
-            bool mouths = pose == CharacterPose.Talk || pose == CharacterPose.Eat;
+            bool mouths = pose == CharacterPose.Talk || pose == CharacterPose.Eat || pose == CharacterPose.Sing;
             for (int eyes = 0; eyes < 2; eyes++)
             {
                 HoldFace(eyes * 3, eyes == 1, MouthShape.Mood);
@@ -607,7 +607,7 @@ namespace OpwnWorld.Game
                 }
             }
             int mouth = 0;
-            if (pose == CharacterPose.Talk)
+            if (pose == CharacterPose.Talk || pose == CharacterPose.Sing)
             {
                 float m = Mathf.Sin(poseTime * 17f) + Mathf.Sin(poseTime * 7.3f + seed);
                 mouth = m > 0.9f ? 2 : m > -0.2f ? 1 : 0;

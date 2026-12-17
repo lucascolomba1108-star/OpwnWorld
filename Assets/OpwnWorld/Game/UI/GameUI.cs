@@ -66,6 +66,12 @@ namespace OpwnWorld.Game
             skip = SkipScreen.Create(safe, game, this);
             pages = PageView.Create(safe);
             pages.footerBuilder = BuildPageFooter;
+            pages.runWorld = option =>
+            {
+                if(game.Busy || !option.enabled) return;
+                CloseForWorld();
+                game.RunAction(option);
+            };
             pages.Closed += () => { characterPageOpen = false; if (phone.IsOpen) phone.Render(); RefreshHud(); };
             dialogue = DialogueOverlay.Create(safe, game, this);
             decor = DecorOverlay.Create(safe, game.Decor);

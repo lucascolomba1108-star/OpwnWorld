@@ -146,6 +146,39 @@ namespace OpwnWorld.SceneExport
                     throw new Exception("Job "+job);
             }
             Console.WriteLine("Staged and cleared "+sim.content.professions.Count+" professions");
+            sim.Player.birthDay=sim.Today-23*GameCalendar.DaysPerYear;
+            sim.music.Ensure();
+            sim.state.music.levels["canto"]=40;
+            foreach(var inst in sim.content.music.instruments) if(!inst.voice) sim.Player.items[inst.item]=1;
+            var options=new List<InteractionOption>();
+            sim.music.Collect(InteractionTarget.Place(sim.Player.homePlaceId),options);
+            var practice=options.Single(o=>o.id=="music_practice").children();
+            void Check(string id,CharacterPose expected)
+            {
+                var scene=new ActivityScene(game,id,null);
+                bool seen=false;
+                Drive(scene.Play(),()=>seen |= actor.Pose==expected);
+                scene.End();
+                Shim.Tick(dt);
+                if(!seen || actor.Pose!=CharacterPose.Stand) throw new Exception("Stage "+id);
+            }
+            var instruments=new Dictionary<string,CharacterPose>{
+                ["violao"]=CharacterPose.Guitar,["bateria"]=CharacterPose.Drums,
+                ["teclado"]=CharacterPose.Piano,["canto"]=CharacterPose.Sing};
+            var actions=sim.music.InstrumentsPage().items.Where(i=>i.worldAction!=null).Select(i=>i.worldAction.id).ToList();
+            foreach(var pair in instruments)
+            {
+                if(!actions.Contains("practice_"+pair.Key)) throw new Exception("Phone missing "+pair.Key);
+                Check(practice.Single(o=>o.id=="practice_"+pair.Key).id,pair.Value);
+                Check("lesson_"+pair.Key,pair.Value);
+                Check("compose_"+pair.Key,pair.Value);
+            }
+            foreach(var id in new[]{"music_gig","music_microfone","music_rua","music_rehearse"})
+                Check(id,CharacterPose.Sing);
+            Check("music_teach",CharacterPose.Teach);
+            Check("coach_session_fut_golden",CharacterPose.Direct);
+            Check("scout_fut_golden",CharacterPose.Inspect);
+            Console.WriteLine("Verified 19 music and sideline actions");
             return 0;
         }
     }

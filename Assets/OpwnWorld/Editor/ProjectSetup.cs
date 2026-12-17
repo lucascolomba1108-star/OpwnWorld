@@ -68,6 +68,26 @@ namespace OpwnWorld.EditorTools
         }
 
         /// <summary>The generated assets are not in git: the automatic setup is only "done" while they exist.</summary>
+        [MenuItem("OpwnWorld/Gerar APK Android")]
+        public static void BuildAndroid()
+        {
+            if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Instale Android Build Support, SDK, NDK e OpenJDK pelo Unity Hub.");
+            RunFromMenu();
+            Directory.CreateDirectory("Builds");
+            const string output = "Builds/OpwnWorld.apk";
+            bool bundle=EditorUserBuildSettings.buildAppBundle;
+            try
+            {
+                EditorUserBuildSettings.buildAppBundle=false;
+                var report=BuildPipeline.BuildPlayer(new[]{ScenePath},output,BuildTarget.Android,BuildOptions.None);
+                if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                    throw new InvalidOperationException("Falha ao gerar o APK. Consulte o Console.");
+                Debug.Log(Tag+Path.GetFullPath(output));
+            }
+            finally { EditorUserBuildSettings.buildAppBundle=bundle; }
+        }
+
         static bool Complete() => File.Exists(ScenePath) && File.Exists(PipelinePath) && File.Exists(MaterialPath);
 
         /// <summary>The game reads touches with UnityEngine.Input: make sure the legacy Input Manager is active.</summary>

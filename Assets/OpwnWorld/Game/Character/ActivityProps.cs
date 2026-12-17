@@ -9,7 +9,7 @@ namespace OpwnWorld.Game
         readonly CharacterPose kind;
         readonly float scale;
         Transform moving;
-        Transform[] wheels;
+        Transform[] wheels,sticks,keys;
         static Color Dye(string hex) => MaterialCache.Hex(hex);
         static void Box(Transform parent, string name, Vector3 p, Vector3 size, string color, float roll = 0)
         {
@@ -21,6 +21,7 @@ namespace OpwnWorld.Game
         {
             switch (pose)
             {
+                case CharacterPose.Piano: case CharacterPose.Drums: case CharacterPose.Sing:
                 case CharacterPose.WorkAtDesk:
                 case CharacterPose.Cycle:
                 case CharacterPose.Propose: case CharacterPose.Cradle: case CharacterPose.Petition:
@@ -54,7 +55,7 @@ namespace OpwnWorld.Game
             kind = pose;
             scale = b.height / 1.8f;
             bool ball = pose == CharacterPose.Kick || pose == CharacterPose.Bounce || pose == CharacterPose.Volley;
-            bool anchored = pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
+            bool anchored = pose==CharacterPose.Piano || pose==CharacterPose.Sing || pose==CharacterPose.Drums || pose==CharacterPose.Photograph || pose==CharacterPose.Drink || pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Phone || pose==CharacterPose.Carry || pose==CharacterPose.Fold ||
                 pose==CharacterPose.Serve || pose==CharacterPose.Sweep || pose==CharacterPose.Read ||
                 pose==CharacterPose.Write || pose==CharacterPose.Clinic || pose == CharacterPose.Cycle || pose == CharacterPose.Cradle || ball || pose == CharacterPose.Guitar || pose == CharacterPose.Drive;
             root = Prims.Empty(anchored ? visual : right, "Prop_" + pose,
@@ -131,7 +132,7 @@ namespace OpwnWorld.Game
                     break;
                 case CharacterPose.Pour:
                     Box(root,"Jarra",new Vector3(0,0,0f),new Vector3(.115f,.19f,.12f),mint);
-                    Box(root,"Bico",new Vector3(0,0,0.12f),new Vector3(.08f,.08f,.06f),paper);
+                    Box(root,"Spout",new Vector3(0,0,0.12f),new Vector3(.08f,.08f,.06f),paper);
                     break;
                 case CharacterPose.Report:
                     Box(root,"Microfone",new Vector3(0,0,0f),new Vector3(.045f,.045f,.18f),dark);
@@ -209,6 +210,40 @@ namespace OpwnWorld.Game
                             new Vector3(.029f,.101f,.03f),"#444652",i*30);
                     }
                     Box(moving,"Eixo",Vector3.zero,new Vector3(.36f,.037f,.032f),dark);
+                    break;
+                case CharacterPose.Sing:
+                    Prims.Cylinder(root,"Mic",new Vector3(0,-.104f,0),.042f,.215f,Dye(dark));
+                    Prims.Ball(root,"Grade",Vector3.zero,new Vector3(.074f,.088f,.074f),Dye("#696F88"));
+                    Prims.Cylinder(root,"Anel",new Vector3(0,-.048f,0),.046f,.018f,Dye(mint));
+                    break;
+                case CharacterPose.Piano:
+                    Box(root,"Piano",new Vector3(0,-.048f,.04f),new Vector3(.89f,.076f,.26f),dark);
+                    keys=new Transform[21];
+                    for(int i=0;i<keys.Length;i++)
+                    {
+                        float x=(i-10)*.039f;
+                        keys[i]=Prims.Cube(root,"Tecla",new Vector3(x,0,0),new Vector3(.037f,.022f,.154f),Dye(paper)).transform;
+                        if(i%7!=2 && i%7!=6)
+                            Box(root,"Sustenido",new Vector3(x+.0195f,.022f,.033f),new Vector3(.024f,.026f,.089f),dark);
+                    }
+                    for(int i=-1;i<=1;i+=2)
+                        Box(root,"Suporte",new Vector3(i*.32f,-.53f,.05f),new Vector3(.032f,.95f,.048f),dark);
+                    break;
+                case CharacterPose.Drums:
+                    sticks=new Transform[2];
+                    for(int i=0;i<2;i++)
+                    {
+                        float x=(2*i-1)*.187f;
+                        Prims.Cylinder(root,"Tambor",new Vector3(x,-.11f,0),.342f,.21f,Dye("#973844"));
+                        Prims.Cylinder(root,"Pele",new Vector3(x,0,0),.35f,.022f,Dye(paper));
+                        Prims.Cylinder(root,"Tripé",new Vector3(x,-.55f,0),.033f,.77f,Dye(dark));
+                        float rim=x*2.35f;
+                        Prims.Cylinder(root,"Haste",new Vector3(rim,-.36f,.13f),.019f,1.14f,Dye(dark));
+                        Prims.Cylinder(root,"Prato",new Vector3(rim,.21f,.13f),.285f,.012f,Dye("#E2B454"));
+                        var stick=sticks[i]=Prims.Empty(root,"Baqueta",Vector3.zero).transform;
+                        Box(stick,"Madeira",new Vector3(0,0,.093f),new Vector3(.017f,.017f,.36f),wood);
+                        Prims.Ball(stick,"Ponta",new Vector3(0,0,.28f),Vector3.one*.025f,Dye(paper));
+                    }
                     break;
                 case CharacterPose.Guitar:
                     root.localPosition = new Vector3(.06f,1.08f,.24f)*scale;
@@ -290,6 +325,42 @@ namespace OpwnWorld.Game
             var palmR=Quaternion.LookRotation(Vector3.right,Vector3.back);
             switch(kind)
             {
+                case CharacterPose.Sing:
+                    root.localPosition=new Vector3(.035f+.016f*pulse,1.555f+.014f*pulse,.193f)*size;
+                    root.localRotation=Quaternion.Euler(-44,0,10);
+                    Grip(right,root,new Vector3(.046f,-.108f,-.087f),ahead);
+                    break;
+                case CharacterPose.Piano:
+                    root.localPosition=new Vector3(0,1.0f,.47f)*size;
+                    for(int i=0;i<keys.Length;i++)
+                    {
+                        var p=keys[i].localPosition;
+                        p.y=0;
+                        keys[i].localPosition=p;
+                    }
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        float x=side*(.153f+.061f*Mathf.Sin(t*3+side));
+                        float tap=Mathf.Max(0,Mathf.Sin(t*12+side));
+                        int key=Mathf.RoundToInt(x/.039f)+10;
+                        var note=keys[key].localPosition;
+                        note.y=-.009f*tap;
+                        keys[key].localPosition=note;
+                        Grip(side<0?left:right,root,new Vector3(x,.112f-.022f*tap,-.13f),side<0?palmR:palmL);
+                    }
+                    break;
+                case CharacterPose.Drums:
+                    root.localPosition=new Vector3(0,.935f,.58f)*size;
+                    for(int i=0;i<2;i++)
+                    {
+                        float side=2*i-1;
+                        float up=.5f+.5f*side*Mathf.Sin(8*t);
+                        var stick=sticks[i];
+                        stick.localPosition=new Vector3(side*.187f,.116f+.13f*up,-.25f);
+                        stick.localRotation=Quaternion.Euler(19-48*up,0,0);
+                        Grip(i==0?left:right,stick,new Vector3(.034f*side,0,-.084f),ahead);
+                    }
+                    break;
                 case CharacterPose.Photograph:
                     root.localPosition=new Vector3(.018f*pulse,1.53f+.018f*pulse,.322f)*size;
                     root.localRotation=Quaternion.Euler(2*pulse,9*Mathf.Sin(1.5f*t),0);

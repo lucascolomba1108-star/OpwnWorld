@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
     public enum CharacterPose { Stand, Sit, Sleep, Talk, Wave, Eat, WorkAtDesk, Celebrate, SadSlump,
         Read, Write, Phone, Cook, Sweep, Tidy, Wash, Fold, Carry, Fix, Play, Look, Drink, Guitar, Dance,
         Kick, Bounce, Volley, Swim, Stretch, Exercise, Walk, Drive, Teach, Clinic, Reach, Serve,
-        Run, Ready, Strike, Dive, Spike, Block, Pass, Shot, Scan, Photograph, Prune, Roller, Trim, Pour, Report, Examine, Adjust, Measure, Direct, Inspect, Knead, Stamp, TestTube, Brush, Hug, Clap, Comfort, Cradle, Propose, Shake, Petition, Cycle }
+        Run, Ready, Strike, Dive, Spike, Block, Pass, Shot, Scan, Photograph, Prune, Roller, Trim, Pour, Report, Examine, Adjust, Measure, Direct, Inspect, Knead, Stamp, TestTube, Brush, Hug, Clap, Comfort, Cradle, Propose, Shake, Petition, Cycle, Sing, Piano, Drums }
 
     public enum AgeStage { Child, PreTeen, Teen, Adult, MiddleAged, Elder }
 

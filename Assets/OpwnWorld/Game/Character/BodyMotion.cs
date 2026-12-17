@@ -51,7 +51,9 @@ namespace OpwnWorld.Game
                     p.spine.z-=16*Mathf.Sin(time*5-.4f);
                     p.head.z+=8*Mathf.Sin(time*5-.76f);
                     return;
-                case CharacterPose.Guitar: case CharacterPose.Dance: case CharacterPose.Celebrate:
+                case CharacterPose.Piano: tempo=4; shift=.013f; twist=6; lean=3; break;
+                case CharacterPose.Drums: tempo=8; shift=.016f; twist=9; lean=4; break;
+                case CharacterPose.Sing: case CharacterPose.Guitar: case CharacterPose.Dance: case CharacterPose.Celebrate:
                     tempo=4; shift=.029f; twist=13; lean=5; break;
                 case CharacterPose.Exercise: case CharacterPose.Stretch:
                     tempo=2; shift=.017f; twist=7; lean=4; break;

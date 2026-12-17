@@ -56,6 +56,11 @@ namespace OpwnWorld.Game
                 case CharacterPose.Phone:
                     grip=right?.52f:.68f; point=!right; spread=1; break;
                 case CharacterPose.WorkAtDesk: grip=.36f; roll=-7; twist=-67; break;
+                case CharacterPose.Sing:
+                    if(right) { grip=.83f; spread=0; } else { grip=.36f+.21f*wave; cascade=.1f; }
+                    break;
+                case CharacterPose.Piano: grip=.32f; spread=4; break;
+                case CharacterPose.Drums: grip=.88f+.05f*side*beat; spread=0; break;
                 case CharacterPose.Guitar: grip=right?.51f:.72f; pitch=17*wave; break;
                 case CharacterPose.Scan: case CharacterPose.Fix: case CharacterPose.Adjust:
                 case CharacterPose.Trim: case CharacterPose.Prune: case CharacterPose.Report:
@@ -142,7 +147,7 @@ namespace OpwnWorld.Game
                 if(pinch) bend=grip*(f==0?.68f:f==1?.94f:1.14f)+.045f*Mathf.Sin(8*t-f);
                 if(right && pose==CharacterPose.Scan && f==0) bend=.49f+.18f*reach;
                 if(f==0 && point) bend=.035f;
-                if(pose==CharacterPose.WorkAtDesk)
+                if(pose==CharacterPose.WorkAtDesk || pose==CharacterPose.Piano)
                     bend+=.27f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*(9+f)+f*2+side)),4);
                 if(pose==CharacterPose.Guitar && !right) bend+=.18f*Mathf.Sin(t*7+f);
                 if(pose==CharacterPose.Photograph && right && f==0) bend+=.15f*wave;

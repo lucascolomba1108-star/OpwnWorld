@@ -32,6 +32,10 @@ namespace OpwnWorld.Game
             target = source;
             id = optionId ?? "";
             pose = ActionCatalog.Resolve(id,game.Sim.Player.job?.professionId);
+            if(ActionCatalog.IsPerformance(id) || id=="music_rehearse")
+            {
+                pose=Concert.Lead(game.Sim);
+            }
             if (pose == CharacterPose.Kick && id != "act:play_plaza")
             {
                 var team = game.Sim.sports.Def(id.StartsWith("act:") ? game.Sim.sports.MyTeam?.id : id.Substring(id.IndexOf('_')+1));
@@ -277,6 +281,19 @@ namespace OpwnWorld.Game
                     else if (id == "breakup") partner.SetPose(CharacterPose.SadSlump);
                     else if (id.StartsWith("gift_")) partner.SetPose(CharacterPose.Celebrate);
                 }
+            }
+            if(ActionCatalog.IsPerformance(id) || id=="music_rehearse")
+            {
+                yield return Hold(pose,3.8f);
+                if(ActionCatalog.IsPerformance(id)) yield return Hold(CharacterPose.Wave,1.1f);
+                yield break;
+            }
+            if(id.StartsWith("scout_") || id.StartsWith("coach_session_"))
+            {
+                yield return Hold(CharacterPose.Look,1.25f);
+                yield return Hold(pose,2.3f);
+                yield return Hold(id.StartsWith("scout_")?CharacterPose.Write:CharacterPose.Clap,1.45f);
+                yield break;
             }
             if (shift)
             {

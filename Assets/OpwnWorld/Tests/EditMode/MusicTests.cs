@@ -332,6 +332,9 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(sim.events.HasPending, "a decision on stage");
             Assert.AreEqual("show", sim.content.events[sim.state.events.pending.eventId].context);
             Assert.IsNotNull(sim.state.music.show);
+            sim = Simulation.FromState(sim.content, SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.IsTrue(sim.events.HasPending);
+            Assert.IsNotNull(sim.state.music.show);
             sim.events.Resolve(0);
             Assert.IsNull(sim.state.music.show, "one moment on the street, and the night is settled");
             Assert.AreEqual(1, sim.state.music.shows);

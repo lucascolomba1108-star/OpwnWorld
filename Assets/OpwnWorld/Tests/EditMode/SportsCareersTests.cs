@@ -520,6 +520,14 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(sim.events.HasPending);
             Assert.AreEqual("coach", sim.content.events[sim.state.events.pending.eventId].context);
             Assert.GreaterOrEqual(sim.events.GetPending().choices.Count, 2);
+            var loaded = Simulation.FromState(sim.content, SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.IsTrue(loaded.events.HasPending);
+            Assert.IsNotNull(loaded.state.sports.coaching.match);
+            var savedFixture = loaded.state.sports.fixtures[loaded.state.sports.coaching.match.fixture];
+            for (int i = 0; i < 2 && loaded.events.HasPending; i++) loaded.events.Resolve(0);
+            Assert.IsTrue(savedFixture.played);
+            Assert.IsNull(loaded.state.sports.coaching.match);
+            Assert.AreEqual(1, loaded.state.sports.coaching.matches);
             int answered = 0;
             while (sim.events.HasPending && answered++ < 5) sim.events.Resolve(0);
             Assert.That(answered, Is.InRange(1, 2), "one or two decisions");

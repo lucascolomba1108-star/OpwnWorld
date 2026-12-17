@@ -602,6 +602,20 @@ namespace OpwnWorld.Game
                     p.foreR.x = -61 - 60 * reach;
                     p.head.x = 6 - 15 * reach;
                     break;
+                case CharacterPose.Sing:
+                    p.armR.x=-61; p.foreR.x=-103;
+                    p.armL.x=-29-16*c; p.armL.z=-24-14*s; p.foreL.x=-45+22*c;
+                    p.head.x=-5+4*s; p.hipsPos.x=.042f*c; p.spine.y=7*s;
+                    break;
+                case CharacterPose.Piano:
+                    p.armL.x=p.armR.x=-33; p.foreL.x=p.foreR.x=-47;
+                    p.head.x=19+3*beat; p.head.y=10*s; p.spine.x=7+2*c;
+                    break;
+                case CharacterPose.Drums:
+                    p.armL.x=-36+9*beat; p.armR.x=-36-9*beat;
+                    p.foreL.x=-48+20*beat; p.foreR.x=-48-20*beat;
+                    p.head.x=13+6*beat; p.spine.y=6*s; p.footR.x=9*beat;
+                    break;
                 case CharacterPose.Guitar:
                     p.armL.z = -37;
                     p.foreL.x = -91 + 8 * s;

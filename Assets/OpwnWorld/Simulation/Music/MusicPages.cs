@@ -179,7 +179,7 @@ namespace OpwnWorld.Sim
             if (S.teaching)
             {
                 bool can = CanTeach(out string why);
-                page.Button("Dar uma aula", can ? "1 h · alunos desta semana: " + S.taughtThisWeek + " de " + B.teachPerWeek : why, () => { sim.Notify(Teach().message); return null; }, can);
+                page.WorldButton(sim,"music_teach", "Dar uma aula", can ? "1 h · alunos desta semana: " + S.taughtThisWeek + " de " + B.teachPerWeek : why, () => Teach(), can);
             }
             return page;
         }
@@ -197,15 +197,15 @@ namespace OpwnWorld.Sim
                 if (!Owns(i)) { page.Text("Você precisa de: " + sim.content.items[i.item].name + ". Vendido em lojas, no shopping e na casa de penhores."); continue; }
                 bool can = CanLearn(i, out string why);
                 if (can && Level(i.id) >= SoloCap) { can = false; why = "Daqui para a frente só com um professor"; }
-                page.Button("Praticar sozinho", can ? "1 h · mais devagar que uma aula" : why, () => { sim.Notify(Practice(i.id).message); return null; }, can);
+                page.WorldButton(sim,"practice_"+i.id, "Praticar sozinho", can ? "1 h · mais devagar que uma aula" : why, () => Practice(i.id), can);
                 int shown = 0;
                 foreach (var t in teachers)
                 {
                     if (shown >= 3) break;
                     var teacher = t;
                     bool ok = CanTakeLesson(i, teacher, out string reason);
-                    page.Button("Aula com " + teacher.FullName, ok ? GameCalendar.Money(LessonPrice(i, teacher)) + " · 1 h · ensina até o nível " + Math.Round(teacher.Skill("musica") + B.lessonCapMargin) : reason,
-                        () => { sim.Notify(Lesson(i.id, teacher).message); return null; }, ok);
+                    page.WorldButton(sim,"lesson_"+i.id, "Aula com " + teacher.FullName, ok ? GameCalendar.Money(LessonPrice(i, teacher)) + " · 1 h · ensina até o nível " + Math.Round(teacher.Skill("musica") + B.lessonCapMargin) : reason,
+                        () => Lesson(i.id, teacher), ok);
                     shown++;
                 }
                 if (teachers.Count == 0) page.Text("Não há ninguém na cidade que ensine música além de você: pratique sozinho.");
@@ -271,8 +271,8 @@ namespace OpwnWorld.Sim
             {
                 var style = st;
                 float fit = inst.styles.TryGetValue(style.id, out var f) ? f : 0f;
-                page.Button(style.name, "Combina " + Math.Round(fit * 100) + "% · qualidade esperada " + Math.Round(ComposeQuality(inst, style.id, 0.5f)),
-                    () => { sim.Notify(Compose(style.id, inst.id).message); return null; });
+                page.WorldButton(sim,"compose_"+inst.id, style.name, "Combina " + Math.Round(fit * 100) + "% · qualidade esperada " + Math.Round(ComposeQuality(inst, style.id, 0.5f)),
+                    () => Compose(style.id, inst.id));
             }
             return page;
         }
@@ -333,7 +333,7 @@ namespace OpwnWorld.Sim
                     page.Button("Dispensar " + m.firstName, "Ele deixa a banda", () => { sim.Notify(LeaveBand(member.id).message); return null; });
                 }
                 bool can = CanRehearse(out string why);
-                page.Button("Ensaiar", can ? "1 h 30 · sobe o entrosamento" : why, () => { sim.Notify(Rehearse().message); return null; }, can);
+                page.WorldButton(sim,"music_rehearse", "Ensaiar", can ? "1 h 30 · sobe o entrosamento" : why, () => Rehearse(), can);
                 page.Button("Acabar com a banda", "Cada um segue o seu caminho", () => { sim.Notify(LeaveBand().message); return null; });
             }
             page.Header("Quem poderia tocar com você");

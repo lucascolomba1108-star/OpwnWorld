@@ -13,6 +13,26 @@ namespace OpwnWorld.SceneExport
         public static int Run(Simulation sim,Exporter exporter)
         {
             sim.sports.Ensure(sim.Today);
+            var state=sim.state.sports;
+            var next=state.fixtures.Find(f=>!f.played);
+            long day=next.day;
+            next.day=sim.Today;
+            if(MatchRoute.Find(sim,"coach_match_"+next.home)!=next ||
+               MatchRoute.Find(sim,"coach_match_"+next.away)!=next ||
+               MatchRoute.Find(sim,"watch_"+next.home)!=next ||
+               MatchRoute.Find(sim,"coach_session_"+next.home)!=null) throw new Exception("Match routing");
+            var squad=sim.sports.Squad(sim.sports.Team(next.home));
+            state.agency.clients.Add(new ClientState{id=squad[0].id,teamId=next.home});
+            state.coaching.match=new CoachPlay{fixture=state.fixtures.IndexOf(next)};
+            var sideline=new GameObject("Banco");
+            var coached=new MatchField(sideline.transform,sim,next,false);
+            if(!coached.HasClients || !Array.Exists(sideline.GetComponentsInChildren<CharacterModel>(),m=>m.Pose==CharacterPose.Direct))
+                throw new Exception("Missing agent or coach");
+            state.coaching.match=null;
+            state.agency.clients.Clear();
+            next.day=day;
+            Shim.Reset();
+            Console.WriteLine("Verified coach routing and represented athlete");
             foreach(string sport in new[]{"futebol","basquete","volei"})
             {
                 var teams=sim.content.teamList.FindAll(t=>t.sport==sport);

@@ -21,24 +21,14 @@ namespace OpwnWorld.Game
 
         public static MatchScreen Resume(GameController game)
         {
-            var sim=game.Sim;
-            var state=sim.state.sports;
-            int index=state.me.match?.fixture ?? -1;
-            if(index<0 || index>=state.fixtures.Count || !sim.events.HasPending ||
-                !sim.content.events.TryGetValue(sim.state.events.pending.eventId,out var def) || def.context!="match")
-                return null;
-            var f=state.fixtures[index];
-            return f.played?null:new MatchScreen(game,f);
+            var f=MatchRoute.Pending(game.Sim);
+            return f==null ? null : new MatchScreen(game,f);
         }
 
         public static MatchScreen For(GameController game,string id)
         {
-            if (string.IsNullOrEmpty(id) || !(id.StartsWith("play_") || id.StartsWith("watch_"))) return null;
-            var sports=game.Sim.sports;
-            string team=id.Substring(id.IndexOf('_')+1);
-            if (sports.Def(team)==null) return null;
-            var f=sports.FixtureOn(team,game.Sim.Today);
-            return f==null || f.played ? null : new MatchScreen(game,f);
+            var f=MatchRoute.Find(game.Sim,id);
+            return f==null ? null : new MatchScreen(game,f);
         }
 
         MatchScreen(GameController owner,FixtureState f) { game=owner; fixture=f; }
@@ -49,7 +39,8 @@ namespace OpwnWorld.Game
             root=Ui.Stretch(Ui.Rect("Transmissão",game.UI.Safe));
             Ui.Stretch(Ui.Panel(root,Theme.Panel,0).rectTransform);
             string names=sim.sports.TeamName(fixture.home)+"  ×  "+sim.sports.TeamName(fixture.away);
-            Ui.AnchorTop(Ui.Label(root,names,Theme.FontBody,Theme.Ink,TextAnchor.MiddleCenter,true).rectTransform,96);
+            var title=Ui.Label(root,names,Theme.FontBody,Theme.Ink,TextAnchor.MiddleCenter,true);
+            Ui.AnchorTop(title.rectTransform,96);
             score=Ui.Label(root,"",Theme.FontHeading,Theme.Ink,TextAnchor.MiddleCenter,true);
             Ui.AnchorTop(score.rectTransform,90,0,0,94);
             view=Ui.Stretch(Ui.Rect("Campo",root),0,204,0,190);
@@ -58,6 +49,7 @@ namespace OpwnWorld.Game
             stadium=new GameObject("Estádio");
             stadium.transform.position=new Vector3(0,2500,0);
             field=new MatchField(stadium.transform,sim,fixture,sim.state.sports.me.match!=null);
+            if(field.HasClients) title.text+=" · Clientes em azul";
             camera=Prims.Empty(stadium.transform,"Câmera",Vector3.zero).AddComponent<Camera>();
             camera.orthographic=true;
             camera.farClipPlane=115;
@@ -91,12 +83,11 @@ namespace OpwnWorld.Game
             Open();
             float time=0;
             string response="";
-            while(!fixture.played && sim.state.sports.me.match!=null && sim.events.HasPending &&
-                  sim.content.events.TryGetValue(sim.state.events.pending.eventId,out var ev) && ev.context=="match")
+            while(MatchRoute.Pending(sim)==fixture)
             {
                 var question=sim.events.GetPending();
                 if (question==null || !question.choices.Exists(c=>c.enabled)) yield break;
-                score.text="Sua decisão";
+                score.text=sim.state.sports.coaching.match!=null ? "Decisão do treinador" : "Sua decisão";
                 float height=root.rect.height*.55f;
                 Ui.Stretch(view,0,height,0,190);
                 var card=Ui.AnchorBottom(Ui.Rect("Decisão",root),height);

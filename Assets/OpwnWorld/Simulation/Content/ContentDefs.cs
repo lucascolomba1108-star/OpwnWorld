@@ -332,6 +332,7 @@ namespace OpwnWorld.Sim
     {
         public string placeId;
         public int x, z, w, d;
+        public int courtyardLeft; // 0 keeps the rectangular footprint
         /// <summary>Height of the ground floor (the only floor that can be entered).</summary>
         public float height = 2.8f;
         /// <summary>Storeys including the ground floor. Upper floors are scenery: they vanish with the roof in cutaway.</summary>

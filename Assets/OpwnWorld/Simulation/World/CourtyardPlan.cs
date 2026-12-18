@@ -11,6 +11,8 @@ namespace OpwnWorld.Sim
         public static CourtyardPlan For(BuildingDef b)
         {
             if(b==null || b.door.side!="S" || b.floors>1) return default;
+            int left=b.courtyardLeft;
+            if(left>=5 && b.d>=10 && (left+4==b.w || left+9<=b.w)) return new CourtyardPlan(left,b.d-4);
             if(b.placeId=="casa_shows" && b.w==16 && b.d==12) return new CourtyardPlan(6,8);
             if(b.placeId=="g_lago_library_1" && b.w==14 && b.d==11) return new CourtyardPlan(10,7);
             return default;

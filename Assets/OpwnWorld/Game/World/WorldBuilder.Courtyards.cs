@@ -101,6 +101,27 @@ namespace OpwnWorld.Game
                     if(r.yMin==b.z || side==1)
                         Prims.Cube(top,"Borda",new V(x,.34f,z+side*(r.height-.14f)*.5f),new V(r.width,.27f,.14f),trim);
                 }
+                if (b.courtyardLeft>0 && p.right<b.w)
+                {
+                    // Roof vents and paired loading lights for industrial service courts.
+                    if (r.yMin==b.z)
+                    {
+                        int strips=Mathf.Max(2,(int)(r.width/4f));
+                        for(int j=0;j<strips;j++)
+                        {
+                            var mid=new V(x+(j-(strips-1)*.5f)*3.1f,.46f,z);
+                            Prims.Cube(top,"Ventilação",mid,new V(1.65f,.48f,r.height-2),trim);
+                            Prims.Cube(top,"Luz zenital",mid+V.up*.28f,new V(1.48f,.09f,r.height-2.2f),glass);
+                        }
+                    }
+                    else
+                    {
+                        Prims.Cube(top,"Exaustor",new V(x,.59f,z),new V(2.8f,.74f,2.3f),look.trimMat);
+                        for(int j=-1;j<=1;j+=2)
+                            Prims.Cylinder(top,"Turbina",new V(x+j*.67f,1f,z),1.14f,.15f,trim,12);
+                    }
+                    continue;
+                }
                 if(r.yMin!=b.z)
                 {
                     if(p.right==b.w)
@@ -143,7 +164,7 @@ namespace OpwnWorld.Game
                 for(int j=-4;j<=4;j++)
                     Prims.Cube(top,"Nervura",new V(x+j*span/8,.89f,z),new V(.078f,.085f,2.52f),look.trimMat);
             }
-            return p.right<b.w?2.35f:1.3f;
+            return p.right<b.w && b.courtyardLeft==0?2.35f:1.3f;
         }
     }
 }

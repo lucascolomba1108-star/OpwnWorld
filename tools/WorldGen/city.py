@@ -9,7 +9,7 @@ import json, sys, collections, math
 import districts as DS
 from districts import *
 from urban import plan
-from interiors import arrange
+from interiors import arrange, service_court
 
 CITY_ID, CITY_NAME = "cidade", "Northvale"
 A = 10                      # corridor between neighbourhoods: 2 sidewalk + 6 avenue + 2 sidewalk
@@ -1601,6 +1601,7 @@ def main():
         plan(dj, places, gen_place)
         for b in dj["buildings"]:
             arrange(b, places[b["placeId"]]["type"])
+            service_court(b, places[b["placeId"]]["type"])
         settle(dj)
         cities.append(dj)
     finish(cities)

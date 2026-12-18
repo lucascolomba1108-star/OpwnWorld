@@ -12,12 +12,35 @@ namespace OpwnWorld.Tests
     public class TownTests
     {
         const string City = "cidade", Snow = "neve", Farm = "campo";
+        [Test]
+        public void GeneratedServiceCourtsRemainConnectedAcrossMaps()
+        {
+            var map=Game().world;
+            int count=0;
+            foreach(var district in map.world.districts)
+            {
+                map.SetDistrict(district.id);
+                foreach(var b in district.buildings)
+                {
+                    if(b.courtyardLeft==0) continue;
+                    CheckServiceCourt(map,b.placeId);
+                    count++;
+                }
+            }
+            Assert.GreaterOrEqual(count,20);
+        }
+
         [TestCase("casa_shows")]
         [TestCase("g_lago_library_1")]
         public void ServiceCourtyardConnectsBothEntrancesAndFurniture(string id)
         {
             var map=Game().world;
             map.SetDistrict(City);
+            CheckServiceCourt(map,id);
+        }
+
+        static void CheckServiceCourt(WorldMap map,string id)
+        {
             var b=map.Building(id);
             var yard=CourtyardPlan.For(b);
             Assert.True(yard.Active);
@@ -33,7 +56,7 @@ namespace OpwnWorld.Tests
             }
             Assert.True(map.grid.Walkable(x+1,z-1));
             Assert.True(map.IsIndoors(x+1.5f,z-.5f));
-            Assert.NotNull(map.FindPath(entrance.x,entrance.z,x+1.5f,z+4.5f));
+            Assert.NotNull(map.FindPath(entrance.x,entrance.z,x+1.5f,z+4.5f),id);
             foreach(var o in map.ObjectsIn(id))
             {
                 Assert.AreEqual(id,map.PlaceAt(o.x+.5f,o.z+.5f),o.type);

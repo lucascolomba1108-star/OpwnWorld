@@ -196,3 +196,55 @@ def arrange(building, use):
                 put("clothes_rack" if use=="clothing_store" else "display_case", x, d-2)
                 put("shelf", x, d//2)
                 put("plant", x, 1)
+
+
+def service_court(b, use):
+    """Try a 4 m service court. Commit only when all workstations and routes fit."""
+    w, d = b["w"], b["d"]
+    if (b["door"]["side"] != "S" or b.get("floors", 1) > 1 or w < 12 or d < 10
+            or b.get("walls") or b.get("units") or b.get("courtyardLeft")
+            or b["placeId"] in ("casa_shows", "g_lago_library_1")):
+        return
+    if use in ("factory", "warehouse", "supermarket", "car_dealer"):
+        candidates = sorted(range(5, w-8), key=lambda i: abs(2*i+4-w)) + [w-4]
+    elif use in ("library", "community_center", "museum", "fire_station", "transport"):
+        candidates = [w-4]
+    else:
+        return
+    for left in candidates:
+        room = Room(b)
+        room.reserved.update((x, z) for x in (left+1, left+2) for z in (d-6, d-7))
+        for x in range(left-1, left+5):
+            for z in range(d-5, d):
+                room.taken[x, z] = "courtyard"
+        def cells(o, x, z):
+            return {(x+i, z+j) for i in range(o["w"]) for j in range(o["d"])}
+        move = []
+        for o in b["objects"]:
+            area = cells(o, o["x"], o["z"])
+            if room.taken.keys() & area or room.reserved & area:
+                move.append(o)
+            else:
+                room.objects.append((o["type"], area))
+                room.taken.update(dict.fromkeys(area, o["type"]))
+        if len(move) > 5:
+            continue
+        placed = []
+        for o in sorted(move, key=lambda o: -o["w"]*o["d"]):
+            positions = sorted((abs(i-o["x"])+abs(j-o["z"]), i, j)
+                               for i in range(1, w-o["w"]) for j in range(1, d-o["d"]))
+            for _, x, z in positions:
+                area = cells(o, x, z)
+                if room.taken.keys() & area or room.reserved & area or not room.connected_ok(area):
+                    continue
+                room.objects.append((o["type"], area))
+                room.taken.update(dict.fromkeys(area, o["type"]))
+                placed.append((o, x, z))
+                break
+            else:
+                break
+        if len(placed) == len(move) and room.objects and room.connected_ok(room.objects[0][1]):
+            for o, x, z in placed:
+                o.update(x=x, z=z)
+            b["courtyardLeft"] = left
+            return

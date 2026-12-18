@@ -38,8 +38,8 @@ namespace OpwnWorld.Game
             hs = b.headH / 0.26f;
             eyeY = (kid ? -0.13f : -0.06f) * ry;
             eyeX = (kid ? 0.44f : 0.425f) * rx0;
-            eyeRx = (kid ? 0.0235f : 0.0222f) * hs;
-            eyeRy = (kid ? 0.0138f : female ? 0.0122f : 0.0112f) * hs;
+            eyeRx = (kid ? 0.0242f : 0.0235f) * hs;
+            eyeRy = (kid ? 0.0143f : female ? 0.0133f : 0.0126f) * hs;
             browY = eyeY + (kid ? 0.200f : 0.185f) * ry;
             noseY = eyeY - (kid ? 0.27f : 0.33f) * ry;
             mouthY = noseY - (kid ? 0.20f : 0.215f) * ry;
@@ -126,7 +126,7 @@ namespace OpwnWorld.Game
             {
                 // Nose: a ridge that grows from the bridge to the tip and tucks under it.
                 float t = Mathf.Clamp01((top - y) / (top - noseY));
-                float h = y >= noseY ? Mathf.Lerp(0.0035f, 0.0255f, Mathf.Pow(t, 1.3f)) : 0.0255f * G(noseY - y, 0.0095f * hs);
+                float h = y >= noseY ? Mathf.Lerp(0.0035f, 0.022f, Mathf.Pow(t, 1.3f)) : 0.022f * G(noseY - y, 0.012f * hs);
                 float w = Mathf.Lerp(0.0080f, 0.0150f, t * t) * hs;
                 d += noseK * hs * h * Mathf.Exp(-Mathf.Pow(ax / w, 2.2f));
             }
@@ -180,7 +180,18 @@ namespace OpwnWorld.Game
 
         static Vector3 stubbleOrigin;
         static float stubbleDepth;
-        static readonly System.Func<Vector3, float> StubbleField = StubbleShade;
+        static readonly System.Func<Vector3, float> FaceField = FaceShade;
+
+        // Subtle occlusion in the sockets and under the jaw, even without real-time shadows.
+        static float FaceShade(Vector3 position)
+        {
+            var p = position - stubbleOrigin;
+            float front = Smooth(p.z / (.045f*hs));
+            float socket = G(Mathf.Abs(p.x)-eyeX,.028f*hs)*G(p.y-eyeY,.019f*hs);
+            float cheek = G(Mathf.Abs(p.x)-eyeX,.032f*hs)*G(p.y-eyeY+.029f*hs,.021f*hs);
+            float shade = front*(.074f*cheek-.112f*socket)-.16f*Smooth((-p.y/ry-.65f)*3);
+            return stubbleDepth > 0 ? shade+StubbleShade(position) : shade;
+        }
 
         /// <summary>Beard shadow: darkens the skin over the jaw, chin and upper lip, fading out up the cheeks.</summary>
         static float StubbleShade(Vector3 position)
@@ -408,6 +419,27 @@ namespace OpwnWorld.Game
                 return .073f*Mathf.Sin(sweep*10)+.045f*Mathf.Sin(sweep*17)-.12f*Mathf.Clamp01(-v);
             };
             HairCap(ref h, radial, rows);
+            // Follow the actual cap boundary for tapered locks along the temples.
+            if (lod.level == 0 && !s.cap && h.thFront > .009f*hs)
+            {
+                for (int side=-1;side<=1;side+=2)
+                for (int i=0;i<6;i++)
+                {
+                    float az = side*(26+i*10);
+                    Vector3 Strand(float t)
+                    {
+                        float deg = az - side*(1-t)*15;
+                        float y = Mathf.Lerp(.94f,h.Hairline(deg),t);
+                        var p = Surface(deg*Mathf.Deg2Rad,Mathf.Clamp(y,-.96f,.96f)*ry);
+                        return p+Outward(p)*(h.Thickness(deg,t)*.94f);
+                    }
+                    var end = Strand(1);
+                    B.Paint(s.hairRow,i%2==0?.61f:.82f,.09f);
+                    HairTube(Strand(.26f),Strand(.56f),Strand(.89f),end-Vector3.up*(.004f*hs),
+                        .006f*hs,.0005f*hs,5,.64f);
+                }
+                B.Paint(s.hairRow,.72f,.2f);
+            }
             B.ShadeField=null;
 
             int arc = lod.level == 0 ? 14 : lod.fine ? 9 : 6, crings = lod.level == 0 ? 8 : lod.fine ? 5 : 3, tube = lod.level == 0 ? 8 : lod.fine ? 6 : 4;
@@ -523,12 +555,9 @@ namespace OpwnWorld.Game
             B.DecalFacing(Vector3.forward);
 
             B.Paint(s.skinRow, 0.75f, 0.04f);
-            if (s.facialHair == FacialHair.Stubble)
-            {
-                stubbleOrigin = SkullCenter(b);
-                stubbleDepth = Mathf.Lerp(0.40f, 0.24f, s.hairColor.grayscale);
-                B.ShadeField = StubbleField;
-            }
+            stubbleOrigin = SkullCenter(b);
+            stubbleDepth = s.facialHair == FacialHair.Stubble ? Mathf.Lerp(.40f,.24f,s.hairColor.grayscale) : 0;
+            B.ShadeField = FaceField;
             Skull(lod);
             B.ShadeField = null;
 
@@ -593,7 +622,7 @@ namespace OpwnWorld.Game
             {
                 bool stubble = s.facialHair == FacialHair.Stubble;
                 int row = stubble ? CharPalette.Blend(s.skin, Color.Lerp(s.skin, s.hairColor, 0.42f)) : s.browRow;
-                float shade = stubble ? 0.6f : 0.74f, lift = stubble ? 0.0009f : 0.0032f;
+                float shade = stubble ? 0.6f : 0.49f, lift = stubble ? 0.0009f : 0.0032f;
                 B.Paint(row, shade, 0f);
                 if (s.facialHair == FacialHair.Beard || stubble)
                 {
@@ -791,14 +820,14 @@ namespace OpwnWorld.Game
                 float inner = mood == 0 ? 0.0064f : mood == 1 ? 0.0032f : 0f;
                 float raise = mood >= 3 ? 0.0026f : 0f;
                 if (mouth == MouthShape.WideOpen) raise += side > 0 ? .0035f : .0015f;
-                float bw = (kid ? 0.0040f : female ? 0.0042f : 0.0066f) * hs;
+                float bw = (kid ? 0.0044f : female ? 0.0049f : 0.0074f) * hs;
                 for (int i = 0; i < 7; i++)
                 {
                     float t = i / 6f, u = Mathf.Lerp(-1.05f, 1.25f, t);
                     float arch = Mathf.Sin(Mathf.Clamp01(t * 0.9f + 0.05f) * Mathf.PI) * 0.0052f * hs - t * t * 0.0030f * hs;
                     Pts[i] = new Vector2(cx + side * u * eyeRx, browY + arch + (raise + inner * (1f - t) * (1f - t) - inner * 0.5f * t * t) * hs);
                 }
-                B.Paint(s.browRow, 0.74f, 0f);
+                B.Paint(s.browRow, 0.57f, 0f);
                 B.DecalStroke(front, Pts, 7, bw * 0.9f, bw, bw * 0.3f, 0.0026f);
 
                 if(lod.fine)

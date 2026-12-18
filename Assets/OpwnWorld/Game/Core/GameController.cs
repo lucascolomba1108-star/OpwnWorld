@@ -49,6 +49,7 @@ namespace OpwnWorld.Game
         float clockAccumulator;
         float appliedDaylight = -1f, appliedHour = -1f, appliedCloud = -1f;
         bool lampsLit, lampsApplied;
+        float nextLampUpdate;
         long lastSavedDay = -1;
         InputRouter input;
         Transform worldRoot;
@@ -411,8 +412,13 @@ namespace OpwnWorld.Game
             // 0 = night, 1 = full day, with soft dawn (5h-8h) and dusk (17h30-20h30).
             float day = Mathf.Clamp01(Mathf.InverseLerp(5f, 8f, hour)) * Mathf.Clamp01(Mathf.InverseLerp(20.5f, 17.5f, hour));
             if (World != null) World.SetNight(1f - day);   // window glow and lamp lights; cheap, only acts on change
-            bool lampsOn = day < 0.4f;
-            if (lampsOn != lampsLit || !lampsApplied) { lampsLit = lampsOn; lampsApplied = true; PropBuilder.SetLampsLit(lampsOn); }
+            bool lampsOn = day < 0.48f;
+            if (lampsOn != lampsLit || !lampsApplied) { lampsLit = lampsOn; lampsApplied = true; PropBuilder.SetLampsLit(lampsOn); nextLampUpdate=0; }
+            if(lampsOn && Time.unscaledTime>=nextLampUpdate)
+            {
+                PropBuilder.FocusLamps(Rig.FocusPoint);
+                nextLampUpdate=Time.unscaledTime+.25f;
+            }
             float cloud = Atmosphere.Active != null ? Atmosphere.Active.Clouds : 0f;
             if (Mathf.Abs(day - appliedDaylight) < .004f && Mathf.Abs(hour - appliedHour) < .08f && Mathf.Abs(cloud - appliedCloud) < .02f) return;
             appliedHour = hour;
@@ -423,17 +429,18 @@ namespace OpwnWorld.Game
             {
                 float arc = Mathf.Clamp01((hour - 5) / 15.5f);
                 float high = Mathf.Sin(arc * Mathf.PI);
+                float warmth = (1-high)*day*(1-cloud);
                 sun.transform.rotation = Quaternion.Euler(24 + 39 * high, Mathf.Lerp(-49, 82, arc), 0);
-                sun.shadowStrength = (.22f + .34f * day) * (1 - .72f * cloud);
-                sun.intensity = Mathf.Lerp(.23f, .84f, day) * (1 - .49f * cloud);
+                sun.shadowStrength = (.24f + .39f * day) * (1 - .72f * cloud);
+                sun.intensity = Mathf.Lerp(.25f, .88f, day) * (1 - .49f * cloud);
                 sun.color = Color.Lerp(new Color(0.62f, 0.70f, 1f), new Color(1f, 0.96f, 0.88f), day);
-                sun.color = Color.Lerp(sun.color, new Color(1f,.65f,.39f), day * (1 - high) * (1 - cloud));
+                sun.color = Color.Lerp(sun.color, new Color(1f,.62f,.32f), warmth);
             }
             // The rig sets a three-colour ambient; at night it is dimmed and pushed towards blue.
-            Color tint = Color.Lerp(new Color(0.40f, 0.46f, 0.68f), Color.Lerp(Color.white, new Color(.79f,.85f,.95f), cloud), day);
-            RenderSettings.ambientSkyColor = new Color(0.64f, 0.69f, 0.76f) * tint;
+            Color tint = Color.Lerp(new Color(0.44f, 0.52f, 0.72f), Color.Lerp(Color.white, new Color(.79f,.85f,.95f), cloud), day);
+            RenderSettings.ambientSkyColor = new Color(0.60f, 0.68f, 0.79f) * tint;
             RenderSettings.ambientEquatorColor = new Color(0.58f, 0.59f, 0.60f) * tint;
-            RenderSettings.ambientGroundColor = new Color(0.45f, 0.43f, 0.39f) * tint;
+            RenderSettings.ambientGroundColor = new Color(0.43f, 0.39f, 0.34f) * tint;
             if (Rig.Cam != null) Rig.Cam.backgroundColor = Color.Lerp(new Color(0.10f, 0.13f, 0.22f), new Color(0.74f, 0.87f, 0.93f), day);
         }
 

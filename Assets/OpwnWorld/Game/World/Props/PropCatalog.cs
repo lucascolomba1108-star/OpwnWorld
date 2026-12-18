@@ -43,8 +43,8 @@ namespace OpwnWorld.Game
                     var light = lightGo.AddComponent<Light>();
                     light.type = LightType.Point;
                     light.range = 7f;
-                    light.intensity = 1.2f;
-                    light.color = new Color(1f, 0.9f, 0.62f, 1f);
+                    light.intensity = 5.6f;
+                    light.color = new Color(1f, 0.81f, 0.52f, 1f);
                     light.enabled = false;
                     int glass = model.PartIndex(OutdoorSurface.Lamp, 1);
                     Lamps.Add(new LampHandle { root = root, glass = glass >= 0 ? renderers[glass] : null, light = light });
@@ -54,7 +54,7 @@ namespace OpwnWorld.Game
                     BenchModel().Spawn(root, new[] { Pick(Woods, h), Pick(BenchMetals, h2) });
                     return true;
                 case "car":
-                    CarModel().Spawn(root, new[] { Pick(CarPaints, h), Hex("#7C98B3"), CRubber, Hex("#C9CED6"), CMetalDark, Hex("#FFF1B8"), Hex("#D9534F"), CWhite });
+                    BuildVehicle(root, h2>.89f ? Motorcycle : h2>.79f ? Luxury : Mathf.Min(3,(int)(h2*5)), h, detail);
                     return true;
                 case "busstop":
                     BusStopModel().Spawn(root, new[] { CMetal, CGlass, Hex("#5C8DD6"), Woods[0], Hex("#3B82C4"), CWhite, Hex("#F2A65A") });
@@ -201,30 +201,130 @@ namespace OpwnWorld.Game
             return s.Bake("bench");
         }
 
+        internal const int Luxury = 4, Motorcycle = 5;
+
         /// <summary>Compact car pointing towards +Z. Palette: 0 paint, 1 glass, 2 tyres, 3 hubcaps, 4 bumpers and trim, 5 headlights, 6 tail lights, 7 plates.</summary>
-        static OutdoorModel CarModel()
+        // Traffic cycles through the same four shapes that are parked on the street.
+        internal static void BuildVehicle(Transform root, int variant, float paint, int detail, bool moving = false)
         {
-            // The lightest tier keeps the shape and every colour of the car and drops what cannot be told apart from
-            // far away: softer corners, rounder wheels, the lips of the wheel arches, the hub caps and door handles.
-            bool light = detailNow >= 2;
-            string key = light ? "car_low" : "car";
-            if (OutdoorModel.TryGet(key, out var model)) return model;
-            var s = new OutdoorSculpt().Palette(CarPaints[0], Hex("#7C98B3"), CRubber, Hex("#C9CED6"), CMetalDark, Hex("#FFF1B8"), Hex("#D9534F"), CWhite);
-            s.Use(OutdoorSurface.PaintedMetal, 0);
-            s.RBox(V(0f, 0.56f, 0f), V(1.68f, 0.5f, 3.86f), 0.17f, light ? 1 : 2);
-            s.RBox(V(0f, 0.8f, 1.25f), V(1.5f, 0.1f, 1.1f), 0.05f);                      // bonnet rise
-            s.RBox(V(0f, 1.25f, -0.2f), V(1.42f, 0.09f, 1.75f), 0.045f);                 // roof
-            for (int side = -1; side <= 1; side += 2)
+            var model = variant == Motorcycle ? MotorcycleModel(moving,detail>=2) : CarModel(variant, detail >= 2);
+            if(variant == Luxury) paint = paint < .5f ? .96f : .44f;
+            model.Spawn(root, new[] { Pick(CarPaints,paint), Hex("#374D5A"), CRubber,
+                Hex("#C9CED6"), CMetalDark, Hex("#FFF1D5"), Hex("#BE2431"), CWhite });
+        }
+
+        static OutdoorModel MotorcycleModel(bool rider, bool light)
+        {
+            string key = "moto_"+rider+"_"+light;
+            if(OutdoorModel.TryGet(key,out var cached)) return cached;
+            var s = new OutdoorSculpt().Palette(CarPaints[0],CGlass,CRubber,CWhite,CMetalDark,CWhite,CarPaints[0],CWhite);
+            int n=light?10:16;
+            for(int sign=-1;sign<=1;sign+=2)
             {
-                s.Rod(V(side * 0.72f, 0.8f, 0.78f), V(side * 0.68f, 1.25f, 0.5f), 0.035f, light ? 4 : 5);     // front pillar
-                s.Rod(V(side * 0.72f, 0.8f, -0.2f), V(side * 0.69f, 1.25f, -0.2f), 0.035f, light ? 4 : 5);    // middle pillar
-                s.Rod(V(side * 0.72f, 0.8f, -1.2f), V(side * 0.68f, 1.25f, -0.98f), 0.04f, light ? 4 : 5);    // rear pillar
-                if (light) { s.Box(V(side * 0.9f, 0.88f, 0.62f), V(0.14f, 0.09f, 0.07f)); continue; }
-                s.RBox(V(side * 0.9f, 0.88f, 0.62f), V(0.14f, 0.09f, 0.07f), 0.03f);              // mirror
-                s.Torus(V(side * 0.845f, 0.34f, 1.22f), OutdoorSculpt.Along(Vector3.right), 0.36f, 0.035f, 14, 4);   // wheel-arch lips
-                s.Torus(V(side * 0.845f, 0.34f, -1.22f), OutdoorSculpt.Along(Vector3.right), 0.36f, 0.035f, 14, 4);
+                var hub=V(0,.33f,sign*.74f);
+                s.Use(OutdoorSurface.Rubber,2).Torus(hub,OutdoorSculpt.Along(Vector3.right),.253f,.076f,n,6);
+                s.Use(OutdoorSurface.Metal,3).Torus(hub,OutdoorSculpt.Along(Vector3.right),.185f,.021f,n,4);
+                s.Drum(hub,Vector3.right,.074f,.19f,10);
+                for(int i=0;i<6;i++)
+                    s.Rod(hub,hub+V(0,Mathf.Sin(i*Mathf.PI/3)*.19f,Mathf.Cos(i*Mathf.PI/3)*.19f),.017f,4);
+                s.Rod(V(sign*.115f,.33f,.74f),V(sign*.115f,1.01f,.43f),.032f);
+                s.Rod(V(sign*.115f,.33f,-.74f),V(sign*.115f,.33f,.07f),.036f);
+                s.Rod(V(sign*.115f,.33f,-.74f),V(sign*.115f,.77f,-.36f),.03f);
+                s.Use(OutdoorSurface.PaintedMetal,0).Rod(V(sign*.13f,.33f,0),V(sign*.13f,.85f,.41f),.047f);
             }
-            s.Use(OutdoorSurface.Glass, 1).RBox(V(0f, 1.0f, -0.2f), V(1.46f, 0.46f, 2.02f), 0.16f, light ? 1 : 2);
+            s.Use(OutdoorSurface.Metal,4).RBox(V(0,.49f,.02f),V(.4f,.44f,.51f),.1f);
+            s.Rod(V(-.34f,.99f,.42f),V(.34f,.99f,.42f),.026f);
+            s.Use(OutdoorSurface.Metal,3).Rod(V(.21f,.27f,.08f),V(.21f,.44f,-.81f),.055f,8);
+            s.Use(OutdoorSurface.PaintedMetal,0).Ball(V(0,.79f,.2f),V(.237f,.192f,.314f));
+            s.RBox(V(0,.77f,-.49f),V(.34f,.14f,.61f),.06f);
+            s.Use(OutdoorSurface.Rubber,2).RBox(V(0,.839f,-.32f),V(.32f,.11f,.68f),.05f);
+            s.Use(OutdoorSurface.Lamp,5).Drum(V(0,.904f,.59f),Vector3.forward,.118f,.152f,12);
+            s.Use(OutdoorSurface.Plastic,6).Box(V(0,.78f,-.798f),V(.235f,.074f,.04f));
+            if(rider)
+            {
+                s.Use(OutdoorSurface.Fabric,1).Rod(V(0,.97f,-.205f),V(0,1.39f,.012f),.166f,.202f,9);
+                s.Use(OutdoorSurface.Rubber,2).Ball(V(0,1.59f,.077f),V(.165f,.195f,.189f));
+                s.Use(OutdoorSurface.Glass,4).Ball(V(0,1.61f,.142f),V(.165f,.09f,.144f));
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var grip=V(side*.285f,.99f,.42f);
+                    s.Use(OutdoorSurface.Fabric,1).Tube(new[]{V(side*.14f,1.36f,0),V(side*.305f,1.145f,.11f),grip},.085f,.055f,7);
+                    s.Use(OutdoorSurface.Rubber,2).Ball(grip,.064f,1);
+                    s.Use(OutdoorSurface.Fabric,4).Tube(new[]{V(side*.09f,.965f,-.23f),V(side*.24f,.706f,.16f),V(side*.22f,.385f,-.1f)},.115f,.069f,7);
+                    s.Use(OutdoorSurface.Rubber,2).RBox(V(side*.21f,.346f,-.04f),V(.14f,.122f,.268f),.049f);
+                }
+            }
+            else s.Use(OutdoorSurface.Metal,4).Rod(V(0,.32f,-.21f),V(-.31f,.015f,-.34f),.022f);
+            return s.Bake(key);
+        }
+
+        static OutdoorModel CarModel(int variant, bool light)
+        {
+            string key = (light ? "car_low_" : "car_") + variant;
+            if (OutdoorModel.TryGet(key, out var model)) return model;
+            bool luxury = variant == Luxury, wagon = variant == 1, pickup = variant == 2, coupe = variant == 3;
+            float height = wagon || pickup ? 1.44f : coupe ? 1.16f : 1.31f;
+            float back = pickup ? -.29f : wagon ? -1.74f : -1.41f;
+            float rear = pickup ? -.21f : wagon ? -1.56f : coupe ? -.69f : luxury ? -1.12f : -.92f;
+            float front = coupe ? .31f : luxury ? .54f : pickup ? .61f : .47f;
+            float nose = pickup ? .98f : 1.08f;
+            var s = new OutdoorSculpt().Palette(CarPaints[0], Hex("#374D5A"), CRubber,
+                Hex("#C9CED6"), CMetalDark, Hex("#FFF1D5"), Hex("#BE2431"), CWhite);
+            // Closed transverse sections keep the hood, shoulder crease and cabin tapered.
+            Vector3[] Section(float z,float w,float bottom,float top,float bevel) => new[]{
+                V(-w+bevel,bottom,z), V(w-bevel,bottom,z), V(w,bottom+bevel,z),
+                V(w,top-bevel,z), V(w-bevel,top,z), V(-w+bevel,top,z),
+                V(-w,top-bevel,z), V(-w,bottom+bevel,z) };
+            s.Use(OutdoorSurface.PaintedMetal,0);
+            OutdoorMeshes.Loft(s.Xf(),new[]{
+                Section(-1.935f,.77f,.35f,.75f,.07f),Section(-1.78f,.84f,.31f,.81f,.09f),
+                Section(-1.24f,.86f,.3f,.86f,.08f),Section(.7f,.85f,.3f,.84f,.075f),
+                Section(1.32f,.86f,.3f,.81f,.09f),Section(1.81f,.81f,.32f,.76f,.08f),
+                Section(1.935f,.75f,.36f,.71f,.05f)});
+            Vector3[] Pane(float y,float w,float tail,float windshield) => new[]{
+                V(-w+.09f,y,tail),V(w-.09f,y,tail),V(w,y,tail+.12f),V(w,y,windshield-.13f),
+                V(w-.1f,y,windshield),V(-w+.1f,y,windshield),V(-w,y,windshield-.13f),V(-w,y,tail+.12f)};
+            s.Use(OutdoorSurface.Glass,1);
+            OutdoorMeshes.Loft(s.Xf(),new[]{Pane(.76f,.79f,back,nose),Pane(.85f,.78f,back+.02f,nose-.04f),
+                Pane(height,.665f,rear,front)});
+            s.Use(OutdoorSurface.PaintedMetal,0);
+            s.RBox(V(0,height,(front+rear)/2),V(1.37f,.096f,front-rear+.06f),.047f,light?1:2);
+            if (pickup)
+            {
+                s.Use(OutdoorSurface.Rubber,2).RBox(V(0,.858f,-1.083f),V(1.41f,.035f,1.36f),.016f);
+                s.Use(OutdoorSurface.PaintedMetal,0).Box(V(0,.887f,-1.815f),V(1.55f,.14f,.12f));
+                if (!light)
+                    for(int i=-4;i<=4;i++) s.Use(OutdoorSurface.Plastic,4).Box(V(i*.14f,.882f,-1.08f),V(.046f,.018f,1.28f));
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                s.Use(OutdoorSurface.PaintedMetal,0);
+                s.Rod(V(side*.745f,.81f,nose-.075f),V(side*.63f,height,front-.04f),.043f,5);
+                s.Rod(V(side*.75f,.81f,back+.07f),V(side*.635f,height,rear+.05f),pickup?.065f:.078f,5);
+                if(pickup) s.Box(V(side*.754f,.89f,-1.09f),V(.127f,.15f,1.48f));
+                if(wagon) s.Rod(V(side*.54f,height+.062f,rear+.09f),V(side*.54f,height+.062f,front-.12f),.036f,5);
+                s.Use(OutdoorSurface.Rubber,2);
+                if(!pickup) s.Rod(V(side*.79f,.8f,-.13f),V(side*.677f,height,-.18f),.048f,5);
+                if(wagon) s.Rod(V(side*.79f,.8f,-.97f),V(side*.677f,height,-1.05f),.034f,4);
+                s.Box(V(side*.85f,.35f,0),V(.035f,.09f,1.76f));
+                s.Rod(V(side*.75f,.83f,.64f),V(side*.915f,.91f,.65f),.031f,5);
+                s.Use(OutdoorSurface.PaintedMetal,0).RBox(V(side*.919f,.926f,.65f),V(.166f,.104f,.126f),.04f);
+                if(luxury)
+                {
+                    s.Use(OutdoorSurface.Metal,3).Rod(V(side*.68f,height,rear),V(side*.68f,height,front),.018f,5);
+                    s.Box(V(side*.865f,.427f,0),V(.012f,.028f,1.72f));
+                }
+                if(light) continue;
+                s.Use(OutdoorSurface.Metal,3).Box(V(side*.92f,.93f,.584f),V(.118f,.065f,.012f));
+                s.Rod(V(side*.795f,.833f,back+.12f),V(side*.79f,.818f,nose-.14f),.016f,5);
+                s.Use(OutdoorSurface.Rubber,2).Box(V(side*.858f,.547f,-.13f),V(.014f,.34f,.015f));
+                // Only the upper half of each arch is sheet metal.
+                for(int axle=-1;axle<=1;axle+=2)
+                {
+                    Vector3 Arch(float a) => V(side*.858f,.34f+.37f*Mathf.Sin(a),axle*1.22f+.37f*Mathf.Cos(a));
+                    for(int k=0;k<9;k++) s.Rod(Arch(k*Mathf.PI/9),Arch((k+1)*Mathf.PI/9),.026f,4,false);
+                }
+            }
             for (int sx = -1; sx <= 1; sx += 2)
                 for (int sz = -1; sz <= 1; sz += 2)
                 {
@@ -232,19 +332,51 @@ namespace OpwnWorld.Game
                     s.Use(OutdoorSurface.Rubber, 2).Torus(c, OutdoorSculpt.Along(Vector3.right), 0.22f, 0.115f, light ? 10 : 16, light ? 4 : 6, 1.15f);
                     s.Use(OutdoorSurface.Rubber, 2).Drum(c - Vector3.right * (sx * 0.06f), Vector3.right, 0.33f, 0.1f, light ? 10 : 14);   // dark arch behind the wheel
                     s.Use(OutdoorSurface.Metal, 3).Drum(c + Vector3.right * (sx * 0.085f), Vector3.right, 0.16f, 0.07f, light ? 8 : 12);
-                    if (!light) s.Use(OutdoorSurface.Metal, 4).Drum(c + Vector3.right * (sx * 0.125f), Vector3.right, 0.05f, 0.03f, 8);
+                    if (light) continue;
+                    var hub = c + Vector3.right * (sx*.124f);
+                    s.Use(OutdoorSurface.Metal,4).Drum(hub,Vector3.right,.133f,.011f,12);
+                    s.Use(OutdoorSurface.Metal,3).Drum(hub,Vector3.right,.05f,.042f,8);
+                    int spokes = luxury ? 8 : 5;
+                    for (int i=0;i<spokes;i++)
+                    {
+                        float angle = 2*Mathf.PI*i/spokes;
+                        var normal = V(0,Mathf.Cos(angle),Mathf.Sin(angle));
+                        s.Rod(hub + V(sx*.012f,0,0),hub + normal*.143f,.022f,.012f,4,false);
+                    }
                 }
             s.Use(OutdoorSurface.Plastic, 4);
             s.RBox(V(0f, 0.4f, 1.9f), V(1.6f, 0.16f, 0.16f), 0.07f);
             s.RBox(V(0f, 0.4f, -1.9f), V(1.6f, 0.16f, 0.16f), 0.07f);
-            s.Box(V(0f, 0.6f, 1.935f), V(0.7f, 0.1f, 0.02f));                               // grille
+            s.Box(V(0,.602f,1.94f),V(.8f,.19f,.024f));
+            if(luxury || pickup)
+            {
+                s.RBox(V(0,.55f,1.95f),V(.795f,.296f,.05f),.024f);
+                s.Use(OutdoorSurface.Metal,3);
+                for(int i=-5;i<=5;i++)
+                    s.Box(V(i*.068f,.55f,1.977f),V(luxury?.018f:.039f,.252f,.012f));
+                if(luxury) s.Box(V(0,.701f,1.977f),V(.786f,.024f,.014f));
+            }
+            else if(!light)
+            {
+                s.Use(OutdoorSurface.Metal,3);
+                for(int i=-1;i<=1;i++) s.Box(V(0,.6f+i*.056f,1.958f),V(.76f,.015f,.012f));
+                s.Box(V(0,.61f,1.97f),V(.099f,.082f,.022f),Quaternion.Euler(0,0,45));
+            }
             for (int side = -1; side <= 1 && !light; side += 2)
             {
-                s.Box(V(side * 0.845f, 0.74f, 0.25f), V(0.012f, 0.03f, 0.14f));            // door handles
-                s.Box(V(side * 0.845f, 0.74f, -0.65f), V(0.012f, 0.03f, 0.14f));
+                s.Box(V(side * 0.858f, 0.71f, 0.25f), V(0.012f, 0.03f, 0.14f));            // door handles
+                if(!pickup && !coupe) s.Box(V(side * 0.858f, 0.71f, -0.65f), V(0.012f, 0.03f, 0.14f));
             }
             s.Use(OutdoorSurface.Lamp, 5);
-            if (light)
+            if(coupe || luxury)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    s.Box(V(side*.578f,.626f,1.94f),V(.318f,.044f,.042f),Quaternion.Euler(0,0,side*7));
+                    s.Box(V(side*.694f,.582f,1.94f),V(.038f,.106f,.042f));
+                }
+            }
+            else if (light)
             {
                 s.Box(V(-0.58f, 0.62f, 1.91f), V(0.32f, 0.13f, 0.08f));
                 s.Box(V(0.58f, 0.62f, 1.91f), V(0.32f, 0.13f, 0.08f));
@@ -266,8 +398,20 @@ namespace OpwnWorld.Game
                 s.RBox(V(0.6f, 0.64f, -1.91f), V(0.28f, 0.12f, 0.08f), 0.035f);
             }
             s.Use(OutdoorSurface.Plastic, 7);
-            s.Box(V(0f, 0.42f, 1.985f), V(0.4f, 0.11f, 0.012f));
+            s.Box(V(0f, 0.42f, 1.994f), V(0.4f, 0.11f, 0.012f));
             s.Box(V(0f, 0.42f, -1.985f), V(0.4f, 0.11f, 0.012f));
+            if (!light)
+            {
+                // Recesses under the lamps and an inset rear plate trim.
+                s.Use(OutdoorSurface.Rubber,2);
+                for (int sign=-1;sign<=1;sign+=2)
+                {
+                    s.Box(V(sign*.592f,.405f,1.979f),V(.253f,.066f,.012f));
+                    s.Box(V(sign*.468f,.414f,-1.979f),V(.11f,.066f,.012f));
+                }
+                s.Use(OutdoorSurface.Metal,3).Box(V(0,.662f,-1.94f),V(.83f,.026f,.023f));
+                if(coupe) s.Use(OutdoorSurface.PaintedMetal,0).RBox(V(0,.807f,-1.78f),V(1.45f,.062f,.145f),.025f);
+            }
             return s.Bake(key);
         }
 

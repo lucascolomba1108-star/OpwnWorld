@@ -107,8 +107,34 @@ namespace OpwnWorld.SceneExport
             finally { if(System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir,true); }
         }
 
+        static void CheckStreetLights()
+        {
+            Shim.Reset();
+            PropBuilder.ClearRuntime();
+            int limit = GraphicsQuality.PropDetail == 0 ? 4 : GraphicsQuality.PropDetail == 1 ? 2 : 0;
+            var street = new GameObject("Street").transform;
+            for (int i=0;i<8;i++)
+            {
+                var lamp=Prims.Empty(street,"Post",new Vector3(i*4,0,0)).transform;
+                PropBuilder.BuildWithDetail(lamp,"lamp",i*4,0,0,GraphicsQuality.PropDetail);
+            }
+            PropBuilder.SetLampsLit(true);
+            foreach (int end in new[]{0,7})
+            {
+                PropBuilder.FocusLamps(new Vector3(4*end,0,0));
+                int count=PropBuilder.Lamps.Count(l=>l.light.enabled);
+                if(count!=limit || (limit>0 && !PropBuilder.Lamps[end].light.enabled))
+                    throw new Exception("Street light budget or proximity");
+            }
+            PropBuilder.SetLampsLit(false);
+            if(PropBuilder.Lamps.Any(l=>l.light.enabled)) throw new Exception("Street lights still on at dawn");
+            PropBuilder.ClearRuntime();
+            Console.WriteLine($"Nearest street lamps, budget {limit} and dawn OK");
+        }
+
         public static int Run(Simulation sim,Exporter exporter)
         {
+            CheckStreetLights();
             CheckDisk(sim);
             Shim.Reset();
             var game = new GameController { Sim = sim };

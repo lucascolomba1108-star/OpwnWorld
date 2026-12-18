@@ -33,7 +33,7 @@
     .stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await (await fetch(base + data.bin)).arrayBuffer();
 
   const state = {
-    hour: num('hour', 10),
+    hour: num('hour', data.hour ?? 11),
     zoom: num('zoom', data.zoom || 9),                                   // IsoCameraRig.DefaultZoom
     fx: num('fx', data.focus ? data.focus[0] : data.spawn ? data.spawn[0] : 0),
     fy: num('fy', data.focus ? data.focus[1] : 0),
@@ -77,8 +77,8 @@
   }
 
   const day = clamp01(invLerp(5, 8, state.hour)) * clamp01(invLerp(20.5, 17.5, state.hour));
-  const tint = mix([0.40, 0.46, 0.68], [1, 1, 1], day);
-  const skyAmb = mul([0.64, 0.69, 0.76], tint), groundAmb = mul([0.45, 0.43, 0.39], tint);
+  const tint = mix([0.44, 0.52, 0.72], [1, 1, 1], day);
+  const skyAmb = mul([0.60, 0.68, 0.79], tint), groundAmb = mul([0.43, 0.39, 0.34], tint);
 
   // Ambiente simples (gradiente do céu) só para o brilho de materiais lisos: vidro, metal, água.
   const env = (() => {
@@ -166,19 +166,20 @@
   }
 
   // ------------------------------------------------------------------ luz (IsoCameraRig + GameController.ApplyDaylight)
-  const SUN_DAY = num('sun', 0.8), SUN_NIGHT = 0.25, AMB = num('amb', 1);
-  const sunColor = mix([0.62, 0.70, 1], [1, 0.96, 0.88], day);
+  const SUN_DAY = num('sun', 0.88), SUN_NIGHT = 0.25, AMB = num('amb', 1);
+  const arc = clamp01((state.hour-5)/15.5), high = Math.sin(arc*Math.PI);
+  const sunColor = mix(mix([0.62,0.70,1],[1,.96,.88],day),[1,.62,.32],day*(1-high));
   // three divide a luz difusa por π; o Unity não. Multiplicar por π iguala a exposição.
   const sun = new THREE.DirectionalLight(col(sunColor), lerp(SUN_NIGHT, SUN_DAY, day) * Math.PI);
   const hemi = new THREE.HemisphereLight(col(skyAmb), col(groundAmb), Math.PI * AMB);
   scene.add(hemi); scene.add(sun); scene.add(sun.target);
   scene.background = col(mix([0.10, 0.13, 0.22], [0.74, 0.87, 0.93], day));
-  const sunDir = [Math.sin(rad(22)) * Math.cos(rad(52)), -Math.sin(rad(52)), Math.cos(rad(22)) * Math.cos(rad(52))];   // Euler(52, 22, 0) * forward
-  sun.castShadow = true;
+  const az = rad(lerp(-49,82,arc)), altitude = rad(24+39*high);
+  const sunDir = [Math.sin(az)*Math.cos(altitude),-Math.sin(altitude),Math.cos(az)*Math.cos(altitude)];
   const shadowPixels = data.tape || data.frames ? 1024 : pack ? 2048 : 4096;
   sun.shadow.mapSize.set(shadowPixels,shadowPixels);
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
-  if ('intensity' in sun.shadow) sun.shadow.intensity = 0.5;   // shadowStrength 0.5
+  if ('intensity' in sun.shadow) sun.shadow.intensity = .24+.39*day;
   let lightCount = 0;
   for (const l of data.lights || []) {
     if (l.type !== 'Point' && l.type !== 'Spot') continue;

@@ -35,11 +35,11 @@ namespace OpwnWorld.Game
             }
         }
 
-        static Material Bark(Color c) => MaterialCache.Get(c);
+        static Material Bark(Color c) => MaterialCache.Get(c, SurfaceKind.Wood);
         static Material Foliage(Color c) => MaterialCache.Get(c);
         static Material Metal(Color c) => MaterialCache.Get(c);
         static Material PaintedMetal(Color c) => MaterialCache.Get(c);
-        static Material Glass(Color c) => MaterialCache.Get(c);
+        static Material Glass(Color c) => MaterialCache.Get(c, SurfaceKind.Glass);
         static Material Rubber(Color c) => MaterialCache.Get(c);
         static Material Plastic(Color c) => MaterialCache.Get(c);
         static Material Stone(Color c) => MaterialCache.Get(c);

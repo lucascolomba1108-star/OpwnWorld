@@ -50,3 +50,21 @@ RIG=1 dotnet run --project tools/SceneExport --no-build -- /tmp/arte/poses
 O teste de mandíbula percorre 480 quadros de um ciclo de oito segundos e mede a menor altura dos vértices da cabeça sobre a cama do curral. Confira também a relação do focinho com o cocho em cena. A prévia estática não reproduz esse ciclo.
 
 No visualizador HTML de cenas empacotadas, arraste para deslocar, use dois dedos para girar e aproximar ou use os botões. Início restaura o enquadramento. Para definir a vista inicial específica de uma cena, o JSON pode incluir `"label": "Colina", "camera": [12, 200, 33, 2]`. A ordem é zoom, rotação horizontal, inclinação e altura de foco.
+
+## Frota, arborização e luz dos postes
+
+O trânsito e as vagas usam sedã, perua, picape, cupê, sedã de luxo e moto. O modelo de moto recebe piloto apenas no trânsito. A seleção visual é independente dos 11 itens do catálogo da concessionária. O jogador escolhe o destino e viaja com o veículo disponível. O caminhão pertence à cena de frete e não está à venda.
+
+Para gerar as amostras, use a mesma pasta de saída nos comandos abaixo.
+
+~~~sh
+STREET_STUDY=1 dotnet run --project tools/SceneExport -- /tmp/rua
+FREIGHT=1 dotnet run --project tools/SceneExport --no-build -- /tmp/rua
+CAST_ONLY=1 STUDIO=1 dotnet run --project tools/SceneExport --no-build -- /tmp/rua
+SPOTS='dia:227,381,18' dotnet run --project tools/SceneExport --no-build -- /tmp/rua
+NIGHT=1 SPOTS='noite:227,381,18' dotnet run --project tools/SceneExport --no-build -- /tmp/rua
+node tools/Preview3D/build.mjs /tmp/rua/Modelos.html /tmp/rua/{garagem,frota,viagem,jardim,studio}.json
+node tools/Preview3D/build.mjs /tmp/rua/Ruas.html /tmp/rua/{dia,noite}.json
+~~~
+
+O teste STAGING verifica seleção por proximidade e desligamento ao nascer do dia. Os limites de luzes locais de postes são quatro em alta, duas em média e zero em baixa. As janelas mantêm a iluminação visual nas três qualidades. No Android, medir o tempo por quadro ao girar a câmera e atravessar o limite de dois trechos da rua durante a noite. Verificar reflexos, a troca de postes e o contato das rodas com o solo em ladeiras.

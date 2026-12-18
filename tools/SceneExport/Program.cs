@@ -113,6 +113,36 @@ namespace OpwnWorld.SceneExport
                     ["focus"]=new[]{-.7f,1f,4f},["zoom"]=7.6f});
                 return 0;
             }
+            if (Environment.GetEnvironmentVariable("STREET_STUDY") == "1")
+            {
+                foreach (string name in new[]{"frota","jardim","garagem"})
+                {
+                    Shim.Reset();
+                    var root = Prims.Empty(null,name,Vector3.zero).transform;
+                    bool cars = name != "jardim";
+                    Prims.Cube(root,"Ground",new Vector3(0,-.05f,0),new Vector3(45,.1f,32), MaterialCache.Hex(cars?"#85878B":"#85AF76"));
+                    for (int i=0;i<(cars?4:7);i++)
+                    {
+                        Vector3 position = cars ? new Vector3(i%2==0 ? -1.95f : 1.95f,0,i<2 ? 3.2f : -3.2f)
+                            : new Vector3((i-3)*4.6f,0,0);
+                        var item=Prims.Empty(root,"Sample",position).transform;
+                        if(cars) item.localRotation=Quaternion.Euler(0,150,0);
+                        if(name=="garagem")
+                        {
+                            int kind = i==0 ? PropBuilder.Luxury : i==3 ? 3 : PropBuilder.Motorcycle;
+                            PropBuilder.BuildVehicle(item,kind,.02f+i*.24f,GraphicsQuality.PropDetail,i==2);
+                        }
+                        else if(cars) PropBuilder.BuildVehicle(item,i,Prims.Hash(3.7f+i*7.31f,1.3f+i*3.17f,1),GraphicsQuality.PropDetail);
+                        else PropBuilder.BuildWithDetail(item,PropBuilder.TreeSpecies[i],3.7f+i*7.31f,1.3f+i*3.17f,0,GraphicsQuality.PropDetail);
+                    }
+                    Settle();
+                    exporter.Export(name,new[]{root.gameObject},new Dictionary<string,object>{
+                        ["focus"]=new[]{0f,cars?.7f:2f,0f},["zoom"]=cars?5:12,
+                        ["camera"]=cars ? new[]{4.25f,0,34,.74f} : new[]{16.7f,0,16,2.3f},
+                        ["label"]=name=="garagem" ? "Luxo e motos" : cars ? "Picape e carros" : "Árvores"});
+                }
+                return 0;
+            }
             if (Environment.GetEnvironmentVariable("RIG") == "1") return RigCheck.Run(outDir);
             if (Environment.GetEnvironmentVariable("REVIEW")=="concert") return PoseReview.Show(sim,exporter);
             if (Environment.GetEnvironmentVariable("REVIEW") is string mode) return PoseReview.Run(exporter,mode);
@@ -179,6 +209,13 @@ namespace OpwnWorld.SceneExport
                     Settle();
                     Console.WriteLine("   STREAM " + parts[0] + ": " + view.ChunkCount + " chunks of " + view.ChunkSize + " m, " + view.buildings.Count + " buildings");
                     var meta = Meta(layout, inside);
+                    if (Environment.GetEnvironmentVariable("NIGHT")=="1")
+                    {
+                        view.SetNight(1);
+                        PropBuilder.SetLampsLit(true);
+                        PropBuilder.FocusLamps(new Vector3(at.x,0,at.z));
+                        meta["hour"]=22;
+                    }
                     if (inside == null) meta["focus"] = new[] { at.x, 0f, at.z };
                     index.Add(Report(parts[0], exporter.Export(parts[0], Roots(view, people), meta)));
                     if (Environment.GetEnvironmentVariable("BREAKDOWN") == "1") Kinds(view.root);

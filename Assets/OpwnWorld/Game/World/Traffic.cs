@@ -265,8 +265,9 @@ namespace OpwnWorld.Game
             Vector2 p = lane.At(s);
             var root = new GameObject("car_" + serial).transform;
             root.SetParent(transform, false);
-            // The seed only picks the paint: every car gets its own.
-            PropBuilder.BuildWithDetail(root, "car", 3.7f + serial * 7.31f, 1.3f + serial * 3.17f, 0f, GraphicsQuality.PropDetail);
+            // Keep paint independent of body shape.
+            int variant = serial%7 == 1 ? PropBuilder.Motorcycle : serial%11 == 5 ? PropBuilder.Luxury : serial%4;
+            PropBuilder.BuildVehicle(root, variant, Prims.Hash(3.7f + serial * 7.31f, 1.3f + serial * 3.17f, 1), GraphicsQuality.PropDetail, true);
             serial++;
             var car = new Car { root = root, lane = laneIndex, s = s, cruise = CruiseSpeed * (0.85f + (float)random.NextDouble() * 0.3f), pos = p, heading = lane.dir };
             car.speed = car.cruise;

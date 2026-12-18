@@ -137,11 +137,47 @@ namespace OpwnWorld.Game
         public static readonly Color LampGlassOff = Hex("#F3EBD2");
         public static readonly Color LampGlassOn = Hex("#FFE27A");
 
-        /// <summary>Turns every lantern glass bright (and optionally enables the point lights) or back to its day look.</summary>
         /// <summary>Last state given to <see cref="SetLampsLit"/> (lanterns built later follow it).</summary>
         public static bool LampsLit { get; private set; }
 
-        public static void SetLampsLit(bool lit, bool enableLights = false)
+        static readonly Light[] nearby = new Light[4];
+        static readonly float[] distances = new float[4];
+        static Vector3 lastFocus;
+
+        // Limit overlapping lights on the same street mesh. Slight hysteresis keeps
+        // a moving camera from switching two equally close lamps every frame.
+        public static void FocusLamps(Vector3 focus)
+        {
+            lastFocus = focus;
+            if (!LampsLit) return;
+            int budget = GraphicsQuality.PropDetail == 0 ? 4 : GraphicsQuality.PropDetail == 1 ? 2 : 0;
+            for(int i=0;i<budget;i++) { nearby[i]=null; distances[i]=24*24; }
+            foreach(var lamp in Lamps)
+            {
+                var light=lamp.light;
+                if(light==null || !light.gameObject.activeInHierarchy) continue;
+                float d=(light.transform.position-focus).sqrMagnitude*(light.enabled?.89f:1);
+                int slot=budget;
+                while(slot>0 && d<distances[slot-1]) slot--;
+                if(slot==budget) continue;
+                for(int j=budget-1;j>slot;j--)
+                {
+                    distances[j]=distances[j-1];
+                    nearby[j]=nearby[j-1];
+                }
+                distances[slot]=d;
+                nearby[slot]=light;
+            }
+            foreach(var lamp in Lamps)
+            {
+                if(lamp.light==null) continue;
+                bool on=false;
+                for(int j=0;j<budget;j++) if(lamp.light==nearby[j]) on=true;
+                if(lamp.light.enabled!=on) lamp.light.enabled=on;
+            }
+        }
+
+        public static void SetLampsLit(bool lit)
         {
             LampsLit = lit;
             var material = OutdoorMaterials.For(OutdoorSurface.Lamp, lit ? LampGlassOn : LampGlassOff);
@@ -149,13 +185,16 @@ namespace OpwnWorld.Game
             {
                 if (Lamps[i].glass == null) { Lamps.RemoveAt(i); continue; }
                 Lamps[i].glass.sharedMaterial = material;
-                if (Lamps[i].light != null) Lamps[i].light.enabled = lit && enableLights;
+                if (!lit && Lamps[i].light != null) Lamps[i].light.enabled = false;
             }
+            if(lit) FocusLamps(lastFocus);
         }
 
         /// <summary>Forgets runtime handles (lamps, ambient pivots). Call when the world is destroyed.</summary>
         public static void ClearRuntime()
         {
+            LampsLit=false;
+            System.Array.Clear(nearby,0,nearby.Length);
             Lamps.Clear();
             OutdoorAmbient.Clear();
         }

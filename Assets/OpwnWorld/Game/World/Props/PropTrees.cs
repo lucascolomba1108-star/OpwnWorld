@@ -28,9 +28,9 @@ namespace OpwnWorld.Game
 
         static readonly Color[][] ShadeLeaves =
         {
-            new[] { Hex("#63B36F"), Hex("#86CC83"), Hex("#4C9A62") },
-            new[] { Hex("#6DBB6A"), Hex("#95D488"), Hex("#55A25D") },
-            new[] { Hex("#58A877"), Hex("#7CC492"), Hex("#46906A") }
+            new[] { Hex("#538759"), Hex("#89B865"), Hex("#2F6044") },
+            new[] { Hex("#759348"), Hex("#AEC468"), Hex("#426438") },
+            new[] { Hex("#32785B"), Hex("#69A571"), Hex("#235342") }
         };
         static readonly Color[][] IpeBlooms =
         {
@@ -61,7 +61,7 @@ namespace OpwnWorld.Game
                 case "tree_palm":
                     return new[] { Hex("#B39C7A"), Hex("#5FB26E"), Hex("#7FCB7F"), Hex("#478F5C"), h < 0.5f ? Hex("#8A6B45") : Hex("#9BBF5A"), Hex("#6E9E58") };
                 case "tree_mango":
-                    return new[] { Hex("#7B5F47"), Hex("#3F9460"), Hex("#5BAE6E"), Hex("#2F7B52"), Hex("#F6A93B"), Hex("#E8643C") };
+                    return new[] { Hex("#7B5F47"), Hex("#457C44"), Hex("#85AB4F"), Hex("#284F36"), Hex("#F6A93B"), Hex("#E8643C") };
                 case "tree_ornamental":
                 {
                     var bloom = Pick(OrnamentalBlooms, h);
@@ -69,9 +69,9 @@ namespace OpwnWorld.Game
                     return new[] { Hex("#94775A"), leaves[0], leaves[1], leaves[2], bloom[0], bloom[1] };
                 }
                 case "tree_pine":
-                    return new[] { Hex("#7A5E48"), Hex("#3E8F64"), Hex("#58A877"), Hex("#2E7553"), Hex("#58A877"), Hex("#58A877") };
+                    return new[] { Hex("#7A5E48"), Hex("#3E8F64"), Hex("#32785B"), Hex("#2E7553"), Hex("#32785B"), Hex("#32785B") };
                 case "tree_flamboyant":
-                    return new[] { Hex("#86694D"), Hex("#62B266"), Hex("#84CB7E"), Hex("#4B9A58"), Hex("#EF5B3C"), Hex("#F58A3C") };
+                    return new[] { Hex("#86694D"), Hex("#53833F"), Hex("#84B153"), Hex("#346241"), Hex("#EF5B3C"), Hex("#F58A3C") };
                 default:
                 {
                     var leaves = Pick(ShadeLeaves, h);
@@ -123,7 +123,7 @@ namespace OpwnWorld.Game
 
         static void BuildTree(Transform root, string species, float x, float z, int detail)
         {
-            int variant = H(x, z, 2) < 0.5f ? 0 : 1;
+            int variant = Mathf.Min(3,(int)(H(x,z,2)*4));
             var model = TreeModel(species, variant, detail > 1 ? 1 : 0);
             model.Spawn(root, TreeColors(species, x, z), TreeScale(species, x, z), Mathf.Floor(H(x, z, 3) * 8f) * 45f, H(x, z, 4) * 6f);
             if (detail > 1) return;
@@ -217,7 +217,25 @@ namespace OpwnWorld.Game
             if (lod > 0) { frequency = Mathf.Max(1, frequency - 2); lumpiness *= 0.5f; }
             else if (treeMid) { frequency = Mathf.Max(2, frequency - 1); leaves /= 2; }
             var rot = Quaternion.Euler(0f, seed * 47f, 0f);
-            s.Use(OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, lumpiness, seed);
+            // A darker core supports staggered sprays at the edge of the crown.
+            // Use the same moving group and palette slots as the leaf cards.
+            if (leaves > 0 && lod == 0)
+            {
+                int sprays = treeMid ? 4 : 8;
+                var rng = new Rng(seed*17+9);
+                for(int i=0;i<sprays;i++)
+                {
+                    float a = seed+i*2.4f, y = rng.Range(-.53f,.86f);
+                    float r = Mathf.Sqrt(1-y*y)*.82f;
+                    var offset = V(Mathf.Cos(a)*r*radii.x,y*radii.y*.86f,Mathf.Sin(a)*r*radii.z);
+                    int shade = y > .42f ? 2 : y < -.18f ? 3 : tint;
+                    s.Use(OutdoorSurface.Canopy,shade,group).Blob(center+offset,
+                        radii*rng.Range(.29f,.48f),rot,1,.34f,seed+i+36);
+                }
+                leaves = leaves*2/3;
+                lumpiness *= 1.48f;
+            }
+            s.Use(lod == 0 ? OutdoorSurface.Canopy : OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, lumpiness, seed);
             if (leaves > 0 && lod == 0) Leaves(s, tint == 3 ? 1 : 2, tint == 2 ? 1 : 3, group, center, radii, rot, lumpiness, seed, leaves, leafSize, -0.45f, 1f);
         }
 
@@ -282,14 +300,14 @@ namespace OpwnWorld.Game
             if (lod == 0) Roots(s, 0.16f, 4, seed);
             int g = s.Group(top, OutdoorMotion.Sway, 1.1f);
             Vector3 c = new Vector3(top.x, 3.0f, top.z);
-            Puff(s, 1, g, c, V(1.25f, 0.98f, 1.25f), 4, seed, lod, 0.2f, 70, 0.27f);
-            int n = 3;
+            Puff(s, 1, g, c, V(1.23f, .73f + .11f*v, 1.19f), 4, seed, lod, 0.2f, 70, 0.27f);
+            int n = lod == 0 ? 3 + v%2 : 3;
             for (int i = 0; i < n; i++)
             {
                 float a = (i + rng.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / n + v * 0.9f + 0.4f, rad = rng.Range(0.78f, 0.92f), size = rng.Range(0.8f, 0.92f);
                 Vector3 pc = c + new Vector3(Mathf.Cos(a) * rad, rng.Range(-0.48f, -0.3f), Mathf.Sin(a) * rad);
                 Puff(s, i == 1 ? 1 : 3, g, pc, V(size, size * 0.78f, size), 3, seed + i + 1, lod, 0.2f, 36, 0.25f);
-                if (lod == 0 && i < 2) Branch(s, OutdoorSurface.Bark, 0, 0, top - Vector3.up * 0.3f, pc - Vector3.up * 0.25f, 0.07f, 0.035f, 5);
+                if (lod == 0) Branch(s, OutdoorSurface.Bark, 0, 0, top - Vector3.up * 0.3f, pc - Vector3.up * 0.25f, 0.07f, 0.035f, 5);
             }
             Puff(s, 2, g, c + V(-0.25f, 0.62f, -0.2f), V(0.8f, 0.55f, 0.8f), 2, seed + 20, lod, 0.18f, 30, 0.25f);
         }
@@ -399,7 +417,7 @@ namespace OpwnWorld.Game
             if (lod == 0) Roots(s, 0.22f, 5, seed);
             int g = s.Group(top, OutdoorMotion.Sway, 0.9f);
             Vector3 c = new Vector3(top.x, 2.9f, top.z);
-            Puff(s, 1, g, c, V(1.42f, 1.12f, 1.42f), 4, seed, lod, 0.16f, 72, 0.27f);
+            Puff(s, 1, g, c, V(1.35f, .93f+.09f*v, 1.35f), 4, seed, lod, 0.16f, 72, 0.27f);
             int n = 2;
             for (int i = 0; i < n; i++)
             {

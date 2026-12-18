@@ -11,6 +11,33 @@ namespace OpwnWorld.Game
     // The outer transform is applied only once the geometry has been evaluated.
     public static partial class WorldBuilder
     {
+        // The catalogue is shot at pitch 38, yaw 0, with 10 projected metres per tile.
+        // Include roof furniture, towers and signage instead of guessing height from floor count.
+        static void FitFacade(Transform cell,Vector3 position)
+        {
+            float cosine=Mathf.Cos(38*Mathf.Deg2Rad),sine=Mathf.Sin(38*Mathf.Deg2Rad);
+            float left=float.MaxValue,right=float.MinValue,bottom=float.MaxValue,top=float.MinValue;
+            foreach(var filter in cell.GetComponentsInChildren<MeshFilter>(false))
+            {
+                var mesh=filter.sharedMesh;
+                if(mesh==null) continue;
+                var matrix=filter.transform.localToWorldMatrix;
+                foreach(var vertex in mesh.RawVertices)
+                {
+                    var p=matrix.MultiplyPoint3x4(vertex);
+                    float y=p.y*cosine+p.z*sine;
+                    left=Mathf.Min(left,p.x);
+                    right=Mathf.Max(right,p.x);
+                    bottom=Mathf.Min(bottom,y);
+                    top=Mathf.Max(top,y);
+                }
+            }
+            if(right<=left || top<=bottom) throw new InvalidDataException("Empty facade "+cell.name);
+            float scale=8.7f/Mathf.Max(right-left,top-bottom);
+            cell.localScale=Vector3.one*scale;
+            cell.localPosition=position+new Vector3(-(left+right)*scale*.5f,2-(top+bottom)*scale*.5f/cosine,0);
+        }
+
         internal static int ReviewBuildings(ContentDatabase content,Exporter exporter,string directory,string tier)
         {
             using var csv=new StreamWriter(Path.Combine(directory,"buildings_"+tier+".csv"));
@@ -41,13 +68,15 @@ namespace OpwnWorld.Game
                         view.buildings[b.placeId].SetCutaway(true,true);
                     }
                     shell.localPosition=details.localPosition=new Vector3(-b.x-b.w*.5f,0,-b.z-b.d*.5f);
-                    float height=b.height+(b.floors-1)*Math.Max(3,b.floorHeight)+2;
-                    float scale=8f/Math.Max(Math.Max(b.w,b.d)*1.23f,height*.87f+.72f*Math.Max(b.w,b.d));
-                    if(interiors) scale=8.8f/Math.Max(b.w,b.d);
-                    cell.localScale=Vector3.one*scale;
                     float turn=b.door.side=="N"?180:b.door.side=="E"?90:b.door.side=="W"?-90:0;
                     cell.localRotation=Quaternion.Euler(0,interiors?0:turn+22,0);
-                    cell.localPosition=new Vector3((i%6-2.5f)*10,0,(2-i/6)*(interiors?10.4f:16.24f));
+                    var position=new Vector3((i%6-2.5f)*10,0,(2-i/6)*(interiors?10.4f:16.24f));
+                    if(interiors)
+                    {
+                        cell.localScale=Vector3.one*(8.8f/Math.Max(b.w,b.d));
+                        cell.localPosition=position;
+                    }
+                    else FitFacade(cell,position);
                     csv.WriteLine($"{name};{i/6+1};{i%6+1};{district.id};{b.placeId};{b.x};{b.z};{b.w};{b.d};{b.floors};{b.roofType};{b.style};{(view.roofVariants.TryGetValue(b,out int variant)?variant:-1)}");
                     total++;
                 }

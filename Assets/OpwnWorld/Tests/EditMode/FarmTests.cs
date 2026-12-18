@@ -6,6 +6,103 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+
+        [Test] public void RouteUsesTheBarnLocationAndDivertsAroundTheClosedWesternRoad()
+        {
+            long clear=0,hail=0;
+            while(FarmLogistics.Hazard(clear)=="Granizo") clear++;
+            while(hail<365 && FarmLogistics.Hazard(hail)!="Granizo") hail++;
+            Assert.Less(hail,365);
+            int local=FarmLogistics.RoadKm(sim,"fazenda_1",false,clear);
+            Assert.AreEqual(12,local);
+            Assert.Greater(FarmLogistics.RoadKm(sim,"fazenda_3",false,clear),local);
+            int detour=FarmLogistics.RoadKm(sim,"fazenda_1",false,hail);
+            Assert.Greater(detour,local);
+            var load=FarmLogistics.Quote(new FarmPlot(),hail*1440,501,false,hail,detour);
+            Assert.True(load.detour);
+            Assert.AreEqual(2,load.trucks);
+            Assert.Greater(load.due-load.departure,30+45);
+        }
+
+
+        [Test] public void RivalHarvestAndLocalDemandReachTheHouseholdBasketWithoutChangingTheLedger()
+        {
+            Assert.AreEqual(1,FarmMarket.BasketFactor(sim));
+            Do("join");
+            for(int i=0;i<10 && FarmMarket.RegionalHarvest(sim,"corn")==0;i++) Days(1);
+            Assert.Greater(FarmMarket.RegionalHarvest(sim,"corn"),0);
+            var store=sim.BusinessAt("supermarket");
+            store.lastRevenue=0;
+            double price=FarmMarket.Price(sim,"corn");
+            double basket=FarmMarket.BasketFactor(sim);
+            double total=sim.economy.TotalMoney();
+            store.lastRevenue=50000;
+            Assert.Greater(FarmMarket.Price(sim,"corn"),price);
+            Assert.Greater(FarmMarket.BasketFactor(sim),basket);
+            var p=sim.state.farms[0];
+            p.corn=450;
+            double peak=FarmMarket.BasketFactor(sim);
+            Do("sell_corn");
+            Assert.Less(FarmMarket.BasketFactor(sim),peak);
+            Assert.AreEqual(total,sim.economy.TotalMoney(),.01);
+            double saved=FarmMarket.Price(sim,"corn");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            Assert.AreEqual(saved,FarmMarket.Price(sim,"corn"));
+        }
+
+
+        [Test] public void ConsolidatedFreightRespectsProductGroupsAndPreservesQualityPremiums()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.milkExpiry.Add(sim.Today+2);
+            p.cheeseExpiry.Add(sim.Today+5);
+            p.Produce("juice",24,sim.Today);
+            p.batches.Add(new FieldBatch{item="orange",kg=50,humidity=20,quality=95});
+            p.batches.Add(new FieldBatch{item="grape",kg=10,quality=80});
+            p.wool=6;
+            p.corn=120;
+            p.Produce("flour",38,sim.Today);
+            var stale=Find("sell_juice");
+            Do("sell_mix_cold");
+            Assert.IsFalse(stale.execute().success);
+            Assert.Zero(p.Milk+p.Cheese+p.juice);
+            Assert.AreEqual(46,p.transit[0].kg);
+            Assert.AreEqual(FarmMarket.Freight(sim,46,false),p.transit[0].freight,.01);
+            double fruit=55*FarmMarket.Price(sim,"orange")+10*FarmMarket.Price(sim,"grape");
+            Do("sell_mix_fresh_city");
+            Assert.Zero(p.Stored());
+            Assert.AreEqual(fruit*1.34,p.transit.Find(q=>q.capital).gross,.01);
+            Do("sell_mix_dry");
+            Assert.Zero(p.corn+p.flour);
+            Assert.AreEqual(6,p.wool);
+            Assert.IsNull(Find("sell_mix_cold"));
+        }
+
+        [Test] public void FollowingTheFirstShipmentStopsAtItsReceiptAndNeverPaysTwice()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.corn=240;
+            Do("sell_corn_part_city");Do("sell_corn");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            p=sim.state.farms[0];
+            var first=FarmShipment.Next(p,sim.Now);
+            Assert.False(first.capital);
+            double wallet=sim.PlayerMoney;
+            var follow=Find("route");
+            Assert.IsTrue(follow.execute().success);
+            Assert.AreEqual(first.due,sim.Now);
+            Assert.AreEqual(wallet+first.gross-first.freight,sim.PlayerMoney,.01);
+            Assert.AreEqual(1,p.transit.Count);
+            Assert.IsTrue(p.transit[0].capital);
+            Assert.IsFalse(follow.execute().success);
+            Do("route");
+            Assert.IsEmpty(p.transit);
+            Assert.IsNull(Find("route"));
+        }
+
         [Test] public void FieldMapDistinguishesUnoccupiedAndLeasedLandWithoutSpending()
         {
             Do("join");Do("field0_lease");Do("field0_sow_wheat");

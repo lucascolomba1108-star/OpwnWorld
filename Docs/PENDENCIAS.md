@@ -4,9 +4,9 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## Acompanhamento das 52 pendências
 
-Cinco itens concluídos nesta rodada e 47 em aberto, incluindo implementações parciais. Os cinco são estoque, financiamento, equipe, gestão e simulação longa rural. A lista abaixo conserva os dois grupos P0, da fazenda e do jogo completo. Os itens anteriores à primeira seção P0 já estavam entregues e ficam fora da contagem.
+Sete itens concluídos nesta rodada e 45 em aberto, incluindo implementações parciais. Foram concluídos estoque, rotas, commodities, financiamento, equipe, gestão e simulação longa rural. A lista abaixo conserva os dois grupos P0, da fazenda e do jogo completo. Os itens anteriores à primeira seção P0 já estavam entregues e ficam fora da contagem.
 
-Os testes selecionados passaram em dois grupos com sobreposição, um de 102 casos e outro de 65. O segundo repetiu a fazenda após o ajuste do guia e incluiu gestão de empresas. O código C# compilou com e sem os scripts do editor usando as referências do Unity. O teste SIGHT cobriu paredes, desnível, giro, recorte, silo e árvore. A geração dos 967 térreos passou no exportador. A inspeção visual continua por amostra.
+A regressão passou em 155 casos. Após as alterações em rotas e preços, outros 74 testes de fazenda, economia, família e atrasos passaram. Os dois grupos têm testes em comum. O código C# compilou com e sem os scripts do editor usando as referências do Unity. O teste SIGHT cobriu paredes, desnível, giro, recorte, silo e árvore. A geração dos 967 térreos passou no exportador. A inspeção visual continua por amostra.
 
 Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIORES.md) e o [roteiro do APK](ANDROID-P0.md). A verificação do GitHub está no fluxo Game checks do branch audit-claude.
 
@@ -57,7 +57,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 - [ ] **Interface rural.** Testar retorno ao painel, legibilidade da margem e conclusão do guia no celular.
 - [ ] **Plantas reais.** Há 24 pátios com acessos de serviço, incluindo 22 novos. Conferir o corte da câmera e a colisão das duas entradas no aparelho.
 - [ ] **Edifícios especiais.** Conferir circulação do shopping em Unity e doca com veículo. O fórum recebeu frontão e balança, as escolas ganharam brises coloridos e a torre do relógio ganhou telhado de terracota. Validar luzes de entrada em Unity. Rever também a sinalização do hospital, da prefeitura, do presídio e das arenas.
-- [ ] **Auditoria visual.** Revisar individualmente o catálogo, começando por Riverside, Centro e Maple Grove. Conferir recortes, repetições, fundos, entradas e transições na rua. A exportação em lote cobre os modelos, a inspeção manual foi por amostragem.
+- [ ] **Auditoria visual.** As 2.901 miniaturas das 967 fachadas passaram na checagem de recorte. A revisão das pranchas em alta identificou repetição de telhados, especialmente nos chalés de neve e nas casas de laje. Foram corrigidos os letreiros e o acabamento das entradas norte e leste. Falta percorrer fundos e transições na rua e variar a arquitetura residencial.
 
 ## P1 — Simulação rural e logística
 
@@ -73,11 +73,11 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 - [x] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
 - [ ] **Máquinas.** Há piloto de linha, plantadeira, combustível, desgaste, manutenção, aluguel e revenda. Faltam engate manual, direção em mapa aberto, colheitadeira e caminhão.
 - [x] **Estoque.** Os talhões têm data, umidade, qualidade e validade por lote. Fubá, suco e ração registram origem, fabricação, uso e validade. Há migração dos saldos anteriores.
-- [ ] **Frete físico.** A doca reserva tempo por caminhão e o comprovante registra carga e recebimento. Faltam caminhão visível na coleta, trajeto, descarga e validação em Android.
+- [ ] **Frete físico.** O acompanhamento mostra coleta, esteira, trajeto e descarga em cena própria. A entrega gera recibo e foi testada após recarga. Faltam validação no aparelho, representação de todas as cargas do comboio e transporte de animais.
 - [ ] **Transporte próprio.** Escolher entre contratar e dirigir. Comparar diesel, pedágio, manutenção, seguro, retorno vazio, prazo e risco de avaria. Usar veículo próprio para animais e refrigerados.
-- [ ] **Rotas.** Há venda parcial de grãos, lotes de campo e perecíveis e fila de veículos por lote. Ampliar a carga conjunta além de milho e soja. Calcular distância e interdições pela malha viária.
+- [x] **Rotas.** Cargas parciais, combinações por compatibilidade, doca de 500 kg por 30 minutos, distância pela malha de Willow Creek e desvio com granizo. O trecho interurbano é uma distância de balanceamento.
 - [ ] **Compradores.** A feira de sábado consome estoque e paga diretamente. Faltam restaurantes, supermercados, fábricas, exportadores e negociação de volume, qualidade, destino, prazo e multa.
-- [ ] **Commodities.** Incluir safras de concorrentes, demanda regional e reflexo no preço ao consumidor.
+- [x] **Commodities.** A oferta estimada das fazendas concorrentes, a procura regional e o preço das compras domésticas estão conectados. Ainda não há inventário individual de cada comprador.
 - [x] **Financiamento.** Testes cobrem contratação, venda da empresa com carga em trânsito, indenização por perda, sucessão, crédito com garantia e separação das contas do lote e do celeiro.
 - [x] **Equipe.** Um diarista contratado pode receber treinamento e autorização para trato e colheita durante viagens. A diária depende de trabalho e saldo. A representação aparece no lote nos dias de serviço. Conferir a animação no teste de ações físicas.
 
@@ -101,7 +101,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 
 ## P0 — Antes de chamar o jogo de pronto para teste amplo
 
-- [ ] **Unity 6 e APK completo.** Os 387 identificadores de arquivos e pastas foram versionados e verificados. O build verifica cena, URP, material, recursos e ARM64. Faltam importação real, fontes, entrada, compilação do APK e instalação. O WebView usa outro salvamento.
+- [ ] **Unity 6 e APK completo.** Os 389 identificadores de arquivos e pastas foram versionados e verificados. O build verifica cena, URP, material, recursos e ARM64. Faltam importação real, fontes, entrada, compilação do APK e instalação. O WebView usa outro salvamento.
 - [ ] **Uma vida jogável.** Fazer no aparelho a jornada de criar personagem, caminhar, estudar, interagir, conseguir emprego, receber, pagar despesas, avançar o ano, salvar, reabrir e trocar de vida. Repetir offline e após interromper uma gravação ou uma decisão. Verificar restauração de backup e migração.
 - [ ] **Controle, câmera e HUD.** Testar toque curto, arrasto, dois dedos, cancelamento, navegação em ladeiras, interiores e portas, paredes ocultas, retorno de diálogos, fila de ações e câmera de partidas. Conferir teclado, recortes de tela, datas e saldos longos, área de toque, rolagem e transições do celular.
 - [ ] **Desempenho.** Usar o painel de três dedos com P95 e contador de coletas. Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.
@@ -133,7 +133,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 
 O exportador de cenas usa uma implementação auxiliar das APIs do motor. As capturas mostram a geometria gerada. A iluminação, os efeitos, a colisão e a entrada por toque precisam de teste dentro do Unity. A compilação contra as referências da Unity, com e sem o código de editor, também não produz um APK.
 
-- O verificador de apresentação percorre 272 rotas e 26 ícones. A encenação automática exercita 410 atividades e 107 profissões nas três qualidades. Várias compartilham poses.
+- O verificador de apresentação percorre 279 rotas e 26 ícones. A encenação automática exercita 410 atividades e 107 profissões nas três qualidades. Várias compartilham poses.
 - A auditoria dos personagens verifica 1.068 combinações de pose, idade e detalhe. A simulação de partidas cobre 101 confrontos por modalidade e renderiza 36 lances de futebol, 99 de basquete e 192 de vôlei.
 - A fazenda de amostra usa trigo, laranja, porcos e equipamentos. A correção das normais das folhas eliminou o alerta nas três qualidades. A prévia de câmera próxima mostra a baia. A prova de funcionamento no aparelho ainda está aberta.
 

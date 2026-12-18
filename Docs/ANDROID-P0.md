@@ -11,7 +11,7 @@ O APK 0.6 é o protótipo independente em WebView para Android 8 ou superior, co
 
 ## Metadados de uma cópia anterior
 
-Os identificadores dos 335 arquivos e 52 pastas em Assets agora estão no Git. Foram gerados fora do editor. Se a cópia antiga tiver arquivos .meta locais ainda sem commit, preserve a pasta antes de atualizar. Para testar a importação sem interferir em cenas e materiais locais, use uma cópia limpa do branch audit-claude. O editor pode completar opções de importação. Confira as diferenças antes de salvar alterações no Git.
+Os identificadores dos 337 arquivos e 52 pastas em Assets agora estão no Git. Foram gerados fora do editor. Se a cópia antiga tiver arquivos .meta locais ainda sem commit, preserve a pasta antes de atualizar. Para testar a importação sem interferir em cenas e materiais locais, use uma cópia limpa do branch audit-claude. O editor pode completar opções de importação. Confira as diferenças antes de salvar alterações no Git.
 
 O verificador `python3 tools/check_unity_assets.py` procura identificadores ausentes, repetidos e órfãos nos arquivos versionados. O comando de APK também confere cena, URP, material, mapa, imagem do telefone, shader de texto e ARM64 antes da compilação. Nenhuma destas verificações substitui a instalação no aparelho.
 

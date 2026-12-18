@@ -285,6 +285,7 @@ namespace OpwnWorld.Sim
 
         public void HouseholdBills(long day)
         {
+            double basket=FarmMarket.BasketFactor(sim);
             var player = sim.Player;
             foreach (var h in sim.state.households)
             {
@@ -314,7 +315,7 @@ namespace OpwnWorld.Sim
                 float missing = Math.Max(0, target - h.foodStock);
                 if (missing > 0)
                 {
-                    double mealPrice = Cfg.mealCost * Eco.priceIndex * sim.macro.Group("food") * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
+                    double mealPrice = Cfg.mealCost * Eco.priceIndex * sim.macro.Group("food") * basket * (h.upgrades.Contains("geladeira") ? 0.9 : 1.0);
                     var market = sim.BusinessAt("supermarket");
                     double paid = TransferUpTo(h.accountId, market != null ? market.accountId : Eco.worldAccountId, missing * mealPrice, "Compras da semana");
                     if (market != null) market.weekRevenue += paid;

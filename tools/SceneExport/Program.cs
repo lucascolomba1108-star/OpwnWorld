@@ -80,6 +80,20 @@ namespace OpwnWorld.SceneExport
                 stall.Release();
                 return 0;
             }
+            if(Environment.GetEnvironmentVariable("FREIGHT")=="1")
+            {
+                Shim.Reset();
+                var dock=new GameObject("Doca");
+                var freight=new FreightView(dock.transform,true,420);
+                foreach(var shot in new[]{("coleta",.25f),("viagem",.58f),("descarga",.88f)})
+                {
+                    var focus=freight.Draw(shot.Item2);
+                    exporter.Export(shot.Item1,new[]{dock},new Dictionary<string,object>{
+                        ["focus"]=new[]{focus.x,focus.y,focus.z},["zoom"]=6f});
+                }
+                freight.Release();
+                return 0;
+            }
             if(Environment.GetEnvironmentVariable("TILLAGE")=="1")
             {
                 Shim.Reset();

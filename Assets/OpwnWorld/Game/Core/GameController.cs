@@ -466,7 +466,16 @@ namespace OpwnWorld.Game
             long after=before;
             try
             {
-                if(id=="farm_milk")
+                if(id=="farm_route")
+                {
+                    var plot=Sim.state.farms.Find(p=>p.ownerId==Sim.Player.id && p.placeId==target?.placeId);
+                    var route=FarmShipment.Next(plot,Sim.Now);
+                    var freight=new FreightScreen();
+                    try { if(route!=null) yield return freight.Play(this,route); }
+                    finally { freight.End(); }
+                    if(!freight.Complete) result=ActionResult.Fail("Visualização encerrada. Consulte a entrega na cooperativa.");
+                }
+                else if(id=="farm_milk")
                 {
                     var pump=new DairyScreen();
                     try { yield return pump.Play(this); }

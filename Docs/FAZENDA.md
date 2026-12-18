@@ -63,13 +63,17 @@ Siga o guia de primeira entrega até receber. Compare a margem unitária das ofe
 
 O crédito rural usa o moinho como garantia. Confira os juros e as quatro parcelas antes de contratar. Três pagamentos perdidos podem levar à retomada do moinho e deixar saldo devedor.
 
-Os preços usam o índice de preços da economia, crescimento, desemprego, fase econômica, estação e uma oscilação diária determinística. O período de safra reduz o preço. Vender aumenta a oferta do produto em todas as fazendas, reduzindo temporariamente a cotação em até 28%. O efeito desaparece em três dias sem novas vendas.
+Os preços usam o índice de preços da economia, crescimento, desemprego, fase econômica, estação e uma oscilação diária determinística. O período de safra reduz o preço. Vender aumenta a oferta do produto em todas as fazendas, reduzindo temporariamente a cotação em até 28%. O efeito desaparece em três dias sem novas vendas. A simulação estima a oferta dos outros produtores por janelas de colheita, equipe, melhorias e clima. Lotes da família são excluídos dessa oferta. Vendas anteriores do supermercado e fins de semana afetam a demanda. Após a ativação de um lote, 30% da cesta semanal das famílias acompanha o mercado de milho, soja, leite e manga. O celular mostra o efeito em **Cooperativa**. A simulação estima a oferta dos outros produtores por janelas de colheita, equipe, melhorias e clima. Lotes da família são excluídos dessa oferta. Vendas anteriores do supermercado e fins de semana afetam a demanda. Após a ativação de um lote, 30% da cesta semanal das famílias acompanha o mercado de milho, soja, leite e manga. O celular mostra o efeito em **Cooperativa**.
 
-A cooperativa local fica a 12 km e a central de Northvale a 138 km para o cálculo. São distâncias de balanceamento. Northvale paga 34% a mais. Cada veículo comporta 500 kg e o frete dos porcos considera o peso vivo da dupla. O custo base é de 8 por veículo mais 0,32 por veículo por km e 0,0018 por kg por km, corrigido pelo índice de preços. Uma carga com retorno nulo ou negativo fica bloqueada.
+O cálculo usa a posição do celeiro, as duas vias horizontais e os três acessos de Willow Creek até a feira ou o terminal. O granizo fecha a ligação oeste. Cada 22 células equivalem a 1 km para o frete. Northvale acrescenta um trecho interurbano de 130 km. A rota é escolhida e cobrada no despacho. Northvale paga 34% a mais. Cada veículo comporta 500 kg e o frete dos porcos considera o peso vivo da dupla. O custo base é de 8 por veículo mais 0,32 por veículo por km e 0,0018 por kg por km, corrigido pelo índice de preços. Uma carga com retorno nulo ou negativo fica bloqueada.
 
 Para milho e soja, compare o envio total com o parcial. Acima de 500 kg a opção parcial leva um caminhão cheio. Com 2 a 500 kg, leva metade arredondada para baixo. O estoque que ficou no galpão mantém sua parcela dos custos. Quando há ambos os grãos, também é possível juntar toda a produção numa só remessa e calcular o frete pelo peso somado.
 
-O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. A doca reserva 30 minutos por caminhão de 500 kg e respeita a fila do lote. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
+O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. A doca reserva 30 minutos por caminhão de 500 kg e respeita a fila do lote. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. Cada quilômetro além da referência de 12 ou 138 km acrescenta dois minutos. O prazo da oferta já considera a fila e os desvios.
+
+Em **Mercado e fretes → Acompanhar entrega**, a próxima carga comum aparece numa cena resumida com chegada do veículo, esteira de roletes, carregamento, viagem e descarga. Voltar mantém o prazo original. Confirmar avança o relógio até a entrega. O recibo entra no extrato da cooperativa e a simulação continua responsável pelo pagamento, inclusive em caso de indisponibilidade da transportadora. A cena representa um caminhão por remessa, não percorre o mapa aberto e exclui o transporte de porcos.
+
+As opções de carga conjunta usam o estoque inteiro de cada grupo. Refrigerados incluem leite, queijo e suco. Hortifruti agrupa manga, banana, laranja, uva e hortaliças. Carga seca inclui milho, soja, trigo, café e fubá. Cada item mantém o ajuste de qualidade, a baixa de custo e o registro de oferta.
 
 Se a conta da transportadora estiver indisponível na entrega, a cooperativa informa o atraso e tenta novamente. Após 24 horas de jogo sem atendimento, o serviço público assume o frete pelo valor contratado. O tesouro recebe a tarifa. O vendedor recebe uma única vez, mesmo após salvar e reabrir. Esta regra cobre a ausência da conta. A simulação ainda não tem uma etapa jurídica de falência.
 
@@ -79,11 +83,11 @@ A [planilha de 12 cenários](RENDA_RURAL.csv) usa o teste FarmSeasonBenchmark. C
 
 | Cenário | Caixa no fim dos 7 dias | Líquido após a soja | Líquido por hora ativa |
 | --- | ---: | ---: | ---: |
-| Expansão | 41,59 a 131,49 | 515,36 a 728,89 | 87,10 a 123,19 |
-| Estabilidade | 16,29 a 99,29 | 444,60 a 638,19 | 75,14 a 107,86 |
-| Recessão | −18,21 a 55,59 | 350,73 a 520,29 | 59,28 a 87,94 |
+| Expansão | 22,55 a 126,30 | 444,60 a 669,94 | 75,14 a 113,23 |
+| Estabilidade | 0,47 a 94,10 | 379,77 a 586,04 | 64,19 a 99,05 |
+| Recessão | −28,97 a 50,40 | 296,33 a 472,69 | 50,08 a 79,89 |
 
-O salário bruto inicial de ajudante de campo é 390 por estação, ou 9,75 por hora de expediente. O teste mantém os índices de salários e preços em 1 e usa as metas de crescimento e desemprego de cada fase. Avança diretamente entre manhãs e processa a rotina rural. Exclui caminhada, espera, despesas domésticas e variações do resto da economia. A renda por hora ativa é alta, mas quem começa no outono ou inverno durante uma recessão pode precisar de caixa até entrar o pagamento da soja. Os preços permanecem inalterados.
+O salário bruto inicial de ajudante de campo é 390 por estação, ou 9,75 por hora de expediente. O teste mantém os índices de salários e preços em 1 e usa as metas de crescimento e desemprego de cada fase. Avança diretamente entre manhãs e processa a rotina rural. Exclui caminhada, espera, despesas domésticas e variações do resto da economia. A renda por hora ativa é alta, mas quem começa no outono ou inverno durante uma recessão pode precisar de caixa até entrar o pagamento da soja.
 
 ## O que conferir no aparelho
 
@@ -123,7 +127,7 @@ O teste FarmStressRecoversAfterDroughtGlutAndExpensiveCredit produz [32 registro
 
 | Unidades | Antes da crise | Fim da crise | Fim do ano 4 | Recuperação do nível anterior |
 | --- | ---: | ---: | ---: | --- |
-| 1 | 1.341,13 | 1.104,35 | 2.830,61 | 2 estações |
-| 4 | 5.413,00 | 4.583,96 | 11.585,96 | 1 estação |
+| 1 | 1.280,63 | 1.025,28 | 2.644,29 | 2 estações |
+| 4 | 5.171,00 | 4.267,68 | 10.840,68 | 2 estações |
 
 A escala reduz o custo de frete por quilo. O resultado depende das reservas iniciais e do retorno às condições normais no terceiro ano.

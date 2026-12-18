@@ -420,7 +420,7 @@ namespace OpwnWorld.Sim
             int members = Living(h);
             var cfg = sim.content.economy;
             return sim.economy.RentOf(h) + sim.economy.Price(cfg.utilitiesPerPerson * members)
-                + members * 3 * GameCalendar.DaysPerSeason * cfg.mealCost * sim.state.economy.priceIndex + ChildCostsOf(h, day);
+                + members * 3 * GameCalendar.DaysPerSeason * cfg.mealCost * sim.state.economy.priceIndex * FarmMarket.BasketFactor(sim) + ChildCostsOf(h, day);
         }
 
         /// <summary>

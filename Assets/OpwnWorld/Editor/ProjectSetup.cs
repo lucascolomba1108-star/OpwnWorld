@@ -74,6 +74,7 @@ namespace OpwnWorld.EditorTools
             if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new InvalidOperationException("Instale Android Build Support, SDK, NDK e OpenJDK pelo Unity Hub.");
             RunFromMenu();
+            ValidateAndroid();
             Directory.CreateDirectory("Builds");
             const string output = "Builds/OpwnWorld.apk";
             bool bundle=EditorUserBuildSettings.buildAppBundle;
@@ -86,6 +87,24 @@ namespace OpwnWorld.EditorTools
                 Debug.Log(Tag+Path.GetFullPath(output));
             }
             finally { EditorUserBuildSettings.buildAppBundle=bundle; }
+        }
+
+        static void ValidateAndroid()
+        {
+            var errors=new List<string>();
+            if(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath)==null) errors.Add(ScenePath);
+            var material=AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if(material==null || material.shader==null || material.shader.name=="Hidden/InternalErrorShader")
+                errors.Add(MaterialPath);
+            var pipeline=GetDefaultPipeline();
+            if(pipeline==null || pipeline.GetType().Name!="UniversalRenderPipelineAsset")
+                errors.Add("URP em Graphics Settings");
+            if(Resources.Load<TextAsset>("Content/world")==null) errors.Add("Content/world");
+            if(Resources.Load<Texture2D>("Phone/Entardecer")==null) errors.Add("Phone/Entardecer");
+            if(Resources.Load<Shader>("Shaders/OpwnText3D")==null) errors.Add("Shaders/OpwnText3D");
+            if((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64)==0) errors.Add("ARM64");
+            if(errors.Count>0)
+                throw new InvalidOperationException("Verifique antes de gerar o APK: "+string.Join(", ",errors));
         }
 
         static bool Complete() => File.Exists(ScenePath) && File.Exists(PipelinePath) && File.Exists(MaterialPath);
@@ -153,7 +172,7 @@ namespace OpwnWorld.EditorTools
                 EnsureFolder("Assets/Scenes");
                 var active = SceneManager.GetActiveScene();
                 bool untitled = string.IsNullOrEmpty(active.path);
-                if (untitled && active.isDirty && automatic)
+                if (untitled && active.isDirty)
                 {
                     Debug.LogWarning(Tag + "A cena atual tem alterações não salvas; a cena principal não foi criada. Salve e use OpwnWorld > Configurar projeto.");
                 }

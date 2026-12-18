@@ -24,6 +24,7 @@ jobs:
       - if: matrix.check == 'presentation'
         shell: bash
         run: |
+          python3 tools/check_unity_assets.py
           dotnet build tools/SceneExport
           python3 tools/check_presentation.py "$RUNNER_TEMP/audit" | tee "$RUNNER_TEMP/audit/motion.log"
           QUALITY=high BUILDINGS=1 INTERIORS=1 AUDIT_ONLY=1 dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/interiors" | tee "$RUNNER_TEMP/audit/interiors.log"

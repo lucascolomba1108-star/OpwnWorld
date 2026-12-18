@@ -30,7 +30,7 @@ rodando (materiais, texto, toque). Veja "Limitações conhecidas".
 
 1. Instale o **Unity 6 (6000.0 LTS)** pelo Unity Hub, com os módulos *Android Build Support* e/ou *iOS Build Support*.
 2. No Unity Hub: **Add → Add project from disk** e escolha a pasta deste repositório.
-3. Na primeira abertura o Unity baixa os pacotes e gera os arquivos `.meta`. Em seguida o script
+3. Na primeira abertura o Unity baixa os pacotes e importa os arquivos `.meta` versionados. Em seguida o script
    `OpwnWorld/Configurar projeto` roda sozinho: cria a cena `Assets/Scenes/Main.unity`, os assets
    do URP e ajusta as configurações do player (retrato). Se não rodar, use o menu **OpwnWorld → Configurar projeto**.
 4. Abra a cena `Main` e aperte **Play**. Use a aba *Game* em proporção de retrato (por exemplo 1080×1920).
@@ -323,7 +323,7 @@ NPCs com iniciativa: quem gosta do personagem não espera ser tocado. Amigos, fa
   *Project Settings → Player*.
 - A configuração do URP é feita por reflexão no script de editor e nunca foi executada. Se falhar, o script
   avisa no Console e o jogo usa o pipeline padrão.
-- Os arquivos `.meta` não estão no repositório; o Unity os gera na primeira abertura. Faça commit deles depois.
+- Inclua o arquivo `.meta` de cada novo recurso e pasta no Git. Confira os identificadores com `python3 tools/check_unity_assets.py`.
 - As quatro cidades, a viagem entre elas, o mar, a tela de diálogo, as luzes noturnas, as torres translúcidas, os
   eventos de rua e as telas de crime nunca foram vistos rodando no Unity, só na prévia fora dele (ou nos testes).
 - O mundo só existe em 3D perto da câmera. Nos três trechos de referência (um bairro arborizado de Northvale, as

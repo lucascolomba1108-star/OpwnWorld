@@ -221,18 +221,18 @@ namespace OpwnWorld.Game
             // Use the same moving group and palette slots as the leaf cards.
             if (leaves > 0 && lod == 0)
             {
-                int sprays = treeMid ? 4 : 8;
+                int sprays = treeMid ? 4 : 10;
                 var rng = new Rng(seed*17+9);
                 for(int i=0;i<sprays;i++)
                 {
                     float a = seed+i*2.4f, y = rng.Range(-.53f,.86f);
-                    float r = Mathf.Sqrt(1-y*y)*.82f;
+                    float r = Mathf.Sqrt(1-y*y)*.94f;
                     var offset = V(Mathf.Cos(a)*r*radii.x,y*radii.y*.86f,Mathf.Sin(a)*r*radii.z);
                     int shade = y > .42f ? 2 : y < -.18f ? 3 : tint;
                     s.Use(OutdoorSurface.Canopy,shade,group).Blob(center+offset,
-                        radii*rng.Range(.29f,.48f),rot,1,.34f,seed+i+36);
+                        radii*rng.Range(.23f,.396f),rot,1,.34f,seed+i+36);
                 }
-                leaves = leaves*2/3;
+                radii *= .92f;
                 lumpiness *= 1.48f;
             }
             s.Use(lod == 0 ? OutdoorSurface.Canopy : OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, lumpiness, seed);

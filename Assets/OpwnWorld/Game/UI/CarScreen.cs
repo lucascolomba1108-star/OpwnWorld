@@ -32,7 +32,7 @@ namespace OpwnWorld.Game
             camera.aspect=Mathf.Max(.2f,viewport.rect.width/Mathf.Max(1,viewport.rect.height));
             camera.orthographicSize=driving ? Mathf.Max(10,5.6f/camera.aspect) : Mathf.Max(2,2.5f/camera.aspect);
             camera.transform.localRotation=Quaternion.Euler(driving?52:21,0,0);
-            camera.transform.localPosition=(driving ? Vector3.forward*7 : Vector3.up*.69f)-camera.transform.forward*50;
+            camera.transform.localPosition=(driving ? Vector3.forward*7 : Vector3.up*.69f)-camera.transform.forward*22;
         }
 
         void Display(VehicleState car)
@@ -150,7 +150,7 @@ namespace OpwnWorld.Game
                 }
                 label.text=run.Crashed?"Colisão":running?"Pausar":run.Z>0?"Retomar":"Iniciar";
                 brake.text=run.Brake?"Acelerar":"Frear";
-                road.localPosition=Vector3.back*(run.Z%6);
+                road.localPosition=Vector3.back*(run.Z%12);
                 model.localPosition=Vector3.right*run.X;
                 model.localRotation=Quaternion.Euler(0,run.Crashed?0:Mathf.Clamp((run.Target*RoadRun.Lane-run.X)*8,-11,11),0);
                 for(int i=0;i<traffic.Length;i++)
@@ -162,7 +162,7 @@ namespace OpwnWorld.Game
                 {
                     camera.orthographicSize=Mathf.Max(4,3.3f/camera.aspect);
                     camera.transform.localRotation=Quaternion.Euler(32,62,0);
-                    camera.transform.localPosition=model.localPosition+Vector3.up*.85f+Vector3.forward*1.8f-camera.transform.forward*50;
+                    camera.transform.localPosition=model.localPosition+Vector3.up*.85f+Vector3.forward*1.8f-camera.transform.forward*22;
                     fx.Draw(camera);
                 }
                 yield return null;

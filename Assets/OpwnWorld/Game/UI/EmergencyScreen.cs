@@ -59,7 +59,7 @@ namespace OpwnWorld.Game
             camera.aspect=Mathf.Max(.2f,window.rect.width/Mathf.Max(1,window.rect.height));
             camera.orthographicSize=Mathf.Max(zoom,zoom*1.15f/camera.aspect);
             camera.transform.localRotation=Quaternion.Euler(pitch,yaw,0);
-            camera.transform.localPosition=focus-camera.transform.forward*50;
+            camera.transform.localPosition=focus-camera.transform.forward*22;
         }
 
         bool Waiting => !advance && !Input.GetKeyDown(KeyCode.Escape);
@@ -130,7 +130,7 @@ namespace OpwnWorld.Game
                 }
 
                 float pan=tow?Mathf.SmoothStep(0,1,(t-2)/3):0;
-                Frame(new V(1.45f*pan,.6f,1+2.2f*pan),Mathf.SmoothStep(5.4f,tow?4.9f:3.9f,t/5),-19,37);
+                Frame(new V(1.45f*pan,.6f,1+2.2f*pan),Mathf.SmoothStep(6.55f,tow?5.2f:3.9f,t/5),-19,37);
                 yield return null;
             }
         }
@@ -170,7 +170,9 @@ namespace OpwnWorld.Game
         {
             Card(wake?"Velório":"Cemitério da família",who.FullName+"   ·   "+GameCalendar.YearOf(who.birthDay)+" – "+
                 GameCalendar.YearOf(who.deathDay),visit?"Voltar":wake?"Sepultamento":"Recordar a vida");
-            var coffin=EmergencyView.Memorial(scene,wake,who.FullName);
+            var coffin=EmergencyView.Memorial(scene,wake,who.FullName,
+                GameCalendar.YearOf(who.birthDay)+" – "+GameCalendar.YearOf(who.deathDay));
+            var cover=wake?null:EmergencyView.GraveCover(scene);
             if(visit) EmergencyView.Person(scene,sim.Player,sim.Today,new V(-1.2f,0,0),90,CharacterPose.SadSlump);
             else
             {
@@ -187,8 +189,9 @@ namespace OpwnWorld.Game
             while(Waiting)
             {
                 t+=Delta;
+                if(cover!=null) cover.localPosition=V.up*(visit?0:Mathf.SmoothStep(-.65f,0,(t-3.6f)/1.2f));
                 coffin.localPosition=V.up*(visit?-1:wake?.46f:Mathf.SmoothStep(.48f,-.85f,t/4));
-                Frame(new V(0,.72f,0),2.55f,-16+Mathf.Min(t,8)*2,28);
+                Frame(new V(0,.72f,0),wake?2.55f:Mathf.SmoothStep(3.6f,2.8f,t/5),-13+Mathf.Min(t,8)*2,33);
                 yield return null;
             }
         }

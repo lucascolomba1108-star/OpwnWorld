@@ -65,6 +65,7 @@ namespace OpwnWorld.SceneExport
                 Console.WriteLine("Street clearance, orbit, pitch limit, slope, cutaway, silo and tree OK");
                 return 0;
             }
+            if(Environment.GetEnvironmentVariable("OBJECTS")=="1") return WorldBuilder.ReviewObjects(exporter,outDir);
             if(Environment.GetEnvironmentVariable("BUILDINGS")=="1") return WorldBuilder.ReviewBuildings(content,exporter,outDir,tier.ToString());
             if(Environment.GetEnvironmentVariable("DAIRY")=="1")
             {
@@ -140,12 +141,13 @@ namespace OpwnWorld.SceneExport
                     }
                     else
                     {
-                        EmergencyView.Memorial(root,i==2,sim.Player.FullName).localPosition=Vector3.up*(i==2?.46f:-1);
+                        if(i==3) EmergencyView.GraveCover(root);
+                        EmergencyView.Memorial(root,i==2,sim.Player.FullName,GameCalendar.YearOf(sim.Player.birthDay)+" – "+GameCalendar.YearOf(sim.Today)).localPosition=Vector3.up*(i==2?.46f:-1);
                         for(int j=0;j<4;j++)
                             EmergencyView.Person(root,sim.state.characters[j+1],sim.Today,new Vector3(j%2==0?-1.48f:1.48f,0,j/2-.5f),j%2==0?90:-90,CharacterPose.SadSlump);
                     }
                     exporter.Export("emergency"+i,new[]{root.gameObject},new Dictionary<string,object>{
-                        ["focus"]=new[]{0f,.85f,0f}, ["label"]=labels[i], ["camera"]=new[]{i==0?5.2f:i==1?1.85f:2.5f,20,28,.85f}});
+                        ["focus"]=new[]{0f,.85f,0f}, ["label"]=labels[i], ["camera"]=new[]{i==0?6.6f:i==1?1.85f:i==2?2.5f:3.4f,12,33,.85f}});
                 }
                 return 0;
             }

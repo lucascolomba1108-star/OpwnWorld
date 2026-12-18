@@ -38,6 +38,40 @@ namespace OpwnWorld.Game
             cell.localPosition=position+new Vector3(-(left+right)*scale*.5f,2-(top+bottom)*scale*.5f/cosine,0);
         }
 
+        internal static int ReviewObjects(Exporter exporter,string directory)
+        {
+            using var index=new StreamWriter(Path.Combine(directory,"objects.csv"));
+            index.WriteLine("sheet;row;column;type;id");
+            int page=0;
+            foreach(bool indoor in new[]{false,true})
+            {
+                var ids=indoor?FurnitureBuilder.Types:PropBuilder.Types;
+                for(int start=0;start<ids.Length;start+=30)
+                {
+                    Shim.Reset();
+                    string name="objects"+page++;
+                    var stage=new GameObject(name);
+                    for(int i=0;i<30 && start+i<ids.Length;i++)
+                    {
+                        string id=ids[start+i];
+                        var cell=Prims.Empty(stage.transform,id,Vector3.zero).transform;
+                        if(indoor)
+                        {
+                            var size=FurnitureBuilder.DefaultSize(id);
+                            FurnitureBuilder.Build(cell,id,size.x,size.y,"",MaterialCache.Hex("#65998B"),3,7);
+                        }
+                        else PropBuilder.BuildWithDetail(cell,id,3,7,0,GraphicsQuality.PropDetail);
+                        cell.localRotation=Quaternion.Euler(0,(indoor?154:148)+(Environment.GetEnvironmentVariable("OBJECTS_REVERSE")=="1"?180:0),0);
+                        FitFacade(cell,new Vector3((i%6-2.5f)*10,0,(2-i/6)*16.24f));
+                        index.WriteLine($"{name};{i/6+1};{i%6+1};{(indoor?"interior":"exterior")};{id}");
+                    }
+                    exporter.Export(name,new[]{stage},new Dictionary<string,object>{
+                        ["focus"]=new[]{0f,2f,0f},["zoom"]=25f});
+                }
+            }
+            return 0;
+        }
+
         internal static int ReviewBuildings(ContentDatabase content,Exporter exporter,string directory,string tier)
         {
             // Keep original sheet numbers for partial recaptures. Preserve the complete index.

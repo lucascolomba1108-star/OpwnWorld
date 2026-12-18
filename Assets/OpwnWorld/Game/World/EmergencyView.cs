@@ -75,7 +75,7 @@ namespace OpwnWorld.Game
 
         public static void Ward(Transform p)
         {
-            Box(p,"Piso",0,-.06f,0,24,.12f,24,"#97B1B5");
+            SceneGround.Floor(p,"#A9BFC3",SurfaceKind.FloorTiles,2.4f);
             Box(p,"Parede",0,1.8f,3,16,3.6f,.12f,"#E0EAE7");
             Box(p,"Corrimão",0,1.18f,2.88f,16,.18f,.13f,"#497C88");
             for(int s=-1;s<=1;s+=2)
@@ -99,17 +99,96 @@ namespace OpwnWorld.Game
 
         static void Flowers(Transform p,V at)
         {
-            for(int j=0;j<9;j++)
+            var stems=new OutdoorMeshes.Builder();
+            var petals=new OutdoorMeshes.Builder();
+            var centers=new OutdoorMeshes.Builder();
+            for(int j=0;j<11;j++)
             {
-                var point=at+new V(.14f*Mathf.Cos(j*2.4f),.065f*(j%3),.14f*Mathf.Sin(j*2.4f));
-                Prims.Cylinder(p,"Haste",point,.018f,.23f,C("#456540"));
-                Prims.Sphere(p,"Flor",point+V.up*.12f,V.one*.125f,C(j%3==0?"#F4C96D":"#FFF9E9"));
+                float a=j*2.4f;
+                var dir=new V(Mathf.Cos(a),0,Mathf.Sin(a));
+                var side=new V(-dir.z,0,dir.x);
+                var foot=at+dir*.03f-V.up*.1f;
+                var head=at+dir*(j<7?.14f:.058f)+V.up*(.125f+.04f*(j%3)+(j<7?0:.079f));
+                OutdoorMeshes.Rod(stems,foot,head,.006f,.004f,5);
+                var mid=(foot+head)*.5f;
+                var bend=mid+dir*.076f+V.up*.065f;
+                stems.DoubleTri(mid,bend-side*.03f,bend+side*.03f);
+                stems.DoubleTri(bend+side*.03f,bend-side*.03f,mid+dir*.145f+V.up*.075f);
+                var axis=(V.up+dir*(j<7?1.6f:.45f)).normalized;
+                var across=V.Cross(axis,side);
+                OutdoorMeshes.Rod(centers,head,head+axis*.018f,.022f,.015f,8);
+                for(int k=0;k<10;k++)
+                {
+                    float t=k*.62832f;
+                    var radial=side*Mathf.Cos(t)+across*Mathf.Sin(t);
+                    var w=V.Cross(axis,radial)*.018f;
+                    var basePetal=head+radial*.04f+axis*.012f;
+                    var tip=head+radial*.063f+axis*(k%2==0?.031f:.017f);
+                    petals.DoubleTri(head,basePetal-w,basePetal+w);
+                    petals.DoubleQuad(basePetal+w,basePetal-w,tip-w*.51f,tip+w*.51f);
+                }
+            }
+            SceneGround.Finish(p,stems,"Folhas","#3E633D",SurfaceKind.Flat);
+            SceneGround.Finish(p,petals,"Pétalas","#FFF6DF",SurfaceKind.Flat);
+            SceneGround.Finish(p,centers,"Miolos","#E7A537",SurfaceKind.Flat);
+        }
+
+        static void Headstone(Transform p,string name,string dates)
+        {
+            const string brass="#C7A267", slate="#394348";
+            var outline=new Vector2[27];
+            outline[0]=new Vector2(-.5f,0);
+            outline[1]=new Vector2(.5f,0);
+            for(int i=0;i<=24;i++)
+            {
+                float a=Mathf.PI*i/24;
+                outline[i+2]=new Vector2(.5f*Mathf.Cos(a),.72f+.28f*Mathf.Sin(a));
+            }
+            var mesh=OutdoorMeshes.ExtrudeMesh("memorial_arch",outline,1);
+            void Arch(float w,float h,float z,float d,string color)
+            {
+                Prims.MeshObject(p,"Arco",mesh,MaterialCache.Get(C(color),SurfaceKind.Terrazzo),
+                    new V(0,.21f,z),Quaternion.identity,new V(w,h,d));
+            }
+            Box(p,"Embasamento",0,.092f,1.31f,1.36f,.184f,.54f,slate,.035f);
+            Box(p,"Pedestal",0,.204f,1.31f,1.22f,.09f,.43f,"#78807D",.024f);
+            Arch(1.12f,1.24f,1.31f,.26f,"#626B69");
+            Arch(1.06f,1.21f,1.18f,.05f,slate);
+            Arch(.965f,1.15f,1.15f,.017f,brass);
+            Arch(.934f,1.13f,1.14f,.018f,"#232E33");
+            var ivory=C("#FFEDC3");
+            Prims.Text(p,"Nome",name,new V(0,.86f,1.12f),Quaternion.identity,
+                Mathf.Min(.155f,1.48f/Mathf.Max(1,name.Length)),ivory);
+            Prims.Text(p,"Anos",dates,new V(0,.62f,1.12f),Quaternion.identity,.108f,ivory);
+            Box(p,"Filete",0,.745f,1.12f,.35f,.009f,.009f,brass);
+            for(int s=-1;s<=1;s+=2)
+            for(int i=0;i<6;i++)
+            {
+                float a=.26f*i;
+                var leaf=Prims.Sphere(p,"Louro",new V(s*(.052f+.205f*Mathf.Sin(a)),1.023f+.154f*(1-Mathf.Cos(a)),1.116f),
+                    new V(.038f,.092f,.021f),C(brass));
+                leaf.transform.localRotation=Quaternion.Euler(0,0,s*(i%2==0?-22:-76)+s*i*8);
             }
         }
 
-        public static Transform Memorial(Transform p,bool wake,string name)
+        public static Transform GraveCover(Transform p)
         {
-            Box(p,"Jardim",0,-.08f,0,32,.15f,32,wake?"#AC9079":"#72925E");
+            var lid=Prims.Empty(p,"Jazigo",V.zero).transform;
+            Box(lid,"Laje",0,.113f,-.083f,1.24f,.075f,2.24f,"#4A5354",.022f);
+            Prims.Cube(lid,"Pedra",new V(0,.156f,-.083f),new V(1.115f,.031f,2.116f),
+                MaterialCache.Get(C("#A8AAA3"),SurfaceKind.Terrazzo));
+            for(int s=-1;s<=1;s+=2)
+                Box(lid,"Friso",s*.576f,.15f,-.083f,.009f,.006f,2.145f,"#C7A267");
+            var bouquet=Prims.Empty(lid,"Ramo",new V(-.12f,.31f,-.69f)).transform;
+            bouquet.localRotation=Quaternion.Euler(78,33,0);
+            Flowers(bouquet,V.zero);
+            return lid;
+        }
+
+        public static Transform Memorial(Transform p,bool wake,string name,string dates)
+        {
+            if(wake) SceneGround.Floor(p,"#BC987B",SurfaceKind.Parquet,2.4f);
+            else SceneGround.Cemetery(p);
             for(int s=-1;s<=1;s+=2)
             {
                 if(wake)
@@ -117,14 +196,9 @@ namespace OpwnWorld.Game
                     Box(p,"Painel",s*2,1.75f,3.2f,4,3.5f,.15f,"#DFD5C5");
                     for(int i=0;i<10;i++) Box(p,"Madeira",s*(1.55f+.17f*i),1.75f,3.07f,.1f,3.5f,.1f,"#755540");
                 }
-                else for(int i=0;i<5;i++)
-                {
-                    float x=s*(3.5f+.52f*(i%2)), z=4-2*i;
-                    Prims.Cylinder(p,"Tronco",new V(x,1,z),.23f,2,C("#735638"));
-                    Prims.Sphere(p,"Cipreste",new V(x,2.1f,z),new V(1.25f,3.6f,1.25f),C("#345940"));
-                }
                 Prims.Cylinder(p,"Vaso",new V(s*.78f,.117f,1),.27f,.25f,C("#9A744E"));
-                Flowers(p,new V(s*.78f,.28f,1));
+                Prims.Cylinder(p,"Aro",new V(s*.78f,.24f,1),.302f,.038f,C("#C8A66C"));
+                Flowers(p,new V(s*.78f,.29f,1));
                 if(wake)
                 {
                     Prims.Cylinder(p,"Castiçal",new V(s*.85f,.34f,-.98f),.075f,.68f,C("#AA804E"));
@@ -133,13 +207,7 @@ namespace OpwnWorld.Game
                     Prims.Sphere(p,"Chama",new V(s*.85f,.97f,-.98f),new V(.04f,.105f,.04f),C("#FFAD3B"));
                 }
             }
-            if(!wake)
-            {
-                Box(p,"Terra",0,.025f,0,1.1f,.08f,2.08f,"#664C39");
-                Box(p,"Granito",0,.56f,1.18f,1.34f,1.17f,.22f,"#5B6267",.105f);
-                Box(p,"Placa",0,.7f,1.044f,1.18f,.44f,.055f,"#292F35",.025f);
-                Prims.Text(p,"Nome",name,new V(0,.70f,1.008f),Quaternion.identity,.087f,C("#FFE0A1"));
-            }
+            if(!wake) Headstone(p,name,dates);
             var coffin=Prims.Empty(p,"Urna",V.zero).transform;
             Box(coffin,"Madeira",0,.22f,0,.91f,.44f,1.97f,"#684231",.08f);
             Box(coffin,"Friso",0,.42f,0,.94f,.046f,2,"#CC9D58",.02f);

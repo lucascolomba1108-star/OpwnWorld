@@ -171,6 +171,7 @@
   const sunColor = mix(mix([0.62,0.70,1],[1,.96,.88],day),[1,.62,.32],day*(1-high));
   // three divide a luz difusa por π; o Unity não. Multiplicar por π iguala a exposição.
   const sun = new THREE.DirectionalLight(col(sunColor), lerp(SUN_NIGHT, SUN_DAY, day) * Math.PI);
+  sun.castShadow = true;
   const hemi = new THREE.HemisphereLight(col(skyAmb), col(groundAmb), Math.PI * AMB);
   scene.add(hemi); scene.add(sun); scene.add(sun.target);
   scene.background = col(mix([0.10, 0.13, 0.22], [0.74, 0.87, 0.93], day));

@@ -24,10 +24,9 @@ namespace OpwnWorld.Game
 
         public static void Road(Transform root)
         {
-            Box(root,"Via",0,-.06f,0,11,.12f,100,"#444A50");
+            SceneGround.Verge(root);
             for(int side=-1;side<=1;side+=2)
             {
-                Box(root,"Canteiro",side*18,-.15f,0,25,.26f,100,"#778857");
                 Box(root,"Limite",side*5,.008f,0,.125f,.016f,100,"#EFC769");
                 Box(root,"Defensa",side*5.55f,.34f,0,.25f,.68f,100,"#ADAFAC");
                 for(int i=-6;i<=6;i++)
@@ -35,9 +34,6 @@ namespace OpwnWorld.Game
                     float z=i*6;
                     Box(root,"Faixa",side*1.65f,.008f,z,.12f,.016f,3,"#EAE8D9");
                     Box(root,"Refletor",side*5.55f,.69f,z,.26f,.025f,.42f,"#FFA930");
-                    var tree=new V(side*7.7f,1,z);
-                    Prims.Cylinder(root,"Tronco",tree,.31f,2,MaterialCache.Hex("#655342"));
-                    Prims.Sphere(root,"Copa",tree+V.up*1.55f,new V(3.4f,3.7f,3.4f),MaterialCache.Hex(side>0?"#52714B":"#587B4C"));
                 }
             }
         }

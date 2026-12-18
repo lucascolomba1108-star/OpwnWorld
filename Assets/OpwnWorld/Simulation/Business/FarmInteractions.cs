@@ -33,6 +33,7 @@ namespace OpwnWorld.Sim
         public bool tractorOwned;
         public int wear;
         public int tractorUses, flour, juice, damage;
+        public long fairDay=-1;
         public double forwardPrice;
         public int Capacity => silo ? 2400 : 500;
         public int Potential => ((crop=="corn"?140:110)+care*30+(tilled?45:0))*fertility/100;
@@ -152,7 +153,7 @@ namespace OpwnWorld.Sim
             // Rebuild the quote when an option is invoked. A queued or double
             // tap cannot spend twice on a plot, harvest twice or sell stale stock.
             void Action(string key,string title,string detail,string verb,int minutes,double cost,
-                        System.Action apply, double gross=0,double freight=0,int kg=0)
+                        System.Action apply, double gross=0,double freight=0,int kg=0,double direct=0)
             {
                 FarmShipment Delivery()=>FarmLogistics.Quote(p,sim.Now+(key=="harvest"?minutes:0),kg,key.EndsWith("_city"),day);
                 if(gross>0)
@@ -175,6 +176,14 @@ namespace OpwnWorld.Sim
                             ? sim.economy.Transfer(sim.Player.accountId,sim.state.economy.worldAccountId,cost,title)
                             : sim.economy.PlayerPay(cost,site,title)))
                             return ActionResult.Fail("Saldo insuficiente.");
+                        if(direct>0)
+                        {
+                            if(!sim.economy.Transfer(sim.state.economy.worldAccountId,sim.Player.accountId,direct,title))
+                                return ActionResult.Fail("A feira não conseguiu pagar. O produto continua em estoque.");
+                            p.fairDay=day;
+                            p.revenue+=direct;
+                            p.Entry(day,title,0,direct);
+                        }
                         if(gross>0)
                         {
                             var load=Delivery();
@@ -545,6 +554,25 @@ namespace OpwnWorld.Sim
                 Action("juice","Processar mangas","36 kg mais antigos → 24 litros de suco · energia e garrafas","Engarrafando",55,sim.economy.Price(32),()=>{
                     p.mango-=36;p.mangoExpiry.RemoveAt(0);p.Produce("juice",24,day);
                 });
+            section="Feira do sábado";
+            bool fair=Weekday(day)==5 && p.fairDay!=day && MinuteOfDay(sim.Now)<=11*60;
+            if(fair) Info("Banca da cooperativa","Escolha um produto por lote. Venda em uma hora, sem frete, com 18% sobre a cotação local.");
+            else Info("Próxima feira",FormatDay(day+(Weekday(day)==5?7:(12-Weekday(day))%7))+" · chegue entre 6h e 11h");
+            void Fair(string id,string label,int amount,int total,System.Action take)
+            {
+                if(!fair || amount<=0 || total<amount) return;
+                double direct=MathUtil.Round2(Price(id)*amount*1.18);
+                if(direct<=0) return;
+                Action("fair_"+id,label,Money(direct)+" · direto ao consumidor","Atendendo",60,0,()=>{
+                    FarmMarket.RecordSale(sim,id,amount);
+                    p.MoveCost(id,null,amount,total);
+                    take();
+                },direct:direct);
+            }
+            Fair("eggs","Ovos · 1 dúzia",1,p.eggs.Count,()=>p.eggs.RemoveAt(0));
+            Fair("cheese","Queijo · 2 kg",2,p.Cheese,()=>p.cheeseExpiry.RemoveAt(0));
+            Fair("juice","Suco · 12 L",12,p.juice,()=>p.Consume("juice",12,day));
+            Fair("flour","Fubá · 10 kg",10,p.flour,()=>p.Consume("flour",10,day));
             section="Mercado e fretes";
             void Sell(string item,string name,int count,System.Action empty,double factor=1,int available=0)
             {

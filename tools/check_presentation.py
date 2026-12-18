@@ -8,6 +8,13 @@ import sys
 
 root = Path("Assets/OpwnWorld")
 ui = root / "Game/UI"
+farm = (root / "Simulation/Business/FarmInteractions.cs").read_text()
+sections = set(re.findall(r'section\s*=\s*"([^"]+)"', farm))
+menu = (ui / "GameUI.cs").read_text().split("foreach(string section in new[]{", 1)[1].split("}", 1)[0]
+missing = sections - set(re.findall(r'"([^"]+)"', menu))
+if missing:
+    sys.exit(f"Farm sections missing from the HUD: {missing}")
+
 apps = json.loads((root / "Resources/Content/apps.json").read_text())["apps"]
 symbols = (ui / "Screens.cs").read_text().split("static IconId Symbol")[1].split("default:")[0]
 icons = dict(re.findall(r'case "(\w+)": return IconId\.(\w+);', symbols))
@@ -27,7 +34,7 @@ for source in (root / "Simulation").rglob("*.cs"):
 ids.difference_update(menus | talk | {"local_", "act:", "music_", "compose_", "lesson_", "practice_"})
 ids.update("local_" + k for k in "club photo research garden family music".split())
 # Farm menu entries are dispatched by commodity and destination.
-ids.update("farm_" + action for action in "hire train dismiss delegate_harvest delegate_feed coop fold feed_hens collect_eggs shear graze planter_corn planter_soy buytractor service selltractor clean_pen recycle mill_meal wean trough vet breed use_meal credit inspect protect assist well pump repair pivot cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
+ids.update("farm_" + action for action in "fair_eggs fair_cheese fair_juice fair_flour hire train dismiss delegate_harvest delegate_feed coop fold feed_hens collect_eggs shear graze planter_corn planter_soy buytractor service selltractor clean_pen recycle mill_meal wean trough vet breed use_meal credit inspect protect assist well pump repair pivot cow cow_corn cow_meal milk cheese till lease insurance forward silo mill press grind juice join tree pick piglets feed ration water harvest buy_corn buy_soy sow_corn sow_soy cold sprinkler compost manual auto seed_corn seed_soy".split())
 ids.update("farm_sell_" + item + destination for item in ("eggs","wool","corn","soy","mango","pig","juice","flour","milk","cheese","grains","corn_part","soy_part") for destination in ("","_city"))
 crops = "wheat beans coffee cane greens orange banana grape".split()
 ids.update("farm_sell_"+item+"_part"+dest for item in crops+["eggs","milk","cheese","juice","flour","mango"] for dest in ("","_city"))

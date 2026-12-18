@@ -19,9 +19,34 @@ namespace OpwnWorld.Sim
         public bool firstDelivery;
         public double Cost(string key)=>basis.TryGetValue(key,out double value)?value:0;
 
+        public List<FarmEntry> seasons=new List<FarmEntry>();
+
+        void Accumulate(FarmEntry entry)
+        {
+            long start=SeasonIndex(entry.day)*DaysPerSeason;
+            var summary=seasons.Find(e=>e.day==start);
+            if(summary==null)
+            {
+                summary=new FarmEntry {day=start};
+                seasons.Add(summary);
+                if(seasons.Count>8) seasons.RemoveAt(0);
+            }
+            summary.gross+=entry.gross;
+            summary.freight+=entry.freight;
+            summary.cost+=entry.cost;
+        }
+
+        public void RestoreSeasons()
+        {
+            // Older saves retain only the last 80 entries.
+            if(seasons.Count==0) foreach(var entry in history) Accumulate(entry);
+        }
+
         public void Entry(long day,string label,double cost,double gross=0,double fee=0)
         {
+            RestoreSeasons();
             history.Add(new FarmEntry {day=day,label=label,cost=cost,gross=gross,freight=fee});
+            Accumulate(history[history.Count-1]);
             if(history.Count>80) history.RemoveAt(0);
         }
 
@@ -87,6 +112,9 @@ namespace OpwnWorld.Sim
                 if(!dates.TryGetValue(day,out var tasks)) dates[day]=tasks=new List<string>();
                 if(!tasks.Contains(task)) tasks.Add(task);
             }
+            long saturday=sim.Today+(12-Weekday(sim.Today))%7;
+            if(saturday==sim.Today && (fairDay==sim.Today || MinuteOfDay(sim.Now)>660)) saturday+=7;
+            Mark(saturday,"Feira · chegar entre 6h e 11h com ovos, queijo, suco ou fubá");
             if(crop!="") Mark(harvest,"Colher "+FarmMarket.Products[crop]);
             if(fruit>=0) Mark(fruit,"Colher mangas");
             if(pigs>0 && fed<sim.Today && (feeds<4 || herd.Exists(a=>a.hunger>0))) Mark(sim.Today,"Tratar os porcos");
@@ -125,6 +153,20 @@ namespace OpwnWorld.Sim
                 page.Row("Próxima parcela",Money(loan.installment),"Fechamento da estação");
                 if(sim.PlayerMoney<loan.installment) page.Text("Faltam "+Money(loan.installment-sim.PlayerMoney)+" para cobrir a parcela.");
             }
+            double reserve=loan?.installment??0;
+            if(helper && (delegateFeed || delegateHarvest))
+            {
+                reserve+=ShiftCost(sim);
+                page.Row("Próxima diária",Money(ShiftCost(sim)),"Somente se houver trabalho");
+            }
+            foreach(var field in fields)
+                if(!field.Owned && field.leaseEnd<=sim.Today+DaysPerSeason)
+                    reserve+=sim.economy.Price(95);
+            if(reserve>0)
+            {
+                page.Row("Reserva sugerida",Money(reserve),"Parcela, uma diária autorizada e renovações nos próximos "+DaysPerSeason+" dias");
+                if(reserve>sim.PlayerMoney) page.Text("Para manter tudo, faltam "+Money(reserve-sim.PlayerMoney)+". A renovação é opcional.");
+            }
             if(dates.Count==0) page.Text("Sem tarefas previstas.");
             foreach(var pair in dates)
             {
@@ -137,6 +179,19 @@ namespace OpwnWorld.Sim
         public UiPage Statement()
         {
             var page=new UiPage {title="Extrato do lote",subtitle="Últimos 80 lançamentos · valores de caixa"};
+            RestoreSeasons();
+            if(seasons.Count>0)
+            {
+                page.Header("Caixa por safra · até 8 estações");
+                page.Text("Pelo dia de pagamento. Estoques e entregas a receber ficam de fora. Em jogos antigos, o início pode ser parcial.");
+                for(int i=seasons.Count-1;i>=0;i--)
+                {
+                    var line=seasons[i];
+                    page.Row(SeasonName(SeasonOf(line.day))+" "+YearOf(line.day),Money(line.gross-line.freight-line.cost),
+                        "Entradas "+Money(line.gross)+" · fretes "+Money(line.freight)+" · despesas "+Money(line.cost));
+                }
+                page.Header("Lançamentos recentes");
+            }
             for(int i=history.Count-1;i>=0;i--)
             {
                 var e=history[i];

@@ -26,7 +26,10 @@ jobs:
         run: |
           dotnet build tools/SceneExport
           python3 tools/check_presentation.py "$RUNNER_TEMP/audit" | tee "$RUNNER_TEMP/audit/motion.log"
-          for mode in RIG MATCHES; do
+          QUALITY=high BUILDINGS=1 INTERIORS=1 AUDIT_ONLY=1 dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/interiors" | tee "$RUNNER_TEMP/audit/interiors.log"
+          TILLAGE=1 PLANTER=1 dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/planter" | tee "$RUNNER_TEMP/audit/planter.log"
+          QUALITY=low FARM_DEMO=nursery SPOTS='aves@campo:36,152,14' dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/farm" | tee "$RUNNER_TEMP/audit/farm.log"
+          for mode in RIG MATCHES SIGHT; do
             env "$mode=1" dotnet run --project tools/SceneExport --no-build -- "$RUNNER_TEMP/audit/$mode" | tee "$RUNNER_TEMP/audit/$mode.log"
           done
           for quality in low medium high; do

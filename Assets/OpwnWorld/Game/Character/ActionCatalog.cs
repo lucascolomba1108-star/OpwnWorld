@@ -386,7 +386,7 @@ namespace OpwnWorld.Game
                 if(id.EndsWith("_till")) return CharacterPose.Drive;
                 return CharacterPose.Write;
             }
-            if(id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Haul;
+            if(id.StartsWith("farm_fair_") || id.StartsWith("farm_sell_") || id.StartsWith("farm_buy_")) return CharacterPose.Haul;
             switch(id)
             {
                 case "farm_seed_corn": case "farm_seed_soy": return CharacterPose.Bag;

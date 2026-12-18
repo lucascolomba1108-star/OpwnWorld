@@ -6,6 +6,70 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+
+        [Test] public void SaturdayFairPaysOnceAndKeepsTheRestAfterReload()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.Produce("flour",38,sim.Today);
+            while(GameCalendar.Weekday(sim.Today)!=5) Days(1);
+            double wallet=sim.PlayerMoney;
+            double total=sim.economy.TotalMoney();
+            var sale=Find("fair_flour");
+            Assert.IsTrue(sale.execute().success);
+            Assert.IsFalse(sale.execute().success);
+            Assert.Greater(sim.PlayerMoney,wallet);
+            Assert.AreEqual(total,sim.economy.TotalMoney(),.01);
+            Assert.AreEqual(28,p.flour);
+            Assert.IsEmpty(p.transit);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            Assert.IsNull(Find("fair_flour"));
+            Days(7);
+            Assert.NotNull(Find("fair_flour"),sim.Today+" "+sim.state.farms[0].fairDay+" "+sim.state.farms[0].flour+" "+sim.PlayerAge);
+            sim.state.clock+=240;
+            Assert.IsNull(Find("fair_flour"));
+        }
+
+        [Test] public void SellingBarnWhileCargoIsInTransitPreservesPersonalPlotAndPayment()
+        {
+            var company=sim.BusinessAt("fazenda_1");
+            company.ownerId=sim.Player.id;
+            Do("join");Do("hire");
+            var p=sim.state.farms[0];
+            p.corn=200;
+            Do("sell_corn_part");
+            var delivery=p.transit[0];
+            Assert.IsTrue(sim.business.Sell(company).success);
+            double till=sim.GetAccount(company.accountId).balance;
+            double balance=sim.PlayerMoney;
+            sim.state.clock=delivery.due;
+            FarmLogistics.Tick(sim);FarmLogistics.Tick(sim);
+            Assert.AreEqual(balance+delivery.gross-delivery.freight,sim.PlayerMoney,.01);
+            Assert.AreEqual(till,sim.GetAccount(company.accountId).balance,.01);
+            Assert.AreEqual(100,p.corn);
+            Assert.IsTrue(p.helper);
+            Assert.AreEqual(sim.Player.id,p.ownerId);
+        }
+
+        [Test] public void SeasonTotalsSurviveRotationAndReloadWithoutDuplicatingLegacyCash()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.history.Clear();p.seasons.Clear();
+            p.history.Add(new FarmEntry{day=0,cost=12});
+            for(int i=0;i<85;i++) p.Entry(0,"Venda",0,20,3);
+            p.Entry(GameCalendar.DaysPerSeason,"Adubo",9);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            p=sim.state.farms[0];
+            p.Statement();p.Statement();
+            Assert.AreEqual(80,p.history.Count);
+            Assert.AreEqual(2,p.seasons.Count);
+            Assert.AreEqual(12,p.seasons[0].cost);
+            Assert.AreEqual(1700,p.seasons[0].gross);
+            Assert.AreEqual(255,p.seasons[0].freight);
+            Assert.AreEqual(9,p.seasons[1].cost);
+        }
         [Test] public void MilkRunRequiresExplicitResumeAndCannotRecoverDiscardedMilk()
         {
             var run=new MilkingRun();

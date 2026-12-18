@@ -25,7 +25,7 @@ namespace OpwnWorld.Game
                 bool working=p.helper && p.shiftDay==sim.Today && minute>=360 && minute<600;
                 bool feeding=working && p.shift.StartsWith("Trato") && (p.shift=="Trato" || minute<480);
                 int stage=Stage(p,sim.Today) | (NorthFieldView.Stage(p,sim.Today)<<15) | (p.Nursery(sim.Today)<<29);
-                int crew=working?(feeding?1:2):0;
+                int crew=(working?(feeding?1:2):0) | (p.coop?4:0) | (p.fold?8:0) | (p.fleece<<4) | (p.layingDays<<6);
                 if(yards.TryGetValue(p.placeId,out var old) && old.root!=null)
                 {
                     if(old.plot==p && old.stage==stage && old.root.parent==barn.transform && old.crew==crew) continue;
@@ -201,8 +201,11 @@ namespace OpwnWorld.Game
                 Board(8.5f,.12f,-1.55f,1.25f,.16f,.36f,iron);
                 Board(8.5f,.21f,-1.55f,1.14f,.025f,.3f,Surface("#639CA8",SurfaceKind.Glass));
             }
+            if(p.coop) PastureView.Shelter(yard,p,true);
+            if(p.fold) PastureView.Shelter(yard,p,false);
             NorthFieldView.Build(yard,p,day);
             MeshCombiner.Bake(yard,world.root.GetComponent<WorldResources>()?.atlas);
+            if(p.coop || p.fold) yard.gameObject.AddComponent<PastureView>().Stock(p,world.root.GetComponent<WorldResources>()?.atlas);
             if(nursery>=2)
             {
                 var young=Prims.Empty(yard,"Leitões",new Vector3(8.5f,.056f,-.3f)).transform;

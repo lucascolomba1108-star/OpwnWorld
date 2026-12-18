@@ -681,6 +681,39 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(-1,p.shiftDay);
         }
 
+        [Test] public void FlockSurvivesReloadAndEachShelterKeepsAnApproach()
+        {
+            Do("join"); Do("coop");Do("fold");
+            var p=sim.state.farms[0];
+            p.corn=6;
+            for(int i=0;i<2;i++)
+            {
+                Do("feed_hens");Do("graze");
+                Assert.IsNull(Find("feed_hens"));
+                Days(1);FarmLogistics.Morning(sim);
+            }
+            Do("collect_eggs");Do("graze");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            p=sim.state.farms[0];
+            Do("shear");
+            Assert.AreEqual(9,p.Used);
+            Assert.IsNull(Find("shear"));
+            var barn=sim.world.Building(p.placeId);
+            var entry=sim.world.Entry(p.placeId);
+            foreach(int offset in new[]{13,18})
+            {
+                int x=barn.x+11+offset,z=barn.z+barn.d;
+                Assert.False(sim.world.grid.Walkable(x,z+3));
+                Assert.NotNull(sim.world.FindPath(entry.x,entry.z,x+.5f,z+5.5f));
+            }
+            Do("sell_wool");
+            Assert.Zero(p.wool);
+            Days(5);FarmLogistics.Morning(sim);
+            Assert.Zero(p.eggs.Count);
+            Assert.AreEqual(2,p.Used);
+        }
+
         [SetUp] public void Start()
         {
             sim=TestSupport.NewGame();

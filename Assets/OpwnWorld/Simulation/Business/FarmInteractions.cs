@@ -26,6 +26,10 @@ namespace OpwnWorld.Sim
         public int Milk => milkExpiry.Count*20;
         public int Cheese => cheeseExpiry.Count*2;
         public bool tilled, silo, insured, mill, press;
+        public bool coop, fold;
+        public int layingDays, fleece, wool;
+        public long hensFed=-1,sheepFed=-1;
+        public List<long> eggs=new List<long>(); // expiry per packed dozen
         public bool tractorOwned;
         public int wear;
         public int tractorUses, flour, juice, damage;
@@ -51,7 +55,7 @@ namespace OpwnWorld.Sim
         // Supply pressure decays over three days. No per-frame or catch-up loop.
         public static readonly Dictionary<string,string> Products=new Dictionary<string,string>
         {
-            {"corn","Milho"},{"soy","Soja"},{"mango","Manga"},{"pig","Porco"},
+            {"eggs","Ovos"},{"wool","Lã"},{"corn","Milho"},{"soy","Soja"},{"mango","Manga"},{"pig","Porco"},
             {"cheese","Queijo"},{"milk","Leite"},{"juice","Suco"},{"flour","Fubá"}
         };
         static FarmMarket()
@@ -63,7 +67,7 @@ namespace OpwnWorld.Sim
             var spec=CropSpec.Get(item) ?? throw new ArgumentException(nameof(item));
             return (spec.price,spec.season%4+1,spec.days);
         }
-        public static string Unit(string item)=>item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg";
+        public static string Unit(string item)=>item=="eggs"?"/dúzia":item=="pig"?"/un.":item=="juice" || item=="milk"?"/L":"/kg";
         static double Pressure(Simulation sim,string item)
         {
             if(!sim.state.farmSupply.TryGetValue(item,out var sale)) return 0;
@@ -90,6 +94,7 @@ namespace OpwnWorld.Sim
         {
             int season = SeasonOf(sim.Today);
             var (price, peak, offset) = item switch {
+                "eggs" => (27.0,3,1), "wool" => (18.5,1,3),
                 "milk" => (3.85,1,8), "cheese" => (54.0,1,6),
                 "flour" => (3.35,3,5), "juice" => (12.8,2,9),
                 "corn" => (1.25, 3, 2), "soy" => (2.35, 1, 7),
@@ -186,7 +191,7 @@ namespace OpwnWorld.Sim
                             else p.Allocate(key,cost);
                         }
                         apply();
-                        if(key=="join" || key=="tree" || key=="cold" || key=="silo" || key=="breed" || key=="wean") sim.world.Reload();
+                        if(key=="join" || key=="coop" || key=="fold" || key=="tree" || key=="cold" || key=="silo" || key=="breed" || key=="wean") sim.world.Reload();
                         if(p!=null) p.costs+=cost;
                         FarmLogistics.Record(sim);
                         sim.time.Advance(minutes);
@@ -366,6 +371,40 @@ namespace OpwnWorld.Sim
             else if(day>=p.fruit)
                 Action("pick","Colher mangas","36 kg · nova safra em 5 dias","Colhendo",30,0,()=>{p.mango+=36;p.fruit=day+5;p.mangoExpiry.Add(day+(p.coldStore?7:3));});
             else Info("Pomar","Mangas em "+(p.fruit-day)+" d");
+            section="Aves e ovelhas";
+            if(!p.coop)
+                Action("coop","Montar galinheiro","Seis poedeiras · uma dúzia a cada dois tratos","Montando",50,sim.economy.Price(155),()=>p.coop=true);
+            else
+            {
+                Info("Seis poedeiras",p.layingDays+"/2 tratos · "+p.eggs.Count+" dúzia(s) no estoque");
+                if(p.layingDays==2)
+                {
+                    if(p.Used>=p.Capacity) Info("Sem espaço","Libere 1 kg para a caixa de ovos");
+                    else Action("collect_eggs","Recolher ovos","Uma dúzia · validade de 5 dias","Coletando",10,0,()=>{
+                        p.eggs.Add(day+5); p.layingDays=0;
+                    });
+                }
+                else if(day!=p.hensFed)
+                    Action("feed_hens","Tratar galinhas",p.corn>=2?"Usar 2 kg de milho e água":"Comprar grãos e repor água","Alimentando",10,
+                        p.corn>=2?0:sim.economy.Price(4),()=>{
+                            if(p.corn>=2) p.corn-=2;
+                            p.hensFed=day;p.layingDays++;
+                        });
+            }
+            if(!p.fold)
+                Action("fold","Construir aprisco","Duas ovelhas · 6 kg de lã a cada três tratos","Montando",60,sim.economy.Price(345),()=>p.fold=true);
+            else
+            {
+                Info("Duas ovelhas",p.fleece+"/3 tratos · "+p.wool+" kg de lã");
+                if(p.fleece==3)
+                {
+                    if(p.Used+6>p.Capacity) Info("Sem espaço","Libere 6 kg para a lã");
+                    else Action("shear","Tosquiar ovelhas","Guardar 6 kg de lã","Tosquiando",35,0,()=>{p.wool+=6;p.fleece=0;});
+                }
+                else if(day!=p.sheepFed)
+                    Action("graze","Levar ao pasto","Água e suplemento mineral · feno extra em seca","Cuidando",20,
+                        sim.economy.Price(FarmLogistics.Drought(day)?14:6),()=>{p.sheepFed=day;p.fleece++;});
+            }
             section="Criação";
             Info("Baia · "+p.pigs+"/2 animais","Higiene "+p.hygiene+"% · "+p.meals+" porções em reserva · "+p.compostBags+" sacos de composto");
             if(p.hygiene<100)
@@ -517,7 +556,7 @@ namespace OpwnWorld.Sim
                 {
                     double gross=MathUtil.Round2(Price(item)*count*factor*(capital?1.34:1));
                     double fee=FarmMarket.Freight(sim,item=="pig"?p.LiveWeight:count,capital);
-                    string label=name+" · "+count+(item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
+                    string label=name+" · "+count+(item=="eggs"?" dúzia(s)":item=="pig"?" un.":(item=="juice" || item=="milk")?" L":" kg")+" → "+(capital?"Northvale":"Willow Creek");
                     string note=$"{Money(gross)} − frete {Money(fee)} = {Money(gross-fee)}"+(capital?" · 3h30":" · 1h");
                     if(FarmLogistics.Delay(day)>0) note+=" · estrada +"+FarmLogistics.Delay(day)+" min";
                     if(gross>fee) note+=" · líquido "+Money((gross-fee)/count)+FarmMarket.Unit(item);
@@ -567,6 +606,8 @@ namespace OpwnWorld.Sim
                     Sell(id,name+" parcial",n*size,()=>Remove(n),1,amount);
                 }
             }
+            Lots("eggs","Ovos",p.eggs,1);
+            Sell("wool","Lã",p.wool,()=>p.wool=0);
             Lots("milk","Leite",p.milkExpiry,20);
             Lots("cheese","Queijo",p.cheeseExpiry,2);
             Lots("mango","Mangas",p.mangoExpiry,36);

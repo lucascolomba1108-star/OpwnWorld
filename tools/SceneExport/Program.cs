@@ -139,7 +139,7 @@ namespace OpwnWorld.SceneExport
                     streamer.LoadAround(at, radius);
                     var farmDemo = Environment.GetEnvironmentVariable("FARM_DEMO");
                     if ((farmDemo == "1" || farmDemo == "soy" || farmDemo=="nursery") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
-                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, litterDue=farmDemo=="nursery"?sim.Today:-1, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
+                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, coop=farmDemo=="nursery",fold=farmDemo=="nursery",fleece=3,layingDays=2,litterDue=farmDemo=="nursery"?sim.Today:-1, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
                             fields=new List<NorthField>{new NorthField{index=0,crop="wheat"},new NorthField{index=1,crop="orange"}},
                             crop=farmDemo=="soy" ? "soy" : "corn", fruit=0 }, sim.Today);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;

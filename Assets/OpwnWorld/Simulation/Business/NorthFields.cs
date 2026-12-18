@@ -63,7 +63,7 @@ namespace OpwnWorld.Sim
             foreach(var batch in batches) if(item==null || batch.item==item) result+=batch.kg;
             return result;
         }
-        public int Used=>20*meals+corn+soy+Stored()+juice+flour+Milk+Cheese+mango;
+        public int Used=>eggs.Count+wool+20*meals+corn+soy+Stored()+juice+flour+Milk+Cheese+mango;
         public void SettleNorth(Simulation sim,long yesterday)
         {
             foreach(var field in fields)

@@ -396,6 +396,10 @@ namespace OpwnWorld.Game
                 case "farm_cheese": return CharacterPose.Curd;
                 case "farm_milk": return CharacterPose.Adjust;
                 case "farm_planter_corn": case "farm_planter_soy": return CharacterPose.Drive;
+                case "farm_coop": case "farm_fold": return CharacterPose.Fix;
+                case "farm_collect_eggs": return CharacterPose.Carry;
+                case "farm_shear": return CharacterPose.Trim;
+                case "farm_feed_hens": case "farm_graze": return CharacterPose.Feed;
                 case "farm_train": return CharacterPose.Teach;
                 case "farm_hire": case "farm_dismiss": case "farm_delegate_feed": case "farm_delegate_harvest": return CharacterPose.Write;
                 case "farm_service": return CharacterPose.Fix;

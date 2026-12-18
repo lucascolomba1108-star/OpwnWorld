@@ -129,6 +129,13 @@ namespace OpwnWorld.Sim
                 if(p.litterDue>=0 && p.litterDue+2==sim.Today)
                     sim.Notify(sim.content.PlaceName(p.placeId)+" · leitões desmamados. "+(p.pigs==0?"Transfira o par para a baia.":"Libere a baia antes de transferir o par."));
                 p.ExpireStock(sim);
+                int dozens=p.eggs.Count;
+                int spoiled=p.eggs.RemoveAll(d=>d<=sim.Today);
+                if(spoiled>0)
+                {
+                    p.MoveCost("eggs",null,spoiled,dozens);
+                    sim.Notify(sim.content.PlaceName(p.placeId)+" · "+spoiled+" dúzia(s) de ovos vencidas.");
+                }
                 // Older saves tracked only the combined weight.
                 if(p.mango>0 && p.mangoExpiry.Count==0)
                     for(int kg=0;kg<p.mango;kg+=36) p.mangoExpiry.Add(sim.Today+(p.coldStore?7:3));
@@ -237,6 +244,8 @@ namespace OpwnWorld.Sim
                 foreach(var lot in p.processed)
                     page.Row(lot.Label+" · "+lot.Quantity, "Vence em "+FormatDay(lot.expires),
                         lot.origin+" · "+FormatDay(lot.made));
+                if(p.coop) page.Row("Galinheiro",p.eggs.Count+" dúzia(s)",p.layingDays+"/2 tratos");
+                if(p.fold) page.Row("Aprisco",p.wool+" kg de lã",p.fleece+"/3 tratos");
                 if(p.helper) page.Row("Equipe",Money(p.ShiftCost(sim))+" por diária",
                     p.shiftDay<0?"Aguardando serviço":p.shift+" · "+FormatDay(p.shiftDay));
                 if(p.mill) page.Row("Fubá",p.flour+" kg",Money(FarmMarket.Price(sim,"flour"))+"/kg");

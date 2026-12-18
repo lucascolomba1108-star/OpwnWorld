@@ -50,6 +50,10 @@ namespace OpwnWorld.Sim
                 case "till": if(tractorUses>0) MoveCost("tractor","crop",1,tractorUses); Add("crop"); break;
                 case "pump": case "repair": case "water": case "insurance": case "compost": case "protect": case "assist": Add("crop"); break;
                 case "harvest": MoveCost("crop",forwardPrice*Yield>0?null:crop); break;
+                case "feed_hens": if(corn>=2) MoveCost("corn","hens",2,corn); else Add("hens"); break;
+                case "collect_eggs": MoveCost("hens","eggs"); break;
+                case "graze": Add("fleece"); break;
+                case "shear": MoveCost("fleece","wool"); break;
                 case "breed": Add("nursery"); break;
                 case "mill_meal": MoveCost("corn","meals",16,corn); MoveCost("soy","meals",4,soy); break;
                 case "use_meal": MoveCost("meals","pig",1,meals); break;
@@ -96,6 +100,9 @@ namespace OpwnWorld.Sim
             if(well && !PumpReady) Mark(sim.Today,"Fazer manutenção da bomba");
             foreach(var load in transit) Mark(DayIndex(load.awaitingCarrier?load.due+MinutesPerDay:load.due),"Receber "+Money(load.gross-load.freight)+" · "+load.label);
             foreach(var lot in processed) Mark(lot.expires-1,"Último dia · "+lot.Label+" · "+lot.Quantity);
+            if(coop && (layingDays==2 || hensFed<sim.Today)) Mark(sim.Today,layingDays==2?"Recolher ovos":"Tratar galinhas");
+            if(fold && (fleece==3 || sheepFed<sim.Today)) Mark(sim.Today,fleece==3?"Tosquiar ovelhas":"Levar ovelhas ao pasto");
+            foreach(var d in eggs) Mark(d-1,"Último dia dos ovos");
             foreach(var d in milkExpiry) Mark(d-1,"Último dia do leite");
             foreach(var d in cheeseExpiry) Mark(d-1,"Último dia do queijo");
             foreach(var d in mangoExpiry) Mark(d-1,"Último dia das mangas");

@@ -1,0 +1,81 @@
+name: Testar pacote Windows 37ce7c3
+on:
+  push:
+    branches: [test-player-win-37ce7c3]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Download original
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17250204496/zip" > player.zip
+          echo '3091446b03b46813227b370f275263a9a70a11da9c1174f778eae61a1c225c95  player.zip' | sha256sum -c -
+          unzip -q player.zip -d game
+      - name: Inventário
+        working-directory: game
+        run: |
+          $files = Get-ChildItem -File -Recurse
+          $total = ($files | Measure-Object Length -Sum).Sum
+          $dll = 'OpwnWorld_Data/Managed/OpwnWorld.Game.dll'
+          $code = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Resolve-Path $dll)))
+          $verified = @()
+          foreach ($symbol in 'GameController','CharacterModel','CharPoses','PathMover','PlayerController','WorldBuilder','InputRouter') {
+            if ($code.Contains($symbol)) { $verified += $symbol }
+          }
+          $data = (Get-Item OpwnWorld_Data/resources.assets).Length
+          $summary = "Files $($files.Count), bytes $total, resources $data, symbols $verified"
+          echo "::notice::$summary"
+          if ($verified.Count -lt 7) { throw 'Componentes ausentes' }
+      - name: Iniciar cliente e observar erros
+        working-directory: game
+        run: |
+          $log = Join-Path $PWD 'player.log'
+          $p = Start-Process .\OpwnWorld.exe -ArgumentList '-screen-fullscreen 0 -screen-width 960 -screen-height 540 -force-d3d11 -force-driver-type-warp -logFile player.log' -PassThru
+          try {
+            Start-Sleep 28
+            $p.Refresh()
+            echo "::notice::Closed=$($p.HasExited) Responding=$($p.Responding) Window=$($p.MainWindowHandle) CPU=$($p.CPU)"
+            if (Test-Path $log) {
+              $issues = @(Get-Content $log | Select-String 'Exception|error|failed|Renderer:|Direct3D|shader.*unsupported|crash' | Select-Object -First 18)
+              foreach ($entry in $issues) { echo "::notice::$entry" }
+              $frames = @(Get-Content $log | Select-String 'OpwnWorld\.' | Select-Object -First 12)
+              foreach ($entry in $frames) { echo "::notice::$entry" }
+            }
+            if ($p.HasExited -or !$p.Responding -or !$p.MainWindowHandle) { throw 'Cliente sem janela ativa' }
+            Add-Type -AssemblyName System.Drawing
+            $img = New-Object Drawing.Bitmap 1024,720
+            $g = [Drawing.Graphics]::FromImage($img)
+            $g.CopyFromScreen(0,0,0,0,$img.Size)
+            $img.Save("$PWD/window.png",[Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose()
+            $img.Dispose()
+          } finally {
+            if (!$p.HasExited) { $p.Kill() }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-startup
+          path: |
+            game/player.log
+            game/window.png
+  distribute:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publicar o ZIP verificado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17250204496/zip" > OpwnWorld-Windows-x64.zip
+          echo '3091446b03b46813227b370f275263a9a70a11da9c1174f778eae61a1c225c95  OpwnWorld-Windows-x64.zip' | sha256sum -c -
+          gh release create windows-37ce7c3 OpwnWorld-Windows-x64.zip --repo "$GITHUB_REPOSITORY" --target 37ce7c34f0ca15efed48f55051333d4188f4f561 --prerelease --title 'OpwnWorld para Windows x64 · Teste 37ce7c3' --notes 'Versão de teste do cliente Unity para Windows 64 bits. Extraia o ZIP inteiro e abra OpwnWorld.exe na pasta extraída. Mantenha as pastas e DLLs ao lado do executável. Use WASD para andar, Q e E para girar a câmera, roda do mouse para zoom e espaço para interagir.'

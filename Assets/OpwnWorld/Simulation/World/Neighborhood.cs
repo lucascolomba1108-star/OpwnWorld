@@ -218,7 +218,11 @@ namespace OpwnWorld.Sim
             page.Text("Renda pessoal estimada "+GameCalendar.Money(income)+" · parcelas "+GameCalendar.Money(bills));
             var household=sim.HouseholdOf(sim.Player);
             if(household!=null)
-                page.Text("Aluguel da família "+GameCalendar.Money(sim.economy.RentOf(household))+" · contas atrasadas "+GameCalendar.Money(household.debt));
+                {
+                    page.Text("Aluguel da família "+GameCalendar.Money(sim.economy.RentOf(household))+" · contas atrasadas "+GameCalendar.Money(household.debt));
+                    if (household.debt > 0)
+                        page.Text("Em atraso · aluguel "+GameCalendar.Money(household.rentArrears)+" · condomínio "+GameCalendar.Money(household.condoArrears)+" · demais contas "+GameCalendar.Money(household.debt-household.rentArrears-household.condoArrears));
+                }
             page.Text("Saldo pessoal em preços do início da partida "+GameCalendar.Money(sim.PlayerMoney/index));
             page.Header("Pintura de interiores");
             void Decorate(string id,string label)

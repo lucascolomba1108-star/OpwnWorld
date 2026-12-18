@@ -292,7 +292,7 @@ namespace OpwnWorld.Sim
                 foreach (var id in h.memberIds) { var m = sim.GetCharacter(id); if (m != null && m.alive) members++; }
                 if (members == 0) continue;
                 bool isPlayers = h.accountId == player.accountId;
-                double unpaid = 0;
+                double unpaid = 0, rentShortfall = 0;
                 // The other adults of the player's home put in their part before anything is paid.
                 if (isPlayers) sim.family.CollectShares(h, day);
 
@@ -303,7 +303,8 @@ namespace OpwnWorld.Sim
                     var landlord = sim.BusinessAt("imobiliaria");
                     double paid = TransferUpTo(h.accountId, landlord != null ? landlord.accountId : Eco.worldAccountId, rent, "Aluguel");
                     if (landlord != null) landlord.weekRevenue += paid;
-                    unpaid += rent - paid;
+                    rentShortfall = rent - paid;
+                    unpaid += rentShortfall;
                 }
                 // 2. Groceries: what the relatives ate last week leaves the pantry (the player's own meals are counted
                 //    one by one as they happen), then the family restocks up to one week of meals.
@@ -327,8 +328,19 @@ namespace OpwnWorld.Sim
                 // 4. Old debt, then local leisure with what is left over a small reserve.
                 if (h.debt > 0)
                 {
-                    double pd = TransferUpTo(h.accountId, Eco.treasuryAccountId, h.debt, "Contas atrasadas");
-                    h.debt = MathUtil.Round2(h.debt - pd);
+                    // Pay the original creditors even if the family has moved. Old saves
+                    // carry an undivided balance, which keeps its historic destination.
+                    var agency = sim.BusinessAt("imobiliaria");
+                    double rentDue = Math.Max(0, Math.Min(h.debt, h.rentArrears));
+                    double condoDue = Math.Max(0, Math.Min(h.debt-rentDue, h.condoArrears));
+                    double otherDue = MathUtil.Round2(h.debt-rentDue-condoDue);
+                    double rentPaid = TransferUpTo(h.accountId, agency?.accountId ?? Eco.worldAccountId, rentDue, "Aluguel atrasado");
+                    if (agency != null) agency.weekRevenue += rentPaid;
+                    double condoPaid = TransferUpTo(h.accountId, Eco.worldAccountId, condoDue, "Condomínio atrasado");
+                    double otherPaid = TransferUpTo(h.accountId, Eco.treasuryAccountId, otherDue, "Contas atrasadas");
+                    h.rentArrears = MathUtil.Round2(rentDue-rentPaid);
+                    h.condoArrears = MathUtil.Round2(condoDue-condoPaid);
+                    h.debt = MathUtil.Round2(h.rentArrears+h.condoArrears+otherDue-otherPaid);
                 }
                 var acc = sim.GetAccount(h.accountId);
                 if (!isPlayers && acc != null && acc.balance > Price(HouseholdReserve))
@@ -342,6 +354,7 @@ namespace OpwnWorld.Sim
                 if (unpaid > 0.5)
                 {
                     h.debt = MathUtil.Round2(h.debt + unpaid);
+                    h.rentArrears = MathUtil.Round2(h.rentArrears + rentShortfall);
                     h.weeksInArrears++;
                     if (h.id == player.householdId)
                         sim.Log(LogKind.Money, "Faltou dinheiro em casa: " + GameCalendar.Money(unpaid) + " em contas ficaram atrasadas.", true);

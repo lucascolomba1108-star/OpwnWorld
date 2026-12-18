@@ -416,13 +416,17 @@ namespace OpwnWorld.Sim
                         pr.lastIncome = rent;
                     }
                 }
-                double paid = sim.economy.TransferUpTo(P.accountId, Eco.worldAccountId, condo, "Condomínio: " + place.name);
-                paid += sim.economy.TransferUpTo(P.accountId, Eco.treasuryAccountId, tax, "Imposto do imóvel: " + place.name);
+                double condoPaid = sim.economy.TransferUpTo(P.accountId, Eco.worldAccountId, condo, "Condomínio: " + place.name);
+                double paid = condoPaid + sim.economy.TransferUpTo(P.accountId, Eco.treasuryAccountId, tax, "Imposto do imóvel: " + place.name);
                 pr.lastIncome -= pr.let ? condo + tax : 0;
                 double unpaid = condo + tax - paid;
                 if (unpaid > 0.5)
                 {
-                    if (h != null && h.accountId == P.accountId) h.debt = MathUtil.Round2(h.debt + unpaid);
+                    if (h != null && h.accountId == P.accountId)
+                    {
+                        h.debt = MathUtil.Round2(h.debt + unpaid);
+                        h.condoArrears = MathUtil.Round2(h.condoArrears + condo - condoPaid);
+                    }
                     AddScore(-10);
                     sim.Log(LogKind.Money, "Faltou dinheiro para o condomínio e o imposto de " + place.name + ": " + GameCalendar.Money(unpaid) + " ficaram em atraso.", true);
                 }

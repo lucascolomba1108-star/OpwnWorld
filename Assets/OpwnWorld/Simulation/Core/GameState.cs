@@ -41,7 +41,8 @@ namespace OpwnWorld.Sim
         public double rent;
         public float foodStock;           // meals available at home
         public List<string> upgrades = new List<string>();
-        public double debt;               // unpaid bills
+        public double debt;               // total unpaid bills, including the earmarked amounts below
+        public double rentArrears, condoArrears;
         public int weeksInArrears;        // consecutive weekly settlements with unpaid bills
         public double pocket;             // NPC households: what is left this week for eating out and small purchases
         // The player's own contract (see Economy/Readjustment): rent is nominal between yearly readjustments. 0 = not written yet (follows the price index, as before).

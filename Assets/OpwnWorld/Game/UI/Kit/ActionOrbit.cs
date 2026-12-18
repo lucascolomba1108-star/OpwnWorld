@@ -10,7 +10,7 @@ namespace OpwnWorld.Game
     public sealed class ActionOrbit : MonoBehaviour
     {
         static readonly Vector2 Middle = new Vector2(.5f,.5f);
-        static readonly Color Ink = new Color(.025f,.14f,.18f);
+        const float Travel=.33f, Stagger=.024f;
         static Sprite glass, navigationGlass;
         readonly List<RectTransform> bubbles = new List<RectTransform>(6);
         readonly List<SheetRow> rows = new List<SheetRow>();
@@ -36,10 +36,10 @@ namespace OpwnWorld.Game
             menu.root=rt;
             menu.hud=hud;
             menu.group=rt.gameObject.AddComponent<CanvasGroup>();
-            Ui.Backdrop(rt,menu.Hide,new Color(.015f,.052f,.085f,.32f));
+            Ui.Backdrop(rt,menu.Hide,new Color(.015f,.052f,.085f,.17f));
             menu.ring=Ui.Rect("Ring",rt);
             Ui.Place(menu.ring,Middle,Vector2.zero,Vector2.zero);
-            menu.header=Ui.Panel(rt,new Color(.025f,.10f,.14f,.90f),48,"Action info").rectTransform;
+            menu.header=Ui.Panel(rt,new Color(.025f,.10f,.14f,.64f),48,"Action info").rectTransform;
             menu.header.GetComponent<Image>().raycastTarget=false;
             menu.heading=Label(menu.header,36,true,Color.white,22,740,46);
             menu.description=Label(menu.header,28,false,new Color(.79f,.98f,.95f),-21,740,42);
@@ -105,7 +105,7 @@ namespace OpwnWorld.Game
             hud.alpha=1f;
             group.blocksRaycasts=false;
             group.interactable=false;
-            elapsed=Mathf.Min(elapsed,.25f);
+            elapsed=Mathf.Min(elapsed,Travel+Stagger*(bubbles.Count-1));
             Hidden?.Invoke();
         }
 
@@ -156,9 +156,9 @@ namespace OpwnWorld.Game
         RectTransform Bubble(string text,IconId icon,Action click,int index,bool dark)
         {
             var rt=Ui.Place(Ui.Rect("Bubble "+text,ring),Middle,Vector2.zero,Vector2.one*216);
-            var surface=rt.gameObject.AddComponent<Image>();
+            var surface=Ui.Stretch(Ui.Rect("Lens",rt)).gameObject.AddComponent<Image>();
             surface.sprite=Lens(dark);
-            surface.alphaHitTestMinimumThreshold=.3f;
+            surface.alphaHitTestMinimumThreshold=.1f;
             surface.color=Color.white;
             var b=rt.gameObject.AddComponent<Button>();
             b.targetGraphic=surface;
@@ -195,21 +195,31 @@ namespace OpwnWorld.Game
                 Listen(EventTriggerType.PointerExit,()=>{ if(focused==index) Focus(-1); });
             }
             bool small=text.Length==0;
-            var glyph=Ui.Icon(rt,icon,56,dark?Color.white:Theme.Accent);
-            Ui.Place(glyph.rectTransform,Middle,new Vector2(0,small?0:45),Vector2.one*(small?78:57));
+            var glyph=Ui.Icon(rt,icon,56,dark?Color.white:new Color(.8f,1f,.97f));
+            Ui.Place(glyph.rectTransform,Middle,new Vector2(0,small?0:45),Vector2.one*(small?78:60));
+            Contrast(glyph,1.8f);
             if(!small)
             {
-                var label=Label(rt,31,true,dark?Color.white:Ink,-29,176,86);
+                var label=Label(rt,35,true,Color.white,-27,185,92);
+                Contrast(label,3.5f);
                 label.text=text.Length>35 ? text.Substring(0,33).TrimEnd()+"…" : text;
             }
             return rt;
+        }
+
+        static void Contrast(Graphic g,float width)
+        {
+            var edge=g.gameObject.AddComponent<Outline>();
+            edge.effectColor=new Color(0,.045f,.08f,.64f);
+            edge.effectDistance=new Vector2(width,-width);
         }
 
         void LateUpdate()
         {
             if(open && rows.Count>6 && Input.mouseScrollDelta.y!=0)
                 ChangePage(Input.mouseScrollDelta.y<0?1:-1);
-            elapsed+=Time.unscaledDeltaTime*(open?1f:-1.5f);
+            // A slow frame while creating the buttons must not skip their launch.
+            elapsed+=open ? Mathf.Min(Time.unscaledDeltaTime,.065f) : -2.1f*Time.unscaledDeltaTime;
             if(!open && elapsed<=0)
             {
                 gameObject.SetActive(false);
@@ -220,7 +230,7 @@ namespace OpwnWorld.Game
                 bubbles.Clear();
                 return;
             }
-            if(open && elapsed>.12f) group.interactable=true;
+            if(open && elapsed>.21f) group.interactable=true;
             Layout();
         }
 
@@ -234,31 +244,40 @@ namespace OpwnWorld.Game
                 var screen=cam.WorldToScreenPoint(anchor());
                 if(screen.z>0) RectTransformUtility.ScreenPointToLocalPointInRectangle(root,screen,null,out origin);
             }
-            float d=Mathf.Min(area.width/3.95f,area.height/4.78f);
+            float d=Mathf.Min(area.width/5.05f,area.height/6.32f);
             float scale=d/216;
-            float radius=1.18f*d;
+            float radius=1.31f*d;
             float pad=radius+.58f*d;
-            var center=new Vector2(Mathf.Clamp(origin.x,area.xMin+1.88f*d,area.xMax-1.88f*d),
+            var center=new Vector2(Mathf.Clamp(origin.x,area.xMin+2.24f*d,area.xMax-2.24f*d),
                 Mathf.Clamp(origin.y,area.yMin+pad+.2f*d,area.yMax-pad-.73f*d));
             ring.anchoredPosition=center;
             header.anchoredPosition=center+Vector2.up*(pad+.29f*d);
-            header.localScale=Vector3.one*scale;
-            group.alpha=Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/.15f));
+            header.localScale=Vector3.one*(scale*1.16f);
+            group.alpha=Mathf.SmoothStep(0,1,Mathf.Clamp01(elapsed/.105f));
             if(open) hud.alpha=Mathf.Min(hud.alpha,1-group.alpha);
             for(int i=0;i<bubbles.Count;i++)
             {
                 float angle=Mathf.PI*.5f-i*(2*Mathf.PI/bubbles.Count);
-                float u=Mathf.Clamp01((elapsed-i*.016f)/.25f);
-                float k=1-u;
-                float progress=1-k*k*(2.45f*k-1.45f);
-                var offset=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+                float u=Mathf.Clamp01((elapsed-i*Stagger)/Travel);
+                // Start at the projected object even if the final ring must move
+                // inward at a screen edge. Ease out, then settle past the rim.
+                float t=u*u*(3-2*u);
+                float k=1-t;
+                float travel=1-k*k*(2.15f*k-1.15f);
+                float arc=4*t*(1-t);
+                var direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                var tangent=new Vector2(-direction.y,direction.x);
                 var bubble=bubbles[i];
-                bubble.anchoredPosition=Vector2.LerpUnclamped(origin-center,offset,progress);
+                bubble.anchoredPosition=Vector2.LerpUnclamped(origin-center,direction*radius,travel)
+                    +tangent*(arc*d*.18f);
                 float lift=focused>=0 && i==focused-page*5 ? 1.06f:1;
-                bubble.localScale=Vector3.one*(scale*progress*lift);
+                float stretch=.15f*arc*Mathf.Cos(2*angle);
+                bubble.localScale=new Vector3(1+stretch,1-stretch,1)*(scale*travel*lift);
+                // Rotate the highlights independently of the icon and type.
+                bubble.GetChild(0).localRotation=Quaternion.Euler(0,0,-62*k+angle*2+(lift-1)*180);
             }
             home.anchoredPosition=Vector2.down*(.39f*d);
-            home.localScale=Vector3.one*(scale*.49f*group.alpha);
+            home.localScale=Vector3.one*(scale*.56f*group.alpha);
         }
 
         // A single shared, readable texture supplies the curved edge, specular
@@ -275,17 +294,18 @@ namespace OpwnWorld.Game
                 float a=(x+.5f)*2/n-1,b=(y+.5f)*2/n-1;
                 float r=Mathf.Sqrt(a*a+b*b);
                 if(r>=1) continue;
-                float light=Mathf.Clamp01(.5f+.42f*b-.24f*a);
-                float rim=Mathf.Pow(r,12);
-                float shine=Mathf.Exp(-Mathf.Pow((r-.948f)*75,2))*Mathf.Pow(light,3);
-                float gleam=Mathf.Exp(-Mathf.Pow((r-.89f)*23,2))*Mathf.Pow(1-light,4);
-                var c=Color.Lerp(new Color(.71f,.89f,.94f),Color.white,.35f+.55f*light);
-                if(dark) c=Color.Lerp(new Color(.015f,.16f,.21f),new Color(.07f,.41f,.42f),light);
-                c=Color.Lerp(c,new Color(.10f,.42f,.53f),rim*(1-light)*.88f);
-                float reflection=Mathf.Clamp01((b-.53f-.21f*a-.28f*a*a)*12);
-                c=Color.Lerp(c,Color.white,reflection*(dark?.16f:.57f));
-                c=Color.Lerp(c,Color.white,Mathf.Clamp01(shine*2+gleam+Mathf.SmoothStep(0,1,Mathf.InverseLerp(.96f,.98f,r))));
-                c.a=(.78f+.12f*reflection+.15f*rim+.09f*shine)*Mathf.Clamp01((1-r)*100);
+                float light=Mathf.Clamp01(.5f+.42f*b-.28f*a);
+                float rim=Mathf.Pow(r,10);
+                float bevel=Mathf.Exp(-Mathf.Pow((r-.96f)*38,2));
+                float glint=Mathf.Exp(-Mathf.Pow((r-.865f)*24,2))*Mathf.Pow(light,9);
+                float caustic=Mathf.Exp(-Mathf.Pow((r-.82f)*12,2))*Mathf.Pow(1-light,5);
+                float reflection=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.44f,.62f,b-.26f*a+.36f*a*a));
+                float spec=bevel*(.28f+.72f*Mathf.Pow(Mathf.Abs(2*light-1),2))+glint;
+                var c=dark ? new Color(.01f,.12f,.18f) : new Color(.025f,.145f,.19f);
+                c=Color.Lerp(c,new Color(.59f,.96f,1),caustic+.22f*rim);
+                c=Color.Lerp(c,Color.white,Mathf.Clamp01(spec*1.45f+.46f*reflection));
+                c.a=Mathf.Clamp01((dark?.54f:.34f)+.09f*rim+.1f*reflection+.58f*spec+.15f*caustic)
+                    *Mathf.Clamp01((1-r)*95);
                 pixels[y*n+x]=c;
             }
             var tex=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Action glass",wrapMode=TextureWrapMode.Clamp};

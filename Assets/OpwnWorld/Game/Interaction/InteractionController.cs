@@ -280,6 +280,7 @@ namespace OpwnWorld.Game
 
         void Open(InteractionTarget target)
         {
+            var source = target; // Keep the physical anchor when falling back to place actions.
             var options = Sim.interactions.GetOptions(target);
             if(target.kind==TargetKind.Object) options.RemoveAll(o=>!o.Available);
             // An object with nothing specific to offer falls back to its place.
@@ -296,7 +297,7 @@ namespace OpwnWorld.Game
                 options.AddRange(own);
             }
             if (options.Count == 0) { game.Npcs.Engage(null); game.UI.Toast("Nada para fazer aqui agora."); return; }
-            game.UI.ShowInteraction(target, options);
+            game.UI.ShowInteraction(target, options, source);
         }
 
         void ShowMarker(float x, float z)

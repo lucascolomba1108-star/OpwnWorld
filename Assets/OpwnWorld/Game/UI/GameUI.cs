@@ -205,9 +205,9 @@ namespace OpwnWorld.Game
             }
         }
 
-        public void ShowInteraction(InteractionTarget target,List<InteractionOption> options)
+        public void ShowInteraction(InteractionTarget target,List<InteractionOption> options,InteractionTarget source=null)
         {
-            Anchor(target);
+            Anchor(source ?? target);
             ShowOptions(Sim.interactions.Title(target),Sim.interactions.Subtitle(target),options,null,target);
         }
 

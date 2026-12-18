@@ -33,7 +33,7 @@ jobs:
       - name: Iniciar cliente e observar erros
         working-directory: game
         run: |
-          $p = Start-Process .\OpwnWorld.exe -PassThru
+          $p = Start-Process .\OpwnWorld.exe -ArgumentList '-screen-width 960 -screen-height 540 -screen-fullscreen 0' -PassThru
           try {
             Start-Sleep 28
             $p.Refresh()
@@ -48,14 +48,48 @@ jobs:
             }
             if ($p.HasExited -or !$p.Responding -or !$p.MainWindowHandle) { throw 'Cliente sem janela ativa' }
             Add-Type -AssemblyName System.Drawing
-            $img = New-Object Drawing.Bitmap 1024,720
+            Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class GameWindow {
+              [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref long point);
+          }
+          '@
+            [long]$point = 0
+            if (![GameWindow]::ClientToScreen($p.MainWindowHandle,[ref]$point)) { throw 'Client rect' }
+            $x0=[int]($point -band 65535)
+            $y0=[int]($point -shr 32)
+            $img = New-Object Drawing.Bitmap 960,540
             $g = [Drawing.Graphics]::FromImage($img)
-            $g.CopyFromScreen(0,0,0,0,$img.Size)
-            $colors = @{}
-            foreach ($x in 200..800 | Where-Object { $_ % 10 -eq 0 }) {
-              for ($y=200; $y -lt 600; $y+=10) { $colors[$img.GetPixel($x,$y).ToArgb().ToString()] = 1 }
+            $g.CopyFromScreen($x0,$y0,0,0,$img.Size)
+            $bands = @()
+            $inside = $false
+            for ($y=0;$y -lt 540;$y++) {
+              $c=$img.GetPixel(120,$y)
+              if ($c.G -gt $c.R+30 -and $c.G -lt 180) {
+                if (!$inside) { $bands+=$y }
+                $inside=$true
+                $last=$y
+              } else { $inside=$false }
             }
-            echo "::notice::Distinct colors in central sample $($colors.Count), title=$($p.MainWindowTitle)"
+            $bright=0
+            $shades=@{}
+            if ($bands.Count -gt 0) {
+              for ($y=$bands[-1]+1;$y -lt $last;$y++) {
+                for ($x=360;$x -lt 600;$x++) {
+                  $c=$img.GetPixel($x,$y)
+                  $shades[$c.ToArgb().ToString()]=1
+                  if ($c.R -gt 180) { $bright++ }
+                }
+              }
+            }
+            $dark=0
+            for ($y=0;$y -lt 82;$y++) {
+              for ($x=280;$x -lt 680;$x++) {
+                if ($img.GetPixel($x,$y).R -lt 150) { $dark++ }
+              }
+            }
+            echo "::notice::UI check origin $x0,$y0 bands $bands through $last. Button bright pixels $bright, shades $($shades.Count), header dark pixels $dark"
             $img.Save("$PWD/window.png",[Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose()
             $img.Dispose()

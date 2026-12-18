@@ -52,7 +52,17 @@ namespace OpwnWorld.SceneExport
                 if(world.StreetPitch(point,0)<=pitch) throw new Exception("Slope");
                 wall.SetCutaway(true);
                 if(world.StreetPitch(point,0)!=0) throw new Exception("Open building");
-                Console.WriteLine("Street clearance, orbit, pitch limit, slope and cutaway OK");
+                var farm=new WorldLayoutDef();
+                farm.props.Add(new PropDef{type="silo",x=5,z=6});
+                world.IndexSightLines(farm);
+                if(world.StreetPitch(point,0)<59 || world.StreetPitch(point,180)!=0 ||
+                   world.StreetPitch(new Vector3(9,0,12),0)!=0) throw new Exception("Silo sight line");
+                farm.props.Clear();
+                farm.props.Add(new PropDef{type="tree",x=5,z=17});
+                world.IndexSightLines(farm);
+                if(world.StreetPitch(point,180)<=0 || world.StreetPitch(point,0)!=0)
+                    throw new Exception("Tree sight line or stale prop");
+                Console.WriteLine("Street clearance, orbit, pitch limit, slope, cutaway, silo and tree OK");
                 return 0;
             }
             if(Environment.GetEnvironmentVariable("BUILDINGS")=="1") return WorldBuilder.ReviewBuildings(content,exporter,outDir,tier.ToString());

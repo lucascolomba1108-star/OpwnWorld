@@ -17,6 +17,10 @@ A revisão acrescentou 1.859 peças à planta inicial. Em 273 residências entra
 - No hospital, verifique as faixas junto aos leitos e o monitor da recepção. No parlamento, confira a orientação dos assentos. Nos celeiros, as estantes têm sacos e caixas de insumos.
 - Gire a câmera nos dois sentidos. Relógios, quadros e prateleiras acompanham o recorte das respectivas paredes. Esses detalhes, os pisos e as passadeiras são visuais. Só os objetos da simulação recebem as interações previstas no jogo.
 
+## Acessos de serviço
+
+A biblioteca e a casa de shows foram os primeiros exemplos. Mais 22 edifícios receberam plantas com pátio, perfazendo 24. A geração reposiciona móveis nas alas e preserva os identificadores. Os testes cobrem a circulação na grade. A transição da câmera por cada porta ainda requer avaliação em Unity.
+
 ## Alcance da auditoria
 
 O teste de navegação parte do ponto inicial de cada mapa e percorre os caminhos livres nas quatro direções. Valida os acessos dos edifícios e a posição de interação de 19.367 objetos. Nove deles ficam no exterior e pertencem aos estabelecimentos. São dois equipamentos de abastecimento, quatro espreguiçadeiras e três tratores. O teste também procura sobreposição entre os móveis sólidos da mesma planta e peças que saíram do edifício.
@@ -42,12 +46,14 @@ No aparelho, abra o painel com três dedos. No teclado, use F3. O P95 usa os úl
 
 ## Economia da cidade
 
-Três simulações de cem anos chegaram à segunda geração. No último ano, entre os dez bairros monitorados, só Golden Hills e Hillcrest tinham contas em atraso. São dívidas agregadas das famílias, incluindo despesas de moradia e serviços. A análise ainda não isolou a causa dos atrasos.
+O [retrato do ano 100](ECONOMIA_100_ANOS.csv) agrega 20 bairros de quatro mapas por partida, mesmo quando o personagem viaja. As colunas de tesouro e patrimônio pessoal repetem o valor global em cada linha. Não some essas colunas por bairro.
 
-| Semente | Atrasos em Golden Hills | Atrasos em Hillcrest | Empresas privadas sem funcionários no último retrato |
-| --- | ---: | ---: | ---: |
-| 3 | 2.035,70 | 31.400,03 | 0 |
-| 17 | 19.246,08 | 110.909,13 | 0 |
-| 61 | 23.903,43 | 99.329,14 | 0 |
+| Semente | Hillcrest | Golden Hills | Palm Heights | Summit Base |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 102.235,83 | 21.510,97 | 30.935,38 | 3.337,26 |
+| 17 | 92.826,75 | 12.925,92 | 33.413,43 | 0 |
+| 61 | 29.283,58 | 1.861,78 | 3.885,64 | 0 |
 
-Os valores estão corrigidos pelo índice de preços do jogo. Para repetir a análise, use as variáveis ECONOMY_SEED e ECONOMY_AUDIT com o teste AHundredYearsThroughTheGenerations. Cada execução precisa de um caminho CSV próprio.
+São atrasos agregados das famílias em moeda corrigida pelo índice do jogo. Em Hillcrest, o aluguel representa 172.442,38 dos 224.346,16 em atraso nas três partidas somadas. Os dados isolam o tipo de despesa, mas ainda é preciso medir quais famílias entram em atraso, por quanto tempo e com que renda. As dívidas novas mantêm o credor original mesmo após mudança de residência. A migração preserva os débitos antigos sem inventar um destinatário.
+
+Para repetir, rode o teste AHundredYearsThroughTheGenerations com ECONOMY_SEED igual a 3, 17 ou 61 e ECONOMY_AUDIT apontando para um CSV próprio em cada execução. Filtre Ano igual a 100 e confira 20 linhas por semente.

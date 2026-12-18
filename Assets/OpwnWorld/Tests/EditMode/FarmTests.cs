@@ -6,6 +6,103 @@ namespace OpwnWorld.Tests
     public class FarmTests
     {
         Simulation sim;
+        [Test] public void FieldMapDistinguishesUnoccupiedAndLeasedLandWithoutSpending()
+        {
+            Do("join");Do("field0_lease");Do("field0_sow_wheat");
+            double cash=sim.PlayerMoney;
+            var page=FarmLogistics.Page(sim).items.Find(i=>i.title=="Mapa dos talhões").onTap();
+            var map=page.items.Find(i=>i.kind==UiKind.FieldMap);
+            Assert.AreEqual("Trigo",map.parcels[0].value);
+            Assert.IsTrue(map.parcels[0].onTap().items.Exists(i=>i.value=="Arrendado"));
+            Assert.IsTrue(map.parcels[1].onTap().items.Exists(i=>i.title=="Compra"));
+            Assert.AreEqual(cash,sim.PlayerMoney);
+        }
+
+        // Isolated comparative model. One harvest per season, units ship together.
+        // Stress is imposed, so a future change in random weather cannot mask a regression.
+        [TestCase(1)]
+        [TestCase(4)]
+        public void FarmStressRecoversAfterDroughtGlutAndExpensiveCredit(int units)
+        {
+            var economy=sim.state.economy;
+            economy.priceIndex=1;
+            economy.growth=0;
+            economy.unemployment=.05f;
+            economy.phase=1;
+            double cash=500*units, debt=0, payment=0, prior=0, low=0;
+            float rate=0;
+            long start=sim.Today;
+            for(int quarter=0;quarter<16;quarter++)
+            {
+                sim.state.clock=(start+quarter*GameCalendar.DaysPerSeason)*1440+480;
+                bool crisis=quarter>=4 && quarter<8;
+                bool failure=quarter==5 || quarter==6;
+                var field=new FarmPlot {placeId="fazenda_1",crop="corn",tilled=true,care=crisis?0:3,
+                    heatLoss=crisis?30:0,damage=failure?60:0};
+                if(quarter==4)
+                {
+                    economy.interestRate=.36f;
+                    var loan=sim.bank.RuralQuote(field);
+                    debt=loan.balance*units;
+                    cash+=debt;
+                    rate=loan.rate;
+                    payment=loan.installment*units;
+                }
+                double before=cash-debt;
+                if(crisis)
+                {
+                    sim.state.farmSupply["corn"]=new CommoditySupply {day=sim.Today,pressure=.28};
+                    double due=debt*(1+rate);
+                    double paid=quarter==7?due:System.Math.Min(due,payment);
+                    cash-=paid;
+                    debt=due-paid;
+                }
+                int kg=field.Yield*units;
+                double price=FarmMarket.Price(sim,"corn");
+                double freight=FarmMarket.Freight(sim,kg,false);
+                // Seeds, leased preparation, compost and three irrigation attempts.
+                cash+=price*kg-freight-units*sim.economy.Price(35+24+24+3*7);
+                double wealth=cash-debt;
+                if(quarter==3) prior=wealth;
+                if(failure) Assert.Less(wealth,before);
+                if(quarter==7)
+                {
+                    low=wealth;
+                    Assert.Less(low,prior);
+                    Assert.Zero(debt);
+                }
+                Assert.Greater(cash,0);
+                System.Console.WriteLine(System.FormattableString.Invariant($"STRESS;{units};{quarter+1};{kg};{price:F2};{freight:F2};{cash:F2};{debt:F2};{wealth:F2};{wealth-before:F2}"));
+            }
+            Assert.Greater(cash,prior);
+        }
+
+
+        [Test] public void CashCoverPaysLostKilogramsOnceToThePlotOwnerAfterCompanySale()
+        {
+            for(int i=0;i<365 && FarmLogistics.Hazard(sim.Today)=="";i++) Days(1);
+            var company=sim.BusinessAt("fazenda_1");
+            company.ownerId=sim.Player.id;
+            Do("join");Do("sow_corn");
+            double till=sim.GetAccount(company.accountId).balance;
+            Do("cashcover");
+            Assert.IsNull(Find("insurance"));
+            Assert.IsTrue(sim.business.Sell(company).success);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            var p=sim.state.farms[0];
+            double cash=sim.PlayerMoney;
+            double claim=(p.Yield-p.Potential*80/100)*p.claimPrice;
+            Days(1);
+            FarmLogistics.Morning(sim);FarmLogistics.Morning(sim);
+            Assert.AreEqual(20,p.damage);
+            Assert.Greater(claim,0);
+            Assert.AreEqual(claim,p.revenue,.01);
+            Assert.IsNotEmpty(p.Guide(sim.Today));
+            Assert.AreEqual(cash+claim,sim.PlayerMoney,.01);
+            Assert.AreEqual(till,sim.GetAccount(company.accountId).balance,.01);
+            p.FinishGrain(false);
+            Assert.Zero(p.claimPrice);
+        }
 
         [Test] public void SaturdayFairPaysOnceAndKeepsTheRestAfterReload()
         {
@@ -22,6 +119,7 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(total,sim.economy.TotalMoney(),.01);
             Assert.AreEqual(28,p.flour);
             Assert.IsEmpty(p.transit);
+            Assert.IsNotEmpty(p.Guide(sim.Today));
             sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
             sim.world.SetDistrict("campo");
             Assert.IsNull(Find("fair_flour"));

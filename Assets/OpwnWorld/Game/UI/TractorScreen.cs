@@ -29,9 +29,9 @@ namespace OpwnWorld.Game
             var pilotText=pilot.GetComponentInChildren<Text>();
             pilot.onClick.AddListener(()=>{
                 pilotText.text=run.AutoLane?"Automático":"Manual";
-                hint.text=run.AutoLane?"O piloto procura faixas livres nas pontas.":"Mude de faixa nas pontas para mudar de faixa.";
+                hint.text=run.AutoLane?"O piloto procura faixas livres nas pontas.":"Use Esquerda ou Direita nas pontas para trocar de faixa.";
             });
-            var viewport=Ui.Stretch(Ui.Rect("Talhão",root),0,182,0,148);
+            var viewport=Ui.Stretch(Ui.Rect("Talhão",root),0,182,0,184);
             var controls=Ui.AnchorBottom(Ui.HStack(root,8,12),128);
             bool quit=false, running=false;
             Ui.Button(controls,"Esquerda",()=>run.Steer(-1));

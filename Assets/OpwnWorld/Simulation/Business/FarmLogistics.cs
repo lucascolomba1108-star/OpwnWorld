@@ -95,7 +95,7 @@ namespace OpwnWorld.Sim
                     if(!fallback) carrier.weekRevenue+=load.freight;
                     string receipt=load.trucks>0 ? " · "+load.kg+" kg · "+load.trucks+" veículo(s) · "+Eta(sim.Now) : "";
                     plot.Entry(sim.Today,load.label+receipt+(fallback?" · transporte público":""),0,load.gross,load.freight);
-                    if(!plot.firstDelivery && plot.revenue==0) sim.Notify("Primeira entrega concluída · veja o extrato na Cooperativa.");
+                    if(!plot.firstDelivery) sim.Notify("Primeira entrega concluída · veja o extrato na Cooperativa.");
                     plot.firstDelivery=true;
                     plot.revenue+=load.gross;
                     plot.freight+=load.freight;
@@ -147,7 +147,15 @@ namespace OpwnWorld.Sim
                     string eventName=Hazard(yesterday);
                     if(eventName!="" && p.damage<60)
                     {
+                        int before=p.Yield;
                         if(!p.insured) p.damage+=20;
+                        double claim=MathUtil.Round2((before-p.Yield)*p.claimPrice);
+                        if(claim>0 && sim.economy.Transfer(sim.state.economy.worldAccountId,sim.Player.accountId,claim,"Seguro rural"))
+                        {
+                            p.Entry(sim.Today,"Indenização · "+eventName,0,claim);
+                            p.revenue+=claim;
+                            sim.Notify(name+" · indenização recebida de "+Money(claim)+".");
+                        }
                         sim.Notify(name+" · "+eventName+(p.insured?" · perda coberta pelo seguro.":" · perda de 20% da produtividade."));
                     }
                     if(p.watered!=yesterday && Rain(yesterday)) p.care++;
@@ -225,6 +233,7 @@ namespace OpwnWorld.Sim
                 if(p.ownerId!=sim.Player.id) continue;
                 page.Header(sim.content.PlaceName(p.placeId));
                 if(p.Guide(sim.Today)!="") page.Row("Primeira entrega",p.Guide(sim.Today));
+                page.Button("Mapa dos talhões","Oeste e leste · área, água e produção",()=>p.FieldMap(sim));
                 page.Button("Agenda rural","Talhões, prazos, entregas e parcelas",()=>p.Planner(sim));
                 page.Button("Extrato do lote","Recebimentos, fretes e pagamentos",p.Statement);
                 page.Row("Fertilidade",p.fertility+"%",p.sprinkler?"Irrigação automática":"Irrigação manual");
@@ -233,7 +242,7 @@ namespace OpwnWorld.Sim
                 if(p.crop!="") page.Text(p.LossDetail);
                 page.Row("Resultado recebido",Money(p.revenue-p.costs-p.freight));
                 page.Row("Insumos e adesão",Money(p.costs));
-                page.Row("Vendas / fretes",Money(p.revenue)+" / "+Money(p.freight));
+                page.Row("Entradas / fretes",Money(p.revenue)+" / "+Money(p.freight));
                 page.Row("Armazém",p.Used+" / "+p.Capacity+" kg");
                 if(p.spoiledKg>0) page.Row("Perdas nos talhões",p.spoiledKg+" kg");
                 foreach(var field in p.fields)

@@ -15,7 +15,7 @@
 
 A baia comporta dois animais. Confira o estado de cada porco em **Criação**. O bebedouro permite servir água entre tratos. O veterinário recupera a saúde. Limpar a baia depois de quatro dias de criação fornece resíduo suficiente para compostar um saco. A próxima aplicação de composto usa esse saco antes de cobrar. Para reservar ração, moa 16 kg de milho e 4 kg de soja por porção.
 
-Com quatro tratos e ambos os animais com pelo menos 80% de saúde, solicite reprodução assistida antes de vender o par. A maternidade da cooperativa cuida da gestação por quatro dias e do desmame por mais dois. Receba os leitões quando a baia estiver livre. O nascimento é informado pelo menu. A maternidade fica fora da cena.
+Com quatro tratos e ambos os animais com pelo menos 80% de saúde, solicite reprodução assistida antes de vender o par. A maternidade da cooperativa cuida da gestação por quatro dias e do desmame por mais dois. Receba os leitões quando a baia estiver livre. O nascimento gera um aviso. A maternidade ao lado da baia mostra os leitões até a transferência.
 
 ## Talhões ao norte
 
@@ -69,7 +69,7 @@ A cooperativa local fica a 12 km e a central de Northvale a 138 km para o cálcu
 
 Para milho e soja, compare o envio total com o parcial. Acima de 500 kg a opção parcial leva um caminhão cheio. Com 2 a 500 kg, leva metade arredondada para baixo. O estoque que ficou no galpão mantém sua parcela dos custos. Quando há ambos os grãos, também é possível juntar toda a produção numa só remessa e calcular o frete pelo peso somado.
 
-O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. O despacho leva 30 minutos de jogo. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
+O comprador externo paga o valor líquido ao jogador e o frete à Transportadora RoadLine. A doca reserva 30 minutos por caminhão de 500 kg e respeita a fila do lote. O preço fica travado no despacho. A previsão base é de 60 minutos para entregas locais e 210 minutos para Northvale. A estrada acrescenta 15 minutos na seca prolongada ou 45 minutos com granizo. É possível salvar em trânsito e conferir o recebimento no celular. A simulação de viagem com caminhão na estrada ainda está planejada.
 
 Se a conta da transportadora estiver indisponível na entrega, a cooperativa informa o atraso e tenta novamente. Após 24 horas de jogo sem atendimento, o serviço público assume o frete pelo valor contratado. O tesouro recebe a tarifa. O vendedor recebe uma única vez, mesmo após salvar e reabrir. Esta regra cobre a ausência da conta. A simulação ainda não tem uma etapa jurídica de falência.
 
@@ -99,6 +99,31 @@ O aluguel com diesel custa 24 na base. O pacote de oito preparos custa 96 mais 7
 
 ## Seguro, contrato e estoque
 
-A previsão da cooperativa destaca geada e granizo. Cada ocorrência sem cobertura reduz o rendimento em 20 pontos percentuais, até 60%. O seguro de uma safra cobre danos posteriores à contratação. A venda antecipada fixa o preço em 96% da cotação local da contratação. O frete é calculado na colheita e o pagamento vence uma hora depois de colher. Se a oferta não cobrir o frete, o produto permanece para venda pelo jogador.
+A previsão da cooperativa destaca geada e granizo. Cada ocorrência sem cobertura reduz o rendimento em 20 pontos percentuais, até 60%. Escolha entre reposição de produção e indenização. A primeira preserva o rendimento. A segunda paga 60% da cotação de contratação por quilo efetivamente perdido em novos eventos de geada ou granizo. A indenização é do proprietário do lote, mesmo após venda da empresa. A venda antecipada fixa o preço em 96% da cotação local da contratação. O frete é calculado na colheita e o pagamento vence uma hora depois de colher. Se a oferta não cobrir o frete, o produto permanece para venda pelo jogador.
 
-Milho e soja dividem 500 kg de armazenagem, ampliáveis a 2.400 kg com silo. A colheita sem espaço aguarda venda ou processamento. O moinho converte 50 kg de milho em 38 kg de fubá. A prensa usa a safra mais antiga de 36 kg de manga para produzir 24 litros de suco. Energia e embalagens entram no custo de cada processamento. Para transporte, cada litro conta como um quilo. O fubá e o suco ainda não têm validade simulada.
+Milho e soja dividem 500 kg de armazenagem, ampliáveis a 2.400 kg com silo. A colheita sem espaço aguarda venda ou processamento. O moinho converte 50 kg de milho em 38 kg de fubá. A prensa usa a safra mais antiga de 36 kg de manga para produzir 24 litros de suco. Energia e embalagens entram no custo de cada processamento. Para transporte, cada litro conta como um quilo. Cada lote indica origem, dia de fabricação e vencimento. Fubá dura 14 dias, ração 10 e suco 3, ou 7 quando produzido com câmara fria. Estoque legado começa com a indicação de origem anterior.
+
+## Plantadeira e equipe
+
+Em **Lavoura**, compre as sementes e escolha a plantadeira de milho ou soja. O piloto procura a próxima faixa livre nas pontas. Em **Máquinas**, consulte a compra, o desgaste, a revisão e a revenda. O preparo e o plantio usam uma cena de trabalho separada. O veículo ainda não circula livremente pelo mapa.
+
+Em **Equipe**, contrate um diarista, autorize o trato dos porcos ou a colheita de grãos e treine para combinar os serviços. O trabalho continua durante viagens. O lote precisa de ração e dinheiro, e a colheita requer espaço e ausência de contrato antecipado. A diária só é paga se houver serviço. A representação no lote aparece entre 6h e 10h nos dias trabalhados.
+
+## Aves, ovelhas e feira
+
+Em **Aves e ovelhas**, seis poedeiras produzem uma dúzia após dois tratos. Ovos vencem em cinco dias. Duas ovelhas fornecem 6 kg de lã após três tratos. Na seca, aumenta o custo de alimentação.
+
+Na **Feira do sábado**, chegue entre 6h e 11h. Cada lote vende uma vez por sábado, em uma hora, com acréscimo de 18% e sem frete. Escolha uma dúzia de ovos, 2 kg de queijo, 12 litros de suco ou 10 kg de fubá. É uma ação pelo menu da cooperativa. A banca física ainda não foi construída.
+
+No celular, abra **Cooperativa**. O mapa distingue oeste e leste e permite consultar cada terreno. A agenda sugere uma reserva para parcela, diária, renovações e regas. O extrato soma até oito estações pela data de pagamento e guarda os últimos 80 lançamentos. Em partidas antigas, só é possível recuperar as entradas ainda salvas.
+
+## Comparação de quatro anos
+
+O teste FarmStressRecoversAfterDroughtGlutAndExpensiveCredit produz [32 registros](ESTRESSE_RURAL.csv). O cenário isolado compara uma e quatro unidades produtivas com remessa conjunta, uma colheita de milho por estação e caixa inicial de 500 por unidade. No segundo ano impõe perda hídrica de 30 pontos, oferta excedente de 28%, juros básicos de 36% ao ano e duas quebras adicionais de 60 pontos. Usa as fórmulas de produção, preço, parcela e frete do jogo, com despesas fixadas para a comparação. O patrimônio medido é caixa menos dívida. O teste não simula a vida familiar nem avalia o imóvel.
+
+| Unidades | Antes da crise | Fim da crise | Fim do ano 4 | Recuperação do nível anterior |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 1.341,13 | 1.104,35 | 2.830,61 | 2 estações |
+| 4 | 5.413,00 | 4.583,96 | 11.585,96 | 1 estação |
+
+A escala reduz o custo de frete por quilo. O resultado depende das reservas iniciais e do retorno às condições normais no terceiro ano.

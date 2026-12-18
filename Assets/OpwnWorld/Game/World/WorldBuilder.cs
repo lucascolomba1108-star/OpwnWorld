@@ -163,6 +163,7 @@ namespace OpwnWorld.Game
             var grid = new GroundGrid(layout);
             view.groundGrid = grid;
             view.SetGround(grid.width, grid.depth, grid.Tops());
+            view.IndexSightLines(layout);
             view.SetChunkRange(-GroundMargin, -GroundMargin, layout.width + GroundMargin, layout.depth + GroundMargin, StreamChunkSize);
             GroundCollider(layout, view);
             foreach (var a in layout.areas) view.areas[a.placeId] = new Rect(a.x, a.z, a.w, a.d);

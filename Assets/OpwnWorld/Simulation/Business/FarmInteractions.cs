@@ -34,7 +34,7 @@ namespace OpwnWorld.Sim
         public int wear;
         public int tractorUses, flour, juice, damage;
         public long fairDay=-1;
-        public double forwardPrice;
+        public double forwardPrice, claimPrice;
         public int Capacity => silo ? 2400 : 500;
         public int Potential => ((crop=="corn"?140:110)+care*30+(tilled?45:0))*fertility/100;
         public int Yield => Potential*(100-Loss)/100;
@@ -171,7 +171,7 @@ namespace OpwnWorld.Sim
                         var current=Menu(site).Find(o=>o.id==id);
                         if((p!=null && (p.version!=version || p.ownerId!=sim.Player.id)) || sim.Today!=day || current==null || !current.enabled || current.detail!=detail || current.label!=title)
                             return ActionResult.Fail("O lote ou a cotação mudou. Abra o celeiro novamente.");
-                        bool cooperative=key=="hire" || key=="train" || key=="buytractor" || key=="service";
+                        bool cooperative=key=="cashcover" || key=="insurance" || key=="hire" || key=="train" || key=="buytractor" || key=="service";
                         if(cost>0 && !(cooperative
                             ? sim.economy.Transfer(sim.Player.accountId,sim.state.economy.worldAccountId,cost,title)
                             : sim.economy.PlayerPay(cost,site,title)))
@@ -345,15 +345,21 @@ namespace OpwnWorld.Sim
                         Action("protect","Prevenir pragas","Protege as plantas até a colheita","Aplicando",20,sim.economy.Price(8),()=>p.protectedCrop=true);
                     if(p.pests>0 && p.inspected==day)
                         Action("assist","Chamar agrônomo","Controla o foco sem recuperar perdas anteriores","Tratando",35,sim.economy.Price(18),()=>{p.pests=0;p.protectedCrop=true;});
-                    if(!p.insured)
+                    if(!p.insured && p.claimPrice==0 && p.damage<60)
+                    {
+                        double cover=MathUtil.Round2(Price(p.crop)*.6);
+                        if(cover>0) Action("cashcover","Seguro em dinheiro · "+name,
+                            Money(cover)+"/kg perdido por geada ou granizo daqui em diante. A perda reduz a colheita.",
+                            "Contratando",10,sim.economy.Price(8),()=>p.claimPrice=cover);
                         Action("insurance","Proteger "+name,"Cobre danos futuros de geada e granizo nesta safra","Contratando",10,sim.economy.Price(12),()=>p.insured=true);
+                    }
                     if(p.forwardPrice==0)
                     {
                         double fixedPrice=MathUtil.Round2(Price(p.crop)*.96);
                         Action("forward","Venda antecipada · "+name,Money(fixedPrice)+"/kg · toda a safra à cooperativa local na colheita, com frete","Assinando",10,0,()=>p.forwardPrice=fixedPrice);
                     }
                 }
-                Info("Estimativa · "+kg+" kg",p.LossDetail+(p.insured?" · seguro ativo":"")+(p.forwardPrice>0?" · contrato "+Money(p.forwardPrice)+"/kg":""));
+                Info("Estimativa · "+kg+" kg",p.LossDetail+(p.insured?" · reposição ativa":p.claimPrice>0?" · cobertura "+Money(p.claimPrice)+"/kg":"")+(p.forwardPrice>0?" · contrato "+Money(p.forwardPrice)+"/kg":""));
                 if(day>=p.harvest)
                 {
                     double gross=MathUtil.Round2(p.forwardPrice*kg);

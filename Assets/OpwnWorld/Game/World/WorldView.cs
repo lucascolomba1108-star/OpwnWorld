@@ -273,12 +273,56 @@ namespace OpwnWorld.Game
             return inside;
         }
 
+        // Static scenery stays in combined meshes. Index only tall silhouettes once,
+        // so neither orbiting nor framing two people requires scanning every prop.
+        const float SightCell=20f;
+        readonly Dictionary<(int,int),List<(Vector3 top,float radius)>> sightLines =
+            new Dictionary<(int,int),List<(Vector3,float)>>();
+
+        internal void IndexSightLines(WorldLayoutDef map)
+        {
+            sightLines.Clear();
+            foreach(var prop in map.props)
+            {
+                if(prop.type!="silo" && prop.type!="tree" && !(prop.type?.StartsWith("tree_",System.StringComparison.Ordinal)??false)) continue;
+                PropBuilder.TapBounds(prop.type,prop.x,prop.z,out var center,out var size);
+                var top=new Vector3(prop.x,GroundHeight(prop.x,prop.z)+center.y+size.y*.5f,prop.z);
+                var cell=(Mathf.FloorToInt(top.x/SightCell),Mathf.FloorToInt(top.z/SightCell));
+                if(!sightLines.TryGetValue(cell,out var list)) sightLines[cell]=list=new List<(Vector3,float)>();
+                list.Add((top,.5f*Mathf.Max(size.x,size.z)));
+            }
+        }
+
+        float ScenerySlope(Vector3 focus,Vector3 direction)
+        {
+            if(sightLines.Count==0) return 0;
+            int x=Mathf.FloorToInt(focus.x/SightCell), z=Mathf.FloorToInt(focus.z/SightCell);
+            float slope=0;
+            for(int i=x-1;i<=x+1;i++)
+            for(int j=z-1;j<=z+1;j++)
+            {
+                if(!sightLines.TryGetValue((i,j),out var props)) continue;
+                foreach(var prop in props)
+                {
+                    var d=prop.top-focus;
+                    float along=d.x*direction.x+d.z*direction.z;
+                    if(along<=0 || along>=SightCell || d.y<=0) continue;
+                    float side=Mathf.Abs(d.x*direction.z-d.z*direction.x);
+                    if(side>prop.radius+.5f) continue;
+                    float reach=Mathf.Sqrt(Mathf.Max(0,prop.radius*prop.radius-side*side));
+                    float edge=Mathf.Clamp01((prop.radius+.5f-side)*2);
+                    slope=Mathf.Max(slope,edge*d.y/Mathf.Max(.5f,along-reach));
+                }
+            }
+            return slope;
+        }
+
         public float StreetPitch(Vector3 feet,float yaw)
         {
             float angle=yaw*Mathf.Deg2Rad;
             var direction=new Vector3(-Mathf.Sin(angle),0,-Mathf.Cos(angle));
             var torso=feet+Vector3.up*.82f;
-            float slope=0;
+            float slope=ScenerySlope(torso,direction);
             foreach(var building in buildingList)
                 if(building!=null) slope=Mathf.Max(slope,building.WallSlope(torso,direction));
             return Mathf.Min(78f,(float)System.Math.Atan(slope)*Mathf.Rad2Deg);

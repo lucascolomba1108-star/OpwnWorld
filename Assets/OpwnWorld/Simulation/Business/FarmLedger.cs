@@ -73,7 +73,7 @@ namespace OpwnWorld.Sim
                 case "sow_corn": case "sow_soy": MoveCost(key.Substring(4)+"Seed","crop"); break;
                 case "lease": Add("tractor"); break;
                 case "till": if(tractorUses>0) MoveCost("tractor","crop",1,tractorUses); Add("crop"); break;
-                case "pump": case "repair": case "water": case "insurance": case "compost": case "protect": case "assist": Add("crop"); break;
+                case "pump": case "repair": case "water": case "cashcover": case "insurance": case "compost": case "protect": case "assist": Add("crop"); break;
                 case "harvest": MoveCost("crop",forwardPrice*Yield>0?null:crop); break;
                 case "feed_hens": if(corn>=2) MoveCost("corn","hens",2,corn); else Add("hens"); break;
                 case "collect_eggs": MoveCost("hens","eggs"); break;
@@ -94,12 +94,59 @@ namespace OpwnWorld.Sim
         }
         public string Guide(long today)
         {
-            if(firstDelivery || revenue>0) return "";
+            if(firstDelivery) return "";
             if(transit.Count>0) return "4/4 · Aguarde o pagamento em "+FarmLogistics.Eta(transit[0].due);
-            if(Stored()+corn+soy+Milk+Cheese+mango+flour+juice>0 || feeds==4) return "3/4 · Compare destinos em Mercado e fretes e despache sua produção.";
+            if(Stored()+corn+soy+Milk+Cheese+mango+flour+juice+wool+eggs.Count>0 || feeds==4) return "3/4 · Compare destinos em Mercado e fretes e despache sua produção.";
             if(crop=="") return cornSeed>0?"1/4 · Abra Lavoura e semeie o milho do kit inicial.":"1/4 · Abra Lavoura e escolha uma semente.";
             if(harvest<=today) return "2/4 · Colha a safra em Lavoura.";
             return "2/4 · Colheita em "+FormatDay(harvest)+(forwardPrice>0?" com envio automático.":" · irrigue nos dias secos.");
+        }
+
+        public UiPage FieldMap(Simulation sim)
+        {
+            var page=new UiPage {title="Mapa dos talhões",subtitle=sim.content.PlaceName(placeId)};
+            page.Header("Norte · toque em um terreno");
+            var map=new UiItem {kind=UiKind.FieldMap,parcels=new UiItem[2]};
+            for(int i=0;i<2;i++)
+            {
+                int index=i;
+                var field=fields.Find(f=>f.index==index);
+                string side=i==0?"Oeste":"Leste";
+                var spec=field==null || field.crop==""?null:CropSpec.Get(field.crop);
+                bool ready=spec!=null && field.ready<=sim.Today;
+                var parcel=new UiItem {title=side,value=spec?.name??(field==null?"Disponível":"Em pousio"),
+                    detail=spec==null?"560 m²":ready?"Colher":(field.ready-sim.Today)+" d",
+                    bar=spec==null?-1:ready?1:0};
+                parcel.onTap=()=>{
+                    var details=new UiPage {title="Talhão "+side.ToLowerInvariant(),subtitle="560 m² · "+sim.content.PlaceName(placeId)};
+                    if(field==null)
+                    {
+                        details.Row("Compra",Money(sim.economy.Price(475)));
+                        details.Row("14 dias",Money(sim.economy.Price(95)));
+                    }
+                    else
+                    {
+                        details.Row("Posse",field.Owned?"Próprio":"Arrendado",field.Owned?"":"Vence em "+FormatDay(field.leaseEnd));
+                        if(spec!=null)
+                        {
+                            int kg=(2-field.parts)*field.Portion(spec);
+                            details.Row(spec.name,kg+" kg estimados",ready?"Pronto para colher":FormatDay(field.ready));
+                            details.Stat("Qualidade",field.quality/100f,field.quality+"%");
+                            details.Row("Água",field.watered==sim.Today?"Regado":FarmLogistics.Rain(sim.Today)?"Chuva":ready?"Encerrado":"Regar hoje");
+                            details.Row("Armazém",(Capacity-Used)+" kg livres","Primeira carga de "+field.Portion(spec)+" kg");
+                        }
+                        else details.Text(field.prepared?"Terra preparada para plantar.":"Sem cultura. O preparo é opcional.");
+                    }
+                    details.Text("Para agir, vá ao celeiro e abra Talhão "+side.ToLowerInvariant()+".");
+                    return details;
+                };
+                map.parcels[i]=parcel;
+            }
+            page.items.Add(map);
+            page.Header("Sul · celeiro e criação");
+            page.Row("Canteiro",crop==""?"Livre":FarmMarket.Products[crop],crop==""?SoilDetail:Yield+" kg · "+FormatDay(harvest));
+            page.Row("Baia",pigs+" porcos",litterDue>=0?"Maternidade ocupada":"");
+            return page;
         }
 
         public UiPage Planner(Simulation sim)
@@ -162,9 +209,21 @@ namespace OpwnWorld.Sim
             foreach(var field in fields)
                 if(!field.Owned && field.leaseEnd<=sim.Today+DaysPerSeason)
                     reserve+=sim.economy.Price(95);
+            if(!FarmLogistics.Rain(sim.Today))
+            {
+                double irrigation=crop!="" && harvest>sim.Today && watered!=sim.Today?WaterFee(sim):0;
+                foreach(var field in fields)
+                    if(field.crop!="" && field.ready>sim.Today && field.watered!=sim.Today)
+                        irrigation+=sim.economy.Price(7);
+                if(irrigation>0)
+                {
+                    page.Row("Regas de hoje",Money(irrigation),"Estimativa para os cultivos em crescimento");
+                    reserve+=irrigation;
+                }
+            }
             if(reserve>0)
             {
-                page.Row("Reserva sugerida",Money(reserve),"Parcela, uma diária autorizada e renovações nos próximos "+DaysPerSeason+" dias");
+                page.Row("Reserva sugerida",Money(reserve),"Regas, parcela, uma diária autorizada e renovações nos próximos "+DaysPerSeason+" dias");
                 if(reserve>sim.PlayerMoney) page.Text("Para manter tudo, faltam "+Money(reserve-sim.PlayerMoney)+". A renovação é opcional.");
             }
             if(dates.Count==0) page.Text("Sem tarefas previstas.");

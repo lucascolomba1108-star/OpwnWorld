@@ -26,7 +26,7 @@ namespace OpwnWorld.Sim
             ResetSeason();
             insured=tilled=false;
             damage=0;
-            forwardPrice=0;
+            claimPrice=forwardPrice=0;
         }
 
         public void WorkShift(Simulation sim)

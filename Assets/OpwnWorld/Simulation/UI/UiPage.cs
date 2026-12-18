@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace OpwnWorld.Sim
 {
-    public enum UiKind { Header, Text, Stat, Button, Row }
+    public enum UiKind { Header, Text, Stat, Button, Row, FieldMap }
 
     /// <summary>
     /// Engine-agnostic view model for list-style screens (phone apps, character sheet, sub-menus).
@@ -20,6 +20,7 @@ namespace OpwnWorld.Sim
         /// <summary>Runs when tapped. Returns the page to navigate to, or null to refresh the current page.</summary>
         public Func<UiPage> onTap;
         public InteractionOption worldAction;
+        public UiItem[] parcels;
     }
 
     public class UiPage

@@ -225,6 +225,31 @@ namespace OpwnWorld.Game
                 case UiKind.Row: AddRow(item); break;
                 case UiKind.Stat: AddStat(item); break;
                 case UiKind.Button: AddButton(item); break;
+                case UiKind.FieldMap:
+                    var row=Ui.HStack(content,8);
+                    foreach(var parcel in item.parcels)
+                    {
+                        var button=Ui.Button(row,"",()=>Tap(parcel),false,300);
+                        Ui.Size(button,0,300,1);
+                        button.targetGraphic.color=parcel.bar<0?Theme.Hex("#E8D9BF"):
+                            parcel.bar==1?Theme.Hex("#F2D78A"):Theme.Hex("#B7D8AD");
+                        var face=button.transform;
+                        for(int i=1;i<10;i++)
+                        {
+                            var line=Ui.Panel(face,new Color(.25f,.22f,.12f,.09f),0);
+                            line.raycastTarget=false;
+                            var rt=line.rectTransform;
+                            rt.anchorMin=new Vector2(i*.1f,.04f);
+                            rt.anchorMax=new Vector2(i*.1f,.96f);
+                            rt.sizeDelta=new Vector2(6,0);
+                            rt.anchoredPosition=Vector2.zero;
+                        }
+                        var caption=Ui.Label(face,parcel.title.ToUpperInvariant()+"\n"+parcel.value+"\n"+parcel.detail,
+                            Theme.FontSmall,Theme.Ink,TextAnchor.MiddleCenter,true);
+                        Ui.Stretch(caption.rectTransform,8,8,8,8);
+                        caption.lineSpacing=1.4f;
+                    }
+                    break;
             }
         }
 

@@ -33,13 +33,14 @@ jobs:
       - name: Iniciar cliente e observar erros
         working-directory: game
         run: |
-          $log = Join-Path $PWD 'player.log'
-          $p = Start-Process .\OpwnWorld.exe -ArgumentList '-screen-fullscreen 0 -screen-width 960 -screen-height 540 -force-d3d11 -force-driver-type-warp -logFile player.log' -PassThru
+          $p = Start-Process .\OpwnWorld.exe -PassThru
           try {
             Start-Sleep 28
             $p.Refresh()
             echo "::notice::Closed=$($p.HasExited) Responding=$($p.Responding) Window=$($p.MainWindowHandle) CPU=$($p.CPU)"
-            if (Test-Path $log) {
+            $log = Get-ChildItem "$env:USERPROFILE/AppData/LocalLow" -filter player.log -recurse -erroraction silentlycontinue | sort-object lastwritetime -descending | select-object -first 1 -expandproperty fullname
+            if ($log) {
+              copy-item $log player.log
               $issues = @(Get-Content $log | Select-String 'Exception|error|failed|Renderer:|Direct3D|shader.*unsupported|crash' | Select-Object -First 18)
               foreach ($entry in $issues) { echo "::notice::$entry" }
               $frames = @(Get-Content $log | Select-String 'OpwnWorld\.' | Select-Object -First 12)
@@ -50,6 +51,11 @@ jobs:
             $img = New-Object Drawing.Bitmap 1024,720
             $g = [Drawing.Graphics]::FromImage($img)
             $g.CopyFromScreen(0,0,0,0,$img.Size)
+            $colors = @{}
+            foreach ($x in 200..800 | Where-Object { $_ % 10 -eq 0 }) {
+              for ($y=200; $y -lt 600; $y+=10) { $colors[$img.GetPixel($x,$y).ToArgb().ToString()] = 1 }
+            }
+            echo "::notice::Distinct colors in central sample $($colors.Count), title=$($p.MainWindowTitle)"
             $img.Save("$PWD/window.png",[Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose()
             $img.Dispose()

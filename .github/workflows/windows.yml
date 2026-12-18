@@ -1,0 +1,54 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit-claude]
+    paths:
+      - .github/workflows/windows.yml
+      - Assets/OpwnWorld/Editor/ProjectSetup.cs
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    steps:
+      - name: Conferir ativação do Unity
+        env:
+          LICENSE: ${{ secrets.UNITY_LICENSE != '' }}
+          SERIAL: ${{ secrets.UNITY_SERIAL != '' }}
+          LOGIN: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+        run: |
+          if [[ "$LOGIN" != true || ("$LICENSE" != true && "$SERIAL" != true) ]]; then
+            echo "::error::Configure os segredos de ativação do GameCI no GitHub Actions e execute o job novamente."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildMethod: OpwnWorld.EditorTools.ProjectSetup.BuildWindows
+          versioning: None
+      - name: Conferir jogo e dependências
+        working-directory: Builds/Windows
+        run: |
+          test -s OpwnWorld.exe
+          test -s UnityPlayer.dll
+          test -s OpwnWorld_Data/Managed/OpwnWorld.Game.dll
+          test -s OpwnWorld_Data/Managed/OpwnWorld.Simulation.dll
+          test -s MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpwnWorld-Windows-x64
+          if-no-files-found: error
+          path: |
+            Builds/Windows/
+            !Builds/Windows/*_BurstDebugInformation_DoNotShip/**
+            !Builds/Windows/*_BackUpThisFolder_ButDontShipItWithYourGame/**

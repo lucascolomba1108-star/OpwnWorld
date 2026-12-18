@@ -74,7 +74,7 @@ namespace OpwnWorld.EditorTools
             if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new InvalidOperationException("Instale Android Build Support, SDK, NDK e OpenJDK pelo Unity Hub.");
             RunFromMenu();
-            ValidateAndroid();
+            ValidateBuild(true);
             Directory.CreateDirectory("Builds");
             const string output = "Builds/OpwnWorld.apk";
             bool bundle=EditorUserBuildSettings.buildAppBundle;
@@ -89,7 +89,47 @@ namespace OpwnWorld.EditorTools
             finally { EditorUserBuildSettings.buildAppBundle=bundle; }
         }
 
-        static void ValidateAndroid()
+        [MenuItem("OpwnWorld/Gerar jogo Windows x64")]
+        public static void BuildWindows()
+        {
+            const BuildTarget target = BuildTarget.StandaloneWindows64;
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
+                throw new InvalidOperationException("Instale Windows Build Support (Mono) no editor Unity.");
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+                throw new InvalidOperationException("Selecione Windows x64 em Build Profiles antes de gerar o jogo.");
+
+            RunFromMenu();
+            ValidateBuild(false);
+            const string folder = "Builds/Windows";
+            const string output = folder + "/OpwnWorld.exe";
+            Directory.CreateDirectory(folder);
+            SetPerTarget("ScriptingBackend", BuildTargetGroup.Standalone, "Standalone", ScriptingImplementation.Mono2x);
+            var mode = PlayerSettings.fullScreenMode;
+            int width = PlayerSettings.defaultScreenWidth, height = PlayerSettings.defaultScreenHeight;
+            bool resizable = PlayerSettings.resizableWindow;
+            try
+            {
+                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultScreenWidth = 1280;
+                PlayerSettings.defaultScreenHeight = 720;
+                PlayerSettings.resizableWindow = true;
+                var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, output, target, BuildOptions.None);
+                if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded ||
+                    !File.Exists(output) || !File.Exists(folder + "/UnityPlayer.dll") ||
+                    !File.Exists(folder + "/OpwnWorld_Data/Managed/OpwnWorld.Game.dll"))
+                    throw new InvalidOperationException("Build Windows incompleto. Consulte o log do Unity.");
+                Debug.Log(Tag + Path.GetFullPath(output));
+            }
+            finally
+            {
+                PlayerSettings.fullScreenMode = mode;
+                PlayerSettings.defaultScreenWidth = width;
+                PlayerSettings.defaultScreenHeight = height;
+                PlayerSettings.resizableWindow = resizable;
+            }
+        }
+
+        static void ValidateBuild(bool android)
         {
             var errors=new List<string>();
             if(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath)==null) errors.Add(ScenePath);
@@ -102,9 +142,9 @@ namespace OpwnWorld.EditorTools
             if(Resources.Load<TextAsset>("Content/world")==null) errors.Add("Content/world");
             if(Resources.Load<Texture2D>("Phone/Entardecer")==null) errors.Add("Phone/Entardecer");
             if(Resources.Load<Shader>("Shaders/OpwnText3D")==null) errors.Add("Shaders/OpwnText3D");
-            if((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64)==0) errors.Add("ARM64");
+            if(android && (PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64)==0) errors.Add("ARM64");
             if(errors.Count>0)
-                throw new InvalidOperationException("Verifique antes de gerar o APK: "+string.Join(", ",errors));
+                throw new InvalidOperationException("Verifique antes de compilar: "+string.Join(", ",errors));
         }
 
         static bool Complete() => File.Exists(ScenePath) && File.Exists(PipelinePath) && File.Exists(MaterialPath);

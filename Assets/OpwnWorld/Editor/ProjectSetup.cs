@@ -521,7 +521,7 @@ namespace OpwnWorld.EditorTools
         static void TuneForMobile(RenderPipelineAsset pipeline)
         {
             TrySet(pipeline, "supportsHDR", false);
-            TrySet(pipeline, "msaaSampleCount", 2);
+            TrySet(pipeline, "msaaSampleCount", 1);
             TrySet(pipeline, "renderScale", 1f);
             TrySet(pipeline, "shadowDistance", 60f);
             TrySet(pipeline, "shadowCascadeCount", 1);

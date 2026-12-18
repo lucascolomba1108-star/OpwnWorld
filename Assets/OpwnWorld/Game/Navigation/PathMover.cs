@@ -27,6 +27,50 @@ namespace OpwnWorld.Game
             }
         }
         Action onArrive;
+        public Func<Vector3,Vector3,bool> Blocked;
+        public Action Interrupted;
+        WorldMap world;
+        float waiting;
+        int retries;
+
+        bool Allowed(NavGrid grid, Vector3 a, Vector3 b) =>
+            grid.CanStand(b.x,b.z) && (Blocked == null || !Blocked(a,b));
+
+        // A moving obstacle can clear itself. If it stays, plan around it using a
+        // short-lived local mask. Never bake moving traffic into the shared grid.
+        void WaitForGap()
+        {
+            if (model != null) model.SetMoving(false,0f);
+            pace=0;
+            waiting+=Time.deltaTime;
+            if(waiting<.65f) return;
+            waiting=0;
+            int attempt=retries+1;
+            if(attempt>5) { Stop(); Interrupted?.Invoke(); return; }
+            var grid=world.grid;
+            var pos=transform.position;
+            var target=Destination;
+            int x=Mathf.FloorToInt(pos.x), z=Mathf.FloorToInt(pos.z);
+            var mask=new List<(int x,int z,int cost)>();
+            try
+            {
+                for(int i=x-3;i<=x+3;i++)
+                for(int j=z-3;j<=z+3;j++)
+                {
+                    if(i==x && j==z || !grid.Walkable(i,j)) continue;
+                    if(Blocked==null || !Blocked(pos,new Vector3(i+.5f,0,j+.5f))) continue;
+                    if(i==Mathf.FloorToInt(target.x) && j==Mathf.FloorToInt(target.z)) return;
+                    mask.Add((i,j,grid.Cost(i,j)));
+                    grid.SetCost(i,j,0);
+                }
+                if(mask.Count>0) MoveTo(world,target.x,target.z,onArrive);
+            }
+            finally
+            {
+                foreach(var m in mask) grid.SetCost(m.x,m.z,m.cost);
+                retries=attempt;
+            }
+        }
 
         public bool IsMoving { get; private set; }
         public Vector3 Destination => points.Count > 0 ? points[points.Count - 1] : transform.position;
@@ -37,6 +81,7 @@ namespace OpwnWorld.Game
             var pos = transform.position;
             var path = map.FindPath(pos.x, pos.z, x, z);
             if (path == null || path.Count == 0) return false;
+            world=map; waiting=0; retries=0;
             points.Clear();
             // Skip the first waypoint (centre of the current cell) to avoid a small backwards step.
             for (int i = path.Count > 1 ? 1 : 0; i < path.Count; i++) points.Add(new Vector3(path[i].x, 0f, path[i].z));
@@ -76,8 +121,8 @@ namespace OpwnWorld.Game
             for (int i = 0; i < steps; i++)
             {
                 // Resolve axes separately to slide along walls without crossing a blocked corner.
-                if (grid.Walkable(Mathf.FloorToInt(pos.x + delta.x), Mathf.FloorToInt(pos.z))) pos.x += delta.x;
-                if (grid.Walkable(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.z + delta.z))) pos.z += delta.z;
+                if (Allowed(grid,pos,new Vector3(pos.x+delta.x,pos.y,pos.z))) pos.x += delta.x;
+                if (Allowed(grid,pos,new Vector3(pos.x,pos.y,pos.z+delta.z))) pos.z += delta.z;
             }
             var travel = pos - start;
             IsMoving = travel.sqrMagnitude > 0.0000001f;
@@ -114,7 +159,6 @@ namespace OpwnWorld.Game
             // Brake before a turn while keeping the original walkable polyline.
             float desired = Mathf.Min(cruise,Mathf.Max(.28f,Mathf.Sqrt(exit*exit+20f*distance)));
             pace = Mathf.MoveTowards(pace, desired, (desired<pace?14f:10f)*Time.deltaTime);
-            if (model != null) model.SetMoving(true, pace);
             float budget = pace * Time.deltaTime;
             var pos = transform.position;
             while (budget > 0f && index < points.Count)
@@ -122,7 +166,18 @@ namespace OpwnWorld.Game
                 Vector3 to = points[index] - pos;
                 to.y = 0f;
                 float dist = to.magnitude;
-                if (dist <= budget)
+                float step=Mathf.Min(.12f,budget);
+                var candidate=dist<=step ? points[index] : pos+to*(step/dist);
+                if(!Allowed(world.grid,pos,candidate))
+                {
+                    pos.y=GroundAt(pos.x,pos.z);
+                    transform.position=pos;
+                    WaitForGap();
+                    return;
+                }
+                waiting=0;
+                if(dist>0) retries=0;
+                if (dist <= step)
                 {
                     pos = points[index];
                     budget -= dist;
@@ -132,13 +187,14 @@ namespace OpwnWorld.Game
                 else
                 {
                     Vector3 dir = to / dist;
-                    pos += dir * budget;
-                    budget = 0f;
+                    pos = candidate;
+                    budget -= step;
                     if (model != null) model.Face(dir);
                 }
             }
             pos.y = GroundAt(pos.x, pos.z);
             transform.position = pos;
+            if (index < points.Count && model != null) model.SetMoving(true,pace);
             if (index >= points.Count)
             {
                 pace = 0f;

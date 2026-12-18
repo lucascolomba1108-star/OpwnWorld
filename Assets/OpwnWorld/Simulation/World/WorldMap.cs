@@ -205,6 +205,7 @@ namespace OpwnWorld.Sim
             }
             foreach (var p in layout.props)
             {
+                if (StreetFootprint.Mark(grid,p)) continue;
                 if (!p.solid) continue;
                 int px = (int)Math.Floor(p.x), pz = (int)Math.Floor(p.z);
                 float rz = p.radius, rx = p.radiusX > 0f ? p.radiusX : p.radius;

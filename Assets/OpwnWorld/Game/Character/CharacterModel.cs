@@ -106,6 +106,7 @@ namespace OpwnWorld.Game
         public OutfitKind Outfit => outfit;
         public CharacterPose Pose => pose;
         public bool Seated { get; set; }
+        public Vector3 SeatOffset;
         public int Detail => detail;
 
         public static CharacterModel Create(Transform parent, Appearance look, Gender gender, int ageYears)
@@ -571,10 +572,20 @@ namespace OpwnWorld.Game
                 if (phase > Mathf.PI * 2f) phase -= Mathf.PI * 2f;
             }
 
+            if(SeatOffset.sqrMagnitude>0)
+                transform.localPosition=Vector3.MoveTowards(transform.localPosition,Seated?SeatOffset:Vector3.zero,dt*3);
             CharPoseData target;
             if(pitchStride && pose==CharacterPose.Run) CharPoses.Walk(b,pitchPhase,pitchRun,out target);
             else CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
             BodyMotion.Apply(pose,ref target,contactTime>=0?contactTime:poseTime,idleTime,seed,b);
+            if(Seated && (pose==CharacterPose.Write || pose==CharacterPose.Read || pose==CharacterPose.Talk))
+            {
+                CharPoses.Pose(CharacterPose.Sit,b,poseTime,seed,out var seat);
+                target.ground=seat.ground; target.hipsPos=seat.hipsPos;
+                target.thighL=seat.thighL; target.thighR=seat.thighR;
+                target.shinL=seat.shinL; target.shinR=seat.shinR;
+                target.footL=seat.footL; target.footR=seat.footR;
+            }
             // Keep the upper-body action when no actual chair is available.
             if (!Seated && (pose == CharacterPose.Eat || pose == CharacterPose.WorkAtDesk || pose == CharacterPose.Sit))
             {

@@ -88,7 +88,7 @@ namespace OpwnWorld.Game
                 name = "Opwn_" + kind,
                 wrapMode = TileMeters(kind) > 0f ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
                 filterMode = FilterMode.Trilinear,
-                anisoLevel = 4
+                anisoLevel = GraphicsQuality.Tier == QualityTier.High ? 8 : 4
             };
             tex.SetPixels32(px);
             tex.Apply(true, true);   // build mip maps and release the CPU copy
@@ -119,7 +119,7 @@ namespace OpwnWorld.Game
                 name = "Opwn_" + kind,
                 wrapMode = TileMeters(kind) > 0f ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
                 filterMode = FilterMode.Trilinear,
-                anisoLevel = 4
+                anisoLevel = GraphicsQuality.Tier == QualityTier.High ? 8 : 4
             };
             tex.SetPixels32(px);
             tex.Apply(true, true);   // build mip maps and release the CPU copy

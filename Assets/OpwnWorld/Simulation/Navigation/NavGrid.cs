@@ -119,7 +119,12 @@ namespace OpwnWorld.Sim
             var cells = new List<int>();
             for (int c = goal; c != -1; c = cameFrom[c]) cells.Add(c);
             cells.Reverse();
-            return Smooth(cells);
+            var path=Smooth(cells);
+            // A path consumer may only omit the centre of the initial cell if the actual
+            // sub-cell start has an unobstructed corridor to the second waypoint.
+            if(path.Count>1 && !Corridor(sx,sz,path[1].x,path[1].z))
+                path.Insert(0,new NavPoint(sx,sz));
+            return path;
         }
 
         int Heuristic(int x, int z, int tx, int tz)
@@ -196,19 +201,30 @@ namespace OpwnWorld.Sim
         bool ClearLine(int a, int b)
         {
             float ax = a % width + 0.5f, az = a / width + 0.5f, bx = b % width + 0.5f, bz = b / width + 0.5f;
-            int limit = Math.Max(cost[a], cost[b]);
+            return Corridor(ax,az,bx,bz,Math.Max(cost[a],cost[b]));
+        }
+
+        bool Corridor(float ax,float az,float bx,float bz,int limit=255)
+        {
             float dx = bx - ax, dz = bz - az;
             float len = (float)Math.Sqrt(dx * dx + dz * dz);
-            int steps = (int)(len * 4) + 1;
+            if(len<.001f) return Pass(ax,az,limit);
+            int steps = (int)(len * 5) + 1;
             // Sample a corridor slightly wider than a point so bodies do not clip corners.
             float px = -dz / len * 0.3f, pz = dx / len * 0.3f;
             for (int s = 0; s <= steps; s++)
             {
                 float t = s / (float)steps;
                 float x = ax + dx * t, z = az + dz * t;
-                if (!Pass(x, z, limit) || !Pass(x + px, z + pz, limit) || !Pass(x - px, z - pz, limit)) return false;
+                if (!CanStand(x,z) || !Pass(x, z, limit) || !Pass(x + px, z + pz, limit) || !Pass(x - px, z - pz, limit)) return false;
             }
             return true;
+        }
+
+        public bool CanStand(float x,float z)
+        {
+            const float r=.21f;
+            return Pass(x-r,z-r,255) && Pass(x+r,z-r,255) && Pass(x-r,z+r,255) && Pass(x+r,z+r,255);
         }
 
         bool Pass(float x, float z, int limit)

@@ -59,8 +59,7 @@ namespace OpwnWorld.Game
 
         public void TapGround(Vector3 point)
         {
-            game.UI.HideInteraction();
-            game.Npcs.Engage(null);
+            CancelWalk();
             int x = Mathf.FloorToInt(point.x), z = Mathf.FloorToInt(point.z);
             float tx = point.x, tz = point.z;
             if (!Sim.world.grid.Walkable(x, z))

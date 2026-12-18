@@ -45,7 +45,7 @@ namespace OpwnWorld.Game
         public static bool Shadows = true;
         public static int ShadowResolution = 2048;
         public static float ShadowDistance = 60f;
-        public static int Msaa = 2;
+        public static int Msaa = 1;
         public static float RenderScale = 1f;
         public static int TargetFrameRate = 60;
         /// <summary>Widest zoom (orthographic size) the player may use: less ground on screen on weak phones.</summary>
@@ -77,7 +77,7 @@ namespace OpwnWorld.Game
                 default:
                     SurfaceTextures = true; GroundScatter = true; ScatterDensity = 1f; RoofRelief = true; PropDetail = 0;
                     StreamRadius = 62f; PeopleRadius = 40f; MaxPeople = 36; MaxCars = 14; MinCharacterDetail = 0; AmbientMotion = true;
-                    Shadows = true; ShadowResolution = 2048; ShadowDistance = 60f; Msaa = 2; RenderScale = 1f; TargetFrameRate = 60;
+                    Shadows = true; ShadowResolution = 2048; ShadowDistance = 60f; Msaa = 1; RenderScale = 1f; TargetFrameRate = 60;
                     MaxZoom = 16f; BuildBudgetMs = 6f;
                     break;
             }

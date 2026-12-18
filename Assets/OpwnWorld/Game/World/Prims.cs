@@ -194,6 +194,8 @@ namespace OpwnWorld.Game
             {
                 if (fontSearched) return font;
                 fontSearched = true;
+                font=Resources.Load<Font>("Fonts/DejaVuSans");
+                if(font!=null) return font;
                 try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { font = null; }
                 if (font == null)
                 {

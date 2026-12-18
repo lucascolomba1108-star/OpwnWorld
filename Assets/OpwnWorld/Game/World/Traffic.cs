@@ -137,7 +137,7 @@ namespace OpwnWorld.Game
         readonly List<Car> cars = new List<Car>();
         readonly List<int> entries = new List<int>();
         readonly List<Vector3> people = new List<Vector3>();
-        float totalLength, spawnTimer, peopleTimer;
+        float totalLength, spawnTimer;
         int serial;
         System.Random random = new System.Random(7);
 
@@ -151,6 +151,7 @@ namespace OpwnWorld.Game
             manager.Hour = hour;
             manager.People = people;
             manager.view = view;
+            manager.CollectPeople();
             manager.Setup(layout);
             return manager;
         }
@@ -162,6 +163,7 @@ namespace OpwnWorld.Game
             go.transform.SetParent(parent, false);
             var manager = go.AddComponent<TrafficManager>();
             manager.view = view;
+            manager.CollectPeople();
             manager.Setup(layout);
             return manager.cars.Count;
         }
@@ -251,6 +253,8 @@ namespace OpwnWorld.Game
         bool Free(int lane, float s, float gap, Car self = null)
         {
             Vector2 point = lanes[lane].At(s);
+            foreach(var p in people)
+                if((new Vector2(p.x,p.z)-point).sqrMagnitude<9f) return false;
             foreach (var c in cars)
             {
                 if (c == self) continue;
@@ -340,8 +344,7 @@ namespace OpwnWorld.Game
         {
             if (lanes.Count == 0 || dt <= 0f) return;
 
-            peopleTimer -= dt;
-            if (peopleTimer <= 0f) { peopleTimer = 0.15f; CollectPeople(); }
+            CollectPeople();
 
             for (int i = cars.Count - 1; i >= 0; i--)
             {
@@ -394,8 +397,30 @@ namespace OpwnWorld.Game
 
         // Sweep the front bumper against the other vehicles' longitudinal capsules.
         // A car already touching can pull away, including on a bend.
+        static float Gap(Car car, Vector3 person, float step=0)
+        {
+            var center=car.pos+car.heading*step;
+            return StreetFootprint.Clearance(person.x-center.x,person.z-center.y,
+                car.heading.x,car.heading.y,car.halfAxis+car.radius+.15f,car.radius+.08f);
+        }
+
+        public bool BlocksWalk(Vector3 from,Vector3 to)
+        {
+            foreach(var car in cars)
+            {
+                float gap=Gap(car,to);
+                if(gap<0 && gap<Gap(car,from)) return true;
+            }
+            return false;
+        }
+
         bool BumperContact(Car car, float step)
         {
+            foreach(var p in people)
+            {
+                float gap=Gap(car,p,step);
+                if(gap<.1f && gap<Gap(car,p)) return true;
+            }
             Vector2 nose = car.pos + car.heading * (step < 0 ? -car.halfAxis : car.halfAxis);
             Vector2 next = nose + car.heading * step;
             foreach (var other in cars)

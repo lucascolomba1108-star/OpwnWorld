@@ -153,17 +153,38 @@ namespace OpwnWorld.Sim
         public bool ShiftOn(CharacterState c, long day, out string placeId, out int start, out int end)
         {
             placeId = null; start = end = 0;
-            if (c == null || c.job == null || GameCalendar.Weekday(day) >= 5) return false;
+            if (c == null || c.job == null) return false;
             var biz = sim.GetBusiness(c.job.businessId);
             if (biz == null) return false;
-            placeId = biz.placeId;
-            if (c.job.partTime) { start = CareerSystem.PartStart; end = CareerSystem.ShiftEnd; return true; }
-            // Places that open and close early (the school) start an hour before the shops.
             var meta = Meta(biz.placeId);
-            start = meta != null && meta.earlyShift ? 7 * 60 : CareerSystem.FullStart;
-            end = start + 9 * 60;
+            int weekday=GameCalendar.Weekday(day);
+            long roster=Rng.StableHash(c.id)&0x7fffffff;
+            bool rotating=meta!=null && sim.content.places.TryGetValue(biz.placeId,out var place)
+                && WeekendService.Contains(place.type);
+            if((rotating ? (weekday+(int)(roster%7))%7 : weekday)>=5) return false;
+            placeId=biz.placeId;
+            start=c.job.partTime ? CareerSystem.PartStart :
+                meta!=null && meta.earlyShift ? 420 : CareerSystem.FullStart;
+            int length=c.job.partTime ? CareerSystem.ShiftEnd-CareerSystem.PartStart : 540;
+            if(rotating)
+            {
+                int first=Math.Max(360,meta.open);
+                int last=Math.Max(first,meta.close-length);
+                start=c.job.partTime ? Math.Max(first,Math.Min(last,start)) :
+                    first+(last-first)*(int)((roster/7)%3)/2;
+                length=Math.Min(length,meta.close-start);
+            }
+            end=start+length;
             return true;
         }
+
+        static readonly HashSet<string> WeekendService = new HashSet<string>
+        {
+            "supermarket","shop","restaurant","hospital","transport","pharmacy","bakery","delivery",
+            "security","police","fire_station","gym","bar","cafe","pizzeria","convenience","gas_station",
+            "cinema","mall","park","hotel","stadium","bus_terminal","airport","farm","beach","ice_cream",
+            "pool_club","clothing_store","electronics_store","toy_store","museum","theater","nightclub"
+        };
 
         public bool IsSick(CharacterState c, long day)
         {
@@ -613,6 +634,35 @@ namespace OpwnWorld.Sim
             plan.Add(DayMinutes, home, NpcActivity.Sleep);
             // What was agreed with the player comes before the NPC's own plans for the day.
             sim.initiative.ApplyTo(c, day, plan);
+            AddJourneys(plan,seed);
+        }
+
+        // A trip does not count as attendance at either end. Prefer leaving home
+        // earlier and getting back later to preserve booked meetings and classes.
+        void AddJourneys(DayPlan plan,long seed)
+        {
+            var list=plan.segments;
+            for(int i=plan.count-1;i>0 && plan.count<list.Length;i--)
+            {
+                var a=list[i-1];
+                var b=list[i];
+                if(a.placeId==b.placeId || a.placeId==null || b.placeId==null) continue;
+                bool regional=sim.world.DistrictOf(a.placeId)!=sim.world.DistrictOf(b.placeId);
+                int duration=(regional?30:6)+(int)(H(seed,plan.day,i+80)*(regional?15:7));
+                bool after=b.activity==NpcActivity.Home || b.activity==NpcActivity.Sleep ||
+                    b.activity==NpcActivity.WorkLunch || a.activity==NpcActivity.School ||
+                    (a.activity==NpcActivity.Work && b.activity!=NpcActivity.Work);
+                int before=Math.Min(after?0:duration,a.end-a.start-1);
+                int later=Math.Min(duration-before,b.end-b.start-1);
+                before=Math.Min(duration-later,a.end-a.start-1);
+                if(before+later==0) continue;
+                Array.Copy(list,i,list,i+1,plan.count-i);
+                plan.count++;
+                list[i-1].end-=before;
+                list[i+1].start+=later;
+                list[i]=new DaySegment {start=a.end-before,end=b.start+later,origin=a.placeId,
+                    destination=b.placeId,activity=NpcActivity.Travel};
+            }
         }
 
         static float Affordable(float pocket, float cost) => pocket >= cost ? cost : 0f;
@@ -697,6 +747,7 @@ namespace OpwnWorld.Sim
             Build(c, day, scratchPlan);
             var seg = scratchPlan.segments[scratchPlan.IndexAt(minute)];
             int wake = scratchPlan.wake;
+            if (seg.activity == NpcActivity.Travel) return "Em deslocamento";
             if (seg.placeId == null) return "";
             int age = c.AgeYears(day);
             var with = seg.withId != null ? sim.GetCharacter(seg.withId) : null;

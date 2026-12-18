@@ -37,6 +37,8 @@ namespace OpwnWorld.Game
             get
             {
                 if (font != null) return font;
+                font=Resources.Load<Font>("Fonts/DejaVuSans");
+                if(font!=null) return font;
                 // Unity 2022.2+ ships LegacyRuntime.ttf; older versions ship Arial.ttf. Asking for the wrong one throws
                 // or returns null depending on the version, so each attempt is guarded.
                 try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }

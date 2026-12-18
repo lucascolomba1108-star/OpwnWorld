@@ -25,11 +25,23 @@ namespace OpwnWorld.Game
             Model = CharacterModel.Create(transform, p.appearance, p.gender, sim.PlayerAge);
             mover = gameObject.AddComponent<PathMover>();
             mover.model = Model;
+            mover.Interrupted=() => {
+                game.Interaction?.CancelWalk();
+                game.UI.Toast("Caminho ocupado. Tente outro acesso.");
+            };
+            mover.Blocked = (a,b) => (game.Traffic != null && game.Traffic.BlocksWalk(a,b))
+                || (game.Npcs != null && game.Npcs.BlocksWalk(mover,a,b));
             var meta = sim.state.meta;
             // The saved position belongs to the saved district; anything unusable falls back to the district's spawn.
             int cx = Mathf.FloorToInt(meta.posX), cz = Mathf.FloorToInt(meta.posZ);
-            if (meta.hasPos && sim.world.grid.Walkable(cx, cz)) transform.position = new Vector3(meta.posX, 0f, meta.posZ);
-            else transform.position = new Vector3(sim.world.layout.spawnX, 0f, sim.world.layout.spawnZ);
+            if (meta.hasPos && sim.world.grid.CanStand(meta.posX, meta.posZ)) transform.position = new Vector3(meta.posX, 0f, meta.posZ);
+            else
+            {
+                if(!meta.hasPos) { cx=(int)sim.world.layout.spawnX; cz=(int)sim.world.layout.spawnZ; }
+                if(!sim.world.grid.NearestWalkable(ref cx,ref cz))
+                { cx=(int)sim.world.layout.spawnX; cz=(int)sim.world.layout.spawnZ; sim.world.grid.NearestWalkable(ref cx,ref cz); }
+                transform.position=new Vector3(cx+.5f,0,cz+.5f);
+            }
             Refresh();
             UpdateLocation(true);
         }

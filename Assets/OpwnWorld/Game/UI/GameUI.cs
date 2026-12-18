@@ -53,6 +53,17 @@ namespace OpwnWorld.Game
             return ui;
         }
 
+        void Update()
+        {
+            if(!Input.GetKeyDown(KeyCode.Escape) || game.Busy || pickingOption ||
+                eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen || editor.IsOpen) return;
+            if(sheet.IsOpen) sheet.Hide();
+            else if(pages.IsOpen) pages.Back();
+            else if(map.IsOpen) map.Hide();
+            else if(agenda.IsOpen) agenda.Hide();
+            else if(phone.IsOpen) phone.Hide();
+        }
+
         void Build(Canvas canvas)
         {
             safe = Ui.SafeRoot(canvas);

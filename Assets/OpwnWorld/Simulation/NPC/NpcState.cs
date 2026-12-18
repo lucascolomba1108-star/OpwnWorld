@@ -8,7 +8,7 @@ namespace OpwnWorld.Sim
     {
         Sleep, Home, Homework, Sick,
         Work, WorkLunch, School, Course, JobHunt, OddJob,
-        EatOut, Shopping, Leisure, Walk, Play, Visit, Host
+        EatOut, Shopping, Leisure, Walk, Play, Visit, Host, Travel
     }
 
     /// <summary>How an NPC feels about the player, from open hostility to closeness.</summary>
@@ -90,6 +90,7 @@ namespace OpwnWorld.Sim
         public int start, end;
         public string placeId;
         public NpcActivity activity;
+        public string origin, destination;
         /// <summary>Who they are with (friend, partner), or null.</summary>
         public string withId;
         /// <summary>True for household outings (the whole family goes together).</summary>
@@ -101,7 +102,7 @@ namespace OpwnWorld.Sim
     /// <summary>The whole day of an NPC as contiguous segments covering 00:00–24:00. Derived, never saved.</summary>
     public sealed class DayPlan
     {
-        public const int MaxSegments = 24;
+        public const int MaxSegments = 48;
         public long day;
         public int wake, bed;
         public int count;

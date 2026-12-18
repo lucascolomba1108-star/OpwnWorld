@@ -131,3 +131,21 @@ O teste FarmStressRecoversAfterDroughtGlutAndExpensiveCredit produz [32 registro
 | 4 | 5.171,00 | 4.267,68 | 10.840,68 | 2 estações |
 
 A escala reduz o custo de frete por quilo. O resultado depende das reservas iniciais e do retorno às condições normais no terceiro ano.
+
+## Avaliação do mercado avançado
+
+O [comparativo de risco](RISCO_RURAL.csv) usa as mesmas colheitas, despesas e dívidas das estações 2 a 16 do teste de estresse. A primeira fornece a cotação de referência. Para reproduzir, execute `python3 tools/farm_risk_review.py`. Os valores são hipóteses de balanceamento em moeda do jogo. A simulação ao vivo oferece venda à vista e antecipada. As demais opções ainda são propostas.
+
+| Alternativa | Média por estação com 1 unidade | Pior resultado com 1 | Média com 4 | Pior resultado com 4 |
+| --- | ---: | ---: | ---: | ---: |
+| À vista | 129,07 | −111,94 | 533,04 | −412,26 |
+| Antecipada | 112,19 | −111,62 | 465,50 | −410,95 |
+| Futuro de metade do volume normal | 128,61 | −119,45 | 531,21 | −442,25 |
+| Preço mínimo com prêmio | 126,05 | −110,59 | 520,94 | −406,85 |
+| Exportação com câmbio a 0,85 | 96,70 | −145,22 | 448,34 | −449,37 |
+| Exportação com câmbio a 1,00 | 147,35 | −142,90 | 650,94 | −440,11 |
+| Exportação com câmbio a 1,15 | 198,00 | −140,59 | 853,54 | −430,85 |
+
+A venda antecipada usa 96% do preço anterior para o volume colhido. O futuro liquida a diferença de preço sobre 137,5 kg por unidade, mesmo se a safra quebrar. O piso cobre a queda abaixo de 90% da referência ao custo de 5% por quilo colhido. A exportação multiplica a cotação por 1,34 e pelo câmbio, descontando mais 0,16 por kg e 32 por veículo além do transporte normal.
+
+O piso reduziu de quatro para três as estações com prejuízo nos dois portes. A pior perda mudou pouco porque o risco dominante era a quebra de produção. A prioridade recomendada é explicar o seguro de produtividade junto às cotações. Um contrato futuro de volume fixo exige um aviso de exposição quando a estimativa cai abaixo do compromisso. A exportação precisa de uma prévia do líquido com câmbio desfavorável. A amostra tem uma trajetória de preços e não estima a frequência desses cenários em partidas reais.

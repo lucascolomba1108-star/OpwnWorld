@@ -4,7 +4,7 @@ Lista consolidada do jogo e da expansão de Willow Creek. Itens marcados foram i
 
 ## Acompanhamento das 52 pendências
 
-Sete itens concluídos nesta rodada e 45 em aberto, incluindo implementações parciais. Foram concluídos estoque, rotas, commodities, financiamento, equipe, gestão e simulação longa rural. A lista abaixo conserva os dois grupos P0, da fazenda e do jogo completo. Os itens anteriores à primeira seção P0 já estavam entregues e ficam fora da contagem.
+Nove itens concluídos nesta rodada e 43 em aberto, incluindo implementações parciais. Foram concluídos estoque, rotas, commodities, financiamento, equipe, gestão, simulação longa rural, avaliação do mercado avançado e definição de escopo da distribuição. Os dois últimos são estudos de produto. A lista abaixo conserva os dois grupos P0, da fazenda e do jogo completo. Os itens anteriores à primeira seção P0 já estavam entregues e ficam fora da contagem.
 
 A regressão passou em 155 casos. Após as alterações em rotas e preços, outros 74 testes de fazenda, economia, família e atrasos passaram. Os dois grupos têm testes em comum. O código C# compilou com e sem os scripts do editor usando as referências do Unity. O teste SIGHT cobriu paredes, desnível, giro, recorte, silo e árvore. A geração dos 967 térreos passou no exportador. A inspeção visual continua por amostra.
 
@@ -96,7 +96,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 ## P3 — Validação longa e opções de expansão
 
 - [x] **Simulação longa.** [Comparação de quatro anos](FAZENDA.md#comparação-de-quatro-anos) com dois portes, seca, excesso de oferta, crédito caro e quebra de safra. O cenário isolado mede dívida, caixa e prazo de recuperação.
-- [ ] **Mercado avançado.** Avaliar contratos futuros, preço mínimo, câmbio, exportação e cobertura de risco depois de estabilizar o mercado à vista.
+- [x] **Mercado avançado.** [Comparação de estratégias](FAZENDA.md#avaliação-do-mercado-avançado) com venda antecipada, futuros, piso, câmbio e exportação em 30 observações. Concluída a avaliação. A implementação das propostas depende de validação do mercado à vista.
 - [ ] **Personalização.** Avaliar criação livre de fazenda e modo de gestão simplificado com o mesmo salvamento. Definir limites de escala conforme medições de desempenho.
 
 ## P0 — Antes de chamar o jogo de pronto para teste amplo
@@ -105,7 +105,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 - [ ] **Uma vida jogável.** Fazer no aparelho a jornada de criar personagem, caminhar, estudar, interagir, conseguir emprego, receber, pagar despesas, avançar o ano, salvar, reabrir e trocar de vida. Repetir offline e após interromper uma gravação ou uma decisão. Verificar restauração de backup e migração.
 - [ ] **Controle, câmera e HUD.** Testar toque curto, arrasto, dois dedos, cancelamento, navegação em ladeiras, interiores e portas, paredes ocultas, retorno de diálogos, fila de ações e câmera de partidas. Conferir teclado, recortes de tela, datas e saldos longos, área de toque, rolagem e transições do celular.
 - [ ] **Desempenho.** Usar o painel de três dedos com P95 e contador de coletas. Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.
-- [ ] **Mãos e interações.** Validar em câmera próxima a entrada e saída da manchete e o contato com a bola em 1×, 4× e 12×, com alturas e roupas variadas. Conferir cada dedo contra objetos, o próprio corpo e outras pessoas, sobretudo aperto de mão, abraço, bebê, copo, microfone, celular, instrumentos e ferramentas. Verificar apoio dos pés e deslizamento. Os testes de pulso não cobrem todas essas colisões.
+- [ ] **Mãos e interações.** O replay preserva os quadros de contato. O exportador verificou 18 recepções em seis combinações de velocidade e taxa de quadros. Validar em câmera próxima a entrada e saída da manchete e o contato com a bola em 1×, 4× e 12×, com alturas e roupas variadas. Conferir cada dedo contra objetos, o próprio corpo e outras pessoas, sobretudo aperto de mão, abraço, bebê, copo, microfone, celular, instrumentos e ferramentas. Verificar apoio dos pés e deslizamento. Os testes de pulso não cobrem todas essas colisões.
 - [ ] **Autonomia dos moradores**, parcial no checklist. Conferir presença física do convidado, deslocamento até objetos livres, reação a interrupções e retomada da rotina. Os convites locais de família, música e jardim agora reservam um personagem. Rever os demais.
 - [ ] **Economia.** [Três partidas de cem anos](INTERIORES.md#economia-da-cidade) cobrem 20 bairros. Aluguel representa 77% dos atrasos de Hillcrest. Investigar renda das famílias afetadas, patrimônio imobiliário, empresas com equipe reduzida e concentração de dinheiro no tesouro e no jogador.
 
@@ -127,7 +127,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 ## P3 — Distribuição e decisões de produto
 
 - [ ] Rodar integração no GitHub para o commit publicado, testes no motor e regressão Android. Atualizar documentos históricos e registrar evidências de versão, dispositivo e desempenho.
-- [ ] Definir escopo de salvamento opcional em nuvem, tradução para inglês e espanhol, telemetria com consentimento e eventual monetização. São escolhas do roadmap, sem necessidade de bloquearem o teste local.
+- [x] [Escopo proposto para distribuição](ESCOPO_DISTRIBUICAO.md) com salvamento opcional em nuvem, idiomas, consentimento e monetização. O teste continua local. Os serviços não foram implementados nem ativados.
 
 ## Alcance dos testes desta revisão
 

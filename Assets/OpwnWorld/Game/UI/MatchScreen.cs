@@ -153,11 +153,16 @@ namespace OpwnWorld.Game
             {
                 replay=false;
                 paused=skip=false;
-                int tick=-1, sounded=-1;
+                int tick=-1, sounded=-1, lastPlay=-1;
+                float previous=-1,shown=0;
                 for(time=0;time<reel.plays.Count && !skip;)
                 {
                     int i=(int)time;
-                    float t=time-i;
+                    float raw=time-i;
+                    if(lastPlay!=i) { lastPlay=i; previous=-1; }
+                    if(raw!=previous) shown=reel.ContactFrame(previous,raw);
+                    previous=raw;
+                    float t=shown;
                     ShowFrame(i,t);
                     if((int)(time*50)!=tick)
                     {

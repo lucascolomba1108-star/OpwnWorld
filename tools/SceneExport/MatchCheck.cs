@@ -10,6 +10,48 @@ namespace OpwnWorld.SceneExport
     {
         static readonly List<CharacterPose> clips=new List<CharacterPose>();
         static int Cm(float n) => checked((int)Math.Round(n*100));
+        static void CheckPlayback(MatchField field,CharacterModel[] models)
+        {
+            var reel=field.reel;
+            foreach(int rate in new[]{1,4,12})
+            foreach(int fps in new[]{30,60})
+            {
+                field.Rate(rate);
+                int receives=0,sets=0,hits=0;
+                float closest=1,farthest=0;
+                for(int n=0;n<3;n++)
+                {
+                    var play=reel.plays[n];
+                    int slot=play.side*reel.count+((play.shooter==4?1:4)+reel.count-1)%reel.count;
+                    var skin=models[slot].GetComponentInChildren<SkinnedMeshRenderer>();
+                    float previous=-1,last=-1;
+                    for(float time=0;time<1;time+=rate/(fps*reel.duration))
+                    {
+                        float at=reel.ContactFrame(previous,time);
+                        if(at<last || at>time) throw new Exception("Replay clock");
+                        previous=time;last=at;
+                        var ball=field.Frame(n,at);
+                        Shim.Tick(1f/fps);
+                        if(at==.64f) hits++;
+                        if(at==.44f) sets++;
+                        if(at<.15f || at>.40f) continue;
+                        float gap=RigCheck.PassGap(skin);
+                        if(!(gap>0 && gap<.015f)) throw new Exception($"Replay hands {rate}x {fps} Hz at {at}: {gap}");
+                        if(at!=.27f) continue;
+                        receives++;
+                        var centre=(skin.bones[CharBody.WristL].position+skin.bones[CharBody.WristR].position)*.5f;
+                        float distance=Vector3.Distance(centre,ball);
+                        if(!(ball.y>centre.y && distance>=.155f && distance<=.24f))
+                            throw new Exception($"Replay contact {rate}x {fps} Hz: {distance}");
+                        closest=Math.Min(closest,distance);farthest=Math.Max(farthest,distance);
+                    }
+                }
+                if(receives!=3 || sets!=3 || hits!=3) throw new Exception("Lost contact in accelerated replay");
+                Console.WriteLine($"Volley {rate}x {fps} Hz: {receives} receptions, {sets} sets, {hits} attacks, wrist to ball {closest:F3}-{farthest:F3} m");
+            }
+            field.Rate(1);
+        }
+
         public static int Run(Simulation sim,Exporter exporter)
         {
             sim.sports.Ensure(sim.Today);
@@ -111,6 +153,7 @@ namespace OpwnWorld.SceneExport
                     }
                     else { field.Frame(n,.6f); Shim.Tick(.05f); }
                 }
+                if(sport=="volei") CheckPlayback(field,models);
                 Console.WriteLine($"Peak ankle/wrist to ball centre at release over ten plays: {worst:F3} m");
                 Console.WriteLine(sport+" OK, 101 fixtures + "+field.reel.plays.Count+" rendered plays");
                 if(Environment.GetEnvironmentVariable("FRAMES")!="1") continue;

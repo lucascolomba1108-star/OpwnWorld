@@ -19,6 +19,16 @@ namespace OpwnWorld.Game
         public readonly bool volley, basket;
         public readonly int count;
         public readonly float half, width, duration;
+        // A fast replay can skip over the exact contact even at 60 Hz. Render
+        // that instant once without changing the match clock or the result.
+        public float ContactFrame(float previous,float current)
+        {
+            if(volley && previous<.27f && current>=.27f) return .27f;
+            if(volley && previous<.44f && current>=.44f) return .44f;
+            if(previous<.64f && current>=.64f) return .64f;
+            return current;
+        }
+
         readonly System.Random rng;
         int home, away, local, visitor;
         public int Home => home;

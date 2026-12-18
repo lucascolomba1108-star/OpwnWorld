@@ -12,6 +12,10 @@ import sys
 scene, images, dest = map(Path, sys.argv[1:])
 db = json.loads((Path(__file__).resolve().parents[2] /
                  "Assets/OpwnWorld/Resources/Content/places.json").read_text(encoding="utf8"))
+world = json.loads((Path(__file__).resolve().parents[2] /
+                    "Assets/OpwnWorld/Resources/Content/world.json").read_text(encoding="utf8"))
+sectors = {s["id"]: s["name"] for d in world["districts"] for s in d["sectors"]}
+buildings = {b["placeId"]: b for d in world["districts"] for b in d["buildings"]}
 places = {p["id"]: p for p in db["places"]}
 types = {t["id"]: t["name"] for t in db["types"]}
 rows, css = [], []
@@ -25,6 +29,10 @@ for tier in ("High", "Medium", "Low"):
     for row in entries:
         row["sheet"] = row["sheet"].replace(tier, "@")
         p = places.get(row["id"], {})
+        b = buildings[row["id"]]
+        row["area"] = sectors.get(p.get("district"), row["district"])
+        row["side"] = {"S":"Sul", "N":"Norte", "W":"Oeste", "E":"Leste"}[b["door"]["side"]]
+        row["court"] = bool(b.get("courtyardLeft")) or row["id"] in {"casa_shows", "g_lago_library_1"}
         row.update(name=p.get("name", row["id"]), use=types.get(p.get("type"), "Outro"))
     if rows and entries != rows:
         raise ValueError(f"Building layout changed at {tier}")
@@ -48,16 +56,28 @@ p{margin:12px}small{display:block;color:#52645e;overflow-wrap:anywhere}
 <p>Escalas individuais para comparar formas e acabamentos. Coordenadas X e Z no mapa.</p>
 <header><input type=search placeholder="Buscar nome, uso ou código" aria-label="Buscar">
 <select id=zone aria-label="Mapa"><option value="">Todos os mapas</option></select>
+<select id=area aria-label="Bairro"><option value="">Todos os bairros</option></select>
+<select id=side aria-label="Entrada"><option value="">Todas as entradas</option><option>Norte</option><option>Leste</option><option>Sul</option><option>Oeste</option></select>
+<label><input id=court type=checkbox> Pátios</label>
 <select id=tier aria-label="Qualidade"><option value=High>Alta</option><option value=Medium>Média</option><option value=Low>Baixa</option></select></header>
 <nav><output></output><button id=prev>Anterior</button><button id=next>Próxima</button></nav>
 <main></main><script>
 const data=@rows, get=s=>document.querySelector(s), zone=get('#zone'), quality=get('#tier');
 for(const d of new Set(data.map(r=>r.district)))zone.add(new Option(d,d));
+const area=get('#area'), side=get('#side'), court=get('#court');
+function areas(){
+ area.length=1;
+ const names=data.filter(r=>!zone.value||r.district===zone.value).map(r=>r.area);
+ for(const name of [...new Set(names)].sort())area.add(new Option(name,name));
+}
+areas();
 const key=s=>s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
 let page=0;
 function draw(){
- const q=key(get('input').value.trim());
- const list=data.filter(r=>(!zone.value||zone.value===r.district)&&key([r.name,r.id,r.use].join(' ')).includes(q));
+ const q=key(get('input[type=search]').value.trim());
+ const list=data.filter(r=>(!zone.value||zone.value===r.district)&&
+  (!area.value||area.value===r.area)&&(!side.value||side.value===r.side)&&(!court.checked||r.court)&&
+  key([r.name,r.id,r.use,r.area].join(' ')).includes(q));
  const start=page*30;
  get('output').textContent=list.length? (start+1)+'–'+Math.min(start+30,list.length)+' de '+list.length:'Sem resultados';
  get('#prev').disabled=!page;
@@ -71,13 +91,14 @@ function draw(){
   img.style.backgroundPosition=((r.column-1)*20)+'% '+((r.row-1)*25)+'%';
   card.querySelector('b').textContent=r.name;
   card.querySelector('small').textContent=r.use+' · '+r.x+', '+r.z+' · '+r.floors+' pav.';
-  card.querySelector('small:last-child').textContent=r.district+' / '+r.id;
+  card.querySelector('small:last-child').textContent=r.area+' · '+r.side+(r.court?' · Pátio':'')+' / '+r.id;
   get('main').append(card);
  }
 }
 get('#prev').onclick=()=>{page--;draw()};
 get('#next').onclick=()=>{page++;draw()};
-get('input').oninput=zone.onchange=()=>{page=0;draw()};
+get('input[type=search]').oninput=area.onchange=side.onchange=court.onchange=()=>{page=0;draw()};
+zone.onchange=()=>{areas();page=0;draw()};
 quality.onchange=draw;
 draw();
 </script></html>"""

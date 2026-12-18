@@ -1969,8 +1969,10 @@ namespace OpwnWorld.Game
             }
             if(klass!="barn" && !patio.Active)
             {
-                Rear("N",wz1,b.x,b.w);
-                Rear("E",wx1,b.z,b.d);
+                if(side=="N") Windows(detailRoot,"N",wz1,b.x,b.w,true,g0,g1,look,true);
+                else Rear("N",wz1,b.x,b.w);
+                if(side=="E" && !delivery) Windows(detailRoot,"E",wx1,b.z,b.d,true,g0,g1,look,true);
+                else Rear("E",wx1,b.z,b.d);
             }
             if (b.units != null && b.units.Count > 0) Units(shell, b, look);
             if (klass != "") ClassDetails(pivotS, pivotW, b, look, wx0, wx1, wz0, wz1, side, g0, g1);
@@ -1985,13 +1987,12 @@ namespace OpwnWorld.Game
             Vector3 matPos = doorCenter + outDir * 0.55f + Vector3.up * 0.075f;
             NoShadowCast(Prims.RoundedCube(shell, "Mat", matPos, doorOnX ? new Vector3(doorWidth * 0.85f, 0.02f, 0.6f) : new Vector3(0.6f, 0.02f, doorWidth * 0.85f), 0.008f, MaterialCache.Shade(roofColor, 0.95f)));
             NoShadowCast(Prims.Cube(shell, "Threshold", doorCenter + Vector3.up * 0.052f, doorOnX ? new Vector3(doorWidth, 0.016f, T + 0.1f) : new Vector3(T + 0.1f, 0.016f, doorWidth), MaterialCache.Shade(trim, 0.8f)));
-            bool doorVisible = side == "S" || side == "W";
             var doorFrame = WallFrame(detailRoot, "Door", side, doorMid, doorLine);
             Door(doorFrame, doorWidth, look);
             if (placeType == "city_hall") CivicEntrance(doorFrame,doorWidth);
             else if (style=="mall") MallPortal(doorFrame,doorWidth,H);
-            else if (doorVisible && style == "terminal") TerminalCanopy(doorFrame, Mathf.Min((doorOnX ? b.w : b.d) - 6f, 34f), look);
-            else if (doorVisible) DoorDressing(doorFrame, doorWidth, look, commercial, b);
+            else if (style == "terminal") TerminalCanopy(doorFrame, Mathf.Min((doorOnX ? b.w : b.d) - 6f, 34f), look);
+            else DoorDressing(doorFrame, doorWidth, look, commercial, b, placeType, placeDef?.district);
 
             if(placeType=="courthouse" || placeType=="school" || placeType=="private_school" ||
                 placeType=="city_hall" || placeType=="hospital")
@@ -2024,20 +2025,19 @@ namespace OpwnWorld.Game
             Prims.RoundedCube(detailRoot, "ShoeS", new Vector3(wx1 + T * 0.5f - 0.28f, 0.09f, wz0 - T * 0.5f - 0.1f), new Vector3(0.12f, 0.12f, 0.2f), 0.03f, pipe);
             Prims.RoundedCube(detailRoot, "ShoeW", new Vector3(wx0 - T * 0.5f - 0.1f, 0.09f, wz1 + T * 0.5f - 0.28f), new Vector3(0.2f, 0.12f, 0.12f), 0.03f, pipe);
 
-            // Sign: a large board standing on the roof edge, on the door wall when it is visible, otherwise on the south wall.
+            // Mount signage on the actual entrance wall for all four street orientations.
             if (!string.IsNullOrEmpty(b.sign) && style!="mall")
             {
-                bool onSouth = side != "W";
-                float along = onSouth ? (side == "S" ? doorMid : cx) : doorMid;
-                float wallLen = onSouth ? b.w - 0.75f : b.d - 0.75f;
+                float along = doorMid;
+                float wallLen = doorOnX ? b.w - 0.75f : b.d - 0.75f;
                 float boardLen = Mathf.Clamp(b.sign.Length * 0.34f + 0.9f, 2.2f, Mathf.Max(2.2f, wallLen - 0.2f));
                 float textHeight = Mathf.Clamp((boardLen - 0.5f) / (0.5f * b.sign.Length), 0.55f, 0.72f);
-                float lo = (onSouth ? x0 : z0) + 0.45f + boardLen * 0.5f, hi = (onSouth ? x1 : z1) - 0.45f - boardLen * 0.5f;
+                float lo = (doorOnX ? x0 : z0) + 0.45f + boardLen * 0.5f, hi = (doorOnX ? x1 : z1) - 0.45f - boardLen * 0.5f;
                 along = lo <= hi ? Mathf.Clamp(along, lo, hi) : (lo + hi) * 0.5f;
-                var frame = WallFrame(detailRoot, "Sign", onSouth ? "S" : "W", along, onSouth ? wz0 : wx0);
+                var frame = WallFrame(detailRoot, "Sign", side, along, doorLine);
                 float zf = -T * 0.5f;
                 // A steep mountain roof rises quickly behind the eave (and carries snow): the roof sign stands higher on it.
-                bool deepEave = (klass == "alpine" || klass == "cabin") && b.roofType == "gable" && onSouth == (b.w >= b.d) && b.floors <= 1;
+                bool deepEave = (klass == "alpine" || klass == "cabin") && b.roofType == "gable" && doorOnX == (b.w >= b.d) && b.floors <= 1;
                 if (deepEave)
                 {
                     float y = H + 0.86f;
@@ -2966,12 +2966,35 @@ namespace OpwnWorld.Game
             }
         }
 
-        static void DoorDressing(Transform f, float width, Look look, bool commercial, BuildingDef b)
+        static void DoorDressing(Transform f, float width, Look look, bool commercial, BuildingDef b, string use, string district)
         {
             float T = WallThickness, zf = -T * 0.5f, H = look.height;
             if (look.klass == "frontier" || look.klass == "barn") { ClassEntrance(f, width, look); return; }   // the porch (or the barn doors) is the whole dressing
             if (look.klass != "" && look.klass != "cottage" && !commercial) { ClassEntrance(f, width, look); return; }
             if (look.style != "" && H >= 2.6f) EntranceCanopy(f, width, look);
+            else if(commercial && H>=2.5f && use!="bakery" && use!="pizzeria" && use!="cafe" && use!="ice_cream")
+            {
+                bool workshop=district=="industrial" || district=="pobre" || district=="gangue";
+                bool timber=use=="bar" || use=="restaurant" || use=="florist" || district=="orla";
+                float span=width+(timber?1.65f:1.35f);
+                float reach=timber?1.28f:workshop?1.05f:1.15f;
+                var frame=Prims.Empty(f,"Marquise",new Vector3(0,2.39f,zf)).transform;
+                var rim=MaterialCache.Get(workshop?"#454F52":timber?"#794C32":"#34424A");
+                var cover=timber?MaterialCache.Get("#BE8856"):workshop?MaterialCache.Get(look.roof,SurfaceKind.MetalPanel):look.glassMat;
+                if(workshop) frame.localRotation=Quaternion.Euler(-7,0,0);
+                Prims.Cube(frame,"Cobertura",new Vector3(0,0,-reach*.5f),new Vector3(span,.046f,reach),cover);
+                Prims.Cube(frame,"Testeira",new Vector3(0,0,-reach),new Vector3(span+.06f,.124f,.078f),rim);
+                int count=GraphicsQuality.PropDetail==2?1:timber?8:workshop?6:3;
+                for(int i=0;i<=count;i++)
+                {
+                    float x=span*(i/(float)count-.5f);
+                    Prims.Cube(frame,"Nervura",new Vector3(x,.038f,-reach*.5f),
+                        new Vector3(timber?.09f:.045f,timber?.11f:.055f,reach+.075f),rim);
+                }
+                for(int i=-1;i<=1;i+=2)
+                    Prims.Cube(frame,"Mão francesa",new Vector3(i*(span*.5f-.12f),-.16f,-.32f),
+                        new Vector3(.064f,.067f,.71f),rim).transform.localRotation=Quaternion.Euler(26,0,0);
+            }
             else if (commercial && H >= 2.5f)
             {
                 // Striped awning with a scalloped valance.

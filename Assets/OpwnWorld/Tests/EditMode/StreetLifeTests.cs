@@ -27,6 +27,28 @@ namespace OpwnWorld.Tests
             }
         }
 
+        [TestCase("cidade","g_colina_casa_6")]
+        [TestCase("campo","g_sitios_casa_14")]
+        public void LongRoutesKeepClearanceAtObliqueCorners(string district,string home)
+        {
+            var map=TestSupport.NewGame(2026).world;
+            map.SetDistrict(district);
+            var end=map.Entry(home);
+            var route=map.FindPath(map.layout.spawnX,map.layout.spawnZ,end.x,end.z);
+            Assert.NotNull(route);
+            for(int i=1;i<route.Count;i++)
+            {
+                var a=route[i-1]; var b=route[i];
+                int samples=(int)(100*(System.Math.Abs(b.x-a.x)+System.Math.Abs(b.z-a.z)))+1;
+                for(int k=0;k<=samples;k++)
+                {
+                    float t=k/(float)samples;
+                    if(!map.grid.CanStand(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))
+                        Assert.Fail($"Body clips corner on {home} segment {i} at {t}");
+                }
+            }
+        }
+
         [Test]
         public void WeekHasJourneysAndWeekendService()
         {

@@ -25,7 +25,7 @@ namespace OpwnWorld.Game
             public PlacedObject station;
             public float conversationEnd, nextChat;
             public Avatar partner;
-            public bool social;
+            public bool social, offDuty;
         }
 
         const float SyncInterval = 0.75f;
@@ -100,16 +100,21 @@ namespace OpwnWorld.Game
         public void CollectPositions(List<Vector3> into)
         {
             foreach (var kv in avatars)
-                if (kv.Value.go != null && kv.Value.go.activeSelf) into.Add(kv.Value.go.transform.position);
+                if (kv.Value.go != null && kv.Value.go.activeSelf) into.Add(kv.Value.model.transform.position);
         }
 
-        public Transform AvatarOf(string npcId) => avatars.TryGetValue(npcId, out var a) ? a.go.transform : null;
+        public Transform AvatarOf(string npcId) => avatars.TryGetValue(npcId, out var a) ? a.model.transform : null;
 
         /// <summary>The NPC the player is talking to stops wandering and faces the player.</summary>
         public void Engage(string npcId)
         {
             if (avatars.TryGetValue(engagedNpc, out var previous) && previous.model != null)
-                previous.model.SetPose(CharacterPose.Stand);
+            {
+                previous.model.SetPose(previous.model.Seated ? CharacterPose.Sit : CharacterPose.Stand);
+                if(previous.reserved && !previous.model.Seated &&
+                    (previous.go.transform.position-new Vector3(previous.goal.x,previous.go.transform.position.y,previous.goal.z)).sqrMagnitude>.16f)
+                    previous.placeId="";
+            }
             if (game.Player != null && game.Player.Model.Pose == CharacterPose.Talk)
                 game.Player.Model.SetPose(CharacterPose.Stand);
             engagedNpc = npcId ?? "";
@@ -119,7 +124,7 @@ namespace OpwnWorld.Game
                 game.Player.Stop();
                 a.model.SetPose(CharacterPose.Talk);
                 game.Player.Model.SetPose(CharacterPose.Talk);
-                Vector3 dir = game.Player.transform.position - a.go.transform.position;
+                Vector3 dir = game.Player.transform.position - a.model.transform.position;
                 dir.y = 0f;
                 if (dir.sqrMagnitude > 0.01f)
                 {
@@ -186,7 +191,7 @@ namespace OpwnWorld.Game
             if(game.Player!=null && self.transform!=game.Player.transform &&
                 Approaching(game.Player.transform.position,from,to)) return true;
             foreach(var a in avatars.Values)
-                if(a.mover!=self && a.go.activeSelf && Approaching(a.go.transform.position,from,to)) return true;
+                if(a.mover!=self && a.go.activeSelf && Approaching(a.model.transform.position,from,to)) return true;
             return false;
         }
 
@@ -198,10 +203,10 @@ namespace OpwnWorld.Game
             foreach (var a in avatars.Values)
             {
                 if (a.go == null || !a.go.activeSelf) continue;
-                var delta = game.Player.transform.position - a.go.transform.position;
+                var delta = game.Player.transform.position - a.model.transform.position;
                 bool ahead = delta.sqrMagnitude < 4f && Vector3.Dot(a.model.Visual.forward, delta) > .1f;
                 a.mover.paceFactor = ahead ? Mathf.Clamp(delta.magnitude * .5f, .28f, 1f) : 1f;
-                if (a.model.Pose == CharacterPose.Wave && Time.time > a.waveUntil) a.model.SetPose(CharacterPose.Stand);
+                if (a.model.Pose == CharacterPose.Wave && Time.time > a.waveUntil) a.model.SetPose(a.model.Seated ? CharacterPose.Sit : CharacterPose.Stand);
             }
         }
 
@@ -295,14 +300,15 @@ namespace OpwnWorld.Game
                 }
                 bool fresh=a==null;
                 bool pupil=place=="school_public" && c.AgeYears(sim.Today)<18;
-                bool stationary=night || IsStationed(c,place);
+                bool offDuty=!travelling && segment.activity==NpcActivity.Leisure && IsStationed(c,place);
+                bool stationary=night || (!offDuty && IsStationed(c,place));
                 if(fresh && avatars.Count>=GraphicsQuality.MaxPeople && sim.Player.GetRelationship(c.id)==null) return;
-                bool changed=fresh || a.leaving || a.placeId!=place ||
+                bool changed=fresh || a.leaving || a.placeId!=place || a.offDuty!=offDuty ||
                     night!=(a.station!=null && a.station.type=="bed");
                 bool choose=changed || (!stationary && a.spotSeed!=slot && !a.mover.IsMoving && a.conversationEnd<=Time.time);
                 if(choose)
                 {
-                    if(!TrySpot(c,place,slot,pupil,night,a,out var spot,out var station))
+                    if(!TrySpot(c,place,slot,pupil,night,offDuty,segment,a,out var spot,out var station))
                     {
                         // Overflow classes run off camera. Never materialise two students on one chair.
                         if(a!=null && !a.go.activeSelf) { Remove(a); avatars.Remove(c.id); }
@@ -329,6 +335,7 @@ namespace OpwnWorld.Game
                     a.leaving=false;
                     a.model.Seated=false;
                     a.conversationEnd=0;
+                    a.offDuty=offDuty;
                     a.goal=spot;
                     a.station=station;
                     a.reserved=true;
@@ -344,6 +351,7 @@ namespace OpwnWorld.Game
                     segment.activity==NpcActivity.Leisure || segment.activity==NpcActivity.Home ||
                     segment.activity==NpcActivity.Play || segment.activity==NpcActivity.EatOut);
                 if(a.mover.IsMoving || !a.go.activeSelf || a.model.Pose==CharacterPose.Wave) return;
+                if(!stationary && a.model.Seated) a.model.Seated=false;
                 if(travelling) { a.model.SetPose(CharacterPose.Look); return; }
                 if(a.social && a.conversationEnd>Time.time && a.partner?.go!=null && a.partner.go.activeSelf &&
                     a.partner.social && !a.partner.mover.IsMoving && a.partner.npc.id!=engagedNpc)
@@ -359,13 +367,14 @@ namespace OpwnWorld.Game
                 {
                     if (place == "school_public" && a.age < 18)
                     {
-                        int lesson=(int)((now/5+(Rng.StableHash(c.id)&255))%6);
-                        pose=lesson<3 ? CharacterPose.Write : lesson<5 ? CharacterPose.Read : CharacterPose.Sit;
+                        int lesson=(int)(((now+(Rng.StableHash(c.id)&255))/5)%8);
+                        pose=lesson<3 ? CharacterPose.Write : lesson<5 ? CharacterPose.Read : lesson==7 && (now+slot)%17<2 ? CharacterPose.Wave : CharacterPose.Sit;
                         if(a.station!=null)
                         {
+                            if(pose==CharacterPose.Wave) a.waveUntil=Time.time+1.4f;
                             a.model.Seated=true;
                             a.model.Face(Vector3.forward);
-                            a.model.SeatOffset=new Vector3(a.station.CenterX-a.goal.x,0,a.station.CenterZ-.21f-a.goal.z);
+                            a.model.SeatOffset=new Vector3(a.station.CenterX-a.goal.x,Mathf.Max(0,.405f-a.model.Height*.25f),a.station.CenterZ-.10f-a.goal.z);
                         }
                         outfit = OutfitKind.SchoolUniform;
                     }
@@ -390,6 +399,7 @@ namespace OpwnWorld.Game
                     a.model.SeatOffset=new Vector3(a.station.CenterX-a.goal.x,.46f,a.station.CenterZ-a.goal.z);
                     a.model.Face(a.station.w>a.station.d ? Vector3.right : Vector3.forward);
                 }
+                else if(offDuty) pose=CharacterPose.Phone;
                 else if (sim.content.places.TryGetValue(place,out var placeDef))
                 {
                     int choice = (int)((Rng.StableHash(c.id) + slot) & 3);
@@ -449,7 +459,7 @@ namespace OpwnWorld.Game
         void SayHello(Avatar a)
         {
             if (a.go == null || game.Player == null) return;
-            Vector3 dir = game.Player.transform.position - a.go.transform.position;
+            Vector3 dir = game.Player.transform.position - a.model.transform.position;
             dir.y = 0f;
             if (dir.sqrMagnitude > 16f) return;      // the player walked away: maybe later
             if (dir.sqrMagnitude > 0.01f) a.model.Face(dir.normalized);
@@ -492,13 +502,18 @@ namespace OpwnWorld.Game
             return game.Traffic!=null && game.Traffic.BlocksWalk(pos+Vector3.right*8,pos);
         }
 
-        bool TrySpot(CharacterState c,string place,long slot,bool pupil,bool night,Avatar self,out NavPoint spot,out PlacedObject station)
+        bool TrySpot(CharacterState c,string place,long slot,bool pupil,bool night,bool offDuty,DaySegment segment,Avatar self,out NavPoint spot,out PlacedObject station)
         {
             var map=game.Sim.world;
             long id=Rng.StableHash(c.id);
             spot=default;
             station=null;
-            if(night || IsStationed(c,place))
+            if(offDuty)
+            {
+                spot=map.Outside(place);
+                if(!Occupied(spot,self)) return true;
+            }
+            if(night || (!offDuty && IsStationed(c,place)))
             {
                 foreach(var item in map.ObjectsIn(place))
                 {
@@ -509,6 +524,22 @@ namespace OpwnWorld.Game
                     return true;
                 }
                 if(pupil || night) return false;
+            }
+            // Friends meeting up and household outings share a destination,
+            // with a free cell next to the first member rather than on top.
+            if(segment.withId!=null || segment.family)
+            foreach(var other in avatars.Values)
+            {
+                if(other==self || !other.reserved || other.placeId!=place) continue;
+                if(other.npc.id!=segment.withId && !(segment.family &&
+                    game.Sim.HouseholdOf(c)!=null && game.Sim.HouseholdOf(c)==game.Sim.HouseholdOf(other.npc))) continue;
+                for(int k=0;k<8;k++)
+                {
+                    int dir=(int)((id+k)&7);
+                    int dx=dir<3?-1:dir<5?0:1, dz=dir==3?-1:dir==4?1:dir<3?dir-1:dir-6;
+                    spot=new NavPoint(other.goal.x+dx,other.goal.z+dz);
+                    if(map.grid.CanStand(spot.x,spot.z) && map.PlaceAt(spot.x,spot.z)==place && !Occupied(spot,self)) return true;
+                }
             }
             for(int attempt=0;attempt<12;attempt++)
             {

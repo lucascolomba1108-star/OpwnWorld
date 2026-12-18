@@ -190,9 +190,15 @@ namespace OpwnWorld.Game
             bool groundHit = false;
             Vector3 groundPoint = Vector3.zero;
             float groundDist = float.MaxValue;
+            float playerDist = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 var hit = hits[i];
+                if(hit.collider.GetComponentInParent<PlayerController>()==game.Player)
+                {
+                    playerDist=Mathf.Min(playerDist,hit.distance);
+                    continue;
+                }
                 var it = hit.collider.GetComponentInParent<Interactable>();
                 if (it != null)
                 {
@@ -215,6 +221,12 @@ namespace OpwnWorld.Game
                     groundPoint = ray.GetPoint(at);
                 }
                 game.Decor.TapGround(groundPoint);
+                return;
+            }
+            if(playerDist<float.MaxValue && playerDist<=groundDist && playerDist<=bestDist)
+            {
+                game.Interaction.CancelWalk();
+                game.UI.OpenCharacter();
                 return;
             }
             if(best==null && Input.touchCount>0)

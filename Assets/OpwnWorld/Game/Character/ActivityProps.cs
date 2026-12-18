@@ -522,6 +522,13 @@ namespace OpwnWorld.Game
                 case CharacterPose.Read: case CharacterPose.Write: case CharacterPose.Clinic:
                     root.localPosition=new Vector3(-.094f,1.08f+.018f*pulse,.378f)*size;
                     root.localRotation=Quaternion.Euler(kind==CharacterPose.Read?-32:-9,pulse*6,0);
+                    if(seated && kind==CharacterPose.Write)
+                    {
+                        // SchoolDesk top is at 0.688 m. Anchor the page independently of child height.
+                        float scaleY=Mathf.Max(.1f,visual.localScale.y);
+                        root.localPosition=new Vector3(-.094f*size,(.704f-CharacterModel.GroundOffset-visual.parent.localPosition.y)/scaleY,.28f/scaleY);
+                        root.localRotation=Quaternion.identity;
+                    }
                     Grip(left,root,new Vector3(-.056f,-.035f,-.077f),palmL);
                     if(kind==CharacterPose.Read)
                         Grip(right,root,new Vector3(.245f,-.035f,-.077f),palmR);

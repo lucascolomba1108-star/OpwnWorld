@@ -400,8 +400,16 @@ namespace OpwnWorld.Game
         static float Gap(Car car, Vector3 person, float step=0)
         {
             var center=car.pos+car.heading*step;
+            var heading=car.heading;
+            if(car.turning && step>0)
+            {
+                float angle=Mathf.Min(Mathf.PI*.5f,(car.arc+step)/TurnRadius);
+                float sin=Mathf.Sin(angle), cos=Mathf.Cos(angle);
+                center=car.arcStart+(car.fromDir*sin+car.toDir*(1-cos))*TurnRadius;
+                heading=car.fromDir*cos+car.toDir*sin;
+            }
             return StreetFootprint.Clearance(person.x-center.x,person.z-center.y,
-                car.heading.x,car.heading.y,car.halfAxis+car.radius+.15f,car.radius+.08f);
+                heading.x,heading.y,car.halfAxis+car.radius+.15f,car.radius+.08f);
         }
 
         public bool BlocksWalk(Vector3 from,Vector3 to)
@@ -529,6 +537,8 @@ namespace OpwnWorld.Game
                 {
                     float arcLength = Mathf.PI * 0.5f * TurnRadius;
                     float move = Mathf.Min(step, arcLength - car.arc);
+                    // A turn may start midway through this very tick.
+                    if(BumperContact(car,move)) { car.speed=0; return true; }
                     car.arc += move; step -= move;
                     float a = car.arc / TurnRadius;
                     Vector2 centre = car.arcStart + car.toDir * TurnRadius;

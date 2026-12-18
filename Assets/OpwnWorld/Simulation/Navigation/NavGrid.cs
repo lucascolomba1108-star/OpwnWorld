@@ -210,20 +210,23 @@ namespace OpwnWorld.Sim
             float len = (float)Math.Sqrt(dx * dx + dz * dz);
             if(len<.001f) return Pass(ax,az,limit);
             int steps = (int)(len * 5) + 1;
-            // Sample a corridor slightly wider than a point so bodies do not clip corners.
+            // Each sample covers half a stride on either side, including the small
+            // triangular intersections a point sample can miss at oblique corners.
+            float margin=.211f+len/(2*steps);
             float px = -dz / len * 0.3f, pz = dx / len * 0.3f;
             for (int s = 0; s <= steps; s++)
             {
                 float t = s / (float)steps;
                 float x = ax + dx * t, z = az + dz * t;
-                if (!CanStand(x,z) || !Pass(x, z, limit) || !Pass(x + px, z + pz, limit) || !Pass(x - px, z - pz, limit)) return false;
+                if (!Fits(x,z,margin) || !Pass(x, z, limit) || !Pass(x + px, z + pz, limit) || !Pass(x - px, z - pz, limit)) return false;
             }
             return true;
         }
 
-        public bool CanStand(float x,float z)
+        public bool CanStand(float x,float z) => Fits(x,z,.21f);
+
+        bool Fits(float x,float z,float r)
         {
-            const float r=.21f;
             return Pass(x-r,z-r,255) && Pass(x+r,z-r,255) && Pass(x-r,z+r,255) && Pass(x+r,z+r,255);
         }
 

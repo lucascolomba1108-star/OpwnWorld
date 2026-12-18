@@ -163,7 +163,7 @@ jobs:
       actions: read
       contents: write
     steps:
-      - name: Publicar pacote testado
+      - name: Publicar o cliente Windows verificado
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT: ${{ needs.windows.outputs.artifact }}
@@ -171,4 +171,5 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > OpwnWorld-Windows-x64.zip
           echo "$DIGEST  OpwnWorld-Windows-x64.zip" | sha256sum -c -
+          echo "::notice::SHA256 $DIGEST"
           gh release create "windows-${GITHUB_SHA:0:7}" OpwnWorld-Windows-x64.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "OpwnWorld para Windows x64 · ${GITHUB_SHA:0:7}" --notes 'Teste de colisões e rotinas dos moradores. Extraia todo o ZIP antes de abrir OpwnWorld.exe. Use WASD para andar, Q e E para girar, roda do mouse para zoom, espaço para interagir e Esc para voltar.'

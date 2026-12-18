@@ -578,7 +578,7 @@ namespace OpwnWorld.Game
             if(pitchStride && pose==CharacterPose.Run) CharPoses.Walk(b,pitchPhase,pitchRun,out target);
             else CharPoses.Pose(pose, b, pose == CharacterPose.Stand ? idleTime : contactTime>=0 ? contactTime : poseTime, seed, out target);
             BodyMotion.Apply(pose,ref target,contactTime>=0?contactTime:poseTime,idleTime,seed,b);
-            if(Seated && (pose==CharacterPose.Write || pose==CharacterPose.Read || pose==CharacterPose.Talk))
+            if(Seated && (pose==CharacterPose.Write || pose==CharacterPose.Read || pose==CharacterPose.Wave || pose==CharacterPose.Talk))
             {
                 CharPoses.Pose(CharacterPose.Sit,b,poseTime,seed,out var seat);
                 target.ground=seat.ground; target.hipsPos=seat.hipsPos;

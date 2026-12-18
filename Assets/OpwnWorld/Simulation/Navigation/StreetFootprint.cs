@@ -10,6 +10,13 @@ namespace OpwnWorld.Sim
             float width, depth;
             switch(prop.type)
             {
+                case "lounger": width=.8f; depth=prop.placeId=="clube" ? 1.5f : 2f; break;
+                case "fence_wood": case "snow_fence": width=4; depth=.4f; break;
+                case "hay_bale": width=depth=1.4f; break;
+                case "tyre_stack": case "rock": width=1.6f; depth=1.4f; break;
+                case "cow": width=1; depth=2.4f; break;
+                case "water_trough": width=2.2f; depth=.9f; break;
+                case "tree_ipe": case "parasol": case "windsock": case "scarecrow":
                 case "lamp": case "floodlight": width=depth=.32f; break;
                 case "busstop": width=3.2f; depth=1.5f; break;
                 case "car": width=1.85f; depth=4.15f; break;

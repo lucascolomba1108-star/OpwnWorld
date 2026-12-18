@@ -174,6 +174,12 @@ namespace OpwnWorld.Sim
                     first+(last-first)*(int)((roster/7)%3)/2;
                 length=Math.Min(length,meta.close-start);
             }
+            if(meta!=null && meta.close>meta.open)
+            {
+                start=Math.Max(start,meta.open);
+                length=Math.Min(length,meta.close-start);
+                if(length<=0) { placeId=null; return false; }
+            }
             end=start+length;
             return true;
         }
@@ -460,7 +466,7 @@ namespace OpwnWorld.Sim
             bool adultErrands = age >= 18 && (int)(Rng.Hash01(seed, (day / 7) * 16 + 5) * 7) == weekday;   // one market trip a week
 
             // ---------------- morning
-            if (school) Out(EducationSystem.ClassStart - 10, EducationSystem.ClassEnd, idx.school, NpcActivity.School);
+            if (school) Out(EducationSystem.ClassStart - 3 - (int)(H(seed,day,42)*15), EducationSystem.ClassEnd, idx.school, NpcActivity.School);
             else if (oddJob) Out(8 * 60, 15 * 60, idx.oddJobs, NpcActivity.OddJob);
             else if ((!works || shiftStart >= 12 * 60) && age >= 6 && !sad)
             {
@@ -496,7 +502,7 @@ namespace OpwnWorld.Sim
             int homeworkStart = 13 * 60 + 30;
             if (works)
             {
-                int arrive = shiftStart - 5 - (int)(dil * 12);
+                int arrive = Math.Max(Meta(workPlace)?.open ?? 0,shiftStart - 5 - (int)(dil * 12));
                 if (shiftStart <= 11 * 60 && shiftEnd >= 14 * 60)
                 {
                     int lunch = 11 * 60 + 30 + 30 * (int)(Rng.Hash01(seed, -3) * 3);   // staggered breaks keep the counters staffed
@@ -572,14 +578,14 @@ namespace OpwnWorld.Sim
                 int t0 = shiftEnd + 10;
                 if (adultErrands)
                 {
-                    string market = PickPlace("supermarket", around, H(seed, day, 21), false, home);
-                    if (market != null && OpenDuring(market, t0, t0 + 45))
+                    string market = PickPlace("supermarket", around, H(seed, day, 21), false, workPlace);
+                    if (market != null && CityOf(market)==CityOf(workPlace) && OpenDuring(market, t0, t0 + 45))
                         Out(t0, t0 + 45, market, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseMarketExtra)));
                 }
                 else if (r < 0.04f)
                 {
-                    string shop = PickPlace("shop", around, H(seed, day, 22), false, home);
-                    if (shop != null && OpenDuring(shop, t0, t0 + 40))
+                    string shop = PickPlace("shop", around, H(seed, day, 22), false, workPlace);
+                    if (shop != null && CityOf(shop)==CityOf(workPlace) && OpenDuring(shop, t0, t0 + 40))
                         Out(t0, t0 + 40, shop, NpcActivity.Shopping, null, false, Affordable(pocket, (float)sim.economy.Price(BaseShopTrip) * frugal));
                 }
                 else if (pocket >= snack && r < 0.04f + ((weekday == 4 ? 0.12f : 0.04f) + 0.1f * ext) * frugal)
@@ -656,6 +662,18 @@ namespace OpwnWorld.Sim
                 int later=Math.Min(duration-before,b.end-b.start-1);
                 before=Math.Min(duration-later,a.end-a.start-1);
                 if(before+later==0) continue;
+                // When lunch is followed by free time at the same location, give
+                // back the minutes spent travelling before cutting the meal short.
+                if(later>0 && b.activity==NpcActivity.EatOut && i+1<plan.count)
+                {
+                    ref var rest=ref list[i+1];
+                    if(rest.activity==NpcActivity.Leisure && rest.placeId==b.placeId && rest.withId==null)
+                    {
+                        int recover=Math.Min(later,rest.end-rest.start-1);
+                        rest.start+=recover;
+                        list[i].end+=recover;
+                    }
+                }
                 Array.Copy(list,i,list,i+1,plan.count-i);
                 plan.count++;
                 list[i-1].end-=before;
@@ -668,7 +686,7 @@ namespace OpwnWorld.Sim
         static float Affordable(float pocket, float cost) => pocket >= cost ? cost : 0f;
 
         /// <summary>What staying a little longer at the same place looks like (nobody keeps eating for two hours).</summary>
-        static NpcActivity Linger(NpcActivity a) => a == NpcActivity.EatOut || a == NpcActivity.Shopping ? NpcActivity.Leisure : a;
+        static NpcActivity Linger(NpcActivity a) => a == NpcActivity.Work || a == NpcActivity.EatOut || a == NpcActivity.Shopping ? NpcActivity.Leisure : a;
 
         // ------------------------------------------------------------------ queries (pure functions of state + clock)
 

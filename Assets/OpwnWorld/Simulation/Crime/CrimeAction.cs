@@ -127,6 +127,7 @@ namespace OpwnWorld.Sim
             {
                 S.heist = null; S.chase = null;
                 LastOperation = "Você não resistiu aos ferimentos.";
+                sim.state.emergency = new Emergency { source = "tiroteio", pending = true, report = LastOperation };
                 sim.EndGame("Morreu numa troca de tiros com " + f.foe + ".");
                 return ActionResult.Ok(LastOperation);
             }

@@ -404,7 +404,7 @@ namespace OpwnWorld.Tests
                 while (sim.crime.Fight != null && guard++ < 60) { f.pressure = 400; sim.crime.FightCover(); }
                 Assert.IsNull(sim.crime.Fight);
                 Assert.IsFalse(sim.crime.Busy);
-                if (sim.state.meta.gameOver) { dead++; StringAssert.Contains("troca de tiros", sim.state.meta.causeOfDeath); }
+                if (sim.state.meta.gameOver) { dead++; Assert.IsTrue(sim.state.emergency.funeral); StringAssert.Contains("troca de tiros", sim.state.meta.causeOfDeath); }
                 else { alive++; Assert.IsTrue(Arrested(sim), "the one who falls is taken"); }
             }
             Assert.Greater(dead, 0, "it can kill");

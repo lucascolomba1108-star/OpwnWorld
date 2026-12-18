@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
         GameController game;
         ParticleSystem drops;
         AudioSource bed, landscape, shower, effects, concert, machine;
-        AudioClip tractor,pump;
+        AudioClip tractor,pump,impact,siren;
         AudioClip step, tap, knock, swish, pluck, chime;
         int mode;
         float rain, mist, wet, nextStep;
@@ -36,6 +36,14 @@ namespace OpwnWorld.Game
             bed = Loop(Synthesize("Cidade", 6f, 2));
             landscape = Loop(Synthesize("Ondas", 8f, 8));
             shower = Loop(Synthesize("Chuva", 4f, 3));
+        }
+
+        public void AccidentSound(bool rescue)
+        {
+            if (muted) return;
+            if (rescue && siren == null) siren = Synthesize("Sirene", 2.2f, 12);
+            if (!rescue && impact == null) impact = Synthesize("Colisão", 1.1f, 11);
+            effects.PlayOneShot(rescue ? siren : impact, rescue ? .32f : .85f);
         }
 
         public void Cycle() => mode = (mode + 1) % Modes.Length;
@@ -117,6 +125,10 @@ namespace OpwnWorld.Game
                     float stroke=.5f+.5f*Mathf.Cos(phase*(kind==9?.3333333f:.0555556f));
                     sample=(.27f*Mathf.Sin(phase)+.14f*Mathf.Sin(phase*2)+.065f*Mathf.Sin(phase*5)+.16f*mid)*(.58f+.42f*stroke);
                 }
+                else if (kind == 11)
+                    sample = (.65f*mid + .55f*Mathf.Sin(352*t))*Mathf.Exp(-10*t)
+                        + (.3f*noise+.13f*Mathf.Sin(14251*t))*Mathf.Exp(-4*t)*Mathf.Abs(Mathf.Sin(73*t));
+                else if (kind == 12) sample = Mathf.Sin(4090*t + 148*Mathf.Sin(6*t)) * Mathf.Clamp01(2.2f-t);
                 else if (kind == 4) sample = (.72f*Mathf.Sin((760-850*t)*t) + .26f*noise)*Mathf.Exp(-24*t);
                 else if (kind == 5) sample = (mid*.54f + low*.32f)*Mathf.Sin(t*7.48f);
                 else if (kind == 6) sample = (.35f*Mathf.Sin(1382*t)+.18f*Mathf.Sin(2073*t)+.16f*Mathf.Sin(2764*t))*Mathf.Exp(-6*t);
@@ -274,6 +286,7 @@ namespace OpwnWorld.Game
             if(concert!=null) Destroy(concert.clip);
             if (bed != null) Destroy(bed.clip);
             if (shower != null) Destroy(shower.clip);
+            Destroy(impact); Destroy(siren);
             Destroy(knock); Destroy(swish); Destroy(pluck); Destroy(chime);
             Destroy(step);
             Destroy(tap);

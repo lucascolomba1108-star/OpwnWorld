@@ -426,13 +426,15 @@ namespace OpwnWorld.Sim
             var page = new UiPage { title = "Saúde", subtitle = CharacterState.StageLabel(p.Stage(sim.Today)) + " · " + sim.PlayerAge + " anos" };
             foreach (var k in Needs.Keys)
                 page.Stat(Needs.Label(k), p.needs.Get(k) / 100f, NeedsSystem.Describe(k, p.needs.Get(k)));
+            sim.state.emergency.Describe(sim,page);
+            int beforeTips = page.items.Count;
             page.Header("Dicas");
             if (p.needs.satiety < 35) page.Text("Você está com fome. Coma em casa ou compre um lanche.");
             if (p.needs.energy < 30) page.Text("Pouca energia. Dormir de noite recupera muito mais do que descansar.");
             if (p.needs.hygiene < 35) page.Text("Um banho cairia bem.");
             if (p.needs.stress > 65) page.Text("Estresse alto. Reserve tempo na rotina para descansar e ver os amigos.");
             if (p.needs.health < 50) page.Text("Saúde baixa. Procure o hospital (pelo ponto de ônibus) e cuide das necessidades básicas.");
-            if (page.items.Count == Needs.Keys.Length + 1) page.Text("Tudo em ordem. Continue cuidando de sono, alimentação e lazer.");
+            if (page.items.Count == beforeTips + 1) page.Text("Continue cuidando de sono, alimentação e lazer.");
             return page;
         }
 

@@ -208,6 +208,7 @@ namespace OpwnWorld.Sim
             state.meta.causeOfDeath = cause;
             Player.alive = false;
             Player.deathDay = Today;
+            Emergency.Bereavement(this);
             Log(LogKind.Life, Player.firstName + " faleceu aos " + PlayerAge + " anos. " + cause, true);
             bank.SettleEstate();
         }

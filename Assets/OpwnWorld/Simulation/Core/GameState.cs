@@ -240,6 +240,9 @@ namespace OpwnWorld.Sim
         public NpcWorldState npcWorld = new NpcWorldState();
         public List<LogEntry> log = new List<LogEntry>();
         public List<UpkeepState> upkeep = new List<UpkeepState>();   // household chores (see Simulation/Household)
+        public Emergency emergency = new Emergency();
+        public string visitGrave = "";
+        public List<string> memorials = new List<string>();
         public GarageState garage = new GarageState();               // the player's vehicles and licence (see Vehicles/VehicleSystem)
         public InitiativeState initiative = new InitiativeState();   // what NPCs proposed to the player (see NPC/InitiativeSystem)
         public FurnitureState furniture = new FurnitureState();      // bought furniture and the layout of the home (see Household/FurnitureSystem)

@@ -44,6 +44,8 @@ namespace OpwnWorld.Game
             float baseSpeed = age < 12 ? 2.9f : age < 60 ? 3.6f : 2.8f;
             if (sim.Player.HasItem("bicicleta")) baseSpeed *= 1.25f;
             if (sim.Player.needs.energy < 15) baseSpeed *= 0.75f;
+            if (sim.state.emergency.recoveryUntil > sim.Today) baseSpeed *= .65f;
+            if (sim.Player.mobilityLoss) baseSpeed *= .85f;
             mover.speed = baseSpeed;
         }
 

@@ -219,6 +219,9 @@ namespace OpwnWorld.Sim
         public long birthDay;             // absolute day index (may be negative: born before the epoch)
         public bool alive = true;
         public long deathDay;
+        public bool mobilityLoss;
+        public long griefUntil;
+        public string mourningFor = "";
         public Appearance appearance = new Appearance();
         public Personality personality = new Personality();
         public Needs needs = new Needs();

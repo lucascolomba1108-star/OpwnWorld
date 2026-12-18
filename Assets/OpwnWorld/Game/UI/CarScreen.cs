@@ -68,7 +68,8 @@ namespace OpwnWorld.Game
                 hint.text=cars.Customize(car,preview.paint,preview.rims,shop).message;
                 refresh=true;
             });
-            hint.text="Experimente a pintura e as rodas antes de aplicar.";
+            hint.text=car.claim>0 ? "Seguro descontado · "+GameCalendar.Money(car.claim) :
+                "Experimente a pintura e as rodas antes de aplicar.";
             while(!quit && !Input.GetKeyDown(KeyCode.Escape))
             {
                 if(refresh)
@@ -106,9 +107,11 @@ namespace OpwnWorld.Game
                 traffic[i]=Prims.Empty(stage.transform,"Trânsito",Vector3.zero).transform;
                 PropBuilder.BuildVehicle(traffic[i],i%5,(i+.5f)/traffic.Length,2);
             }
-            bool running=false,quit=false;
+            bool running=false,quit=false,belted=true;
+            ImpactView fx=null;
             var menu=Ui.AnchorBottom(Ui.HStack(root,8,12),114,0,0,116);
-            Ui.Button(menu,"Sair",()=>quit=true,false);
+            var exit=Ui.Button(menu,"Sair",()=>quit=true,false).GetComponentInChildren<Text>();
+            var belt=Ui.Button(menu,"Com cinto",()=>belted=!belted,false);
             var play=Ui.Button(menu,"Iniciar",()=>running=!running);
             var label=play.GetComponentInChildren<Text>();
             var controls=Ui.AnchorBottom(Ui.HStack(root,8,12),114);
@@ -129,11 +132,13 @@ namespace OpwnWorld.Game
                     if(run.Crashed)
                     {
                         running=false;
-                        Reason=cars.Crash(car,run.Impact).message;
+                        Reason=cars.Crash(car,run.Impact,belted).message;
                         Display(car);
+                        fx=new ImpactView(model,game.Sim.state.emergency,run.Impact);
+                        exit.text="Socorro";
                         play.interactable=false;
                         controls.gameObject.SetActive(false);
-                        hint.text="Reparo na oficina · "+GameCalendar.Money(cars.ServiceCost(car));
+                        hint.text="Reparo · "+GameCalendar.Money(cars.ServiceCost(car))+"   Seguro · "+GameCalendar.Money(car.claim);
                         status.text=Reason;
                     }
                     if(run.Arrived) { Arrived=true; yield break; }
@@ -150,7 +155,16 @@ namespace OpwnWorld.Game
                 model.localRotation=Quaternion.Euler(0,run.Crashed?0:Mathf.Clamp((run.Target*RoadRun.Lane-run.X)*8,-11,11),0);
                 for(int i=0;i<traffic.Length;i++)
                     traffic[i].localPosition=new Vector3(run.CarX(i),0,run.CarZ(i)-run.Z);
+                belt.interactable=!running && run.Z==0;
+                belt.GetComponentInChildren<Text>().text=belted?"Com cinto":"Sem cinto";
                 Frame(true);
+                if(fx!=null)
+                {
+                    camera.orthographicSize=Mathf.Max(4,3.3f/camera.aspect);
+                    camera.transform.localRotation=Quaternion.Euler(32,62,0);
+                    camera.transform.localPosition=model.localPosition+Vector3.up*.85f+Vector3.forward*1.8f-camera.transform.forward*50;
+                    fx.Draw(camera);
+                }
                 yield return null;
             }
         }

@@ -200,6 +200,7 @@ namespace OpwnWorld.Sim
             var crime = new CrimeState { gangAccountId = st.crime.gangAccountId, stashAccountId = st.crime.stashAccountId, gangHeat = st.crime.gangHeat };
             var news = st.phone.news;
             st.playerId = heir.id;
+            st.emergency = new Emergency();
             st.credit = credit;
             st.crime = crime;
             st.phone = new PhoneState { news = news };

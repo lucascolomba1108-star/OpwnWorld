@@ -191,6 +191,7 @@ namespace OpwnWorld.Sim
 
     public class ChoiceDef
     {
+        public bool riskAssault;
         public string label;
         public string result = "";
         public List<ConditionDef> conditions = new List<ConditionDef>();

@@ -486,6 +486,14 @@ namespace OpwnWorld.Tests
             Assert.IsNotNull(next);
             var p = next.Player;
             Assert.AreEqual(kid.id, p.id);
+            Assert.Contains(old.id, next.state.memorials);
+            Assert.Greater(p.griefUntil, next.Today);
+            Assert.IsFalse(next.state.emergency.funeral);
+            var memorial = next.phone.Open("familia").items.Find(x => x.title == old.FullName && x.detail.StartsWith("Visitar o túmulo"));
+            Assert.IsNotNull(memorial);
+            memorial.onTap();
+            Assert.AreEqual(old.id, next.state.visitGrave);
+            next.state.visitGrave = "";
             Assert.IsFalse(next.state.meta.gameOver);
             Assert.IsTrue(p.alive);
             Assert.AreEqual(9, next.PlayerAge);

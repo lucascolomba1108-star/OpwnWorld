@@ -113,6 +113,42 @@ namespace OpwnWorld.SceneExport
                     ["focus"]=new[]{-.7f,1f,4f},["zoom"]=7.6f});
                 return 0;
             }
+            if (Environment.GetEnvironmentVariable("EMERGENCY_STUDY") == "1")
+            {
+                string[] labels={"Resgate","Atendimento","Velório","Cemitério da família"};
+                sim.Player.birthDay=sim.Today-36*GameCalendar.DaysPerYear;
+                for(int i=0;i<labels.Length;i++)
+                {
+                    Shim.Reset();
+                    var root=Prims.Empty(null,"Cena",Vector3.zero).transform;
+                    if(i==0)
+                    {
+                        CarView.Road(root);
+                        EmergencyView.Vehicle(root,0).localPosition=new Vector3(-3.3f,0,0);
+                        EmergencyView.Vehicle(root,1).localPosition=new Vector3(0,0,4.4f);
+                        EmergencyView.Vehicle(root,2).localPosition=new Vector3(-3.3f,0,5);
+                        EmergencyView.Vehicle(root,3).localPosition=new Vector3(3.28f,0,7.32f);
+                        var car=Prims.Empty(root,"Carro",new Vector3(3.28f,0,0)).transform;
+                        PropBuilder.OwnedCar(car,new VehicleState {defId="luxury",dented=true});
+                        EmergencyView.Person(root,null,sim.Today,new Vector3(1.35f,0,1.7f),175,CharacterPose.Direct,OutfitKind.Work);
+                    }
+                    if(i==1) EmergencyView.Ward(root);
+                    if(i<2)
+                    {
+                        EmergencyView.Person(root,null,sim.Today,new Vector3(i==0?-.61f:-.69f,0,-.16f),90,CharacterPose.Examine,OutfitKind.Scrubs,i==0);
+                        EmergencyView.Person(root,sim.Player,sim.Today,new Vector3(0,i==0?0:.8f,0),0,CharacterPose.Sleep,i==0?OutfitKind.Casual:OutfitKind.Sleepwear);
+                    }
+                    else
+                    {
+                        EmergencyView.Memorial(root,i==2,sim.Player.FullName).localPosition=Vector3.up*(i==2?.46f:-1);
+                        for(int j=0;j<4;j++)
+                            EmergencyView.Person(root,sim.state.characters[j+1],sim.Today,new Vector3(j%2==0?-1.48f:1.48f,0,j/2-.5f),j%2==0?90:-90,CharacterPose.SadSlump);
+                    }
+                    exporter.Export("emergency"+i,new[]{root.gameObject},new Dictionary<string,object>{
+                        ["focus"]=new[]{0f,.85f,0f}, ["label"]=labels[i], ["camera"]=new[]{i==0?5.2f:i==1?1.85f:2.5f,20,28,.85f}});
+                }
+                return 0;
+            }
             if (Environment.GetEnvironmentVariable("CAR_STUDY") == "1")
             {
                 string[] names = { "Sedã", "Perua", "Picape", "Cupê", "Sedã de luxo", "Supercarro", "Oficina · colisão", "Oficina · personalizado" };

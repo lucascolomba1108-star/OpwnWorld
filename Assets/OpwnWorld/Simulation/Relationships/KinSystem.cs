@@ -903,6 +903,21 @@ namespace OpwnWorld.Sim
         /// <summary>The sections this system adds to the family app.</summary>
         public void AddTo(UiPage page)
         {
+            sim.state.emergency.Describe(sim, page);
+            if (sim.state.memorials.Count > 0)
+            {
+                page.Header("Cemitério da família");
+                foreach (var id in sim.state.memorials)
+                {
+                    var person = sim.GetCharacter(id);
+                    if (person == null) continue;
+                    page.Button(person.FullName, "Visitar o túmulo · " + GameCalendar.FormatDay(person.deathDay), () =>
+                    {
+                        sim.state.visitGrave = person.id;
+                        return null;
+                    });
+                }
+            }
             var fiance = Fiance;
             var spouse = Spouse;
             if (fiance != null && spouse == null)

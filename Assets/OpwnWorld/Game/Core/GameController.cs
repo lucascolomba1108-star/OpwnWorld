@@ -219,9 +219,52 @@ namespace OpwnWorld.Game
             var next = Sim != null ? Sim.kin.ContinueAs(heirId) : null;
             if (next == null) return false;
             BeginSession(next);
+            StartCoroutine(GenerationFade());
             Save();
             UI.Toast("A história continua com " + next.Player.firstName + ".");
             return true;
+        }
+
+        IEnumerator GenerationFade()
+        {
+            var panel=UI.Safe;
+            var veil=Ui.Stretch(Ui.Panel(panel,Theme.Panel,0).rectTransform);
+            var group=veil.gameObject.AddComponent<CanvasGroup>();
+            Ui.Stretch(Ui.Label(veil,Sim.Player.FullName+"\n"+Sim.PlayerAge+" anos",Theme.FontHeading,Theme.Ink,TextAnchor.MiddleCenter,true).rectTransform);
+            for(float t=0;t<1.6f;t+=Time.unscaledDeltaTime)
+            {
+                group.alpha=Mathf.Clamp01((1.6f-t)*1.45f);
+                yield return null;
+            }
+            Destroy(veil.gameObject);
+        }
+
+        bool PresentEmergency()
+        {
+            if(Busy || (!Sim.state.emergency.pending && !Sim.state.emergency.funeral && string.IsNullOrEmpty(Sim.state.visitGrave))) return false;
+            StartCoroutine(EmergencyRoutine());
+            return true;
+        }
+
+        IEnumerator EmergencyRoutine()
+        {
+            Busy=true;
+            Player.Stop();
+            UI.CloseForWorld();
+            var visit=Sim.GetCharacter(Sim.state.visitGrave);
+            Sim.state.visitGrave="";
+            var episode=Sim.state.emergency;
+            Save();
+            var screen=new EmergencyScreen();
+            try { yield return screen.Play(this,visit); }
+            finally { screen.End(); Busy=false; }
+            if(visit==null)
+            {
+                if(episode.funeral) episode.pending=episode.funeral=false;
+                else episode.Discharge(Sim);
+                Save();
+            }
+            AfterTimeChanged(true);
         }
 
         void BeginSession(Simulation sim)
@@ -274,6 +317,7 @@ namespace OpwnWorld.Game
 
             UI.OnSessionStarted();
             UI.RefreshHud();
+            if (PresentEmergency()) return;
             if (Sim.state.meta.gameOver) UI.ShowGameOver();
             else
             {
@@ -365,6 +409,7 @@ namespace OpwnWorld.Game
                 Storage.BackgroundFailed=false;
                 UI.Toast("O salvamento automático falhou. Verifique o espaço do aparelho.");
             }
+            if (!Busy && (!string.IsNullOrEmpty(Sim.state.visitGrave) || (Sim.state.meta.gameOver && Sim.state.emergency.funeral && !UI.ModalOpen)) && PresentEmergency()) return;
             Interaction.Tick();
             Decor.Tick();
             // Arranging furniture is a pause: the clock waits, like with any panel open.
@@ -402,6 +447,7 @@ namespace OpwnWorld.Game
             // pause does not show (the end of an activity, or the player standing still) instead of a step in mid-walk;
             // leaving the game always saves.
             if (Sim.Today != lastSavedDay && (jumped || Player == null || !Player.IsMoving)) SaveDay();
+            if (PresentEmergency()) return;
             if (Sim.state.meta.gameOver) { Save(); UI.ShowGameOver(); return; }
             if (!Busy) UI.ShowEventIfPending();
         }

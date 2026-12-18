@@ -524,6 +524,15 @@ namespace OpwnWorld.Game
             Animate(dt);
         }
 
+        internal bool AtStretcher, OnKnees;
+        internal void SettlePose()
+        {
+            yaw=targetYaw=0;
+            visual.localRotation=Quaternion.identity;
+            idleFaceLock=true;
+            for (int i=0;i<8;i++) Animate(.06f);
+        }
+
         void Animate(float dt)
         {
             var b = spec.body;
@@ -630,6 +639,27 @@ namespace OpwnWorld.Game
 
             CharPoseData p = shown;
             p.head.y += lookYaw; p.head.x += lookPitch;
+            if ((OnKnees || AtStretcher) && pose == CharacterPose.Examine)
+            {
+                // Keep the knees planted while the medic leans toward the patient.
+                float pulse=.5f+.5f*Mathf.Sin(poseTime*8);
+                p.hipsRot=Vector3.zero;
+                p.hipsPos=Vector3.zero;
+                if(OnKnees)
+                {
+                    p.ground=0;
+                    p.hipsPos.y=b.thighLen+.075f-b.hipY;
+                    p.thighL=p.thighR=Vector3.zero;
+                    p.shinL=p.shinR=92;
+                    p.footL.x=p.footR.x=-28;
+                }
+                float lean=(OnKnees?48:31)+6*pulse;
+                p.spine=new Vector3(lean,0,0);
+                p.head=new Vector3(18,0,0);
+                p.armL=new Vector3(-lean-6,0,9);
+                p.armR=new Vector3(-lean-5,0,-9);
+                p.foreL=p.foreR=new Vector3(-17+8*pulse,0,0);
+            }
             CharPoses.ApplyPosture(b, ageStoop, ref p);
             CharPoses.Ground(b,true,ref p);
 

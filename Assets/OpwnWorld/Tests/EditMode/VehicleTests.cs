@@ -25,6 +25,40 @@ namespace OpwnWorld.Tests
         /// <summary>Somewhere across town: too far to simply walk.</summary>
         const string Far = "banco", FarToo = "fabrica_alimentos";
         [Test]
+        public void CrashWithoutCoverageCanBeFatalAndDoesNotPayTwice()
+        {
+            var sim = Adult(90000);
+            GetLicense(sim);
+            var cars = sim.vehicles;
+            Assert.IsTrue(cars.Buy(sim.content.vehicles["sedan"]).success);
+            var v = cars.Active;
+            v.uninsured = true;
+            sim.Player.needs.health = 12;
+            Assert.IsTrue(cars.Crash(v,11,false).success);
+            Assert.AreEqual(0,v.claim);
+            Assert.IsTrue(sim.state.meta.gameOver);
+            Assert.IsTrue(sim.state.emergency.funeral);
+            int trips = v.trips;
+            Assert.IsFalse(cars.Crash(v,11,false).success);
+            Assert.AreEqual(trips,v.trips);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void BeltReducesInjuryAndLowSpeedDoesNotDeployAirbag(bool belt)
+        {
+            var sim = Adult(90000);
+            GetLicense(sim);
+            var cars = sim.vehicles;
+            Assert.IsTrue(cars.Buy(sim.content.vehicles["sedan"]).success);
+            sim.Player.needs.health = 80;
+            Assert.IsTrue(cars.Crash(cars.Active,4,belt).success);
+            Assert.IsFalse(sim.state.emergency.airbag);
+            Assert.AreEqual(belt ? 0 : 6,sim.state.emergency.hours);
+            Assert.AreEqual(belt ? 70.8 : 60,sim.Player.needs.health,.01);
+        }
+
+        [Test]
         public void Road_contact_is_latched_and_lane_changes_can_finish()
         {
             var run = new RoadRun(0);
@@ -72,6 +106,9 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(before - quote, sim.PlayerMoney, .01);
             Assert.IsTrue(cars.Crash(car, 11).success);
             Assert.IsTrue(car.dented);
+            Assert.Greater(car.claim, 0);
+            Assert.IsTrue(sim.state.emergency.airbag);
+            sim.state.emergency.Discharge(sim);
             cars.Care(1);
             Assert.IsTrue(car.dented);
             Assert.Greater(cars.ServiceCost(car), 0);
@@ -89,6 +126,7 @@ namespace OpwnWorld.Tests
             Assert.IsTrue(cars.Service(car).success);
             Assert.AreEqual(before - quote, sim.PlayerMoney, .01);
             Assert.IsFalse(car.dented);
+            Assert.AreEqual(0,car.claim);
             Assert.IsTrue(cars.CanUse(car, out _));
             Assert.AreEqual(100, car.condition);
             Assert.AreEqual(1, car.paint);

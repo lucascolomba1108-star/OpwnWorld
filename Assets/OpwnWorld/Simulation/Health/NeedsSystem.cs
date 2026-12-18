@@ -71,7 +71,9 @@ namespace OpwnWorld.Sim
         public float HealthCap(CharacterState c)
         {
             int age = c.AgeYears(sim.Today);
-            return age <= 60 ? 100f : Math.Max(25f, 100f - (age - 60) * 1.7f);
+            float cap = age <= 60 ? 100f : Math.Max(25f, 100f - (age - 60) * 1.7f);
+            if (c == sim.Player && sim.state.emergency.recoveryUntil > sim.Today) cap -= 15;
+            return Math.Max(20f, cap - (c.mobilityLoss ? 5 : 0));
         }
 
         public float SleepQuality(CharacterState c)
@@ -102,6 +104,9 @@ namespace OpwnWorld.Sim
             var p = sim.Player;
             if (p == null || !p.alive) return;
             int age = p.AgeYears(day);
+            if (p.griefUntil > day) p.needs.Add("stress", 2);
+            if (sim.state.emergency.recoveryUntil == day && day > 0)
+                sim.Log(LogKind.Health, "Fim do período de recuperação.", true);
             if (age < 70) return;
             float yearly = 0.02f + (age - 70) * 0.012f + (100 - p.needs.health) * 0.002f;
             if (sim.Rng.Chance(yearly / GameCalendar.DaysPerYear)) sim.EndGame("Partiu em paz, de causas naturais.");

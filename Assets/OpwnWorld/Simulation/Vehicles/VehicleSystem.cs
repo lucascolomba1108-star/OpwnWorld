@@ -36,7 +36,8 @@ namespace OpwnWorld.Sim
         public string id = "", defId = "";
         public float condition = 100;          // 0..100
         public int paint, rims; // zero preserves factory finish in existing saves
-        public bool dented;
+        public bool dented, uninsured;
+        public double claim;
         public long boughtDay;
         public int trips;
         public bool broken;                    // does not run until repaired
@@ -153,6 +154,7 @@ namespace OpwnWorld.Sim
             var v = ActiveOrFirst(false);
             if (v == null) return;
             if (v.dented && amount < 100f) return;
+            if (amount >= 100f) v.claim = 0;
             v.condition = MathUtil.Clamp100(v.condition + amount);
             if (amount >= 100f) v.broken = v.dented = false;
         }
@@ -332,17 +334,27 @@ namespace OpwnWorld.Sim
         bool OwnsCar(VehicleState v) => Def(v)?.kind == "car" && Owned.Contains(v);
         bool Workshop(string id) => id != null && sim.content.places.TryGetValue(id, out var p) && p.type == "garage";
 
-        public ActionResult Crash(VehicleState v, float impact)
+        public ActionResult Crash(VehicleState v, float impact, bool belted = true)
         {
-            if (!OwnsCar(v) || !CanUse(v, out _) || !(impact > 0 && impact <= 12))
+            if (sim.state.meta.gameOver || sim.state.emergency.pending || !OwnsCar(v) || !CanUse(v, out _) || !(impact > 0 && impact <= 12))
                 return ActionResult.Fail("Veículo ou impacto inválido.");
-            UseForTrip(v);
+            double before = GrossService(v);
+            if (!UseForTrip(v) && !v.broken) return ActionResult.Fail("Sem combustível.");
             v.dented = true;
             v.condition = MathUtil.Clamp100(v.condition - 6 - 4 * impact);
             v.broken |= v.condition <= 20;
+            var episode = new Emergency { source = "colisão", vehicleId = v.id, airbag = impact >= 8,
+                fire = v.broken && impact >= 10 && sim.Rng.Chance(.25f) };
+            if (!v.uninsured)
+            {
+                episode.coverage = Math.Max(0, Math.Floor((GrossService(v)-before)*.70));
+                v.claim += episode.coverage;
+            }
             P.needs.Add("stress", 6);
             string message = "Colisão com " + Def(v).name + ". " + (v.broken ? "Precisa de conserto." : "Estado " + (int)v.condition + "%.");
             sim.Log(LogKind.Life, message, true);
+            float injury = impact * (belted ? 2.3f : 5f) * (episode.airbag ? .8f : 1f) + (episode.fire ? 12 : 0);
+            Emergency.Treat(sim, episode, injury, impact >= 10 && !belted ? .09f : 0);
             return ActionResult.Ok(message);
         }
 
@@ -365,6 +377,12 @@ namespace OpwnWorld.Sim
 
         public double ServiceCost(VehicleState v)
         {
+            double gross = GrossService(v);
+            return gross <= 0 ? 0 : Math.Max(1, gross - v.claim);
+        }
+
+        double GrossService(VehicleState v)
+        {
             var def = Def(v);
             if (def == null) return 0;
             return Math.Round(sim.economy.Price(def.price * (0.0012f * (100f - v.condition) + (v.broken ? 0.03f : 0f))));
@@ -379,6 +397,13 @@ namespace OpwnWorld.Sim
             if (cost <= 0) return ActionResult.Fail("Está em perfeito estado.");
             if (!sim.economy.PlayerPay(cost, shop, (v.broken ? "Conserto: " : "Revisão: ") + def.name)) return ActionResult.Fail("Precisa de " + GameCalendar.Money(cost) + ".");
             v.condition = 100;
+            if (v.claim > 0)
+            {
+                var garage = sim.BusinessAt(shop);
+                if (garage != null)
+                    garage.weekRevenue += sim.economy.TransferUpTo(sim.state.economy.worldAccountId, garage.accountId, v.claim, "Indenização do seguro");
+                v.claim = 0;
+            }
             v.dented = false;
             v.broken = false;
             return ActionResult.Ok(def.name + " está em perfeito estado.");
@@ -407,6 +432,7 @@ namespace OpwnWorld.Sim
                     double upkeep = sim.economy.TransferUpTo(P.accountId, garage != null ? garage.accountId : sim.state.economy.worldAccountId, due - half, "Manutenção: " + def.name);
                     if (garage != null) garage.weekRevenue += upkeep;
                     G.lastWeeklyCost += paid + upkeep;
+                    v.uninsured = paid < half - .005;
                     if (paid + upkeep < due - 0.5)
                     {
                         v.condition = MathUtil.Clamp100(v.condition - 8);
@@ -457,6 +483,9 @@ namespace OpwnWorld.Sim
                 bool usable = CanUse(v, out string why);
                 page.Row(d.name + (v == active ? " (em uso)" : ""), usable ? "Estado " + Math.Round(v.condition) + "%" : why, v.trips + " viagens · " + GameCalendar.Money(sim.economy.Price(d.weeklyCost)) + " por semana");
                 page.Stat("  Estado", v.condition / 100f);
+                if (d.kind == "car") page.Text(v.uninsured ? "Seguro suspenso por falta de pagamento" :
+                    "Seguro ativo · cobre 70% dos danos novos de colisão");
+                if (v.claim > 0) page.Text("Crédito na oficina · " + GameCalendar.Money(v.claim));
                 if (v != active && usable) page.Button("  Usar " + d.name, d.tripMinutes + " min entre bairros", () => { SetActive(v); return null; });
                 double cost = ServiceCost(v);
                 if (cost > 0) page.Button(v.broken ? "  Consertar" : "  Fazer revisão", GameCalendar.Money(cost) + " na oficina", () => { sim.Notify(Service(v).message); return null; }, sim.PlayerMoney >= cost);

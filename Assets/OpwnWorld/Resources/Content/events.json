@@ -1230,14 +1230,10 @@
      ]
     },
     {
-     "label": "Reagir",
-     "result": "Foi uma péssima ideia. Você se machucou e ainda perdeu o dinheiro.",
+     "label": "Reagir (risco de morte)",
+     "riskAssault": true,
+     "result": "Você reagiu e foi ferido.",
      "effects": [
-      {
-       "type": "need",
-       "key": "health",
-       "value": -20
-      },
       {
        "type": "need",
        "key": "stress",

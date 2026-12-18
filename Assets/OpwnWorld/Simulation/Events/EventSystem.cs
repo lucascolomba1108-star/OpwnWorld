@@ -291,6 +291,11 @@ namespace OpwnWorld.Sim
             Effects.Apply(sim, choice.effects, pe.npcId);
             sim.npcs.OnEventEffects(choice.effects, pe.npcId);
             string result = Format(choice.result, pe.npcId);
+            if (choice.riskAssault)
+            {
+                Emergency.Treat(sim, new Emergency { source = "assalto" }, sim.Rng.Chance(.25f) ? 60 : 34, .05f);
+                result += " " + sim.state.emergency.report;
+            }
             var outcome = Draw(choice, pe.npcId);
             if (outcome != null)
             {

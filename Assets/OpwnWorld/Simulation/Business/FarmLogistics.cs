@@ -7,7 +7,10 @@ namespace OpwnWorld.Sim
     {
         public string label;
         public double gross, freight;
-        public long due;
+        public long due, loading, departure;
+        public int kg, trucks;
+        public string Status(long now) => trucks==0 ? "Em trânsito" :
+            now<loading ? "Na fila da doca" : now<departure ? "Carregando" : "Em trânsito";
         public bool awaitingCarrier;
     }
 
@@ -51,6 +54,18 @@ namespace OpwnWorld.Sim
         public static int Duration(bool capital) => capital ? 210 : 60;
         public static string Eta(long due) => FormatDay(DayIndex(due))+" · "+(MinuteOfDay(due)/60).ToString("00")+"h"+(MinuteOfDay(due)%60).ToString("00");
 
+        // One loading bay per barn. The first 30 minutes are included in
+        // normal route duration. Further trucks need their own loading slot.
+        public static FarmShipment Quote(FarmPlot plot,long start,int kg,bool capital,long day)
+        {
+            long loading=start;
+            foreach(var load in plot.transit) loading=System.Math.Max(loading,load.departure);
+            int trucks=1+(kg-1)/500;
+            long departure=loading+30L*trucks;
+            return new FarmShipment {loading=loading,departure=departure,kg=kg,trucks=trucks,
+                due=departure+Duration(capital)-30+Delay(day)};
+        }
+
         public static void Tick(Simulation sim)
         {
             foreach(var plot in sim.state.farms)
@@ -78,7 +93,8 @@ namespace OpwnWorld.Sim
                     { i++; continue; }
                     sim.economy.Transfer(world,payee,load.freight,"Frete · "+plot.placeId);
                     if(!fallback) carrier.weekRevenue+=load.freight;
-                    plot.Entry(sim.Today,load.label+(fallback?" · transporte público":""),0,load.gross,load.freight);
+                    string receipt=load.trucks>0 ? " · "+load.kg+" kg · "+load.trucks+" veículo(s) · "+Eta(sim.Now) : "";
+                    plot.Entry(sim.Today,load.label+receipt+(fallback?" · transporte público":""),0,load.gross,load.freight);
                     if(!plot.firstDelivery && plot.revenue==0) sim.Notify("Primeira entrega concluída · veja o extrato na Cooperativa.");
                     plot.firstDelivery=true;
                     plot.revenue+=load.gross;
@@ -109,6 +125,7 @@ namespace OpwnWorld.Sim
                 if(p.lastMorning>=sim.Today) continue;
                 p.lastMorning=sim.Today;
                 p.PenMorning(sim.Today);
+                p.ExpireStock(sim);
                 // Older saves tracked only the combined weight.
                 if(p.mango>0 && p.mangoExpiry.Count==0)
                     for(int kg=0;kg<p.mango;kg+=36) p.mangoExpiry.Add(sim.Today+(p.coldStore?7:3));
@@ -213,6 +230,9 @@ namespace OpwnWorld.Sim
                         field.Owned?"Terra própria":"Renovar antes de "+FormatDay(field.leaseEnd));
                 foreach(var lot in p.batches) page.Row(CropSpec.Get(lot.item).name,lot.kg+" kg · "+lot.quality+"%",
                     lot.expires<0?"Colhido em "+FormatDay(lot.harvested):"Vence em "+FormatDay(lot.expires));
+                foreach(var lot in p.processed)
+                    page.Row(lot.Label+" · "+lot.Quantity, "Vence em "+FormatDay(lot.expires),
+                        lot.origin+" · "+FormatDay(lot.made));
                 if(p.mill) page.Row("Fubá",p.flour+" kg",Money(FarmMarket.Price(sim,"flour"))+"/kg");
                 if(p.press) page.Row("Suco de manga",p.juice+" L",Money(FarmMarket.Price(sim,"juice"))+"/L");
                 if(p.tilled) page.Row("Preparo","Trator · +45 kg");
@@ -243,7 +263,7 @@ namespace OpwnWorld.Sim
                     if(p.milkLost+p.cheeseLost>0) page.Row("Perdas na leiteria",p.milkLost+" L · "+p.cheeseLost+" kg");
                 }
                 if(p.transit.Count>0) page.Header("Em trânsito");
-                foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),load.awaitingCarrier?"Atraso · substituição em "+Eta(load.due+MinutesPerDay):Eta(load.due));
+                foreach(var load in p.transit) page.Row(load.label,Money(load.gross-load.freight),load.awaitingCarrier?"Atraso · substituição em "+Eta(load.due+MinutesPerDay):load.Status(sim.Now)+" · "+Eta(load.due));
             }
             return page;
         }

@@ -145,8 +145,14 @@ namespace OpwnWorld.Sim
             // Rebuild the quote when an option is invoked. A queued or double
             // tap cannot spend twice on a plot, harvest twice or sell stale stock.
             void Action(string key,string title,string detail,string verb,int minutes,double cost,
-                        System.Action apply, double gross=0,double freight=0)
+                        System.Action apply, double gross=0,double freight=0,int kg=0)
             {
+                FarmShipment Delivery()=>FarmLogistics.Quote(p,sim.Now+(key=="harvest"?minutes:0),kg,key.EndsWith("_city"),day);
+                if(gross>0)
+                {
+                    var quote=Delivery();
+                    detail+=" · "+quote.trucks+" veículo(s) · prazo "+(quote.due-sim.Now)+" min";
+                }
                 int version=p?.version??0;
                 string id="farm_"+key;
                 if(cost>0) detail+=" · "+Money(cost);
@@ -160,8 +166,13 @@ namespace OpwnWorld.Sim
                         if(cost>0 && !sim.economy.PlayerPay(cost,site,title))
                             return ActionResult.Fail("Saldo insuficiente.");
                         if(gross>0)
-                            p.transit.Add(new FarmShipment { label=title,gross=gross,freight=freight,
-                                due=sim.Now+(key=="harvest"?minutes:0)+FarmLogistics.Duration(key.EndsWith("_city"))+FarmLogistics.Delay(day) });
+                        {
+                            var load=Delivery();
+                            load.label=title;
+                            load.gross=gross;
+                            load.freight=freight;
+                            p.transit.Add(load);
+                        }
                         if(p!=null)
                         {
                             p.version++;
@@ -192,7 +203,7 @@ namespace OpwnWorld.Sim
             if(guide!="") Info("Primeira entrega",guide);
             Info("Caixa do lote · "+Money(p.revenue-p.costs-p.freight),
                 $"Vendas {Money(p.revenue)} · custos {Money(p.costs)} · frete {Money(p.freight)}");
-            foreach(var load in p.transit) Info("Em trânsito · "+load.label,FarmLogistics.Eta(load.due)+" · "+Money(load.gross-load.freight));
+            foreach(var load in p.transit) Info(load.Status(sim.Now)+" · "+load.label,FarmLogistics.Eta(load.due)+" · "+Money(load.gross-load.freight));
             for(int i=0;i<2;i++)
             {
                 section=i==0?"Talhão oeste":"Talhão leste";
@@ -291,7 +302,7 @@ namespace OpwnWorld.Sim
                         else if(corn)p.corn+=kg;else p.soy+=kg;
                         p.lastCrop=p.crop;p.fertility=Math.Max(50,p.fertility-(corn?18:10));p.crop="";
                         p.ResetSeason(); p.insured=p.tilled=false;p.damage=0;p.forwardPrice=0;
-                    },contract?gross:0,fee);
+                    },contract?gross:0,fee,kg);
                 }
                 else if(day!=p.watered && FarmLogistics.Rain(day))
                     Info("Chuva · "+name,"Irrigação natural ao fim do dia · colheita em "+(p.harvest-day)+" d");
@@ -319,7 +330,7 @@ namespace OpwnWorld.Sim
                 });
             if(p.corn>=16 && p.soy>=4)
                 Action("mill_meal","Moer e misturar ração","16 kg de milho e 4 kg de soja → uma porção para dois","Misturando",15,0,()=>{
-                    p.corn-=16;p.soy-=4;p.meals++;
+                    p.corn-=16;p.soy-=4;p.Produce("meals",1,day);
                 });
             if(p.litterDue>=0)
             {
@@ -354,7 +365,7 @@ namespace OpwnWorld.Sim
                 else if(p.feeds<4 || p.herd.Exists(a=>a.hunger>0))
                 {
                     string note=p.feeds+"/4 tratos · inclui água";
-                    if(p.meals>0) Action("use_meal","Servir ração da reserva",note,"Alimentando",25,0,()=>{p.meals--;p.FeedPen(day);});
+                    if(p.meals>0) Action("use_meal","Servir ração da reserva",note,"Alimentando",25,0,()=>{p.Consume("meals",1,day);p.FeedPen(day);});
                     if(p.corn>=20) Action("feed","Usar 20 kg de milho",note,"Alimentando",25,0,
                         ()=>{p.corn-=20;p.FeedPen(day);});
                     Action("ration","Comprar e servir ração",note,"Alimentando",25,MathUtil.Round2(Price("corn")*27),()=>p.FeedPen(day));
@@ -399,6 +410,7 @@ namespace OpwnWorld.Sim
                 Action("cold","Instalar câmara fria","Manga de 3 para 7 dias · leite de 1 para 3 dias","Instalando",60,sim.economy.Price(160),()=>{
                     p.coldStore=true;
                     foreach(var lot in p.batches) if(lot.expires>=0) lot.expires+=4;
+                    foreach(var lot in p.processed) if(lot.item=="juice") lot.expires+=4;
                     for(int i=0;i<p.mangoExpiry.Count;i++) p.mangoExpiry[i]+=4;
                     for(int i=0;i<p.milkExpiry.Count;i++) p.milkExpiry[i]+=2;
                 });
@@ -411,13 +423,7 @@ namespace OpwnWorld.Sim
                 if(spec.regrow>0 || p.Stored(spec.id)<10 || (p.seedBags.TryGetValue(spec.id,out int bags) && bags>0)) continue;
                 Action("keep_"+spec.id,"Guardar sementes de "+spec.name,"10 kg para um novo plantio","Ensacando",15,0,()=>{
                     p.MoveCost(spec.id,spec.id+"Seed",10,p.Stored(spec.id));
-                    int remaining=10;
-                    foreach(var lot in p.batches)
-                    {
-                        if(lot.item!=spec.id) continue;
-                        int take=Math.Min(lot.kg,remaining);lot.kg-=take;remaining-=take;
-                    }
-                    p.batches.RemoveAll(q=>q.kg==0);
+                    p.TakeFieldStock(spec.id,10);
                     p.seedBags[spec.id]=1;
                 });
             }
@@ -444,12 +450,12 @@ namespace OpwnWorld.Sim
             if(!p.mill)
                 Action("mill","Instalar moinho","Transforma 50 kg de milho em 38 kg de fubá","Instalando",60,sim.economy.Price(185),()=>p.mill=true);
             else if(p.corn>=50)
-                Action("grind","Moer 50 kg de milho","38 kg de fubá · energia e embalagem","Moendo",45,sim.economy.Price(14),()=>{p.corn-=50;p.flour+=38;});
+                Action("grind","Moer 50 kg de milho","38 kg de fubá · energia e embalagem","Moendo",45,sim.economy.Price(14),()=>{p.corn-=50;p.Produce("flour",38,day);});
             if(p.fruit>=0 && !p.press)
                 Action("press","Instalar prensa","Conserva a produção como suco pasteurizado","Instalando",60,sim.economy.Price(220),()=>p.press=true);
             else if(p.press && p.mango>=36 && p.mangoExpiry.Count>0)
                 Action("juice","Processar mangas","36 kg mais antigos → 24 litros de suco · energia e garrafas","Engarrafando",55,sim.economy.Price(32),()=>{
-                    p.mango-=36;p.mangoExpiry.RemoveAt(0);p.juice+=24;
+                    p.mango-=36;p.mangoExpiry.RemoveAt(0);p.Produce("juice",24,day);
                 });
             section="Mercado e fretes";
             void Sell(string item,string name,int count,System.Action empty,double factor=1,int available=0)
@@ -472,22 +478,60 @@ namespace OpwnWorld.Sim
                         FarmMarket.RecordSale(sim,item,count);
                         p.MoveCost(item,null,count,total);
                         empty();
-                    },gross,fee);
+                    },gross,fee,item=="pig"?p.LiveWeight:count);
                 }
             }
             foreach(var spec in CropSpec.All)
             {
                 int amount=p.Stored(spec.id);
                 if(amount==0) continue;
-                double premium=0;
-                foreach(var lot in p.batches)
-                    if(lot.item==spec.id) premium+=lot.kg*(lot.quality-80-(lot.humidity>18?5:0));
-                Sell(spec.id,spec.name,amount,()=>p.batches.RemoveAll(q=>q.item==spec.id),1+premium/(amount*100));
+                void Offer(int kg)
+                {
+                    int left=kg;
+                    double premium=0;
+                    foreach(var lot in p.batches)
+                    {
+                        if(lot.item!=spec.id) continue;
+                        int take=Math.Min(lot.kg,left);
+                        premium+=take*(lot.quality-80-(lot.humidity>18?5:0));
+                        left-=take;
+                        if(left==0) break;
+                    }
+                    Sell(spec.id,spec.name+(kg<amount?" parcial":""),kg,()=>p.TakeFieldStock(spec.id,kg),1+premium/(kg*100),amount);
+                }
+                Offer(amount);
+                if(amount>=2) Offer(Portion(amount));
             }
-            Sell("milk","Leite",p.Milk,()=>p.milkExpiry.Clear());
-            Sell("cheese","Queijo",p.Cheese,()=>p.cheeseExpiry.Clear());
-            Sell("flour","Fubá",p.flour,()=>p.flour=0);
-            Sell("juice","Suco de manga",p.juice,()=>p.juice=0);
+            void Lots(string id,string name,List<long> dates,int size)
+            {
+                if(dates.Count==0) return;
+                int amount=dates.Count*size;
+                void Remove(int n)
+                {
+                    dates.RemoveRange(0,n);
+                    if(id=="mango") p.mango-=n*size;
+                }
+                Sell(id,name,amount,()=>Remove(amount/size));
+                if(dates.Count>=2)
+                {
+                    int n=Math.Max(1,Portion(amount)/size);
+                    Sell(id,name+" parcial",n*size,()=>Remove(n),1,amount);
+                }
+            }
+            Lots("milk","Leite",p.milkExpiry,20);
+            Lots("cheese","Queijo",p.cheeseExpiry,2);
+            Lots("mango","Mangas",p.mangoExpiry,36);
+            void Processed(string id,string name,int amount)
+            {
+                Sell(id,name,amount,()=>p.Consume(id,amount,day));
+                if(amount>=2)
+                {
+                    int part=Portion(amount);
+                    Sell(id,name+" parcial",part,()=>p.Consume(id,part,day),1,amount);
+                }
+            }
+            Processed("flour","Fubá",p.flour);
+            Processed("juice","Suco de manga",p.juice);
             Sell("corn","Milho",p.corn,()=>p.corn=0);
             Sell("soy","Soja",p.soy,()=>p.soy=0);
             // Keep one full truck if possible, otherwise offer half the grain stock.
@@ -519,10 +563,9 @@ namespace OpwnWorld.Sim
                         FarmMarket.RecordSale(sim,"soy",soy);
                         p.MoveCost("corn",null);p.MoveCost("soy",null);
                         p.corn=p.soy=0;
-                    },gross,fee);
+                    },gross,fee,corn+soy);
                 }
             }
-            Sell("mango","Mangas",p.mango,()=>{p.mango=0;p.mangoExpiry.Clear();});
             if(p.feeds==4) Sell("pig","Porcos",p.pigs,()=>{p.herd.Clear();p.pigs=0;p.feeds=0;},p.LiveWeight/220.0);
             return list;
         }

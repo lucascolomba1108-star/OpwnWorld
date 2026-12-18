@@ -519,6 +519,66 @@ namespace OpwnWorld.Tests
             Assert.Less(p.Yield,other.Yield);
         }
 
+        [Test] public void ProcessedStockExpiresByLotAfterPartialSaleAndReload()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.Produce("juice",24,sim.Today);
+            Days(1);
+            p.Produce("juice",24,sim.Today);
+            p.Produce("juice",24,sim.Today);
+            p.basis["juice"]=72;
+            Do("sell_juice_part");
+            Assert.AreEqual(36,p.juice);
+            Assert.AreEqual(1,p.processed.Count);
+            Assert.AreEqual(36,p.processed[0].units);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            p=sim.state.farms[0];
+            Days(2); FarmLogistics.Morning(sim);
+            Assert.AreEqual(36,p.juice);
+            Assert.AreEqual(36,p.Cost("juice"),.001);
+            Days(1); FarmLogistics.Morning(sim);
+            Assert.AreEqual(0,p.Cost("juice"),.001);
+            Assert.Zero(p.juice);
+            Assert.IsEmpty(p.processed);
+        }
+
+        [Test] public void LegacyStockIsDatedOnceAndExpiredFeedCannotBeServed()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.meals=2;p.flour=38;
+            FarmLogistics.Morning(sim);
+            Assert.AreEqual(2,p.processed.Count);
+            Days(10); FarmLogistics.Morning(sim);
+            Assert.Zero(p.meals);
+            Assert.AreEqual(38,p.flour);
+            Days(4); FarmLogistics.Morning(sim);
+            Assert.Zero(p.flour);
+            Assert.Zero(p.Used);
+        }
+
+        [Test] public void TruckQueueSurvivesReloadAndReservesOneSlotPerVehicle()
+        {
+            Do("join");
+            var p=sim.state.farms[0];
+            p.silo=true;p.corn=1001;p.soy=120;
+            Do("sell_corn");
+            Do("sell_soy");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            p=sim.state.farms[0];
+            var first=p.transit[0];
+            var last=p.transit[1];
+            Assert.AreEqual(3,first.trucks);
+            Assert.AreEqual(first.loading+90,first.departure);
+            Assert.AreEqual(first.departure,last.loading);
+            Assert.AreEqual("Na fila da doca",last.Status(sim.Now));
+            sim.state.clock=first.due; FarmLogistics.Tick(sim);
+            Assert.AreEqual(1,p.transit.Count);
+            sim.state.clock=last.due; FarmLogistics.Tick(sim);
+            Assert.AreEqual(first.gross+last.gross,p.revenue,.001);
+        }
+
         [SetUp] public void Start()
         {
             sim=TestSupport.NewGame();

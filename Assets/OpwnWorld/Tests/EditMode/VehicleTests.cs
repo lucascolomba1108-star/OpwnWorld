@@ -24,6 +24,77 @@ namespace OpwnWorld.Tests
 
         /// <summary>Somewhere across town: too far to simply walk.</summary>
         const string Far = "banco", FarToo = "fabrica_alimentos";
+        [Test]
+        public void Road_contact_is_latched_and_lane_changes_can_finish()
+        {
+            var run = new RoadRun(0);
+            run.Step(4);
+            Assert.IsTrue(run.Crashed);
+            var hit = run.Z;
+            run.Step(4);
+            Assert.AreEqual(hit, run.Z);
+            var slow = new RoadRun(0) { Brake = true };
+            slow.Step(15);
+            Assert.IsTrue(slow.Crashed);
+            Assert.Less(slow.Impact, run.Impact);
+            for (int trip = 0; trip < 3; trip++)
+            {
+                run = new RoadRun(trip);
+                for (int frame = 0; frame < 500 && !run.Arrived; frame++)
+                {
+                    for (int i = 0; i < RoadRun.Count; i++)
+                    {
+                        float ahead = run.CarZ(i) - run.Z;
+                        if (ahead > 4 && ahead < 16 && run.CarX(i) == run.Target * RoadRun.Lane)
+                            run.Steer(run.Target < 1 ? 1 : -1);
+                    }
+                    run.Step(.05f);
+                }
+                Assert.IsTrue(run.Arrived);
+            }
+        }
+
+        [Test]
+        public void Garage_preserves_style_and_repairs_a_crashed_supercar()
+        {
+            var sim = Adult(400000);
+            GetLicense(sim);
+            var cars = sim.vehicles;
+            Assert.IsTrue(cars.Buy(sim.content.vehicles["supercar"]).success);
+            var car = cars.Active;
+            Assert.IsTrue(sim.interactions.GetOptions(InteractionTarget.Place("oficina")).Exists(o => o.id == "auto_shop_" + car.id));
+            double before = sim.PlayerMoney;
+            Assert.IsFalse(cars.Customize(car, 9, 1, "oficina").success);
+            Assert.IsFalse(cars.Customize(car, 1, 1, "banco").success);
+            double quote = cars.StyleCost(car, 1, 2);
+            Assert.IsTrue(cars.Customize(car, 1, 2, "oficina").success);
+            Assert.IsFalse(cars.Customize(car, 1, 2, "oficina").success);
+            Assert.AreEqual(before - quote, sim.PlayerMoney, .01);
+            Assert.IsTrue(cars.Crash(car, 11).success);
+            Assert.IsTrue(car.dented);
+            cars.Care(1);
+            Assert.IsTrue(car.dented);
+            Assert.Greater(cars.ServiceCost(car), 0);
+            Assert.IsFalse(car.broken);
+            Assert.IsTrue(cars.Crash(car, 11).success);
+            Assert.IsTrue(car.broken);
+            Assert.IsFalse(cars.CanUse(car, out _));
+            var saved = Simulation.FromState(TestSupport.Content(), SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            var restored = saved.vehicles.Find(car.id);
+            Assert.IsTrue(restored.dented && restored.broken);
+            Assert.AreEqual(car.paint, restored.paint);
+            Assert.AreEqual(car.rims, restored.rims);
+            before = sim.PlayerMoney;
+            quote = cars.ServiceCost(car);
+            Assert.IsTrue(cars.Service(car).success);
+            Assert.AreEqual(before - quote, sim.PlayerMoney, .01);
+            Assert.IsFalse(car.dented);
+            Assert.IsTrue(cars.CanUse(car, out _));
+            Assert.AreEqual(100, car.condition);
+            Assert.AreEqual(1, car.paint);
+            Assert.AreEqual(2, car.rims);
+        }
+
 
         [Test]
         public void Catalogue_is_consistent()

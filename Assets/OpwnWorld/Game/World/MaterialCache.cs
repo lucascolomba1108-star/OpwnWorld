@@ -143,6 +143,19 @@ namespace OpwnWorld.Game
             return m;
         }
 
+        internal static Material CarPaint(Color color)
+        {
+            if (!GraphicsQuality.SurfaceTextures) return Get(color);
+            long key = (1L<<60) | (uint)Key(color);
+            if (Textured.TryGetValue(key,out var cached) && cached != null) return cached;
+            var paint = NewLit("Enamel_"+HexName(color),color);
+            if (paint.HasProperty(SmoothnessId)) paint.SetFloat(SmoothnessId,.68f);
+            if (paint.HasProperty(GlossinessId)) paint.SetFloat(GlossinessId,.68f);
+            if (paint.HasProperty(MetallicId)) paint.SetFloat(MetallicId,.31f);
+            Textured[key]=paint;
+            return paint;
+        }
+
         public static Material Get(string hex) => Get(Hex(hex));
 
         static int wetLevel;

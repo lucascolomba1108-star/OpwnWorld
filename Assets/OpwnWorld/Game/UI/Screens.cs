@@ -706,6 +706,9 @@ namespace OpwnWorld.Game
             var rows = new List<SheetRow>();
             var own = sim.vehicles.Def(sim.travel.Vehicle);
             int ownMinutes = own == null ? 0 : sameCity ? TravelSystem.VehicleTime(cells, own) : TravelSystem.RoadMinutes(own);
+            if (own?.kind == "car")
+                rows.Add(new SheetRow("Dirigir · " + own.name, "Troque de faixa e freie para evitar colisões até " + name,
+                                      () => { Hide(); game.Interaction.GoByVehicle(placeId, true); }, true, IconId.Forward));
             if (own != null)
                 rows.Add(new SheetRow(sameCity ? "Ir " + sim.travel.ModeLabel : "Pegar a estrada " + sim.travel.ModeLabel, own.name + " · " + ownMinutes + " min · direto até " + name,
                                       () => { Hide(); game.Interaction.GoByVehicle(placeId); }, true, IconId.Forward));

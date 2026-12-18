@@ -88,6 +88,8 @@ namespace OpwnWorld.Tests
             var richOptions = sim.interactions.GetOptions(InteractionTarget.Place(rich.id)).Find(o => o.id == "cars").children();
             Assert.IsTrue(poorOptions.Exists(o => o.id == "buy_used_car") && !poorOptions.Exists(o => o.id == "buy_sports"));
             Assert.IsTrue(richOptions.Exists(o => o.id == "buy_sports") && !richOptions.Exists(o => o.id == "buy_used_car"));
+            Assert.IsTrue(richOptions.Exists(o => o.id == "buy_supercar"));
+            Assert.IsFalse(poorOptions.Exists(o => o.id == "buy_supercar"));
 
             // The sale goes to the shop that sells that kind of car.
             sim.state.garage.license = true;

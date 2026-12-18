@@ -113,6 +113,27 @@ namespace OpwnWorld.SceneExport
                     ["focus"]=new[]{-.7f,1f,4f},["zoom"]=7.6f});
                 return 0;
             }
+            if (Environment.GetEnvironmentVariable("CAR_STUDY") == "1")
+            {
+                string[] names = { "Sedã", "Perua", "Picape", "Cupê", "Sedã de luxo", "Supercarro", "Oficina · colisão", "Oficina · personalizado" };
+                float[] paints = { .17f, .45f, .81f, .06f, .1f, .65f };
+                for (int i=0;i<names.Length;i++)
+                {
+                    Shim.Reset();
+                    var root = Prims.Empty(null,"Studio",Vector3.zero).transform;
+                    if(i<6) Prims.Cube(root,"Floor",new Vector3(0,-.05f,0),new Vector3(60,.1f,60), MaterialCache.Hex("#B7B6B2"));
+                    var vehicle=Prims.Empty(root,"Vehicle",Vector3.zero).transform;
+                    if(i>=6)
+                    {
+                        CarView.Workshop(root);
+                        PropBuilder.OwnedCar(vehicle,new VehicleState { defId="supercar", dented=i==6, paint=i==6?0:1, rims=i==6?0:2 });
+                    }
+                    else PropBuilder.BuildVehicle(vehicle,i==5?PropBuilder.Supercar:i,paints[i],GraphicsQuality.PropDetail);
+                    exporter.Export("car"+i,new[]{root.gameObject},new Dictionary<string,object>{
+                        ["focus"]=new[]{0f,.72f,0f}, ["label"]=names[i], ["camera"]=new[]{1.95f,138,19,.72f}});
+                }
+                return 0;
+            }
             if (Environment.GetEnvironmentVariable("STREET_STUDY") == "1")
             {
                 foreach (string name in new[]{"frota","jardim","garagem"})

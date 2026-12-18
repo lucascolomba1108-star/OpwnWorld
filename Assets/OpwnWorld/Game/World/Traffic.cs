@@ -124,6 +124,7 @@ namespace OpwnWorld.Game
             public float toS, arc;
             public Vector2 arcStart, fromDir, toDir;
             public Vector2 pos, heading;
+            public float radius, halfAxis, reverse;
             public float waited, push;   // seconds standing still; seconds left of going through after a long wait
         }
 
@@ -266,10 +267,12 @@ namespace OpwnWorld.Game
             var root = new GameObject("car_" + serial).transform;
             root.SetParent(transform, false);
             // Keep paint independent of body shape.
-            int variant = serial%7 == 1 ? PropBuilder.Motorcycle : serial%11 == 5 ? PropBuilder.Luxury : serial%4;
+            int variant = serial%29 == 10 ? PropBuilder.Supercar : serial%7 == 1 ? PropBuilder.Motorcycle : serial%11 == 5 ? PropBuilder.Luxury : serial%4;
             PropBuilder.BuildVehicle(root, variant, Prims.Hash(3.7f + serial * 7.31f, 1.3f + serial * 3.17f, 1), GraphicsQuality.PropDetail, true);
             serial++;
             var car = new Car { root = root, lane = laneIndex, s = s, cruise = CruiseSpeed * (0.85f + (float)random.NextDouble() * 0.3f), pos = p, heading = lane.dir };
+            car.radius = variant == PropBuilder.Motorcycle ? .34f : .86f;
+            car.halfAxis = variant == PropBuilder.Motorcycle ? .75f : 1.09f;
             car.speed = car.cruise;
             car.nextNode = FirstNode(lane, s);
             cars.Add(car);
@@ -343,9 +346,29 @@ namespace OpwnWorld.Game
             for (int i = cars.Count - 1; i >= 0; i--)
             {
                 var car = cars[i];
+                if (car.reverse > 0)
+                {
+                    float back = Mathf.Min(car.reverse, dt * 1.2f);
+                    car.reverse -= back;
+                    if (car.s > back && !BumperContact(car, -back))
+                    {
+                        car.s -= back;
+                        car.pos = lanes[car.lane].At(car.s);
+                        Place(car);
+                    }
+                    else car.reverse = 0;
+                    continue;
+                }
                 float target = Mathf.Min(car.cruise * (1f - .24f * Wetness), Mathf.Max(0f, Clearance(car, i)) * 1.6f);
                 if (car.turning) target = Mathf.Min(target, car.cruise * 0.55f);
                 car.speed = Mathf.MoveTowards(car.speed, target, (target < car.speed ? Brake : Accel) * dt);
+                if (car.speed > 0 && BumperContact(car, car.speed * dt)) car.speed = 0;
+                if (!car.turning && car.waited > 2 && car.speed < .1f && BumperContact(car, .35f))
+                {
+                    car.reverse = 1.8f;
+                    car.waited = car.speed = 0;
+                    continue;
+                }
                 car.waited = car.speed < 0.1f ? car.waited + dt : 0f;
                 if (car.push > 0f) car.push -= dt;
                 else if (car.waited > 5f) { car.push = 3f; car.waited = 0f; }
@@ -367,6 +390,25 @@ namespace OpwnWorld.Game
                     }
                 }
             }
+        }
+
+        // Sweep the front bumper against the other vehicles' longitudinal capsules.
+        // A car already touching can pull away, including on a bend.
+        bool BumperContact(Car car, float step)
+        {
+            Vector2 nose = car.pos + car.heading * (step < 0 ? -car.halfAxis : car.halfAxis);
+            Vector2 next = nose + car.heading * step;
+            foreach (var other in cars)
+            {
+                if (other == car || (other.pos - car.pos).sqrMagnitude > 25f) continue;
+                Vector2 delta = next - other.pos;
+                float t = Mathf.Clamp(Vector2.Dot(delta, other.heading), -other.halfAxis, other.halfAxis);
+                Vector2 normal = delta - other.heading * t;
+                float r = car.radius + other.radius;
+                if (normal.sqrMagnitude >= r * r || Vector2.Dot(normal, car.heading) * step >= 0) continue;
+                return true;
+            }
+            return false;
         }
 
         void CollectPeople()

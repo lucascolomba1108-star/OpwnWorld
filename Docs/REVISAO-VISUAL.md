@@ -53,7 +53,13 @@ No visualizador HTML de cenas empacotadas, arraste para deslocar, use dois dedos
 
 ## Frota, arborização e luz dos postes
 
-O trânsito e as vagas usam sedã, perua, picape, cupê, sedã de luxo e moto. O modelo de moto recebe piloto apenas no trânsito. A seleção visual é independente dos 11 itens do catálogo da concessionária. O jogador escolhe o destino e viaja com o veículo disponível. O caminhão pertence à cena de frete e não está à venda.
+O trânsito e as vagas usam sedã, perua, picape, cupê, sedã de luxo, supercarro e moto. A moto recebe piloto apenas no trânsito. O catálogo tem 12 veículos. O Vértice GT está nas concessionárias que vendem modelos de luxo. O caminhão pertence à cena de frete e não está à venda.
+
+Com carteira e um carro em condições de uso, selecione um destino distante no mapa. **Dirigir** abre um trecho de 180 metros com três faixas. Use Esquerda e Direita para trocar de faixa. Frear reduz a velocidade até tocar em Acelerar. Chegar ao final executa a viagem. A viagem rápida continua disponível em separado.
+
+Em caso de colisão, a viagem é interrompida e o carro fica amassado. A velocidade relativa determina a perda de condição. Ao chegar a 20% ou menos após uma batida, o veículo precisa de conserto. Pelo mapa, procure **Transporte** e uma oficina. Selecione o carro, pré-visualize a pintura e o acabamento das rodas e confirme em **Aplicar**. O reparo tem cobrança separada e mantém a personalização. Sair descarta apenas as alterações ainda sem confirmação.
+
+Para gerar as seis carrocerias e as duas vistas da oficina, execute `CAR_STUDY=1 dotnet run --project tools/SceneExport -- /tmp/carros`. Os arquivos car0 a car7 podem ser abertos no visualizador 3D.
 
 Para gerar as amostras, use a mesma pasta de saída nos comandos abaixo.
 

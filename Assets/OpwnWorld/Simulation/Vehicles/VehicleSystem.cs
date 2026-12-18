@@ -35,6 +35,8 @@ namespace OpwnWorld.Sim
     {
         public string id = "", defId = "";
         public float condition = 100;          // 0..100
+        public int paint, rims; // zero preserves factory finish in existing saves
+        public bool dented;
         public long boughtDay;
         public int trips;
         public bool broken;                    // does not run until repaired
@@ -150,8 +152,9 @@ namespace OpwnWorld.Sim
         {
             var v = ActiveOrFirst(false);
             if (v == null) return;
+            if (v.dented && amount < 100f) return;
             v.condition = MathUtil.Clamp100(v.condition + amount);
-            if (amount >= 100f) v.broken = false;
+            if (amount >= 100f) v.broken = v.dented = false;
         }
 
         /// <summary>
@@ -261,7 +264,23 @@ namespace OpwnWorld.Sim
 
         public void Collect(InteractionTarget target, List<InteractionOption> into)
         {
-            if (target.kind != TargetKind.Place || !sim.content.places.TryGetValue(target.placeId ?? "", out var place) || place.type != "car_dealer") return;
+            if (target.kind != TargetKind.Place || !sim.content.places.TryGetValue(target.placeId ?? "", out var place)) return;
+            if (place.type == "garage")
+            {
+                foreach (var car in Owned)
+                {
+                    var def = Def(car);
+                    if (def?.kind != "car") continue;
+                    into.Add(new InteractionOption
+                    {
+                        id = "auto_shop_" + car.id, label = "Oficina · " + def.name,
+                        detail = (car.broken ? "Quebrado" : "Estado " + (int)car.condition + "%") + " · Conserto, pintura e rodas",
+                        execute = () => ActionResult.Ok("Oficina encerrada.")
+                    });
+                }
+                return;
+            }
+            if (place.type != "car_dealer") return;
             var tiers = TiersAt(place);
             var names = new List<string>();
             foreach (var t in tiers) names.Add(TierName(t));
@@ -310,6 +329,40 @@ namespace OpwnWorld.Sim
             return ActionResult.Ok("Vendido por " + GameCalendar.Money(value) + ".");
         }
 
+        bool OwnsCar(VehicleState v) => Def(v)?.kind == "car" && Owned.Contains(v);
+        bool Workshop(string id) => id != null && sim.content.places.TryGetValue(id, out var p) && p.type == "garage";
+
+        public ActionResult Crash(VehicleState v, float impact)
+        {
+            if (!OwnsCar(v) || !CanUse(v, out _) || !(impact > 0 && impact <= 12))
+                return ActionResult.Fail("Veículo ou impacto inválido.");
+            UseForTrip(v);
+            v.dented = true;
+            v.condition = MathUtil.Clamp100(v.condition - 6 - 4 * impact);
+            v.broken |= v.condition <= 20;
+            P.needs.Add("stress", 6);
+            string message = "Colisão com " + Def(v).name + ". " + (v.broken ? "Precisa de conserto." : "Estado " + (int)v.condition + "%.");
+            sim.Log(LogKind.Life, message, true);
+            return ActionResult.Ok(message);
+        }
+
+        public double StyleCost(VehicleState v, int paint, int rims)
+        {
+            if (!OwnsCar(v) || paint < 0 || paint > 8 || rims < 0 || rims > 2) return -1;
+            return Math.Round(sim.economy.Price((paint == v.paint ? 0 : 350) + (rims == v.rims ? 0 : 220)));
+        }
+
+        public ActionResult Customize(VehicleState v, int paint, int rims, string shop)
+        {
+            double cost = StyleCost(v, paint, rims);
+            if (cost <= 0 || !Workshop(shop)) return ActionResult.Fail("Escolha uma alteração válida na oficina.");
+            if (!sim.economy.PlayerPay(cost, shop, "Personalização de " + Def(v).name))
+                return ActionResult.Fail("Saldo insuficiente.");
+            v.paint = paint;
+            v.rims = rims;
+            return ActionResult.Ok("Personalização aplicada.");
+        }
+
         public double ServiceCost(VehicleState v)
         {
             var def = Def(v);
@@ -318,14 +371,15 @@ namespace OpwnWorld.Sim
         }
 
         /// <summary>Service or repair at the garage: back to perfect condition.</summary>
-        public ActionResult Service(VehicleState v)
+        public ActionResult Service(VehicleState v, string shop = Garage)
         {
             var def = Def(v);
-            if (def == null) return ActionResult.Fail("Indisponível.");
+            if (def == null || !Owned.Contains(v) || !Workshop(shop)) return ActionResult.Fail("Indisponível.");
             double cost = ServiceCost(v);
             if (cost <= 0) return ActionResult.Fail("Está em perfeito estado.");
-            if (!sim.economy.PlayerPay(cost, Garage, (v.broken ? "Conserto: " : "Revisão: ") + def.name)) return ActionResult.Fail("Precisa de " + GameCalendar.Money(cost) + ".");
+            if (!sim.economy.PlayerPay(cost, shop, (v.broken ? "Conserto: " : "Revisão: ") + def.name)) return ActionResult.Fail("Precisa de " + GameCalendar.Money(cost) + ".");
             v.condition = 100;
+            v.dented = false;
             v.broken = false;
             return ActionResult.Ok(def.name + " está em perfeito estado.");
         }
@@ -393,6 +447,7 @@ namespace OpwnWorld.Sim
             }
 
             page.Header("Sua garagem");
+            if (G.vehicles.Exists(v => Def(v)?.kind == "car")) page.Text("Para personalizar seu carro, procure uma oficina no mapa em Transporte.");
             if (G.vehicles.Count == 0) page.Text("Você ainda não tem veículo. Bicicletas não exigem carteira.");
             foreach (var vehicle in new List<VehicleState>(G.vehicles))
             {

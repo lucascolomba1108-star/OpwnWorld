@@ -115,12 +115,15 @@ namespace OpwnWorld.Game
         }
 
         /// <summary>Somewhere far, or another city, with the player's own vehicle: arrival at the door.</summary>
-        public void GoByVehicle(string placeId)
+        public void GoByVehicle(string placeId, bool manual = false)
         {
             game.Npcs.Engage(null);
             if (Sim.world.DistrictOf(placeId) == Sim.world.DistrictId && Sim.travel.CellsTo(placeId) <= TravelSystem.NearCells) { GoToPlace(placeId); return; }
             if (Sim.travel.Vehicle == null) { GoByBus(placeId); return; }
-            game.RunAction("A caminho, " + Sim.travel.ModeLabel, () => Sim.travel.Drive(placeId), result =>
+            game.RunAction(new InteractionOption {
+                id = manual ? "drive_car" : "", label = "A caminho, " + Sim.travel.ModeLabel,
+                execute = () => Sim.travel.Drive(placeId)
+            }, null, result =>
             {
                 if (result.success && !game.InputBlocked && Sim.world.IsOnMap(placeId)) GoToPlace(placeId);
             });

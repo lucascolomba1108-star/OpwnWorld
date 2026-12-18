@@ -153,6 +153,20 @@
    "status": 9,
    "wear": 0.3,
    "tier": "luxo"
+  },
+  {
+   "id": "supercar",
+   "name": "Supercarro Vértice GT",
+   "kind": "car",
+   "price": 98000,
+   "weeklyCost": 460,
+   "tripCost": 7.5,
+   "tripMinutes": 8,
+   "minAge": 18,
+   "license": true,
+   "status": 18,
+   "wear": 0.5,
+   "tier": "luxo"
   }
  ],
  "dealers": [

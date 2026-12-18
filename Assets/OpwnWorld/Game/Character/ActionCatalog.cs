@@ -376,6 +376,8 @@ namespace OpwnWorld.Game
 
         public static CharacterPose Resolve(string id, string job)
         {
+            if(id.StartsWith("auto_shop_")) return CharacterPose.Fix;
+            if(id=="drive_car") return CharacterPose.Drive;
             if(id.StartsWith("farm_keep_")) return CharacterPose.Bag;
             if(id.StartsWith("farm_field"))
             {

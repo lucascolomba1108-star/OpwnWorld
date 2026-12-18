@@ -473,7 +473,24 @@ namespace OpwnWorld.Game
             long after=before;
             try
             {
-                if(id=="farm_route")
+                if(id=="drive_car" || (id != null && id.StartsWith("auto_shop_")))
+                {
+                    bool driving=id=="drive_car";
+                    var car=driving ? Sim.travel.Vehicle : Sim.vehicles.Find(id.Substring("auto_shop_".Length));
+                    var screen=new CarScreen();
+                    try
+                    {
+                        if(Sim.vehicles.Def(car)?.kind!="car") result=ActionResult.Fail("Carro indisponível.");
+                        else if(driving)
+                        {
+                            yield return screen.Drive(this,car);
+                            if(!screen.Arrived) result=ActionResult.Fail(screen.Reason);
+                        }
+                        else yield return screen.Shop(this,car,target?.placeId);
+                    }
+                    finally { screen.End(); }
+                }
+                else if(id=="farm_route")
                 {
                     var plot=Sim.state.farms.Find(p=>p.ownerId==Sim.Player.id && p.placeId==target?.placeId);
                     var route=FarmShipment.Next(plot,Sim.Now);

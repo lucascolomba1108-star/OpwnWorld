@@ -92,7 +92,6 @@ namespace OpwnWorld.Game
             return Color.Lerp(wall, FacadeDeep[i], 0.8f);
         }
 
-        static readonly Color[] CarColors = { MaterialCache.Hex("#EF6F6C"), MaterialCache.Hex("#5C8DD6"), MaterialCache.Hex("#F7D460"), MaterialCache.Hex("#F4F1E6"), MaterialCache.Hex("#7CC68D") };
         // Extra tones for the detailed shells and streets.
         static readonly Color Curb = MaterialCache.Hex("#D3CFC5");
         static readonly Color Terracotta = MaterialCache.Hex("#B9694C");
@@ -4196,18 +4195,7 @@ namespace OpwnWorld.Game
                     break;
                 case "car":
                 {
-                    Color body = CarColors[(int)(h * CarColors.Length) % CarColors.Length];
-                    Prims.Cube(t, "Body", new Vector3(0f, 0.52f, 0f), new Vector3(1.7f, 0.5f, 3.9f), body);
-                    Prims.Cube(t, "Cabin", new Vector3(0f, 1.0f, -0.15f), new Vector3(1.5f, 0.46f, 2.0f), Glass);
-                    Prims.Cube(t, "Roof", new Vector3(0f, 1.26f, -0.15f), new Vector3(1.54f, 0.07f, 2.04f), body);
-                    for (int sx = -1; sx <= 1; sx += 2)
-                        for (int sz = -1; sz <= 1; sz += 2)
-                        {
-                            var wheel = Prims.Cylinder(t, "Wheel", new Vector3(sx * 0.82f, 0.32f, sz * 1.22f), 0.64f, 0.26f, MaterialCache.Hex("#2E3033"), false, 10);
-                            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                        }
-                    Prims.Cube(t, "LightL", new Vector3(-0.55f, 0.58f, 1.96f), new Vector3(0.3f, 0.14f, 0.04f), MaterialCache.Hex("#FFE9A8"));
-                    Prims.Cube(t, "LightR", new Vector3(0.55f, 0.58f, 1.96f), new Vector3(0.3f, 0.14f, 0.04f), MaterialCache.Hex("#FFE9A8"));
+                    PropBuilder.BuildVehicle(t,Mathf.Min(3,(int)(h*4)),h,2);
                     colCenter = new Vector3(0f, 0.7f, 0f); colSize = new Vector3(1.8f, 1.4f, 4.0f);
                     break;
                 }

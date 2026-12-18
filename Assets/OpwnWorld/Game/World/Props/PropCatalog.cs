@@ -330,7 +330,7 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Stone, 1).Lathe(Vector3.zero, P(0.34f, 0.2f, 0.36f, 0.26f, 0.26f, 0.32f, 0.2f, 0.5f, 0.17f, 0.8f, 0.22f, 0.95f, 0.16f, 1.02f, 0.14f, 1.12f), 14);
             s.Use(OutdoorSurface.Stone, 0).Lathe(Vector3.zero, P(0.14f, 1.1f, 0.3f, 1.14f, 0.62f, 1.26f, 0.7f, 1.36f, 0.68f, 1.4f, 0.6f, 1.37f, 0.3f, 1.25f, 0f, 1.24f), 20);
             s.Use(OutdoorSurface.Stone, 1).Lathe(Vector3.zero, P(0.1f, 1.24f, 0.12f, 1.3f, 0.07f, 1.36f, 0.06f, 1.6f, 0.1f, 1.66f, 0.24f, 1.72f, 0.27f, 1.78f, 0.24f, 1.8f, 0.1f, 1.74f, 0f, 1.73f), 12);
-            int g = s.Group(V(0f, 0.42f, 0f), OutdoorMotion.Water, 0.008f);
+            int g = s.Group(V(0f, 0.42f, 0f), OutdoorMotion.CircularWater, 0.008f);
             s.Use(OutdoorSurface.Water, 2, g).Ripple(V(0f, 0.42f, 0f), 1.19f, 28, 5, 0.012f, 3);
             s.Use(OutdoorSurface.Water, 2).Disc(V(0f, 1.36f, 0f), 0.62f, 20);
             s.Disc(V(0f, 1.775f, 0f), 0.235f, 12);

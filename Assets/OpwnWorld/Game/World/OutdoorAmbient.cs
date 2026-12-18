@@ -138,8 +138,11 @@ namespace OpwnWorld.Game
                         pivot.localRotation = items[i].baseRotation * Quaternion.Euler(
                             amount * Mathf.Sin(t * 1.7f + phase), 0f, amount * Mathf.Cos(t * 1.3f + phase * 1.6f));
                         break;
-                    case OutdoorMotion.Water:
+                    case OutdoorMotion.CircularWater:
+                        // Only a centered circular basin can spin without crossing its rim.
                         pivot.localRotation = items[i].baseRotation * Quaternion.Euler(0f, t * 14f + phase * 40f, 0f);
+                        goto case OutdoorMotion.Water;
+                    case OutdoorMotion.Water:
                         pivot.localPosition = items[i].basePosition + new Vector3(0f, amount * Mathf.Sin(t * 1.8f + phase), 0f);
                         break;
                     case OutdoorMotion.Swing:

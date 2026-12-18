@@ -100,7 +100,7 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Stone, 1).Lathe(Vector3.zero, P(0.07f, 2.56f, 0.08f, 2.8f, 0.13f, 2.86f, 0.06f, 2.95f, 0f, 2.96f), 10);
 
             // Water: the pool ripples; the bowls are still.
-            int g = s.Group(V(0f, 0.48f, 0f), OutdoorMotion.Water, 0.01f);
+            int g = s.Group(V(0f, 0.48f, 0f), OutdoorMotion.CircularWater, 0.01f);
             s.Use(OutdoorSurface.Water, 2, g).Ripple(V(0f, 0.48f, 0f), 2.45f, 40, 7, 0.014f, 4);
             s.Use(OutdoorSurface.Water, 2).Disc(V(0f, 1.855f, 0f), 1.17f, 28);
             s.Disc(V(0f, 2.685f, 0f), 0.6f, 20);
@@ -327,10 +327,11 @@ namespace OpwnWorld.Game
             for(int i=0;i<64;i++)
             {
                 var a=Shore(i*Mathf.PI/32);
-                var b=Shore((i+1)*Mathf.PI/32);
+                int nextIndex=(i+1)%64;
+                var b=Shore(nextIndex*Mathf.PI/32);
                 var water=Vector3.up*.074f;
                 var crest=Vector3.up*(.19f+.042f*Mathf.Cos(i*.8f));
-                var next=Vector3.up*(.19f+.042f*Mathf.Cos((i+1)*.8f));
+                var next=Vector3.up*(.19f+.042f*Mathf.Cos(nextIndex*.8f));
                 s.Use(OutdoorSurface.Ground,1).Xf().DoubleTri(V(0,.023f,0),a+V(0,.023f,0),b+V(0,.023f,0));
                 s.Use(OutdoorSurface.Water,2,g).Xf().DoubleTri(water,a+water,b+water);
                 var edge=s.Use(OutdoorSurface.Ground,6).Xf();

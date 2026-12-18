@@ -107,6 +107,35 @@ namespace OpwnWorld.SceneExport
             finally { if(System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir,true); }
         }
 
+        static void CheckWaterMotion()
+        {
+            if (!GraphicsQuality.AmbientMotion) return;
+            Shim.Reset();
+            PropBuilder.ClearRuntime();
+            foreach (string type in new[] { "pond", "water_trough", "fountain", "fountain_grand" })
+            {
+                var root = new GameObject(type).transform;
+                PropBuilder.BuildWithDetail(root, type, 0, 0, 0, GraphicsQuality.PropDetail);
+                var pivot = root.Find("Dynamic").GetChild(0);
+                var start = pivot.localPosition;
+                var forward = pivot.forward;
+                bool moved = false, turned = false;
+                for (int i = 0; i < 150; i++)
+                {
+                    Shim.Tick(1f / 30f);
+                    var offset = pivot.localPosition - start;
+                    if (Mathf.Abs(offset.x) + Mathf.Abs(offset.z) > .0001f)
+                        throw new Exception(type + " water drifted sideways");
+                    moved |= Mathf.Abs(offset.y) > .001f;
+                    turned |= (pivot.forward - forward).sqrMagnitude > .0001f;
+                }
+                bool circular = type == "fountain" || type == "fountain_grand";
+                if (!moved || turned != circular) throw new Exception(type + " water motion mismatch");
+            }
+            PropBuilder.ClearRuntime();
+            Console.WriteLine("Pond and trough stay aligned, circular fountains rotate OK");
+        }
+
         static void CheckStreetLights()
         {
             Shim.Reset();
@@ -134,6 +163,7 @@ namespace OpwnWorld.SceneExport
 
         public static int Run(Simulation sim,Exporter exporter)
         {
+            CheckWaterMotion();
             CheckStreetLights();
             CheckDisk(sim);
             Shim.Reset();

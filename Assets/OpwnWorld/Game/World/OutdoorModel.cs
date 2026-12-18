@@ -8,7 +8,7 @@ namespace OpwnWorld.Game
     public enum OutdoorSurface { Bark, Foliage, Metal, PaintedMetal, Glass, Rubber, Plastic, Stone, Water, Wood, Fabric, Ground, Lamp, Hide, Canopy, CarPaint }
 
     /// <summary>Cheap ambient motion applied to a pivot under a prop's <c>Dynamic</c> child (see <see cref="OutdoorAmbient"/>).</summary>
-    public enum OutdoorMotion { None, Sway, Rustle, Water, Swing, Flutter, Flame }
+    public enum OutdoorMotion { None, Sway, Rustle, Water, Swing, Flutter, Flame, CircularWater }
 
     /// <summary>Material lookup for outdoor props: one small function per surface kind, all backed by <see cref="MaterialCache"/> for now.</summary>
     public static class OutdoorMaterials

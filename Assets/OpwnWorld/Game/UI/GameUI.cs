@@ -56,7 +56,8 @@ namespace OpwnWorld.Game
         void Update()
         {
             if(!Input.GetKeyDown(KeyCode.Escape) || game.Busy || pickingOption ||
-                eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen || editor.IsOpen) return;
+                eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen) return;
+            if(editor.IsOpen) { editor.Close(); return; }
             if(sheet.IsOpen) sheet.Hide();
             else if(pages.IsOpen) pages.Back();
             else if(map.IsOpen) map.Hide();

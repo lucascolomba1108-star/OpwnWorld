@@ -255,6 +255,44 @@ namespace OpwnWorld.Game
             if (!instant) Greetings();
         }
 
+        // A resident can enter the visible neighbourhood halfway through a journey.
+        // Sample the actual pavement route only on creation. Live avatars keep walking.
+        readonly Dictionary<string,List<NavPoint>> busWalks=new Dictionary<string,List<NavPoint>>();
+        NavGrid routesGrid;
+
+        NavPoint JoiningPoint(DaySegment trip,int minute,string id)
+        {
+            var map=game.Sim.world;
+            var door=map.Outside(trip.destination);
+            bool bus=!map.IsOnMap(trip.origin);
+            var start=bus ? map.Entry(map.NearestStop(door.x,door.z)) : map.Outside(trip.origin);
+            if(routesGrid!=map.grid) { busWalks.Clear(); routesGrid=map.grid; }
+            if(!bus || !busWalks.TryGetValue(trip.destination,out var route))
+            {
+                route=map.FindPath(start.x,start.z,door.x,door.z);
+                if(bus) busWalks[trip.destination]=route;
+            }
+            if(route==null || route.Count<2) return start;
+            // The first portion of a regional trip is on the bus. Allow for
+            // different stops and walking speeds without advancing past the door.
+            float remaining=(trip.end-minute)*(1.25f+.55f*Rng.Hash01(Rng.StableHash(id),9));
+            if(minute<=trip.start) return start;
+            for(int k=route.Count-1;k>0;k--)
+            {
+                var a=route[k]; var b=route[k-1];
+                float dx=b.x-a.x,dz=b.z-a.z;
+                float distance=Mathf.Sqrt(dx*dx+dz*dz);
+                if(remaining<distance)
+                {
+                    float x=Mathf.FloorToInt(a.x+dx*remaining/distance)+.5f;
+                    float z=Mathf.FloorToInt(a.z+dz*remaining/distance)+.5f;
+                    return map.grid.CanStand(x,z) ? new NavPoint(x,z) : b;
+                }
+                remaining-=distance;
+            }
+            return start;
+        }
+
         void Sync(CharacterState c, bool instant, long now, long slot, bool night)
         {
             var sim = game.Sim;
@@ -271,15 +309,18 @@ namespace OpwnWorld.Game
                 slot=(now+(Rng.StableHash(c.id)&0xffff)%WanderSlotMinutes)/WanderSlotMinutes;
                 night=segment.activity==NpcActivity.Sleep;
                 bool near=onMap && (game.World==null || game.World.IsNearPlace(place,GraphicsQuality.PeopleRadius));
-                if(!near && onMap)
+                int minute=GameCalendar.MinuteOfDay(now);
+                bool departing=travelling && minute-segment.start<2 && map.IsOnMap(segment.origin)
+                    && game.World!=null && game.World.IsNearPlace(segment.origin,GraphicsQuality.PeopleRadius);
+                if(!near && onMap && !departing)
                 {
                     if(a==null) return;
                     float radius=GraphicsQuality.PeopleRadius;
                     if(instant || !a.go.activeSelf || (game.Player.transform.position-a.go.transform.position).sqrMagnitude>radius*radius)
                     { Remove(a); avatars.Remove(c.id); return; }
                 }
-                if(travelling && !map.IsOnMap(segment.origin) &&
-                    GameCalendar.MinuteOfDay(now)<segment.end-5) onMap=false;
+                if(travelling && !map.IsOnMap(segment.origin) && a==null &&
+                    segment.end-minute>18+(int)(Rng.Hash01(Rng.StableHash(c.id),13)*10)) return;
                 if (!onMap)
                 {
                     if (a == null || a.leaving) return;
@@ -321,13 +362,8 @@ namespace OpwnWorld.Game
                     }
                     if(fresh)
                     {
-                        var start=map.Outside(place);
-                        if(travelling)
-                        {
-                            if(map.IsOnMap(segment.origin)) start=map.Outside(segment.origin);
-                            else start=map.Entry(map.NearestStop(spot.x,spot.z));
-                        }
-                        if(!instant && Occupied(start,null)) return;
+                        var start=travelling ? JoiningPoint(segment,minute,c.id) : map.Outside(place);
+                        if((!instant || travelling) && Occupied(start,null)) return;
                         a=Create(c);
                         avatars[c.id]=a;
                         a.mover.Teleport(start.x,start.z);
@@ -341,6 +377,8 @@ namespace OpwnWorld.Game
                     a.reserved=true;
                     a.placeId=place;
                     a.spotSeed=slot;
+                    if(pupil) a.model.SetOutfit(OutfitKind.SchoolUniform);
+                    else if(!night && !stationary) a.model.SetOutfit(OutfitKind.Casual);
                     if(instant && !travelling) a.mover.Teleport(spot.x,spot.z);
                     else if(!a.mover.MoveTo(map,spot.x,spot.z))
                     { a.placeId=""; a.reserved=false; return; }
@@ -351,6 +389,15 @@ namespace OpwnWorld.Game
                     segment.activity==NpcActivity.Leisure || segment.activity==NpcActivity.Home ||
                     segment.activity==NpcActivity.Play || segment.activity==NpcActivity.EatOut);
                 if(a.mover.IsMoving || !a.go.activeSelf || a.model.Pose==CharacterPose.Wave) return;
+                if(a.reserved && stationary && !a.model.Seated)
+                {
+                    var at=a.go.transform.position;
+                    if(Mathf.Abs(at.x-a.goal.x)+Mathf.Abs(at.z-a.goal.z)>.6f)
+                    {
+                        a.mover.MoveTo(map,a.goal.x,a.goal.z);
+                        return;
+                    }
+                }
                 if(!stationary && a.model.Seated) a.model.Seated=false;
                 if(travelling) { a.model.SetPose(CharacterPose.Look); return; }
                 if(a.social && a.conversationEnd>Time.time && a.partner?.go!=null && a.partner.go.activeSelf &&

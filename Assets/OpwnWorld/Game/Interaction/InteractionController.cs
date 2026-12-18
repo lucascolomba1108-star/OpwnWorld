@@ -54,7 +54,7 @@ namespace OpwnWorld.Game
             var destination = target != null && target.kind == InteractableKind.Place ? target.focusPoint : point;
             rows.Add(new SheetRow("Caminhar até aqui", "Sem abrir o menu", () => TapGround(destination), true, IconId.Person));
             rows.Add(new SheetRow("Ver mapa", "Escolher outro destino", game.UI.OpenMap, true, IconId.Map));
-            game.UI.Sheet.Show(title, "Escolha uma ação", rows);
+            game.UI.ShowContext(point,title,rows);
         }
 
         public void TapGround(Vector3 point)
@@ -281,6 +281,7 @@ namespace OpwnWorld.Game
         void Open(InteractionTarget target)
         {
             var options = Sim.interactions.GetOptions(target);
+            if(target.kind==TargetKind.Object) options.RemoveAll(o=>!o.Available);
             // An object with nothing specific to offer falls back to its place.
             if (options.Count == 0 && target.kind == TargetKind.Object)
             {
@@ -294,7 +295,7 @@ namespace OpwnWorld.Game
                 options = Sim.interactions.GetOptions(InteractionTarget.Place(target.placeId));
                 options.AddRange(own);
             }
-            if (options.Count == 0) { game.UI.Toast("Nada para fazer aqui agora."); return; }
+            if (options.Count == 0) { game.Npcs.Engage(null); game.UI.Toast("Nada para fazer aqui agora."); return; }
             game.UI.ShowInteraction(target, options);
         }
 

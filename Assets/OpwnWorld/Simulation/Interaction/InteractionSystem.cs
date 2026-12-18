@@ -494,7 +494,7 @@ namespace OpwnWorld.Sim
             bool asleep = TypeId(t.placeId) == "home" && (hour < 6 || hour >= 22);
             into.Add(new InteractionOption
             {
-                id = "people", label = TypeId(t.placeId) == "home" && !PlayerLivesAt(t.placeId) ? "Visitar moradores" : "Pessoas aqui",
+                id = "people", knownNonempty = true, label = TypeId(t.placeId) == "home" && !PlayerLivesAt(t.placeId) ? "Visitar moradores" : "Pessoas aqui",
                 detail = asleep ? "Todos dormindo" : people.Count + (people.Count == 1 ? " pessoa" : " pessoas"), enabled = !asleep,
                 children = () =>
                 {
@@ -505,7 +505,7 @@ namespace OpwnWorld.Sim
                         var r = sim.relationships.Ensure(person);
                         list.Add(new InteractionOption
                         {
-                            id = "npc:" + person.id, label = person.FullName,
+                            id = "npc:" + person.id, knownNonempty = true, label = person.FullName,
                             detail = RelationshipSystem.KindLabel(r.kind) + " · afinidade " + r.affinity.ToString("0"),
                             children = () => { var sub = new List<InteractionOption>(); sim.relationships.CollectActions(person, sub); return sub; }
                         });

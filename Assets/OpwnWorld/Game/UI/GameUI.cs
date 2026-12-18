@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace OpwnWorld.Game
 {
     /// <summary>
-    /// Owns the interface: the minimal HUD, the contextual bottom sheet and the full-screen panels opened from the
+    /// Owns the interface: the minimal HUD, the contextual action ring and the full-screen panels opened from the
     /// five shortcuts. It only reads simulation state and forwards the player's choices; it holds no game rules.
     /// </summary>
     public class GameUI : MonoBehaviour
@@ -18,6 +18,7 @@ namespace OpwnWorld.Game
         RectTransform safe;
         HudView hud;
         BottomSheet sheet;
+        ActionOrbit orbit;
         PageView pages;
         ActionOverlay action;
         EventDialog eventDialog;
@@ -40,7 +41,7 @@ namespace OpwnWorld.Game
 
         /// <summary>True while anything that should pause the exploration clock and block world taps is on screen.</summary>
         public bool ModalOpen =>
-            editor.IsOpen || sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen
+            editor.IsOpen || orbit.IsOpen || sheet.IsOpen || pages.IsOpen || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen
             || phone.IsOpen || agenda.IsOpen || map.IsOpen || skip.IsOpen;
 
         public static GameUI Create(GameController game)
@@ -58,7 +59,8 @@ namespace OpwnWorld.Game
             if(!Input.GetKeyDown(KeyCode.Escape) || game.Busy || pickingOption ||
                 eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || gameOver.IsOpen) return;
             if(editor.IsOpen) { editor.Close(); return; }
-            if(sheet.IsOpen) sheet.Hide();
+            if(orbit.IsOpen) orbit.Back();
+            else if(sheet.IsOpen) sheet.Hide();
             else if(pages.IsOpen) pages.Back();
             else if(map.IsOpen) map.Hide();
             else if(agenda.IsOpen) agenda.Hide();
@@ -70,6 +72,8 @@ namespace OpwnWorld.Game
             safe = Ui.SafeRoot(canvas);
             editor = new AppearanceEditor(safe, game);
             hud = HudView.Create(safe, game, this);
+            orbit=ActionOrbit.Create(safe,hud.gameObject.AddComponent<CanvasGroup>());
+            orbit.Hidden += () => { if (!pickingOption && game.Npcs!=null && !game.Busy) game.Npcs.Engage(null); };
             sheet = BottomSheet.Create(safe);
             sheet.Hidden += () => { if (!pickingOption && game.Npcs != null && !game.Busy) game.Npcs.Engage(null); };
             phone = PhoneScreen.Create(safe, game, this);
@@ -113,7 +117,7 @@ namespace OpwnWorld.Game
         void CloseAll()
         {
             editor.Close();
-            sheet.Hide();
+            HideInteraction();
             if (pages.IsOpen) pages.Close();
             eventDialog.Hide();
             dialogue.Hide();
@@ -130,7 +134,7 @@ namespace OpwnWorld.Game
         public void CloseForWorld()
         {
             editor.Close();
-            sheet.Hide();
+            HideInteraction();
             if (pages.IsOpen) pages.Close();
             phone.Hide();
             agenda.Hide();
@@ -176,34 +180,52 @@ namespace OpwnWorld.Game
 
         // ------------------------------------------------------------------ contextual interaction
 
-        public void ShowInteraction(InteractionTarget target, List<InteractionOption> options)
+        public void ShowContext(Vector3 point,string title,List<SheetRow> rows)
         {
-            var title = Sim.interactions.Title(target);
-            var subtitle = Sim.interactions.Subtitle(target);
-            if (options.Exists(o => o.id.StartsWith("act:") || o.id.StartsWith("cat:")))
-            {
-                var rows = new List<SheetRow>();
-                foreach (var o in options)
-                    rows.Add(new SheetRow(o.label, o.detail, () =>
-                    {
-                        if (o.children == null) Pick(o, title, subtitle, options, null, target);
-                        else ShowOptions(o.label, title, o.children() ?? new List<InteractionOption>(), () => ShowInteraction(target, options), target);
-                    }, o.enabled));
-                rows.Insert(0, new SheetRow("Montar sequência", "Escolha até 6 atividades aqui", () =>
-                    Plan(target, new List<InteractionOption>(), () => ShowInteraction(target, options)), true, IconId.Agenda));
-                sheet.Show(title, subtitle, rows);
-            }
-            else ShowOptions(title, subtitle, options, null, target);
+            orbit.Attach(game.Rig.Cam,()=>point);
+            orbit.Show(title,"",rows);
         }
+
+        void Anchor(InteractionTarget target)
+        {
+            var camera=game.Rig.Cam;
+            if(target?.kind==TargetKind.Object && target.objectX>=0)
+            {
+                float x=target.objectX+.5f,z=target.objectZ+.5f;
+                foreach(var obj in Sim.world.ObjectsIn(target.placeId))
+                    if(obj.x==target.objectX && obj.z==target.objectZ && obj.type==target.objectType)
+                    { x=obj.CenterX; z=obj.CenterZ; break; }
+                var point=new Vector3(x,(PathMover.Ground?.Invoke(x,z)??0)+.65f,z);
+                orbit.Attach(camera,()=>point);
+            }
+            else
+            {
+                var actor=target?.kind==TargetKind.Npc ? game.Npcs.AvatarOf(target.npcId) : null;
+                orbit.Attach(camera,()=> (actor!=null ? actor.position : game.Player.transform.position)+Vector3.up*.85f);
+            }
+        }
+
+        public void ShowInteraction(InteractionTarget target,List<InteractionOption> options)
+        {
+            Anchor(target);
+            ShowOptions(Sim.interactions.Title(target),Sim.interactions.Subtitle(target),options,null,target);
+        }
+
+        static bool CanQueue(InteractionOption option) =>
+            option.enabled && option.execute!=null && option.id.StartsWith("act:");
+
+        static bool HasActivity(InteractionOption option) => CanQueue(option) ||
+            (option.enabled && option.id.StartsWith("cat:") && option.children?.Invoke()?.Exists(CanQueue)==true);
 
         List<InteractionOption> Activities(InteractionTarget target)
         {
             var list = new List<InteractionOption>();
             foreach (var o in Sim.interactions.GetOptions(target))
             {
-                if (o.id.StartsWith("act:")) list.Add(o);
-                else if (o.id.StartsWith("cat:") && o.children != null)
-                    foreach (var child in o.children()) if (child.id.StartsWith("act:")) list.Add(child);
+                if (CanQueue(o)) list.Add(o);
+                else if (o.id.StartsWith("cat:") && o.enabled && o.children != null)
+                    foreach (var child in o.children() ?? new List<InteractionOption>())
+                        if (CanQueue(child)) list.Add(child);
             }
             return list;
         }
@@ -215,7 +237,7 @@ namespace OpwnWorld.Game
             {
                 rows.Add(new SheetRow("Começar sequência", "Você pode cancelar as próximas atividades", () =>
                 {
-                    sheet.Hide();
+                    HideInteraction();
                     RunNext(target, plan, Sim.world.DistrictId, game.Player.CurrentPlaceId);
                 }, true, IconId.Forward));
                 for (int i = 0; i < plan.Count; i++)
@@ -229,7 +251,7 @@ namespace OpwnWorld.Game
                 foreach (var choice in Activities(target))
                     rows.Add(new SheetRow("+ " + choice.label, choice.detail, () =>
                     { plan.Add(choice); Plan(target, plan, back); }, choice.enabled));
-            sheet.Show("Sequência  ·  " + plan.Count + "/6", Sim.interactions.Title(target), rows, back);
+            orbit.Show("Sequência  ·  " + plan.Count + "/6", Sim.interactions.Title(target), rows, back);
         }
 
         void RunNext(InteractionTarget target, List<InteractionOption> plan, string district, string place)
@@ -254,6 +276,7 @@ namespace OpwnWorld.Game
         void ShowOptions(string title, string subtitle, List<InteractionOption> options, Action back, InteractionTarget source)
         {
             var rows = new List<SheetRow>();
+            options=options.FindAll(o=>o!=null && o.Available);
             if(options.Exists(o=>o.id.StartsWith("farm_")) && !options.Exists(o=>o.id=="farm_join"))
             {
                 string section=source?.objectType=="farm_plot"?source.objectOwner:"";
@@ -265,24 +288,33 @@ namespace OpwnWorld.Game
                 var option = o;
                 rows.Add(new SheetRow(o.label, o.detail, () => Pick(option, title, subtitle, options, back, source), o.enabled));
             }
-            if (rows.Count == 0) rows.Add(new SheetRow("Nada para fazer aqui agora", "", null, false));
-            sheet.Show(title, subtitle, rows, back);
+            if(back==null && options.Exists(HasActivity))
+                rows.Add(new SheetRow("Sequência","Combine até seis atividades",()=>
+                    Plan(source,new List<InteractionOption>(),()=>ShowInteraction(source,options)),true,IconId.Agenda));
+            if(rows.Count==0)
+            {
+                if(back!=null) back();
+                else { HideInteraction(); game.Npcs?.Engage(null); Toast("Nada disponível aqui agora."); }
+                return;
+            }
+            orbit.Show(title, subtitle, rows, back);
         }
 
         void FarmSections(string title,string subtitle,List<InteractionOption> options,Action back,InteractionTarget source,string selected)
         {
             var rows=new List<SheetRow>();
+            options=options.FindAll(o=>o!=null && o.Available);
+            Anchor(source);
             void Home()=>FarmSections(title,subtitle,options,back,source,"");
             if(selected!="" && options.Exists(o=>o.section==selected))
             {
                 foreach(var entry in options)
                     if(entry.section==selected)
                         rows.Add(new SheetRow(entry.label,entry.detail,()=>Pick(entry,selected,title,options,Home,source),entry.enabled));
-                sheet.Show(selected,title,rows,Home);
+                orbit.Show(selected,title,rows,Home);
                 return;
             }
-            var guide=options.Find(o=>o.label=="Primeira entrega");
-            if(guide!=null) rows.Add(new SheetRow(guide.label,guide.detail,null,false));
+
             foreach(string section in new[]{"Lavoura","Máquinas","Equipe","Talhão oeste","Talhão leste","Pomar","Aves e ovelhas","Criação","Leiteria","Armazém e produção","Feira do sábado","Mercado e fretes"})
             {
                 var first=options.Find(o=>o.section==section);
@@ -295,11 +327,12 @@ namespace OpwnWorld.Game
                 }
                 rows.Add(new SheetRow(section,note,()=>FarmSections(title,subtitle,options,back,source,section)));
             }
-            sheet.Show(title,subtitle,rows,back);
+            orbit.Show(title,subtitle,rows,back);
         }
 
         void Pick(InteractionOption option, string title, string subtitle, List<InteractionOption> siblings, Action back, InteractionTarget source)
         {
+            if (!option.enabled) return;
             if (option.children != null)
             {
                 var childSource = option.id.StartsWith("npc:")
@@ -310,7 +343,7 @@ namespace OpwnWorld.Game
             }
             if (option.execute == null && option.page == null) return;
             pickingOption = true;
-            sheet.Hide();
+            HideInteraction();
             pickingOption = false;
             // An option with a screen of its own (the computer at home) opens it like a page of the phone.
             if (option.page != null) { var screen = option.page(); if (screen != null) { OpenPage(screen); return; } }
@@ -340,7 +373,7 @@ namespace OpwnWorld.Game
             game.RunAction(option, source);
         }
 
-        public void HideInteraction() => sheet.Hide();
+        public void HideInteraction() { orbit.Hide(); sheet.Hide(); }
 
         // ------------------------------------------------------------------ actions
 
@@ -355,7 +388,7 @@ namespace OpwnWorld.Game
             if (Sim == null || eventDialog.IsOpen || dialogue.IsOpen || start.IsOpen || skip.IsOpen || !Sim.events.HasPending) return;
             var view = Sim.events.GetPending();
             if (view == null) return;
-            sheet.Hide();
+            HideInteraction();
             eventDialog.Show(view);
         }
 
@@ -372,7 +405,7 @@ namespace OpwnWorld.Game
         public void OpenCharacter()
         {
             if (Sim == null || game.Busy) return;
-            sheet.Hide();
+            HideInteraction();
             var page = CharacterPages.Build(Sim);
             if (page.rebuild == null) page.rebuild = () => CharacterPages.Build(Sim);
             characterPageOpen = true;
@@ -381,10 +414,10 @@ namespace OpwnWorld.Game
             pages.Open(page);
         }
 
-        public void OpenPhone() { if (Sim != null && !game.Busy) { sheet.Hide(); phone.Show(); } }
-        public void OpenMap() { if (Sim != null && !game.Busy) { sheet.Hide(); map.Show(); } }
-        public void OpenAgenda() { if (Sim != null && !game.Busy) { sheet.Hide(); agenda.Show(); } }
-        public void OpenSkip() { if (Sim != null && !game.Busy) { sheet.Hide(); skip.Show(); } }
+        public void OpenPhone() { if (Sim != null && !game.Busy) { HideInteraction(); phone.Show(); } }
+        public void OpenMap() { if (Sim != null && !game.Busy) { HideInteraction(); map.Show(); } }
+        public void OpenAgenda() { if (Sim != null && !game.Busy) { HideInteraction(); agenda.Show(); } }
+        public void OpenSkip() { if (Sim != null && !game.Busy) { HideInteraction(); skip.Show(); } }
 
         /// <summary>Opens a data page (phone app, sub-menu) on top of whatever is showing.</summary>
         public void OpenPage(UiPage page) => OpenPage(page,0,null);

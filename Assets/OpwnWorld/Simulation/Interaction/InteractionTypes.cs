@@ -51,6 +51,25 @@ namespace OpwnWorld.Sim
         /// <summary>Opens a screen of its own (a computer, a counter with a catalogue) instead of running an action.</summary>
         public Func<UiPage> page;
 
+        // UI discovery only. Keep disabled entries in the simulation for diagnostics
+        // and for rechecking an action when a planned sequence runs.
+        internal bool knownNonempty;
+        public bool Available => HasAction(0);
+
+        bool HasAction(int depth)
+        {
+            if(!enabled || depth>12) return false;
+            if(children==null) return execute!=null || page!=null;
+            // Social lists are populated from awake residents, each with a talk action.
+            // Expanding them for a visibility check would create relationships on sight.
+            if(knownNonempty) return true;
+            var nested=children();
+            if(nested!=null)
+                foreach(var item in nested)
+                    if(item!=null && item.HasAction(depth+1)) return true;
+            return false;
+        }
+
         public static InteractionOption Disabled(string label, string reason) => new InteractionOption { label = label, detail = reason, enabled = false };
     }
 

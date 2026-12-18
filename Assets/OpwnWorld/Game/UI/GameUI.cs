@@ -271,7 +271,7 @@ namespace OpwnWorld.Game
             }
             var guide=options.Find(o=>o.label=="Primeira entrega");
             if(guide!=null) rows.Add(new SheetRow(guide.label,guide.detail,null,false));
-            foreach(string section in new[]{"Lavoura","Máquinas","Talhão oeste","Talhão leste","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
+            foreach(string section in new[]{"Lavoura","Máquinas","Equipe","Talhão oeste","Talhão leste","Pomar","Criação","Leiteria","Armazém e produção","Mercado e fretes"})
             {
                 var first=options.Find(o=>o.section==section);
                 if(first==null) continue;

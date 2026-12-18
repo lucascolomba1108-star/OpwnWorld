@@ -154,6 +154,7 @@ namespace OpwnWorld.Sim
                 }
                 p.SettleField(sim,yesterday);
                 p.SettleNorth(sim,yesterday);
+                p.WorkShift(sim);
                 if(p.crop!="" && p.harvest==sim.Today) sim.Notify(name+" · lavoura pronta para colher.");
                 if(p.fruit==sim.Today) sim.Notify(name+" · mangas maduras.");
                 while(p.mango>0 && p.spoils>=0 && p.spoils<=sim.Today)
@@ -236,6 +237,8 @@ namespace OpwnWorld.Sim
                 foreach(var lot in p.processed)
                     page.Row(lot.Label+" · "+lot.Quantity, "Vence em "+FormatDay(lot.expires),
                         lot.origin+" · "+FormatDay(lot.made));
+                if(p.helper) page.Row("Equipe",Money(p.ShiftCost(sim))+" por diária",
+                    p.shiftDay<0?"Aguardando serviço":p.shift+" · "+FormatDay(p.shiftDay));
                 if(p.mill) page.Row("Fubá",p.flour+" kg",Money(FarmMarket.Price(sim,"flour"))+"/kg");
                 if(p.press) page.Row("Suco de manga",p.juice+" L",Money(FarmMarket.Price(sim,"juice"))+"/L");
                 if(p.tilled) page.Row("Preparo","Trator · +45 kg");

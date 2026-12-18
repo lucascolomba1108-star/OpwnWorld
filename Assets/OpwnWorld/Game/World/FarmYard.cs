@@ -7,8 +7,8 @@ namespace OpwnWorld.Game
     // The strip between the rear wall and the first field is reserved by farmstead().
     public sealed class FarmYard
     {
-        readonly Dictionary<string,(Transform root, FarmPlot plot, int stage)> yards =
-            new Dictionary<string,(Transform,FarmPlot,int)>();
+        readonly Dictionary<string,(Transform root, FarmPlot plot, int stage, int crew)> yards =
+            new Dictionary<string,(Transform,FarmPlot,int,int)>();
 
         public void Clear()
         {
@@ -21,13 +21,27 @@ namespace OpwnWorld.Game
             foreach(var p in sim.state.farms)
             {
                 if(p.ownerId!=sim.Player.id || !world.buildings.TryGetValue(p.placeId,out var barn)) continue;
+                int minute=GameCalendar.MinuteOfDay(sim.Now);
+                bool working=p.helper && p.shiftDay==sim.Today && minute>=360 && minute<600;
+                bool feeding=working && p.shift.StartsWith("Trato") && (p.shift=="Trato" || minute<480);
                 int stage=Stage(p,sim.Today) | (NorthFieldView.Stage(p,sim.Today)<<15) | (p.Nursery(sim.Today)<<29);
+                int crew=working?(feeding?1:2):0;
                 if(yards.TryGetValue(p.placeId,out var old) && old.root!=null)
                 {
-                    if(old.plot==p && old.stage==stage && old.root.parent==barn.transform) continue;
+                    if(old.plot==p && old.stage==stage && old.root.parent==barn.transform && old.crew==crew) continue;
                     Object.Destroy(old.root.gameObject);
                 }
-                yards[p.placeId]=(Build(world,barn,p,sim.Today),p,stage);
+                var yard=Build(world,barn,p,sim.Today);
+                if(working)
+                {
+                    var pos=feeding?new Vector3(4.8f,0,-2.55f):new Vector3(1.65f,0,2.45f);
+                    var station=Prims.Empty(yard,"Equipe",pos).transform;
+                    var person=CharacterModel.Create(station,new Appearance{skin=3,hairStyle=2,shirt=4,pants=2},Gender.Female,36);
+                    person.faceCameraWhenIdle=false;
+                    person.Face(feeding?Vector3.forward:Vector3.back);
+                    person.SetPose(feeding?CharacterPose.Feed:CharacterPose.Reap);
+                }
+                yards[p.placeId]=(yard,p,stage,crew);
             }
         }
 

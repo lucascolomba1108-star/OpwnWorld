@@ -165,7 +165,10 @@ namespace OpwnWorld.Sim
                         var current=Menu(site).Find(o=>o.id==id);
                         if((p!=null && (p.version!=version || p.ownerId!=sim.Player.id)) || sim.Today!=day || current==null || !current.enabled || current.detail!=detail || current.label!=title)
                             return ActionResult.Fail("O lote ou a cotação mudou. Abra o celeiro novamente.");
-                        if(cost>0 && !sim.economy.PlayerPay(cost,site,title))
+                        bool cooperative=key=="hire" || key=="train" || key=="buytractor" || key=="service";
+                        if(cost>0 && !(cooperative
+                            ? sim.economy.Transfer(sim.Player.accountId,sim.state.economy.worldAccountId,cost,title)
+                            : sim.economy.PlayerPay(cost,site,title)))
                             return ActionResult.Fail("Saldo insuficiente.");
                         if(gross>0)
                         {
@@ -239,6 +242,18 @@ namespace OpwnWorld.Sim
             else if(!p.sprinkler)
                 Action("sprinkler","Instalar irrigação automática","Até "+Money(sim.economy.Price(7))+" por dia seco de cultivo","Instalando",60,sim.economy.Price(110),()=>{p.installed=true;p.sprinkler=true;});
             else Action("manual","Desligar irrigação","Voltar ao controle manual","Regulando",5,0,()=>p.sprinkler=false);
+            section="Equipe";
+            if(!p.helper)
+                Action("hire","Contratar diarista da cooperativa","Ativação única · "+Money(sim.economy.Price(19))+" por dia trabalhado. Escolha as tarefas após contratar.","Assinando",15,sim.economy.Price(35),()=>p.helper=true);
+            else
+            {
+                Info(p.trained?"Diarista treinado":"Diarista",Money(p.ShiftCost(sim))+" por dia com serviço · "+
+                    (p.trained?"até duas tarefas":"uma tarefa · trato prioritário"));
+                Action("delegate_feed",p.delegateFeed?"Suspender trato":"Delegar trato","Somente ração em reserva · sem compras automáticas","Organizando",5,0,()=>p.delegateFeed=!p.delegateFeed);
+                Action("delegate_harvest",p.delegateHarvest?"Suspender colheita":"Delegar colheita","Milho e soja sem contrato · requer espaço no armazém","Organizando",5,0,()=>p.delegateHarvest=!p.delegateHarvest);
+                if(!p.trained) Action("train","Treinar diarista","Trato e colheita no mesmo dia · diária de "+Money(sim.economy.Price(27)),"Ensinando",60,sim.economy.Price(54),()=>p.trained=true);
+                Action("dismiss","Encerrar contrato","Suspende as próximas diárias","Assinando",10,0,()=>p.helper=p.trained=p.delegateFeed=p.delegateHarvest=false);
+            }
             section="Máquinas";
             if(p.tractorOwned)
             {
@@ -334,9 +349,7 @@ namespace OpwnWorld.Sim
                         Info("Armazém sem espaço","Venda ou processe grãos antes de colher.");
                     else Action("harvest","Colher "+name,kg+" kg"+(contract?" · contrato local · líquido "+Money(gross-fee):""),"Colhendo",60,0,()=>{
                         if(contract) FarmMarket.RecordSale(sim,p.crop,kg);
-                        else if(corn)p.corn+=kg;else p.soy+=kg;
-                        p.lastCrop=p.crop;p.fertility=Math.Max(50,p.fertility-(corn?18:10));p.crop="";
-                        p.ResetSeason(); p.insured=p.tilled=false;p.damage=0;p.forwardPrice=0;
+                        p.FinishGrain(contract);
                     },contract?gross:0,fee,kg);
                 }
                 else if(day!=p.watered && FarmLogistics.Rain(day))

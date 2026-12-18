@@ -638,6 +638,49 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(3,sim.Today-p.herd[0].born);
         }
 
+        [Test] public void CrewWorksOnceAwayFromHomeWithoutTouchingTheBarnCompany()
+        {
+            Do("join");Do("piglets");Do("sow_corn");
+            var p=sim.state.farms[0];
+            p.Produce("meals",2,sim.Today);
+            double company=sim.GetAccount(sim.BusinessAt(p.placeId).accountId).balance;
+            Do("hire");Do("delegate_feed");Do("delegate_harvest");Do("train");
+            Days(3);
+            sim.world.SetDistrict("cidade");
+            double balance=sim.PlayerMoney,total=sim.economy.TotalMoney();
+            FarmLogistics.Morning(sim);
+            Assert.AreEqual(sim.Today,p.shiftDay);
+            Assert.AreEqual(1,p.meals);
+            Assert.AreEqual(1,p.feeds);
+            Assert.AreEqual("",p.crop);
+            Assert.Greater(p.corn,0);
+            Assert.AreEqual(balance-p.ShiftCost(sim),sim.PlayerMoney,.01);
+            Assert.AreEqual(company,sim.GetAccount(sim.BusinessAt(p.placeId).accountId).balance,.01);
+            Assert.AreEqual(total,sim.economy.TotalMoney(),.1);
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            p=sim.state.farms[0];
+            p.WorkShift(sim);
+            Assert.AreEqual(1,p.meals);
+            Assert.AreEqual(balance-p.ShiftCost(sim),sim.PlayerMoney,.01);
+        }
+
+        [Test] public void CrewNeverSellsAContractOrDebitsWithoutFunds()
+        {
+            Do("join"); Do("hire"); Do("delegate_harvest");
+            Do("sow_corn"); Do("forward");
+            var p=sim.state.farms[0];
+            Days(3);
+            double cash=sim.PlayerMoney;
+            FarmLogistics.Morning(sim);
+            Assert.AreEqual(cash,sim.PlayerMoney);
+            Assert.IsEmpty(p.transit);
+            p.forwardPrice=0;
+            sim.AccountOf(sim.Player).balance=0;
+            p.WorkShift(sim);
+            Assert.AreEqual("corn",p.crop);
+            Assert.AreEqual(-1,p.shiftDay);
+        }
+
         [SetUp] public void Start()
         {
             sim=TestSupport.NewGame();

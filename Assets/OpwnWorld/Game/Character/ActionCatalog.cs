@@ -429,6 +429,7 @@ namespace OpwnWorld.Game
                 case "farm_mill_meal": return CharacterPose.Cook;
                 case "farm_use_meal": case "farm_feed": case "farm_ration": return CharacterPose.Feed;
                 case "farm_piglets": return CharacterPose.Carry;
+                case "urban_project": return CharacterPose.Read;
                 case "local_family": return CharacterPose.Read;
                 case "local_club": return CharacterPose.Read;
                 case "local_garden": return CharacterPose.Prune;

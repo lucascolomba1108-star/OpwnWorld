@@ -34,7 +34,7 @@ namespace OpwnWorld.Sim
     /// time (the one the player is in) and only that one has a navigation grid, doors, interaction spots and place lookup.
     /// Built from data; shared by the simulation (travel, schedules) and the visual layer (movement).
     /// </summary>
-    public class WorldMap
+    public partial class WorldMap
     {
         public const int CostSidewalk = 8, CostDefault = 10, CostGrass = 12, CostRoad = 24;
 
@@ -52,10 +52,13 @@ namespace OpwnWorld.Sim
 
         /// <param name="districtId">District to activate; unknown or empty means the starting district.</param>
         readonly List<FarmPlot> plots;
-        public WorldMap(WorldDef world, string districtId = null,List<FarmPlot> plots=null)
+        public WorldMap(WorldDef world, string districtId = null,List<FarmPlot> plots=null,DevelopmentState development=null)
         {
+            if(development!=null) world=new WorldDef{startDistrict=world.startDistrict,
+                districts=world.districts.ConvertAll(d=>d.id=="cidade"?d.ForDevelopment():d)};
             this.world = world;
             this.plots=plots;
+            if(development!=null) ApplyDevelopment(development);
             foreach (var d in world.districts)
             {
                 foreach (var b in d.buildings) districtOfPlace[b.placeId] = d.id;

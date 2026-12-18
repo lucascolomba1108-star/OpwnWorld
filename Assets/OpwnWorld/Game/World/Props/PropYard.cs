@@ -41,6 +41,9 @@ namespace OpwnWorld.Game
                 case "trash_bags":
                     TrashBagsModel(h < 0.5f ? 0 : 1).Spawn(root, new[] { CBagBlack, Hex("#44484D"), CCardboard, Hex("#E3E1DA") }, 0.9f + h2 * 0.25f, h * 360f);
                     return true;
+                case "site_crane":
+                    SiteCrane().Spawn(root,new[]{Hex("#E8A437"),CMetalDark,Hex("#71909A")});
+                    return true;
                 case "crate_stack":
                     CratesModel().Spawn(root, new[] { Woods[2], Woods[1], CMetalDark }, 1f, (h - 0.5f) * 40f);
                     return true;
@@ -68,6 +71,7 @@ namespace OpwnWorld.Game
                 case "scrap_pile": center = new Vector3(0f, 0.5f, 0f); size = new Vector3(2.8f, 1.0f, 2.6f); return true;
                 case "tyre_stack": center = new Vector3(0f, 0.45f, 0f); size = new Vector3(1.6f, 0.9f, 1.4f); return true;
                 case "trash_bags": center = new Vector3(0f, 0.3f, 0f); size = new Vector3(1.6f, 0.6f, 1.4f); return true;
+                case "site_crane": center=V(2.25f,11.5f,0);size=V(9.5f,23,1.8f);return true;
                 case "crate_stack": center = new Vector3(0f, 0.8f, 0f); size = new Vector3(2.1f, 1.6f, 1.2f); return true;
                 case "pipe_stack": center = new Vector3(0f, 0.6f, 0f); size = new Vector3(2.4f, 1.2f, 2.5f); return true;
                 case "forklift": center = new Vector3(0f, 1.0f, 0f); size = new Vector3(1.3f, 2.1f, 2.8f); return true;
@@ -337,6 +341,36 @@ namespace OpwnWorld.Game
             Crate(s, V(0.52f, 0f, 0.05f), -6f, 0.95f);
             Crate(s, V(-0.05f, 0.92f, 0f), 22f, 0.72f);
             return s.Bake("crate_stack");
+        }
+
+        static OutdoorModel SiteCrane()
+        {
+            if(OutdoorModel.TryGet("site_crane",out var model)) return model;
+            var s=new OutdoorSculpt().Palette(Hex("#E8A437"),CMetalDark,Hex("#71909A"));
+            var m=s.Use(OutdoorSurface.Metal,0);
+            for(int a=-1;a<=1;a+=2)
+            {
+                for(int b=-1;b<=1;b+=2) m.Box(V(a*.35f,11,b*.35f),V(.09f,22,.09f));
+                for(int j=0;j<22;j++)
+                {
+                    float side=(j%2==0?1:-1)*.35f;
+                    m.Rod(V(side,j,a*.35f),V(-side,j+1,a*.35f),.045f,5);
+                    m.Rod(V(a*.35f,j,side),V(a*.35f,j+1,-side),.045f,5);
+                }
+                m.Box(V(2.25f,22,a*.31f),V(9.5f,.11f,.11f));
+                for(int j=-2;j<7;j++)
+                {
+                    var apex=V(j+.5f,22.66f,0);
+                    m.Rod(V(j,22,a*.31f),apex,.05f,5);
+                    m.Rod(apex,V(j+1,22,a*.31f),.05f,5);
+                }
+            }
+            m.Box(V(2.25f,22.66f,0),V(9.5f,.11f,.11f));
+            m.Box(V(5.7f,20.4f,0),V(.33f,.37f,.38f));
+            s.Use(OutdoorSurface.Metal,1).Box(V(-1.8f,21.6f,0),V(1,.8f,1));
+            s.Use(OutdoorSurface.Metal,1).Rod(V(5.7f,22,0),V(5.7f,20.4f,0),.026f,5);
+            s.Use(OutdoorSurface.Metal,2).Box(V(.83f,21.35f,0),V(1,1.15f,1));
+            return s.Bake("site_crane");
         }
 
         /// <summary>Concrete drain pipes stacked three, two, one, lying along Z on timber chocks. Palette: 0 concrete, 1 inside, 2 timber.</summary>

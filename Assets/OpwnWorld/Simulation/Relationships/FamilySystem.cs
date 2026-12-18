@@ -250,6 +250,7 @@ namespace OpwnWorld.Sim
 
         public bool CanTryForBaby(out string reason)
         {
+            if(sim.state.legacy.pausePlanning) { reason="Tentativas pausadas em Rede de apoio";return false; }
             reason = "";
             var partner = Partner;
             if (partner == null || !partner.alive) { reason = "Você precisa de um(a) parceiro(a)"; return false; }

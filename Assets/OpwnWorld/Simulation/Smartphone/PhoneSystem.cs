@@ -447,6 +447,8 @@ namespace OpwnWorld.Sim
             page.Row("Juros", EconomySystem.Pct(e.interestRate));
             page.Row("Crescimento", EconomySystem.Pct(e.growth));
             page.Row("Custo de vida", "×" + e.priceIndex.ToString("0.00"), "Em relação a " + GameCalendar.StartYear);
+            page.Button("Cidade em obras","Terrenos, construtora e aluguéis",sim.development.Page);
+            page.Button("Laços e legado","Encontros, cuidados e sucessão",sim.legacy.Page);
             page.Button("Economia e mundo", "Câmbio, juros, preços e os países com que o país negocia", () => sim.macro.Page());
             if (Phone.news.Count == 0) { page.Header("Manchetes"); page.Text("Sem novidades por enquanto."); }
             // The country and the town first, then the economy and the world: each with its latest headlines.

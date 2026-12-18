@@ -1794,7 +1794,7 @@ namespace OpwnWorld.Game
             // Variety: each building picks its own facade colour family, shop-front height and roof surface from its
             // position, so neighbours built from similar layout entries do not look the same.
             float v1 = Prims.Hash(b.x * 1.7f + 3f, b.z * 2.3f, 211), v2 = Prims.Hash(b.z * 1.3f, b.x * 0.7f + 5f, 212), v3 = Prims.Hash(b.x + b.w, b.z + b.d, 213);
-            if (VaryBuildings)
+            if (VaryBuildings && !(b.placeId??"").StartsWith("urban_",System.StringComparison.Ordinal))
             {
                 // A class neighbourhood keeps its own palette (authored per class), only a little lighter or darker per house.
                 if (klass == "") wall = VaryWall(wall, style, v1);

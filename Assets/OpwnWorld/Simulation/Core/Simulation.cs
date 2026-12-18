@@ -19,6 +19,8 @@ namespace OpwnWorld.Sim
         public readonly ContentDatabase content;
         public readonly GameState state;
 
+        public readonly Development development;
+        public readonly LegacySystem legacy;
         public readonly Neighborhood neighborhood;
         public readonly TimeSystem time;
         public readonly NeedsSystem needs;
@@ -94,12 +96,15 @@ namespace OpwnWorld.Sim
             routine = new RoutineSystem(this);
             inventory = new InventorySystem(this);
             interactions = new InteractionSystem(this);
+            development=new Development(this);
+            legacy=new LegacySystem(this);
+            interactions.Register(development);
             phone = new PhoneSystem(this);
             skipper = new LifeSkipper(this);
             housing = new HousingSystem(this);
             furniture = new FurnitureSystem(this);
             furniture.Restore();   // before the map is read: the home's furniture is part of it
-            world = new WorldMap(content.world, state.meta.districtId,state.farms);
+            world = new WorldMap(content.world, state.meta.districtId,state.farms,state.development);
             travel = new TravelSystem(this);
             dialogue = new DialogueSystem(this);
             household = new HouseholdSystem(this);

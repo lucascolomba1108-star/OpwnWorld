@@ -101,10 +101,10 @@ namespace OpwnWorld.Sim
 
         PlaceMeta Meta(string placeId) => placeId != null && Places.meta.TryGetValue(placeId, out var m) ? m : null;
 
-        bool IsOnMap(string placeId) => placeId != null && Places.meta.TryGetValue(placeId, out var m) && m.onMap;
+        bool IsOnMap(string placeId) => placeId != null && (Places.meta.TryGetValue(placeId, out var m) ? m.onMap : sim.world.DistrictOf(placeId)!=null);
 
         /// <summary>City (map id) of a walkable place, or null for places that are on no map.</summary>
-        string CityOf(string placeId) => placeId != null && Places.city.TryGetValue(placeId, out var c) ? c : null;
+        string CityOf(string placeId) => placeId != null && Places.city.TryGetValue(placeId, out var c) ? c : sim.world.DistrictOf(placeId);
 
         /// <summary>The walkable places of a type (or "hiring") in the city of <paramref name="near"/>, or null.</summary>
         List<string> InCityOf(string near, string type)
@@ -398,6 +398,10 @@ namespace OpwnWorld.Sim
             plan.Reset(day);
             blockCount = 0;
             string home = c.homePlaceId ?? "";
+            var visit=sim.legacy.VisitHome(c,day);
+            if(visit!=null) home=visit;
+            var annex=sim.development.Assignment(c);
+            if(annex!=null && annex.design==0) home=annex.Id;
             int age = c.AgeYears(day);
             if (IsSick(c, day))
             {
@@ -420,6 +424,7 @@ namespace OpwnWorld.Sim
 
             bool school = GoesToSchool(c, day, age);
             bool works = ShiftOn(c, day, out string workPlace, out int shiftStart, out int shiftEnd);
+            if(works && annex!=null && annex.design!=0) workPlace=annex.Id;
             if (school && works && shiftStart < EducationSystem.ClassEnd) works = false;   // class comes first
             bool oddJob = !works && !school && OddJobDay(c, day, age, seed);
             bool workOnMap = works && IsOnMap(workPlace);

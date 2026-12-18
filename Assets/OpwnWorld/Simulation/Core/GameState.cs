@@ -218,6 +218,8 @@ namespace OpwnWorld.Sim
     /// <summary>Root of all mutable state of a playthrough. Everything here is serialized by the SaveSystem.</summary>
     public class GameState
     {
+        public DevelopmentState development=new DevelopmentState();
+        public LegacyState legacy=new LegacyState();
         public Dictionary<string,int> paint=new Dictionary<string,int>();
         public int version = SaveSerializer.Version;
         public long clock;

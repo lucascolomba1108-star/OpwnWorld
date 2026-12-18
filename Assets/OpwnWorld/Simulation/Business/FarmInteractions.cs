@@ -320,14 +320,14 @@ namespace OpwnWorld.Sim
             else Action("manual","Desligar irrigação","Voltar ao controle manual","Regulando",5,0,()=>p.sprinkler=false);
             section="Equipe";
             if(!p.helper)
-                Action("hire","Contratar diarista da cooperativa","Ativação única · "+Money(sim.economy.Price(19))+" por dia trabalhado. Escolha as tarefas após contratar.","Assinando",15,sim.economy.Price(35),()=>p.helper=true);
+                Action("hire","Contratar ajudante da cooperativa","Ativação única · "+Money(sim.economy.Price(19))+" por dia trabalhado. Escolha as tarefas após contratar.","Assinando",15,sim.economy.Price(35),()=>p.helper=true);
             else
             {
-                Info(p.trained?"Diarista treinado":"Diarista",Money(p.ShiftCost(sim))+" por dia com serviço · "+
+                Info(p.trained?"Ajudante treinado":"Ajudante",Money(p.ShiftCost(sim))+" por dia com serviço · "+
                     (p.trained?"até duas tarefas":"uma tarefa · trato prioritário"));
                 Action("delegate_feed",p.delegateFeed?"Suspender trato":"Delegar trato","Somente ração em reserva · sem compras automáticas","Organizando",5,0,()=>p.delegateFeed=!p.delegateFeed);
                 Action("delegate_harvest",p.delegateHarvest?"Suspender colheita":"Delegar colheita","Milho e soja sem contrato · requer espaço no armazém","Organizando",5,0,()=>p.delegateHarvest=!p.delegateHarvest);
-                if(!p.trained) Action("train","Treinar diarista","Trato e colheita no mesmo dia · diária de "+Money(sim.economy.Price(27)),"Ensinando",60,sim.economy.Price(54),()=>p.trained=true);
+                if(!p.trained) Action("train","Treinar ajudante","Trato e colheita no mesmo dia · diária de "+Money(sim.economy.Price(27)),"Ensinando",60,sim.economy.Price(54),()=>p.trained=true);
                 Action("dismiss","Encerrar contrato","Suspende as próximas diárias","Assinando",10,0,()=>p.helper=p.trained=p.delegateFeed=p.delegateHarvest=false);
             }
             section="Máquinas";

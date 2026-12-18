@@ -27,7 +27,7 @@ namespace OpwnWorld.Game
             // parks and gardens (Props/PropGarden.cs)
             "fountain_grand", "gazebo", "rose_bed", "bush_big", "reeds", "rock", "pond",
             // yards behind factories and workshops (Props/PropYard.cs)
-            "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
+            "site_crane", "dumpster", "pallet_stack", "barrels", "container", "scrap_pile", "tyre_stack", "trash_bags", "crate_stack", "pipe_stack", "forklift", "weeds",
             // the seaside (Props/PropBeach.cs)
             "lighthouse", "lifeguard_tower", "sailboat", "fishing_boat", "beach_kiosk", "surf_rack", "volley_net", "buoy", "coach",
             "tree_fir_snow", "bush_snow", "snowman", "snow_pile", "log_pile", "sled", "ski_rack", "lift_station", "lift_tower", "ski_gate", "snow_fence", "fire_pit", "skate_hut",

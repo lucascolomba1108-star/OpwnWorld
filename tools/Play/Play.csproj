@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion Condition="'$(TargetPlatformIdentifier)'=='browser'">1.0</SupportedOSPlatformVersion>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SimLib/OpwnWorld.Simulation.csproj" />
+    <EmbeddedResource Include="../../Assets/OpwnWorld/Resources/Content/*.json" LogicalName="%(Filename)" />
+  </ItemGroup>
+</Project>

@@ -177,6 +177,8 @@ namespace OpwnWorld.Sim
         public UiPage Page()
         {
             var page=new UiPage{title="Vida no bairro",rebuild=Page};
+            page.Button("Cidade em obras","Terrenos, construtora e aluguéis",sim.development.Page);
+            page.Button("Laços e legado","Encontros, cuidados e sucessão",sim.legacy.Page);
             page.Header("Projetos · 1 hora por dia");
             void Offer(string key)
             {

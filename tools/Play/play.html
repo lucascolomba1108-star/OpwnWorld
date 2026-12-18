@@ -1,0 +1,151 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpwnWorld · Cidade em obras</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6e9df;color:#19372f;font:15px system-ui,sans-serif}button,input{font:inherit;color:inherit}button{border:0;background:#fff9;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:650;transition:background .18s,transform .18s}button:enabled:hover{background:#d2e6d9;transform:translateY(-1px)}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:3px solid #c57340}button.primary,.selected{background:#164d41;color:white}button.primary:hover,.selected:hover{background:#246553!important}small{display:block;font-weight:450;color:#536861;line-height:1.4;margin-top:4px;font-size:13px}header,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{padding:14px 24px;background:#fbfaf4}header{border-bottom:1px solid #d8e0d9}#brand{font-size:22px;font-weight:850;letter-spacing:-1.3px;margin-right:18px}#brand b{color:#ba572c}.push{margin-left:auto}#wallet{font-weight:750;font-size:18px}#layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,470px);flex:1;min-height:0}#play{height:100dvh;display:flex;flex-direction:column}#stage{position:relative;overflow:hidden;background:radial-gradient(at 50% 46%,#fffbea,#d1e2d8 74%,#b6d2c9)}canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}#label,#tools,#meters,#notice{position:absolute;left:24px}#label{top:22px;pointer-events:none}h1,h2,h3,p{margin:0}h2{font-size:26px;letter-spacing:-1px;line-height:1.13}#meters{bottom:17px;display:flex;gap:18px;background:#fffdf4ea;padding:12px 18px;border-radius:18px;font-weight:600;font-size:12px}meter{display:block;width:76px;height:11px}#tools{right:20px;left:auto;top:20px}#notice{bottom:88px;max-width:80%;background:#19372fee;border-radius:14px;padding:14px;color:white;line-height:1.45;pointer-events:none}aside{background:#fcfaf4;overflow:auto;padding:24px;scrollbar-width:thin}#list{display:grid;gap:7px;margin-top:16px;animation:rise .22s ease-out}#list button,#list div{text-align:left;padding:13px;background:#eef0e8;border:1px solid #dce3d8}#list button:enabled:hover{background:#d8ead9;border-color:#96b8a6}#list div{border:0;border-radius:9px;background:#f5f2ea}h3,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;color:#587168;margin:12px 0 4px}#list button{position:relative;padding-right:30px}#list button:enabled:after{position:absolute;right:12px;top:calc(50% - 8px);content:'›';float:right;font-size:19px;line-height:15px;color:#467763}#list button small{max-width:93%}#filter{width:100%;padding:12px;border:1px solid #c7d7cd;border-radius:10px;margin-top:12px}#back{padding:8px 11px;background:#e5ecdf}#start{max-width:540px;padding:36px;margin:10vh auto;border-radius:28px;background:#fffdf6;box-shadow:0 30px 90px #34544320}#start h1{font-size:44px;letter-spacing:-2px;margin:12px 0}#start p{line-height:1.55;margin:12px 0;color:#536861}#start button{display:block;text-align:left;width:100%;margin-top:10px;padding:17px;background:#ecf0e7}#start .primary{background:#164d41}#start .primary small{color:#d6ede0}#status{color:#9d4923;padding:12px 0}footer{border-top:1px solid #d8e0d9;justify-content:center}footer button,header button{background:#ecf0e7}#notice:empty,[hidden]{display:none!important}#busy{position:fixed;inset:0;background:#14362922;z-index:10;display:grid;place-items:center}#busy span{background:#fffdf4;padding:20px 26px;border-radius:18px}
+@keyframes rise{from{opacity:.6;transform:translateY(7px)}}@media(max-width:800px){#layout{grid-template-columns:1fr;grid-template-rows:38% 1fr}aside{padding:14px}#meters,#brand{display:none}header,footer{gap:5px;padding:7px;font-size:12px}button{padding:8px}#tools{right:8px;top:8px}#label{top:8px;left:10px}#label h2{font-size:16px}#notice{bottom:8px;font-size:12px}#start{margin:4vh 12px;padding:24px}#wallet{font-size:14px}h2{font-size:22px}}
+</style>
+<section id="start"><div class="eyebrow">OpwnWorld &nbsp; / &nbsp; Edição de teste para PC</div>
+<h1>Cidade em obras</h1><p>Construa no seu bairro ou comece aos seis anos. A cada dia, moradores tomam decisões e a cidade muda.</p>
+<div id="status">Preparando a simulação local…</div>
+<div id="modes" hidden>
+<button id="resume" hidden>Continuar partida salva</button>
+<button class="primary" id="builder">Testar a construtora<small>26 anos · $ 25 mil de capital de teste · escolha Riverside para começar</small></button>
+<button id="child">Começar uma vida<small>Infância, estudos, amizades e família</small></button>
+<button id="load">Abrir arquivo de partida</button><button id="readcard">Ler cartão de lembranças</button></div>
+<p><small>Simulação em C# com visualização 3D simplificada. Use Salvar antes de fechar. O jogo roda neste dispositivo.</small></p></section>
+<dialog id="card"><h2>Lembranças</h2><p>Confira o texto antes de baixar. O cartão é um arquivo separado da partida.</p>
+<pre style="max-width:380px;white-space:pre-wrap" id="memories"></pre><button id="downloadcard">Baixar cartão</button><button id="closecard">Fechar</button></dialog>
+<input hidden type="file" id="cardfile" accept=".txt">
+<input hidden type="file" id="file" accept=".json">
+<div id="play" hidden>
+<header><span id="brand">opwn<b>world</b></span><div><strong id="who"></strong><small id="where"></small></div><div class="push"><strong id="clock"></strong><small id="date"></small></div><div id="wallet"></div><button id="save">Salvar</button><button id="export">Baixar save</button><button id="menu">Início</button></header>
+<main id="layout"><section id="stage">
+<canvas id="view"></canvas><canvas id="atlas" hidden></canvas>
+<div id="label"><h2 id="place"></h2><small id="phase"></small></div>
+<div id="tools" class="line"><button id="project" data-act="selected" hidden>Projeto</button><button id="cut">Interior</button><button id="minus">−</button><button id="plus">+</button></div>
+<div id="meters"></div><div id="notice"></div></section>
+<aside><div class="line"><button id="back" data-act="back">←</button><h2 id="title"></h2></div><small id="subtitle"></small>
+<input hidden id="filter" placeholder="Buscar destino" aria-label="Buscar destino"><button id="share" hidden>Cartão de lembranças</button><div id="list"></div></aside></main>
+<footer><button data-act="here">Local</button><button data-act="map">Mapa</button><button data-act="city">Obras</button><button data-act="family">Laços</button><button data-act="apps">Celular</button><button data-act="hour">+ 1 hora</button><button class="primary" data-act="day">Próximo dia →</button></footer></div>
+<div hidden id="busy"><span>Simulando…</span></div>
+<script type="module">
+const $=id=>document.getElementById(id),status=$('status');
+async function engine(){
+ const raw=/*ASSETS*/;
+ const memory=await Promise.all(Object.entries(raw).map(async ([name,text])=>{
+  const zipped=Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+  const buffer=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(name.endsWith('.js')){
+    const url=URL.createObjectURL(new Blob([new TextDecoder().decode(buffer).replaceAll('import.meta.url','location.href')],{type:'text/javascript'}));
+    return {name,behavior:'js-module-'+(name.split('.')[1]=='js'?'dotnet':name.split('.')[1]),resolvedUrl:url,moduleExports:await import(url)};
+  }
+  return {name,buffer,resolvedUrl:new URL(name,location.href).href,behavior:name.endsWith('.dll')?'assembly':'dotnetwasm'};
+ }));
+ const {dotnet}=memory.find(x=>x.name=='dotnet.js').moduleExports;
+ const host=await dotnet.withModuleConfig({locateFile:name=>new URL(name,location.href).href}).withConfig({mainAssemblyName:'Play.dll',assets:memory,globalizationMode:'invariant'}).create();
+ return (await host.getAssemblyExports('Play.dll')).Bridge;
+}
+let api,T,state,inside=false,angle=-.58,zoom=1,drag,sceneMap,draw3D,viewKey;
+const view=$('view'),atlas=$('atlas'),key='opwnworld-local-v1';
+function notice(text){$('notice').textContent=text;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').textContent='',8500)}
+async function run(fn){
+ if(!$('busy').hidden)return;
+ $('busy').hidden=false;
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ try{await fn()}catch(e){console.error(e);const msg='Não foi possível concluir. '+e.message.slice(0,160);notice(msg);status.textContent=msg}
+ finally{$('busy').hidden=true}
+}
+function act(c){run(()=>render(JSON.parse(api.Act(String(c)))))}
+function start(save){run(()=>{const data=JSON.parse(api.Start(save));$('start').hidden=true;$('play').hidden=false;render(data)})}
+function render(s){
+ const same=state?.title===s.title;
+ if(state?.scene!==s.scene)inside=false;
+ state=s;
+ for(const [id,value] of Object.entries({who:s.name+' · '+s.age+' anos',where:s.here,clock:s.time,date:s.date,wallet:s.money,title:s.title,subtitle:s.subtitle,place:s.map?'Mapa local':s.scene,phase:s.map?'Amarelo · livre   /   Laranja · ocupado   /   Vermelho · você':s.stage?(s.stage==='Terreno'?'Prévia do projeto':s.stage)+'   /   '+(s.floors?s.floors+' piso(s)':'56 m²'):s.lots+' lotes em desenvolvimento'}))$(id).textContent=value;
+ $('meters').replaceChildren();
+ for(const [key,title] of Object.entries({health:'Saúde',energy:'Energia',food:'Saciedade',happy:'Humor'})){
+  const label=document.createElement('label'),m=document.createElement('meter');m.max=100;m.low=30;m.high=55;m.optimum=95;m.value=s[key];label.append(title+' '+s[key],m);$('meters').append(label)
+ }
+ $('project').hidden=!s.selected;$('share').hidden=s.title!=='Histórias da família'||!s.items.length;
+ $('back').hidden=!s.back;$('filter').hidden=!s.map;if(!same)$('filter').value='';
+ const list=$('list'),scroll=list.parentNode.scrollTop;list.replaceChildren();
+ s.items.forEach((i,j)=>{
+  const el=document.createElement(i.tap?'button':i.kind==='Header'?'h3':'div');
+  el.textContent=[i.title,i.value].filter(Boolean).join('   ·   ');
+  if(i.detail){const small=document.createElement('small');small.textContent=i.detail;el.append(small)}
+  if(i.tap){el.disabled=!i.enabled;el.onclick=()=>act(j)}
+  list.append(el)
+ });
+ list.parentNode.scrollTop=same?scroll:0;
+ $('filter').oninput();
+ $('meters').hidden=s.map;notice(s.note);view.hidden=s.map;atlas.hidden=!s.map;$('cut').hidden=s.map||!s.floors||!['','Entregue','Terreno'].includes(s.stage);
+ if(s.map){sceneMap=JSON.parse(api.Map());mx=mz=0;ms=1}
+ redraw();
+}
+$('filter').oninput=()=>{for(const el of $('list').children)el.hidden=!el.textContent.toLowerCase().includes($('filter').value.toLowerCase())};
+for(const el of document.querySelectorAll('[data-act]'))el.onclick=()=>act(el.dataset.act);
+$('builder').onclick=()=>start('builder');$('child').onclick=()=>start('');
+$('closecard').onclick=()=>$('card').close();
+$('readcard').onclick=()=>$('cardfile').click();
+$('cardfile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>16000){status.textContent='Cartão grande demais.';return}
+ $('memories').textContent=await f.text();$('downloadcard').hidden=true;$('card').showModal()
+};
+$('share').onclick=()=>{
+ $('memories').textContent=JSON.parse(api.Stories()).join('\n\n');$('downloadcard').hidden=false;$('card').showModal()
+};
+$('downloadcard').onclick=()=>{
+ const a=document.createElement('a');a.download='Lembranças.txt';a.href=URL.createObjectURL(new Blob([$('memories').textContent],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+$('save').onclick=()=>run(()=>{localStorage.setItem(key,api.Save());$('resume').hidden=false;notice('Partida salva neste navegador.')});
+$('resume').onclick=()=>start(localStorage.getItem(key));
+$('menu').onclick=()=>{if(confirm('Voltar ao início? Alterações sem salvar serão perdidas.')){$('play').hidden=true;$('start').hidden=false}};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let file=e.target.files[0];if(file && file.size<25000000)start(await file.text());else if(file)status.textContent='Arquivo de partida grande demais.';e.target.value=''};
+$('export').onclick=()=>run(()=>{let a=document.createElement('a');a.download='OpwnWorld.json';a.href=URL.createObjectURL(new Blob([api.Save()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)});
+let mx=0,mz=0,ms=1;
+function map(){
+ const m=sceneMap,w=atlas.width=atlas.clientWidth*2,h=atlas.height=atlas.clientHeight*2,ctx=atlas.getContext('2d'),scale=.72*Math.min(w/m.width,h/m.depth)*ms;
+ ctx.translate(w/2+2*mx,h/2+2*mz);ctx.scale(scale,-scale);ctx.translate(-m.width/2,-m.depth/2);
+ ctx.fillStyle='#b2c99d';ctx.fillRect(0,0,m.width,m.depth);
+ const rect=(r,c)=>{ctx.fillStyle=c;ctx.fillRect(r.x,r.z,r.w,r.d)};
+ for(let z of m.zones)rect(z,({road:'#7c8d85',sidewalk:'#ebdfc9',water:'#62abad',plaza:'#e2d3bd',dirt:'#c7a483'})[z.kind]||'#a2be8d');
+ for(let b of m.buildings)rect(b,b.type==='home'?'#ede3cd':'#496c68');
+ for(let s of m.sites||[])rect({...s,w:8,d:7},s.stage?'#d26227':'#ffd455');
+ ctx.beginPath();ctx.arc(m.posX,m.posZ,Math.max(2,12/scale),0,7);ctx.fillStyle='#cb392a';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=4/scale;ctx.stroke();
+ atlas.onclick=e=>{
+  if(moved)return;
+  const x=(2*e.offsetX-w/2-2*mx)/scale+m.width/2,z=m.depth/2-(2*e.offsetY-h/2-2*mz)/scale;
+  const b=[...(m.sites||[]),...m.buildings].find(r=>x>=r.x&&x<=r.x+(r.w||8)&&z>=r.z&&z<=r.z+(r.d||7));
+  if(b && m.sites?.includes(b)){
+   const id=m.sites.indexOf(b);act('lot-'+id);return
+  }
+  if(b){$('filter').value=b.name;$('filter').oninput();notice(b.name);$('list').parentNode.scrollTop=0}
+ }
+}
+let moved=false;
+for(const c of [atlas,view]){
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=false;c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>2)moved=true;drag=[e.clientX,e.clientY];if(state.map){mx+=dx;mz+=dy}else angle+=dx*.009;redraw()};
+ c.onlostpointercapture=()=>drag=null;c.onwheel=e=>{e.preventDefault();magnify(e.deltaY>0?.9:1.1)}
+}
+function magnify(n){if(state.map)ms=Math.max(.7,Math.min(15,ms*n));else zoom=Math.max(.55,Math.min(3,zoom*n));redraw()}
+$('plus').onclick=()=>magnify(1.2);$('minus').onclick=()=>magnify(1/1.2);
+$('cut').onclick=()=>{inside=!inside;redraw()};
+function redraw(){
+ if(!state||$('play').hidden)return;
+ if(state.map)return map();
+ $('cut').textContent=inside?'Fachada':'Interior';
+ if(draw3D)draw3D(state);else $('phase').textContent+=' · WebGL indisponível'
+}
+window.onresize=redraw;
+/*SCENE*/
+try{
+ const lib=await new Response(new Blob([Uint8Array.from(atob('/*THREE*/'),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ T=await import(URL.createObjectURL(new Blob([lib],{type:'text/javascript'})));
+ try{draw3D=renderer()}catch(e){console.warn(e)}
+ api=await engine();status.textContent='';$('modes').hidden=false;
+ try{$('resume').hidden=!localStorage.getItem(key)}catch{}
+}catch(e){status.textContent='Abra o arquivo no Chrome ou Edge atualizado. '+e.message;console.error(e)}
+</script></html>

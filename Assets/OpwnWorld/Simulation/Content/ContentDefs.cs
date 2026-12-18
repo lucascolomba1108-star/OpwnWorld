@@ -384,6 +384,14 @@ namespace OpwnWorld.Sim
 
     public class WorldLayoutDef
     {
+        internal WorldLayoutDef ForDevelopment()
+        {
+            var copy=(WorldLayoutDef)MemberwiseClone();
+            copy.buildings=new List<BuildingDef>(buildings);
+            copy.props=new List<PropDef>(props);
+            copy.areas=new List<AreaDef>(areas);
+            return copy;
+        }
         public string id = "";                 // id of this map (a whole city); its neighbourhoods are the sectors
         public string name = "";               // shown to the player
         public string busStop = "";            // place id of the district's bus stop: where bus trips arrive

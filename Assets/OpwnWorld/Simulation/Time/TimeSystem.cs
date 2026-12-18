@@ -72,6 +72,8 @@ namespace OpwnWorld.Sim
             sim.needs.DayStart(newDay);
             sim.crime.DayStart(newDay);
             sim.neighborhood.DayStart(newDay);
+            sim.development.Day(newDay);
+            sim.legacy.Day(newDay);
             sim.events.DailyRoll(newDay);
         }
 

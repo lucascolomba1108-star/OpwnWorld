@@ -54,6 +54,7 @@ namespace OpwnWorld.Game
         InputRouter input;
         Transform worldRoot;
         string builtDistrict = "";
+        int builtRevision;
         readonly FarmYard farmYard = new FarmYard();
         /// <summary>Home whose furniture in the 3D world differs from the original layout ("" = none).</summary>
         string builtCustom = "";
@@ -134,6 +135,7 @@ namespace OpwnWorld.Game
             WorldStreamer.Attach(World, () => Player != null ? Player.transform.position : Rig != null && Rig.target != null ? Rig.FocusPoint : spawn);
             PathMover.Ground = (x, z) => World != null ? World.GroundHeight(x, z) : 0f;
             builtDistrict = layout.id;
+            builtRevision=Sim?.state.development.revision??0;
             Traffic = TrafficManager.Create(World, layout,
                 () => Sim != null ? GameCalendar.MinuteOfDay(Sim.Now) / 60f : 12f,
                 list =>
@@ -285,7 +287,7 @@ namespace OpwnWorld.Game
             bool repaint=sim.state.paint.Count>0 || (World.paint!=null && World.paint.Count>0);
             Sim=sim;
             tipDelay=Time.unscaledTime+15;
-            if (sim.world.DistrictId != builtDistrict || custom != "" || builtCustom != "" || repaint) BuildWorld(sim.world.layout);
+            if (sim.world.DistrictId != builtDistrict || custom != "" || builtCustom != "" || repaint || builtRevision!=0 || sim.state.development.revision!=0) BuildWorld(sim.world.layout);
             World.paint=sim.state.paint;
             builtCustom = custom;
             foreach (var b in World.buildings.Values) b.SetCutaway(false);
@@ -403,6 +405,19 @@ namespace OpwnWorld.Game
         void Update()
         {
             if (Sim == null) return;
+            if (!Busy && builtDistrict=="cidade" && Sim.world.DistrictId==builtDistrict && Player!=null && builtRevision!=Sim.state.development.revision)
+            {
+                var pos=Player.transform.position;
+                int x=(int)pos.x, z=(int)pos.z;
+                if(!Sim.world.grid.Walkable(x,z) && Sim.world.grid.NearestWalkable(ref x,ref z))
+                { pos.x=x+.5f; pos.z=z+.5f; }
+                BuildWorld(Sim.world.layout);
+                World.paint=Sim.state.paint;
+                CreateNpcs();
+                Player.OnWorldRebuilt();
+                Player.Teleport(pos.x,pos.z);
+                Npcs.Init(this);
+            }
             if (builtDistrict == "campo") farmYard.Refresh(World, Sim);
             if(Storage.BackgroundFailed)
             {

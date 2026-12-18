@@ -52,6 +52,13 @@ namespace OpwnWorld.Sim
                 }
                 level = next;
             }
+            var chosen=sim.GetCharacter(sim.state.legacy.chosen);
+            if(chosen!=null && chosen.alive && seen.Add(chosen.id))
+            {
+                var candidate=new Successor{who=chosen,relation="Pessoa escolhida",detail=chosen.FullName};
+                candidate.possible=CanContinueAs(chosen,out candidate.reason);
+                list.Add(candidate);
+            }
             return list;
         }
 
@@ -123,6 +130,7 @@ namespace OpwnWorld.Sim
             if (!st.meta.gameOver || !CanContinueAs(heir, out _)) return null;
             long day = sim.Today;
             int age = heir.AgeYears(day);
+            sim.legacy.PassTo(heir);
             foreach(var plot in st.farms) if(plot.ownerId==old.id) plot.ownerId=heir.id;
 
             S.ancestors.Add(new AncestorRecord { id = old.id, name = old.FullName, birthDay = old.birthDay, deathDay = old.deathDay, cause = st.meta.causeOfDeath, left = S.estateLeft });
@@ -130,6 +138,7 @@ namespace OpwnWorld.Sim
             int generation = S.generation + 1;
 
             // Brothers and sisters know each other as such.
+            if(old.GetRelationship(heir.id)?.kind==RelationKind.Child)
             foreach (var r in old.relationships)
             {
                 if (r.kind != RelationKind.Child || r.otherId == heir.id) continue;
@@ -228,7 +237,7 @@ namespace OpwnWorld.Sim
             var next = Simulation.FromState(sim.content, st);
             var spouse = next.GetCharacter(heir.partnerId);
             if (spouse != null && next.family.IsSpouse(spouse)) { next.state.kin.spouseId = spouse.id; next.state.kin.marriedDay = day; next.state.kin.worthAtWedding = next.kin.Worth(); }
-            next.Log(LogKind.Life, "Uma nova geração: a história continua com " + heir.FullName + ", " + age + " anos, " + (heir.gender == Gender.Female ? "filha" : "filho") + " da família de " + old.firstName + ".", true);
+            next.Log(LogKind.Life, "Uma nova geração: a história continua com " + heir.FullName + ", " + age + " anos. Legado de " + old.FullName + ".", true);
             return next;
         }
 

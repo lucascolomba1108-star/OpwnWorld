@@ -37,8 +37,38 @@ namespace OpwnWorld.SceneExport
             return right-left;
         }
 
+        static void CheckPen()
+        {
+            Shim.Reset();
+            var pen=new GameObject("Pen").AddComponent<PenMotion>();
+            pen.Build(3,null);
+            var jaws=pen.GetComponentsInChildren<Transform>().Where(t=>t.gameObject.name=="Mandible").ToArray();
+            if(jaws.Length!=2) throw new InvalidDataException("Missing pig jaws");
+            var open=new float[2];
+            var minY=float.PositiveInfinity;
+            for(int frame=0;frame<480;frame++)
+            {
+                pen.Step(1f/60);
+                for(int i=0;i<2;i++)
+                {
+                    var jaw=jaws[i];
+                    open[i]=Mathf.Max(open[i],Quaternion.Angle(Quaternion.identity,jaw.localRotation));
+                    foreach(var part in jaw.parent.GetComponentsInChildren<MeshFilter>())
+                    {
+                        var world=part.transform.localToWorldMatrix;
+                        foreach(var v in part.sharedMesh.RawVertices)
+                            minY=Mathf.Min(minY,world.MultiplyPoint3x4(v).y);
+                    }
+                }
+            }
+            Console.WriteLine($"Jaw excursion {open[0]:F2}/{open[1]:F2}, head clearance {minY-.052f:F3} m");
+            if(open.Min()<9 || minY<.052f || !float.IsFinite(minY)) throw new InvalidDataException("Pig feeding contact");
+            Shim.Reset();
+        }
+
         public static int Run(string folder)
         {
+            CheckPen();
             Directory.CreateDirectory(folder);
             using var writer=new StreamWriter(Path.Combine(folder,"Articulacoes.csv"));
             writer.WriteLine("Movimento;Idade;Detalhe;Pelve (graus);Cintura (graus);Peito (graus);Pulso E (graus);Pulso D (graus);Maior passo angular do pulso (graus);Flexão mín E;Flexão máx E;Flexão mín D;Flexão máx D");

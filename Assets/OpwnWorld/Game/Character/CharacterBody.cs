@@ -675,6 +675,22 @@ namespace OpwnWorld.Game
                 }
             }
 
+            // Sewn pocket on plain tees. Follow the mesh profile so the stitches bend with the chest.
+            if (lod.fine && s.top == TopKind.TShirt && s.print == 0 && s.outfit == OutfitKind.Casual)
+            {
+                float px = -b.chestRx*.46f, py = T*.59f, w = b.chestRx*.23f, h = T*.098f;
+                Pts[0] = new Vector2(px-w,py+h);
+                Pts[1] = new Vector2(px-w,py-h*.64f);
+                Pts[2] = new Vector2(px,py-h);
+                Pts[3] = new Vector2(px+w,py-h*.64f);
+                Pts[4] = new Vector2(px+w,py+h);
+                B.Paint(s.topRow,.65f,0);
+                B.DecalPoly(front,Pts,5,lift);
+                B.Paint(s.topTrimRow,.56f,0);
+                B.DecalLine(front,Pts[0],Pts[4],.008f*sc,lift+.001f,6);
+                B.Paint(s.topRow,.93f,0);
+                B.DecalStroke(front,Pts,5,.002f*sc,.002f*sc,.002f*sc,lift+.001f);
+            }
             if (s.top == TopKind.TShirt && s.print != 0)
             {
                 float py = T * 0.56f, r = 0.048f * sc;
@@ -871,7 +887,7 @@ namespace OpwnWorld.Game
                 }
                 B.Paint(s.topRow, 0.75f, 0.10f);
                 B.Loft(Q, lod.radLimb, lod.sub, CapKind.Flat, CapKind.Apex, 0f, b.armR * 0.12f);
-                if (lod.fine && s.top == TopKind.Polo)
+                if (lod.fine && (s.top == TopKind.Polo || s.top == TopKind.TShirt))
                 {
                     var h = Q.Key(0);
                     Q.Clear();

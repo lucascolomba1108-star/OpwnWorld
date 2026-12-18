@@ -34,3 +34,19 @@ Parâmetros do visualizador em horário 11, câmera wide e HUD desligado.
 ## Ainda em aberto
 
 A alimentação e o repouso dos animais, a interação das mãos com as plantas, a diversificação das plantas térreas e o restante dos modelos da cidade precisam de passes próprios. A revisão da cobertura e das janelas não aprova automaticamente o térreo ou o interior.
+
+## Residências e verificação por mapa
+
+A cobertura acompanha o recorte da casa. A escolha usa o lote e a variante do imóvel, sem consumir a sequência aleatória da partida. Confira os quatro lados, especialmente os caixilhos norte e leste, a posição da chaminé e o encontro das águas-furtadas com a neve. Piscinas, varais e espreguiçadeiras na cobertura são elementos de cenário. A circulação continua no térreo.
+
+Para repetir a comparação em quatro mapas e recapturar só a serra, use os comandos abaixo. BUILDING_MAP aceita cidade, neve, campo ou praia. A exportação parcial mantém os números de prancha e escreve um índice separado com sufixo _partial.
+
+~~~sh
+QUALITY=high SPOTS='laje:609,398,19;neve@neve:239,40,17;praia@praia:107,154,15;casa:227,385,12:home_player;rua:227,385,18;campo@campo:203,41,20;alta:611,38,19;centro:17,205,17' dotnet run --project tools/SceneExport -- /tmp/arte/bairros
+QUALITY=high BUILDING_MAP=neve BUILDINGS=1 dotnet run --project tools/SceneExport --no-build -- /tmp/arte/fachadas
+RIG=1 dotnet run --project tools/SceneExport --no-build -- /tmp/arte/poses
+~~~
+
+O teste de mandíbula percorre 480 quadros de um ciclo de oito segundos e mede a menor altura dos vértices da cabeça sobre a cama do curral. Confira também a relação do focinho com o cocho em cena. A prévia estática não reproduz esse ciclo.
+
+No visualizador HTML de cenas empacotadas, arraste para deslocar, use dois dedos para girar e aproximar ou use os botões. Início restaura o enquadramento. Para definir a vista inicial específica de uma cena, o JSON pode incluir `"label": "Colina", "camera": [12, 200, 33, 2]`. A ordem é zoom, rotação horizontal, inclinação e altura de foco.

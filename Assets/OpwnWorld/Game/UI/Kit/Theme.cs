@@ -9,16 +9,16 @@ namespace OpwnWorld.Game
         public const float RefWidth = 1080f, RefHeight = 1920f;
 
         public static readonly Color Ink = Hex("#1F2933");
-        public static readonly Color InkSoft = Hex("#52606D");
-        public static readonly Color InkMuted = Hex("#9AA5B1");
+        public static readonly Color InkSoft = Hex("#40515B");
+        public static readonly Color InkMuted = Hex("#56646D");
         public static readonly Color Panel = Hex("#FAF8F5");
         public static readonly Color PanelAlt = Hex("#F1EEE9");
         public static readonly Color Line = Hex("#E4E0DA");
-        public static readonly Color Accent = Hex("#2A9D8F");
+        public static readonly Color Accent = Hex("#096D62");
         public static readonly Color AccentSoft = Hex("#D8EFEB");
-        public static readonly Color Good = Hex("#3BB273");
-        public static readonly Color Warn = Hex("#E9A23B");
-        public static readonly Color Danger = Hex("#E0566B");
+        public static readonly Color Good = Hex("#146F4E");
+        public static readonly Color Warn = Hex("#925408");
+        public static readonly Color Danger = Hex("#B22F4C");
         public static readonly Color White = Color.white;
         public static readonly Color Clear = new Color(1f, 1f, 1f, 0f);
         public static readonly Color Dim = new Color(0.08f, 0.10f, 0.12f, 0.45f);

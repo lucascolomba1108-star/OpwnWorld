@@ -18,6 +18,9 @@ namespace OpwnWorld.Game
         static readonly IconId[] GaugeIcons = { IconId.Heart, IconId.Bolt, IconId.Food, IconId.Smile };
 
         static readonly Color Navy = Theme.Hex("#102D38"), Mint = Theme.Hex("#8CF1CD"), Gold = Theme.Hex("#FFD477");
+        static readonly Color Coral = Theme.Hex("#FF9488");
+        readonly Text[] readings = new Text[4];
+        readonly int[] lastReadings = { -1, -1, -1, -1 };
         RectTransform pad, thumb;
         readonly Button[] rates = new Button[4];
         static readonly int[] Speeds = { 0, 1, 2, 4 };
@@ -82,14 +85,16 @@ namespace OpwnWorld.Game
             needsButton.transition = Selectable.Transition.None;
             needsButton.navigation = new Navigation { mode = Navigation.Mode.None };
             needsButton.onClick.AddListener(ToggleDetails);
-            var strip = Ui.HStack(needs.transform, 14f, 26, 0);
+            var strip = Ui.HStack(needs.transform, 10f, 24, 0);
             Ui.Stretch(strip);
             for (int i = 0; i < 4; i++)
             {
                 gaugeIcons[i] = Ui.Icon(strip, GaugeIcons[i], 36f, Theme.InkSoft);
                 gauges[i] = Ui.Bar(strip, 1f, Theme.Good, 10f);
                 gauges[i].track.color = Theme.Hex("#38505B");
-                Ui.Size(gauges[i], -1f, 14f, 1f);
+                Ui.Size(gauges[i], -1f, 16f, 1f);
+                readings[i] = Ui.Label(strip, "", Theme.FontSmall, Theme.White, TextAnchor.MiddleCenter, true);
+                Ui.Size(readings[i], 56f, 42f);
             }
 
             var view = Ui.Panel(root, Navy, Theme.RadiusLarge, "Camera");
@@ -289,8 +294,13 @@ namespace OpwnWorld.Game
             {
                 float v = p.needs.Get(GaugeKeys[i]) / 100f;
                 gauges[i].Value = v;
-                gauges[i].Color = Theme.Level(v);
-                gaugeIcons[i].color = v < 0.25f ? Theme.Danger : Mint;
+                // Light foregrounds for the dark HUD. Keep the panel palette for details.
+                Color tone = v > .5f ? Mint : v > .25f ? Gold : Coral;
+                gauges[i].Color = gaugeIcons[i].color = tone;
+                int points = Mathf.RoundToInt(Mathf.Clamp01(v)*100);
+                if (lastReadings[i] == points) continue;
+                readings[i].text = points.ToString();
+                lastReadings[i] = points;
             }
 
             int unread=sim.phone.chat.Unread+sim.phone.notices.Unread+sim.initiative.PendingCount;

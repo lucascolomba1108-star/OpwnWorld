@@ -40,7 +40,10 @@ namespace OpwnWorld.Game
 
         internal static int ReviewBuildings(ContentDatabase content,Exporter exporter,string directory,string tier)
         {
-            using var csv=new StreamWriter(Path.Combine(directory,"buildings_"+tier+".csv"));
+            // Keep original sheet numbers for partial recaptures. Preserve the complete index.
+            string region=Environment.GetEnvironmentVariable("BUILDING_MAP");
+            bool partialReview=!string.IsNullOrWhiteSpace(region);
+            using var csv=new StreamWriter(Path.Combine(directory,"buildings_"+tier+(partialReview?"_partial":"")+".csv"));
             csv.WriteLine("sheet;row;column;district;id;x;z;width;depth;floors;roof;style;variant");
             bool interiors=Environment.GetEnvironmentVariable("INTERIORS")=="1";
             int page=0,total=0;
@@ -49,6 +52,7 @@ namespace OpwnWorld.Game
             {
                 Shim.Reset();
                 string name="buildings_"+tier+"_"+(++page).ToString("00");
+                if(partialReview && district.id!=region) continue;
                 var view=Begin(district,content,null);
                 var atlas=view.root.GetComponent<WorldResources>().atlas;
                 var stage=new GameObject("Gallery");
@@ -92,6 +96,7 @@ namespace OpwnWorld.Game
                 Console.WriteLine(name+" "+stats["triangles"]+" triangles");
                 atlas.Destroy();
             }
+            if(partialReview && total==0) throw new InvalidDataException("Unknown BUILDING_MAP "+region);
             Console.WriteLine(total+" buildings");
             return 0;
         }

@@ -14,7 +14,8 @@
   if (pack) {
     q.set('view','wide');
     const presets = {futebol:[7,0,40],basquete:[7,0,40],volei:[6,0,40],Kitchen0:[2.8,-38,38], studio:[1.48,0,5], elenco:[1.65,0,10], inicio:[7,45,50], interior:[6,45,50], torres:[12,45,50]};
-    const [zoom,yaw,pitch] = presets[sceneName] || (entry.data.frames ? [entry.data.zoom,0,14] : [9,45,50]);
+    const [zoom,yaw,pitch,fy] = entry.data.camera || presets[sceneName] || (entry.data.frames ? [entry.data.zoom,0,14] : [9,45,50]);
+    if (fy != null) q.set("fy",fy);
     for (const [k,v] of Object.entries({zoom,yaw,pitch})) q.set(k,v);
   }
   const base = (q.get('base') || 'scene') + '/';
@@ -174,7 +175,7 @@
   scene.background = col(mix([0.10, 0.13, 0.22], [0.74, 0.87, 0.93], day));
   const sunDir = [Math.sin(rad(22)) * Math.cos(rad(52)), -Math.sin(rad(52)), Math.cos(rad(22)) * Math.cos(rad(52))];   // Euler(52, 22, 0) * forward
   sun.castShadow = true;
-  const shadowPixels = data.tape || data.frames ? 1024 : 4096;
+  const shadowPixels = data.tape || data.frames ? 1024 : pack ? 2048 : 4096;
   sun.shadow.mapSize.set(shadowPixels,shadowPixels);
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   if ('intensity' in sun.shadow) sun.shadow.intensity = 0.5;   // shadowStrength 0.5
@@ -189,10 +190,12 @@
 
   // ------------------------------------------------------------------ câmera
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600);
-  const fwd = [Math.sin(rad(state.yaw)) * Math.cos(rad(state.pitch)), -Math.sin(rad(state.pitch)), Math.cos(rad(state.yaw)) * Math.cos(rad(state.pitch))];
   function placeCamera() {
+    const fwd = [Math.sin(rad(state.yaw)) * Math.cos(rad(state.pitch)), -Math.sin(rad(state.pitch)), Math.cos(rad(state.yaw)) * Math.cos(rad(state.pitch))];
     const el = renderer.domElement, aspect = el.clientWidth / Math.max(1, el.clientHeight);
-    const size = state.zoom * (data.frames ? Math.max(1,1.1/aspect) : 1);
+    // Keep the featured building or full cast in view on a narrow portrait screen.
+    const framing = data.frames ? 1.1 : data.camera ? (sceneName === 'studio' ? 1.46 : .97) : 0;
+    const size = state.zoom * Math.max(1,framing/aspect);
     camera.top = size; camera.bottom = -size; camera.left = -size * aspect; camera.right = size * aspect;
     const f = new THREE.Vector3(state.fx, state.fy, -state.fz);
     const dist = state.view === 'wide' ? 160 : 30;   // CameraDistance = 30
@@ -209,23 +212,42 @@
   stage.appendChild(renderer.domElement);
   function draw() { renderer.render(scene, camera); }
   function resize() {
-    renderer.setPixelRatio(Math.min(data.tape || data.frames ? 1.5 : Infinity,window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(pack || data.tape || data.frames ? 1.5 : Infinity,window.devicePixelRatio || 1));
     renderer.setSize(stage.clientWidth, stage.clientHeight, false);
     renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
     placeCamera(); draw();
   }
 
-  // Arrastar move o foco no chão; a roda do mouse muda o zoom.
-  let drag = null;
+  // Um toque move o foco. Dois dedos controlam distância e rotação.
   const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
-  el.addEventListener('pointerup', () => { drag = null; });
-  el.addEventListener('pointermove', (e) => {
+  const fingers = new Map();
+  const pinch = () => {
+    const [a,b] = fingers.values();
+    return {length:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)), angle:Math.atan2(b.y-a.y,b.x-a.x)};
+  };
+  el.addEventListener('pointerdown', e => {
+    if (fingers.size >= 2) return;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    el.setPointerCapture(e.pointerId);
+  });
+  for (const event of ['pointerup','pointercancel','lostpointercapture'])
+    el.addEventListener(event, e => fingers.delete(e.pointerId));
+  el.addEventListener('pointermove', e => {
+    const drag = fingers.get(e.pointerId);
     if (!drag) return;
-    const k = (2 * camera.top) / el.clientHeight, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
-    drag = { x: e.clientX, y: e.clientY };
-    const sy = Math.sin(rad(state.yaw)), cy = Math.cos(rad(state.yaw)), up = dy / Math.sin(rad(state.pitch));
-    state.fx += -dx * cy + up * sy; state.fz += dx * sy + up * cy;
+    const before = fingers.size === 2 && pinch();
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if (before) {
+      const after = pinch();
+      state.zoom = Math.max(.45, Math.min(80,state.zoom*before.length/after.length));
+      state.yaw += (after.angle-before.angle)*180/Math.PI;
+    } else {
+      const k = (2*camera.top)/el.clientHeight;
+      const dx=(e.clientX-drag.x)*k, dy=(e.clientY-drag.y)*k;
+      const sy=Math.sin(rad(state.yaw)), cy=Math.cos(rad(state.yaw)), up=dy/Math.max(.08,Math.sin(rad(state.pitch)));
+      state.fx += -dx*cy+up*sy;
+      state.fz += dx*sy+up*cy;
+    }
     placeCamera(); draw();
   });
   el.addEventListener('wheel', (e) => {
@@ -252,7 +274,7 @@
       Read0:'Livro e celular',Cook0:'Preparo e prato',Guitar0:'Música e vôlei',Teach0:'Aula e escrita',Talk0:'Conversa e aceno',studio:'Estúdio',elenco:'Personagens',inicio:'Rua',interior:'Casa',torres:'Centro'};
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Cenário');
-    for (const name of Object.keys(pack)) select.add(new Option(labels[name] || name,name));
+    for (const name of Object.keys(pack)) select.add(new Option(pack[name].data.label || labels[name] || name,name));
     select.value = sceneName;
     select.onchange = () => { location.hash = select.value; location.reload(); };
     nav.append(select);
@@ -311,7 +333,10 @@
         nav.style.display = 'none';
         renderFrame(0);
       } else requestAnimationFrame(animate);
-    } else control('Voltar', () => Object.assign(state,initial));
+    } else {
+      control('Girar', () => state.yaw = (state.yaw+45)%360);
+      control('Início', () => Object.assign(state,initial));
+    }
     document.body.append(nav);
     }
   }

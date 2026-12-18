@@ -427,6 +427,17 @@ namespace OpwnWorld.Game
                 k.Slab(V(0f, 0.012f, 0f), X - 0.18f, 0.003f, Z - 0.18f, 0.04f, 0.001f, Fabric(cream), default, 3);
                 k.Slab(V(0f, 0.015f, 0f), X - 0.3f, 0.002f, Z - 0.3f, 0.03f, 0.001f, Fabric(b), default, 3);
                 k.Slab(V(0f, 0.017f, 0f), Mathf.Min(X, Z) * 0.34f, 0.002f, Mathf.Min(X, Z) * 0.34f, 0.01f, 0.001f, Fabric(cream), Yaw(45f), 1);
+                if (GraphicsQuality.PropDetail != 2)
+                {
+                    float motif = Mathf.Min(X,Z);
+                    k.Box(V(0,.019f,0),motif*.23f,.002f,motif*.23f,Fabric(a),Yaw(45));
+                    k.Box(V(0,.021f,0),motif*.11f,.002f,motif*.11f,Fabric(cream),Yaw(45));
+                    if (X > Z*1.35f)
+                        for (int end=-1;end<=1;end+=2)
+                            for (int j=-1;j<=1;j++)
+                                k.Box(V(end*(X*.5f-.27f),.017f,j*(Z-.36f)*.31f),
+                                    .105f,.002f,.105f,Fabric(cream),Yaw(45));
+                }
                 int n = Mathf.Max(4, Mathf.RoundToInt(Z / 0.07f));
                 for (int i = 0; i < n; i++)
                     for (int sx = -1; sx <= 1; sx += 2)

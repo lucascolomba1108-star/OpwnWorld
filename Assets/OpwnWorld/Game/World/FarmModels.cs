@@ -86,6 +86,10 @@ namespace OpwnWorld.Game
                 Head(.19f,.01f,.28f,.29f),Head(.32f,-.015f,.235f,.238f),
                 Head(.46f,-.062f,.146f,.133f),Head(.54f,-.071f,.122f,.099f)});
             s.Push(head,tilt,V.one);
+            // Mandible rotates beneath the fixed upper snout, in the tilted head frame.
+            int jaw=s.Group(new V(0,-.143f,.255f),OutdoorMotion.None,0);
+            s.Use(S.Hide,0,jaw).Ball(new V(0,-.193f,.37f),new V(.127f,.069f,.156f));
+            s.Use(S.Rubber,5,jaw).Ball(new V(0,-.164f,.442f),new V(.109f,.018f,.098f));
             s.Use(S.Fabric,1,neck).Ball(new V(0,-.065f,.544f),new V(.145f,.113f,.048f),3);
             for(int i=-1;i<=1;i+=2)
             {

@@ -57,7 +57,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 - [ ] **Interface rural.** Testar retorno ao painel, legibilidade da margem e conclusão do guia no celular.
 - [ ] **Plantas reais.** Há 24 pátios com acessos de serviço, incluindo 22 novos. Conferir o corte da câmera e a colisão das duas entradas no aparelho.
 - [ ] **Edifícios especiais.** Conferir circulação do shopping em Unity e doca com veículo. O fórum recebeu frontão e balança, as escolas ganharam brises coloridos e a torre do relógio ganhou telhado de terracota. Validar luzes de entrada em Unity. Rever também a sinalização do hospital, da prefeitura, do presídio e das arenas.
-- [ ] **Auditoria visual.** As 2.901 miniaturas das 967 fachadas passaram na checagem de recorte. A revisão das pranchas em alta identificou repetição de telhados, especialmente nos chalés de neve e nas casas de laje. Foram corrigidos os letreiros e o acabamento das entradas norte e leste. Falta percorrer fundos e transições na rua e variar a arquitetura residencial.
+- [ ] **Auditoria visual.** As 2.901 miniaturas das 967 fachadas passaram na checagem de recorte. A revisão das pranchas em alta identificou repetição de telhados, especialmente nos chalés de neve e nas casas de laje. Foram corrigidos os letreiros e o acabamento das entradas norte e leste. Há variação residencial por lote, águas-furtadas, painéis, lajes e terraços. As janelas dos pavimentos superiores agora cobrem também fundos e laterais. Falta percorrer os fundos e as transições na rua em Unity, inclusive à noite.
 
 ## P1 — Simulação rural e logística
 
@@ -68,7 +68,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 - [x] **Água.** Criar poço, reservatório, bomba, irrigação por gotejamento e pivô. Cobrar consumo de energia e manutenção. Irrigação automática disponível. Pivô simulado no manejo.
 - [x] **Sementes e frutas.** Incluir trigo, vagem, café, cana, hortaliças, laranja, banana e uva. Diferenciar mudas, época de plantio, sementes guardadas, poda, qualidade e colheitas recorrentes.
 - [x] **Sanidade vegetal.** Criar inspeção de pragas, prevenção, assistência agronômica e perdas graduais informadas ao jogador.
-- [ ] **Porcos.** A maternidade no lote mostra leitões e sua evolução até o desmame. Faltam a sequência do parto, a transferência animada e a inspeção de focinho, mastigação e repouso em Unity.
+- [ ] **Porcos.** A maternidade no lote mostra leitões e sua evolução até o desmame. Faltam a sequência do parto, a transferência animada e a inspeção de focinho, mastigação e repouso em Unity. A mandíbula acompanha a cabeça e abre durante a pausa. O teste RIG mede a amplitude e a folga até o piso.
 - [ ] **Outros animais.** Galinheiro e aprisco têm animais, alimentação, ovos, tosquia, lã e venda. Vincular o rebanho distante ao produtor e incluir criação de corte.
 - [x] **Ração e resíduos.** Moer milho, formular ração, reservar alimento para o inverno, limpar instalações, compostar resíduos e aproveitar adubo.
 - [ ] **Máquinas.** Há piloto de linha, plantadeira, combustível, desgaste, manutenção, aluguel e revenda. Faltam engate manual, direção em mapa aberto, colheitadeira e caminhão.
@@ -101,7 +101,7 @@ Consulte o [guia da fazenda](FAZENDA.md), a [auditoria dos quatro mapas](INTERIO
 
 ## P0 — Antes de chamar o jogo de pronto para teste amplo
 
-- [ ] **Unity 6 e APK completo.** Os 389 identificadores de arquivos e pastas foram versionados e verificados. O build verifica cena, URP, material, recursos e ARM64. Faltam importação real, fontes, entrada, compilação do APK e instalação. O WebView usa outro salvamento.
+- [ ] **Unity 6 e APK completo.** Os 390 identificadores de arquivos e pastas foram versionados e verificados. O build verifica cena, URP, material, recursos e ARM64. Faltam importação real, fontes, entrada, compilação do APK e instalação. O WebView usa outro salvamento.
 - [ ] **Uma vida jogável.** Fazer no aparelho a jornada de criar personagem, caminhar, estudar, interagir, conseguir emprego, receber, pagar despesas, avançar o ano, salvar, reabrir e trocar de vida. Repetir offline e após interromper uma gravação ou uma decisão. Verificar restauração de backup e migração.
 - [ ] **Controle, câmera e HUD.** Testar toque curto, arrasto, dois dedos, cancelamento, navegação em ladeiras, interiores e portas, paredes ocultas, retorno de diálogos, fila de ações e câmera de partidas. Conferir teclado, recortes de tela, datas e saldos longos, área de toque, rolagem e transições do celular.
 - [ ] **Desempenho.** Usar o painel de três dedos com P95 e contador de coletas. Medir tempo por quadro, memória, coleta de lixo e aquecimento em Android de entrada nas três qualidades. Percorrer divisas de bairros e multidões, viajar, salvar, virar estação e assistir a cinco sets. Registrar modelo e versão do Android.

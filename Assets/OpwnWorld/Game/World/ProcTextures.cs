@@ -28,6 +28,7 @@ namespace OpwnWorld.Game
         {
             switch (kind)
             {
+                case SurfaceKind.Snow: return 5f;
                 case SurfaceKind.Grass: return 4f;
                 case SurfaceKind.Asphalt: return 4f;
                 case SurfaceKind.Paving: return 2f;
@@ -235,6 +236,15 @@ namespace OpwnWorld.Game
             hue = 0f;
             switch (kind)
             {
+                case SurfaceKind.Snow:
+                {
+                    // Wind-shaped drifts, with fine blue-tinted shadows in the troughs.
+                    float wind = VN(u*3,v*3,3,3,338);
+                    float drift = VN(u*2,v*8+wind,2,8,339);
+                    l += .036f*wind + .045f*drift + .03f*(H(x,y,340)-.5f);
+                    hue = drift*.38f;
+                    break;
+                }
                 case SurfaceKind.Grass:
                 {
                     // Soft mottling plus scattered dark/light blades.
@@ -242,7 +252,9 @@ namespace OpwnWorld.Game
                     float s = H(x, y, 3);
                     if (s < 0.10f) l -= 0.10f; else if (s > 0.90f) l += 0.09f;
                     if (H(x, y / 3, 4) > 0.86f) l += 0.05f;
-                    hue = 0.7f * VN(u * 6f, v * 6f, 6, 6, 5);
+                    float turf = VN(u * 3f, v * 3f, 3, 3, 333);
+                    l += .105f * turf;
+                    hue = .85f * VN(u * 6f, v * 6f, 6, 6, 5) - .8f * turf;
                     break;
                 }
                 case SurfaceKind.Asphalt:
@@ -456,7 +468,14 @@ namespace OpwnWorld.Game
                     int seg = xo / 64, lx = xo % 64;
                     if (ly == 0 || lx == 0) { l = 0.78f; break; }
                     l += (H(row, seg, 122) - 0.5f) * 0.16f + 0.05f * VN(u * 4f, v * 64f, 4, 64, 123);
-                    if (ly == 1) l += 0.04f;
+                    // Grain bends around the occasional knot. Fade it at board ends.
+                    float dx = (lx - 16f - H(row, seg, 332) * 32f) * .32f;
+                    float dy = ly - 8f;
+                    float r = Mathf.Sqrt(dx*dx+dy*dy);
+                    float knot = Mathf.Clamp01(1f-r*.21f);
+                    l += .052f*Mathf.Sin(ly*2.45f + VN(4*u,16*v,4,16,334)*2.5f + knot*6f);
+                    if (H(row,seg,335) > .72f) l -= knot*(.18f+.11f*Mathf.Cos(5*r));
+                    if (ly == 1) l += 0.065f;
                     hue = (H(row, seg, 124) - 0.5f) * 0.9f;
                     break;
                 }
@@ -467,7 +486,10 @@ namespace OpwnWorld.Game
                     if (lx < 2 || ly < 2) { l = 0.80f; break; }
                     bool even = ((cx + cy) & 1) == 0;
                     l += (even ? 0.035f : -0.035f) + (H(x, y, 131) - 0.5f) * 0.025f + 0.03f * ((lx + ly) / 126f - 0.5f);
-                    if (lx == 2 || ly == 2) l += 0.04f;
+                    float vein = Mathf.Abs(VN(u*3,v*3,3,3,336) + .18f*VN(u*15,v*15,15,15,337));
+                    l -= .085f*Mathf.Clamp01(1f-9f*vein);
+                    if (lx == 2 || ly == 2) l += 0.06f;
+                    if (lx == 63 || ly == 63) l -= .045f;
                     hue = even ? 0.25f : -0.25f;
                     break;
                 }

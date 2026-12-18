@@ -22,10 +22,11 @@
   #top .c { text-align: center; color: white; flex: 1.6; white-space: pre; }
   #top .r { font-weight: bold; text-align: right; }
   #needs { left: 80px; right: 80px; top: 134px; height: 86px; border-radius: 28px; background: rgba(16,45,56,.9);
-           display: flex; align-items: center; gap: 14px; padding: 0 26px; }
-  #needs svg { width: 30px; height: 30px; flex: none; fill: #8cf1cd; }
-  #needs .bar { flex: 1; height: 10px; border-radius: 5px; background: #E4E0DA; overflow: hidden; }
-  #needs .bar i { display: block; height: 100%; border-radius: 5px; background: #3BB273; }
+           display: flex; align-items: center; gap: 10px; padding: 0 24px; }
+  #needs svg { width: 36px; height: 36px; flex: none; fill: #8cf1cd; }
+  #needs .bar { flex: 1; height: 16px; border-radius: 8px; background: #38505B; overflow: hidden; }
+  #needs .bar i { display: block; height: 100%; border-radius: 5px; background: #8cf1cd; }
+  #needs b { color: white; width: 56px; text-align: center; font-size: 28px; }
   #bottom { left: 24px; right: 24px; height: 148px; border-radius: 44px; background: rgba(16,45,56,.96);
             display: flex; padding: 0 12px; }
   #bottom .cell { flex: 1; position: relative; }
@@ -33,9 +34,9 @@
   #bottom .lbl { position: absolute; left: 0; right: 0; bottom: 10px; height: 40px; line-height: 40px; text-align: center; font-size: 24px; color: white; }
   #bottom .disc { position: absolute; left: 50%; top: 14px; width: 80px; height: 80px; margin-left: -40px; border-radius: 50%; background: #8cf1cd; }
   #bottom .accent svg { fill: #102d38; }
-  nav {position:fixed; bottom:14px; left:50%; transform:translateX(-50%); display:flex; background:#102d38; border-radius:22px; padding:5px; box-shadow:0 4px 12px #081d2844}
+  nav {position:fixed; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; background:#102d38; border-radius:22px; padding:5px; box-shadow:0 4px 12px #081d2844}
   button,select {background:#102d38;color:#fff;border:none;min-height:44px;min-width:44px;border-radius:18px;font:bold 15px system-ui;cursor:pointer}
-  select {color:#8cf1cd;padding:0 5px;max-width:calc(100vw - 190px)}
+  select {color:#8cf1cd;padding:0 5px;max-width:calc(100vw - 240px)}
   button:last-child {background:#8cf1cd;color:#102d38;padding:0 12px}
   #note { position: fixed; left: 8px; bottom: 6px; font-size: 11px; color: #9AA5B1; pointer-events: none; }
   body.view-phone #note { display: none; }
@@ -47,10 +48,10 @@
   <div id="hud">
     <div class="panel" id="top"><div class="l">Lucas<br>6 anos</div><div class="c" id="hud-date"></div><div class="r">$ 15,00</div></div>
     <div class="panel" id="needs">
-      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.200 2.800 4.500 6.300 4.500c2 0 3.600 1.100 4.700 2.600h2c1.100-1.500 2.700-2.600 4.700-2.600 3.500 0 5.400 3.700 3.900 7.200C19.500 16.400 12 21 12 21z"/></svg><div class="bar"><i style="width:92%"></i></div>
-      <svg viewBox="0 0 24 24"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 10h-5.800z"/></svg><div class="bar"><i style="width:84%"></i></div>
-      <svg viewBox="0 0 24 24"><path d="M7 2v8a2 2 0 0 0 1.500 1.900V22h2V11.900A2 2 0 0 0 12 10V2h-1.500v6h-1V2h-1v6h-1V2zm8.500 0c-1.700 1.200-2.500 3.500-2.500 6v5h2v9h2V2z"/></svg><div class="bar"><i style="width:70%"></i></div>
-      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.500 8a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zm7 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM12 18c-2.400 0-4.400-1.400-5.300-3.500h10.600C16.400 16.600 14.400 18 12 18z"/></svg><div class="bar"><i style="width:78%"></i></div>
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.200 2.800 4.500 6.300 4.500c2 0 3.600 1.100 4.700 2.600h2c1.100-1.500 2.700-2.600 4.700-2.600 3.500 0 5.400 3.700 3.900 7.200C19.500 16.400 12 21 12 21z"/></svg><div class="bar"><i style="width:92%"></i></div><b>92</b>
+      <svg viewBox="0 0 24 24"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 10h-5.800z"/></svg><div class="bar"><i style="width:84%"></i></div><b>84</b>
+      <svg viewBox="0 0 24 24"><path d="M7 2v8a2 2 0 0 0 1.500 1.900V22h2V11.900A2 2 0 0 0 12 10V2h-1.500v6h-1V2h-1v6h-1V2zm8.500 0c-1.700 1.200-2.500 3.500-2.500 6v5h2v9h2V2z"/></svg><div class="bar"><i style="width:70%"></i></div><b>70</b>
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.500 8a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zm7 0a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM12 18c-2.400 0-4.400-1.400-5.300-3.500h10.600C16.400 16.600 14.400 18 12 18z"/></svg><div class="bar"><i style="width:78%"></i></div><b>78</b>
     </div>
     <div class="panel" id="bottom">
       <div class="cell"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="4.500"/><path d="M3.500 21c0-4.700 3.800-7.500 8.500-7.500s8.500 2.800 8.500 7.500z"/></svg><div class="lbl">Perfil</div></div>

@@ -13,7 +13,7 @@ namespace OpwnWorld.Game
         Flat = 0,
         Grass, Asphalt, Paving, PlazaTiles, Dirt, Concrete, Stone,
         Plaster, Brick, Siding, RoofTile, Wood, Planks, FloorTiles, Glass,
-        ConcretePanel, Stucco, MetalPanel, RoofGravel, Loam, Bedding, Hide, Canopy, Parquet, Terrazzo, Weave
+        ConcretePanel, Stucco, MetalPanel, RoofGravel, Loam, Bedding, Hide, Canopy, Parquet, Terrazzo, Weave, Snow
     }
 
     /// <summary>

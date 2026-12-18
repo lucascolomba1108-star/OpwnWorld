@@ -8,7 +8,7 @@ namespace OpwnWorld.Game
     public enum OutdoorSurface { Bark, Foliage, Metal, PaintedMetal, Glass, Rubber, Plastic, Stone, Water, Wood, Fabric, Ground, Lamp, Hide, Canopy, CarPaint }
 
     /// <summary>Cheap ambient motion applied to a pivot under a prop's <c>Dynamic</c> child (see <see cref="OutdoorAmbient"/>).</summary>
-    public enum OutdoorMotion { None, Sway, Rustle, Water, Swing, Flutter }
+    public enum OutdoorMotion { None, Sway, Rustle, Water, Swing, Flutter, Flame }
 
     /// <summary>Material lookup for outdoor props: one small function per surface kind, all backed by <see cref="MaterialCache"/> for now.</summary>
     public static class OutdoorMaterials
@@ -44,9 +44,9 @@ namespace OpwnWorld.Game
         static Material Rubber(Color c) => MaterialCache.Get(c);
         static Material Plastic(Color c) => MaterialCache.Get(c);
         static Material Stone(Color c) => MaterialCache.Get(c);
-        static Material Water(Color c) => MaterialCache.Get(c);
+        static Material Water(Color c) => MaterialCache.GetTransparent(new Color(c.r,c.g,c.b,.79f));
         static Material Wood(Color c) => MaterialCache.Get(c);
-        static Material Fabric(Color c) => MaterialCache.Get(c);
+        static Material Fabric(Color c) => MaterialCache.Get(c,SurfaceKind.Weave);
         /// <summary>Paint, decals, soil, petals: flat things lying on the ground (never cast shadows).</summary>
         static Material Ground(Color c) => MaterialCache.Get(c);
         /// <summary>Lantern glass and lenses: the surfaces night lighting switches on.</summary>

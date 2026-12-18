@@ -128,6 +128,7 @@ namespace OpwnWorld.Game
             {
                 k.Cyl(V(0f, 0f, 0f), r, 0.04f, under, 16, r - 0.02f);
                 k.Torus(V(0f, 0.11f, 0f), r - 0.08f, 0.1f, bolster, default, 360f, 20, 8);
+                k.Torus(V(0,.139f,0),r+.015f,.006f,pad,default,360,32,4);
                 k.Cushion(V(0f, 0.035f, 0f), (r - 0.12f) * 2f, 0.07f, (r - 0.12f) * 2f, pad, 0.9f, 0.9f, default, 14, 5);
                 // A small blanket folded over the rim.
                 k.Drape(V(0f, 0.09f, r * 0.28f), r * 0.9f, r * 0.55f, 0.05f, Fabric(Pal.Cream), 0.05f, 6, 0.008f, 0.004f, Yaw(20f), 0.09f);
@@ -328,6 +329,8 @@ namespace OpwnWorld.Game
                     float x = -X * 0.5f + (i + 0.5f) * dw;
                     float dh = dTop - dBot - 0.01f, cy = dBot + 0.005f + dh * 0.5f;
                     k.Panel(V(x, cy, zf), dw - 0.012f, dh, 0.02f, 0.012f, 0.006f, wood, 2);
+                    for(int j=-1;j<=1;j+=2)
+                        k.BoxAt(V(x+j*(dw*.5f-.038f),cy,zf-.022f),.012f,dh-.085f,.009f,wood2);
                     if (mirror && i == mi)
                     {
                         k.Panel(V(x, cy, zf - 0.02f), dw - 0.1f, dh - 0.12f, 0.006f, 0.008f, 0.002f, SolidGlass(Pal.Mirror), 1);
@@ -373,7 +376,9 @@ namespace OpwnWorld.Game
             {
                 float cy = H * 0.5f + 0.03f;
                 k.Panel(V(0f, cy, 0f), W, H, 0.05f, W * 0.5f, 0.014f, wood, 5);
-                k.Panel(V(0f, cy, -0.0485f), W - 0.1f, H - 0.1f, 0.01f, W * 0.5f - 0.05f, 0.003f, SolidGlass(Pal.Mirror), 5);
+                k.Panel(V(0f, cy, -0.0485f), W - 0.1f, H - 0.1f, 0.01f, W * 0.5f - 0.05f, 0.003f, MaterialCache.Get(Pal.Mirror,SurfaceKind.Glass), 5);
+                for(int j=-1;j<=1;j+=2)
+                    k.Cyl(V(j*W*.5f,cy,0),.033f,.045f,brass,12,-1f,Roll(j*90));
                 k.BoxAt(V(-W * 0.18f, cy + H * 0.14f, -0.0605f), 0.03f, H * 0.34f, 0.002f, Glow(Pal.White), Roll(14f));
                 k.BoxAt(V(-W * 0.08f, cy + H * 0.1f, -0.0605f), 0.012f, H * 0.2f, 0.002f, Glow(Pal.White), Roll(14f));
                 // A scarf over one side and a hat on the top.

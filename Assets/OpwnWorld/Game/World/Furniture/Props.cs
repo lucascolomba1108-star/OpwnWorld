@@ -219,14 +219,16 @@ namespace OpwnWorld.Game
                 }
                 else if (style == 2)
                 {
-                    float trunk = grow * 0.5f;
-                    k.Rod(basePos, basePos + V(0.01f, trunk, 0f), potR * 0.14f, Wood(Pal.Dark), 6, potR * 0.1f, false, false);
-                    float cr = grow * 0.34f;
-                    Vector3 c = basePos + V(0f, trunk + cr * 0.55f, 0f);
-                    k.Ball(c, cr * 2f, cr * 1.7f, cr * 2f, l1, 10, 6);
-                    k.Ball(c + V(cr * 0.55f, cr * 0.45f, cr * 0.2f), cr * 1.25f, cr * 1.1f, cr * 1.25f, l2, 8, 5);
-                    k.Ball(c + V(-cr * 0.5f, cr * 0.3f, -cr * 0.35f), cr * 1.2f, cr * 1.05f, cr * 1.2f, l2, 8, 5);
-                    k.Ball(c + V(-cr * 0.1f, cr * 0.75f, cr * 0.3f), cr * 1.1f, cr, cr * 1.1f, l1, 8, 5);
+                    for(int i=0;i<16;i++)
+                    {
+                        float t=i/15f, yaw=137.51f*i;
+                        var leaf=Rot(-82f+t*58f,yaw,0);
+                        var start=basePos+Yaw(yaw)*V(0,0,potR*.19f);
+                        var bend=start+leaf*V(0,0,grow*.29f);
+                        k.Rod(start,bend,grow*.011f,l2,4,grow*.007f);
+                        k.Leaf(bend,grow*(.73f-.36f*t),grow*(.1f+.089f*t),
+                            i%3==0?l1:l2,leaf,.18f+.14f*t,.41f);
+                    }
                 }
                 else if (style == 3)
                 {

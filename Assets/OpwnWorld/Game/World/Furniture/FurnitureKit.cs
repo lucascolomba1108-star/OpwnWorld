@@ -5,13 +5,12 @@ using UnityEngine;
 namespace OpwnWorld.Game
 {
     /// <summary>
-    /// The only place where furniture and decoration ask for materials: one function per kind of surface. Today they
-    /// are all flat colours from <see cref="MaterialCache"/>; to give a kind a texture, change its function here.
+    /// Shared finishes respect the texture quality setting.
     /// </summary>
     internal static class Surfaces
     {
-        public static Material Wood(Color c) => MaterialCache.Get(c);
-        public static Material Fabric(Color c) => MaterialCache.Get(c);
+        public static Material Wood(Color c) => MaterialCache.Get(c,SurfaceKind.Wood);
+        public static Material Fabric(Color c) => MaterialCache.Get(c,SurfaceKind.Weave);
         public static Material Metal(Color c) => MaterialCache.Get(c);
         public static Material Plastic(Color c) => MaterialCache.Get(c);
         public static Material Ceramic(Color c) => MaterialCache.Get(c);

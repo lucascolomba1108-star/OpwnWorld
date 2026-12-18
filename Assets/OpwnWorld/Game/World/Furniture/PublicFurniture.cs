@@ -988,17 +988,22 @@ namespace OpwnWorld.Game
             bodyC = Pal.Shade(k.Pick(bodies, 1), 0.85f);
             Material body = Plastic(bodyC), bodyD = Plastic(Pal.Shade(bodyC, 0.78f)), dark = Plastic(Pal.Black), chrome = Metal(Pal.Chrome), glass = Glass(Pal.GlassBlue, 0.18f), light = Glow(Pal.Paper);
             k.Box(V(0f, 0f, zc), W - 0.08f, 0.06f, D - 0.1f, dark);
-            k.Slab(V(0f, 0.06f, zc), W, H - 0.06f, D, 0.04f, 0.015f, body);
+            // Keep the solid cabinet behind the trays and the control strip flush.
+            k.Slab(V(0f,.06f,zc+.086f),W,H-.06f,D-.172f,.04f,.015f,body);
+            k.Box(V(0,.06f,zf+.09f),W,.428f,.18f,body);
+            k.Box(V(W*.5f-.13f,.48f,zf+.09f),.26f,H-.48f,.18f,body);
+            k.Box(V(-W*.5f+.024f,.48f,zf+.09f),.048f,H-.48f,.18f,body);
+            k.Box(V(0,H-.236f,zf+.09f),W,.236f,.18f,body);
             // Header with glowing sign.
             float hy = H - 0.2f;
             k.Panel(V(0f, hy + 0.1f, zf), W - 0.06f, 0.2f, 0.03f, 0.02f, 0.008f, Plastic(Pal.Paper), 2);
             k.BoxAt(V(0f, hy + 0.1f, zf - 0.0315f), W - 0.14f, 0.12f, 0.003f, light);
-            k.Text("COOL DRINKS", V(0f, hy + 0.1f, zf - 0.034f), 0.075f, Pal.Shade(bodyC, 0.8f));
+            k.Text("BEBIDAS", V(0f, hy + 0.1f, zf - 0.034f), 0.075f, Pal.Shade(bodyC, 0.8f));
             k.Cyl(V(-W * 0.36f, hy + 0.1f, zf - 0.034f), 0.04f, 0.003f, Plastic(bodyC), 10, -1f, ToFront);
             // Window with trays of products.
             float wx0 = -W * 0.5f + 0.06f, wx1 = W * 0.5f - 0.27f, ww = wx1 - wx0, wcx = (wx0 + wx1) * 0.5f, wy0 = 0.5f, wy1 = hy - 0.04f;
-            k.Panel(V(wcx, (wy0 + wy1) * 0.5f, zf), ww + 0.04f, wy1 - wy0 + 0.04f, 0.02f, 0.02f, 0.006f, dark, 2);
-            k.BoxAt(V(wcx, (wy0 + wy1) * 0.5f, zf + 0.012f), ww, wy1 - wy0, 0.01f, Glow(Hex("#E8EEF2")));
+            k.Panel(V(wcx, (wy0 + wy1) * 0.5f, zf+.163f), ww + 0.04f, wy1 - wy0 + 0.04f, 0.02f, 0.02f, 0.006f, dark, 2);
+            k.BoxAt(V(wcx, (wy0 + wy1) * 0.5f, zf + .13f), ww, wy1 - wy0, 0.01f, Glow(Hex("#E8EEF2")));
             int rows = 5;
             float rh = (wy1 - wy0) / rows;
             for (int r = 0; r < rows; r++)

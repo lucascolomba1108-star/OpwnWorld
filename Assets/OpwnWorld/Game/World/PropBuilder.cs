@@ -230,9 +230,11 @@ namespace OpwnWorld.Game
             for (int i = 0; i < blades; i++)
             {
                 float a = rng.Range(0f, Mathf.PI * 2f), lean = rng.Range(0.25f, 0.6f) * height, h = height * rng.Range(0.7f, 1.1f);
-                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new Vector3(-dir.z, 0f, dir.x) * (height * 0.14f);
+                Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new Vector3(-dir.z, 0f, dir.x) * (height * 0.058f);
                 Vector3 foot = at + dir * rng.Range(0f, height * 0.25f);
-                b.DoubleTri(foot - side, foot + side, foot + dir * lean + Vector3.up * h);
+                var knee=foot+dir*lean*.25f+Vector3.up*h*.71f;
+                b.DoubleQuad(foot-side,foot+side,knee+side*.76f,knee-side*.76f);
+                b.DoubleTri(knee-side*.76f,knee+side*.76f,foot+dir*lean+Vector3.up*h*(.84f+.21f*Mathf.Sin(a)));
             }
         }
 

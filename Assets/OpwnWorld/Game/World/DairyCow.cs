@@ -144,7 +144,7 @@ namespace OpwnWorld.Game
                 var ear=rotation*Quaternion.Euler(0,side*19,side*21);
                 s.Use(S.Hide,1,head).Ball(Face(side*.212f,.075f,-.028f),new V(.138f,.044f,.079f),ear,2);
                 s.Use(S.Hide,2,head).Ball(Face(side*.239f,.09f,.004f),new V(.087f,.033f,.053f),ear,2);
-                s.Use(S.Plastic,5,head).RBox(Face(side*.253f,.05f,.038f),new V(.045f,.068f,.014f),.007f);
+                s.Use(S.Plastic,5,head).RBox(Face(side*.253f,.05f,.038f),new V(.045f,.068f,.014f),.005f);
                 s.Use(S.Stone,4,head).Tube(new[]{Face(side*.1f,.135f,-.018f),Face(side*.176f,.178f,-.04f),Face(side*.213f,.259f,-.032f)},new[]{.045f,.032f,.004f},8);
             }
             var tailBase=new V(0,1.264f,-.923f);

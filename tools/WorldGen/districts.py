@@ -270,7 +270,7 @@ def centro():
     for (x, z) in ((6.5, 15.5), (14.5, 15.5), (10.5, 21.5)): D.prop("lamp", x, z, solid=False)
     D.prop("sculpture", 5.5, 16.5, id="sculpture_centro", placeId="praca_centro")
     D.prop("flagpole", 9.5, 56.5)
-    for (x, z) in ((41.75, 27.5), (54.25, 27.5), (123.5, 58.0)):
+    for (x, z) in ((41.75, 27.5), (54.25, 27.5), (121.5, 58.5)):
         D.prop("car", x, z, rot=0)
     for (x, z, r) in ((20.5, 5.5, 90), (53.5, 35.0, 90), (80.5, 9.5, 90), (100.5, 52.0, 90)):
         D.prop("car", x, z, rot=r)

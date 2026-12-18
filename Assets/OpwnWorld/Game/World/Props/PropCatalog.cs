@@ -96,8 +96,15 @@ namespace OpwnWorld.Game
             var rot = Quaternion.Euler(0f, seed * 47f, 0f);
             // The simplified shrub keeps its outline and its colours: a coarser mound and a third of the loose leaves.
             if (shrubLod > 0) { frequency = Mathf.Max(1, frequency - 1); leaves = leaves / 3; }
-            s.Use(OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, 0.18f, seed);
-            if (leaves > 0) Leaves(s, tint == 2 ? 1 : 2, tint == 0 ? 1 : 0, group, center, radii, rot, 0.18f, seed, leaves, leafSize, -0.1f, 1f);
+            s.Use(OutdoorSurface.Foliage, tint, group).Blob(center, radii*.69f, rot, frequency, .39f, seed);
+            for(int i=0;i<(shrubLod>0?2:9);i++)
+            {
+                float a=seed+2.4f*i;
+                var tip=center+V(Mathf.Cos(a)*radii.x*.73f,Mathf.Sin(a*3)*radii.y*.55f,Mathf.Sin(a)*radii.z*.73f);
+                s.Use(OutdoorSurface.Foliage,i%3,group).Blob(tip,radii*.31f,1,.32f,seed+i);
+                if(shrubLod==0) Spray(s,tip,radii*.34f,group,i%3,1,seed+i,8);
+            }
+            if (leaves > 0) Leaves(s, tint == 2 ? 1 : 2, tint == 0 ? 1 : 0, group, center, radii*.73f, rot, 0.28f, seed, shrubLod>0?leaves:leaves*2, leafSize, -0.62f, .43f);
         }
 
         /// <summary>Palette: 0 leaf, 1 sunlit leaf, 2 shaded leaf, 3 petals, 4 flower centre.</summary>
@@ -335,6 +342,12 @@ namespace OpwnWorld.Game
                 Pts.Clear();
                 OutdoorMeshes.BezierPoints(Pts, d * 0.66f + Vector3.up * 1.39f, d * 0.84f + Vector3.up * 1.42f, d * 0.95f + Vector3.up * 1.0f, d * 0.98f + Vector3.up * 0.43f, 5);
                 s.Tube(Pts, 0.022f, 0.035f, 4, false);
+            }
+            for(int j=0;j<8;j++)
+            {
+                var at=V(Mathf.Cos(j*Mathf.PI/4)*0.85f,0.443f,Mathf.Sin(j*Mathf.PI/4)*0.85f);
+                s.Use(OutdoorSurface.Water,3,g).Ring(at,.108f,.135f,14);
+                s.Ring(at,.185f,.193f,18);
             }
             return s.Bake("fountain");
         }

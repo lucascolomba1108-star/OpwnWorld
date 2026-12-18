@@ -41,7 +41,7 @@ namespace OpwnWorld.Game
                 {
                     FuelPumpModel().Spawn(root, new[] { CWhite, Hex("#D9342B"), CRubber, Hex("#1F2A36"), CStone, Hex("#F7D460") });
                     var t = OutdoorModel.Child(root, "Static");
-                    Prims.Text(t, "Price", "88.8", new Vector3(0f, 1.48f, -0.205f), Quaternion.identity, 0.08f, Hex("#7CFC9A"));
+                    Prims.Text(t, "Price", "0,00", new Vector3(0f, 1.49f, -0.21f), Quaternion.identity, 0.08f, Hex("#7CFC9A"));
                     return true;
                 }
                 case "fuel_canopy":
@@ -223,6 +223,12 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Rubber, 2);
             s.Drum(V(-0.32f, 0.07f, 0.35f), Vector3.right, 0.07f, 0.04f, 10);
             s.Drum(V(0.32f, 0.07f, 0.35f), Vector3.right, 0.07f, 0.04f, 10);
+            s.Use(OutdoorSurface.Fabric,0).RBox(V(0,.798f,.709f),V(.496f,.092f,.18f),.04f,tilt,2);
+            for(int j=-1;j<=1;j+=2)
+            {
+                s.Box(V(j*.227f,.415f,-.2f),V(.024f,.006f,1.13f));
+                s.Box(V(j*.227f,.619f,.577f),V(.024f,.009f,.66f),tilt);
+            }
             return s.Bake("lounger");
         }
 
@@ -242,6 +248,13 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Fabric, 0, g).Lathe(Vector3.zero, P(0f, 2.56f, 0.06f, 2.55f, 0.7f, 2.35f, 1.15f, 2.14f, 1.15f, 2.12f, 0f, 2.12f), 16, 60f);
             s.Use(OutdoorSurface.Fabric, 1, g).Lathe(Vector3.zero, Quaternion.identity, P(1.16f, 2.15f, 1.16f, 2.0f, 1.12f, 2.0f, 1.12f, 2.15f), 16, 10f, 360f, true);
             s.Use(OutdoorSurface.Metal, 2, g).Cone(V(0f, 2.55f, 0f), 0.05f, 0.01f, 0.12f, 8);
+            for(int j=0;j<16;j++)
+            {
+                float a=j*Mathf.PI/8;
+                var dir=V(Mathf.Cos(a),0,Mathf.Sin(a));
+                s.Use(OutdoorSurface.Fabric,1,g).Pipe(.012f,4,1,V(0,2.571f,0),dir*.7f+V(0,2.36f,0),dir*1.15f+V(0,2.15f,0));
+                if(j%2==0) s.Use(OutdoorSurface.Fabric,0,g).Lathe(Vector3.zero,Quaternion.Euler(0,j*22.5f,0),P(1.168f,2.14f,1.168f,2.005f),2,10,22.5f,true);
+            }
             return s.Bake("parasol");
         }
 
@@ -269,6 +282,14 @@ namespace OpwnWorld.Game
                 s.RBox(V(side * 0.43f, 1.05f, 0f), V(0.08f, 0.26f, 0.12f), 0.02f);   // nozzle holster
                 s.Pipe(0.018f, 5, 3, V(side * 0.4f, 1.55f, 0f), V(side * 0.55f, 1.2f, -0.05f), V(side * 0.6f, 0.6f, -0.05f), V(side * 0.5f, 0.35f, 0f), V(side * 0.45f, 0.95f, 0f));
             }
+            for(int k=-1;k<=1;k+=2)
+            {
+                s.Use(OutdoorSurface.PaintedMetal,k==1?1:5).RBox(V(k*.47f,1.056f,0),V(.081f,.218f,.097f),.024f,Quaternion.Euler(0,0,-k*17));
+                s.Use(OutdoorSurface.Metal,3).Rod(V(k*.49f,1.16f,0),V(k*.4f,1.294f,0),.018f,6);
+                for(int j=0;j<4;j++)
+                    s.Use(OutdoorSurface.Lamp,0).Box(V(-.14f+j*.09f,1.355f,k*.204f),V(.044f,.024f,.008f));
+            }
+            for(int i=0;i<6;i++) s.Use(OutdoorSurface.Metal,3).Box(V(0,.51f+i*.044f,-.195f),V(.59f,.014f,.015f));
             return s.Bake("fuel_pump");
         }
 
@@ -284,9 +305,21 @@ namespace OpwnWorld.Game
             s.Box(V(0f, 4.38f, 2.31f), V(9.24f, 0.26f, 0.02f));
             s.Box(V(-4.61f, 4.38f, 0f), V(0.02f, 0.26f, 4.6f));
             s.Box(V(4.61f, 4.38f, 0f), V(0.02f, 0.26f, 4.6f));
-            s.Use(OutdoorSurface.PaintedMetal, 4);
-            s.RBox(V(0f, 2.05f, 0f), V(0.42f, 4.1f, 0.42f), 0.05f);
-            s.Use(OutdoorSurface.Stone, 2).RBox(V(0f, 0.15f, 0f), V(0.7f, 0.3f, 0.7f), 0.04f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*2.5f;
+                s.Use(OutdoorSurface.PaintedMetal,4).RBox(V(x,2.05f,-.5f),V(.41f,4.1f,.31f),.051f);
+                s.Use(OutdoorSurface.Stone,2).RBox(V(x,.077f,-.5f),V(.63f,.154f,.74f),.045f);
+                s.Use(OutdoorSurface.PaintedMetal,1).Box(V(x,2.27f,-.5f),V(.43f,.19f,.33f));
+                for(int k=-1;k<=1;k+=2)
+                    s.Use(OutdoorSurface.Metal,2).Rod(V(x,3.13f,-.5f),V(x,4.03f,1.55f*k),.086f,8);
+                s.Box(V(x,4.01f,0),V(.23f,.15f,4.16f));
+                s.Box(V(0,4.59f,side*2.2f),V(9.1f,.136f,.115f));
+            }
+            for(int i=-13;i<=13;i++)
+                s.Use(OutdoorSurface.Metal,4).Box(V(.326f*i,4.55f,0),V(.048f,.055f,4.32f));
+            for(int i=-4;i<=4;i++)
+                s.Use(OutdoorSurface.PaintedMetal,2).Box(V(i,4.05f,0),V(.032f,.063f,4.28f));
             s.Use(OutdoorSurface.Lamp, 3);
             for (int i = 0; i < 4; i++)
                 for (int j = 0; j < 2; j++)
@@ -306,16 +339,15 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Ground, 3).Flat(V(0f, 0.02f, 0f), 2.0f, 0.8f);
             // A clipped hedge hardly stirs: it is static, so a whole row of them merges into the chunk's meshes.
             const int g = 0;
-            s.Use(OutdoorSurface.Foliage, 0, g).RBox(V(0f, 0.5f, 0f), V(1.9f, 0.9f, 0.7f), 0.2f, lod > 0 ? 1 : 2);
-            // Sprigs that break the clipped outline: all round on the full model, a few on the simplified one.
-            var rng = new Rng(611);
-            int sprigs = lod > 0 ? 9 : 26;
-            for (int i = 0; i < sprigs; i++)
+            shrubLod=lod;
+            int sections=lod>0?4:6;
+            for(int i=0;i<sections;i++)
             {
-                Vector3 c = V(rng.Range(-0.9f, 0.9f), rng.Range(0.25f, 0.95f), rng.Range(-0.35f, 0.35f));
-                if (Mathf.Abs(c.z) < 0.3f && c.y < 0.9f) c.z = c.z < 0f ? -0.35f : 0.35f;
-                s.Use(OutdoorSurface.Foliage, i % 3 == 0 ? 1 : 2, g).Blob(c, V(0.14f, 0.1f, 0.12f), 1, 0.3f, 620 + i);
+                float x=(i+.5f)*1.86f/sections-.93f;
+                s.Use(OutdoorSurface.Bark,3).Rod(V(x,0,0),V(x,.58f,0),.043f,.02f,5);
+                Shrub(s,i%3,g,V(x,.5f,0),V(lod>0?.398f:.29f,.43f+.047f*Mathf.Cos(i*4),.32f),2,610+i,14,.125f);
             }
+            shrubLod=0;
             return s.Bake(key);
         }
 

@@ -197,6 +197,18 @@ namespace OpwnWorld.Game
             s.Box(V(0.22f, top + 0.14f, -0.26f), V(0.4f, 0.26f, 0.3f), Quaternion.Euler(0f, 14f, 0f));
             s.Use(OutdoorSurface.Plastic, 5, g);
             for (int k = 0; k < 4; k++) s.Ball(V(-0.3f + k * 0.45f, Sea + 0.72f, 0.7f - Mathf.Abs(k - 1.5f) * 0.03f), 0.1f, 1);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int j=0;j<5;j++)
+                {
+                    float x=-1.22f+.6f*j;
+                    float z=side*(.678f-.126f*x*x);
+                    s.Use(OutdoorSurface.Metal,1,g).Rod(V(x,Sea+.724f,z),V(x,Sea+1.105f,z),.018f,5);
+                    if(j!=0) s.Rod(V(x-.6f,Sea+1.105f,side*(.678f-.126f*(x-.6f)*(x-.6f))),V(x,Sea+1.105f,z),.015f,5);
+                }
+                s.Use(OutdoorSurface.Plastic,5,g).Torus(V(-.86f,top+.294f,side*.443f),Quaternion.Euler(90,0,0),.154f,.045f,16,6);
+            }
+            for(int j=0;j<3;j++) s.Use(OutdoorSurface.Wood,2,g).Torus(V(1.22f,top+.028f+j*.026f,0),Quaternion.identity,.168f,.018f,18,4);
             return s.Bake("fishing_boat");
         }
 
@@ -230,6 +242,15 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.PaintedMetal, 3).Box(V(1.75f, 1.15f, -1.34f), V(0.7f, 0.5f, 0.04f));
             s.Use(OutdoorSurface.PaintedMetal, 5);
             for (int k = 0; k < 3; k++) s.Box(V(1.75f, 1.28f - k * 0.13f, -1.365f), V(0.5f - k * 0.08f, 0.035f, 0.01f));
+            var rng=new Rng(304);
+            for(int j=0;j<60;j++)
+            {
+                float a=j*Mathf.PI/30;
+                var dir=V(Mathf.Cos(a),0,Mathf.Sin(a));
+                s.Use(OutdoorSurface.Foliage,1+j%2).Rod(dir*1.19f+V(0,2.72f,0),dir*2.19f+V(0,rng.Range(1.83f,2.03f),0),.048f,.02f,3,false);
+                s.Rod(dir*.11f+V(0,3.55f,0),dir*1.48f+V(0,2.53f,0),.026f,.041f,3,false);
+                if(j%4==0) s.Use(OutdoorSurface.Wood,0).Rod(dir*1.266f+V(0,.08f,0),dir*1.266f+V(0,1,0),.034f,5);
+            }
             return s.Bake("beach_kiosk");
         }
 
@@ -294,6 +315,11 @@ namespace OpwnWorld.Game
                 s.Rod(V(Mathf.Cos(a) * 0.18f, Sea + 0.75f, Mathf.Sin(a) * 0.18f), V(0f, Sea + 1.35f, 0f), 0.015f, 4);
             }
             s.Use(OutdoorSurface.Lamp, 3, g).Ball(V(0f, Sea + 1.4f, 0f), 0.08f, 1);
+            for(int j=0;j<3;j++)
+                s.Use(OutdoorSurface.Metal,2,g).Torus(V(0,Sea+.024f+.047f*j,0),Quaternion.identity,.476f,.013f,22,4);
+            for(int j=0;j<10;j++)
+                s.Use(OutdoorSurface.Metal,2,g).Ball(V(.359f*Mathf.Cos(.6283f*j),Sea+.246f,.359f*Mathf.Sin(.6283f*j)),.023f,1);
+            s.Torus(V(0,Sea+.762f,0),Quaternion.identity,.202f,.023f,16,5);
             return s.Bake("buoy");
         }
     }

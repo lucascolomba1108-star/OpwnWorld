@@ -217,23 +217,25 @@ namespace OpwnWorld.Game
             if (lod > 0) { frequency = Mathf.Max(1, frequency - 2); lumpiness *= 0.5f; }
             else if (treeMid) { frequency = Mathf.Max(2, frequency - 1); leaves /= 2; }
             var rot = Quaternion.Euler(0f, seed * 47f, 0f);
-            // A darker core supports staggered sprays at the edge of the crown.
-            // Use the same moving group and palette slots as the leaf cards.
+            // Split large crowns into branch tips, leaving daylight between neighbouring boughs.
             if (leaves > 0 && lod == 0)
             {
-                int sprays = treeMid ? 4 : 10;
                 var rng = new Rng(seed*17+9);
-                for(int i=0;i<sprays;i++)
+                int tips = treeMid ? 4 : 7;
+                for (int i=0;i<tips;i++)
                 {
-                    float a = seed+i*2.4f, y = rng.Range(-.53f,.86f);
-                    float r = Mathf.Sqrt(1-y*y)*.94f;
-                    var offset = V(Mathf.Cos(a)*r*radii.x,y*radii.y*.86f,Mathf.Sin(a)*r*radii.z);
-                    int shade = y > .42f ? 2 : y < -.18f ? 3 : tint;
-                    s.Use(OutdoorSurface.Canopy,shade,group).Blob(center+offset,
-                        radii*rng.Range(.23f,.396f),rot,1,.34f,seed+i+36);
+                    float a=seed+i*2.4f, y=i==0?.56f:rng.Range(-.43f,.42f);
+                    float r=i==0?.14f:rng.Range(.54f,.88f);
+                    var point=center+V(Mathf.Cos(a)*r*radii.x,y*radii.y,Mathf.Sin(a)*r*radii.z);
+                    var size=V(radii.x*.41f,radii.y*.45f,radii.z*.38f)*rng.Range(.78f,1.14f);
+                    int shade=y>.31f ? 2 : y<-.24f ? 3 : tint;
+                    if(!treeMid || i%2==0) s.Use(OutdoorSurface.Bark,0,group).Rod(center-Vector3.up*radii.y*.37f,point,.033f,.009f,4,false);
+                    s.Use(OutdoorSurface.Canopy,shade,group).Blob(point,size,rot,1,.36f,seed+i);
+                    if(!treeMid) Spray(s,point,size,group,shade,2,seed+i,9);
+                    Leaves(s,2,shade==2?1:3,group,point,size,rot,.44f,seed+i,
+                        Mathf.Max(3,leaves/tips),leafSize*.93f,-.6f,.38f);
                 }
-                radii *= .92f;
-                lumpiness *= 1.48f;
+                return;
             }
             s.Use(lod == 0 ? OutdoorSurface.Canopy : OutdoorSurface.Foliage, tint, group).Blob(center, radii, rot, frequency, lumpiness, seed);
             if (leaves > 0 && lod == 0) Leaves(s, tint == 3 ? 1 : 2, tint == 2 ? 1 : 3, group, center, radii, rot, lumpiness, seed, leaves, leafSize, -0.45f, 1f);
@@ -259,6 +261,25 @@ namespace OpwnWorld.Game
                 Vector3 p = new Vector3(d.x * radii.x, d.y * radii.y, d.z * radii.z) * r;
                 Vector3 n = new Vector3(d.x / radii.x, d.y / radii.y, d.z / radii.z).normalized;
                 LeafCard((d.y > 0.15f) != (rng.Next() < 0.22f) ? light : dark, p, n, droop >= 0f ? Vector3.down : Vector3.up, size, a, ref rng);
+            }
+        }
+
+        // Overlapping pointed leaflets. Each fan costs two triangles per leaflet.
+        static void Spray(OutdoorSculpt s,Vector3 center,Vector3 size,int group,int shade,int sun,int seed,int count)
+        {
+            var rng=new Rng(seed+723);
+            for(int i=0;i<count;i++)
+            {
+                float a=i*2.4f+seed;
+                var dir=V(Mathf.Cos(a),0,Mathf.Sin(a));
+                var side=V(-dir.z,0,dir.x);
+                float h=rng.Range(-.65f,1.23f);
+                var tip=Vector3.Scale(size,dir*rng.Range(.89f,1.54f)+Vector3.up*h);
+                var width=Vector3.Scale(size,side*.44f);
+                var mid=center+tip*.56f+Vector3.up*(size.y*.29f);
+                var b=s.Use(OutdoorSurface.Foliage,h>.45f?sun:shade,group).Xf();
+                b.DoubleTri(center,mid+width,center+tip);
+                b.DoubleTri(center,center+tip,mid-width);
             }
         }
 
@@ -323,13 +344,14 @@ namespace OpwnWorld.Game
             int n = lod > 0 ? 4 : 5;
             for (int i = 0; i < n; i++)
             {
-                float a = (i + rng.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / n + v * 0.5f, rad = rng.Range(0.72f, 0.98f), size = rng.Range(0.62f, 0.78f);
+                float a = (i + rng.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / n + v * 0.5f, rad = rng.Range(0.72f, 0.98f), size = rng.Range(.43f,.65f);
                 Vector3 pc = new Vector3(top.x + Mathf.Cos(a) * rad, (i % 2 == 0 ? 2.7f : 3.1f) + rng.Range(-0.12f, 0.12f), top.z + Mathf.Sin(a) * rad);
                 Puff(s, 1 + i % 3, g, pc, V(size, size * 0.8f, size), 3, seed + i, lod, 0.24f, 30, 0.2f);
                 // Ipês bloom without leaves, so the branches stay visible between the flower clouds.
                 Branch(s, OutdoorSurface.Bark, 0, 0, top - Vector3.up * rng.Range(0.05f, 0.4f), pc - Vector3.up * 0.2f, 0.058f, 0.026f, 4, 0.2f);
             }
-            Puff(s, 2, g, V(top.x + 0.1f, 3.6f, top.z - 0.1f), V(0.66f, 0.52f, 0.66f), 2, seed + 9, lod, 0.2f, 30, 0.2f);
+            Branch(s, OutdoorSurface.Bark, 0, g, top, top + V(.1f,1.85f,-.1f), .068f, .02f, 5);
+            Puff(s, 2, g, V(top.x + 0.1f, 3.6f, top.z - 0.1f), V(.55f,.42f,.55f), 2, seed + 9, lod, 0.2f, 30, 0.2f);
         }
 
         static readonly List<Vector3> Rib = new List<Vector3>(16);
@@ -417,25 +439,25 @@ namespace OpwnWorld.Game
             if (lod == 0) Roots(s, 0.22f, 5, seed);
             int g = s.Group(top, OutdoorMotion.Sway, 0.9f);
             Vector3 c = new Vector3(top.x, 2.9f, top.z);
-            Puff(s, 1, g, c, V(1.35f, .93f+.09f*v, 1.35f), 4, seed, lod, 0.16f, 72, 0.27f);
-            int n = 2;
+            Puff(s, 1, g, c, V(1.12f, .77f+.09f*v, 1.12f), 4, seed, lod, 0.16f, 72, 0.27f);
+            int n = 3;
             for (int i = 0; i < n; i++)
             {
-                float a = (i + rng.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / n + v + 2.3f, rad = rng.Range(0.85f, 1.0f), size = rng.Range(0.9f, 1.0f);
+                float a = (i + rng.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / n + v + 2.3f, rad = rng.Range(0.85f, 1.0f), size = rng.Range(.71f,.87f);
                 Vector3 pc = c + new Vector3(Mathf.Cos(a) * rad, rng.Range(-0.55f, -0.4f), Mathf.Sin(a) * rad);
                 Puff(s, 3, g, pc, V(size, size * 0.74f, size), 3, seed + i + 1, lod, 0.2f, 30, 0.26f);
                 if (lod == 0) Branch(s, OutdoorSurface.Bark, 0, 0, top - Vector3.up * 0.25f, pc - Vector3.up * 0.3f, 0.1f, 0.05f, 5);
+                if(lod>0) continue;
+                for(int j=-1;j<=1;j++)
+                {
+                    var stem=pc+V(-Mathf.Sin(a)*j*.32f,-.21f,Mathf.Cos(a)*j*.32f);
+                    var fruit=stem-Vector3.up*rng.Range(.21f,.36f);
+                    s.Use(OutdoorSurface.Bark,0,g).Rod(pc,stem,.02f,.009f,4);
+                    s.Rod(stem,fruit,.009f,4);
+                    s.Use(OutdoorSurface.Foliage,j==0?5:4,g).Ball(fruit,V(.078f,.105f,.078f),Quaternion.Euler(j*16,0,12),1);
+                }
             }
             Puff(s, 2, g, c + V(-0.3f, 0.72f, -0.25f), V(0.85f, 0.55f, 0.85f), 2, seed + 20, lod, 0.18f, 24, 0.26f);
-            if (lod > 0) return;
-            // Mangoes hanging under the rim of the canopy.
-            for (int i = 0; i < 10; i++)
-            {
-                float a = (i + rng.Range(-0.3f, 0.3f)) * Mathf.PI * 2f / 10f, rad = rng.Range(1.0f, 1.38f);
-                Vector3 pos = new Vector3(c.x + Mathf.Cos(a) * rad, rng.Range(1.72f, 2.0f), c.z + Mathf.Sin(a) * rad);
-                s.Use(OutdoorSurface.Foliage, i % 4 == 0 ? 5 : 4, g).Ball(pos, V(0.078f, 0.105f, 0.078f), Quaternion.Euler(rng.Range(-18f, 18f), 0f, rng.Range(-18f, 18f)), 1);
-                s.Use(OutdoorSurface.Bark, 0, g).Rod(pos + Vector3.up * 0.09f, pos + Vector3.up * 0.32f, 0.008f, 3);
-            }
         }
 
         static void SculptOrnamental(OutdoorSculpt s, int v, int lod)
@@ -503,9 +525,18 @@ namespace OpwnWorld.Game
                     OutdoorSculpt.Smooth(BranchPts, Pts, lod > 0 ? 1 : 2);
                     s.Use(OutdoorSurface.Bark, 0, g).Tube(BranchPts, 0.05f, 0.028f, 3, false);
                     int tint = (i + tier) % 2 == 0 ? 1 : 3;
-                    Vector3 tuft = end + Vector3.up * 0.06f, radii = V(0.5f, 0.25f, 0.5f);
+                    Vector3 tuft = end + Vector3.up * 0.06f, radii = V(.38f,.22f,.37f);
                     Puff(s, tint, g, tuft, radii, 2, seed + tier * 10 + i, lod > 0 ? 1 : 0, 0.12f);
+                    if (lod == 0)
+                    {
+                        for (int j=treeMid?2:1;j<=3;j+=treeMid?2:1)
+                        {
+                            var spray=Vector3.Lerp(from,end,j*.25f)-V(0,.14f+j*.025f,0);
+                            s.Use(OutdoorSurface.Foliage,tint,g).Blob(spray,V(.24f,.17f,.23f),1,.5f,seed+i+j);
+                        }
+                    }
                     // Needles: stiff sprays standing up around each tuft.
+                    if(lod==0 && !treeMid) Spray(s,tuft,radii*1.2f,g,tint,2,seed+i,12);
                     if (lod == 0) Leaves(s, 2, tint == 1 ? 3 : 1, g, tuft, radii, Quaternion.Euler(0f, (seed + tier * 10 + i) * 47f, 0f), 0.12f, seed + tier * 10 + i, 10, 0.24f, -0.1f, -1f);
                 }
             }
@@ -539,7 +570,12 @@ namespace OpwnWorld.Game
                 float size = i == 0 ? 0.78f : rng.Range(0.56f, 0.68f);
                 Vector3 pc = c + new Vector3(Mathf.Cos(a) * rad, 0.4f - rad * 0.16f, Mathf.Sin(a) * rad);
                 int tint = i % 2 == 0 ? 4 : 5;
-                Puff(s, tint, g, pc, V(size, size * 0.4f, size), 2, seed + 30 + i, lod, 0.18f);
+                for (int j=0;j<(lod>0?3:treeMid?5:10);j++)
+                {
+                    float angle=j*2.4f, distance=size*Mathf.Sqrt((j+.5f)/(lod>0?3f:treeMid?5f:10f));
+                    var bloom=pc+V(Mathf.Cos(angle)*distance,.09f*Mathf.Sin(j*4),Mathf.Sin(angle)*distance);
+                    s.Use(OutdoorSurface.Canopy,4+j%2,g).Blob(bloom,V(.19f,.13f,.17f),1,.42f,seed+j);
+                }
                 if (lod == 0) Leaves(s, tint == 4 ? 5 : 4, tint, g, pc, V(size, size * 0.4f, size), Quaternion.Euler(0f, (seed + 30 + i) * 47f, 0f), 0.18f, seed + 30 + i, 18, 0.2f, -0.2f, 1f);
             }
         }

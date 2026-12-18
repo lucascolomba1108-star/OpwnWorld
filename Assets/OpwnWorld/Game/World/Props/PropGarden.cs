@@ -44,7 +44,7 @@ namespace OpwnWorld.Game
                     ReedsModel().Spawn(root, new[] { Hex("#6FA95C"), Hex("#4E8A4A"), Hex("#6B4A32") }, 0.9f + h * 0.3f, h2 * 360f, h * 6f);
                     return true;
                 case "pond":
-                    PondModel().Spawn(root, new[] { Hex("#B9B3A4"), Hex("#9C968A"), Hex("#7FC4D8"), Hex("#5FA862"), Hex("#F29BC1"), Hex("#F7D460"), Hex("#8FB37A") });
+                    PondModel().Spawn(root, new[] { Hex("#B9B3A4"), Hex("#9C968A"), Hex("#438E96"), Hex("#5FA862"), Hex("#F29BC1"), Hex("#F7D460"), Hex("#8FB37A") });
                     return true;
                 case "rock":
                     RockModel(h < 0.5f ? 0 : 1).Spawn(root, new[] { Hex("#A9A59B"), Hex("#8E8A80"), Hex("#6F9A5B") }, 0.8f + h2 * 0.5f, h * 360f);
@@ -130,6 +130,12 @@ namespace OpwnWorld.Game
                 Pts.Clear();
                 OutdoorMeshes.BezierPoints(Pts, d * 2.28f + Vector3.up * 0.56f, d * 2.1f + Vector3.up * 1.7f, d * 1.85f + Vector3.up * 1.6f, d * 1.62f + Vector3.up * 0.5f, 7);
                 s.Use(OutdoorSurface.Water, 3).Tube(Pts, 0.018f, 0.03f, 4, false);
+            }
+            for(int j=0;j<8;j++)
+            {
+                var at=V(Mathf.Cos(j*Mathf.PI/4)*1.86f,0.503f,Mathf.Sin(j*Mathf.PI/4)*1.86f);
+                s.Use(OutdoorSurface.Water,3,g).Ring(at,.108f,.135f,14);
+                s.Ring(at,.185f,.193f,18);
             }
             return s.Bake("fountain_grand");
         }
@@ -233,11 +239,11 @@ namespace OpwnWorld.Game
                 for (int i = 0; i < counts[ring]; i++)
                 {
                     float a = (i + ring * 0.5f) * Mathf.PI * 2f / counts[ring] + rng.Range(-0.08f, 0.08f), r = radii[ring] + rng.Range(-0.04f, 0.04f);
-                    float soil = 0.2f - 0.12f * Mathf.Clamp01((r - 0.3f) / 0.92f), top = rng.Range(0.2f, 0.32f) + (2 - ring) * 0.06f;
+                    float soil = 0.2f - 0.12f * Mathf.Clamp01((r - 0.3f) / 0.92f), top = rng.Range(.145f,.4f) + (2 - ring) * 0.06f;
                     Vector3 foot = V(Mathf.Cos(a) * r, soil, Mathf.Sin(a) * r);
                     s.Use(OutdoorSurface.Foliage, (i + ring) % 3, g).Blob(foot + Vector3.up * 0.07f, V(0.11f, 0.09f, 0.11f), 1, 0.25f, 830 + i + ring * 31);
                     if (!light) s.Use(OutdoorSurface.Foliage, 2, g).Rod(foot, foot + Vector3.up * top, 0.008f, 3, false);
-                    Daisy(s, foot + Vector3.up * top, rng.Range(0.07f, 0.095f) * (light ? 1.2f : 1f), light ? 5 : 6, OutdoorSurface.Foliage, ring == 1 ? 6 : 5, 7, rng.Range(-22f, 22f), rng.Range(0f, 360f));
+                    Daisy(s, foot + Vector3.up * top, rng.Range(.046f,.111f) * (light ? 1.2f : 1f), light ? 5 : 6, OutdoorSurface.Foliage, ring == 1 ? 6 : 5, 7, rng.Range(-22f, 22f), rng.Range(0f, 360f));
                 }
             return s.Bake(key);
         }
@@ -308,25 +314,38 @@ namespace OpwnWorld.Game
         static OutdoorModel PondModel()
         {
             if (OutdoorModel.TryGet("pond", out var model)) return model;
-            var s = new OutdoorSculpt().Palette(Hex("#B9B3A4"), Hex("#9C968A"), Hex("#7FC4D8"), Hex("#5FA862"), Hex("#F29BC1"), Hex("#F7D460"), Hex("#8FB37A"));
+            var s = new OutdoorSculpt().Palette(Hex("#B9B3A4"), Hex("#9C968A"), Hex("#438E96"), Hex("#5FA862"), Hex("#F29BC1"), Hex("#F7D460"), Hex("#8FB37A"));
             const float R = 3.6f, SX = 1.45f;
-            s.Push(Vector3.zero, Quaternion.identity, new Vector3(SX, 1f, 1f));
-            s.Use(OutdoorSurface.Ground, 6).Lathe(Vector3.zero, P(R + 0.36f, 0.034f, R + 0.2f, 0.06f), 40);
-            s.Use(OutdoorSurface.Stone, 0).Lathe(Vector3.zero, P(R + 0.22f, 0.03f, R + 0.19f, 0.1f, R + 0.06f, 0.135f, R - 0.05f, 0.11f, R - 0.09f, 0.03f), 40);
-            int g = s.Group(V(0f, 0.075f, 0f), OutdoorMotion.Water, 0.008f);
-            s.Use(OutdoorSurface.Water, 2, g).Ripple(V(0f, 0.075f, 0f), R - 0.06f, 40, 6, 0.01f, 0);
-            s.Pop();
-            var rng = new Rng(981);
-            // Larger stones set into the edge here and there.
-            for (int i = 0; i < 11; i++)
+            // A shared contour keeps the water and raised banks joined during the ripple cycle.
+            Vector3 Shore(float a)
             {
-                float a = i * 0.571f + rng.Range(0f, 0.3f);
-                Vector3 at = V(Mathf.Cos(a) * (R + 0.08f) * SX, 0.1f, Mathf.Sin(a) * (R + 0.08f));
-                s.Use(OutdoorSurface.Stone, i % 2).Blob(at, V(rng.Range(0.18f, 0.3f), rng.Range(0.1f, 0.16f), rng.Range(0.16f, 0.26f)), Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), 1, 0.3f, 983 + i, 0.3f);
+                float r=R*(.89f+.064f*Mathf.Sin(3*a)+.052f*Mathf.Cos(5*a)+.023f*Mathf.Sin(9*a));
+                return V(Mathf.Cos(a)*r*SX,0,Mathf.Sin(a)*r);
+            }
+            var rng=new Rng(981);
+            int g=s.Group(Vector3.zero,OutdoorMotion.Water,.006f);
+            for(int i=0;i<64;i++)
+            {
+                var a=Shore(i*Mathf.PI/32);
+                var b=Shore((i+1)*Mathf.PI/32);
+                var water=Vector3.up*.074f;
+                var crest=Vector3.up*(.19f+.042f*Mathf.Cos(i*.8f));
+                var next=Vector3.up*(.19f+.042f*Mathf.Cos((i+1)*.8f));
+                s.Use(OutdoorSurface.Ground,1).Xf().DoubleTri(V(0,.023f,0),a+V(0,.023f,0),b+V(0,.023f,0));
+                s.Use(OutdoorSurface.Water,2,g).Xf().DoubleTri(water,a+water,b+water);
+                var edge=s.Use(OutdoorSurface.Ground,6).Xf();
+                edge.DoubleQuad(a*.94f,b*.94f,b*1.025f+next,a*1.025f+crest);
+                edge.DoubleQuad(a*1.025f+crest,b*1.025f+next,b*1.11f,a*1.11f);
+                if(i%11<5)
+                {
+                    s.Use(OutdoorSurface.Stone,i%2).Blob(a+water,V(.29f,rng.Range(.12f,.32f),.28f),1,.48f,981+i);
+                    Tuft(s.Use(OutdoorSurface.Foliage,3),a*1.056f+water,rng.Range(.42f,.84f),8,ref rng);
+                }
+                if(i%9==0) s.Use(OutdoorSurface.Water,0,g).Ring(a*.69f+water+V(0,.009f,0),.23f,.248f,20);
             }
             for (int i = 0; i < 13; i++)
             {
-                float a = i * 2.39996f, r = 0.86f * Mathf.Sqrt((i + 0.7f) / 13.5f), pr = rng.Range(0.16f, 0.27f);
+                float a = i * 2.39996f, r = 0.73f * Mathf.Sqrt((i + 0.7f) / 13.5f), pr = rng.Range(0.16f, 0.27f);
                 Vector3 at = V(Mathf.Cos(a) * r * R * SX, 0.09f, Mathf.Sin(a) * r * R);
                 if (i % 4 == 3) continue;                       // leave open water
                 s.Use(OutdoorSurface.Foliage, 3).Disc(at, pr, 9);
@@ -341,10 +360,30 @@ namespace OpwnWorld.Game
             string key = "rock_v" + variant;
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(Hex("#A9A59B"), Hex("#8E8A80"), Hex("#6F9A5B"));
-            s.Use(OutdoorSurface.Stone, 0).Blob(V(0f, 0.2f, 0f), V(0.6f, 0.42f, 0.48f), Quaternion.Euler(0f, 30f + variant * 50f, 0f), 2, 0.3f, 961 + variant, 0.35f);
-            s.Use(OutdoorSurface.Stone, 1).Blob(V(0.52f, 0.12f, 0.3f), V(0.32f, 0.24f, 0.28f), Quaternion.Euler(0f, 110f, 0f), 2, 0.3f, 963 + variant, 0.35f);
-            if (variant == 1) s.Blob(V(-0.5f, 0.1f, -0.28f), V(0.26f, 0.2f, 0.3f), Quaternion.Euler(0f, 200f, 0f), 2, 0.3f, 965, 0.35f);
-            s.Use(OutdoorSurface.Foliage, 2).Blob(V(-0.1f, 0.56f, 0.05f), V(0.3f, 0.06f, 0.24f), 1, 0.3f, 967);
+            // Fractured strata with tilted faces and chips at the base.
+            for(int j=0;j<5;j++)
+            {
+                float scale=j==0?1f:.55f-j*.064f;
+                var at=j==0?Vector3.zero:V(.54f*Mathf.Cos(j*2.4f),0,.47f*Mathf.Sin(j*2.4f));
+                s.Push(at,32*variant+j*57);
+                var face=s.Use(OutdoorSurface.Stone,j%2).Xf();
+                Vector3 Corner(int i,bool upper)
+                {
+                    float a=i%8*Mathf.PI/4;
+                    float r=(upper?.36f:.54f)+.095f*Mathf.Cos(3*a+j);
+                    return V(r*Mathf.Cos(a)+(upper?.081f:0),upper?.42f+.14f*Mathf.Cos(a):-.039f,r*.8f*Mathf.Sin(a))*scale;
+                }
+                for(int i=0;i<8;i++)
+                {
+                    var a=Corner(i,true);
+                    var b=Corner(i+1,true);
+                    face.DoubleQuad(Corner(i,false),Corner(i+1,false),b,a);
+                    face.DoubleTri(a,b,V(0,.596f,0)*scale);
+                }
+                s.Pop();
+            }
+            var rng=new Rng(967);
+            for(int i=0;i<6;i++) Tuft(s.Use(OutdoorSurface.Foliage,2),V(.56f*Mathf.Cos(i),0,.43f*Mathf.Sin(i)),.22f,5,ref rng);
             return s.Bake(key);
         }
     }

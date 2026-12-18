@@ -183,7 +183,7 @@ namespace OpwnWorld.Game
                 s.RBox(V(0f, 1.3f, -0.8f), V(0.5f, 0.1f, 0.46f), 0.04f);
                 s.RBox(V(0f, 1.56f, -1.02f), V(0.5f, 0.46f, 0.09f), 0.04f, Quaternion.Euler(-10f, 0f, 0f));
             }
-            else
+            // Shared cab details for both the parked and drivable models.
             {
                 for(int i=-2;i<=2;i++)
                     s.Use(OutdoorSurface.PaintedMetal,0).Box(V(i*.24f,2.552f,-.6f),V(.083f,.024f,1.27f));
@@ -220,6 +220,14 @@ namespace OpwnWorld.Game
                 s.Use(OutdoorSurface.Rubber, 1,frontWheel).Torus(front, OutdoorSculpt.Along(Vector3.right), 0.3f, 0.14f, 14, 6, 1.15f);
                 s.Use(OutdoorSurface.PaintedMetal, 2,frontWheel).Drum(front + Vector3.right * (k * 0.03f), Vector3.right, 0.2f, 0.18f, 12);
             }
+            for(int i=-3;i<=3;i++)
+                s.Use(OutdoorSurface.Metal,5).Box(V(.074f*i,1.154f,1.726f),V(.028f,.338f,.021f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int j=0;j<6;j++)
+                    s.Use(OutdoorSurface.Metal,3).Box(V(side*.39f,1.213f,.76f+.082f*j),V(.024f,.256f,.038f),Quaternion.Euler(-14,0,0));
+                s.Use(OutdoorSurface.PaintedMetal,2).Box(V(side*.39f,1.394f,.89f),V(.017f,.033f,1.28f));
+            }
             return s.Bake(key);
         }
 
@@ -236,6 +244,13 @@ namespace OpwnWorld.Game
                 for (int ring = 1; ring <= 3; ring++) s.Torus(V(k * (len * 0.5f + 0.002f), r, 0f), OutdoorSculpt.Along(Vector3.right), r * ring * 0.26f, 0.012f, 14, 3);
             s.Use(OutdoorSurface.Fabric, 2);
             foreach (float x in new[] { -0.34f, 0f, 0.34f }) s.Torus(V(x, r, 0f), OutdoorSculpt.Along(Vector3.right), r + 0.004f, 0.008f, 16, 3);
+            var fibre=new Rng(127);
+            for(int j=0;j<144;j++)
+            {
+                float a=j*2.4f;
+                var p=V(fibre.Range(-len*.38f,len*.38f),r+(r+.006f)*Mathf.Cos(a),(r+.006f)*Mathf.Sin(a));
+                s.Use(OutdoorSurface.Ground,j%3==0?1:0).Rod(p-V(.091f,0,0),p+V(.107f,fibre.Range(-.036f,.039f),.023f),.009f,.004f,3,false);
+            }
             return s.Bake("hay_bale");
         }
 
@@ -245,18 +260,18 @@ namespace OpwnWorld.Game
             if (OutdoorModel.TryGet("scarecrow", out var model)) return model;
             var s = new OutdoorSculpt().Palette(Woods[1], SkiPaints[0], Hex("#4A6A8E"), CStraw, Hex("#D9C29A"), Hex("#8A6B45"));
             s.Use(OutdoorSurface.Wood, 0).Rod(V(0f, 0f, 0f), V(0f, 1.9f, 0f), 0.035f, 6);
-            s.Rod(V(-0.85f, 1.45f, 0f), V(0.85f, 1.45f, 0f), 0.03f, 6);
+
             int g = s.Group(V(0f, 1.5f, 0f), OutdoorMotion.Sway, 1.0f);
             s.Use(OutdoorSurface.Fabric, 1, g);
             s.RBox(V(0f, 1.18f, 0f), V(0.5f, 0.7f, 0.24f), 0.08f, 2);
-            for (int k = -1; k <= 1; k += 2) s.RBox(V(k * 0.5f, 1.43f, 0f), V(0.56f, 0.2f, 0.2f), 0.07f, Quaternion.Euler(0f, 0f, -k * 6f), 2);
+            for (int k = -1; k <= 1; k += 2) s.RBox(V(k * 0.47f, 1.34f, 0f), V(0.56f, 0.2f, 0.2f), 0.07f, Quaternion.Euler(0f, 0f, -k * 24f), 2);
             s.Use(OutdoorSurface.Fabric, 2, g);
             for (int k = -1; k <= 1; k += 2) s.RBox(V(k * 0.13f, 0.6f, 0f), V(0.2f, 0.56f, 0.2f), 0.06f);
             s.Use(OutdoorSurface.Ground, 3, g);
             var rng = new Rng(91);
             for (int k = -1; k <= 1; k += 2)
             {
-                Tuft(s, V(k * 0.8f, 1.43f, 0f) , 0.22f, 6, ref rng);
+                Tuft(s, V(k * 0.72f, 1.22f, 0f) , 0.22f, 6, ref rng);
                 s.Cone(V(k * 0.13f, 0.14f, 0f), 0.14f, 0.07f, 0.2f, 6);
             }
             s.Cone(V(0f, 1.5f, 0f), 0.16f, 0.1f, 0.08f, 8);
@@ -264,6 +279,15 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Stone, 0, g);
             for (int k = -1; k <= 1; k += 2) s.Ball(V(k * 0.06f, 1.77f, -0.15f), 0.022f, 1);
             s.Use(OutdoorSurface.Ground, 5, g).Lathe(V(0f, 1.86f, 0f), P(0.38f, 0f, 0.36f, 0.02f, 0.17f, 0.04f, 0.14f, 0.2f, 0f, 0.24f), 12, 50f);
+            for(int j=-1;j<=1;j+=2)
+            {
+                s.Use(OutdoorSurface.Fabric,2,g).RBox(V(j*.17f,1.4f,-.12f),V(.071f,.42f,.032f),.01f,Quaternion.Euler(0,0,-j*15));
+                s.Use(OutdoorSurface.Fabric,4,g).Box(V(j*.14f,.6f,-.106f),V(.128f,.155f,.016f),Quaternion.Euler(0,0,j*12));
+                for(int i=-4;i<=4;i++)
+                    s.Use(OutdoorSurface.Ground,3,g).Rod(V(j*.68f,1.25f,0),V(j*(.89f+.04f*Mathf.Sin(i)),1.13f+.027f*i,.054f*Mathf.Cos(i)),.012f,.004f,4);
+            }
+            s.Use(OutdoorSurface.Fabric,2,g).RBox(V(0,1.03f,-.103f),V(.47f,.398f,.077f),.033f);
+            for(int i=0;i<3;i++) s.Use(OutdoorSurface.Wood,5,g).Ball(V(0,1.29f+.085f*i,-.124f),.023f,1);
             return s.Bake("scarecrow");
         }
 
@@ -297,6 +321,11 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.PaintedMetal, 0).RBox(V(0f, 0.3f, 0f), V(2.0f, 0.58f, 0.74f), 0.16f, 2);
             s.Use(OutdoorSurface.PaintedMetal, 1).RBox(V(0f, 0.585f, 0f), V(2.06f, 0.05f, 0.8f), 0.02f);
             s.Use(OutdoorSurface.Water, 2).Flat(V(0f, 0.615f, 0f), 1.84f, 0.6f);
+            s.Use(OutdoorSurface.Metal,1).Pipe(.031f,7,3,V(-.91f,.48f,0),V(-.91f,.91f,0),V(-.61f,.91f,0),V(-.61f,.84f,0));
+            int g=s.Group(Vector3.zero,OutdoorMotion.Water,.003f);
+            s.Use(OutdoorSurface.Water,2,g).Rod(V(-.61f,.84f,0),V(-.61f,.618f,0),.017f);
+            for(int i=1;i<=3;i++) s.Use(OutdoorSurface.Water,0,g).Ring(V(-.61f,.624f,0),.08f*i,.08f*i+.012f,20);
+            for(int i=-1;i<=1;i++) s.Use(OutdoorSurface.Metal,1).RBox(V(i*.7f,.286f,0),V(.052f,.563f,.758f),.023f);
             return s.Bake("water_trough");
         }
 

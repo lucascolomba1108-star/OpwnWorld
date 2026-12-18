@@ -55,6 +55,8 @@ namespace OpwnWorld.Game
                 map[material] = g;
                 groups.Add(g);
             }
+            // Project grain along the longer side in board space before rotating the part.
+            bool wood=MaterialCache.TryGetInfo(material,out _,out var surface) && surface==SurfaceKind.Wood;
             int first = g.v.Count;
             bool uniform = Mathf.Approximately(scale.x, scale.y) && Mathf.Approximately(scale.y, scale.z);
             var inv = new Vector3(SafeInverse(scale.x), SafeInverse(scale.y), SafeInverse(scale.z));
@@ -65,7 +67,16 @@ namespace OpwnWorld.Game
                 Vector3 nn = uniform ? geo.n[i] : Vector3.Scale(geo.n[i], inv).normalized;
                 g.v.Add(p);
                 g.n.Add(rotation * nn);
-                g.uv.Add(geo.uv[i]);
+                if(wood)
+                {
+                    var pos=Vector3.Scale(geo.v[i],scale);
+                    float ax=Mathf.Abs(nn.x),ay=Mathf.Abs(nn.y),az=Mathf.Abs(nn.z);
+                    bool side=ax>ay && ax>az, top=!side && ay>az;
+                    float u=side?pos.z:pos.x,v=top?pos.z:pos.y;
+                    float w=side?scale.z:scale.x,h=top?scale.z:scale.y;
+                    g.uv.Add(Mathf.Abs(w)>Mathf.Abs(h)?new Vector2(u,v):new Vector2(v,u));
+                }
+                else g.uv.Add(geo.uv[i]);
                 if (p.x < min.x) min.x = p.x; if (p.y < min.y) min.y = p.y; if (p.z < min.z) min.z = p.z;
                 if (p.x > max.x) max.x = p.x; if (p.y > max.y) max.y = p.y; if (p.z > max.z) max.z = p.z;
             }

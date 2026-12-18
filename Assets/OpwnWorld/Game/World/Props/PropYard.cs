@@ -261,14 +261,23 @@ namespace OpwnWorld.Game
         /// <summary>Old tyres: a stack of four, one leaning on it and one lying by. Palette: 0 rubber, 1 worn rubber.</summary>
         static OutdoorModel TyresModel()
         {
-            if (OutdoorModel.TryGet("tyre_stack", out var model)) return model;
+            string key=detailNow>0?"tyre_stack_lite":"tyre_stack";
+            if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(CRubber, Hex("#3A3D41"));
             var rng = new Rng(1271);
             for (int i = 0; i < 4; i++)
-                s.Use(OutdoorSurface.Rubber, i % 2).Torus(V(rng.Range(-0.03f, 0.03f), 0.1f + i * 0.2f, rng.Range(-0.03f, 0.03f)), Quaternion.identity, 0.24f, 0.105f, 14, 6, 1f);
+            {
+                var p=V(rng.Range(-.03f,.03f),.1f+i*.2f,rng.Range(-.03f,.03f));
+                s.Use(OutdoorSurface.Rubber,i%2).Torus(p,Quaternion.identity,.24f,.105f,detailNow>0?14:24,6);
+                for(int j=0;j<24;j+=detailNow>0?2:1)
+                {
+                    float a=j*Mathf.PI/12;
+                    s.Use(OutdoorSurface.Rubber,1-i%2).Box(p+V(.341f*Mathf.Sin(a),0,.341f*Mathf.Cos(a)),V(.046f,.103f,.017f),Quaternion.Euler(0,j*15,17));
+                }
+            }
             s.Use(OutdoorSurface.Rubber, 1).Torus(V(0.52f, 0.31f, 0.05f), Quaternion.Euler(0f, 0f, 68f), 0.24f, 0.105f, 14, 6, 1f);
             s.Use(OutdoorSurface.Rubber, 0).Torus(V(-0.1f, 0.1f, 0.62f), Quaternion.identity, 0.24f, 0.105f, 14, 6, 1f);
-            return s.Bake("tyre_stack");
+            return s.Bake(key);
         }
 
         /// <summary>Rubbish bags tied at the neck and a squashed box. Palette: 0 black bag, 1 grey bag, 2 cardboard, 3 white bag.</summary>
@@ -284,7 +293,15 @@ namespace OpwnWorld.Game
                 float a = i * 2.39996f, r = 0.16f + 0.42f * Mathf.Sqrt((i + 0.5f) / n), rad = rng.Range(0.2f, 0.3f);
                 Vector3 at = V(Mathf.Cos(a) * r, rad * 0.72f, Mathf.Sin(a) * r);
                 s.Use(OutdoorSurface.Plastic, i == 2 ? 3 : i % 2).Blob(at, V(rad, rad * 0.9f, rad), 2, 0.28f, 1283 + i, 0.3f);
-                s.Cone(at + Vector3.up * rad * 0.8f, 0.04f, 0.075f, 0.1f, 6);
+                var knot=at+V(.04f,rad*.94f,0);
+                s.Cone(knot,.044f,.086f,.077f,7);
+                for(int j=0;j<7;j++)
+                {
+                    float t=j*Mathf.PI*2/7;
+                    var dir=V(Mathf.Cos(t),0,Mathf.Sin(t));
+                    s.Rod(knot,at+dir*rad*.87f+Vector3.up*rad*.42f,.032f,.014f,4);
+                }
+                s.Use(OutdoorSurface.Rubber,0).Torus(knot,Quaternion.identity,.052f,.01f,9,4);
             }
             s.Use(OutdoorSurface.Wood, 2).Box(V(0.5f, 0.05f, -0.45f), V(0.6f, 0.06f, 0.45f), Quaternion.Euler(4f, 25f, 0f));
             if (variant == 1) s.Box(V(-0.55f, 0.2f, 0.4f), V(0.4f, 0.36f, 0.34f), Quaternion.Euler(0f, 40f, 8f));
@@ -383,6 +400,14 @@ namespace OpwnWorld.Game
                 s.Drum(V(px, 0.3f, -0.38f), Vector3.right, 0.3f, 0.22f, 14);
                 s.Drum(V(px, 0.24f, 0.9f), Vector3.right, 0.24f, 0.2f, 12);
             }
+            for(int j=-3;j<=3;j++) s.Use(OutdoorSurface.Metal,1).Box(V(j*.096f,.753f,1.253f),V(.047f,.327f,.022f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                s.Use(OutdoorSurface.Lamp,5).RBox(V(side*.391f,.923f,1.254f),V(.127f,.077f,.04f),.016f);
+                s.Use(OutdoorSurface.Metal,3).Cyl(V(side*.24f,.43f,-.693f),.056f,1.225f,8);
+                s.Use(OutdoorSurface.Rubber,2).Pipe(.023f,5,3,V(side*.28f,.37f,-.69f),V(side*.28f,1.91f,-.712f),V(side*.396f,1.89f,-.712f),V(side*.4f,.23f,-.69f));
+                s.Use(OutdoorSurface.Metal,1).Rod(V(side*.54f,.502f,.527f),V(side*.54f,.502f,-.096f),.035f,6);
+            }
             return s.Bake("forklift");
         }
 
@@ -400,7 +425,8 @@ namespace OpwnWorld.Game
                 s.Use(OutdoorSurface.Foliage, i % 3, g);
                 Tuft(s, at, rng.Range(0.25f, 0.6f), 5, ref rng);
             }
-            if (variant == 1) s.Use(OutdoorSurface.Foliage, 1, g).Blob(V(0.1f, 0.16f, -0.05f), V(0.26f, 0.2f, 0.24f), 1, 0.3f, 1305, 0.3f);
+            if (variant == 1)
+                Tuft(s.Use(OutdoorSurface.Foliage,1),V(.1f,0,-.05f),.46f,9,ref rng);
             return s.Bake(key);
         }
     }

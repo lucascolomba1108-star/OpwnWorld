@@ -25,6 +25,7 @@ namespace OpwnWorld.Game
             using (k.At(pos))
             {
                 Props.Feet(k, w, d, 0.1f, wood2, 0.022f, 0.05f);
+                k.Box(V(0,.425f,0),w+.012f,.012f,d+.012f,Metal(Pal.Brass));
                 k.Slab(V(0f, 0.1f, 0f), w, 0.36f, d, 0.025f, 0.012f, wood);
                 Props.Front(k, V(0f, 0.36f, -d * 0.5f), w - 0.05f, 0.14f, wood2, Metal(Pal.Brass), 1);
                 Props.Front(k, V(0f, 0.2f, -d * 0.5f), w - 0.05f, 0.14f, wood2, Metal(Pal.Brass), 1);
@@ -50,6 +51,10 @@ namespace OpwnWorld.Game
                 {
                     float x = (i - (n - 1) * 0.5f) * cw;
                     k.Cushion(V(x, 0.28f, -0.09f), cw - 0.012f, 0.15f, Z - 0.22f, light, 0.4f, 0.22f);
+                    var seam=Fabric(Pal.Shade(fabricC,.78f));
+                    k.Rod(V(x-cw*.43f,.349f,-Z*.5f+.014f),V(x+cw*.43f,.349f,-Z*.5f+.014f),.007f,seam,5);
+                    for(int j=-1;j<=1;j+=2)
+                        k.Ball(V(x+j*cw*.185f,.61f,Z*.5f-.341f),.033f,seam,7,4);
                     k.CushionAt(V(x, 0.6f, Z * 0.5f - 0.27f), cw - 0.03f, 0.13f, 0.34f, light, 0.6f, 0.3f, Pitch(-78f));
                 }
                 k.CushionAt(V(-iw * 0.5f + 0.16f, 0.53f, -0.04f), 0.3f, 0.1f, 0.3f, Fabric(k.Pick(Pal.Accents, salt + 1)), 1f, 0.5f, Rot(-62f, 24f, 0f));
@@ -122,6 +127,12 @@ namespace OpwnWorld.Game
                     k.RBox(V(0f, 0.27f, -0.005f), mw, 0.17f, ml, 0.06f, linen);
                     float ql = ml * 0.64f, qz = -ml * 0.5f + ql * 0.5f - 0.012f;
                     k.Drape(V(0f, 0.452f, qz), bw - 0.05f, ql, 0.13f, quilt, 0.06f, 14, 0.012f, 0.008f, default, 0.12f);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        k.Box(V(j*(mw*.5f-.064f),.455f,qz),.013f,.004f,ql-.045f,cream);
+                        for(int i=0;i<6;i++)
+                            k.Box(V(j*(mw*.5f-.099f),.456f,qz+ql*(i-2.5f)/7),.034f,.003f,.034f,cream,Yaw(45));
+                    }
                     k.RBoxAt(V(0f, 0.468f, qz + ql * 0.5f - 0.06f), bw - 0.06f, 0.036f, 0.15f, 0.017f, linen);
                     k.Box(V(0f, 0.4525f, qz - ql * 0.2f), bw - 0.12f, 0.003f, 0.07f, Fabric(Pal.Shade(quiltC, 1.14f)));
                     k.Box(V(0f, 0.4525f, qz - ql * 0.32f), bw - 0.12f, 0.003f, 0.025f, Fabric(Pal.Shade(quiltC, 0.86f)));
@@ -277,6 +288,9 @@ namespace OpwnWorld.Game
                 Color woodC = k.Pick(Pal.Woods, 1);
                 Material wood = Wood(woodC), wood2 = Wood(Pal.Shade(woodC, 0.84f));
                 k.Slab(V(0f, 0.7f, dz), X, 0.04f, 0.6f, 0.03f, 0.012f, wood);
+                for(int j=-1;j<=1;j+=2)
+                    k.Box(V(j*(X*.5f-.05f),.026f,dz),.049f,.052f,.54f,Metal(Pal.Iron));
+                k.Box(V(0,.693f,dz-.299f),X-.045f,.014f,.008f,Metal(Pal.Brass));
                 k.Box(V(0f, 0.1f, dz - 0.26f), X - 0.08f, 0.6f, 0.025f, wood2);
                 for (int sx = -1; sx <= 1; sx += 2) k.Box(V(sx * (X * 0.5f - 0.05f), 0f, dz), 0.035f, 0.7f, 0.52f, wood2);
                 k.Panel(V(0f, 0.42f, dz - 0.2725f), X - 0.3f, 0.36f, 0.012f, 0.02f, 0.005f, wood, 2);
@@ -439,6 +453,9 @@ namespace OpwnWorld.Game
                                     .105f,.002f,.105f,Fabric(cream),Yaw(45));
                 }
                 int n = Mathf.Max(4, Mathf.RoundToInt(Z / 0.07f));
+                for(int j=-1;j<=1;j+=2)
+                    for(int i=-4;i<=4;i++)
+                        k.Box(V(X*i*.093f,.0175f,j*(Z*.5f-.119f)),.028f,.002f,.028f,Fabric(a),Yaw(45));
                 for (int i = 0; i < n; i++)
                     for (int sx = -1; sx <= 1; sx += 2)
                         k.Box(V(sx * (X * 0.5f + 0.03f), 0f, -Z * 0.5f + 0.05f + (Z - 0.1f) * i / (n - 1)), 0.07f, 0.005f, 0.014f, Fabric(cream));
@@ -486,6 +503,11 @@ namespace OpwnWorld.Game
             float s = Mathf.Min(Mathf.Min(c.w, c.d) - 0.3f, 0.6f);
             Material wood = Wood(Pal.Pine), dark = Wood(Pal.Oak);
             k.Crate(V(-0.06f, 0f, 0.08f), s, s * 0.75f, s, 0.03f, wood, dark);
+            for(int j=-1;j<=1;j+=2)
+            {
+                k.Box(V(-.06f+j*s*.429f,.012f,.08f-s*.5f-.019f),.056f,s*.71f,.021f,wood);
+                for(int i=0;i<3;i++) k.Ball(V(-.06f+j*s*.429f,.075f+s*.25f*i,.08f-s*.03f-s*.5f),.018f,Metal(Pal.Iron),6,4);
+            }
             for (int i = 0; i < 3; i++) k.Box(V(-0.06f, 0.04f + i * s * 0.25f, 0.08f - s * 0.5f - 0.006f), s + 0.012f, s * 0.14f, 0.012f, dark);
             Props.StorageBox(k, V(0.2f, 0f, -0.26f), 0.3f, 0.22f, 0.24f, Pal.Cardboard, k.Range(1, -20f, 20f));
             k.Cushion(V(-0.06f, s * 0.6f, 0.08f), s * 0.7f, 0.2f, s * 0.6f, Fabric(Pal.Ash), 0.8f, 0.5f);
@@ -623,6 +645,9 @@ namespace OpwnWorld.Game
             k.BoxAt(V(h - 0.031f, 1.3f, -0.015f), 0.004f, 0.08f, s - 0.03f, Ceramic(accent));
             // Glass on the two sides facing the camera, with a chrome frame.
             float g = h - 0.012f;
+            for(int j=0;j<3;j++)
+                k.BoxAt(V(-g*.46f+j*.044f,1.39f,-g-.012f),.012f,.56f-j*.116f,.004f,Glass(Pal.White,.46f),Roll(-18));
+            for(int i=0;i<2;i++) k.BoxAt(V(-g,.49f+i*1.08f,-g),.053f,.118f,.047f,Metal(Pal.Iron));
             k.Rod(V(-g, 0.07f, -g), V(-g, 2.0f, -g), 0.012f, chrome, 6);
             k.Pill(V(-g, 2.0f, -g), V(-g, 2.0f, h - 0.03f), 0.012f, chrome, 6);
             k.Pill(V(-g, 2.0f, -g), V(h - 0.03f, 2.0f, -g), 0.012f, chrome, 6);
@@ -654,8 +679,14 @@ namespace OpwnWorld.Game
                 float h = k.Range(salt + 2, 0.18f, 0.27f);
                 int n = Mathf.Max(1, Mathf.FloorToInt(w / 0.13f));
                 float step = w / n;
-                for (int i = 0; i < n; i++) k.OBox(V(x + (i + 0.5f) * step, y, z + 0.045f), step - 0.012f, h, 0.08f, Paper(i % 3 == 2 ? b : a));
-                if (!lite) k.BoxAt(V(x + w * 0.5f, y + h * 0.62f, z - 0.001f), w - 0.012f, h * 0.2f, 0.004f, Paper(Pal.Paper));
+                for(int i=0;i<n;i++)
+                {
+                    float cx=x+(i+.5f)*step, ph=h*(1-.095f*(i%3));
+                    k.OBox(V(cx,y,z+.045f),step-.012f,ph,.08f,Paper(i%3==2?b:a));
+                    if(lite) continue;
+                    k.BoxAt(V(cx,y+ph*.62f,z+.003f),step-.018f,ph*.22f,.005f,Paper(Pal.Paper));
+                    k.BoxAt(V(cx,y+ph*.27f,z+.003f),step*.45f,.014f,.005f,Paper(b));
+                }
             }
             else if (kind == 1)
             {

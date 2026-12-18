@@ -145,6 +145,11 @@ namespace OpwnWorld.Game
                     case OutdoorMotion.Swing:
                         pivot.localRotation = items[i].baseRotation * Quaternion.Euler(amount * Mathf.Sin(t * 1.5f + phase), 0f, 0f);
                         break;
+                    case OutdoorMotion.Flame:
+                        pivot.localRotation=items[i].baseRotation*Quaternion.Euler(
+                            amount*Mathf.Sin(t*8+phase),0,amount*Mathf.Cos(t*11+phase));
+                        pivot.localPosition=items[i].basePosition+Vector3.up*(.005f*amount*Mathf.Sin(t*14+phase));
+                        break;
                     case OutdoorMotion.Flutter:
                         pivot.localRotation = items[i].baseRotation * Quaternion.Euler(
                             amount * Mathf.Sin(t * 2.6f + phase), 0f, amount * 0.4f * Mathf.Sin(t * 3.7f + phase * 2.1f));

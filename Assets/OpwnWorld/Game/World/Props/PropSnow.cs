@@ -113,6 +113,16 @@ namespace OpwnWorld.Game
                         float a = (i + t * 0.37f) * Mathf.PI * 2f / (lod > 0 ? 2f : 3f);
                         s.Blob(V(Mathf.Cos(a) * r * 0.8f, y + 0.16f, Mathf.Sin(a) * r * 0.8f), V(r * 0.3f, 0.11f, r * 0.24f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f), 1, 0.2f, 31 + t * 7 + i);
                     }
+                if(lod<2)
+                    for(int j=0;j<(lod==0?8:4);j++)
+                    {
+                        float a=j*2.4f+t;
+                        var dir=V(Mathf.Cos(a),0,Mathf.Sin(a));
+                        var limb=dir*r*(.85f+.12f*Mathf.Cos(4*a))+V(0,y+.07f,0);
+                        var tilt=Quaternion.Euler(0,-a*Mathf.Rad2Deg,17);
+                        s.Use(OutdoorSurface.Foliage,1+j%2,g).Blob(limb,V(.34f*r,.129f,.17f*r),tilt,1,.38f,j);
+                        s.Use(OutdoorSurface.Ground,3+j%2,g).Blob(limb+V(0,.102f,0),V(.28f*r,.103f,.157f*r),tilt,1,.26f,j+8);
+                    }
                 y += th * 0.62f;
             }
             s.Use(OutdoorSurface.Ground, 3, g).Ball(V(0f, height + 0.02f, 0f), V(0.1f, 0.16f, 0.1f), 1);
@@ -123,25 +133,44 @@ namespace OpwnWorld.Game
         /// <summary>A shrub buried under snow, a little green showing at the sides. Palette: 0 green, 1 snow, 2 snow in shade.</summary>
         static OutdoorModel SnowBushModel(int variant)
         {
-            string key = "bush_snow_v" + variant;
+            string key = "bush_snow_v" + variant + (detailNow>0?"_lite":"");
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(CFir, CSnow, CSnowShade);
             float w = variant == 0 ? 0.55f : 0.68f;
-            s.Use(OutdoorSurface.Foliage, 0).Blob(V(0f, 0.26f, 0f), V(w, 0.34f, w * 0.85f), 2, 0.22f, 11 + variant, 0.4f);
-            s.Use(OutdoorSurface.Ground, 1).Blob(V(0.02f, 0.44f, 0f), V(w * 0.88f, 0.22f, w * 0.74f), 2, 0.18f, 13 + variant, 0.3f);
+            s.Use(OutdoorSurface.Foliage, 0).Blob(V(0f, 0.26f, 0f), V(w*.74f,.26f,w*.72f), 2, 0.22f, 11 + variant, 0.4f);
+            s.Use(OutdoorSurface.Ground, 1).Blob(V(0.02f, 0.44f, 0f), V(w*.71f,.22f,w*.64f), 2, 0.18f, 13 + variant, 0.3f);
             s.Use(OutdoorSurface.Ground, 2).Blob(V(-w * 0.5f, 0.07f, w * 0.3f), V(w * 0.5f, 0.1f, w * 0.4f), 1, 0.2f, 17 + variant, 0.5f);
+            for(int j=0;j<(detailNow>0?6:13);j++)
+            {
+                float angle=2.4f*j;
+                var dir=V(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                float h=.16f+.055f*Mathf.Cos(j*4);
+                var at=dir*w*.77f+V(0,h+.09f,0);
+                Spray(s,at,V(.27f,.25f,.23f),0,0,0,j,9);
+                s.Use(OutdoorSurface.Foliage,0).Blob(at,V(.21f,h,.18f),1,.44f,j);
+                s.Use(OutdoorSurface.Ground,1+j%2).Blob(at+V(0,h*.8f,0),V(.17f,.092f,.14f),detailNow>0?1:2,.32f,j);
+            }
             return s.Bake(key);
         }
 
         /// <summary>A drift shovelled off the path. Palette: 0 snow, 1 snow in shade.</summary>
         static OutdoorModel SnowPileModel(int variant)
         {
-            string key = "snow_pile_v" + variant;
+            string key = "snow_pile_v" + variant + (detailNow>0?"_lite":"");
             if (OutdoorModel.TryGet(key, out var model)) return model;
             var s = new OutdoorSculpt().Palette(CSnow, CSnowShade);
             s.Use(OutdoorSurface.Ground, 0).Blob(V(0f, 0.1f, 0f), V(0.62f, 0.3f + variant * 0.06f, 0.5f), 2, 0.22f, 21 + variant, 0.45f);
             s.Use(OutdoorSurface.Ground, 1).Blob(V(0.42f, 0.05f, 0.18f), V(0.36f, 0.16f, 0.3f), 1, 0.25f, 23 + variant, 0.5f);
             if (variant > 0) s.Use(OutdoorSurface.Ground, 0).Blob(V(-0.4f, 0.06f, -0.2f), V(0.3f, 0.18f, 0.34f), 1, 0.25f, 27 + variant, 0.5f);
+            for(int j=0;j<(detailNow>0?6:13);j++)
+            {
+                float angle=2.4f*j;
+                var dir=V(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                float h=.16f+.055f*Mathf.Cos(j*4);
+                var at=dir*(.37f+.18f*Mathf.Sin(j));
+                s.Use(OutdoorSurface.Ground,j%2).Blob(at+V(0,.055f,0),V(.278f,h,.187f),2,.27f,j,.4f);
+                s.Blob(at*1.4f+V(0,.022f,0),V(.14f,.064f,.094f),1,.23f,j+80,.42f);
+            }
             return s.Bake(key);
         }
 
@@ -183,8 +212,16 @@ namespace OpwnWorld.Game
                 for (int i = 0; i < 3 - row; i++)
                 {
                     float z = (i - (2 - row) * 0.5f) * (r * 2.02f), y = r + row * r * 1.74f;
-                    s.Use(OutdoorSurface.Bark, 0).Drum(V(0f, y, z), Vector3.right, r, len, 8);
-                    for (int k = -1; k <= 1; k += 2) s.Use(OutdoorSurface.Wood, 1).Drum(V(k * (len * 0.5f + 0.004f), y, z), Vector3.right, r * 0.86f, 0.01f, 8);
+                    float length=len+.141f*Mathf.Sin(4*i+row);
+                    s.Use(OutdoorSurface.Bark, 0).Drum(V(0f, y, z), Vector3.right, r, length, 12);
+                    for(int j=0;j<6;j++)
+                    {
+                        var edge=V(0,y+r*Mathf.Cos(j*1.0472f),z+r*Mathf.Sin(j*1.0472f));
+                        s.Use(OutdoorSurface.Wood,2).Rod(edge-Vector3.right*length*.48f,edge+Vector3.right*length*.48f,.009f,4);
+                    }
+                    for(int side=-1;side<=1;side+=2)
+                        s.Use(OutdoorSurface.Wood,2).Torus(V(side*(length*.5f+.009f),y,z),Quaternion.Euler(0,0,90),.081f,.006f,10,3);
+                    for (int k = -1; k <= 1; k += 2) s.Use(OutdoorSurface.Wood, 1).Drum(V(k * (length * 0.5f + 0.004f), y, z), Vector3.right, r * 0.86f, 0.01f, 8);
                 }
             s.Use(OutdoorSurface.Wood, 2);
             for (int k = -1; k <= 1; k += 2)
@@ -295,6 +332,13 @@ namespace OpwnWorld.Game
                 s.Rod(V(k * 0.9f + 1.25f, 0.24f, 2.0f), V(k * 0.9f + 1.25f, 1.1f, 2.0f), 0.03f, 5);
                 s.Rod(V(k * 0.9f + 1.25f, 1.1f, 0.4f), V(k * 0.9f + 1.25f, 1.1f, 2.0f), 0.025f, 5);
             }
+            for(int j=-1;j<=1;j+=2)
+            {
+                s.Use(OutdoorSurface.Metal,2).Rod(V(0,LiftCable-1.55f,-.6f),V(j*1.36f,LiftCable-.25f,-.6f),.075f,7);
+                s.Use(OutdoorSurface.PaintedMetal,5).Box(V(j*1.15f,LiftCable+.4f,-2.31f),V(.56f,.09f,.025f));
+            }
+            for(int j=0;j<8;j++) s.Use(OutdoorSurface.Metal,2).Rod(V(-2.2f,.33f+j*.236f,-2.16f),V(-1.69f,.33f+j*.236f,-2.16f),.021f,5);
+            for(int j=0;j<2;j++) s.Rod(V(-2.2f+j*.51f,.25f,-2.16f),V(-2.2f+j*.51f,2.24f,-2.16f),.024f,5);
             return s.Bake("lift_station");
         }
 
@@ -334,6 +378,13 @@ namespace OpwnWorld.Game
             s.Use(OutdoorSurface.Fabric, 0, g).Box(V(0f, 1.18f, 0f), V(0.96f, 0.5f, 0.012f));
             s.Use(OutdoorSurface.Fabric, 1, g).Box(V(0f, 1.18f, 0.008f), V(0.5f, 0.16f, 0.006f));
             s.Box(V(0f, 1.18f, -0.008f), V(0.5f, 0.16f, 0.006f));
+            for(int j=-1;j<=1;j+=2)
+            {
+                s.Use(OutdoorSurface.Plastic,0,g).Cone(V(j*.5f,0,0),.085f,.046f,.45f,9);
+                for(int i=0;i<3;i++) s.Use(OutdoorSurface.Plastic,1,g).Cyl(V(j*.5f,.46f+i*.156f,0),.024f,.074f,8);
+                s.Use(OutdoorSurface.Fabric,1,g).Box(V(0,1.18f+j*.194f,0),V(.955f,.022f,.018f));
+                s.Use(OutdoorSurface.Fabric,0,g).Box(V(0,1.18f+j*.029f,0),V(.126f,.024f,.026f),Quaternion.Euler(0,0,-j*29));
+            }
             return s.Bake("ski_gate");
         }
 
@@ -359,19 +410,35 @@ namespace OpwnWorld.Game
             for (int i = 0; i < 12; i++)
             {
                 float a = i * Mathf.PI * 2f / 12f;
-                s.Use(OutdoorSurface.Stone, i % 2).Blob(V(Mathf.Cos(a) * 0.86f, 0.14f, Mathf.Sin(a) * 0.86f), V(0.24f, 0.17f, 0.2f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f), 1, 0.2f, 61 + i, 0.3f);
+                s.Use(OutdoorSurface.Stone, i % 2).Blob(V(Mathf.Cos(a) * 0.86f, 0.14f, Mathf.Sin(a) * 0.86f), V(.22f+.045f*Mathf.Sin(i),.155f+.047f*Mathf.Cos(i*3),.19f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f), 1, 0.2f, 61 + i, 0.3f);
             }
-            s.Use(OutdoorSurface.Bark, 2);
+            s.Use(OutdoorSurface.Bark, 5);
             for (int i = 0; i < 5; i++)
             {
                 float a = i * Mathf.PI * 2f / 5f + 0.3f;
                 s.Rod(V(Mathf.Cos(a) * 0.5f, 0.06f, Mathf.Sin(a) * 0.5f), V(Mathf.Cos(a + 2.6f) * 0.08f, 0.62f, Mathf.Sin(a + 2.6f) * 0.08f), 0.075f, 0.06f, 6);
             }
-            int g = s.Group(V(0f, 0.3f, 0f), OutdoorMotion.Flutter, 1.4f);
-            s.Use(OutdoorSurface.Lamp, 4, g).Lathe(V(0f, 0.2f, 0f), P(0f, 0f, 0.3f, 0.08f, 0.26f, 0.3f, 0.1f, 0.62f, 0f, 0.84f), 7, 60f);
-            s.Use(OutdoorSurface.Lamp, 3, g).Lathe(V(0.03f, 0.24f, 0.02f), P(0f, 0f, 0.17f, 0.06f, 0.15f, 0.26f, 0.05f, 0.56f, 0f, 0.98f), 6, 60f);
-            s.Lathe(V(-0.16f, 0.22f, -0.1f), P(0f, 0f, 0.1f, 0.05f, 0.07f, 0.24f, 0f, 0.5f), 5, 60f);
-            s.Lathe(V(0.15f, 0.22f, -0.13f), P(0f, 0f, 0.09f, 0.05f, 0.06f, 0.2f, 0f, 0.42f), 5, 60f);
+            for(int j=0;j<22;j++)
+            {
+                float a=j*2.4f;
+                var p=V(Mathf.Cos(a),0,Mathf.Sin(a))*(.17f+.095f*(j%5));
+                s.Use(OutdoorSurface.Lamp,3+j%2).Blob(p+V(0,.075f,0),V(.085f,.038f,.067f),1,.35f,j);
+            }
+            for(int j=0;j<3;j++)
+            {
+                int g=s.Group(V(0,.21f,0),OutdoorMotion.Flame,6+j*2);
+                for(int i=0;i<4;i++)
+                {
+                    float a=(j*4+i)*2.4f;
+                    var dir=V(Mathf.Cos(a),0,Mathf.Sin(a));
+                    var foot=dir*(.135f+.06f*j)+V(0,.154f,0);
+                    float h=.92f-.16f*j+.123f*Mathf.Cos(i*4);
+                    s.Use(OutdoorSurface.Lamp,3+(j+i)%2,g).Tube(
+                        new[]{foot,foot+V(0,.21f,0)+dir*.048f,foot+V(0,h*.71f,0)-dir*.105f,foot+V(0,h,0)+dir*.024f},
+                        new[]{.08f,.123f,.053f,.003f},6,true);
+                    s.Ball(foot+V(0,h+.12f,0),.013f,1);
+                }
+            }
             return s.Bake("fire_pit");
         }
 

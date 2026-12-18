@@ -15,6 +15,9 @@ namespace OpwnWorld.Sim
         public List<PigState> herd=new List<PigState>();
         public int hygiene=100,manure,compostBags,meals;
         public long litterDue=-1;
+        // Visible from booking to transfer. Day offsets survive saving and travel.
+        public int Nursery(long day)=>litterDue<0?0:day<litterDue?1:day==litterDue?2:day==litterDue+1?3:4;
+
         public void StockPen(long day)
         {
             pigs=2; feeds=0; fed=-1;

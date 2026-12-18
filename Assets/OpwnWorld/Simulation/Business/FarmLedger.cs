@@ -44,6 +44,7 @@ namespace OpwnWorld.Sim
                 case "buy_soy": case "buy_corn": Add(key.Substring(4)+"Seed"); break;
                 case "seed_corn": MoveCost("corn","cornSeed",20,corn); break;
                 case "seed_soy": MoveCost("soy","soySeed",20,soy); break;
+                case "planter_corn": case "planter_soy": MoveCost(key.Substring(8)+"Seed","crop"); Add("crop"); break;
                 case "sow_corn": case "sow_soy": MoveCost(key.Substring(4)+"Seed","crop"); break;
                 case "lease": Add("tractor"); break;
                 case "till": if(tractorUses>0) MoveCost("tractor","crop",1,tractorUses); Add("crop"); break;

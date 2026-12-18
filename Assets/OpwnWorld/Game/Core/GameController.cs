@@ -473,12 +473,12 @@ namespace OpwnWorld.Game
                     finally { pump.End(); }
                     if(!pump.Complete) result=ActionResult.Fail("Ordenha cancelada. Nenhum leite adicionado.");
                 }
-                else if(id=="farm_till" || id=="farm_field0_till" || id=="farm_field1_till")
+                else if(id=="farm_planter_corn" || id=="farm_planter_soy" || id=="farm_till" || id=="farm_field0_till" || id=="farm_field1_till")
                 {
                     var drive=new TractorScreen();
-                    try { yield return drive.Play(this,target?.placeId); }
+                    try { yield return drive.Play(this,target?.placeId,id.StartsWith("farm_planter_")); }
                     finally { drive.End(); }
-                    if(!drive.Complete) result=ActionResult.Fail("Preparo cancelado sem cobrança.");
+                    if(!drive.Complete) result=ActionResult.Fail("Operação cancelada sem cobrança.");
                 }
                 else if (match == null) yield return scene.Play();
                 if(result==null)

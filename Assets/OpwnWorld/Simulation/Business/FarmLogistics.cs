@@ -125,6 +125,9 @@ namespace OpwnWorld.Sim
                 if(p.lastMorning>=sim.Today) continue;
                 p.lastMorning=sim.Today;
                 p.PenMorning(sim.Today);
+                if(p.litterDue==sim.Today) sim.Notify("Nasceram dois leitões em "+sim.content.PlaceName(p.placeId)+". Desmame em dois dias.");
+                if(p.litterDue>=0 && p.litterDue+2==sim.Today)
+                    sim.Notify(sim.content.PlaceName(p.placeId)+" · leitões desmamados. "+(p.pigs==0?"Transfira o par para a baia.":"Libere a baia antes de transferir o par."));
                 p.ExpireStock(sim);
                 // Older saves tracked only the combined weight.
                 if(p.mango>0 && p.mangoExpiry.Count==0)

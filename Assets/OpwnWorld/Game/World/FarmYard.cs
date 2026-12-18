@@ -21,7 +21,7 @@ namespace OpwnWorld.Game
             foreach(var p in sim.state.farms)
             {
                 if(p.ownerId!=sim.Player.id || !world.buildings.TryGetValue(p.placeId,out var barn)) continue;
-                int stage=Stage(p,sim.Today) | (NorthFieldView.Stage(p,sim.Today)<<15);
+                int stage=Stage(p,sim.Today) | (NorthFieldView.Stage(p,sim.Today)<<15) | (p.Nursery(sim.Today)<<29);
                 if(yards.TryGetValue(p.placeId,out var old) && old.root!=null)
                 {
                     if(old.plot==p && old.stage==stage && old.root.parent==barn.transform) continue;
@@ -163,8 +163,38 @@ namespace OpwnWorld.Game
             FarmModels.Straw().Spawn(yard);
             Board(4.8f,.12f,-1.42f,1.54f,.18f,.54f,iron);
             Board(4.8f,.214f,-1.42f,1.41f,.018f,.43f,Surface("#6297A1",SurfaceKind.Glass));
+            int nursery=p.Nursery(day);
+            if(nursery>0)
+            {
+                var pen=Prims.Empty(yard,"Maternidade",new Vector3(8.5f,0,0)).transform;
+                var touch=pen.gameObject.AddComponent<Interactable>();
+                touch.kind=InteractableKind.Object;touch.objectType="farm_plot";touch.placeId=p.placeId;
+                touch.objectId="Criação";
+                touch.focusPoint=pen.position+new Vector3(0,0,2.6f);
+                var trigger=pen.gameObject.AddComponent<BoxCollider>();
+                trigger.center=Vector3.up*.48f;trigger.size=new Vector3(2.94f,.96f,3.52f);trigger.isTrigger=true;
+                Board(8.5f,.036f,-.2f,2.93f,.08f,3.56f,Surface("#D7AF61",SurfaceKind.Bedding));
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    for(int end=-1;end<=1;end+=2)
+                        Board(8.5f+sign*1.39f,.44f,-.2f+end*1.7f,.12f,.88f,.12f,dark);
+                    foreach(float y in new[]{.19f,.43f,.67f})
+                    {
+                        Board(8.5f+sign*1.39f,y,-.2f,.07f,.12f,3.4f,wood);
+                        Board(8.5f,y,-.2f+sign*1.7f,2.8f,.12f,.07f,wood);
+                    }
+                }
+                Board(8.5f,.12f,-1.55f,1.25f,.16f,.36f,iron);
+                Board(8.5f,.21f,-1.55f,1.14f,.025f,.3f,Surface("#639CA8",SurfaceKind.Glass));
+            }
             NorthFieldView.Build(yard,p,day);
             MeshCombiner.Bake(yard,world.root.GetComponent<WorldResources>()?.atlas);
+            if(nursery>=2)
+            {
+                var young=Prims.Empty(yard,"Leitões",new Vector3(8.5f,.056f,-.3f)).transform;
+                young.localScale=Vector3.one*(nursery==2?.39f:nursery==3?.48f:.59f);
+                young.gameObject.AddComponent<PenMotion>().Build(0,world.root.GetComponent<WorldResources>()?.atlas,0);
+            }
             if(p.pigs>0) yard.gameObject.AddComponent<PenMotion>().Build(p.feeds,world.root.GetComponent<WorldResources>()?.atlas);
             return yard;
         }

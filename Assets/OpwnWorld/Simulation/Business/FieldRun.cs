@@ -14,6 +14,7 @@ namespace OpwnWorld.Sim
         public float Distance {get; private set;}
         public int Direction {get; private set;}=1;
         public int Count {get; private set;}
+        public bool AutoLane {get;set;}
         public bool Complete => Count==Rows*Lanes;
         public bool Worked(int lane,int row) => covered[lane,row];
         public void Steer(int delta) => Target=Math.Max(0,Math.Min(Lanes-1,Target+delta));
@@ -35,6 +36,17 @@ namespace OpwnWorld.Sim
                 {
                     Distance=Direction>0?Rows*2+2:-2;
                     Direction=-Direction;
+                    if(AutoLane)
+                    {
+                        // Revisit skipped rows after manual steering, including the last strip.
+                        for(int n=1;n<=Lanes;n++)
+                        {
+                            int lane=(Target+n)%Lanes;
+                            bool missing=false;
+                            for(int r=0;r<Rows;r++) if(!Worked(lane,r)) { missing=true; break; }
+                            if(missing) { Target=lane;break; }
+                        }
+                    }
                 }
                 int row=(int)Math.Floor(Distance*.5f);
                 if(row<0 || row>=Rows || Math.Abs(Target-Lane)>.2f || covered[Target,row]) continue;

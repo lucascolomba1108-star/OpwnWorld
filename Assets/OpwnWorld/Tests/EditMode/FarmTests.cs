@@ -579,6 +579,65 @@ namespace OpwnWorld.Tests
             Assert.AreEqual(first.gross+last.gross,p.revenue,.001);
         }
 
+        [TestCase(.017f)]
+        [TestCase(.12f)]
+        public void PilotFinishesFromInterruptedStrip(float dt)
+        {
+            var run=new FieldRun();
+            for(int i=0;i<8;i++) run.Step(.1f);
+            run.Steer(1);
+            run.AutoLane=true;
+            for(int i=0;i<90/dt && !run.Complete;i++) run.Step(dt);
+            Assert.True(run.Complete);
+            for(int i=0;i<FieldRun.Lanes;i++)
+                for(int j=0;j<FieldRun.Rows;j++) Assert.True(run.Worked(i,j));
+        }
+
+        [Test] public void TractorWearAndSeederPersistAndResaleIsOnce()
+        {
+            Do("join");Do("buytractor");
+            var p=sim.state.farms[0];
+            Assert.IsNull(Find("lease"));
+            p.wear=100;
+            Assert.IsNull(Find("till"));
+            Assert.IsNull(Find("planter_corn"));
+            Do("service");Do("till");Do("planter_corn");
+            sim=Simulation.FromState(sim.content,SaveSerializer.FromJson(SaveSerializer.ToJson(sim)));
+            sim.world.SetDistrict("campo");
+            p=sim.state.farms[0];
+            Assert.True(p.tractorOwned);
+            Assert.AreEqual(17,p.wear);
+            Assert.Zero(p.cornSeed);
+            Assert.AreEqual("corn",p.crop);
+            var sell=Find("selltractor");
+            Assert.True(sell.execute().success);
+            double balance=sim.PlayerMoney;
+            Assert.False(sell.execute().success);
+            Assert.AreEqual(balance,sim.PlayerMoney);
+            Assert.False(p.tractorOwned);
+        }
+
+        [Test] public void PigletNurseryChangesStageAndReservesOnlyItsOwnCells()
+        {
+            Do("join");var p=sim.state.farms[0];
+            var barn=sim.world.Building(p.placeId);
+            int x=barn.x+19,z=barn.z+barn.d;
+            p.StockPen(sim.Today);
+            p.feeds=4;
+            Do("breed");
+            Assert.AreEqual(1,p.Nursery(sim.Today));
+            Assert.False(sim.world.grid.Walkable(x,z+3));
+            Assert.True(sim.world.grid.Walkable(x,z+5));
+            Days(4);FarmLogistics.Morning(sim);
+            Assert.AreEqual(2,p.Nursery(sim.Today));
+            Do("sell_pig");Days(3);
+            Assert.AreEqual(4,p.Nursery(sim.Today));
+            Do("wean");
+            Assert.AreEqual(0,p.Nursery(sim.Today));
+            Assert.True(sim.world.grid.Walkable(x,z+3));
+            Assert.AreEqual(3,sim.Today-p.herd[0].born);
+        }
+
         [SetUp] public void Start()
         {
             sim=TestSupport.NewGame();

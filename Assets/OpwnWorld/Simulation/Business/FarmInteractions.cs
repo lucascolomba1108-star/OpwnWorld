@@ -26,6 +26,8 @@ namespace OpwnWorld.Sim
         public int Milk => milkExpiry.Count*20;
         public int Cheese => cheeseExpiry.Count*2;
         public bool tilled, silo, insured, mill, press;
+        public bool tractorOwned;
+        public int wear;
         public int tractorUses, flour, juice, damage;
         public double forwardPrice;
         public int Capacity => silo ? 2400 : 500;
@@ -181,7 +183,7 @@ namespace OpwnWorld.Sim
                             else p.Allocate(key,cost);
                         }
                         apply();
-                        if(key=="join" || key=="tree" || key=="cold" || key=="silo") sim.world.Reload();
+                        if(key=="join" || key=="tree" || key=="cold" || key=="silo" || key=="breed" || key=="wean") sim.world.Reload();
                         if(p!=null) p.costs+=cost;
                         FarmLogistics.Record(sim);
                         sim.time.Advance(minutes);
@@ -237,15 +239,36 @@ namespace OpwnWorld.Sim
             else if(!p.sprinkler)
                 Action("sprinkler","Instalar irrigação automática","Até "+Money(sim.economy.Price(7))+" por dia seco de cultivo","Instalando",60,sim.economy.Price(110),()=>{p.installed=true;p.sprinkler=true;});
             else Action("manual","Desligar irrigação","Voltar ao controle manual","Regulando",5,0,()=>p.sprinkler=false);
+            section="Máquinas";
+            if(p.tractorOwned)
+            {
+                Info("Trator próprio","Desgaste "+p.wear+"% · revisão obrigatória a 100%");
+                if(p.wear>0)
+                    Action("service","Revisar trator","Troca de óleo e peças","Revisando",40,sim.economy.Price(8+p.wear*.45),()=>p.wear=0);
+                double value=sim.economy.Price(345-1.4*p.wear);
+                Action("selltractor","Revender trator","Receber "+Money(value),"Assinando",25,0,()=>{
+                    sim.economy.Transfer(sim.state.economy.worldAccountId,sim.Player.accountId,value,"Revenda do trator");
+                    p.Entry(day,"Revenda do trator",0,value);
+                    p.costs-=value;
+                    p.tractorOwned=false;p.wear=0;
+                });
+            }
+            else if(p.tractorUses==0)
+                Action("buytractor","Comprar trator","Diesel por uso e revisão por desgaste","Assinando",30,sim.economy.Price(510),()=>p.tractorOwned=true);
+            else Info("Trator reservado",p.tractorUses+" preparos restantes");
+            section="Lavoura";
             if(p.crop=="")
             {
                 if(!p.tilled)
                 {
-                    bool owned=p.tractorUses>0;
-                    string rental=owned?"Diesel · "+p.tractorUses+" usos restantes":"Aluguel e diesel";
+                    bool owned=p.tractorUses>0 || p.tractorOwned;
+                    string rental=p.tractorOwned?"Diesel · desgaste +10%":owned?"Diesel · "+p.tractorUses+" usos restantes":"Aluguel e diesel";
+                    if(p.tractorOwned && p.wear>=100) Info("Revisão necessária","Abra Máquinas para revisar o trator.");
+                    else
                     Action("till","Dirigir trator",rental+" · +45 kg antes do ajuste do solo","Preparando",40,sim.economy.Price(owned?7:24),()=>{
                         p.tilled=true; p.compaction=Math.Min(80,p.compaction+(p.moisture>75?15:8));
-                        if(owned) p.tractorUses--;
+                        if(p.tractorOwned) p.wear=Math.Min(100,p.wear+10);
+                        else if(owned) p.tractorUses--;
                     });
                     if(!owned)
                         Action("lease","Reservar trator","Pacote de 8 preparos · diesel à parte","Contratando",15,sim.economy.Price(96),()=>p.tractorUses=8);
@@ -260,10 +283,22 @@ namespace OpwnWorld.Sim
                     if((corn?p.cornSeed:p.soySeed)==0)
                         Action("buy_"+key,"Comprar sementes de "+name,"1 saco","Comprando",10,sim.economy.Price(corn?35:65),
                             ()=>{if(corn)p.cornSeed++;else p.soySeed++;});
-                    else Action("sow_"+key,"Semear "+name,$"1 saco · {days} dias","Semeando",50,0,()=>{
-                        if(corn)p.cornSeed--;else p.soySeed--;
-                        if(p.lastCrop!="" && p.lastCrop!=key) p.fertility=Math.Min(100,p.fertility+16);
-                        p.ResetSeason();p.crop=key;p.harvest=day+days;p.care=0;p.watered=-1;});
+                    else
+                    {
+                        void Plant()
+                        {
+                            if(corn)p.cornSeed--;else p.soySeed--;
+                            if(p.lastCrop!="" && p.lastCrop!=key) p.fertility=Math.Min(100,p.fertility+16);
+                            p.ResetSeason();p.crop=key;p.harvest=day+days;p.care=0;p.watered=-1;
+                        }
+                        Action("sow_"+key,"Semear "+name,$"1 saco · {days} dias","Semeando",50,0,Plant);
+                        if(!p.tractorOwned || p.wear<100)
+                            Action("planter_"+key,"Plantadeira · "+name,"1 saco · "+days+" dias · "+
+                                (p.tractorOwned?"engate e diesel":"aluguel com trator e diesel"),"Plantando",20,sim.economy.Price(p.tractorOwned?8:21),()=>{
+                                Plant();
+                                if(p.tractorOwned) p.wear=Math.Min(100,p.wear+7);
+                            });
+                    }
                 }
                 Sow(true); Sow(false);
             }
@@ -338,7 +373,8 @@ namespace OpwnWorld.Sim
                 else if(day<p.litterDue+2) Info("Dois leitões nascidos","Desmame em "+(p.litterDue+2-day)+" d");
                 else if(p.pigs>0) Info("Leitões desmamados","Venda o par adulto para liberar a baia.");
                 else Action("wean","Receber dois leitões desmamados","Transferência da maternidade","Alojando",30,0,()=>{
-                    p.StockPen(day);p.litterDue=-1;p.MoveCost("nursery","pig");
+                    p.StockPen(day);foreach(var pig in p.herd) pig.born=p.litterDue;
+                    p.litterDue=-1;p.MoveCost("nursery","pig");
                 });
             }
             if(p.pigs==0 && p.litterDue<0)
@@ -359,7 +395,7 @@ namespace OpwnWorld.Sim
                 {
                     Info("Porcos prontos · "+p.LiveWeight+" kg","Abra Mercado e fretes para despachar.");
                     if(p.litterDue<0 && p.herd.TrueForAll(a=>a.health>=80))
-                        Action("breed","Reprodução assistida","Maternidade externa · 4 dias até o parto e 2 até o desmame","Registrando",25,sim.economy.Price(195),()=>p.litterDue=day+4);
+                        Action("breed","Reprodução assistida","Maternidade do lote · 4 dias até o parto e 2 até o desmame","Registrando",25,sim.economy.Price(195),()=>p.litterDue=day+4);
                 }
                 if(day==p.fed) Info("Dois porcos alimentados",p.feeds+"/4 tratos · volte amanhã");
                 else if(p.feeds<4 || p.herd.Exists(a=>a.hunger>0))

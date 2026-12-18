@@ -75,7 +75,8 @@ namespace OpwnWorld.SceneExport
                 Shim.Reset();
                 var stage=new GameObject("Preparo");
                 var run=new FieldRun();
-                var view=new TillageView(stage.transform,sim.Player.appearance,sim.Player.gender,28,true);
+                bool planting=Environment.GetEnvironmentVariable("PLANTER")=="1";
+                var view=new TillageView(stage.transform,sim.Player.appearance,sim.Player.gender,28,true,planting);
                 for(int i=0;i<28;i++)
                 {
                     if(i==17) run.Steer(1);
@@ -84,7 +85,7 @@ namespace OpwnWorld.SceneExport
                 if(run.Count<=FieldRun.Rows) throw new Exception("Trator não mudou de faixa");
                 view.Draw(run);
                 for(int i=0;i<22;i++) Shim.Tick(1f/24);
-                exporter.Export("trator",new[]{stage},new Dictionary<string,object>{
+                exporter.Export(planting?"plantadeira":"trator",new[]{stage},new Dictionary<string,object>{
                     ["focus"]=new[]{-.7f,1f,4f},["zoom"]=7.6f});
                 return 0;
             }
@@ -137,8 +138,8 @@ namespace OpwnWorld.SceneExport
                     if (Environment.GetEnvironmentVariable("STEPS") == "1") Steps(view, at, radius, parts[0]);
                     streamer.LoadAround(at, radius);
                     var farmDemo = Environment.GetEnvironmentVariable("FARM_DEMO");
-                    if ((farmDemo == "1" || farmDemo == "soy") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
-                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
+                    if ((farmDemo == "1" || farmDemo == "soy" || farmDemo=="nursery") && layout.id == "campo" && view.TryGetBuilding("fazenda_1", out var barn))
+                        FarmYard.Build(view, barn, new FarmPlot { placeId="fazenda_1", pigs=2, feeds=3, litterDue=farmDemo=="nursery"?sim.Today:-1, installed=true, sprinkler=true, coldStore=true, silo=true, tilled=true,
                             fields=new List<NorthField>{new NorthField{index=0,crop="wheat"},new NorthField{index=1,crop="orange"}},
                             crop=farmDemo=="soy" ? "soy" : "corn", fruit=0 }, sim.Today);
                     var people = Prims.Empty(null, "People", Vector3.zero).transform;

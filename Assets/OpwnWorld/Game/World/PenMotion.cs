@@ -9,10 +9,11 @@ namespace OpwnWorld.Game
         readonly OutdoorModel[] models=new OutdoorModel[2];
         readonly Transform[] bodies=new Transform[2];
         readonly Transform[,] pivots=new Transform[2,6];
-        float clock, distance, size;
+        float clock, distance, size, centerX;
 
-        public void Build(int feeds,ColorAtlas atlas)
+        public void Build(int feeds,ColorAtlas atlas,float x=4.8f)
         {
+            centerX=x;
             size=.64f+.095f*feeds;
             for(int i=0;i<2;i++)
             {
@@ -46,7 +47,7 @@ namespace OpwnWorld.Game
             {
                 float a=distance/.91f+i*Mathf.PI;
                 var root=bodies[i];
-                root.localPosition=new Vector3(4.8f+.91f*Mathf.Cos(a),.052f,.26f+.91f*Mathf.Sin(a));
+                root.localPosition=new Vector3(centerX+.91f*Mathf.Cos(a),.052f,.26f+.91f*Mathf.Sin(a));
                 root.localRotation=Quaternion.Euler(0,-a*Mathf.Rad2Deg,0);
                 float step=distance*2*Mathf.PI/(.57f*size)+i*1.3f;
                 for(int j=0;j<4;j++)

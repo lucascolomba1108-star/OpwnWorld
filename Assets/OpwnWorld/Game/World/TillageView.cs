@@ -13,7 +13,7 @@ namespace OpwnWorld.Game
         int drawn=-1;
         readonly ColorAtlas atlas=new ColorAtlas();
         public void Release()=>atlas.Destroy();
-        public TillageView(Transform field,Appearance appearance,Gender gender,int age,bool dairy)
+        public TillageView(Transform field,Appearance appearance,Gender gender,int age,bool dairy,bool planting=false)
         {
             Material Surface(string color,SurfaceKind kind)=>MaterialCache.Get(MaterialCache.Hex(color),kind);
             var land=Prims.Empty(field,"Sítio",Vector3.zero).transform;
@@ -77,7 +77,21 @@ namespace OpwnWorld.Game
                     .transform.localRotation=Quaternion.Euler(-20,-k*42,0);
             if(MaterialCache.BlobShadow!=null)
                 Prims.Quad(tractor,"Sombra",new Vector3(0,.086f,-.25f),3,4.6f,MaterialCache.BlobShadow);
-            for(int i=-4;i<=4;i++)
+            if(planting)
+            {
+                var enamel=Surface("#D0AC49",SurfaceKind.MetalPanel);
+                var dark=Surface("#263A38",SurfaceKind.MetalPanel);
+                for(int i=-1;i<=1;i++)
+                {
+                    float x=i*.93f;
+                    Prims.RoundedCube(tractor,"Depósito de sementes",new Vector3(x,.76f,-2.55f),new Vector3(.76f,.6f,.65f),.08f,enamel);
+                    Prims.RoundedCube(tractor,"Tampa",new Vector3(x,1.09f,-2.55f),new Vector3(.8f,.08f,.68f),.03f,dark);
+                    Prims.Cylinder(tractor,"Condutor",new Vector3(x,.22f,-2.55f),.13f,.42f,dark,10);
+                    Prims.Cylinder(tractor,"Disco",new Vector3(x,.16f,-2.91f),.43f,.075f,dark,12)
+                        .transform.localRotation=Quaternion.Euler(0,0,90);
+                }
+            }
+            else for(int i=-4;i<=4;i++)
                 Prims.Cube(tractor,"Dente",new Vector3(i*.32f,.21f,-2.5f),new Vector3(.085f,.42f,.09f),metal);
         }
 

@@ -11,7 +11,7 @@ namespace OpwnWorld.Game
         TillageView view;
         public bool Complete=>run.Complete;
 
-        public IEnumerator Play(GameController game,string site)
+        public IEnumerator Play(GameController game,string site,bool planting=false)
         {
             root=Ui.Stretch(Ui.Rect("Preparo da terra",game.UI.Safe));
             Ui.Stretch(Ui.Panel(root,Theme.Panel,0).rectTransform);
@@ -23,7 +23,14 @@ namespace OpwnWorld.Game
             var mode=toggle.GetComponentInChildren<Text>();
             toggle.onClick.AddListener(()=>mode.text=wide?"Seguir":"Visão geral");
             var hint=Ui.Label(root,"Mude de faixa nas pontas. O trator inverte a marcha sozinho.",Theme.FontSmall,Theme.InkSoft,TextAnchor.MiddleCenter);
-            Ui.AnchorTop(hint.rectTransform,94,16,16,85);
+            Ui.AnchorTop(hint.rectTransform,94,16,226,85);
+            var pilot=Ui.Button(root,"Manual",()=>run.AutoLane=!run.AutoLane,false,82);
+            Ui.Place((RectTransform)pilot.transform,Vector2.one,new Vector2(-14,-94),new Vector2(218,78));
+            var pilotText=pilot.GetComponentInChildren<Text>();
+            pilot.onClick.AddListener(()=>{
+                pilotText.text=run.AutoLane?"Automático":"Manual";
+                hint.text=run.AutoLane?"O piloto procura faixas livres nas pontas.":"Mude de faixa nas pontas para mudar de faixa.";
+            });
             var viewport=Ui.Stretch(Ui.Rect("Talhão",root),0,182,0,148);
             var controls=Ui.AnchorBottom(Ui.HStack(root,8,12),128);
             bool quit=false, running=false;
@@ -33,7 +40,7 @@ namespace OpwnWorld.Game
             Ui.Button(controls,"Sair",()=>quit=true,false);
             SetupCamera(viewport);
             view=new TillageView(stage.transform,game.Sim.Player.appearance,game.Sim.Player.gender,game.Sim.PlayerAge,
-                game.Sim.state.farms.Exists(p=>p.ownerId==game.Sim.Player.id && p.placeId==site && p.dairy));
+                game.Sim.state.farms.Exists(p=>p.ownerId==game.Sim.Player.id && p.placeId==site && p.dairy),planting);
             MenuMotion.Show(root);
             int drawn=-1,stamp=game.Interruptions;
             float overview=0;
@@ -63,7 +70,7 @@ namespace OpwnWorld.Game
                 if(drawn!=run.Count)
                 {
                     drawn=run.Count;
-                    status.text="Preparo do solo   "+drawn+" / "+(FieldRun.Rows*FieldRun.Lanes);
+                    status.text=(planting?"Plantio   ":"Preparo do solo   ")+drawn+" / "+(FieldRun.Rows*FieldRun.Lanes);
                 }
                 if(Complete) { controls.gameObject.SetActive(false); yield return new WaitForSecondsRealtime(.45f); yield break; }
                 yield return null;

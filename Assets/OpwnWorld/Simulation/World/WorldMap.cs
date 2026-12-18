@@ -193,6 +193,7 @@ namespace OpwnWorld.Sim
                 if(!buildings.TryGetValue(plot.placeId,out var barn)) continue;
                 int x=barn.x+11,z=barn.z+barn.d;
                 grid.Fill(x+2,z+1,5,4,0);
+                if(plot.litterDue>=0) grid.Fill(x+7,z+1,3,4,0);
                 if(plot.fruit>=0) grid.Fill(x-5,z+2,2,2,0);
                 if(plot.silo) grid.Fill(x-7,z+1,2,2,0);
                 if(plot.coldStore) grid.Fill(x-4,z+4,2,1,0);
